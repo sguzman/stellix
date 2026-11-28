@@ -41,3 +41,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-A regular separator certificates
 
 [REGULAR_SEPARATORS.md](REGULAR_SEPARATORS.md): exact one-step relation, diagonal counterexample and regular-separator equivalence. General completeness unresolved. [Draft manuscript](paper/regular-separators.tex).
+
+## W2-B bounded slices
+
+[BOUNDED_SLICES.md](BOUNDED_SLICES.md): exact decidability and regular separators for finite event or safe slices within a checked regular invariant. General completeness remains open.

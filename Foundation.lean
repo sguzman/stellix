@@ -159,4 +159,31 @@ theorem regular_invariant {Q : Type} (s0 : Q) (op : Q → Q → Q)
 #print axioms state_step_complete
 #print axioms regular_invariant
 
+
+/-- Number of arguments on the left application spine. -/
+def spine : Term → ℕ
+  | s => 0
+  | app l _ => spine l + 1
+
+/-- Underapplied head skeletons cannot change their head arity. -/
+theorem step_spine_under_three {a b : Term} (h : Step a b)
+    (ha : spine a < 3) : spine b = spine a := by
+  induction h with
+  | root x y z => simp [spine] at ha
+  | left r hs ih =>
+    simp only [spine] at ha ⊢
+    rw [ih (by omega)]
+  | right l hs ih => rfl
+
+theorem steps_spine_under_three {a b : Term} (h : Steps a b)
+    (ha : spine a < 3) : spine b = spine a := by
+  induction h with
+  | refl t => rfl
+  | next hs ht ih =>
+    have he := step_spine_under_three hs ha
+    exact (ih (by omega)).trans he
+
+#print axioms step_spine_under_three
+#print axioms steps_spine_under_three
+
 end Lemora.PureS

@@ -10,7 +10,7 @@ pub type Address = Vec<Side>;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Order { LeftOuter, RightOuter, LeftInner, RightInner, Breadth }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Error { SizeOverflow, NotRedex, LeafLimit, InvalidAutomaton }
+pub enum Error { SizeOverflow, NotRedex, LeafLimit, InvalidAutomaton, InvalidInvariant }
 
 impl Term {
     pub fn leaves(&self) -> Result<usize, Error> {
@@ -280,5 +280,134 @@ mod algebra_tests{
         assert_eq!(a.s_forward_closed(),Ok(true));
         assert_eq!(a.s_excludes_event(&app(Term::S,Term::S)),Ok(true));
         assert_eq!(a.s_excludes_event(&Term::S),Ok(false));
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LanguageBound { Finite(usize), Infinite }
+
+impl Automaton {
+    /// Exact maximum leaf count of accepted trees, or Infinite.
+    /// Finite(0) denotes the empty language. Overflow is an error, never a bound.
+    pub fn language_bound(&self)->Result<LanguageBound,Error>{
+        let n=self.validate()?;
+        let live=self.realized()?;
+        let mut rules=vec![Vec::new();n];
+        for a in 0..n{for b in 0..n{if live[a]&&live[b]{
+            rules[self.delta[a][b]].push((a,b));
+        }}}
+        fn visit(q:usize,leaf:usize,rules:&[Vec<(usize,usize)>],
+                 mark:&mut [u8],memo:&mut [usize])->Result<LanguageBound,Error>{
+            if mark[q]==1{return Ok(LanguageBound::Infinite);}
+            if mark[q]==2{return Ok(LanguageBound::Finite(memo[q]));}
+            mark[q]=1;
+            let mut best=usize::from(q==leaf);
+            for &(a,b) in &rules[q]{
+                let LanguageBound::Finite(x)=visit(a,leaf,rules,mark,memo)? else{return Ok(LanguageBound::Infinite);};
+                let LanguageBound::Finite(y)=visit(b,leaf,rules,mark,memo)? else{return Ok(LanguageBound::Infinite);};
+                best=best.max(x.checked_add(y).ok_or(Error::SizeOverflow)?);
+            }
+            mark[q]=2;memo[q]=best;Ok(LanguageBound::Finite(best))
+        }
+        let mut mark=vec![0;n];let mut memo=vec![0;n];let mut max=0;
+        for q in 0..n{if live[q]&&self.accept[q]{
+            let LanguageBound::Finite(k)=visit(q,self.leaf,&rules,&mut mark,&mut memo)? else{return Ok(LanguageBound::Infinite);};
+            max=max.max(k);
+        }}
+        Ok(LanguageBound::Finite(max))
+    }
+    /// Product accepting the intersection with either the event or its complement.
+    pub fn intersection(&self,other:&Self,complement_other:bool)->Result<Self,Error>{
+        let n=self.validate()?;let m=other.validate()?;
+        let k=n.checked_mul(m).ok_or(Error::SizeOverflow)?;
+        let mut delta=vec![vec![0;k];k];
+        let mut accept=vec![false;k];
+        for a in 0..k{
+            accept[a]=self.accept[a/m]&&(other.accept[a%m]!=complement_other);
+            for b in 0..k{delta[a][b]=self.delta[a/m][b/m]*m+other.delta[a%m][b%m];}
+        }
+        Ok(Self{leaf:self.leaf*m+other.leaf,delta,accept})
+    }
+}
+/// Exact bounded-slice decision within a checked regular inductive invariant.
+/// None means neither slice is finite. Some(Budget) means explicit resource exhaustion.
+/// In a finite safe slice, crossing its leaf bound is necessarily an event.
+pub fn invariant_slice_event(start:&Term,invariant:&Automaton,event:&Automaton,max_states:usize)
+    ->Result<Option<Reach>,Error>{
+    if !invariant.s_forward_closed()? || !invariant.accept[invariant.eval(start)?]{
+        return Err(Error::InvalidInvariant);
+    }
+    if event.accept[event.eval(start)?]{return Ok(Some(Reach::Yes));}
+    let (cap,crossing_is_event)=match invariant.intersection(event,false)?.language_bound()?{
+        LanguageBound::Finite(k)=>(k,false),
+        LanguageBound::Infinite=>match invariant.intersection(event,true)?.language_bound()?{
+            LanguageBound::Finite(k)=>(k,true),
+            LanguageBound::Infinite=>return Ok(None)
+        }
+    };
+    if start.leaves()?>cap{return Ok(Some(if crossing_is_event{Reach::Yes}else{Reach::No}));}
+    if max_states==0{return Ok(Some(Reach::Budget));}
+    let mut seen=HashSet::from([start.clone()]);
+    let mut queue=VecDeque::from([start.clone()]);
+    while let Some(t)=queue.pop_front(){
+        for p in t.redexes(Order::LeftOuter){
+            let u=match t.contract(&p,cap){
+                Ok(u)=>u,
+                Err(Error::LeafLimit)=>if crossing_is_event{return Ok(Some(Reach::Yes));}else{continue;},
+                Err(e)=>return Err(e)
+            };
+            if event.accept[event.eval(&u)?]{return Ok(Some(Reach::Yes));}
+            if !seen.contains(&u){
+                if seen.len()==max_states{return Ok(Some(Reach::Budget));}
+                seen.insert(u.clone());queue.push_back(u);
+            }
+        }
+    }
+    Ok(Some(Reach::No))
+}
+#[cfg(test)]
+mod slice_tests{
+    use super::*;
+    fn spine()->Automaton{
+        Automaton{leaf:0,delta:(0usize..4).map(|i|vec![(i+1).min(3);4]).collect(),accept:vec![false,true,false,false]}
+    }
+    fn size(cap:usize,accept:Vec<bool>)->Automaton{
+        Automaton{leaf:1,delta:(0..=cap).map(|i|(0..=cap).map(|j|(i+j).min(cap)).collect()).collect(),accept}
+    }
+    fn red(z:Term)->Term{app(app(app(Term::S,Term::S),Term::S),z)}
+    #[test] fn finite_and_infinite_language_bounds(){
+        let a=size(5,vec![false,false,true,false,true,false]);
+        assert_eq!(a.language_bound(),Ok(LanguageBound::Finite(4)));
+        let b=size(5,vec![false,false,false,false,false,true]);
+        assert_eq!(b.language_bound(),Ok(LanguageBound::Infinite));
+        let c=size(5,vec![true,false,false,false,false,false]);
+        assert_eq!(c.language_bound(),Ok(LanguageBound::Finite(0)));
+    }
+    #[test] fn invariant_finite_target_slice(){
+        let i=spine();
+        let mut e=i.intersection(&size(4,vec![false,false,true,false,false]),false).unwrap();
+        // Accept spine >=3 (an infinite language outside I), or size exactly 2.
+        for q in 0..e.accept.len(){e.accept[q]=q/5==3||q%5==2;}
+        assert_eq!(e.language_bound(),Ok(LanguageBound::Infinite));
+        assert_eq!(i.intersection(&e,false).unwrap().language_bound(),Ok(LanguageBound::Finite(2)));
+        let t=app(Term::S,red(Term::S));
+        assert_eq!(invariant_slice_event(&t,&i,&e,100),Ok(Some(Reach::No)));
+    }
+    #[test] fn invariant_finite_safe_slice_growth(){
+        let i=spine();
+        let e=i.intersection(&size(7,vec![false,false,false,false,false,false,false,true]),false).unwrap();
+        assert_eq!(e.language_bound(),Ok(LanguageBound::Infinite));
+        assert_eq!(i.intersection(&e,true).unwrap().language_bound(),Ok(LanguageBound::Finite(6)));
+        let t=app(Term::S,red(app(Term::S,Term::S)));
+        assert_eq!(t.leaves(),Ok(6));
+        assert_eq!(invariant_slice_event(&t,&i,&e,100),Ok(Some(Reach::Yes)));
+        assert_eq!(invariant_slice_event(&t,&i,&e,0),Ok(Some(Reach::Budget)));
+    }
+    #[test] fn neither_slice_finite_and_bad_invariant(){
+        let i=spine();
+        let e=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![true,false]};
+        let t=app(Term::S,red(Term::S)); // odd, both slices unbounded
+        assert_eq!(invariant_slice_event(&t,&i,&e,100),Ok(None));
+        assert_eq!(invariant_slice_event(&Term::S,&i,&e,100),Err(Error::InvalidInvariant));
     }
 }
