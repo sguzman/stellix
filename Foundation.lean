@@ -843,4 +843,69 @@ theorem symbolic_certificate_sound {Q : Type} (c : SymbolicSafetyCertificate Q)
 #print axioms certificate_steps
 #print axioms symbolic_certificate_sound
 
+
+/-- Independently determinized 23-state F3 recurrence certificate (W2-AE). -/
+def f3Table : Array (Array (Fin 23)) := #[
+  #[2, 4, 6, 3, 8, 9, 8, 8, 8, 8, 8, 12, 8, 14, 17, 8, 20, 8, 3, 20, 20, 8, 17],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 15, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 18, 3, 3, 3, 3, 3, 3, 3, 18],
+  #[10, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[11, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 3, 3, 3, 3, 3, 3, 3, 19],
+  #[7, 7, 7, 3, 13, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 7, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 3, 3, 3, 3, 3, 3, 3, 19],
+  #[7, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 21, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 7, 7, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 16, 22, 3, 16, 16, 7, 7],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 3, 3, 3, 3, 3],
+  #[19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 3, 3, 3, 19, 19],
+  #[16, 16, 16, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3, 16, 3, 3, 3, 16, 16],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 3, 3, 3, 3, 3, 3, 3, 19],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 3, 3, 3, 3, 3]
+]
+
+def f3Op (x y : Fin 23) : Fin 23 := (f3Table[x.val]!)[y.val]!
+def f3PairMask : Array Nat := #[0, 0, 0, 8323464, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65536, 0, 4194304, 524288, 1048576, 0, 0]
+abbrev f3Rel (x y : Fin 23) : Prop := (f3PairMask[x.val]!).testBit y.val = true
+abbrev f3Bad (x : Fin 23) : Prop := (8 : Nat).testBit x.val = true
+abbrev f3Accept (x : Fin 23) : Prop := (8126455 : Nat).testBit x.val = true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f3Certificate : SymbolicSafetyCertificate (Fin 23) where
+  s0 := 0
+  h0 := 1
+  op := f3Op
+  rel := f3Rel
+  bad := f3Bad
+  accept := f3Accept
+  root := by decide
+  left := by decide
+  right := by decide
+  applied := by decide
+  badLeft := by decide
+  badRight := by decide
+  closed := by decide
+  disjoint := by decide
+
+def f3A : Template := .app (.app .s .s) .s
+def f3P : Template := .app (.app .s f3A) .s
+def f3D : Template := .app (.app .s f3P) (.app .s (.hole 0))
+def f3Seed : Template := .app (.app (.app .s (.app .s .s)) .s) f3D
+
+/-- The explicit twelve-leaf F3 term is permanently protected.
+    This does not yet formalize its exclusion from Pre*(G). -/
+theorem f3_permanently_protected : PermanentlyProtected f3Seed := by
+  apply symbolic_certificate_sound f3Certificate
+  decide
+
+#print axioms f3_permanently_protected
+
 end Lemora.PureS
