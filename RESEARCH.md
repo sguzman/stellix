@@ -33,3 +33,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W0 controller audit
 
 [CONTROLLER_AUDIT.md](CONTROLLER_AUDIT.md): exact selected-trace scope, data-aware controller, leaf-split regular-event decidability, bounded-size S event reachability, and explicit open frontier. Next independent rewrite model.
+
+## W1 independent model
+
+[REWRITE_MODEL.md](REWRITE_MODEL.md): independent Rust and Lean models, exact bounded reachability and leaf-split reference automaton. CI pending.
