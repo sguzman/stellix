@@ -1962,4 +1962,139 @@ theorem t14_reduct_protected : PermanentlyProtected t14Reduct := by
 #print axioms t14_seed_step
 #print axioms t14_reduct_protected
 
+
+/-- Contract all redexes of the source in one parallel development. -/
+def completeDevelopment : Template → Template
+  | .app (.app (.app .s x) y) z =>
+      .app (.app (completeDevelopment x) (completeDevelopment z))
+        (.app (completeDevelopment y) (completeDevelopment z))
+  | .app l r => .app (completeDevelopment l) (completeDevelopment r)
+  | .s => .s
+  | .hole i => .hole i
+
+theorem development_nonroot (l r : Template)
+    (h : ¬ ∃ x y, l = .app (.app .s x) y) :
+    completeDevelopment (.app l r) =
+      .app (completeDevelopment l) (completeDevelopment r) := by
+  cases l with
+  | s => rfl
+  | hole i => rfl
+  | app a b =>
+    cases a with
+    | s => rfl
+    | hole i => rfl
+    | app c x =>
+      cases c with
+      | s => exact False.elim (h ⟨x, b, rfl⟩)
+      | hole i => rfl
+      | app c d => rfl
+
+theorem parallel_two_prefix {x y u : Template}
+    (h : Parallel (.app (.app .s x) y) u) :
+    ∃ x' y', u = .app (.app .s x') y' ∧ Parallel x x' ∧ Parallel y y' := by
+  cases h with
+  | app hleft hy =>
+    cases hleft with
+    | app hs hx =>
+      cases hs
+      exact ⟨_, _, rfl, hx, hy⟩
+
+/-- Every parallel reduct reduces in parallel to the complete development
+    of the original source (the triangle property). -/
+theorem parallel_development_triangle {t u : Template} (h : Parallel t u) :
+    Parallel u (completeDevelopment t) := by
+  cases h with
+  | s => exact Parallel.s
+  | hole i => exact Parallel.hole i
+  | @app l l' r r' hl hr =>
+    by_cases hroot : ∃ x y, l = .app (.app .s x) y
+    · obtain ⟨x, y, rfl⟩ := hroot
+      obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
+      change Parallel (.app (.app (.app .s x') y') r')
+        (.app (.app (completeDevelopment x) (completeDevelopment r))
+          (.app (completeDevelopment y) (completeDevelopment r)))
+      exact Parallel.root (parallel_development_triangle hx)
+        (parallel_development_triangle hy) (parallel_development_triangle hr)
+    · rw [development_nonroot l r hroot]
+      exact Parallel.app (parallel_development_triangle hl)
+        (parallel_development_triangle hr)
+  | root hx hy hz =>
+    change Parallel _ (.app (.app (completeDevelopment _) (completeDevelopment _))
+      (.app (completeDevelopment _) (completeDevelopment _)))
+    exact Parallel.app
+      (Parallel.app (parallel_development_triangle hx) (parallel_development_triangle hz))
+      (Parallel.app (parallel_development_triangle hy) (parallel_development_triangle hz))
+termination_by sizeOf t
+decreasing_by all_goals simp_wf <;> omega
+
+theorem parallel_diamond {t u v : Template} (h : Parallel t u) (k : Parallel t v) :
+    ∃ w, Parallel u w ∧ Parallel v w :=
+  ⟨completeDevelopment t, parallel_development_triangle h, parallel_development_triangle k⟩
+
+inductive ParallelSteps : Template → Template → Prop where
+  | refl (t : Template) : ParallelSteps t t
+  | next {a b c : Template} : Parallel a b → ParallelSteps b c → ParallelSteps a c
+
+theorem parallel_steps_sequential {a b : Template} (h : ParallelSteps a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl t
+  | next hs ht ih => exact symbolic_steps_trans (parallel_sequential hs) ih
+
+theorem symbolic_steps_parallel_steps {a b : Template} (h : SymbolicSteps a b) :
+    ParallelSteps a b := by
+  induction h with
+  | refl t => exact ParallelSteps.refl t
+  | next hs ht ih => exact ParallelSteps.next (symbolic_step_parallel hs) ih
+
+theorem parallel_strip {a b c : Template} (h : Parallel a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ Parallel c d := by
+  induction k generalizing b with
+  | refl t => exact ⟨b, ParallelSteps.refl b, h⟩
+  | next hs ht ih =>
+    obtain ⟨w, hbw, hmid⟩ := parallel_diamond h hs
+    obtain ⟨d, hwd, hcd⟩ := ih hmid
+    exact ⟨d, ParallelSteps.next hbw hwd, hcd⟩
+
+theorem parallel_steps_confluent {a b c : Template}
+    (h : ParallelSteps a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ ParallelSteps c d := by
+  induction h generalizing c with
+  | refl t => exact ⟨c, k, ParallelSteps.refl c⟩
+  | next hs ht ih =>
+    obtain ⟨w, hmid, hcw⟩ := parallel_strip hs k
+    obtain ⟨d, hbd, hwd⟩ := ih hmid
+    exact ⟨d, hbd, ParallelSteps.next hcw hwd⟩
+
+theorem symbolic_steps_confluent {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps a c) :
+    ∃ d, SymbolicSteps b d ∧ SymbolicSteps c d := by
+  obtain ⟨d, hb, hc⟩ := parallel_steps_confluent
+    (symbolic_steps_parallel_steps h) (symbolic_steps_parallel_steps k)
+  exact ⟨d, parallel_steps_sequential hb, parallel_steps_sequential hc⟩
+
+theorem permanently_protected_predecessor {a b : Template}
+    (h : SymbolicSteps a b) (hb : PermanentlyProtected b) :
+    PermanentlyProtected a := by
+  intro u hu hbad
+  obtain ⟨v, hbv, huv⟩ := symbolic_steps_confluent h hu
+  exact hb v hbv (symbolic_unsafe_steps huv hbad)
+
+theorem t14_seed_protected : PermanentlyProtected t14Seed :=
+  permanently_protected_predecessor
+    (SymbolicSteps.next (head_step_symbolic t14_seed_step) (SymbolicSteps.refl _))
+    t14_reduct_protected
+
+#print axioms development_nonroot
+#print axioms parallel_two_prefix
+#print axioms parallel_development_triangle
+#print axioms parallel_diamond
+#print axioms parallel_steps_sequential
+#print axioms symbolic_steps_parallel_steps
+#print axioms parallel_strip
+#print axioms parallel_steps_confluent
+#print axioms symbolic_steps_confluent
+#print axioms permanently_protected_predecessor
+#print axioms t14_seed_protected
+
 end Lemora.PureS
