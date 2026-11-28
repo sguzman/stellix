@@ -61,3 +61,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-F protected skeletons
 
 [PROTECTED_SKELETONS.md](PROTECTED_SKELETONS.md): general finite protected template extension principle and exact two-phase head activation. General symbolic explorer pending.
+
+## W2-G symbolic certification
+
+[SYMBOLIC_CERTIFICATION.md](SYMBOLIC_CERTIFICATION.md): total mathematical decision criterion for finite protected closures using Waldmann normalization, general budgeted symbolic explorer and exact conditional evaluation. Normalizer integration pending.

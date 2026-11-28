@@ -339,4 +339,62 @@ theorem activation_two_steps (y z : Term) :
 #print axioms activate_second
 #print axioms activation_two_steps
 
+
+/-- Symbolic syntax with inert labeled holes. -/
+inductive Template where
+  | s : Template
+  | hole : ℕ → Template
+  | app : Template → Template → Template
+
+def eraseTemplate : Template → Term
+  | .s => s
+  | .hole _ => s
+  | .app l r => app (eraseTemplate l) (eraseTemplate r)
+
+inductive SymbolicStep : Template → Template → Prop where
+  | root (x y z : Template) :
+      SymbolicStep (.app (.app (.app .s x) y) z) (.app (.app x z) (.app y z))
+  | left {a b : Template} (r : Template) :
+      SymbolicStep a b → SymbolicStep (.app a r) (.app b r)
+  | right (l : Template) {a b : Template} :
+      SymbolicStep a b → SymbolicStep (.app l a) (.app l b)
+
+theorem erase_symbolic_step {a b : Template} (h : SymbolicStep a b) :
+    Step (eraseTemplate a) (eraseTemplate b) := by
+  induction h with
+  | root x y z => exact Step.root (eraseTemplate x) (eraseTemplate y) (eraseTemplate z)
+  | left r hs ih => exact Step.left (eraseTemplate r) ih
+  | right l hs ih => exact Step.right (eraseTemplate l) ih
+
+def depthSum : Term → ℕ
+  | s => 0
+  | app l r => depthSum l + depthSum r + leaves l + leaves r
+
+/-- At fixed leaf count a contraction strictly decreases total leaf depth. -/
+theorem equal_size_depth_decreases {a b : Term} (h : Step a b)
+    (he : leaves a = leaves b) : depthSum b < depthSum a := by
+  induction h with
+  | root x y z =>
+    have hx := leaves_pos x
+    cases z with
+    | s =>
+      simp only [depthSum, leaves] at *
+      omega
+    | app l r =>
+      have hl := leaves_pos l
+      have hr := leaves_pos r
+      simp only [leaves] at he
+      omega
+  | left r hs ih =>
+    simp only [leaves, depthSum] at he ⊢
+    have hh := ih (by omega)
+    omega
+  | right l hs ih =>
+    simp only [leaves, depthSum] at he ⊢
+    have hh := ih (by omega)
+    omega
+
+#print axioms erase_symbolic_step
+#print axioms equal_size_depth_decreases
+
 end Lemora.PureS

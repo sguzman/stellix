@@ -125,6 +125,17 @@ Write $L=\{s\}$, $B_0=d[L,L]$, $Y=V(y)$, $Z=V(z)$, $W=d[Y,Z]$. Its exact future-
 \]
 The guards make the final applications underapplied, and the intermediate phase is in the previous guarded-duplication grammar. This adds bounded head activation even for nonnormalizing slot fillings. General unbounded symbolic closure or loss of protection remains unresolved. The specialized formula is implemented; the general symbolic explorer and full formalization remain future work. See \texttt{PROTECTED\_SKELETONS.md}.
 
+
+\section{Deciding finite protected closure}
+Erase all inert hole labels to $S$ while preserving application. Every symbolic contraction erases to a pure-S contraction at the same address. Conversely, on a protected template, every redex of the erased term reflects a symbolic redex, since an erased hole cannot serve as the head of a redex without being a left child. Contraction commutes with erasure.
+\begin{theorem}
+The property that a template has finitely many symbolic descendants and all are protected is decidable.
+\end{theorem}
+\begin{proof}
+Use Waldmann's pure-S normalization decider \cite{waldmann}, with weak and strong normalization coinciding. If the erased template is not strongly normalizing, an infinite erased path would lift at every step if all symbolic descendants were protected. Its symbolic path cannot have a finite descendant set, since a repetition would erase to a pure-S cycle, which is impossible. Thus the combined property fails. If the erased template strongly normalizes, every symbolic path terminates by preservation of steps under erasure. Finite branching and K\"onig's lemma imply the symbolic reduction tree is finite. Exhaust it and test protection at every node.
+\end{proof}
+For completeness, an elementary no-cycle argument uses the leaf count $L$ and sum of leaf depths $D$. At unchanged leaf count the duplicated argument has one leaf; a root contraction then decreases $D$ by $L(x)>0$. Contextual lifting preserves this strict decrease at unchanged size. Hence a cycle would require constant leaf count and strictly decreasing total depth, a contradiction. The no-cycle result is known \cite{waldmann}. The new symbolic explorer uses explicit budgets and distinguishes complete closure from an unsafe witness or exhaustion. It does not yet implement the normalization precheck, nor does the theorem decide protection alone on nonnormalizing inputs. See \texttt{SYMBOLIC\_CERTIFICATION.md}.
+
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. The Lean statements formalize the state-pair correspondence and preservation of regular invariants; verification of the new statements is pending at this draft. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
 \begin{thebibliography}{9}
