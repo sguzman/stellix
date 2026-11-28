@@ -1421,8 +1421,7 @@ theorem gSummaryOp_checked (x y : Fin 80) :
 theorem gSummaryOp_hom (x y : Fin 80) :
     gSummaryValue (gSummaryOp x y) =
       gSmallCombine (gSummaryValue x) (gSummaryValue y) := by
-  rw [gSummaryOp_checked, gFastJoin_correct]
-  rfl
+  rw [gSummaryOp_checked, gFastJoin_correct] <;> rfl
 
 theorem gSummary_eval (t : Template) :
     gSummaryValue (symbolicEval 0 1 gSummaryOp t) =
@@ -1457,8 +1456,7 @@ theorem g_high_level_correspondence (t : Template) :
     (symbolicEval gFullS gFullHole gFullCombine t).mask ≠ 0 ↔
       gAccept (symbolicEval 0 1 gOp t) := by
   rw [← gSummaryProjection_eval t, ← gSummary_accept, gSummary_eval,
-    ← gFullEval_project t]
-  rfl
+    ← gFullEval_project t] <;> rfl
 
 theorem f3_no_g_compositional_descendant {u : Template} (hs : SymbolicSteps f3Seed u) :
     ¬ ((symbolicEval gFullS gFullHole gFullCombine u).mask ≠ 0) := by
