@@ -1852,3 +1852,79 @@ mod compressed_preimage_tests{
         }}
     }
 }
+
+
+/// A one-step entry witness into G: ((S (S A)) (S (S A))) S H,
+/// with A = S S S (applications left-associated).
+pub fn delayed_protection_seed()->Template{
+    use Template::{S,Hole};
+    let a=node(node(S,S),S);
+    let b=node(S,node(S,a));
+    node(node(node(b.clone(),b),S),Hole(0))
+}
+/// n independent copies of the seed under permanently underapplied
+/// S heads. Its minimum contextual reduction distance to G is exactly n.
+/// Construction is linear in n; cap is an explicit initial leaf budget.
+pub fn delayed_protection_family(n:usize,cap:usize)->Result<Template,Error>{
+    let seed=delayed_protection_seed();
+    let leaves=seed.leaves()?.checked_add(1).and_then(|v|v.checked_mul(n))
+        .and_then(|v|v.checked_add(1)).ok_or(Error::SizeOverflow)?;
+    if leaves>cap{return Err(Error::LeafLimit);}
+    let mut t=Template::S;
+    for _ in 0..n{t=node(node(Template::S,seed.clone()),t);}
+    Ok(t)
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum EntryDistance { Exact(usize), NotWithinDepth, Budget }
+impl HeadShieldProtection{
+    /// Concrete BFS for minimum entry distance to G, with separate
+    /// depth and resource limits. NotWithinDepth is exact only up to
+    /// the stated depth, not a proof of nonreachability.
+    pub fn entry_distance(&self,start:&Template,max_depth:usize,max_states:usize,
+                          max_leaves:usize)->Result<EntryDistance,Error>{
+        if max_states==0||start.leaves()?>max_leaves{return Ok(EntryDistance::Budget);}
+        let mut seen=HashSet::from([start.clone()]);
+        let mut queue=VecDeque::from([(start.clone(),0usize)]);
+        while let Some((t,d))=queue.pop_front(){
+            if self.certifies(&t){return Ok(EntryDistance::Exact(d));}
+            if d==max_depth{continue;}
+            for p in t.redexes(){
+                let u=match t.contract(&p,max_leaves){
+                    Ok(u)=>u,Err(Error::LeafLimit)=>return Ok(EntryDistance::Budget),
+                    Err(e)=>return Err(e),
+                };
+                if !seen.contains(&u){
+                    if seen.len()==max_states{return Ok(EntryDistance::Budget);}
+                    seen.insert(u.clone());queue.push_back((u,d+1));
+                }
+            }
+        }
+        Ok(EntryDistance::NotWithinDepth)
+    }
+}
+#[cfg(test)]
+mod unbounded_entry_tests{
+    use super::*;
+    #[test] fn frozen_family_exact_distances(){
+        let g=HeadShieldProtection::new().unwrap();
+        let seed=delayed_protection_seed();
+        assert!(!g.certifies(&seed));
+        let ps=seed.redexes();
+        assert_eq!(ps.len(),1);
+        let next=seed.contract(&ps[0],1000).unwrap();
+        assert!(g.certifies(&next));
+        for n in 0..=5{
+            let t=delayed_protection_family(n,1000).unwrap();
+            assert_eq!(g.entry_distance(&t,n,10000,10000),Ok(EntryDistance::Exact(n)));
+            if n>0{
+                assert_eq!(g.entry_distance(&t,n-1,10000,10000),Ok(EntryDistance::NotWithinDepth));
+            }
+        }
+    }
+    #[test] fn entry_distance_budget_is_not_negative(){
+        let g=HeadShieldProtection::new().unwrap();
+        let t=delayed_protection_family(2,1000).unwrap();
+        assert_eq!(g.entry_distance(&t,2,1,1000),Ok(EntryDistance::Budget));
+        assert_eq!(delayed_protection_family(2,1),Err(Error::LeafLimit));
+    }
+}
