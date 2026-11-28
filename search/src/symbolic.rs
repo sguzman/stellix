@@ -2030,3 +2030,56 @@ mod alternating_safety_tests{
         assert!(j2.alternating_safety_extension(1).unwrap().is_none());
     }
 }
+
+
+impl SymbolicAlgebra {
+    /// Exact equivalence by saturating the reachable synchronous product.
+    /// The two algebras must interpret the same finite constant alphabet.
+    /// No bound on concrete term size is used.
+    pub fn language_equivalent(&self,other:&Self)->Result<bool,Error>{
+        self.validate()?;other.validate()?;
+        if self.hole_states.len()!=other.hole_states.len(){return Err(Error::InvalidAutomaton);}
+        let mut seen=HashSet::new();let mut states=vec![];
+        let constants=std::iter::once((self.algebra.leaf,other.algebra.leaf))
+            .chain(self.hole_states.iter().copied().zip(other.hole_states.iter().copied()));
+        for p in constants{if seen.insert(p){states.push(p);}}
+        let mut i=0;
+        while i<states.len(){
+            let (x,y)=states[i];
+            if self.algebra.accept[x]!=other.algebra.accept[y]{return Ok(false);}
+            for j in 0..=i{
+                let (u,v)=states[j];
+                for p in [(self.algebra.delta[x][u],other.algebra.delta[y][v]),
+                          (self.algebra.delta[u][x],other.algebra.delta[v][y])]{
+                    if seen.insert(p){states.push(p);}
+                }
+            }
+            i+=1;
+        }
+        Ok(true)
+    }
+}
+#[cfg(test)]
+mod alternating_union_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn base_g_is_already_substitution_closed(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let c=g.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        assert_eq!(c.algebra.accept.len(),26);
+        assert_eq!(g.language_equivalent(&c),Ok(true));
+    }
+    #[test] fn concrete_j2_j3_boundary(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let j1=g.alternating_safety_extension(4000).unwrap().unwrap();
+        let j2=j1.alternating_safety_extension(4000).unwrap().unwrap();
+        let b=node(S,S);let a=node(b.clone(),S);
+        let prefix=node(node(S,b),S);
+        let t=node(node(node(prefix,a),S),Hole(0));
+        assert_eq!(t.leaves(),Ok(9));
+        assert!(!j2.algebra.accept[j2.eval(&t).unwrap()]);
+        let u=t.contract(&[Side::L,Side::L],1000).unwrap();
+        assert!(j2.algebra.accept[j2.eval(&u).unwrap()]);
+        assert_eq!(j1.language_equivalent(&j2),Ok(false));
+    }
+}
