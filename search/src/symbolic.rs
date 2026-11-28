@@ -362,3 +362,54 @@ mod published_normalization_tests{
         assert!(matches!(explore_normalization(&finite,10,10),Ok(CertifiedClosure::Complete(_))));
     }
 }
+
+/// Decide the combined finite/protected property along one symbolic path,
+/// not the full closure. Unsafe subtrees Hole(i) u persist through all
+/// symbolic contractions. Orthogonality gives a unique symbolic normal form
+/// when erasure normalizes. Hence a protected normal form certifies every
+/// symbolic descendant was protected. The step/leaf cap remains operational.
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum ProtectionVerdict { FiniteProtected, Unsafe(Template), ErasureDiverges, Budget }
+pub fn classify_protection(start:&Template,max_steps:usize,max_leaves:usize)->Result<ProtectionVerdict,Error>{
+    if !start.protected(){return Ok(ProtectionVerdict::Unsafe(start.clone()));}
+    if !normalizes(&start.erase()){return Ok(ProtectionVerdict::ErasureDiverges);}
+    if start.leaves()?>max_leaves{return Ok(ProtectionVerdict::Budget);}
+    let mut t=start.clone();let mut steps=0;
+    loop{
+        if !t.protected(){return Ok(ProtectionVerdict::Unsafe(t));}
+        let Some(p)=t.redexes().into_iter().next() else{return Ok(ProtectionVerdict::FiniteProtected);};
+        if steps==max_steps{return Ok(ProtectionVerdict::Budget);}
+        t=match t.contract(&p,max_leaves){
+            Ok(u)=>u,Err(Error::LeafLimit)=>return Ok(ProtectionVerdict::Budget),Err(e)=>return Err(e)
+        };
+        steps+=1;
+    }
+}
+#[cfg(test)]
+mod protection_path_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn templates(n:usize)->Vec<Template>{
+        if n==1{return vec![S,Hole(0)];}
+        let mut out=Vec::new();
+        for i in 1..n{for l in templates(i){for r in templates(n-i){out.push(node(l.clone(),r));}}}
+        out
+    }
+    #[test] fn single_path_matches_complete_exploration_on_small_normalizing_templates(){
+        for n in 1..=6{for t in templates(n){
+            if !normalizes(&t.erase()){continue;}
+            let expected=explore(&t,10000,1000).unwrap();
+            let actual=classify_protection(&t,10000,1000).unwrap();
+            assert!(matches!((&expected,&actual),
+                (Closure::Complete(_),ProtectionVerdict::FiniteProtected)|
+                (Closure::Unsafe(_),ProtectionVerdict::Unsafe(_))),
+                "{t:?}: {expected:?} vs {actual:?}");
+        }}
+    }
+    #[test] fn unsafe_is_preserved_by_each_small_symbolic_step(){
+        for n in 1..=6{for t in templates(n){
+            if t.protected(){continue;}
+            for p in t.redexes(){assert!(!t.contract(&p,1000).unwrap().protected());}
+        }}
+    }
+}
