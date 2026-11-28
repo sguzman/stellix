@@ -2083,3 +2083,83 @@ mod alternating_union_tests{
         assert_eq!(j1.language_equivalent(&j2),Ok(false));
     }
 }
+
+
+impl SymbolicAlgebra {
+    /// Exact disjoint-mark union property for a one-hole alphabet.
+    /// Three coordinates evaluate both groups, first only, second only.
+    /// Returns None on a state cap, not an equivalence result.
+    pub fn independent_mark_audit(&self,cap:usize)->Result<Option<MarkUnionAudit>,Error>{
+        self.validate()?;
+        if self.hole_states.len()!=1{return Err(Error::InvalidAutomaton);}
+        let d=&self.algebra.delta;let f=&self.algebra.accept;
+        let s=self.algebra.leaf;let h=self.hole_states[0];
+        let mut states=vec![];let mut seen=HashSet::new();
+        for p in [[s,s,s],[h,h,s],[h,s,h]]{
+            if seen.insert(p){
+                if states.len()==cap{return Ok(None);}
+                states.push(p);
+            }
+        }
+        let mut i=0;
+        while i<states.len(){
+            for j in 0..=i{
+                for (l,r) in [(i,j),(j,i)]{
+                    let a=states[l];let b=states[r];
+                    let p=[d[a[0]][b[0]],d[a[1]][b[1]],d[a[2]][b[2]]];
+                    if seen.insert(p){
+                        if states.len()==cap{return Ok(None);}
+                        states.push(p);
+                    }
+                }
+            }
+            i+=1;
+        }
+        let violations=states.iter().filter(|p|f[p[0]]!=(f[p[1]]&&f[p[2]])).count();
+        let transitions=states.len().checked_mul(states.len()).ok_or(Error::SizeOverflow)?;
+        Ok(Some(MarkUnionAudit{states:states.len(),transitions,violations}))
+    }
+
+    /// Recognize templates for which every one-occurrence marking of
+    /// the erased tree belongs to the input language. Requires a single
+    /// hole state. The input language need not itself be independent-mark.
+    /// The unmarked case is accepted vacuously.
+    pub fn all_single_markings(&self,cap:usize)->Result<Option<Self>,Error>{
+        let n=self.validate()?;
+        if self.hole_states.len()!=1{return Err(Error::InvalidAutomaton);}
+        let d=&self.algebra.delta;let f=&self.algebra.accept;
+        let s=self.algebra.leaf;let h=self.hole_states[0];
+        let mut marked=vec![false;n];marked[h]=true;
+        materialize_symbolic(vec![(s,vec![false;n]),(s,marked)],cap,|l,r|{
+            let mut out=vec![false;n];
+            for i in 0..n{
+                if l.1[i]{out[d[i][r.0]]=true;}
+                if r.1[i]{out[d[l.0][i]]=true;}
+            }
+            (d[l.0][r.0],out)
+        },|v|v.1.iter().zip(f).all(|(&x,&y)|!x||y))
+    }
+}
+#[cfg(test)]
+mod unbounded_mark_tests{
+    use super::*;
+    #[test] fn head_shield_independent_marks_exact_audit(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let audit=g.independent_mark_audit(1000).unwrap().unwrap();
+        assert_eq!(audit.states,136);
+        assert_eq!(audit.transitions,18496);
+        assert_eq!(audit.violations,0);
+        assert_eq!(g.forward_crossings(),Ok(0));
+        let a=g.all_single_markings(4000).unwrap().unwrap();
+        assert_eq!(g.language_equivalent(&a),Ok(true));
+    }
+    #[test] fn single_marking_transform_handles_vacuous_and_multiple_marks(){
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![vec![0,1],vec![1,0]],
+            accept:vec![true,false]},hole_states:vec![1]};
+        let b=a.all_single_markings(100).unwrap().unwrap();
+        let s=Template::S;let h=Template::Hole(0);
+        assert!(b.algebra.accept[b.eval(&node(s.clone(),s)).unwrap()]);
+        assert!(!b.algebra.accept[b.eval(&node(h.clone(),h)).unwrap()]);
+        assert!(a.all_single_markings(0).unwrap().is_none());
+    }
+}
