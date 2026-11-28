@@ -733,7 +733,7 @@ theorem spine_argument_unsafe_lift {t a u : Template}
   induction h with
   | last l r => exact ⟨_, symbolic_steps_right l hs, Or.inr (Or.inr hu)⟩
   | earlier r ha ih =>
-    obtain ⟨v, hv, hbad⟩ := ih
+    obtain ⟨v, hv, hbad⟩ := ih hs
     exact ⟨_, symbolic_steps_left hv r, Or.inr (Or.inl hbad)⟩
 
 def PermanentlyProtected (t : Template) : Prop :=
