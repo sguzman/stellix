@@ -2285,3 +2285,86 @@ mod exhaustive_origin_frontier_tests {
         }
     }
 }
+
+
+/// The twelve-leaf F3 counterexample to completeness of Pre*(G).
+/// D = S (S (S S S) S) (S H); F3 = (S (S S) S) D.
+pub fn f3_seed()->Template{
+    use Template::{S,Hole};
+    let a=node(node(S,S),S);
+    let p=node(node(S,a),S);
+    let d=node(node(S,p),node(S,Hole(0)));
+    node(node(node(S,node(S,S)),S),d)
+}
+#[cfg(test)]
+mod f3_recurrence_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn d()->Template{
+        let a=node(node(S,S),S);
+        node(node(S,node(node(S,a),S)),node(S,Hole(0)))
+    }
+    fn v(v:&Template,u:&Template)->Template{
+        node(node(S,v.clone()),node(S,u.clone()))
+    }
+    // Macro D z ->* D w followed by normal right arguments.
+    // The recursive descent is along the first V child.
+    fn macro_end(z:&Template)->Template{
+        let r=node(S,z.clone());
+        let mut w=node(r.clone(),r.clone());
+        let mut tail=vec![node(node(S,Hole(0)),z.clone())];
+        let mut q=z;
+        let base=node(S,d());
+        while q!=&base{
+            let Template::App(l,b)=q else{panic!("not V")};
+            let Template::App(_,first)=l.as_ref() else{panic!("not V")};
+            let Template::App(_,second)=b.as_ref() else{panic!("not V")};
+            tail.push(w);
+            w=node(node(S,second.as_ref().clone()),r.clone());
+            q=first;
+        }
+        let mut t=node(node(d(),w.clone()),node(r,w));
+        for arg in tail.into_iter().rev(){t=node(t,arg);}
+        t
+    }
+    #[test] fn f3_macro_preserves_unique_redex_and_protection(){
+        let base=node(S,d());
+        let next=v(&base,&base);
+        let cases=[base.clone(),next.clone(),v(&base,&next),v(&next,&base),v(&next,&next)];
+        let g=HeadShieldProtection::new().unwrap();
+        for z in cases{
+            assert!(z.protected()&&z.redexes().is_empty());
+            let mut t=node(d(),z.clone());let end=macro_end(&z);
+            let mut steps=0;
+            while t!=end{
+                assert!(t.protected());
+                let ps=t.redexes();assert_eq!(ps.len(),1);
+                t=t.contract(&ps[0],100000).unwrap();
+                steps+=1;assert!(steps<=7);
+            }
+            assert!(t.protected());assert_eq!(t.redexes().len(),1);
+            assert!(!g.certifies(&t));
+        }
+    }
+    #[test] fn all_v_states_force_active_rejection(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap()
+            .unwrap().quotient().unwrap();
+        assert_eq!(g.forward_crossings(),Ok(0));
+        let s=g.algebra.leaf;let q=g.eval(&d()).unwrap();let delta=&g.algebra.delta;
+        let mut states=HashSet::from([delta[s][q]]);
+        loop{
+            let old=states.iter().copied().collect::<Vec<_>>();
+            for &x in &old{for &y in &old{
+                states.insert(delta[delta[s][x]][delta[s][y]]);
+            }}
+            if states.len()==old.len(){break;}
+        }
+        assert_eq!(states.len(),2);
+        for z in states{assert!(!g.algebra.accept[delta[q][z]]);}
+        let t=f3_seed();
+        assert_eq!(t.leaves(),Ok(12));
+        let u=t.contract(&[],1000).unwrap().contract(&[],1000).unwrap();
+        assert_eq!(u,node(node(S,node(S,d())),node(d(),node(S,d()))));
+        assert!(!g.algebra.accept[g.eval(&u).unwrap()]);
+    }
+}
