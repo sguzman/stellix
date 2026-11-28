@@ -106,4 +106,57 @@ theorem split_leaf_reaches_all (t : Term) : Splits s t := by
 #print axioms splits_right
 #print axioms split_leaf_reaches_all
 
+
+/-- A deterministic bottom-up algebra on the closed S trees. -/
+def eval {Q : Type} (s0 : Q) (op : Q → Q → Q) : Term → Q
+  | s => s0
+  | app l r => op (eval s0 op l) (eval s0 op r)
+
+/-- Contextual closure of the diagonal root-state pairs, using realizable
+    states as siblings. Terms in these constructors witness realizability. -/
+inductive StateStep {Q : Type} (s0 : Q) (op : Q → Q → Q) : Q → Q → Prop where
+  | root (x y z : Term) :
+      StateStep s0 op
+        (op (op (op s0 (eval s0 op x)) (eval s0 op y)) (eval s0 op z))
+        (op (op (eval s0 op x) (eval s0 op z))
+            (op (eval s0 op y) (eval s0 op z)))
+  | left {a b : Q} (r : Term) : StateStep s0 op a b →
+      StateStep s0 op (op a (eval s0 op r)) (op b (eval s0 op r))
+  | right (l : Term) {a b : Q} : StateStep s0 op a b →
+      StateStep s0 op (op (eval s0 op l) a) (op (eval s0 op l) b)
+
+theorem state_step_sound {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    {a b : Term} (h : Step a b) :
+    StateStep s0 op (eval s0 op a) (eval s0 op b) := by
+  induction h with
+  | root x y z => exact StateStep.root x y z
+  | left r _ ih => exact StateStep.left r ih
+  | right l _ ih => exact StateStep.right l ih
+
+theorem state_step_complete {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    {a b : Q} (h : StateStep s0 op a b) :
+    ∃ t u : Term, Step t u ∧ eval s0 op t = a ∧ eval s0 op u = b := by
+  induction h with
+  | root x y z =>
+    exact ⟨app (app (app s x) y) z, app (app x z) (app y z), Step.root x y z, rfl, rfl⟩
+  | left r _ ih =>
+    obtain ⟨t,u,hs,ht,hu⟩ := ih
+    exact ⟨app t r, app u r, Step.left r hs, by simp only [eval, ht], by simp only [eval, hu]⟩
+  | right l _ ih =>
+    obtain ⟨t,u,hs,ht,hu⟩ := ih
+    exact ⟨app l t, app l u, Step.right l hs, by simp only [eval, ht], by simp only [eval, hu]⟩
+
+theorem regular_invariant {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (P : Q → Prop) (hc : ∀ a b, StateStep s0 op a b → P a → P b)
+    {t u : Term} (h : Steps t u) :
+    P (eval s0 op t) → P (eval s0 op u) := by
+  induction h with
+  | refl _ => exact fun hp => hp
+  | next hs _ ih =>
+    exact fun hp => ih (hc _ _ (state_step_sound s0 op hs) hp)
+
+#print axioms state_step_sound
+#print axioms state_step_complete
+#print axioms regular_invariant
+
 end Lemora.PureS

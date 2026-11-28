@@ -37,3 +37,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W1 independent model
 
 [REWRITE_MODEL.md](REWRITE_MODEL.md): independent Rust and Lean models, exact bounded reachability and leaf-split reference automaton. CI pending.
+
+## W2-A regular separator certificates
+
+[REGULAR_SEPARATORS.md](REGULAR_SEPARATORS.md): exact one-step relation, diagonal counterexample and regular-separator equivalence. General completeness unresolved. [Draft manuscript](paper/regular-separators.tex).

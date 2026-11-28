@@ -188,3 +188,97 @@ mod tests{
     }
     #[test] fn invalid_automaton(){let a=Automaton{leaf:0,delta:vec![vec![1]],accept:vec![true]};assert_eq!(a.split_event(&s()),Err(Error::InvalidAutomaton));}
 }
+
+impl Automaton {
+    /// States realized by at least one finite closed S tree.
+    pub fn realized(&self)->Result<Vec<bool>,Error>{self.split_states(&Term::S)}
+    /// Exact existential image of ONE contextual S step on this finite algebra.
+    /// This is not the image of the descendants of a particular starting tree.
+    pub fn s_step_pairs(&self)->Result<Vec<Vec<bool>>,Error>{
+        let n=self.validate()?;
+        let live=self.realized()?;
+        let qs=(0..n).filter(|&q|live[q]).collect::<Vec<_>>();
+        let d=|a:usize,b:usize|self.delta[a][b];
+        let mut pairs=vec![vec![false;n];n];
+        for &x in &qs{for &y in &qs{for &z in &qs{
+            let a=d(d(d(self.leaf,x),y),z);
+            let b=d(d(x,z),d(y,z)); // the SAME z state, not two independent states
+            pairs[a][b]=true;
+        }}}
+        loop{
+            let mut changed=false;
+            for a in 0..n{for b in 0..n{if pairs[a][b]{
+                for &r in &qs{
+                    for (u,v) in [(d(a,r),d(b,r)),(d(r,a),d(r,b))]{
+                        if !pairs[u][v]{pairs[u][v]=true;changed=true;}
+                    }
+                }
+            }}}
+            if !changed{break;}
+        }
+        Ok(pairs)
+    }
+    /// Exact test: the accepted language is forward closed under S reduction.
+    pub fn s_forward_closed(&self)->Result<bool,Error>{
+        let pairs=self.s_step_pairs()?;
+        Ok(!pairs.iter().enumerate().any(|(a,row)|self.accept[a]&&row.iter().enumerate().any(|(b,&v)|v&&!self.accept[b])))
+    }
+    /// Sound negative certificate only. False means unknown, NOT reachable.
+    pub fn s_excludes_event(&self,start:&Term)->Result<bool,Error>{
+        let pairs=self.s_step_pairs()?;
+        let q=self.eval(start)?;
+        let mut seen=vec![false;pairs.len()];seen[q]=true;
+        let mut todo=VecDeque::from([q]);
+        while let Some(a)=todo.pop_front(){
+            if self.accept[a]{return Ok(false);}
+            for (b,&edge) in pairs[a].iter().enumerate(){if edge&&!seen[b]{seen[b]=true;todo.push_back(b);}}
+        }
+        Ok(true)
+    }
+}
+
+#[cfg(test)]
+mod algebra_tests{
+    use super::*;
+    fn trees(n:usize)->Vec<Term>{
+        if n==1{return vec![Term::S];}
+        let mut out=Vec::new();
+        for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(app(l.clone(),r));}}}out
+    }
+    #[test]
+    fn exact_pairs_include_all_small_contractions(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,false,true]};
+        let pairs=a.s_step_pairs().unwrap();
+        let mut witnessed=vec![vec![false;3];3];
+        for n in 1..=9{for t in trees(n){for p in t.redexes(Order::LeftOuter){
+            let u=t.contract(&p,100).unwrap();
+            let x=a.eval(&t).unwrap();let y=a.eval(&u).unwrap();
+            assert!(pairs[x][y]);witnessed[x][y]=true;
+        }}}
+        assert_eq!(pairs,witnessed);
+    }
+    #[test]
+    fn duplicated_argument_correlation_is_essential(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,false,true]};
+        assert_eq!(a.realized(),Ok(vec![true,true,true]));
+        assert_eq!(a.s_step_pairs().unwrap(),vec![vec![true,true,false],vec![true,true,true],vec![true,true,true]]);
+        let d=|x:usize,y:usize|a.delta[x][y];
+        assert!((0..3).any(|x|(0..3).any(|y|(0..3).any(|z|(0..3).any(|w|
+            d(d(d(0,x),y),z)==0&&d(d(x,z),d(y,w))==2)))));
+    }
+    #[test]
+    fn abstract_paths_are_not_concrete_paths(){
+        let a=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![true,false]};
+        assert_eq!(Term::S.step(Order::LeftOuter,100),Ok(None));
+        assert_eq!(a.s_excludes_event(&Term::S),Ok(false)); // unknown, despite irreducibility
+        assert_eq!(a.s_forward_closed(),Ok(false)); // even can also become odd
+    }
+    #[test]
+    fn forward_closed_language_and_certificate(){
+        // State 0 means the single leaf; 1 means a compound term.
+        let a=Automaton{leaf:0,delta:vec![vec![1,1],vec![1,1]],accept:vec![true,false]};
+        assert_eq!(a.s_forward_closed(),Ok(true));
+        assert_eq!(a.s_excludes_event(&app(Term::S,Term::S)),Ok(true));
+        assert_eq!(a.s_excludes_event(&Term::S),Ok(false));
+    }
+}
