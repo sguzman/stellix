@@ -397,4 +397,65 @@ theorem equal_size_depth_decreases {a b : Term} (h : Step a b)
 #print axioms erase_symbolic_step
 #print axioms equal_size_depth_decreases
 
+
+/-- A hole is an inert leaf, never a symbolic redex source. -/
+def isHole : Template → Prop
+  | .hole _ => True
+  | _ => False
+
+def Unsafe : Template → Prop
+  | .s => False
+  | .hole _ => False
+  | .app l r => isHole l ∨ Unsafe l ∨ Unsafe r
+
+theorem symbolic_source_not_hole {a b : Template} (h : SymbolicStep a b) :
+    ¬ isHole a := by
+  cases h <;> simp [isHole]
+
+/-- An exposed inert function-position hole cannot be erased by S rewriting. -/
+theorem symbolic_unsafe_persists {a b : Template} (h : SymbolicStep a b) :
+    Unsafe a → Unsafe b := by
+  induction h with
+  | root x y z =>
+    simp only [Unsafe, isHole]
+    tauto
+  | left r hs ih =>
+    intro hu
+    simp only [Unsafe] at hu ⊢
+    rcases hu with hh | hh | hh
+    · exact False.elim (symbolic_source_not_hole hs hh)
+    · exact Or.inr (Or.inl (ih hh))
+    · exact Or.inr (Or.inr hh)
+  | right l hs ih =>
+    intro hu
+    simp only [Unsafe] at hu ⊢
+    rcases hu with hh | hh | hh
+    · exact Or.inl hh
+    · exact Or.inr (Or.inl hh)
+    · exact Or.inr (Or.inr (ih hh))
+
+inductive SymbolicSteps : Template → Template → Prop where
+  | refl (t : Template) : SymbolicSteps t t
+  | next {a b c : Template} : SymbolicStep a b → SymbolicSteps b c → SymbolicSteps a c
+
+theorem symbolic_unsafe_steps {a b : Template} (h : SymbolicSteps a b) :
+    Unsafe a → Unsafe b := by
+  induction h with
+  | refl t => exact id
+  | next hs ht ih => exact fun hu => ih (symbolic_unsafe_persists hs hu)
+
+/-- Confluence toward a common normal form is an explicit hypothesis here;
+    the orthogonality theorem is not formalized by this declaration. -/
+theorem protected_common_descendant {a n : Template}
+    (hc : ∀ b, SymbolicSteps a b → SymbolicSteps b n)
+    (hn : ¬ Unsafe n) {b : Template} (hb : SymbolicSteps a b) :
+    ¬ Unsafe b := by
+  intro hu
+  exact hn (symbolic_unsafe_steps (hc b hb) hu)
+
+#print axioms symbolic_source_not_hole
+#print axioms symbolic_unsafe_persists
+#print axioms symbolic_unsafe_steps
+#print axioms protected_common_descendant
+
 end Lemora.PureS
