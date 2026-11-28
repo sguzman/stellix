@@ -522,4 +522,165 @@ theorem parallel_sequential {a b : Template} (h : Parallel a b) :
 #print axioms symbolic_steps_right
 #print axioms parallel_sequential
 
+
+
+/-- The root S contraction or its lift along the left spine. -/
+inductive HeadStep : Template → Template → Prop where
+  | root (x y z : Template) :
+      HeadStep (.app (.app (.app .s x) y) z) (.app (.app x z) (.app y z))
+  | left {a b : Template} (r : Template) : HeadStep a b → HeadStep (.app a r) (.app b r)
+
+inductive HeadSteps : Template → Template → Prop where
+  | refl (t : Template) : HeadSteps t t
+  | next {a b c : Template} : HeadStep a b → HeadSteps b c → HeadSteps a c
+
+theorem head_step_symbolic {a b : Template} (h : HeadStep a b) : SymbolicStep a b := by
+  induction h with
+  | root x y z => exact SymbolicStep.root x y z
+  | left r hs ih => exact SymbolicStep.left r ih
+
+theorem head_steps_left {a b : Template} (h : HeadSteps a b) (r : Template) :
+    HeadSteps (.app a r) (.app b r) := by
+  induction h with
+  | refl _ => exact HeadSteps.refl _
+  | next hs ht ih => exact HeadSteps.next (HeadStep.left r hs) ih
+
+/-- Identical atomic head and arity, with parallel-related spine arguments. -/
+inductive SpineParallel : Template → Template → Prop where
+  | s : SpineParallel .s .s
+  | hole (i : ℕ) : SpineParallel (.hole i) (.hole i)
+  | append {a b r q : Template} : SpineParallel a b → Parallel r q →
+      SpineParallel (.app a r) (.app b q)
+
+/-- W2-AG: parallel reduction factors into a finite head prefix followed
+    by parallel reduction of the spine arguments. -/
+theorem parallel_head_factor {t u : Template} (h : Parallel t u) :
+    ∃ v, HeadSteps t v ∧ SpineParallel v u := by
+  induction h with
+  | s => exact ⟨_, HeadSteps.refl _, SpineParallel.s⟩
+  | hole i => exact ⟨_, HeadSteps.refl _, SpineParallel.hole i⟩
+  | app hl hr il ir =>
+    obtain ⟨v, hv, hp⟩ := il
+    exact ⟨_, head_steps_left hv _, SpineParallel.append hp hr⟩
+  | root hx hy hz ix iy iz =>
+    obtain ⟨v, hv, hp⟩ := ix
+    exact ⟨_, HeadSteps.next (HeadStep.root _ _ _)
+        (head_steps_left (head_steps_left hv _) _),
+      SpineParallel.append (SpineParallel.append hp hz) (Parallel.app hy hz)⟩
+
+inductive SpineArgument : Template → Template → Prop where
+  | last (l r : Template) : SpineArgument (.app l r) r
+  | earlier {l a : Template} (r : Template) : SpineArgument l a →
+      SpineArgument (.app l r) a
+
+inductive BadHead : Template → Prop where
+  | applied (i : ℕ) (r : Template) : BadHead (.app (.hole i) r)
+  | more {l : Template} (r : Template) : BadHead l → BadHead (.app l r)
+
+theorem spine_parallel_argument {v u a : Template}
+    (h : SpineParallel v u) (ha : SpineArgument u a) :
+    ∃ b, SpineArgument v b ∧ Parallel b a := by
+  induction h generalizing a with
+  | s => cases ha
+  | hole i => cases ha
+  | append hl hr ih =>
+    cases ha with
+    | last => exact ⟨_, SpineArgument.last _ _, hr⟩
+    | earlier r harg =>
+      obtain ⟨b, hb, hp⟩ := ih harg
+      exact ⟨b, SpineArgument.earlier _ hb, hp⟩
+
+theorem spine_parallel_bad {v u : Template} (h : SpineParallel v u)
+    (hu : BadHead u) : BadHead v := by
+  induction h with
+  | s => cases hu
+  | hole i => cases hu
+  | append hl hr ih =>
+    cases hu with
+    | applied i r =>
+      cases hl
+      exact BadHead.applied _ _
+    | more r hb => exact BadHead.more _ (ih hb)
+
+/-- A head step in the parallel-related spine can be matched on the source,
+    with parallel-related results. -/
+theorem spine_parallel_head {v u u' : Template} (hs : HeadStep u u')
+    (h : SpineParallel v u) : ∃ v', HeadStep v v' ∧ Parallel v' u' := by
+  induction hs generalizing v with
+  | root x y z =>
+    cases h with
+    | append h1 hz =>
+      cases h1 with
+      | append h2 hy =>
+        cases h2 with
+        | append h3 hx =>
+          cases h3
+          exact ⟨_, HeadStep.root _ _ _, Parallel.app (Parallel.app hx hz) (Parallel.app hy hz)⟩
+  | left r hs ih =>
+    cases h with
+    | append hl hr =>
+      obtain ⟨v', hv, hp⟩ := ih hl
+      exact ⟨_, HeadStep.left _ hv, Parallel.app hp hr⟩
+
+def ObservationClosed (P : Template → Prop) : Prop :=
+  (∀ t, P t → ¬ BadHead t) ∧
+  (∀ t u, P t → HeadStep t u → P u) ∧
+  (∀ t a, P t → SpineArgument t a → P a)
+
+/-- The union of all good observation-closed predicates. -/
+def ObservationSafe (t : Template) : Prop :=
+  ∃ P : Template → Prop, ObservationClosed P ∧ P t
+
+theorem observation_safe_closed : ObservationClosed ObservationSafe := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht
+    obtain ⟨P, hc, hp⟩ := ht
+    exact hc.1 t hp
+  · intro t u ht hs
+    obtain ⟨P, hc, hp⟩ := ht
+    exact ⟨P, hc, hc.2.1 t u hp hs⟩
+  · intro t a ht ha
+    obtain ⟨P, hc, hp⟩ := ht
+    exact ⟨P, hc, hc.2.2 t a hp ha⟩
+
+theorem observation_head_steps {t u : Template} (h : HeadSteps t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  induction h with
+  | refl _ => exact ht
+  | next hs ht' ih =>
+    exact ih (observation_safe_closed.2.1 _ _ ht hs)
+
+/-- The parallel image of the greatest observation-closed predicate is
+    itself observation closed. Hence the greatest predicate is parallel closed. -/
+theorem observation_parallel_closed {t u : Template} (h : Parallel t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  let R : Template → Prop := fun w => ∃ v, ObservationSafe v ∧ Parallel v w
+  have hc : ObservationClosed R := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro w hw hb
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      exact observation_safe_closed.1 q (observation_head_steps hq hv) (spine_parallel_bad hsp hb)
+    · intro w w' hw hs
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      obtain ⟨q', hstep, hpar⟩ := spine_parallel_head hs hsp
+      exact ⟨q', observation_safe_closed.2.1 _ _ (observation_head_steps hq hv) hstep, hpar⟩
+    · intro w a hw ha
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      obtain ⟨b, hb, hpar⟩ := spine_parallel_argument hsp ha
+      exact ⟨b, observation_safe_closed.2.2 _ _ (observation_head_steps hq hv) hb, hpar⟩
+  exact ⟨R, hc, t, ht, h⟩
+
+#print axioms head_step_symbolic
+#print axioms head_steps_left
+#print axioms parallel_head_factor
+#print axioms spine_parallel_argument
+#print axioms spine_parallel_bad
+#print axioms spine_parallel_head
+#print axioms observation_safe_closed
+#print axioms observation_head_steps
+#print axioms observation_parallel_closed
+
 end Lemora.PureS
