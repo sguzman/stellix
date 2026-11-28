@@ -1550,42 +1550,49 @@ theorem gHeadShape_eval (t : Term) :
   | s => decide
   | app l r il ir => simp only [eval, gHeadShape_op, il, ir]
 
-def gHeadRelMasks : Array Nat := #[0, 0, 0, 5248108, 16, 32, 134220352, 534720, 256, 512, 5248096, 134220288, 1183744, 8592302080, 538992640, 137438952648, 11343847424, 137438952648, 11343781888, 534592, 1179648, 8592293888, 70065848320, 18266193920, 11495368896, 125942366208, 11343781888, 11495368896, 125908811776, 538976256, 70061654016, 11343781888, 125908811776, 11343781888, 18257805312, 125908811776, 125908811776]
-abbrev gHeadRel (x y : Fin 37) : Prop := (gHeadRelMasks[x.val]!).testBit y.val = true
+/-- Sound contextual relation on the verified six-state quotient.
+    The 37-state maximality proof below still uses concrete witnesses. -/
+def gHeadRelMasks : Array Nat := #[0, 0, 52, 8, 48, 32]
+abbrev gHeadRel (x y : Fin 6) : Prop := (gHeadRelMasks[x.val]!).testBit y.val = true
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem gHeadRel_root (x y z : Fin 37) :
-    gHeadRel (gHeadFullOp (gHeadFullOp (gHeadFullOp 0 x) y) z)
-      (gHeadFullOp (gHeadFullOp x z) (gHeadFullOp y z)) := by
+theorem gHeadRel_root (x y z : Fin 6) :
+    gHeadRel (gHeadSmallOp (gHeadSmallOp (gHeadSmallOp 0 x) y) z)
+      (gHeadSmallOp (gHeadSmallOp x z) (gHeadSmallOp y z)) := by
   revert y z
   fin_cases x <;> decide
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem gHeadRel_left (x y z : Fin 37) :
-    gHeadRel x y → gHeadRel (gHeadFullOp x z) (gHeadFullOp y z) := by
+theorem gHeadRel_left (x y z : Fin 6) :
+    gHeadRel x y → gHeadRel (gHeadSmallOp x z) (gHeadSmallOp y z) := by
   revert y z
   fin_cases x <;> decide
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem gHeadRel_right (x y z : Fin 37) :
-    gHeadRel x y → gHeadRel (gHeadFullOp z x) (gHeadFullOp z y) := by
+theorem gHeadRel_right (x y z : Fin 6) :
+    gHeadRel x y → gHeadRel (gHeadSmallOp z x) (gHeadSmallOp z y) := by
   revert y z
   fin_cases x <;> decide
 
 theorem gHeadRel_sound {x y : Fin 37} (h : StateStep 0 gHeadFullOp x y) :
-    gHeadRel x y := by
+    gHeadRel (gHeadProjection x) (gHeadProjection y) := by
+  have hzero : gHeadProjection 0 = 0 := by decide
   induction h with
-  | root a b c => exact gHeadRel_root _ _ _
-  | left t _ ih => exact gHeadRel_left _ _ _ ih
-  | right t _ ih => exact gHeadRel_right _ _ _ ih
+  | root a b c =>
+      simp only [gHeadProjection_op, hzero]
+      exact gHeadRel_root _ _ _
+  | left t _ ih =>
+      simp only [gHeadProjection_op]
+      exact gHeadRel_left _ _ _ ih
+  | right t _ ih =>
+      simp only [gHeadProjection_op]
+      exact gHeadRel_right _ _ _ ih
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem gHeadRel_accept (x y : Fin 37) :
-    gHeadRel x y → gHeadFullAccept x = true → gHeadFullAccept y = true := by
+theorem gHeadRel_accept (x y : Fin 6) :
+    gHeadRel x y → gHeadSmallAccept x = true → gHeadSmallAccept y = true := by
   revert y
   fin_cases x <;> decide
 
@@ -1593,7 +1600,8 @@ theorem gHeadKernel_closed (x y : Fin 37) :
     StateStep 0 gHeadFullOp x y → gHeadFullAccept x = true →
       gHeadFullAccept y = true := by
   intro h
-  exact gHeadRel_accept x y (gHeadRel_sound h)
+  rw [gHeadProjection_accept x, gHeadProjection_accept y]
+  exact gHeadRel_accept _ _ (gHeadRel_sound h)
 
 set_option maxRecDepth 100000 in
 theorem gHeadKernel_arity (x : Fin 37) :
