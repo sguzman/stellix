@@ -21,4 +21,4 @@ Exact marked templates; H denotes one initial inert occurrence, application full
 | T13 | `((((SS)S)(S((S((S((SS)S))S))(SH))))S)` | 11 | 35 | 12000 |
 | T14 | `((((S(S(S(SS))))(S(S(SS))))(S(SS)))H)` | 12 | 21 | 12000 |
 
-The first twelve share a final S H argument inside an active right subtree, with varying pure prefixes; analyze the common shape before individual cases. T13 and T14 require separate inspection. No general completeness, novelty, or prize claim.
+T1–T12 share the exact shape L (S P (S H)) with pure L,P. T1–T9 have fixed L=S(SS)S and six-leaf P; T10–T12 have fixed P=S((SS)S)S and five-leaf L. T13 contains the same five-leaf P and a different enclosing context; T14 has an outer trailing H and the independent-tower family shape. These are syntactic groupings, not safety proofs. Analyze shared recurrence hypotheses first. No general completeness, novelty, or prize claim.
