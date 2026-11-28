@@ -413,3 +413,83 @@ mod protection_path_tests{
         }}
     }
 }
+
+/// Recognize a protected decorated Zachos tower. Its tags are S or inert
+/// holes: B(a)=S a, A(a,b)=S B(a) B(b), T(c,u)=S c u.
+/// Return whether any tag is a hole.
+fn decorated_tower(t:&Template)->Option<bool>{
+    fn tag(t:&Template)->Option<bool>{
+        match t{Template::S=>Some(false),Template::Hole(_)=>Some(true),_=>None}
+    }
+    fn unary(t:&Template)->Option<&Template>{
+        if let Template::App(l,r)=t{
+            if matches!(l.as_ref(),Template::S){return Some(r);}
+        }
+        None
+    }
+    let Template::App(l,r)=t else{return None;};
+    let x=unary(l)?;
+    if let Some(c)=tag(x){
+        return Some(c|decorated_tower(r)?);
+    }
+    Some(tag(unary(x)?)?|tag(unary(r)?)?)
+}
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub enum TowerProtection { AlwaysProtected, EventuallyUnsafe, OutsideDomain }
+/// Exact protection-only decision on decorated Zachos configurations:
+/// an active tower pair, surrounded by any number of frozen S tower contexts.
+/// A hole in either active tower is eventually exposed, but holes in the
+/// frozen normal towers never take part in a contraction. See proof notes.
+pub fn tower_protection(t:&Template)->TowerProtection{
+    if !t.protected(){return TowerProtection::EventuallyUnsafe;}
+    let mut cur=t;
+    loop{
+        let Template::App(l,r)=cur else{return TowerProtection::OutsideDomain;};
+        if let (Some(a),Some(b))=(decorated_tower(l),decorated_tower(r)){
+            return if a||b{TowerProtection::EventuallyUnsafe}else{TowerProtection::AlwaysProtected};
+        }
+        if let Template::App(s,v)=l.as_ref(){
+            if matches!(s.as_ref(),Template::S)&&decorated_tower(v).is_some(){cur=r;continue;}
+        }
+        return TowerProtection::OutsideDomain;
+    }
+}
+#[cfg(test)]
+mod decorated_tower_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn base(a:Template,b:Template)->Template{node(node(S,node(S,a)),node(S,b))}
+    fn all_towers(n:usize)->Vec<Template>{
+        if n==0{return [S,Hole(0)].into_iter().flat_map(|a|[S,Hole(0)].into_iter().map(move |b|base(a.clone(),b))).collect();}
+        let mut out=Vec::new();
+        for u in all_towers(n-1){for c in [S,Hole(0)]{out.push(node(node(S,c),u.clone()));}}
+        out
+    }
+    #[test] fn marked_active_towers_reach_unsafe_on_small_forced_orbits(){
+        let towers=(0..=2).flat_map(all_towers).collect::<Vec<_>>();
+        for a in &towers{for b in &towers{
+            let mut t=node(a.clone(),b.clone());
+            let expected=tower_protection(&t);
+            let mut found=false;
+            for _ in 0..40{
+                if !t.protected(){found=true;break;}
+                let p=t.redexes();assert_eq!(p.len(),1);
+                if expected==TowerProtection::AlwaysProtected{break;}
+                t=t.contract(&p[0],200000).unwrap();
+            }
+            assert_eq!(found,expected==TowerProtection::EventuallyUnsafe,"{a:?}, {b:?}");
+        }}
+    }
+    #[test] fn frozen_marked_towers_are_not_active_marks(){
+        let a=base(S,S);
+        let mut t=node(node(S,base(Hole(0),Hole(1))),node(a.clone(),a));
+        assert_eq!(tower_protection(&t),TowerProtection::AlwaysProtected);
+        for _ in 0..15{
+            assert!(t.protected());
+            let p=t.redexes();assert_eq!(p.len(),1);
+            t=t.contract(&p[0],200000).unwrap();
+            assert_eq!(tower_protection(&t),TowerProtection::AlwaysProtected);
+        }
+        assert_eq!(tower_protection(&node(S,Hole(0))),TowerProtection::OutsideDomain);
+    }
+}
