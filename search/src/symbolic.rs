@@ -878,3 +878,109 @@ mod symbolic_algebra_tests{
         assert_eq!(p,witnessed);assert_eq!(b,bad);
     }
 }
+
+/** Materialize the reachable deterministic algebra of W2-M summaries.
+    All hole labels have identical behavior; provide the alphabet size
+    explicitly. Budget exhaustion is None, not a proof of closure.
+    Summary = (pure, mask), exactly as in compositional_protection. */
+pub fn compositional_algebra(hole_labels:usize,max_states:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    use std::collections::HashMap;
+    type Summary=(bool,u64);
+    let norm=normalization_automaton();
+    let mut states:Vec<Summary>=Vec::new();
+    let mut ids:HashMap<Summary,usize>=HashMap::new();
+    let mut delta:Vec<Vec<usize>>=Vec::new();
+    fn intern(s:Summary,states:&mut Vec<Summary>,ids:&mut HashMap<Summary,usize>,
+              delta:&mut Vec<Vec<usize>>,cap:usize)->Option<usize>{
+        if let Some(&i)=ids.get(&s){return Some(i);}
+        if states.len()>=cap{return None;}
+        let i=states.len();states.push(s);ids.insert(s,i);
+        for row in delta.iter_mut(){row.push(usize::MAX);}
+        delta.push(vec![usize::MAX;i+1]);
+        Some(i)
+    }
+    fn combine(a:Summary,b:Summary,norm:&Automaton)->Summary{
+        let pure=a.0&&b.0;let mut mask=0u64;
+        for x in 0..38{if a.1&(1u64<<x)!=0{
+            for y in 0..38{if b.1&(1u64<<y)!=0{
+                let q=norm.delta[x][y];
+                if norm.accept[q]{mask|=1u64<<q;}
+            }}
+        }}
+        if pure||mask!=0{mask|=1u64<<30;}
+        (pure,mask)
+    }
+    let Some(s)=intern((true,(1u64<<norm.leaf)|(1u64<<30)),&mut states,&mut ids,&mut delta,max_states) else{return Ok(None);};
+    let holes=if hole_labels==0{vec![]}else{
+        let Some(h)=intern((false,1u64<<30),&mut states,&mut ids,&mut delta,max_states) else{return Ok(None);};
+        vec![h;hole_labels]
+    };
+    let mut i=0;
+    while i<states.len(){
+        for j in 0..=i{
+            for (l,r) in [(i,j),(j,i)]{
+                let sum=combine(states[l],states[r],&norm);
+                let Some(k)=intern(sum,&mut states,&mut ids,&mut delta,max_states) else{return Ok(None);};
+                delta[l][r]=k;
+            }
+        }
+        i+=1;
+    }
+    let accept=states.iter().map(|s|s.1!=0).collect();
+    let a=SymbolicAlgebra{algebra:Automaton{leaf:s,delta,accept},hole_states:holes};
+    a.validate()?;
+    Ok(Some(a))
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct CompositionalAudit{
+    pub states:usize,pub root_triples:usize,pub contextual_pairs:usize,
+    pub forward_crossings:usize,pub backward_crossings:usize,pub unsafe_accepting:usize,
+}
+/// Exact finite audit on the entire realized summary algebra, not bounded
+/// concrete tree enumeration. A successful audit proves two-sided invariance.
+pub fn audit_compositional(max_states:usize)->Result<Option<CompositionalAudit>,Error>{
+    let Some(a)=compositional_algebra(1,max_states)? else{return Ok(None);};
+    let n=a.algebra.accept.len();
+    let p=a.step_pairs()?;
+    let u=a.unsafe_states()?;
+    let mut report=CompositionalAudit{
+        states:n,root_triples:n.checked_mul(n).and_then(|v|v.checked_mul(n)).ok_or(Error::SizeOverflow)?,
+        contextual_pairs:0,forward_crossings:0,backward_crossings:0,unsafe_accepting:0,
+    };
+    for i in 0..n{
+        if u[i]&&a.algebra.accept[i]{report.unsafe_accepting+=1;}
+        for j in 0..n{if p[i][j]{
+            report.contextual_pairs+=1;
+            match (a.algebra.accept[i],a.algebra.accept[j]){
+                (true,false)=>report.forward_crossings+=1,
+                (false,true)=>report.backward_crossings+=1,
+                _=>{}
+            }
+        }}
+    }
+    Ok(Some(report))
+}
+#[cfg(test)]
+mod compositional_audit_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn exact_reachable_algebra_and_bidirectional_invariance(){
+        let report=audit_compositional(100).unwrap().unwrap();
+        assert_eq!(report,CompositionalAudit{states:51,root_triples:132651,
+            contextual_pairs:35,forward_crossings:0,backward_crossings:0,unsafe_accepting:0});
+        assert_eq!(audit_compositional(50),Ok(None));
+    }
+    #[test] fn materialized_recognizer_matches_direct_classifier(){
+        let a=compositional_algebra(2,100).unwrap().unwrap();
+        assert_eq!(a.protection_kernel().unwrap(),a.algebra.accept);
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![S,Hole(0),Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        for n in 1..=5{for t in trees(n){
+            assert_eq!(a.algebra.accept[a.eval(&t).unwrap()],compositional_protection(&t));
+        }}
+    }
+}
