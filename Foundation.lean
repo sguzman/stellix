@@ -906,6 +906,7 @@ theorem f3_permanently_protected : PermanentlyProtected f3Seed := by
   apply symbolic_certificate_sound f3Certificate
   decide
 
+#print axioms f3Certificate
 #print axioms f3_permanently_protected
 
 end Lemora.PureS
