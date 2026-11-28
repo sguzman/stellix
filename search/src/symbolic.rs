@@ -180,3 +180,88 @@ mod tests{
         }
     }
 }
+
+/// All states realized by pure-S normal forms, using N = S | S N | S N N.
+/// The accept mask is irrelevant; only the finite algebra is used.
+pub fn normal_form_states(a:&Automaton)->Result<Vec<bool>,Error>{
+    let n=a.validate()?;
+    let mut normal=vec![false;n];normal[a.leaf]=true;
+    loop{
+        let one=(0..n).filter(|&q|normal[q]).map(|q|a.delta[a.leaf][q]).collect::<Vec<_>>();
+        let mut next=normal.clone();
+        for p in one{
+            next[p]=true;
+            for q in 0..n{if normal[q]{next[a.delta[p][q]]=true;}}
+        }
+        if next==normal{return Ok(normal);}
+        normal=next;
+    }
+}
+/// Largest union of realized states that is forward closed and excludes
+/// every pure-S normal form. This is a sound, possibly incomplete divergence
+/// certificate, even if the supplied algebra is an imperfect transcription.
+pub fn certified_divergent_states(a:&Automaton)->Result<Vec<bool>,Error>{
+    let pairs=a.s_step_pairs()?;
+    let live=a.realized()?;
+    let mut may_normalize=normal_form_states(a)?;
+    let mut queue=VecDeque::from_iter((0..pairs.len()).filter(|&q|may_normalize[q]));
+    while let Some(b)=queue.pop_front(){
+        for p in 0..pairs.len(){
+            if pairs[p][b]&&!may_normalize[p]{may_normalize[p]=true;queue.push_back(p);}
+        }
+    }
+    Ok(live.into_iter().zip(may_normalize).map(|(l,m)|l&&!m).collect())
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum CertifiedClosure { Complete(Vec<Template>), Unsafe(Template), ErasureDiverges, Budget }
+/// A negative erased-normalization certificate rules out the combined finite
+/// protected closure property, not necessarily protection itself. No positive
+/// normalization conclusion is inferred from an absent certificate.
+pub fn explore_certified(a:&Automaton,start:&Template,max_states:usize,max_leaves:usize)->Result<CertifiedClosure,Error>{
+    if !start.protected(){return Ok(CertifiedClosure::Unsafe(start.clone()));}
+    let divergent=certified_divergent_states(a)?;
+    if divergent[a.eval(&start.erase())?]{return Ok(CertifiedClosure::ErasureDiverges);}
+    match explore(start,max_states,max_leaves)?{
+        Closure::Complete(ts)=>Ok(CertifiedClosure::Complete(ts)),
+        Closure::Unsafe(t)=>Ok(CertifiedClosure::Unsafe(t)),
+        Closure::Budget=>Ok(CertifiedClosure::Budget),
+    }
+}
+
+#[cfg(test)]
+mod normalization_certificate_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn spine_algebra()->Automaton{
+        let delta=(0..5).map(|l|(0..5).map(|r|if l==4||r==4{4}else if l==3||r==3||l==2{3}else{l+1}).collect()).collect();
+        Automaton{leaf:0,delta,accept:vec![false;5]}
+    }
+    #[test] fn exact_normal_form_state_grammar(){
+        let a=spine_algebra();
+        assert_eq!(normal_form_states(&a),Ok(vec![true,true,true,false,false]));
+        let mut b=a.clone();b.accept.fill(true);
+        assert_eq!(normal_form_states(&a),normal_form_states(&b));
+    }
+    #[test] fn redex_state_is_not_a_divergence_certificate(){
+        let a=spine_algebra();
+        assert_eq!(certified_divergent_states(&a),Ok(vec![false;5]));
+        let t=node(node(node(S,S),S),S);
+        assert!(matches!(explore_certified(&a,&t,10,10),Ok(CertifiedClosure::Complete(_))));
+        assert_eq!(explore_certified(&a,&t,0,10),Ok(CertifiedClosure::Budget));
+    }
+    #[test] fn unsafe_witness_survives_certificate_filter(){
+        let a=spine_algebra();
+        let t=node(node(node(S,Hole(0)),S),S);
+        assert!(matches!(explore_certified(&a,&t,10,10),Ok(CertifiedClosure::Unsafe(_))));
+    }
+    #[test] fn certificate_is_forward_closed_and_disjoint_from_normal_forms(){
+        // Exhaust every two-state algebra and either leaf state.
+        for mask in 0..16usize{for leaf in 0..2{
+            let a=Automaton{leaf,delta:(0..2).map(|i|(0..2).map(|j|(mask>>(2*i+j))&1).collect()).collect(),accept:vec![false;2]};
+            let d=certified_divergent_states(&a).unwrap();
+            let nf=normal_form_states(&a).unwrap();
+            let pairs=a.s_step_pairs().unwrap();
+            assert!((0..2).all(|p|!d[p]||(!nf[p]&&(0..2).all(|q|!pairs[p][q]||d[q]))));
+        }}
+    }
+}
