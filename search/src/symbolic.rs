@@ -577,3 +577,96 @@ mod complete_development_tests{
         assert!(matches!(exposure_trace(&node(S,Hole(0)),0,100),Ok(Exposure::SafeNormal(_))));
     }
 }
+
+/// Normal form whose application to ANY closed S term is nonnormalizing.
+/// State 30 in the published normalization algebra.
+pub fn exposure_probe()->Term{
+    let ss=app(Term::S,Term::S);
+    app(app(Term::S,app(Term::S,app(ss.clone(),Term::S))),ss)
+}
+/// Exact combined finite/protected closure test, by interpreting every
+/// inert hole as normalization state 30. No rewriting or expansion needed.
+/// Completeness relies on the published normalization theorem.
+pub fn finite_protected(t:&Template)->bool{
+    let a=normalization_automaton();
+    fn state(t:&Template,a:&Automaton)->usize{
+        match t{
+            Template::S=>a.leaf,
+            Template::Hole(_)=>30,
+            Template::App(l,r)=>a.delta[state(l,a)][state(r,a)],
+        }
+    }
+    a.accept[state(t,&a)]
+}
+/// Sound regular invariant for perpetual protection, including infinite
+/// trajectories: finite protected templates, hole-free terms, and frozen
+/// unary/binary S heads with recursively certified arguments.
+/// False is inconclusive, not a proof of reachable exposure.
+pub fn certified_permanent_protection(t:&Template)->bool{
+    let a=normalization_automaton();
+    // Return (probe state, hole-free, certified, frozen-head arity).
+    // A frozen-head arity is Some(0/1/2) iff its arguments are certified.
+    fn summary(t:&Template,a:&Automaton)->(usize,bool,bool,Option<u8>){
+        match t{
+            Template::S=>(a.leaf,true,true,Some(0)),
+            Template::Hole(_)=>(30,false,true,None),
+            Template::App(l,r)=>{
+                let (p,lp,ls,h)=summary(l,a);
+                let (q,rp,rs,_)=summary(r,a);
+                let state=a.delta[p][q];
+                let pure=lp&&rp;
+                let head=match h{Some(n) if n<2&&ls&&rs=>Some(n+1),_=>None};
+                (state,pure,a.accept[state]||pure||head.is_some(),head)
+            }
+        }
+    }
+    summary(t,&a).2
+}
+#[cfg(test)]
+mod probe_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn lift(t:&Term)->Template{
+        match t{Term::S=>S,Term::App(l,r)=>node(lift(l),lift(r))}
+    }
+    fn templates(n:usize)->Vec<Template>{
+        if n==1{return vec![S,Hole(0)];}
+        let mut out=Vec::new();
+        for i in 1..n{for l in templates(i){for r in templates(n-i){out.push(node(l.clone(),r));}}}
+        out
+    }
+    #[test] fn probe_is_normal_and_all_applications_reject(){
+        let a=normalization_automaton();let p=exposure_probe();
+        assert_eq!(p.leaves(),Ok(7));
+        assert!(p.redexes(super::super::Order::LeftOuter).is_empty());
+        assert_eq!(a.eval(&p),Ok(30));
+        assert!(a.delta[30].iter().all(|&q|!a.accept[q]));
+        assert!(a.delta[38].iter().all(|&q|q==38));
+        assert!(a.delta.iter().all(|r|r[38]==38));
+    }
+    #[test] fn probe_agrees_with_small_path_classifier(){
+        for n in 1..=7{for t in templates(n){
+            let verdict=classify_protection(&t,10000,10000).unwrap();
+            assert_ne!(verdict,ProtectionVerdict::Budget);
+            assert_eq!(finite_protected(&t),verdict==ProtectionVerdict::FiniteProtected,"{t:?}");
+        }}
+    }
+    #[test] fn frozen_context_certifies_infinite_safe_terms(){
+        let z=lift(&super::super::zachos_seed());
+        let t=node(node(S,Hole(0)),z);
+        assert!(!finite_protected(&t));
+        assert!(certified_permanent_protection(&t));
+        let unsafe_t=node(node(node(S,Hole(0)),S),S);
+        assert!(!certified_permanent_protection(&unsafe_t));
+    }
+    #[test] fn certificate_is_forward_closed_on_small_templates(){
+        for n in 1..=7{for t in templates(n){
+            if !certified_permanent_protection(&t){continue;}
+            assert!(t.protected());
+            for p in t.redexes(){
+                let u=t.contract(&p,10000).unwrap();
+                assert!(certified_permanent_protection(&u),"{t:?} -> {u:?}");
+            }
+        }}
+    }
+}
