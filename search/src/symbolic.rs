@@ -1477,3 +1477,113 @@ mod head_shield_algebra_tests{
         assert!(!c.certifies(&node(Hole(0),S)));
     }
 }
+
+
+/// Contract the unique head redex, if there is one, without reducing
+/// arguments. Return the address of the minimal three-argument prefix.
+fn symbolic_head_address(t:&Template)->Option<Vec<Side>>{
+    let mut cur=t;let mut addr=vec![];
+    loop{
+        if cur.root_args().is_some(){return Some(addr);}
+        match cur{Template::App(l,_)=>{cur=l;addr.push(Side::L);},_=>return None}
+    }
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum HeadProtection {
+    Certified{steps:usize,witness:Template},
+    Unsafe{steps:usize,witness:Template},
+    Unknown,
+}
+impl HeadShieldProtection{
+    /// Sound backwards closure on a bounded head path: a reachable
+    /// certified term implies safety of its predecessor by confluence
+    /// and persistence of exposure. A stalled head path is inconclusive.
+    pub fn head_predecessor(&self,start:&Template,max_steps:usize,cap:usize)->Result<HeadProtection,Error>{
+        let mut t=start.clone();
+        for steps in 0..=max_steps{
+            if !t.protected(){return Ok(HeadProtection::Unsafe{steps,witness:t});}
+            if self.certifies(&t){return Ok(HeadProtection::Certified{steps,witness:t});}
+            if steps==max_steps{return Ok(HeadProtection::Unknown);}
+            let Some(p)=symbolic_head_address(&t) else{return Ok(HeadProtection::Unknown);};
+            t=match t.contract(&p,cap){Ok(u)=>u,Err(Error::LeafLimit)=>return Ok(HeadProtection::Unknown),Err(e)=>return Err(e)};
+        }
+        Ok(HeadProtection::Unknown)
+    }
+}
+
+/// Exact states of the one-step contextual successors of a particular
+/// symbolic tree, not the existential state-pair graph of all trees.
+/// The root contribution uses the concrete three argument states.
+impl SymbolicAlgebra{
+    pub fn one_step_states(&self,t:&Template)->Result<Vec<bool>,Error>{
+        let n=self.validate()?;
+        // Summary holds original state, successor states, and the first
+        // two arguments on a left spine headed by S, when applicable.
+        struct Summary{q:usize,next:Vec<bool>,spine:Option<Vec<usize>>}
+        fn go(a:&SymbolicAlgebra,t:&Template,n:usize)->Result<Summary,Error>{
+            let d=&a.algebra.delta;
+            match t{
+                Template::S=>Ok(Summary{q:a.algebra.leaf,next:vec![false;n],spine:Some(vec![])}),
+                Template::Hole(i)=>Ok(Summary{q:*a.hole_states.get(*i).ok_or(Error::InvalidAutomaton)?,
+                    next:vec![false;n],spine:None}),
+                Template::App(l,r)=>{
+                    let l=go(a,l,n)?;let r=go(a,r,n)?;
+                    let mut next=vec![false;n];
+                    for i in 0..n{
+                        if l.next[i]{next[d[i][r.q]]=true;}
+                        if r.next[i]{next[d[l.q][i]]=true;}
+                    }
+                    let spine=match l.spine{
+                        Some(mut v) if v.len()<2=>{v.push(r.q);Some(v)}
+                        Some(v)=>{
+                            next[d[d[v[0]][r.q]][d[v[1]][r.q]]]=true;
+                            None
+                        }
+                        None=>None,
+                    };
+                    Ok(Summary{q:d[l.q][r.q],next,spine})
+                }
+            }
+        }
+        Ok(go(self,t,n)?.next)
+    }
+}
+#[cfg(test)]
+mod head_predecessor_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn remaining_two_nine_leaf_cases_have_certified_head_descendants(){
+        let c=HeadShieldProtection::new().unwrap();
+        let b=node(S,S);
+        let a=node(b.clone(),S);
+        let p=node(node(node(a,b.clone()),S),b.clone());
+        let q=node(node(node(node(node(S,b.clone()),S),S),S),b);
+        for (t,steps) in [(node(p,Hole(0)),10),(node(q,Hole(0)),11)]{
+            assert_eq!(t.leaves(),Ok(9));assert!(!c.certifies(&t));
+            assert_eq!(c.head_predecessor(&t,steps-1,1000),Ok(HeadProtection::Unknown));
+            match c.head_predecessor(&t,steps,1000).unwrap(){
+                HeadProtection::Certified{steps:k,witness}=>{
+                    assert_eq!(k,steps);assert_eq!(witness.leaves(),Ok(52));assert!(c.certifies(&witness));
+                }
+                other=>panic!("unexpected {other:?}"),
+            }
+        }
+    }
+    #[test] fn exact_one_step_summary_matches_concrete_successor_states(){
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![
+            vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false;3]},hole_states:vec![1,2]};
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![S,Hole(0),Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        for n in 1..=5{for t in trees(n){
+            let mut expected=vec![false;3];
+            for p in t.redexes(){
+                let u=t.contract(&p,1000).unwrap();expected[a.eval(&u).unwrap()]=true;
+            }
+            assert_eq!(a.one_step_states(&t),Ok(expected));
+        }}
+    }
+}
