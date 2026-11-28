@@ -2163,3 +2163,77 @@ mod unbounded_mark_tests{
         assert!(a.all_single_markings(0).unwrap().is_none());
     }
 }
+
+
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub enum OriginVerdict { Certified, Exposed, Unknown }
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct OriginClassification {
+    pub origins:Vec<OriginVerdict>,
+    pub rounds:usize,
+    pub dag_nodes:usize,
+}
+/// Classify single-origin markings on one labeled pure development orbit.
+/// Certified means a finite projection path enters the sound, inductive G
+/// language; Exposed means a finite projection path reaches an applied hole.
+/// Unknown is never a negative certificate. All node evaluations are cached.
+pub fn classify_origins(t:&Term,max_rounds:usize,max_nodes:usize)
+    ->Result<OriginClassification,Error>{
+    let g=HeadShieldProtection::new()?.materialize(1,300)?
+        .ok_or(Error::InvalidAutomaton)?.quotient()?;
+    let n=t.leaves()?;
+    let mut dag=OriginDag{nodes:vec![],ids:std::collections::HashMap::new(),cap:max_nodes};
+    let mut verdict=vec![OriginVerdict::Unknown;n];
+    let mut next=0;
+    let Some(mut root)=dag.load(t,&mut next) else{
+        return Ok(OriginClassification{origins:verdict,rounds:0,dag_nodes:dag.nodes.len()});
+    };
+    let mut vals:Vec<Vec<usize>>=vec![];
+    let mut seen=vec![false;n];let mut rounds=0;
+    loop{
+        // Interned application children always precede their parent.
+        while vals.len()<dag.nodes.len(){
+            let i=vals.len();
+            let v=match dag.nodes[i]{
+                OriginNode::Leaf(k)=>{
+                    let mut v=vec![g.algebra.leaf;n];v[k]=g.hole_states[0];v
+                }
+                OriginNode::App(l,r)=>(0..n).map(|k|g.algebra.delta[vals[l][k]][vals[r][k]]).collect()
+            };
+            vals.push(v);
+        }
+        dag.exposed(root,&mut seen);
+        for k in 0..n{
+            if verdict[k]==OriginVerdict::Unknown{
+                if seen[k]{verdict[k]=OriginVerdict::Exposed;}
+                else if g.algebra.accept[vals[root][k]]{verdict[k]=OriginVerdict::Certified;}
+            }
+        }
+        if verdict.iter().all(|v|*v!=OriginVerdict::Unknown)||rounds==max_rounds{break;}
+        let Some(new)=dag.develop(root,&mut std::collections::HashMap::new()) else{break;};
+        if new==root{break;}
+        root=new;rounds+=1;
+    }
+    Ok(OriginClassification{origins:verdict,rounds,dag_nodes:dag.nodes.len()})
+}
+#[cfg(test)]
+mod simultaneous_origin_classification_tests{
+    use super::*;
+    #[test] fn exposed_and_certified_origins_on_normalizing_example(){
+        let s=Term::S;
+        let t=app(app(app(s.clone(),s.clone()),s.clone()),s);
+        let r=classify_origins(&t,8,1000).unwrap();
+        assert_eq!(r.origins,vec![OriginVerdict::Exposed,OriginVerdict::Exposed,
+            OriginVerdict::Exposed,OriginVerdict::Certified]);
+        assert_eq!(classify_origins(&t,8,1).unwrap().origins,vec![OriginVerdict::Unknown;4]);
+    }
+    #[test] fn nine_leaf_hard_case_resolved_on_shared_orbit(){
+        let b=app(Term::S,Term::S);
+        let a=app(b.clone(),Term::S);
+        let t=app(app(app(app(a,b.clone()),Term::S),b),Term::S);
+        let r=classify_origins(&t,40,12000).unwrap();
+        assert_eq!(r.origins.len(),9);
+        assert_eq!(r.origins[8],OriginVerdict::Certified);
+        assert!(r.origins.iter().all(|v|*v!=OriginVerdict::Unknown));
+    }
+}
