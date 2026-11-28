@@ -29,3 +29,7 @@ W1 — Independent minimal exact rewriting model: Rust and Lean syntax/contextua
 W2 — Meaningful unresolved frontier: intrinsic fixed evaluation order or faithful multiway simulation without external universal control. Seek a concrete positive compiler or negative invariant matched to a precise notion, with separate encoder/detector/decoder conditions. Read sponsor scope before elevating results. Do not merely restate decidable termination or absence of K.
 
 W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new substantive results. Stop for owner review on credible full prize solution. No official submission or prize contact without separate approval; no paid compute. Current next task W0, focusing on controller separation and exact frontier in the new public development. No research solution claimed.
+
+## W0 controller audit
+
+[CONTROLLER_AUDIT.md](CONTROLLER_AUDIT.md): exact selected-trace scope, data-aware controller, leaf-split regular-event decidability, bounded-size S event reachability, and explicit open frontier. Next independent rewrite model.
