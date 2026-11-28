@@ -3133,3 +3133,153 @@ mod next_origin_frontier_campaign{
         assert_eq!(exposed+certified+rescued+unknown,13*divergent);
     }
 }
+
+
+/// W2-BO: bottom-up membership for the mutually recursive T14 grammar.
+/// R ::= X | V R | A; A ::= R R | S S R A | S A A;
+/// E ::= A H | E E; X = S V V, V = S(SS).
+pub fn t14_observation_grammar(cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    const PURE:u16=1;const H:u16=2;const S:u16=4;const B:u16=8;
+    const V:u16=16;const SV:u16=32;const X:u16=64;const R:u16=128;
+    const A:u16=256;const BR:u16=512;const SA:u16=1024;const E:u16=2048;
+    let has=|m:u16,b:u16|m&b!=0;
+    materialize_symbolic(vec![PURE|S,H],cap,|&l,&r|{
+        let mut m=0;
+        if has(l,PURE)&&has(r,PURE){m|=PURE;}
+        if has(l,S)&&has(r,S){m|=B;}
+        if has(l,S)&&has(r,B){m|=V;}
+        if has(l,S)&&has(r,V){m|=SV;}
+        if has(l,SV)&&has(r,V){m|=X|R;}
+        if has(l,V)&&has(r,R){m|=R;}
+        if has(l,B)&&has(r,R){m|=BR;}
+        if has(l,S)&&has(r,A){m|=SA;}
+        if (has(l,R)&&has(r,R))||(has(l,BR)&&has(r,A))||(has(l,SA)&&has(r,A)){m|=A|R;}
+        if (has(l,A)&&has(r,H))||(has(l,E)&&has(r,E)){m|=E;}
+        m
+    },|&m|has(m,PURE|H|E))
+}
+
+#[cfg(test)]
+mod t14_grammar_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn exact_t14_observation_grammar(){
+        let a=t14_observation_grammar(100).unwrap().unwrap();
+        assert_eq!(a.algebra.accept.len(),13);
+        assert_eq!(a.algebra.accept.iter().filter(|&&b|b).count(),12);
+        assert_eq!(a.observation_audit(),Ok(ObservationAudit{
+            head_pairs:6,argument_pairs:50,head_crossings:0,argument_crossings:0,bad_accepting:0}));
+        let m=a.quotient().unwrap();
+        assert_eq!(m.algebra.accept.len(),11);
+        assert_eq!(m.observation_audit(),Ok(ObservationAudit{
+            head_pairs:6,argument_pairs:41,head_crossings:0,argument_crossings:0,bad_accepting:0}));
+        let v=node(S,node(S,S));
+        let t=node(node(node(node(S,node(S,v.clone())),node(S,v.clone())),v),Hole(0));
+        assert_eq!(t.leaves().unwrap(),13);
+        let u=t.contract(&symbolic_head_address(&t).unwrap(),100).unwrap();
+        assert!(m.algebra.accept[m.eval(&u).unwrap()]);
+        let base=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=base.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        assert!(!c.algebra.accept[c.eval(&u).unwrap()]);
+    }
+}
+
+
+/// Extend the original unified seed by the independently sound T14 grammar.
+pub fn t14_extended_certificate(cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    let Some(u)=unified_frontier_certificate(cap)? else{return Ok(None);};
+    let Some(t)=t14_observation_grammar(cap)? else{return Ok(None);};
+    let t=t.quotient()?;
+    materialize_symbolic(vec![(u.algebra.leaf,t.algebra.leaf),(u.hole_states[0],t.hole_states[0])],
+        cap,|l,r|(u.algebra.delta[l.0][r.0],t.algebra.delta[l.1][r.1]),
+        |v|u.algebra.accept[v.0]||t.algebra.accept[v.1])
+}
+
+#[cfg(test)]
+mod t14_extended_tests{
+    use super::*;
+    #[test] fn exact_extended_compositional_certificate(){
+        let u=t14_extended_certificate(1000).unwrap().unwrap();
+        assert_eq!(u.algebra.accept.len(),93);
+        let u=u.quotient().unwrap();
+        assert_eq!(u.algebra.accept.len(),93);
+        let audit=u.observation_audit().unwrap();
+        assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0));
+        let c=u.compositional_closure(1000).unwrap().unwrap();
+        assert_eq!(c.algebra.accept.len(),107);
+        let c=c.quotient().unwrap();
+        assert_eq!(c.algebra.accept.len(),65);
+        assert_eq!(c.algebra.accept.iter().filter(|&&b|b).count(),64);
+        let v=node(Template::S,node(Template::S,Template::S));
+        let t=node(node(node(node(Template::S,node(Template::S,v.clone())),
+            node(Template::S,v.clone())),v),Template::Hole(0));
+        assert!(!c.algebra.accept[c.eval(&t).unwrap()]);
+        let reduct=t.contract(&symbolic_head_address(&t).unwrap(),100).unwrap();
+        assert!(c.algebra.accept[c.eval(&reduct).unwrap()]);
+    }
+}
+
+// W2-BS: finite D-family certificates, reconstructed from explicit grammar rules.
+// Each tuple is (name, original case IDs, grammar state count, binary productions,
+// unit productions, S flag, H flag, observation flag, expected states/pairs).
+// Grammar productions are independent; no equality between duplicated subtrees is assumed.
+pub fn d_family_observation_grammar(case:usize,cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    let (binary,unit,s,h,o):(&[(usize,usize,usize)],&[(usize,usize)],usize,usize,usize)=match case{
+        1|7 => (&[(0,0,2),(2,0,3),(0,3,4),(4,4,5),(0,5,6),(0,1,7),(6,7,8),(0,8,8),(2,8,8),(0,2,9),(9,8,8),(4,8,8),(9,0,10),(0,10,11),(11,8,8),(3,8,8),(10,8,8),(0,8,12),(0,12,13),(13,0,8),(8,8,8),(14,15,8),(6,7,16),(16,8,14),(8,8,17),(17,8,14),(14,8,14),(14,15,14),(7,8,15),(5,8,18),(18,15,19),(3,8,20),(4,8,21),(20,21,22),(22,15,19),(12,12,23),(23,21,24),(24,15,19),(19,8,19),(19,15,19),(25,25,25),(0,1,26)],&[(0,25),(25,26),(1,26),(8,26),(14,26),(15,26),(19,26)],0,1,26), // T1/T7; S,H,_4,_3,_2,_1,_0,_5,G,_6,_8,_7,_10,_9,J,K,_11,_12,_13,Phase,_15,_16,_14,_18,_17,Pure,O
+        2 => (&[(0,0,2),(2,0,3),(0,3,4),(4,2,5),(0,5,6),(0,1,7),(6,7,8),(0,8,8),(2,8,8),(0,2,9),(9,8,8),(4,8,8),(9,0,10),(0,10,11),(11,8,8),(3,8,8),(10,8,8),(0,8,12),(0,12,13),(13,0,8),(8,8,8),(14,15,8),(6,7,16),(16,8,14),(8,8,17),(17,8,14),(14,8,14),(14,15,14),(7,8,15),(5,8,18),(18,15,19),(3,8,20),(2,8,21),(20,21,22),(22,15,19),(12,12,23),(23,21,24),(24,15,19),(19,8,19),(19,15,19),(25,25,25),(0,1,26)],&[(0,25),(25,26),(1,26),(8,26),(14,26),(15,26),(19,26)],0,1,26), // T2; S,H,_4,_3,_2,_1,_0,_5,G,_6,_8,_7,_10,_9,J,K,_11,_12,_13,Phase,_15,_16,_14,_18,_17,Pure,O
+        3 => (&[(0,0,2),(2,0,3),(0,3,4),(0,4,5),(5,0,6),(0,6,7),(0,1,8),(7,8,9),(0,9,9),(2,9,9),(0,2,10),(10,9,9),(4,9,9),(10,0,11),(0,11,12),(12,9,9),(3,9,9),(11,9,9),(0,9,13),(0,13,14),(14,0,9),(9,9,9),(15,16,9),(7,8,17),(17,9,15),(9,9,18),(18,9,15),(15,9,15),(15,16,15),(8,9,16),(6,9,19),(19,16,20),(4,9,21),(21,13,22),(22,16,20),(3,13,23),(9,13,24),(23,24,25),(25,16,20),(14,14,26),(26,24,27),(27,16,20),(13,24,28),(14,24,29),(28,29,30),(30,16,20),(20,9,20),(20,16,20),(31,31,31),(0,1,32)],&[(0,31),(31,32),(1,32),(9,32),(15,32),(16,32),(20,32)],0,1,32), // T3; S,H,_5,_4,_3,_2,_1,_0,_6,G,_7,_9,_8,_11,_10,J,K,_12,_13,_14,Phase,_16,_15,_18,_19,_17,_21,_20,_23,_24,_22,Pure,O
+        4|6 => (&[(0,0,2),(2,2,3),(0,3,4),(4,0,5),(0,5,6),(0,1,7),(6,7,8),(0,8,8),(2,8,8),(0,2,9),(9,8,8),(2,0,10),(0,10,11),(11,8,8),(9,0,12),(0,12,13),(13,8,8),(10,8,8),(12,8,8),(0,8,14),(0,14,15),(15,0,8),(8,8,8),(16,17,8),(6,7,18),(18,8,16),(8,8,19),(19,8,16),(16,8,16),(16,17,16),(7,8,17),(5,8,20),(20,17,21),(3,8,22),(22,14,23),(23,17,21),(2,8,24),(14,24,25),(25,14,26),(26,17,21),(21,8,21),(21,17,21),(27,27,27),(0,1,28)],&[(0,27),(27,28),(1,28),(8,28),(16,28),(17,28),(21,28)],0,1,28), // T4/T6; S,H,_4,_3,_2,_1,_0,_5,G,_6,_8,_7,_10,_9,_12,_11,J,K,_13,_14,_15,Phase,_17,_16,_20,_19,_18,Pure,O
+        5 => (&[(0,0,2),(0,2,3),(3,0,4),(0,4,5),(5,0,6),(0,6,7),(0,1,8),(7,8,9),(0,9,9),(2,9,9),(3,9,9),(2,0,10),(0,10,11),(11,9,9),(5,9,9),(10,9,9),(4,9,9),(0,9,12),(0,12,13),(13,0,9),(9,9,9),(14,15,9),(7,8,16),(16,9,14),(9,9,17),(17,9,14),(14,9,14),(14,15,14),(8,9,15),(6,9,18),(18,15,19),(4,9,20),(20,12,21),(21,15,19),(2,9,22),(22,12,23),(23,12,24),(24,15,19),(9,12,25),(13,25,26),(26,12,27),(27,15,19),(12,12,28),(25,12,29),(28,29,30),(30,15,19),(19,9,19),(19,15,19),(31,31,31),(0,1,32)],&[(0,31),(31,32),(1,32),(9,32),(14,32),(15,32),(19,32)],0,1,32), // T5; S,H,_5,_4,_3,_2,_1,_0,_6,G,_8,_7,_10,_9,J,K,_11,_12,_13,Phase,_15,_14,_18,_17,_16,_21,_20,_19,_23,_24,_22,Pure,O
+        8|9 => (&[(0,0,2),(0,2,3),(3,0,4),(0,4,5),(5,5,6),(0,6,7),(0,1,8),(7,8,9),(0,9,9),(2,9,9),(3,9,9),(2,0,10),(0,10,11),(11,9,9),(5,9,9),(10,9,9),(4,9,9),(0,9,12),(0,12,13),(13,0,9),(9,9,9),(14,15,9),(7,8,16),(16,9,14),(9,9,17),(17,9,14),(14,9,14),(14,15,14),(8,9,15),(6,9,18),(18,15,19),(4,9,20),(5,9,21),(20,21,22),(22,15,19),(2,9,23),(23,12,24),(24,21,25),(25,15,19),(9,12,26),(13,26,27),(27,21,28),(28,15,19),(12,21,29),(26,21,30),(29,30,31),(31,15,19),(19,9,19),(19,15,19),(32,32,32),(0,1,33)],&[(0,32),(32,33),(1,33),(9,33),(14,33),(15,33),(19,33)],0,1,33), // T8/T9; S,H,_5,_4,_3,_2,_1,_0,_6,G,_8,_7,_10,_9,J,K,_11,_12,_13,Phase,_15,_16,_14,_19,_18,_17,_22,_21,_20,_24,_25,_23,Pure,O
+        10|11|12|13 => (&[(0,0,2),(2,0,3),(0,3,4),(4,0,5),(0,5,6),(0,1,7),(6,7,8),(0,8,8),(2,8,8),(0,2,9),(9,8,8),(4,8,8),(9,0,10),(0,10,11),(11,8,8),(3,8,8),(10,8,8),(0,8,12),(0,12,13),(13,0,8),(8,8,8),(14,15,8),(6,7,16),(16,8,14),(8,8,17),(17,8,14),(14,8,14),(14,15,14),(7,8,15),(5,8,18),(18,15,19),(3,8,20),(20,12,21),(21,15,19),(12,12,22),(22,12,23),(23,15,19),(19,8,19),(19,15,19),(24,24,24),(0,1,25)],&[(0,24),(24,25),(1,25),(8,25),(14,25),(15,25),(19,25)],0,1,25), // T10–T13; S,H,_4,_3,_2,_1,_0,_5,G,_6,_8,_7,_10,_9,J,K,_11,_12,_13,Phase,_15,_14,_17,_16,Pure,O
+        _=>return Err(Error::InvalidAutomaton)
+    };
+    let close=|mut m:u64|{loop{let old=m;for &(a,b) in unit{if m&(1u64<<a)!=0{m|=1u64<<b;}}if old==m{return m;}}};
+    materialize_symbolic(vec![close(1u64<<s),close(1u64<<h)],cap,|&l,&r|{
+        let mut m=0u64;
+        for &(a,b,c) in binary{if l&(1u64<<a)!=0&&r&(1u64<<b)!=0{m|=1u64<<c;}}
+        close(m)
+    },|&m|m&(1u64<<o)!=0)
+}
+#[cfg(test)]
+mod d_family_grammar_tests{
+    use super::*;
+    fn parse(t:&str)->Template{
+        fn go(b:&mut std::slice::Iter<'_,u8>)->Template{match b.next().copied().unwrap(){
+            b'S'=>Template::S,b'H'=>Template::Hole(0),b'('=>{let l=go(b);let r=go(b);assert_eq!(b.next(),Some(&b')'));node(l,r)},_=>panic!("invalid template")
+        }}
+        go(&mut t.as_bytes().iter())
+    }
+    #[test] fn all_thirteen_d_family_inputs_have_exact_observation_certificates(){
+        let cases=[
+            (1,"(((S(SS))S)((S(((SS)S)((SS)S)))(SH)))",1,30,35,296),
+            (2,"(((S(SS))S)((S((S((SS)S))(SS)))(SH)))",0,30,34,297),
+            (3,"(((S(SS))S)((S((S(S((SS)S)))S))(SH)))",0,38,50,488),
+            (4,"(((S(SS))S)((S((S((SS)(SS)))S))(SH)))",0,32,36,276),
+            (5,"(((S(SS))S)((S((S((S(SS))S))S))(SH)))",0,39,68,654),
+            (6,"(((S(SS))S)((S((S(((SS)S)S))S))(SH)))",1,32,36,276),
+            (7,"(((S(SS))S)((S(((S(SS))(SS))S))(SH)))",2,30,35,296),
+            (8,"(((S(SS))S)((S((((SS)S)(SS))S))(SH)))",3,40,69,691),
+            (9,"(((S(SS))S)((S((((S(SS))S)S)S))(SH)))",4,40,69,691),
+            (10,"(((S(SS))(SS))((S((S((SS)S))S))(SH)))",1,29,34,266),
+            (11,"((((SS)S)(SS))((S((S((SS)S))S))(SH)))",2,29,34,266),
+            (12,"((((S(SS))S)S)((S((S((SS)S))S))(SH)))",3,29,34,266),
+            (13,"((((SS)S)(S((S((S((SS)S))S))(SH))))S)",3,29,34,266),
+        ];
+        for (id,input,depth,n,hp,ap) in cases{
+            let a=d_family_observation_grammar(id,100).unwrap().unwrap();
+            assert_eq!(a.algebra.accept.len(),n);
+            assert_eq!(a.observation_audit(),Ok(ObservationAudit{head_pairs:hp,argument_pairs:ap,
+                head_crossings:0,argument_crossings:0,bad_accepting:0}));
+            let t=parse(input);assert_eq!(t.leaves().unwrap(),13);
+            let mut seen=HashSet::from([t.clone()]);let mut q=VecDeque::from([(t,0)]);
+            let mut hit=false;
+            while let Some((v,d))=q.pop_front(){
+                if a.algebra.accept[a.eval(&v).unwrap()]{hit=true;break;}
+                if d==depth{continue;}
+                for p in v.redexes(){if let Ok(u)=v.contract(&p,1000){if seen.insert(u.clone()){q.push_back((u,d+1));}}}
+            }
+            assert!(hit,"T{id} did not enter audited grammar");
+        }
+    }
+}
