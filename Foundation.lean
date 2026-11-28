@@ -1445,10 +1445,11 @@ theorem gSummaryProjection_eval (t : Template) :
   exact symbolic_eval_hom 0 1 gSummaryOp 0 1 gOp gSummaryProjection
     (by decide) (by decide) gSummaryProjection_op t
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem gSummary_accept (x : Fin 80) :
     (gSummaryValue x).mask ≠ 0 ↔ gAccept (gSummaryProjection x) := by
-  revert x
-  decide
+  fin_cases x <;> decide
 
 /-- Exact language equivalence with the compositional G calculation using
     the specified fixed normalization and head-kernel tables. -/
