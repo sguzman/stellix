@@ -683,4 +683,94 @@ theorem observation_parallel_closed {t u : Template} (h : Parallel t u)
 #print axioms observation_head_steps
 #print axioms observation_parallel_closed
 
+
+
+/-- A left prefix inherits observation safety: its head steps lift through
+    the final argument and all its arguments are also arguments of the whole. -/
+theorem observation_safe_left {l r : Template}
+    (h : ObservationSafe (.app l r)) : ObservationSafe l := by
+  let R : Template → Prop := fun t => ObservationSafe t ∨ ∃ a, ObservationSafe (.app t a)
+  have hc : ObservationClosed R := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro t ht hb
+      rcases ht with ht | ⟨a, ha⟩
+      · exact observation_safe_closed.1 t ht hb
+      · exact observation_safe_closed.1 _ ha (BadHead.more a hb)
+    · intro t u ht hs
+      rcases ht with ht | ⟨a, ha⟩
+      · exact Or.inl (observation_safe_closed.2.1 _ _ ht hs)
+      · exact Or.inr ⟨a, observation_safe_closed.2.1 _ _ ha (HeadStep.left a hs)⟩
+    · intro t b ht hb
+      rcases ht with ht | ⟨a, ha⟩
+      · exact Or.inl (observation_safe_closed.2.2 _ _ ht hb)
+      · exact Or.inl (observation_safe_closed.2.2 _ _ ha (SpineArgument.earlier a hb))
+  exact ⟨R, hc, Or.inr ⟨r, h⟩⟩
+
+theorem observation_safe_not_unsafe (t : Template) :
+    ObservationSafe t → ¬ Unsafe t := by
+  induction t with
+  | s => simp [Unsafe]
+  | hole i => simp [Unsafe]
+  | app l r il ir =>
+    intro ht hu
+    simp only [Unsafe] at hu
+    rcases hu with hh | hl | hr
+    · cases l with
+      | s => simp [isHole] at hh
+      | hole i => exact observation_safe_closed.1 _ ht (BadHead.applied i r)
+      | app a b => simp [isHole] at hh
+    · exact il (observation_safe_left ht) hl
+    · exact ir (observation_safe_closed.2.2 _ _ ht (SpineArgument.last l r)) hr
+
+theorem bad_head_unsafe {t : Template} (h : BadHead t) : Unsafe t := by
+  induction h with
+  | applied i r => exact Or.inl trivial
+  | more r hb ih => exact Or.inr (Or.inl ih)
+
+theorem spine_argument_unsafe_lift {t a u : Template}
+    (h : SpineArgument t a) (hs : SymbolicSteps a u) (hu : Unsafe u) :
+    ∃ v, SymbolicSteps t v ∧ Unsafe v := by
+  induction h with
+  | last l r => exact ⟨_, symbolic_steps_right l hs, Or.inr (Or.inr hu)⟩
+  | earlier r ha ih =>
+    obtain ⟨v, hv, hbad⟩ := ih
+    exact ⟨_, symbolic_steps_left hv r, Or.inr (Or.inl hbad)⟩
+
+def PermanentlyProtected (t : Template) : Prop :=
+  ∀ u, SymbolicSteps t u → ¬ Unsafe u
+
+theorem permanently_protected_observation_closed : ObservationClosed PermanentlyProtected := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht hb
+    exact ht t (SymbolicSteps.refl _) (bad_head_unsafe hb)
+  · intro t u ht hs v hv
+    exact ht v (SymbolicSteps.next (head_step_symbolic hs) hv)
+  · intro t a ht ha u hs hu
+    obtain ⟨v, hv, hbad⟩ := spine_argument_unsafe_lift ha hs hu
+    exact ht v hv hbad
+
+theorem observation_safe_steps {t u : Template} (hs : SymbolicSteps t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  induction hs with
+  | refl _ => exact ht
+  | next hstep hrest ih =>
+    exact ih (observation_parallel_closed (symbolic_step_parallel hstep) ht)
+
+/-- Exact observation characterization of arbitrary contextual protection. -/
+theorem observation_safe_iff_permanently_protected (t : Template) :
+    ObservationSafe t ↔ PermanentlyProtected t := by
+  constructor
+  · intro ht u hs
+    exact observation_safe_not_unsafe u (observation_safe_steps hs ht)
+  · intro ht
+    exact ⟨PermanentlyProtected, permanently_protected_observation_closed, ht⟩
+
+#print axioms observation_safe_left
+#print axioms observation_safe_not_unsafe
+#print axioms bad_head_unsafe
+#print axioms spine_argument_unsafe_lift
+#print axioms permanently_protected_observation_closed
+#print axioms observation_safe_steps
+#print axioms observation_safe_iff_permanently_protected
+
 end Lemora.PureS
