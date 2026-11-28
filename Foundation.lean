@@ -1008,40 +1008,14 @@ def exclusionTable : Array (Array (Fin 60)) := #[
   #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 56, 3, 3, 3, 3, 3]
 ]
 def exclusionOp (x y : Fin 60) : Fin 60 := (exclusionTable[x.val]!)[y.val]!
-def exclusionPairMask : Array Nat := #[0, 0, 0, 225534024649547784, 0, 0, 0, 0, 0, 0, 0, 2304, 0, 900719925474107520, 278528, 2214625280, 0, 0, 0, 0, 0, 70869090304, 0, 12582912, 0, 0, 0, 0, 0, 18014399046354432, 1107296256, 2147483648, 0, 0, 0, 0, 0, 141733920768, 0, 824633720832, 1099645845504, 2199291691008, 0, 0, 0, 43980465111040, 70368745226240, 158329674399744, 281474976710656, 562958543355904, 0, 0, 0, 9007199254740992, 0, 576460752303423488, 72057594037927936, 144115188075855872, 0, 0]
-abbrev exclusionRel (x y : Fin 60) : Prop := (exclusionPairMask[x.val]!).testBit y.val = true
-abbrev exclusionAccept (x : Fin 60) : Prop := (225179981368524800 : Nat).testBit x.val = true
 def exclusionGProjection : Array (Fin 26) := #[0, 1, 2, 3, 4, 5, 6, 1, 5, 4, 4, 5, 7, 1, 8, 9, 10, 11, 8, 12, 13, 14, 7, 7, 15, 16, 9, 17, 18, 4, 16, 19, 10, 20, 21, 22, 14, 10, 15, 15, 17, 18, 16, 23, 24, 23, 13, 24, 25, 20, 1, 4, 1, 3, 4, 1, 3, 3, 1, 1]
 def exclusionProject (x : Fin 60) : Fin 26 := exclusionGProjection[x.val]!
 
-/-- General abstract forward invariant: no assumption of safety or exactness
-    of the finite relation is necessary to exclude a target language. -/
-structure SymbolicForwardCertificate (Q : Type) where
-  s0 : Q
-  h0 : Q
-  op : Q → Q → Q
-  rel : Q → Q → Prop
-  accept : Q → Prop
-  root : ∀ x y z, rel (op (op (op s0 x) y) z) (op (op x z) (op y z))
-  left : ∀ a b r, rel a b → rel (op a r) (op b r)
-  right : ∀ a b l, rel a b → rel (op l a) (op l b)
-  closed : ∀ a b, rel a b → accept a → accept b
 
-theorem forward_certificate_step {Q : Type} (c : SymbolicForwardCertificate Q)
-    {t u : Template} (hs : SymbolicStep t u) :
-    c.rel (symbolicEval c.s0 c.h0 c.op t) (symbolicEval c.s0 c.h0 c.op u) := by
-  induction hs with
-  | root x y z => exact c.root _ _ _
-  | left r h ih => exact c.left _ _ _ ih
-  | right l h ih => exact c.right _ _ _ ih
-
-theorem forward_certificate_steps {Q : Type} (c : SymbolicForwardCertificate Q)
-    {t u : Template} (hs : SymbolicSteps t u)
-    (ht : c.accept (symbolicEval c.s0 c.h0 c.op t)) :
-    c.accept (symbolicEval c.s0 c.h0 c.op u) := by
-  induction hs with
-  | refl _ => exact ht
-  | next hstep hrest ih => exact ih (c.closed _ _ (forward_certificate_step c hstep) ht)
+/-- The product projection to the already verified F3 recurrence table. -/
+def exclusionFProjection : Array (Fin 23) := #[0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 7, 3, 9, 3, 3, 3, 10, 8, 7, 7, 7, 3, 8, 3, 11, 8, 7, 7, 7, 3, 3, 3, 7, 7, 8, 7, 7, 3, 7, 3, 3, 3, 12, 7, 7, 3, 3, 3, 3, 3, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+def exclusionProjectF (x : Fin 60) : Fin 23 := exclusionFProjection[x.val]!
+abbrev f3Core (x : Fin 23) : Prop := (1638400 : Nat).testBit x.val = true
 
 theorem symbolic_eval_hom {Q R : Type} (s h : Q) (op : Q → Q → Q)
     (s' h' : R) (op' : R → R → R) (f : Q → R)
@@ -1053,24 +1027,20 @@ theorem symbolic_eval_hom {Q R : Type} (s h : Q) (op : Q → Q → Q)
   | hole i => exact hh
   | app l r il ir => simp only [symbolicEval, hop, il, ir]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-def exclusionCertificate : SymbolicForwardCertificate (Fin 60) where
-  s0 := 0
-  h0 := 1
-  op := exclusionOp
-  rel := exclusionRel
-  accept := exclusionAccept
-  root := by
-    intro x
-    fin_cases x <;> decide
-  left := by
-    intro a
-    fin_cases a <;> decide
-  right := by
-    intro a
-    fin_cases a <;> decide
-  closed := by decide
+theorem f3_core_closed (x y : Fin 23) :
+    f3Rel x y → f3Core x → f3Core y := by
+  revert x y
+  decide
+
+theorem f3_core_steps {t u : Template} (hs : SymbolicSteps t u)
+    (ht : f3Core (symbolicEval 0 1 f3Op t)) :
+    f3Core (symbolicEval 0 1 f3Op u) := by
+  induction hs with
+  | refl _ => exact ht
+  | next hstep hrest ih =>
+    have hr := certificate_step f3Certificate hstep
+    change f3Rel (symbolicEval 0 1 f3Op _) (symbolicEval 0 1 f3Op _) at hr
+    exact ih (f3_core_closed _ _ hr ht)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -1080,34 +1050,50 @@ theorem exclusion_project_op (x y : Fin 60) :
   revert y
   fin_cases x <;> decide
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem exclusion_project_f_op (x y : Fin 60) :
+    exclusionProjectF (exclusionOp x y) =
+      f3Op (exclusionProjectF x) (exclusionProjectF y) := by
+  revert y
+  fin_cases x <;> decide
+
 theorem exclusion_project_eval (t : Template) :
     exclusionProject (symbolicEval 0 1 exclusionOp t) =
       symbolicEval 0 1 gOp t := by
   exact symbolic_eval_hom 0 1 exclusionOp 0 1 gOp exclusionProject
     (by decide) (by decide) exclusion_project_op t
 
+theorem exclusion_project_f_eval (t : Template) :
+    exclusionProjectF (symbolicEval 0 1 exclusionOp t) =
+      symbolicEval 0 1 f3Op t := by
+  exact symbolic_eval_hom 0 1 exclusionOp 0 1 f3Op exclusionProjectF
+    (by decide) (by decide) exclusion_project_f_op t
+
 theorem exclusion_disjoint (x : Fin 60) :
-    exclusionAccept x → ¬ gAccept (exclusionProject x) := by
+    f3Core (exclusionProjectF x) → ¬ gAccept (exclusionProject x) := by
   revert x
   decide
 
-/-- F3 cannot reach the language of the literal minimized G table. -/
+/-- F3 cannot reach the language of the literal minimized G table.
+    The three-state F3 core is closed by the already checked relation;
+    the synchronous product is used only for homomorphism checks. -/
 theorem f3_no_g_table_descendant {u : Template} (hs : SymbolicSteps f3Seed u) :
     ¬ gAccept (symbolicEval 0 1 gOp u) := by
-  have hseed : exclusionAccept (symbolicEval 0 1 exclusionOp f3Seed) := by decide
-  have hu := forward_certificate_steps exclusionCertificate hs hseed
-  change exclusionAccept (symbolicEval 0 1 exclusionOp u) at hu
+  have hseed : f3Core (symbolicEval 0 1 f3Op f3Seed) := by decide
+  have hu := f3_core_steps hs hseed
+  rw [← exclusion_project_f_eval u] at hu
   rw [← exclusion_project_eval u]
   exact exclusion_disjoint _ hu
 
-#print axioms forward_certificate_step
-#print axioms forward_certificate_steps
 #print axioms symbolic_eval_hom
-#print axioms exclusionCertificate
+#print axioms f3_core_closed
+#print axioms f3_core_steps
 #print axioms exclusion_project_op
+#print axioms exclusion_project_f_op
 #print axioms exclusion_project_eval
+#print axioms exclusion_project_f_eval
 #print axioms exclusion_disjoint
 #print axioms f3_no_g_table_descendant
-
 
 end Lemora.PureS
