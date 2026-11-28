@@ -1747,4 +1747,97 @@ theorem gHeadKernel_greatest (P : Fin 37 → Prop)
 #print axioms gHeadWitness_27_7
 #print axioms gHeadKernel_greatest
 
+
+/- W2-BH: exact finite head-first factorization of symbolic reachability. -/
+theorem head_steps_trans {a b c : Template}
+    (h : HeadSteps a b) (k : HeadSteps b c) : HeadSteps a c := by
+  induction h with
+  | refl t => exact k
+  | next hs ht ih => exact HeadSteps.next hs (ih k)
+
+theorem head_steps_sequential {a b : Template}
+    (h : HeadSteps a b) : SymbolicSteps a b := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl t
+  | next hs ht ih => exact SymbolicSteps.next (head_step_symbolic hs) ih
+
+/-- A finite head path can be pulled back through one pointwise parallel
+    spine reduction, potentially requiring extra head contractions. -/
+theorem spine_parallel_pull_head {u w : Template}
+    (h : HeadSteps u w) {v : Template} (hp : SpineParallel v u) :
+    ∃ v', HeadSteps v v' ∧ SpineParallel v' w := by
+  induction h generalizing v with
+  | refl t => exact ⟨v, HeadSteps.refl v, hp⟩
+  | next hs ht ih =>
+    obtain ⟨q, hq, hpar⟩ := spine_parallel_head hs hp
+    obtain ⟨r, hr, hsp⟩ := parallel_head_factor hpar
+    obtain ⟨v', hv', hfin⟩ := ih hsp
+    exact ⟨v', HeadSteps.next hq (head_steps_trans hr hv'), hfin⟩
+
+inductive SpineSteps : Template → Template → Prop where
+  | s : SpineSteps .s .s
+  | hole (i : ℕ) : SpineSteps (.hole i) (.hole i)
+  | append {a b r q : Template} : SpineSteps a b → SymbolicSteps r q →
+      SpineSteps (.app a r) (.app b q)
+
+theorem spine_steps_refl (t : Template) : SpineSteps t t := by
+  induction t with
+  | s => exact SpineSteps.s
+  | hole i => exact SpineSteps.hole i
+  | app l r il ir => exact SpineSteps.append il (SymbolicSteps.refl r)
+
+theorem spine_parallel_spine_steps {a b : Template} (h : SpineParallel a b) :
+    SpineSteps a b := by
+  induction h with
+  | s => exact SpineSteps.s
+  | hole i => exact SpineSteps.hole i
+  | append hl hr ih => exact SpineSteps.append ih (parallel_sequential hr)
+
+theorem spine_steps_trans {a b c : Template}
+    (h : SpineSteps a b) (k : SpineSteps b c) : SpineSteps a c := by
+  induction h generalizing c with
+  | s => cases k; exact SpineSteps.s
+  | hole i => cases k; exact SpineSteps.hole i
+  | append hl hr ih =>
+    cases k with
+    | append kl kr => exact SpineSteps.append (ih kl) (symbolic_steps_trans hr kr)
+
+theorem spine_steps_sequential {a b : Template} (h : SpineSteps a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | s => exact SymbolicSteps.refl _
+  | hole i => exact SymbolicSteps.refl _
+  | append hl hr ih =>
+    exact symbolic_steps_trans (symbolic_steps_left ih _) (symbolic_steps_right _ hr)
+
+/-- Head-first factorization for arbitrary finite symbolic reduction,
+    not only for one parallel round. -/
+theorem symbolic_steps_head_factor {t u : Template} (h : SymbolicSteps t u) :
+    ∃ v, HeadSteps t v ∧ SpineSteps v u := by
+  induction h with
+  | refl t => exact ⟨t, HeadSteps.refl t, spine_steps_refl t⟩
+  | next hs ht ih =>
+    obtain ⟨w, hw, htail⟩ := ih
+    obtain ⟨v, hv, hsp⟩ := parallel_head_factor (symbolic_step_parallel hs)
+    obtain ⟨q, hq, hsp'⟩ := spine_parallel_pull_head hw hsp
+    exact ⟨q, head_steps_trans hv hq,
+      spine_steps_trans (spine_parallel_spine_steps hsp') htail⟩
+
+theorem symbolic_steps_iff_head_factor (t u : Template) :
+    SymbolicSteps t u ↔ ∃ v, HeadSteps t v ∧ SpineSteps v u := by
+  constructor
+  · exact symbolic_steps_head_factor
+  · rintro ⟨v, hh, hs⟩
+    exact symbolic_steps_trans (head_steps_sequential hh) (spine_steps_sequential hs)
+
+#print axioms head_steps_trans
+#print axioms head_steps_sequential
+#print axioms spine_parallel_pull_head
+#print axioms spine_steps_refl
+#print axioms spine_parallel_spine_steps
+#print axioms spine_steps_trans
+#print axioms spine_steps_sequential
+#print axioms symbolic_steps_head_factor
+#print axioms symbolic_steps_iff_head_factor
+
 end Lemora.PureS
