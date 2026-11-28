@@ -1042,3 +1042,102 @@ mod compositional_minimization_tests{
         assert_eq!(q.protection_kernel().unwrap(),q.algebra.accept);
     }
 }
+
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct MarkUnionAudit {
+    pub states:usize,
+    pub transitions:usize,
+    pub violations:usize,
+}
+/// Exhaustively audit C(t[A,B]) iff C(t[A,S]) and C(t[S,B]).
+pub fn audit_mark_union(max_states:usize)->Result<Option<MarkUnionAudit>,Error>{
+    use std::collections::HashSet;
+    let Some(a)=minimal_compositional_algebra(100)? else{return Ok(None);};
+    let s=a.algebra.leaf;let h=a.hole_states[0];let d=&a.algebra.delta;
+    let mut states=vec![];
+    let mut seen=HashSet::new();
+    for t in [[s,s,s],[h,h,s],[h,s,h]]{
+        if seen.insert(t){states.push(t);}
+    }
+    if states.len()>max_states{return Ok(None);}
+    let mut i=0;
+    while i<states.len(){
+        for j in 0..=i{
+            for (l,r) in [(i,j),(j,i)]{
+                let x=states[l];let y=states[r];
+                let t=[d[x[0]][y[0]],d[x[1]][y[1]],d[x[2]][y[2]]];
+                if seen.insert(t){
+                    if states.len()==max_states{return Ok(None);}
+                    states.push(t);
+                }
+            }
+        }
+        i+=1;
+    }
+    let transitions=states.len().checked_mul(states.len()).ok_or(Error::SizeOverflow)?;
+    let f=&a.algebra.accept;
+    let violations=states.iter().filter(|t|f[t[0]]!=(f[t[1]]&&f[t[2]])).count();
+    Ok(Some(MarkUnionAudit{states:states.len(),transitions,violations}))
+}
+/// Addresses of individual marked occurrences not certified by C after
+/// erasing all other marks to S. An empty result certifies the full input
+/// by the mark-union theorem. A nonempty result is NOT an exposure witness.
+/// Evaluate unmarked subtrees once; propagate one finite context map per edge.
+pub fn uncertified_mark_addresses(t:&Template)->Result<Vec<Vec<Side>>,Error>{
+    let a=minimal_compositional_algebra(100)?.ok_or(Error::InvalidAutomaton)?;
+    let d=&a.algebra.delta;let s=a.algebra.leaf;let h=a.hole_states[0];
+    struct Annotated { q:usize,marked:bool,children:Option<Box<(Annotated,Annotated)>> }
+    fn build(t:&Template,s:usize,d:&[Vec<usize>])->Annotated{
+        match t{
+            Template::S=>Annotated{q:s,marked:false,children:None},
+            Template::Hole(_)=>Annotated{q:s,marked:true,children:None},
+            Template::App(l,r)=>{
+                let l=build(l,s,d);let r=build(r,s,d);
+                Annotated{q:d[l.q][r.q],marked:false,children:Some(Box::new((l,r)))}
+            }
+        }
+    }
+    fn visit(t:&Annotated,c:&[usize],d:&[Vec<usize>],f:&[bool],h:usize,
+             path:&mut Vec<Side>,out:&mut Vec<Vec<Side>>){
+        if t.marked&&!f[c[h]]{out.push(path.clone());}
+        if let Some(children)=&t.children{
+            let (l,r)=children.as_ref();
+            let cl=(0..c.len()).map(|q|c[d[q][r.q]]).collect::<Vec<_>>();
+            let cr=(0..c.len()).map(|q|c[d[l.q][q]]).collect::<Vec<_>>();
+            path.push(Side::L);visit(l,&cl,d,f,h,path,out);path.pop();
+            path.push(Side::R);visit(r,&cr,d,f,h,path,out);path.pop();
+        }
+    }
+    let root=build(t,s,d);let id=(0..d.len()).collect::<Vec<_>>();
+    let mut out=vec![];
+    visit(&root,&id,d,&a.algebra.accept,h,&mut vec![],&mut out);
+    Ok(out)
+}
+#[cfg(test)]
+mod mark_union_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn exact_union_audit(){
+        assert_eq!(audit_mark_union(1000),Ok(Some(MarkUnionAudit{states:101,transitions:10201,violations:0})));
+        assert_eq!(audit_mark_union(100),Ok(None));
+    }
+    #[test] fn independent_marks_locate_uncertified_occurrences(){
+        let t=node(node(node(S,Hole(0)),S),node(S,Hole(0)));
+        let addresses=uncertified_mark_addresses(&t).unwrap();
+        assert!(addresses.contains(&vec![Side::L,Side::L,Side::R]));
+        assert_eq!(addresses.is_empty(),compositional_protection(&t));
+        assert_eq!(uncertified_mark_addresses(&node(node(S,Hole(1)),Hole(2))),Ok(vec![]));
+    }
+    #[test] fn independent_mark_diagnostic_agrees_with_combined_classifier(){
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![S,Hole(0),Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        // Keep this modest: the public diagnostic also constructs its finite algebra.
+        for n in 1..=3{for t in trees(n){
+            assert_eq!(uncertified_mark_addresses(&t).unwrap().is_empty(),compositional_protection(&t));
+        }}
+    }
+}
