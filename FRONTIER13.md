@@ -41,3 +41,16 @@ Opaque-variable head traces of the P Z macros (Z treated as an inert atom, not r
 | T8,T9 | Z r (((S L0)Z)r), r=(Z(S Z))((S L0)Z) |
 
 All are finite head identities for arbitrary substituted Z by compatibility, even if Z itself has redexes: stop at the first use of Z as head. However several r contain Z in function position, unlike the original V grammar, so membership in a new protected recurrence class is not automatic. T13 enters D applied to S(S D)S with an extra suffix; T14 has a pure active prefix with trailing H and after four head contractions activates H as argument to a pure three-argument S prefix (not as function). Further analysis must prove observation closure or find exposure. No claim that finite safe traces imply permanent protection.
+
+
+## W2-BO — T14 permanent protection by a mutually recursive pure grammar
+
+Put B=SS, V=S B, X=S V V. T14 is S(S V)(S V)V H, whose first head contraction is X X H. Define two least pure tree languages R and A by the mutually recursive productions (application left associated):
+- R ::= X | V R | A.
+- A ::= R R | S S R A | S A A.
+
+All occurrences in a production are independent. R has S head of arity at least two, as does A. A has either arity at least three or the form S a b with a,b in A (arity two). Prove the latter assertion and closure under head contraction simultaneously by structural induction on grammar derivations. X and V r have arity two. In A=R R the left R has arity at least two, hence the application has arity at least three. If the left R is X, the root contraction X r -> (V r)(V r) belongs to A. If the left R is V u, then (V u)r -> (B r)(u r)=S S r (u r), with u r in A. If the left R is an A member of arity two, it is S a b and the contraction yields (a r)(b r) in A. If the left R is an A member of arity >=3, its head contraction remains A by induction, hence the full application's head contraction remains A=R R. The production S S r a contracts to S a (r a), with a and r a in A. The production S a b has arity two and no head contraction. This proves the structural assertions with no bound on terms or steps.
+
+Now let E ::= A H | E E, and let O contain every pure term, H, and every E term. Every E term has S head of arity >=3 by induction on its grammar derivation. For A H, if A has a head contraction it stays A, so the whole step remains E; otherwise A=S a b, a,b in A, and (S a b)H -> (a H)(b H) in E. For E E the head step takes place in the left E and remains E by induction. Every spine argument of A H is pure or H, and every spine argument of E E is inherited from its left child or is its right E child. Thus O is observation closed, contains no applied-hole head, and certifies permanent protection by the established observation theorem. Since X X is in A, X X H is in E, and the T14 predecessor is permanently protected by confluence and persistent unsafety.
+
+This is an unbounded analytical proof resolving T14, not merely a bounded safe trace. It does not establish whether T14 has a descendant in the older compact certificate C. Nine representative obligations remain, covering thirteen residual origins. The proof is not yet formalized in Lean or independently checked by a grammar automaton. Next materialize R/A/E as a regular recognizer and audit exact observation closure; then examine T1–T13. No novelty or prize claim.
