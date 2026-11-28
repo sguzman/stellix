@@ -2476,8 +2476,8 @@ pub fn frontier_head_family(i:usize,j:usize,h:Template)->Result<Template,Error>{
     let x=frontier_tower(j.checked_add(1).ok_or(Error::SizeOverflow)?);
     Ok(node(node(node(node(Template::S,x.clone()),node(z,x)),Template::S),h))
 }
-fn frontier_side(i:usize,j:usize,h:Template)->Result<Template,Error>{
-    let v=frontier_tower(j);let z=frontier_tower(i);
+fn frontier_side(i:usize,j:usize,k:usize,h:Template)->Result<Template,Error>{
+    let v=frontier_tower(k);let z=frontier_tower(i);
     let x=frontier_tower(j.checked_add(1).ok_or(Error::SizeOverflow)?);
     Ok(node(node(node(v,Template::S),node(node(z,x),Template::S)),h))
 }
@@ -2501,12 +2501,12 @@ mod frontier_head_macro_tests{
         for i in 0..=4{for j in 0..=4{
             let h=Hole(0);
             let t=frontier_head_family(i,j,h.clone()).unwrap();
-            let w=frontier_side(i,j,h.clone()).unwrap();
+            let w=frontier_side(i,j,j,h.clone()).unwrap();
             assert_eq!(head_steps(t,if i==0{6}else{5}),node(next(i,j,h.clone()),w.clone()));
             let k=node(node(node(frontier_tower(i),frontier_tower(j+1)),S),h.clone());
             assert_eq!(head_steps(k.clone(),if i==0{2}else{1}),next(i,j,h.clone()));
             if j>0{
-                assert_eq!(head_steps(w,3),node(k,frontier_side(i,j-1,h).unwrap()));
+                assert_eq!(head_steps(w,3),node(k,frontier_side(i,j,j-1,h).unwrap()));
             }else{
                 let u=head_steps(w,1);
                 assert!(qqq_shield(&u));
