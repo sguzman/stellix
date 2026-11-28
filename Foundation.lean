@@ -317,4 +317,26 @@ theorem duplicator_independent {z u v : Term}
 #print axioms independent_pair
 #print axioms duplicator_independent
 
+
+/-- A root contraction can create a second active head without inspecting
+    either of its two input subtrees. -/
+theorem activate_first (y z : Term) :
+    Step (app (app (app s (app s s)) y) z)
+      (app (app (app s s) z) (app y z)) :=
+  Step.root (app s s) y z
+
+theorem activate_second (y z : Term) :
+    Step (app (app (app s s) z) (app y z))
+      (app (app s (app y z)) (app z (app y z))) :=
+  Step.root s z (app y z)
+
+theorem activation_two_steps (y z : Term) :
+    Steps (app (app (app s (app s s)) y) z)
+      (app (app s (app y z)) (app z (app y z))) :=
+  Steps.next (activate_first y z) (Steps.next (activate_second y z) (Steps.refl _))
+
+#print axioms activate_first
+#print axioms activate_second
+#print axioms activation_two_steps
+
 end Lemora.PureS

@@ -104,6 +104,27 @@ A finite bottom-up automaton carries the tower and configuration summaries for $
 \end{proof}
 This domain permits arbitrarily many independent active redexes and nested duplication of nonnormalizing terms. It excludes general head activation, e.g.\ an arbitrary spine-one first argument of a root redex, whose output may have a newly active outer head. No general reachability or novelty claim is made. See \texttt{COMPOSITIONAL\_DOMAINS.md}.
 
+
+\section{Protected symbolic skeletons and finite head activation}
+Consider an application template over $S$ and labeled holes. Treat the holes as inert symbols for symbolic S reduction. Call a template protected if every hole is the entire template or a right child of an application. Suppose every symbolic descendant of a template $P$ is protected. Assign an arbitrary closed term $t_i$ to each initial hole label $i$, with exact future-state set $V_i$ in a fixed finite algebra.
+\begin{theorem}
+The exact future-state set of $P[t_i]$ is the union of setwise evaluations of all symbolic descendants of $P$, evaluating every occurrence of label $i$ independently by $V_i$. If the symbolic descendant set is finite, the union is effectively computable given the $V_i$.
+\end{theorem}
+\begin{proof}
+Track symbolic shape and hole contents. Protection implies that a concrete step outside holes depends only on the symbolic left spine and is a symbolic step. An internal step preserves that occurrence's membership in the descendant set of its original filling. Duplication copies actual contents and labels. Thus every concrete descendant is represented by one of the stated symbolic shapes with descendant fillings. Conversely perform the chosen symbolic trace before reducing any hole. Then every occurrence contains an unchanged copy of its initial filling, and arbitrary finite descendant paths in these disjoint occurrences can be interleaved. This realizes every setwise evaluation in the union.
+\end{proof}
+For a finite family of protected templates with finite protected descendant sets, include all descendant shapes in a regular grammar, linearizing their repeated holes so that slots are independent, and allow recursive domain fillings and the previously treated tower family. Linearization preserves finiteness because the symbolic shape graph is unchanged and each finite shape has finitely many labelings. The domain is forward closed by the symbolic decomposition and induction on grammar generation. Finite bottom-up matching states retain the proper slot summaries and compute exact future-state sets by the theorem. Thus relative backward-event languages and their safe complements are effectively regular. This is a sufficient construction, not a general characterization of S.
+For example, with $B=SS$ and $y,z$ each of the form $S$ or $Sa$ with arbitrary domain argument, the protected skeleton has two root contractions,
+\[
+ SByz\to SSz(yz)\to S(yz)(z(yz)).
+\]
+Write $L=\{s\}$, $B_0=d[L,L]$, $Y=V(y)$, $Z=V(z)$, $W=d[Y,Z]$. Its exact future-state set is
+\[
+ d[d[d[L,B_0],Y],Z]\ \cup\ d[d[B_0,Z],W]\
+ \cup\ d[d[L,W],d[Z,W]].
+\]
+The guards make the final applications underapplied, and the intermediate phase is in the previous guarded-duplication grammar. This adds bounded head activation even for nonnormalizing slot fillings. General unbounded symbolic closure or loss of protection remains unresolved. The specialized formula is implemented; the general symbolic explorer and full formalization remain future work. See \texttt{PROTECTED\_SKELETONS.md}.
+
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. The Lean statements formalize the state-pair correspondence and preservation of regular invariants; verification of the new statements is pending at this draft. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
 \begin{thebibliography}{9}

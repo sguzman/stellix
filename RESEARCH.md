@@ -57,3 +57,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-E compositional domains
 
 [COMPOSITIONAL_DOMAINS.md](COMPOSITIONAL_DOMAINS.md): exact regular safety for multiple independent redexes and guarded active duplication, including nonnormalizing arguments. General head activation remains open.
+
+## W2-F protected skeletons
+
+[PROTECTED_SKELETONS.md](PROTECTED_SKELETONS.md): general finite protected template extension principle and exact two-phase head activation. General symbolic explorer pending.

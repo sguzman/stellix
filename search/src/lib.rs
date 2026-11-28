@@ -631,7 +631,7 @@ mod config_tests{
 impl Automaton {
     /// Exact unrestricted future-state set for the regular compositional
     /// domain: tower configurations, underapplied S contexts, and one-shot
-    /// duplicators S S y z where y is S or S a.
+    /// duplicators S S y z and guarded two-phase activation S (S S) y z.
     pub fn compositional_states(&self,t:&Term,max_macros:usize)->Result<ConfigStates,Error>{
         let n=self.validate()?;
         fn go(a:&Automaton,t:&Term,n:usize,budget:usize)->Result<ConfigStates,Error>{
@@ -657,14 +657,22 @@ impl Automaton {
                 }
                 return Ok(Exact(v));
             }
-            if args.len()!=3||args[0]!=&Term::S{return Ok(Outside);}
+            if args.len()!=3{return Ok(Outside);}
             let y=args[1];let z=args[2];
-            if y!=&Term::S && !matches!(y,Term::App(l,_) if l.as_ref()==&Term::S){
-                return Ok(Outside);
-            }
+            let low=|t:&Term| t==&Term::S || matches!(t,Term::App(l,_) if l.as_ref()==&Term::S);
+            if !low(y){return Ok(Outside);}
+            let activate=args[0]==&app(Term::S,Term::S);
+            if args[0]!=&Term::S && !(activate&&low(z)){return Ok(Outside);}
             let vy=match go(a,y,n,budget)?{Exact(v)=>v,result=>return Ok(result)};
             let vz=match go(a,z,n,budget)?{Exact(v)=>v,result=>return Ok(result)};
             let b=a.combine(&unit,&unit);
+            if activate{
+                let yz=a.combine(&vy,&vz);
+                let before=a.combine(&a.combine(&a.combine(&unit,&b),&vy),&vz);
+                let middle=a.combine(&a.combine(&b,&vz),&yz);
+                let after=a.combine(&a.combine(&unit,&yz),&a.combine(&vz,&yz));
+                return Ok(Exact((0..n).map(|i|before[i]||middle[i]||after[i]).collect()));
+            }
             let before=a.combine(&a.combine(&b,&vy),&vz);
             // After contraction, the two copies can independently follow
             // arbitrary descendant paths. Contracting immediately suffices.
@@ -719,8 +727,56 @@ mod compositional_tests {
     }
     #[test] fn interaction_outside_domain(){
         let a=size(20);
-        // S (S S) S S has neither a K tower pair nor the guarded duplicator shape.
-        let t=app(app(app(s(),app(s(),s())),s()),s());
+        // Here the first argument has a different shape from either guard.
+        let t=app(app(app(s(),app(s(),app(s(),s()))),s()),s());
         assert_eq!(a.compositional_states(&t,100),Ok(ConfigStates::Outside));
+    }
+}
+
+#[cfg(test)]
+mod activation_tests{
+    use super::*;
+    fn s()->Term{Term::S}
+    fn activation(y:Term,z:Term)->Term{app(app(app(s(),app(s(),s())),y),z)}
+    fn finite_states(a:&Automaton,t:&Term)->Vec<bool>{
+        let mut seen=HashSet::from([t.clone()]);
+        let mut todo=VecDeque::from([t.clone()]);
+        let mut out=vec![false;a.accept.len()];
+        while let Some(t)=todo.pop_front(){
+            out[a.eval(&t).unwrap()]=true;
+            for p in t.redexes(Order::LeftOuter){
+                let u=t.contract(&p,1000).unwrap();
+                if seen.insert(u.clone()){todo.push_back(u);}
+            }
+        }
+        out
+    }
+    #[test] fn two_phase_all_four_guard_shapes(){
+        let n=32;
+        let a=Automaton{leaf:1,delta:(0..n).map(|i|(0..n).map(|j|(i+j).min(n-1)).collect()).collect(),accept:vec![false;n]};
+        let inner=app(app(app(s(),s()),s()),s());
+        for y in [s(),app(s(),inner.clone())]{
+            for z in [s(),app(s(),inner.clone())]{
+                let t=activation(y.clone(),z);
+                assert_eq!(a.compositional_states(&t,100),Ok(ConfigStates::Exact(finite_states(&a,&t))));
+            }
+        }
+    }
+    #[test] fn head_activation_preserves_domain_with_infinite_component(){
+        let a=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![true,false]};
+        let t=activation(s(),app(s(),zachos_seed()));
+        let u=t.contract(&[],1000).unwrap();
+        let v=u.contract(&[],1000).unwrap();
+        for w in [&t,&u,&v]{assert!(matches!(a.compositional_states(w,100),Ok(ConfigStates::Exact(_))));}
+        let ConfigStates::Exact(x)=a.compositional_states(&t,100).unwrap() else{panic!()};
+        let ConfigStates::Exact(y)=a.compositional_states(&u,100).unwrap() else{panic!()};
+        assert!(y.iter().enumerate().all(|(i,b)|!*b||x[i]));
+    }
+    #[test] fn two_phase_sizes(){
+        let n=32;
+        let a=Automaton{leaf:1,delta:(0..n).map(|i|(0..n).map(|j|(i+j).min(n-1)).collect()).collect(),accept:vec![false;n]};
+        let t=activation(s(),app(s(),s()));
+        let ConfigStates::Exact(v)=a.compositional_states(&t,100).unwrap() else{panic!()};
+        assert_eq!(v.iter().enumerate().filter_map(|(i,b)|b.then_some(i)).collect::<Vec<_>>(),vec![6,7,9]);
     }
 }
