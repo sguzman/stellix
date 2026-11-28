@@ -3150,6 +3150,7 @@ mod next_origin_frontier_campaign{
         }
         let (mut total,mut divergent,mut exposed,mut certified,mut rescued,mut unknown)=(0usize,0usize,0usize,0usize,0usize,0usize);
         let mut examples=Vec::new();
+        let mut unknown_by_origin=vec![0usize;14];
         for i in 1..14{for (l,p) in &trees[i]{for (r,q) in &trees[14-i]{
             total+=1;
             if a.accept[a.delta[*p][*q]]{continue;}
@@ -3171,13 +3172,14 @@ mod next_origin_frontier_campaign{
                         }
                         if hit{rescued+=1;}else{
                             unknown+=1;
-                            if examples.len()<32{examples.push((k,v.rounds,v.dag_nodes,t.clone()));}
+                            unknown_by_origin[k]+=1;
+                            examples.push((k,v.rounds,v.dag_nodes,t.clone()));
                         }
                     }
                 }
             }
         }}}
-        eprintln!("frontier14 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown}");
+        eprintln!("frontier14 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown} unknown_by_origin={unknown_by_origin:?}");
         for (origin,rounds,nodes,tree) in examples{
             eprintln!("frontier14 unknown origin={origin} rounds={rounds} nodes={nodes} tree={tree:?}");
         }
