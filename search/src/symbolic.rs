@@ -1587,3 +1587,166 @@ mod head_predecessor_tests{
         }}
     }
 }
+
+
+/// Exhaustive reachable-state closure with an explicit state budget.
+/// None means construction exhausted its budget, not language emptiness.
+fn materialize_symbolic<T:Clone+Eq+std::hash::Hash>(
+    constants:Vec<T>,cap:usize,combine:impl Fn(&T,&T)->T,
+    accepts:impl Fn(&T)->bool,
+)->Result<Option<SymbolicAlgebra>,Error>{
+    use std::collections::HashMap;
+    fn intern<T:Clone+Eq+std::hash::Hash>(t:T,cap:usize,states:&mut Vec<T>,
+        ids:&mut HashMap<T,usize>,delta:&mut Vec<Vec<usize>>)->Option<usize>{
+        if let Some(&i)=ids.get(&t){return Some(i);}
+        if states.len()>=cap{return None;}
+        let i=states.len();ids.insert(t.clone(),i);states.push(t);
+        for row in delta.iter_mut(){row.push(usize::MAX);}
+        delta.push(vec![usize::MAX;i+1]);Some(i)
+    }
+    let mut states=vec![];let mut ids=HashMap::new();let mut delta=vec![];
+    let mut cs=vec![];
+    for t in constants{
+        let Some(i)=intern(t,cap,&mut states,&mut ids,&mut delta) else{return Ok(None);};
+        cs.push(i);
+    }
+    let mut i=0;
+    while i<states.len(){
+        for j in 0..=i{
+            for (l,r) in [(i,j),(j,i)]{
+                let t=combine(&states[l],&states[r]);
+                let Some(k)=intern(t,cap,&mut states,&mut ids,&mut delta) else{return Ok(None);};
+                delta[l][r]=k;
+            }
+        }
+        i+=1;
+    }
+    let leaf=*cs.first().ok_or(Error::InvalidAutomaton)?;
+    let accept=states.iter().map(accepts).collect();
+    let a=SymbolicAlgebra{algebra:Automaton{leaf,delta,accept},hole_states:cs[1..].to_vec()};
+    a.validate()?;Ok(Some(a))
+}
+impl HeadShieldProtection{
+    /// Explicit reachable bottom-up automaton for G (W2-S).
+    pub fn materialize(&self,hole_labels:usize,cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+        let h=&self.head;let a=&self.norm;
+        let mut constants=vec![(true,(1u64<<a.leaf)|(1u64<<30),h.leaf)];
+        constants.extend(std::iter::repeat((false,1u64<<30,h.leaf)).take(hole_labels));
+        materialize_symbolic(constants,cap,|&(lp,lm,lh),&(rp,rm,rh)|{
+            let mut mask=0u64;
+            for x in 0..38{if lm&(1u64<<x)!=0{
+                for y in 0..38{if rm&(1u64<<y)!=0{
+                    let q=a.delta[x][y];if a.accept[q]{mask|=1u64<<q;}
+                }}
+            }}
+            let pure=lp&&rp;
+            if pure||mask!=0||(lm!=0&&rm!=0&&h.accept[lh]){mask|=1u64<<30;}
+            (pure,mask,h.delta[lh][rh])
+        },|t|t.1!=0)
+    }
+}
+impl SymbolicAlgebra{
+    /// Exact Pre(L) or L union Pre(L), with a cap on reachable summaries.
+    /// Every summary retains the current state, exact one-step successor
+    /// states and the actual short S-headed spine. No abstract path lifting.
+    pub fn preimage(&self,include_zero:bool,cap:usize)->Result<Option<Self>,Error>{
+        let n=self.validate()?;let d=&self.algebra.delta;let f=&self.algebra.accept;
+        type Summary=(usize,Vec<bool>,Option<Vec<usize>>);
+        let mut constants:Vec<Summary>=vec![(self.algebra.leaf,vec![false;n],Some(vec![]))];
+        constants.extend(self.hole_states.iter().map(|&q|(q,vec![false;n],None)));
+        materialize_symbolic(constants,cap,|l,r|{
+            let mut next=vec![false;n];
+            for i in 0..n{
+                if l.1[i]{next[d[i][r.0]]=true;}
+                if r.1[i]{next[d[l.0][i]]=true;}
+            }
+            let spine=match &l.2{
+                Some(v) if v.len()<2=>{let mut v=v.clone();v.push(r.0);Some(v)}
+                Some(v)=>{next[d[d[v[0]][r.0]][d[v[1]][r.0]]]=true;None}
+                None=>None,
+            };
+            (d[l.0][r.0],next,spine)
+        },|t| (include_zero&&f[t.0])||t.1.iter().zip(f).any(|(&x,&y)|x&&y))
+    }
+    /// Acceptance-preserving congruence quotient. For a realized algebra,
+    /// this is the minimal deterministic recognizing algebra.
+    pub fn quotient(&self)->Result<Self,Error>{
+        use std::collections::HashMap;
+        let n=self.validate()?;let a=&self.algebra;
+        let mut part=a.accept.iter().map(|&b|usize::from(b)).collect::<Vec<_>>();
+        loop{
+            let mut ids=HashMap::new();let mut next=Vec::with_capacity(n);
+            for i in 0..n{
+                let mut sig=vec![part[i]];
+                sig.extend((0..n).map(|j|part[a.delta[i][j]]));
+                sig.extend((0..n).map(|j|part[a.delta[j][i]]));
+                let id=ids.len();next.push(*ids.entry(sig).or_insert(id));
+            }
+            let stable=next.iter().enumerate().all(|(i,&p)|(0..n).all(|j|
+                (p==next[j])==(part[i]==part[j])));
+            part=next;if stable{break;}
+        }
+        let k=part.iter().copied().max().ok_or(Error::InvalidAutomaton)?+1;
+        let mut reps=vec![usize::MAX;k];
+        for i in 0..n{if reps[part[i]]==usize::MAX{reps[part[i]]=i;}}
+        let q=Self{algebra:Automaton{
+            leaf:part[a.leaf],accept:reps.iter().map(|&i|a.accept[i]).collect(),
+            delta:reps.iter().map(|&i|reps.iter().map(|&j|part[a.delta[i][j]]).collect()).collect()},
+            hole_states:self.hole_states.iter().map(|&i|part[i]).collect()};
+        q.validate()?;
+        for i in 0..n{
+            if a.accept[i]!=q.algebra.accept[part[i]]{return Err(Error::InvalidAutomaton);}
+            for j in 0..n{
+                if part[a.delta[i][j]]!=q.algebra.delta[part[i]][part[j]]{return Err(Error::InvalidAutomaton);}
+            }
+        }
+        Ok(q)
+    }
+    /// Exact L union Pre(L)=L test, not an approximation from a bounded
+    /// sample of trees. A rejecting-to-accepting pair has a concrete witness.
+    pub fn backward_closed(&self)->Result<bool,Error>{
+        let p=self.step_pairs()?;let f=&self.algebra.accept;
+        Ok(!p.iter().enumerate().any(|(i,row)|!f[i]&&row.iter().enumerate()
+            .any(|(j,&b)|b&&f[j])))
+    }
+}
+#[cfg(test)]
+mod materialized_preimage_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn head_shield_and_first_preimage_counts(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap();
+        assert_eq!(g.algebra.accept.len(),225);
+        assert_eq!(g.algebra.accept.iter().filter(|&&x|x).count(),189);
+        let q=g.quotient().unwrap();
+        assert_eq!(q.algebra.accept.len(),26);
+        assert!(!q.backward_closed().unwrap());
+        let p=q.preimage(true,1500).unwrap().unwrap();
+        assert_eq!(p.algebra.accept.len(),1379);
+        assert_eq!(p.algebra.accept.iter().filter(|&&x|x).count(),1277);
+        let p=p.quotient().unwrap();
+        assert_eq!(p.algebra.accept.len(),57);
+        assert!(p.preimage(true,1500).unwrap().is_none());
+    }
+    #[test] fn materialized_exact_and_reflexive_preimages(){
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![
+            vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]},hole_states:vec![1,2]};
+        let p=a.preimage(false,5000).unwrap().unwrap();
+        let r=a.preimage(true,5000).unwrap().unwrap();
+        let m=r.quotient().unwrap();
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![S,Hole(0),Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        for n in 1..=5{for t in trees(n){
+            let hit=t.redexes().iter().any(|p|a.algebra.accept[a.eval(&t.contract(p,1000).unwrap()).unwrap()]);
+            let zero=a.algebra.accept[a.eval(&t).unwrap()];
+            assert_eq!(p.algebra.accept[p.eval(&t).unwrap()],hit);
+            assert_eq!(r.algebra.accept[r.eval(&t).unwrap()],hit||zero);
+            assert_eq!(m.algebra.accept[m.eval(&t).unwrap()],hit||zero);
+        }}
+        assert!(a.preimage(true,1).unwrap().is_none());
+    }
+}
