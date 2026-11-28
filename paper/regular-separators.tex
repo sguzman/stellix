@@ -70,6 +70,24 @@ The tuple $(q_n,c_n,P_n,M_n)$ ranges over a finite space and evolves determinist
 \end{proof}
 This restricted decision result does not prove that the infinite orbit language is regular, that every negative instance has a regular inductive separator, or that arbitrary inputs have finite macro descriptions. The complete orbit and automaton proofs are informal; supporting tower lemmas are in Lean with new CI pending. See \texttt{ZACHOS\_EVENTS.md}.
 
+
+\section{A regular domain with complete inductive separators}
+Use the same towers and define the regular tree grammar
+$K::=\operatorname{App}(T,T)\mid\operatorname{App}(\operatorname{App}(S,T),K)$,
+$T::=A\mid\operatorname{App}(B,T)$, with fixed terms $A,B$ as above. The active pair has spine three, the wrapper spine two with left child of spine one. The grammar is unambiguous, and the tower index is unique. Every configuration has exactly one redex. An active pair $T_kT_l$ with $k>0$ steps to $F_{T_l}(T_{k-1}T_l)$; with $k=0$ it steps to $T_{l+1}T_{l+1}$. Wrappers only lift the unique hole step. Hence $K$ is forward closed.
+\begin{theorem}
+For every regular event language $H$, the language
+\[
+ \{t\in K:\text{no contextual descendant of }t\text{ belongs to }H\}
+\]
+is effectively regular and forward closed. Every negative regular-event instance on $K$ therefore admits a regular inductive separator.
+\end{theorem}
+\begin{proof}
+The tower summary $U_k=(q_k,P_k,M_k)$ from the preceding section is finite and its update on $BT_k$ is deterministic. The exact states visited by $T_kT_l$ through its countdown are $M_k(q_l)$. Its endpoint is $F_{T_l}^{k}(AT_l)$, whose subsequent macro tuple is $(q_l,P_k(q_l),P_l,M_l)$ in the order (tower, context map, powers, offset sets). Iterating the finite macro update until repetition and collecting the visited states, then taking their union with $M_k(q_l)$, gives the exact future-state set of the active pair, a computable finite function of $U_k,U_l$. A wrapper $F_{T_r}$ maps the future-state set of its child by $f_{q_r}$, since all rewriting lies in the hole.
+A finite bottom-up recognizer carries fixed-term shape flags, optional tower summary, optional partial-wrapper state, and optional configuration future-state set. The grammar determines each binary transition; the active-pair table is computable by finite macro repetition. Accept exactly configurations whose future-state set misses the accepting states of $H$. This recognizes the displayed language. It is disjoint from $H$ by reflexivity and closed under reduction by transitivity and closure of $K$.
+\end{proof}
+The result is relative to $K$, not the set of all S terms, and does not imply regularity of a single seed's exact orbit. The Rust evaluator computes the finite table entries on demand rather than materializing the entire automaton. Supporting Lean drafts establish structural closure and existence of a successor; the full automata construction remains an informal proof.
+
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. The Lean statements formalize the state-pair correspondence and preservation of regular invariants; verification of the new statements is pending at this draft. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
 \begin{thebibliography}{9}

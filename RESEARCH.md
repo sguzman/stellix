@@ -49,3 +49,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-C exact infinite orbit
 
 [ZACHOS_EVENTS.md](ZACHOS_EVENTS.md): finite macro-state algorithm deciding arbitrary regular events on the unique infinite Zachos orbit. Orbit recurrence attributed to inspected prior work. General separator completeness remains unresolved.
+
+## W2-D tower configuration safety
+
+[ZACHOS_CONFIGURATIONS.md](ZACHOS_CONFIGURATIONS.md): exact regular backward-event complement on a forward-closed infinite tower domain, effective separators for every negative instance in the domain. General S remains open.

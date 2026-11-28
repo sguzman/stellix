@@ -437,7 +437,7 @@ impl Automaton {
     }
     fn zachos_advance(&self,m:&ZachosMacro)->(Vec<bool>,ZachosMacro){
         let n=self.accept.len();
-        let d=|a,b|self.delta[a][b];
+        let d=|a:usize,b:usize|self.delta[a][b];
         let b=d(self.leaf,self.leaf);
         let a=d(d(self.leaf,b),b);
         let q=d(b,m.tower);
@@ -506,5 +506,124 @@ mod zachos_tests {
             accept:(0..n).map(|i|i==14).collect()};
         assert!(!a.accept[a.eval(&zachos_seed()).unwrap()]);
         assert_eq!(a.zachos_event(10),Ok(Reach::Yes));
+    }
+}
+
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum ConfigStates { Outside, Budget, Exact(Vec<bool>) }
+
+impl Automaton {
+    /// Future detector states on the entire forward-closed tower configuration
+    /// family, not only on the original Zachos seed.
+    pub fn zachos_config_states(&self,t:&Term,max_macros:usize)->Result<ConfigStates,Error>{
+        let n=self.validate()?;
+        let b=app(Term::S,Term::S);
+        let a=app(app(Term::S,b.clone()),b.clone());
+        fn tower_index(t:&Term,a:&Term,b:&Term)->Option<usize>{
+            let mut k=0usize;
+            let mut cur=t;
+            loop{
+                if cur==a{return Some(k);}
+                match cur{
+                    Term::App(l,r) if l.as_ref()==b=>{k=k.checked_add(1)?;cur=r.as_ref();}
+                    _=>return None
+                }
+            }
+        }
+        let mut cur=t;
+        let mut context=(0..n).collect::<Vec<_>>();
+        let d=|x:usize,y:usize|self.delta[x][y];
+        let (k,l)=loop{
+            let Term::App(left,right)=cur else{return Ok(ConfigStates::Outside);};
+            if let (Some(k),Some(l))=(tower_index(left,&a,&b),tower_index(right,&a,&b)){break(k,l);}
+            if let Term::App(s,r)=left.as_ref(){
+                if s.as_ref()==&Term::S && tower_index(r,&a,&b).is_some(){
+                    let q=self.eval(r)?;
+                    context=(0..n).map(|v|context[d(d(self.leaf,q),v)]).collect();
+                    cur=right.as_ref();continue;
+                }
+            }
+            return Ok(ConfigStates::Outside);
+        };
+        let (_,initial)=self.zachos_initial()?;
+        let summary=|index:usize|{
+            let mut m=initial.clone();
+            for _ in 0..index{
+                m=self.zachos_advance(&m).1;
+                // Tower summaries do not depend on the context.
+                m.context=(0..n).collect();
+            }
+            m
+        };
+        let left=summary(k);
+        let mut m=summary(l);
+        let q=m.tower;
+        let mut states=vec![false;n];
+        // All k+1 states through the initial countdown, including its endpoint.
+        for v in 0..n{if left.offsets[q][v]{states[context[v]]=true;}}
+        // Then continue from the checkpoint A T_l in its new context.
+        m.context=(0..n).map(|v|context[left.powers[q][v]]).collect();
+        let mut seen=HashSet::new();
+        loop{
+            if seen.contains(&m){return Ok(ConfigStates::Exact(states));}
+            if seen.len()==max_macros{return Ok(ConfigStates::Budget);}
+            seen.insert(m.clone());
+            let (events,next)=self.zachos_advance(&m);
+            for v in 0..n{states[v]|=events[v];}
+            m=next;
+        }
+    }
+    /// Returns None outside the configuration family.
+    pub fn zachos_config_event(&self,t:&Term,max_macros:usize)->Result<Option<Reach>,Error>{
+        Ok(match self.zachos_config_states(t,max_macros)?{
+            ConfigStates::Outside=>None,
+            ConfigStates::Budget=>Some(Reach::Budget),
+            ConfigStates::Exact(states)=>Some(if states.iter().zip(&self.accept).any(|(x,y)|*x&&*y){Reach::Yes}else{Reach::No})
+        })
+    }
+}
+#[cfg(test)]
+mod config_tests{
+    use super::*;
+    fn tower(k:usize)->Term{
+        let b=app(Term::S,Term::S);
+        let mut a=app(app(Term::S,b.clone()),b.clone());
+        for _ in 0..k{a=app(b.clone(),a);}
+        a
+    }
+    fn wrap(r:Term,t:Term)->Term{app(app(Term::S,r),t)}
+    #[test] fn configuration_family_and_budget(){
+        let a=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![false,true]};
+        assert_eq!(a.zachos_config_event(&Term::S,100),Ok(None));
+        for k in 0..5{for l in 0..5{
+            let t=wrap(tower(2),app(tower(k),tower(l)));
+            assert_eq!(a.zachos_config_states(&t,100),Ok(ConfigStates::Exact(vec![true,false])));
+            assert_eq!(a.zachos_config_event(&t,0),Ok(Some(Reach::Budget)));
+        }}
+    }
+    #[test] fn future_summary_recurses_through_context(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]};
+        let t=app(tower(3),tower(1));
+        let r=tower(2);
+        let ConfigStates::Exact(states)=a.zachos_config_states(&t,10_000).unwrap() else{panic!("not exact");};
+        let q=a.eval(&r).unwrap();
+        let mut expected=vec![false;3];
+        for v in 0..3{if states[v]{expected[a.delta[a.delta[a.leaf][q]][v]]=true;}}
+        assert_eq!(a.zachos_config_states(&wrap(r,t),10_000),Ok(ConfigStates::Exact(expected)));
+    }
+    #[test] fn future_summary_is_inductive_on_concrete_steps(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]};
+        for k in 0..4{for l in 0..4{
+            let t=wrap(tower(1),app(tower(k),tower(l)));
+            let ConfigStates::Exact(states)=a.zachos_config_states(&t,10_000).unwrap() else{panic!("not exact");};
+            let u=t.step(Order::LeftOuter,1000).unwrap().unwrap();
+            let ConfigStates::Exact(next)=a.zachos_config_states(&u,10_000).unwrap() else{panic!("not exact");};
+            let mut expected=next;expected[a.eval(&t).unwrap()]=true;
+            assert_eq!(states,expected);
+        }}
+    }
+    #[test] fn seed_agrees_with_macro_solver(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]};
+        assert_eq!(a.zachos_config_event(&zachos_seed(),1000).unwrap(),Some(a.zachos_event(1000).unwrap()));
     }
 }

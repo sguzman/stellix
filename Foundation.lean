@@ -233,4 +233,52 @@ theorem ztower_countdown (n : ℕ) (t : Term) :
 #print axioms ztower_grow
 #print axioms ztower_countdown
 
+
+/-- A root redex with three normal arguments has no alternative contraction. -/
+theorem normal_args_root_unique {x y z v : Term}
+    (hx : Normal x) (hy : Normal y) (hz : Normal z)
+    (h : Step (app (app (app s x) y) z) v) :
+    v = app (app x z) (app y z) := by
+  cases h with
+  | root => rfl
+  | left r hs => exact False.elim (normal_two hx hy _ hs)
+  | right l hs => exact False.elim (hz _ hs)
+
+inductive ZConfig : Term → Prop where
+  | active (k l : ℕ) : ZConfig (app (zTower k) (zTower l))
+  | wrap (r : ℕ) {t : Term} : ZConfig t → ZConfig (app (app s (zTower r)) t)
+
+theorem zconfig_step_closed {t u : Term} (hc : ZConfig t) (hs : Step t u) :
+    ZConfig u := by
+  induction hc generalizing u with
+  | active k l =>
+    cases k with
+    | zero =>
+      have he := normal_args_root_unique
+        (normal_one normal_leaf) (normal_one normal_leaf) (ztower_normal l) hs
+      rw [he]
+      exact ZConfig.active (l+1) (l+1)
+    | succ k =>
+      have he := normal_args_root_unique normal_leaf (ztower_normal k) (ztower_normal l) hs
+      rw [he]
+      exact ZConfig.wrap l (ZConfig.active k l)
+  | wrap r ht ih =>
+    cases hs with
+    | left v hleft => exact False.elim (normal_one (ztower_normal r) _ hleft)
+    | right v hright => exact ZConfig.wrap r (ih hright)
+
+theorem zconfig_has_step {t : Term} (hc : ZConfig t) : ∃ u, Step t u := by
+  induction hc with
+  | active k l =>
+    cases k with
+    | zero => exact ⟨_, ztower_grow l⟩
+    | succ k => exact ⟨_, ztower_countdown k (zTower l)⟩
+  | wrap r ht ih =>
+    obtain ⟨u,hs⟩ := ih
+    exact ⟨_, Step.right _ hs⟩
+
+#print axioms normal_args_root_unique
+#print axioms zconfig_step_closed
+#print axioms zconfig_has_step
+
 end Lemora.PureS
