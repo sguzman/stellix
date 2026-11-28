@@ -984,3 +984,61 @@ mod compositional_audit_tests{
         }}
     }
 }
+
+/** Minimize the realized deterministic compositional algebra by contextual
+    distinguishability: refine acceptance classes by all left and right
+    application contexts until the partition is a congruence. */
+pub fn minimal_compositional_algebra(max_states:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    use std::collections::HashMap;
+    let Some(a)=compositional_algebra(1,max_states)? else{return Ok(None);};
+    let n=a.algebra.accept.len();
+    let mut part=a.algebra.accept.iter().map(|&b|usize::from(b)).collect::<Vec<_>>();
+    loop{
+        let mut ids:HashMap<Vec<usize>,usize>=HashMap::new();
+        let mut next=Vec::with_capacity(n);
+        for i in 0..n{
+            let mut sig=vec![part[i]];
+            sig.extend((0..n).map(|j|part[a.algebra.delta[i][j]]));
+            sig.extend((0..n).map(|j|part[a.algebra.delta[j][i]]));
+            let id=ids.len();
+            next.push(*ids.entry(sig).or_insert(id));
+        }
+        let stable=next.iter().enumerate().all(|(i,&p)|
+            (0..n).all(|j|(p==next[j])==(part[i]==part[j])));
+        part=next;
+        if stable{break;}
+    }
+    let k=part.iter().copied().max().ok_or(Error::InvalidAutomaton)?+1;
+    let mut reps=vec![usize::MAX;k];
+    for i in 0..n{if reps[part[i]]==usize::MAX{reps[part[i]]=i;}}
+    let delta=reps.iter().map(|&i|reps.iter().map(|&j|part[a.algebra.delta[i][j]]).collect()).collect();
+    let accept=reps.iter().map(|&i|a.algebra.accept[i]).collect();
+    let q=SymbolicAlgebra{algebra:Automaton{leaf:part[a.algebra.leaf],delta,accept},
+        hole_states:a.hole_states.iter().map(|&i|part[i]).collect()};
+    q.validate()?;
+    // Independently check the quotient map is an acceptance-preserving homomorphism.
+    for i in 0..n{
+        if a.algebra.accept[i]!=q.algebra.accept[part[i]]{return Err(Error::InvalidAutomaton);}
+        for j in 0..n{
+            if part[a.algebra.delta[i][j]]!=q.algebra.delta[part[i]][part[j]]{
+                return Err(Error::InvalidAutomaton);
+            }
+        }
+    }
+    Ok(Some(q))
+}
+#[cfg(test)]
+mod compositional_minimization_tests{
+    use super::*;
+    #[test] fn minimal_nineteen_state_quotient_satisfies_s_identity(){
+        let q=minimal_compositional_algebra(100).unwrap().unwrap();
+        let d=|x:usize,y:usize|q.algebra.delta[x][y];let s=q.algebra.leaf;
+        let n=q.algebra.accept.len();
+        assert_eq!(n,19);
+        assert_eq!(q.algebra.accept.iter().filter(|&&v|!v).count(),1);
+        for x in 0..n{for y in 0..n{for z in 0..n{
+            assert_eq!(d(d(d(s,x),y),z),d(d(x,z),d(y,z)));
+        }}}
+        assert_eq!(q.protection_kernel().unwrap(),q.algebra.accept);
+    }
+}
