@@ -1284,3 +1284,90 @@ mod origin_exposure_tests{
         assert!(!origin_exposure(&t,8,1).unwrap().complete);
     }
 }
+
+
+/// Waldmann Q: pure S terms containing a subterm S x y.
+/// Equivalently, a pure term contains an application with an application
+/// as its left child. Q is forward invariant under contextual reduction.
+fn contains_pre_redex(t:&Term)->bool{
+    match t{
+        Term::S=>false,
+        Term::App(l,r)=>matches!(l.as_ref(),Term::App(_, _))||
+            contains_pre_redex(l)||contains_pre_redex(r),
+    }
+}
+/// QQQ is a left-associated application of three members of Q.
+/// Waldmann's criterion is prior art; the outer-argument shielding
+/// application is the additional observation used here.
+pub fn qqq(t:&Term)->bool{
+    if let Term::App(l,c)=t{
+        if let Term::App(a,b)=l.as_ref(){
+            return contains_pre_redex(a)&&contains_pre_redex(b)&&contains_pre_redex(c);
+        }
+    }
+    false
+}
+/// An outer inert hole after a pure QQQ prefix can never be consumed.
+/// This syntactic sufficient certificate applies without following an orbit.
+pub fn qqq_shield(t:&Template)->bool{
+    fn pure(t:&Template)->bool{
+        match t{Template::S=>true,Template::Hole(_)=>false,
+            Template::App(l,r)=>pure(l)&&pure(r)}
+    }
+    if let Template::App(l,r)=t{
+        return matches!(r.as_ref(),Template::Hole(_))&&pure(l)&&qqq(&l.erase());
+    }
+    false
+}
+/// Sound predecessor certificate: reach a QQQ-shielded template by a
+/// bounded leftmost-outermost symbolic trace. Confluence and persistence
+/// imply the initial term is also safe. False is inconclusive.
+pub fn reaches_qqq_shield(start:&Template,max_steps:usize,cap:usize)->Result<bool,Error>{
+    let mut t=start.clone();
+    for i in 0..=max_steps{
+        if qqq_shield(&t){return Ok(true);}
+        if !t.protected()||i==max_steps{return Ok(false);}
+        let Some(p)=t.redexes().into_iter().next() else{return Ok(false);};
+        t=match t.contract(&p,cap){Ok(u)=>u,Err(Error::LeafLimit)=>return Ok(false),Err(e)=>return Err(e)};
+    }
+    Ok(false)
+}
+#[cfg(test)]
+mod qqq_shield_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn direct_counterexample_to_compositional_completeness(){
+        let a=node(node(S,S),S);
+        let t=node(node(node(a.clone(),a.clone()),a),Hole(0));
+        assert!(qqq_shield(&t));
+        assert!(!compositional_protection(&t));
+        assert_eq!(t.leaves(),Ok(10));
+        for p in t.redexes(){assert!(qqq_shield(&t.contract(&p,1000).unwrap()));}
+    }
+    #[test] fn nine_leaf_predecessor_counterexample(){
+        let a=node(node(S,S),S);
+        let t=node(node(node(node(S,a.clone()),S),a),Hole(0));
+        assert_eq!(t.leaves(),Ok(9));
+        assert!(!compositional_protection(&t));
+        assert!(!qqq_shield(&t));
+        assert_eq!(reaches_qqq_shield(&t,0,100),Ok(false));
+        assert_eq!(reaches_qqq_shield(&t,1,100),Ok(true));
+    }
+    #[test] fn qqq_closed_under_all_small_contextual_reductions(){
+        fn trees(n:usize)->Vec<Term>{
+            if n==1{return vec![Term::S];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(app(l.clone(),r));}}}
+            out
+        }
+        for n in 1..=10{for t in trees(n){
+            if contains_pre_redex(&t){
+                for p in t.redexes(super::super::Order::LeftOuter){
+                    let u=t.contract(&p,1000).unwrap();
+                    assert!(contains_pre_redex(&u));
+                    if qqq(&t){assert!(qqq(&u),"{t:?} -> {u:?}");}
+                }
+            }
+        }}
+    }
+}
