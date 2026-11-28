@@ -1995,3 +1995,38 @@ mod compositional_preimage_tests {
         assert!(a.compositional_closure(0).unwrap().is_none());
     }
 }
+
+
+/// One bounded, exact alternating step: Comp(L union Pre(L)).
+/// The caller must establish permanent protection of L. None means a
+/// construction cap was reached; no partial language is returned.
+impl SymbolicAlgebra {
+    pub fn alternating_safety_extension(&self,cap:usize)->Result<Option<Self>,Error>{
+        let Some(p)=self.compressed_reflexive_preimage(cap)? else{return Ok(None);};
+        let p=p.quotient()?;
+        let Some(c)=p.compositional_closure(cap)? else{return Ok(None);};
+        Ok(Some(c.quotient()?))
+    }
+}
+#[cfg(test)]
+mod alternating_safety_tests{
+    use super::*;
+    #[test] fn second_alternating_extension_is_inductive_but_not_backward_closed(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let j=g.alternating_safety_extension(4000).unwrap().unwrap();
+        assert_eq!(j.algebra.accept.len(),52);
+        let p=j.compressed_reflexive_preimage(4000).unwrap().unwrap();
+        assert_eq!(p.algebra.accept.len(),3058);
+        let p=p.quotient().unwrap();
+        assert_eq!(p.algebra.accept.len(),183);
+        let c=p.compositional_closure(4000).unwrap().unwrap();
+        assert_eq!(c.algebra.accept.len(),178);
+        let j2=c.quotient().unwrap();
+        assert_eq!(j2.algebra.accept.len(),168);
+        assert_eq!(j2.algebra.accept.iter().filter(|&&b|b).count(),167);
+        assert_eq!(j2.is_protection_invariant(),Ok(true));
+        assert_eq!(j2.forward_crossings(),Ok(0));
+        assert_eq!(j2.backward_crossings(),Ok(79));
+        assert!(j2.alternating_safety_extension(1).unwrap().is_none());
+    }
+}
