@@ -2766,3 +2766,76 @@ mod lean_g_table_correspondence_tests{
         assert_eq!(literal.language_equivalent(&g),Ok(true));
     }
 }
+
+
+/// Exact union for the established G, F3 and independent-tower
+/// observation certificates. A cap aborts materialization, not membership.
+pub fn unified_frontier_certificate(cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    let g=HeadShieldProtection::new()?.materialize(1,300)?
+        .ok_or(Error::InvalidAutomaton)?.quotient()?;
+    let f=f3_recurrence_algebra(1,100)?.ok_or(Error::InvalidAutomaton)?.quotient()?;
+    let o=frontier_observation_algebra(1);
+    let a=[g,f,o];
+    let s=std::array::from_fn::<_,3,_>(|i|a[i].algebra.leaf);
+    let h=std::array::from_fn::<_,3,_>(|i|a[i].hole_states[0]);
+    materialize_symbolic(vec![s,h],cap,
+        |l,r|std::array::from_fn(|i|a[i].algebra.delta[l[i]][r[i]]),
+        |v| (0..3).any(|i|a[i].algebra.accept[v[i]]))
+}
+
+/// Retain the seed language as well as templates certified by every
+/// single initial marked occurrence. Sound when the seed is protected,
+/// by independent-origin projection (W2-P); not an ordinary invariant
+/// claim. In particular, origin completion need not contain its seed.
+pub fn union_origin_completion(a:&SymbolicAlgebra,cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    let Some(b)=a.all_single_markings(cap)? else{return Ok(None);};
+    materialize_symbolic(
+        vec![(a.algebra.leaf,b.algebra.leaf),(a.hole_states[0],b.hole_states[0])],
+        cap,|l,r|(a.algebra.delta[l.0][r.0],b.algebra.delta[l.1][r.1]),
+        |v|a.algebra.accept[v.0]||b.algebra.accept[v.1])
+}
+
+#[cfg(test)]
+mod unified_frontier_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn accepts(a:&SymbolicAlgebra,t:&Template)->bool{
+        a.algebra.accept[a.eval(t).unwrap()]
+    }
+    #[test] fn exact_unified_observation_and_origin_completion(){
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        assert_eq!(u.algebra.accept.len(),84);
+        assert_eq!(u.algebra.accept.iter().filter(|&&v|v).count(),83);
+        assert_eq!(u.observation_audit(),Ok(ObservationAudit{
+            head_pairs:55,argument_pairs:1316,head_crossings:0,
+            argument_crossings:0,bad_accepting:0}));
+        assert_eq!(u.quotient().unwrap().algebra.accept.len(),84);
+        let audit=u.independent_mark_audit(1000).unwrap().unwrap();
+        assert_eq!(audit.states,640);
+        assert_eq!(audit.violations,48);
+        let a=u.all_single_markings(1000).unwrap().unwrap();
+        assert_eq!(a.algebra.accept.len(),626);
+        assert_eq!(a.quotient().unwrap().algebra.accept.len(),72);
+        let v=union_origin_completion(&u,1000).unwrap().unwrap();
+        assert_eq!(v.algebra.accept.len(),797);
+        assert_eq!(v.quotient().unwrap().algebra.accept.len(),93);
+        let z=frontier_tower(0);
+        let p=node(node(z.clone(),z),S);
+        let f5=node(p.clone(),Hole(0));
+        let left=node(S,node(node(node(S,S),S),Hole(0)));
+        let t=node(left,f5.clone());
+        assert!(!accepts(&u,&t));
+        assert!(accepts(&a,&t));
+        assert!(accepts(&v,&t));
+        assert!(accepts(&u,&node(f5,Hole(0))));
+        assert!(!accepts(&a,&node(node(p.clone(),Hole(0)),Hole(0))));
+        let c=u.compositional_closure(1000).unwrap().unwrap();
+        let one=node(p,node(S,Hole(0)));
+        assert_eq!(one.leaves(),Ok(13));
+        assert!(!accepts(&u,&one));
+        assert!(accepts(&c,&one));
+        assert!(!accepts(&a,&one));
+        assert!(unified_frontier_certificate(1).unwrap().is_none());
+        assert!(union_origin_completion(&u,1).unwrap().is_none());
+    }
+}
