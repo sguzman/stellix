@@ -1371,3 +1371,109 @@ mod qqq_shield_tests{
         }}
     }
 }
+
+
+/// Finite pure head-divergence certificate: retain Q membership, the
+/// first three Q flags along the left spine, whether the two children
+/// belong to Q, and whether a QQQ prefix occurs along the left spine.
+/// Accept the maximal forward-closed union excluding head arity < 3.
+pub fn head_shield_algebra()->Result<Automaton,Error>{
+    use std::collections::HashMap;
+    // (Q, first-three arity, first-three Q bitmask, QQ, QQQ-prefix)
+    type Head=(bool,u8,u8,bool,bool);
+    let mut states:Vec<Head>=vec![];
+    let mut ids:HashMap<Head,usize>=HashMap::new();
+    let mut delta:Vec<Vec<usize>>=vec![];
+    fn intern(t:Head,states:&mut Vec<Head>,ids:&mut HashMap<Head,usize>,
+              delta:&mut Vec<Vec<usize>>)->usize{
+        if let Some(&i)=ids.get(&t){return i;}
+        let i=states.len();states.push(t);ids.insert(t,i);
+        for row in delta.iter_mut(){row.push(usize::MAX);}
+        delta.push(vec![usize::MAX;i+1]);i
+    }
+    let s=intern((false,0,0,false,false),&mut states,&mut ids,&mut delta);
+    let mut i=0;
+    while i<states.len(){
+        for j in 0..=i{
+            for (l,r) in [(i,j),(j,i)]{
+                let (q,n,m,qq,p)=states[l];let rq=states[r].0;
+                let (len,bits)=if n<3{(n+1,m|((rq as u8)<<n))}else{(n,m)};
+                let t=(n>0||q||rq,len,bits,q&&rq,p||(qq&&rq));
+                let k=intern(t,&mut states,&mut ids,&mut delta);delta[l][r]=k;
+            }
+        }
+        i+=1;
+    }
+    let n=states.len();
+    let mut a=Automaton{leaf:s,delta,accept:vec![false;n]};
+    let pairs=a.s_step_pairs()?;
+    let mut bad=states.iter().map(|s|s.1<3).collect::<Vec<_>>();
+    let mut todo=VecDeque::from_iter((0..n).filter(|&i|bad[i]));
+    while let Some(b)=todo.pop_front(){
+        for p in 0..n{if pairs[p][b]&&!bad[p]{bad[p]=true;todo.push_back(p);}}
+    }
+    a.accept=bad.into_iter().map(|b|!b).collect();
+    Ok(a)
+}
+/// Extend C by allowing arbitrary applications whose left operand is
+/// certified and whose pure erasure belongs to the head-shield kernel.
+/// The right operand must also be certified. Such a boundary cannot
+/// contract. All the finite-protected-skeleton substitutions of C remain.
+pub struct HeadShieldProtection { head:Automaton, norm:Automaton }
+impl HeadShieldProtection{
+    pub fn new()->Result<Self,Error>{
+        Ok(Self{head:head_shield_algebra()?,norm:normalization_automaton()})
+    }
+    pub fn certifies(&self,t:&Template)->bool{
+        fn go(t:&Template,h:&Automaton,a:&Automaton)->(bool,u64,usize){
+            match t{
+                Template::S=>(true,(1u64<<a.leaf)|(1u64<<30),h.leaf),
+                Template::Hole(_)=>(false,1u64<<30,h.leaf),
+                Template::App(l,r)=>{
+                    let (lp,lm,lh)=go(l,h,a);let (rp,rm,rh)=go(r,h,a);
+                    let mut mask=0u64;
+                    for x in 0..38{if lm&(1u64<<x)!=0{
+                        for y in 0..38{if rm&(1u64<<y)!=0{
+                            let q=a.delta[x][y];if a.accept[q]{mask|=1u64<<q;}
+                        }}
+                    }}
+                    let pure=lp&&rp;
+                    if pure||mask!=0||(lm!=0&&rm!=0&&h.accept[lh]){mask|=1u64<<30;}
+                    (pure,mask,h.delta[lh][rh])
+                }
+            }
+        }
+        go(t,&self.head,&self.norm).1!=0
+    }
+}
+#[cfg(test)]
+mod head_shield_algebra_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn exact_head_kernel_audit(){
+        let a=head_shield_algebra().unwrap();
+        assert_eq!(a.accept.len(),37);
+        assert_eq!(a.accept.iter().filter(|&&b|b).count(),18);
+        assert_eq!(a.s_step_pairs().unwrap().iter().flatten().filter(|&&b|b).count(),239);
+        assert!(a.s_forward_closed().unwrap());
+    }
+    #[test] fn shield_accepts_both_prior_counterexamples_without_rewriting(){
+        let c=HeadShieldProtection::new().unwrap();
+        let a=node(node(S,S),S);
+        let direct=node(node(node(a.clone(),a.clone()),a.clone()),Hole(0));
+        let predecessor=node(node(node(node(S,a.clone()),S),a),Hole(0));
+        for t in [direct,predecessor]{
+            assert!(!compositional_protection(&t));assert!(c.certifies(&t));
+            for p in t.redexes(){assert!(c.certifies(&t.contract(&p,1000).unwrap()));}
+        }
+    }
+    #[test] fn shield_composes_with_active_duplication(){
+        let c=HeadShieldProtection::new().unwrap();
+        let a=node(node(S,S),S);
+        let z=node(node(node(a.clone(),a.clone()),a),Hole(0));
+        let t=node(node(node(S,S),S),z);
+        assert!(c.certifies(&t));assert!(!compositional_protection(&t));
+        for p in t.redexes(){assert!(c.certifies(&t.contract(&p,1000).unwrap()));}
+        assert!(!c.certifies(&node(Hole(0),S)));
+    }
+}
