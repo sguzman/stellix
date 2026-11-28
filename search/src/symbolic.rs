@@ -1141,3 +1141,146 @@ mod mark_union_tests{
         }}
     }
 }
+
+
+/// Provenance DAG for pure-S complete development. Distinct initial leaves
+/// receive distinct origin IDs; contractions duplicate IDs, not fresh ones.
+/// All nodes are immutable, interned and shared. No equality restriction is
+/// imposed on contextual rewriting: sharing here is only a representation of
+/// the particular simultaneous complete-development schedule.
+#[derive(Clone,Copy,Debug,Eq,PartialEq,Hash)]
+enum OriginNode { Leaf(usize), App(usize,usize) }
+struct OriginDag {
+    nodes:Vec<OriginNode>,
+    ids:std::collections::HashMap<OriginNode,usize>,
+    cap:usize,
+}
+impl OriginDag{
+    fn intern(&mut self,n:OriginNode)->Option<usize>{
+        if let Some(&i)=self.ids.get(&n){return Some(i);}
+        if self.nodes.len()>=self.cap{return None;}
+        let i=self.nodes.len();self.nodes.push(n);self.ids.insert(n,i);Some(i)
+    }
+    fn load(&mut self,t:&Term,next:&mut usize)->Option<usize>{
+        match t{
+            Term::S=>{let i=*next;*next=next.checked_add(1)?;self.intern(OriginNode::Leaf(i))}
+            Term::App(l,r)=>{let a=self.load(l,next)?;let b=self.load(r,next)?;self.intern(OriginNode::App(a,b))}
+        }
+    }
+    fn args(&self,i:usize)->Option<(usize,usize,usize)>{
+        if let OriginNode::App(l,z)=self.nodes[i]{
+            if let OriginNode::App(ll,y)=self.nodes[l]{
+                if let OriginNode::App(s,x)=self.nodes[ll]{
+                    if matches!(self.nodes[s],OriginNode::Leaf(_)){return Some((x,y,z));}
+                }
+            }
+        }
+        None
+    }
+    fn develop(&mut self,i:usize,memo:&mut std::collections::HashMap<usize,usize>)->Option<usize>{
+        if let Some(&v)=memo.get(&i){return Some(v);}
+        let v=if let Some((x,y,z))=self.args(i){
+            let x=self.develop(x,memo)?;let y=self.develop(y,memo)?;let z=self.develop(z,memo)?;
+            let l=self.intern(OriginNode::App(x,z))?;
+            let r=self.intern(OriginNode::App(y,z))?;
+            self.intern(OriginNode::App(l,r))?
+        }else{
+            match self.nodes[i]{
+                OriginNode::Leaf(_)=>i,
+                OriginNode::App(l,r)=>{
+                    let l=self.develop(l,memo)?;let r=self.develop(r,memo)?;
+                    self.intern(OriginNode::App(l,r))?
+                }
+            }
+        };
+        memo.insert(i,v);Some(v)
+    }
+    /// Collect origin IDs of all leaves occurring as immediate left child
+    /// in the unfolded tree. Visiting an interned node once is sufficient.
+    fn exposed(&self,root:usize,out:&mut [bool]){
+        let mut seen=HashSet::new();let mut todo=vec![root];
+        while let Some(i)=todo.pop(){
+            if !seen.insert(i){continue;}
+            if let OriginNode::App(l,r)=self.nodes[i]{
+                if let OriginNode::Leaf(k)=self.nodes[l]{out[k]=true;}
+                todo.push(l);todo.push(r);
+            }
+        }
+    }
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct OriginExposure{
+    /// Initial leaf positions in left-to-right order; true is witnessed exposure.
+    pub exposed:Vec<bool>,
+    pub rounds:usize,
+    pub dag_nodes:usize,
+    /// True iff every origin has exposed or a normal form was reached.
+    /// Otherwise false entries are unknown, not safe.
+    pub complete:bool,
+}
+/// Simultaneously semidecide exposure of every initial S leaf via one pure
+/// development orbit. The node budget is cumulative; exhausted work returns
+/// the last fully inspected round, never a false safety certificate.
+pub fn origin_exposure(t:&Term,max_rounds:usize,max_nodes:usize)->Result<OriginExposure,Error>{
+    let leaves=t.leaves()?;
+    let mut dag=OriginDag{nodes:vec![],ids:std::collections::HashMap::new(),cap:max_nodes};
+    let mut seen=vec![false;leaves];let mut next=0;
+    let Some(mut root)=dag.load(t,&mut next) else{
+        return Ok(OriginExposure{exposed:seen,rounds:0,dag_nodes:dag.nodes.len(),complete:false});
+    };
+    let mut rounds=0;
+    loop{
+        dag.exposed(root,&mut seen);
+        if seen.iter().all(|&v|v){
+            return Ok(OriginExposure{exposed:seen,rounds,dag_nodes:dag.nodes.len(),complete:true});
+        }
+        if rounds==max_rounds{
+            return Ok(OriginExposure{exposed:seen,rounds,dag_nodes:dag.nodes.len(),complete:false});
+        }
+        let Some(new)=dag.develop(root,&mut std::collections::HashMap::new()) else{
+            return Ok(OriginExposure{exposed:seen,rounds,dag_nodes:dag.nodes.len(),complete:false});
+        };
+        if new==root{
+            // No cycles in pure-S rewriting; a complete development that
+            // contracts any redex cannot return the same unfolded term.
+            return Ok(OriginExposure{exposed:seen,rounds,dag_nodes:dag.nodes.len(),complete:true});
+        }
+        root=new;rounds+=1;
+    }
+}
+#[cfg(test)]
+mod origin_exposure_tests{
+    use super::*;
+    fn trees(n:usize)->Vec<Term>{
+        if n==1{return vec![Term::S];}
+        let mut out=vec![];
+        for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(app(l.clone(),r));}}}
+        out
+    }
+    fn mark(t:&Term,k:usize,next:&mut usize)->Template{
+        match t{
+            Term::S=>{let i=*next;*next+=1;if i==k{Template::Hole(0)}else{Template::S}}
+            Term::App(l,r)=>node(mark(l,k,next),mark(r,k,next)),
+        }
+    }
+    #[test] fn provenance_agrees_with_independent_symbolic_developments(){
+        for n in 1..=7{for t in trees(n){
+            let all=origin_exposure(&t,8,20000).unwrap();
+            for k in 0..n{
+                let marked=mark(&t,k,&mut 0);
+                let v=exposure_trace(&marked,8,20000).unwrap();
+                if matches!(v,Exposure::Unsafe(_)){assert!(all.exposed[k],"{t:?}, {k}");}
+                if all.exposed[k]{assert!(!matches!(v,Exposure::SafeNormal(_)));}
+                if all.complete&&!all.exposed[k]{assert!(!matches!(v,Exposure::Unsafe(_)));}
+            }
+        }}
+    }
+    #[test] fn duplication_retains_origin_identity(){
+        let s=Term::S;
+        let t=app(app(app(s.clone(),s.clone()),s.clone()),s);
+        let all=origin_exposure(&t,8,100).unwrap();
+        assert_eq!(all.exposed,vec![true,true,true,false]);
+        assert!(all.complete);
+        assert!(!origin_exposure(&t,8,1).unwrap().complete);
+    }
+}
