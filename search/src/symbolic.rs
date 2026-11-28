@@ -493,3 +493,87 @@ mod decorated_tower_tests{
         assert_eq!(tower_protection(&node(S,Hole(0))),TowerProtection::OutsideDomain);
     }
 }
+
+/** Complete development of the redexes present at the start of a round.
+    New redexes are not contracted in this round. The three variable
+    developments are performed before duplication. */
+pub fn develop(t:&Template,cap:usize)->Result<Template,Error>{
+    fn go(t:&Template,cap:usize)->Result<(Template,usize),Error>{
+        if let Some((x,y,z))=t.root_args(){
+            let (x,nx)=go(x,cap)?;let (y,ny)=go(y,cap)?;let (z,nz)=go(z,cap)?;
+            let n=nx.checked_add(ny).and_then(|n|n.checked_add(nz)).and_then(|n|n.checked_add(nz)).ok_or(Error::SizeOverflow)?;
+            if n>cap{return Err(Error::LeafLimit);}
+            return Ok((node(node(x,z.clone()),node(y,z)),n));
+        }
+        match t{
+            Template::App(l,r)=>{
+                let (l,nl)=go(l,cap)?;let (r,nr)=go(r,cap)?;
+                let n=nl.checked_add(nr).ok_or(Error::SizeOverflow)?;
+                if n>cap{return Err(Error::LeafLimit);}
+                Ok((node(l,r),n))
+            }
+            _=>if cap==0{Err(Error::LeafLimit)}else{Ok((t.clone(),1))}
+        }
+    }
+    Ok(go(t,cap)?.0)
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum Exposure { Unsafe(Template), SafeNormal(Template), Budget }
+/// Complete-development iteration is cofinal for this orthogonal rule.
+/// Persistent unsafety therefore appears on this single trajectory if it
+/// appears on any finite reduction. A nonterminating safe prefix is not proof.
+pub fn exposure_trace(start:&Template,max_rounds:usize,cap:usize)->Result<Exposure,Error>{
+    let mut t=start.clone();
+    for round in 0..=max_rounds{
+        if !t.protected(){return Ok(Exposure::Unsafe(t));}
+        if t.redexes().is_empty(){return Ok(Exposure::SafeNormal(t));}
+        if round==max_rounds{return Ok(Exposure::Budget);}
+        t=match develop(&t,cap){
+            Ok(u)=>u,Err(Error::LeafLimit)=>return Ok(Exposure::Budget),Err(e)=>return Err(e)
+        };
+    }
+    unreachable!()
+}
+#[cfg(test)]
+mod complete_development_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn red(x:Template,y:Template,z:Template)->Template{node(node(node(S,x),y),z)}
+    fn templates(n:usize)->Vec<Template>{
+        if n==1{return vec![S,Hole(0)];}
+        let mut out=Vec::new();
+        for i in 1..n{for l in templates(i){for r in templates(n-i){out.push(node(l.clone(),r));}}}
+        out
+    }
+    // Independent bounded enumeration of parallel reducts, including reflexivity.
+    fn parallel(t:&Template)->HashSet<Template>{
+        let mut out=HashSet::new();
+        if let Template::App(l,r)=t{
+            for a in parallel(l){for b in parallel(r){out.insert(node(a.clone(),b));}}
+            if let Some((x,y,z))=t.root_args(){
+                for a in parallel(x){for b in parallel(y){for c in parallel(z){
+                    out.insert(node(node(a.clone(),c.clone()),node(b.clone(),c)));
+                }}}
+            }
+        }else{out.insert(t.clone());}
+        out
+    }
+    #[test] fn triangle_property_on_small_templates(){
+        for n in 1..=6{for t in templates(n){
+            let d=develop(&t,1000).unwrap();
+            for u in parallel(&t){assert!(parallel(&u).contains(&d),"{t:?} -> {u:?}");}
+        }}
+    }
+    #[test] fn nested_redexes_develop_before_duplication(){
+        let z=red(S,S,S);let zd=develop(&z,100).unwrap();
+        let t=red(S,S,z);
+        assert_eq!(develop(&t,100),Ok(node(node(S,zd.clone()),node(S,zd))));
+        assert_eq!(develop(&t,9),Err(Error::LeafLimit));
+    }
+    #[test] fn unsafe_and_safe_results_are_distinct_from_budget(){
+        let t=red(Hole(0),S,S);
+        assert!(matches!(exposure_trace(&t,1,100),Ok(Exposure::Unsafe(_))));
+        assert_eq!(exposure_trace(&t,0,100),Ok(Exposure::Budget));
+        assert!(matches!(exposure_trace(&node(S,Hole(0)),0,100),Ok(Exposure::SafeNormal(_))));
+    }
+}
