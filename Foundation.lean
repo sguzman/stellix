@@ -2003,29 +2003,63 @@ theorem parallel_two_prefix {x y u : Template}
     of the original source (the triangle property). -/
 theorem parallel_development_triangle {t u : Template} (h : Parallel t u) :
     Parallel u (completeDevelopment t) := by
-  cases h with
-  | s => exact Parallel.s
-  | hole i => exact Parallel.hole i
-  | @app l l' r r' hl hr =>
-    by_cases hroot : ∃ x y, l = .app (.app .s x) y
-    · obtain ⟨x, y, rfl⟩ := hroot
-      obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
-      change Parallel (.app (.app (.app .s x') y') r')
-        (.app (.app (completeDevelopment x) (completeDevelopment r))
-          (.app (completeDevelopment y) (completeDevelopment r)))
-      exact Parallel.root (parallel_development_triangle hx)
-        (parallel_development_triangle hy) (parallel_development_triangle hr)
-    · rw [development_nonroot l r hroot]
-      exact Parallel.app (parallel_development_triangle hl)
-        (parallel_development_triangle hr)
-  | root hx hy hz =>
-    change Parallel _ (.app (.app (completeDevelopment _) (completeDevelopment _))
-      (.app (completeDevelopment _) (completeDevelopment _)))
-    exact Parallel.app
-      (Parallel.app (parallel_development_triangle hx) (parallel_development_triangle hz))
-      (Parallel.app (parallel_development_triangle hy) (parallel_development_triangle hz))
-termination_by sizeOf t
-decreasing_by all_goals simp_wf <;> omega
+  have aux : ∀ n : Nat, ∀ a b : Template, sizeOf a < n →
+      Parallel a b → Parallel b (completeDevelopment a) := by
+    intro n
+    induction n with
+    | zero =>
+      intro a b hn hab
+      omega
+    | succ n ih =>
+      intro a b hn hab
+      cases hab with
+      | s => exact Parallel.s
+      | hole i => exact Parallel.hole i
+      | @app l l' r r' hl hr =>
+        by_cases hroot : ∃ x y, l = .app (.app .s x) y
+        · obtain ⟨x, y, heq⟩ := hroot
+          have hxsmall : sizeOf x < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hysmall : sizeOf y < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          subst l
+          obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
+          change Parallel (.app (.app (.app .s x') y') r')
+            (.app (.app (completeDevelopment x) (completeDevelopment r))
+              (.app (completeDevelopment y) (completeDevelopment r)))
+          exact Parallel.root (ih x x' hxsmall hx)
+            (ih y y' hysmall hy) (ih r r' hrsmall hr)
+        · rw [development_nonroot l r hroot]
+          have hlsmall : sizeOf l < n := by
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          exact Parallel.app (ih l l' hlsmall hl) (ih r r' hrsmall hr)
+      | @root x y z x' y' z' hx hy hz =>
+        have hxsmall : sizeOf x < n := by
+          simp at hn
+          omega
+        have hysmall : sizeOf y < n := by
+          simp at hn
+          omega
+        have hzsmall : sizeOf z < n := by
+          simp at hn
+          omega
+        change Parallel _ (.app (.app (completeDevelopment x) (completeDevelopment z))
+          (.app (completeDevelopment y) (completeDevelopment z)))
+        exact Parallel.app
+          (Parallel.app (ih x x' hxsmall hx) (ih z z' hzsmall hz))
+          (Parallel.app (ih y y' hysmall hy) (ih z z' hzsmall hz))
+  exact aux (sizeOf t + 1) t u (by omega) h
 
 theorem parallel_diamond {t u v : Template} (h : Parallel t u) (k : Parallel t v) :
     ∃ w, Parallel u w ∧ Parallel v w :=
