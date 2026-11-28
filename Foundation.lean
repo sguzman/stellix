@@ -1486,14 +1486,14 @@ structure GHeadShape where
   arity : Nat
   bits : Nat
   qq : Bool
-  prefix : Bool
+  hasPrefix : Bool
   deriving Inhabited, DecidableEq
 
 def gHeadShapeOp (l r : GHeadShape) : GHeadShape :=
   ⟨(decide (l.arity > 0)) || l.q || r.q,
     min (l.arity + 1) 3,
     if l.arity < 3 then l.bits ||| (if r.q then 2 ^ l.arity else 0) else l.bits,
-    l.q && r.q, l.prefix || (l.qq && r.q)⟩
+    l.q && r.q, l.hasPrefix || (l.qq && r.q)⟩
 
 def gHeadShapeData : Array GHeadShape := #[
   ⟨false, 0, 0, false, false⟩,
@@ -1650,7 +1650,7 @@ theorem gHeadWitness_17_3 : StateStep 0 gHeadFullOp 17 3 := by
 theorem gHeadWitness_27_7 : StateStep 0 gHeadFullOp 27 7 := by
   exact StateStep.left (Term.app (Term.app Term.s Term.s) Term.s) gHeadWitness_17_3
 
-/-- Every forward-closed predicate avoiding arity below three is
+/- Every forward-closed predicate avoiding arity below three is
     contained in the fixed head kernel. This proves maximality without
     needing exactness of every abstract contextual edge. -/
 set_option maxRecDepth 100000 in
