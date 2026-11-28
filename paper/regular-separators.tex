@@ -230,6 +230,14 @@ Attach to each immutable labeled pure-development DAG node the vector of $G$ sta
 \paragraph{The eleven- and twelve-leaf frontier.}
 Independent exhaustive enumeration of the divergent pure trees of eleven and twelve leaves gives 426575 initial origins: 409952 expose, 16617 enter $G$, and six remain unresolved within 40 developments and 12000 cumulative DAG nodes. Targeted single-origin traces with up to 300 rounds and 180000 nodes also leave these six unresolved. Five are structurally related to a common head trajectory; the sixth is a slower-growing divergent case whose head path stalls after two contractions. The exact inputs and resource limits are preserved in the repository, along with an opt-in Rust regression. These data do not establish permanent protection or exclusion from $B$ for any unresolved origin, and do not extend the full classification theorem beyond ten leaves. Rust execution remains pending.
 
+
+\paragraph{A permanently protected counterexample outside the unbounded language.}
+Let $A=SSS$, $P=SAS$, $D=SP(SH)$, and $F=(S(SS)S)D$. Two contractions give $S(SD)(D(SD))$. Define $V$ by $z::=SD\mid Sv(Su)$ with independent $v,u\in V$. For $z\in V$, put $r=Sz$, $w=(Sz)(Sz)$, and $K=(SH)z$. The unique contractions are
+\[
+ Dz\to(Pz)K\to((Az)r)K\to(((Sz)(Sz))r)K\to((zr)w)K.
+\]
+For a prefix $vrw$ with $v=SD$, the next contraction is $(Dw)(rw)$. For $v=Sv_0(Su_0)$, contract its prefix $vr$ to obtain $(v_0r)((Su_0)r)w$. The new second argument is $Su_0(Sz)\in V$; descend along $v_0$ retaining the old trailing argument. This finite descent ends in a new active $Dw'$ with $w'\in V$ and normal trailing arguments. All side terms are protected normal forms, each active configuration has a unique redex, and the frozen outer context introduces none. The recurrence proves permanent protection for every descendant of $F$. In the independently reconstructed 26-state quotient, $D$ has state 1 and the grammar $V$ has exactly the states 4 and 1; either application to $D$ gives the rejecting state 3. Heredity excludes each macro endpoint from $G$, and forward closure excludes all earlier terms. Consequently $F\notin\operatorname{Pre}^{*}(G)$, despite permanent protection. This refutes completeness of the unbounded candidate, not regularity or decidability in general. Five finite macro controls and the exact grammar-state audit were independently executed; Rust tests and full formalization remain pending.
+
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. The Lean statements formalize the state-pair correspondence and preservation of regular invariants; verification of the new statements is pending at this draft. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
 \begin{thebibliography}{9}
