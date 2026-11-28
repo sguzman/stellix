@@ -2698,3 +2698,27 @@ mod frontier_observation_algebra_tests{
         }}
     }
 }
+
+
+#[cfg(test)]
+mod f3_exclusion_product_tests{
+    use super::*;
+    #[test] fn finite_product_excludes_all_future_g_entry(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let f=f3_recurrence_algebra(1,100).unwrap().unwrap().quotient().unwrap();
+        let d=&g.algebra.delta;let e=&f.algebra.delta;
+        let p=materialize_symbolic(
+            vec![(g.algebra.leaf,f.algebra.leaf),(g.hole_states[0],f.hole_states[0])],100,
+            |&(x,a),&(y,b)|(d[x][y],e[a][b]),
+            |&(x,a)|!g.algebra.accept[x]&&f.algebra.accept[a],
+        ).unwrap().unwrap();
+        assert_eq!(p.algebra.accept.len(),60);
+        assert_eq!(p.algebra.accept.iter().filter(|&&x|x).count(),3);
+        assert_eq!(p.step_pairs().unwrap().iter().flatten().filter(|&&x|x).count(),55);
+        assert_eq!(p.is_protection_invariant(),Ok(true));
+        assert!(p.algebra.accept[p.eval(&f3_seed()).unwrap()]);
+        let q=p.quotient().unwrap();
+        assert_eq!(q.algebra.accept.len(),23);
+        assert_eq!(q.algebra.accept.iter().filter(|&&x|x).count(),3);
+    }
+}
