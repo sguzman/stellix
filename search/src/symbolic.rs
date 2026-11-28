@@ -2368,3 +2368,92 @@ mod f3_recurrence_tests{
         assert!(!g.algebra.accept[g.eval(&u).unwrap()]);
     }
 }
+
+
+/// W2-AE: regular inductive language containing the F3 recurrence.
+/// The fixed pattern grammar uses a bottom-up powerset of nonterminals;
+/// state caps are explicit and all hole labels have the same interpretation.
+pub fn f3_recurrence_algebra(hole_labels:usize,cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+    use Template::{S,Hole};
+    #[derive(Default)]
+    struct Grammar{
+        names:Vec<String>,rules:Vec<(usize,usize,usize)>,
+        s:u128,h:u128,aliases:Vec<(usize,usize)>,
+    }
+    impl Grammar{
+        fn nt(&mut self,n:&str)->usize{
+            if let Some(i)=self.names.iter().position(|x|x==n){return i;}
+            let i=self.names.len();assert!(i<128);self.names.push(n.into());i
+        }
+        fn rule(&mut self,n:&str,l:&str,r:&str){
+            let a=self.nt(n);let b=self.nt(l);let c=self.nt(r);self.rules.push((a,b,c));
+        }
+        fn fixed(&mut self,n:&str,t:&Template){
+            match t{
+                S=>{let i=self.nt(n);self.s|=1u128<<i;}
+                Hole(_)=>{let i=self.nt(n);self.h|=1u128<<i;}
+                Template::App(l,r)=>{
+                    let ln=format!("{n}l");let rn=format!("{n}r");
+                    self.fixed(&ln,l);self.fixed(&rn,r);self.rule(n,&ln,&rn);
+                }
+            }
+        }
+        fn alias(&mut self,n:&str,b:&str){
+            let a=self.nt(n);let b=self.nt(b);self.aliases.push((a,b));
+        }
+        fn finish(&self,mut x:u128)->u128{
+            loop{
+                let old=x;
+                for &(a,b) in &self.aliases{if x&(1u128<<b)!=0{x|=1u128<<a;}}
+                if old==x{return x;}
+            }
+        }
+        fn combine(&self,l:u128,r:u128)->u128{
+            let mut x=0;
+            for &(a,b,c) in &self.rules{
+                if l&(1u128<<b)!=0&&r&(1u128<<c)!=0{x|=1u128<<a;}
+            }
+            self.finish(x)
+        }
+    }
+    let a=node(node(S,S),S);
+    let p=node(node(S,a.clone()),S);
+    let d=node(node(S,p.clone()),node(S,Hole(0)));
+    let sd=node(S,d.clone());
+    let mid=node(node(node(S,S),d.clone()),sd.clone());
+    let mut g=Grammar::default();
+    for (name,t) in [("S",S),("H",Hole(0)),("A",a),("P",p),("D",d),
+        ("SD",sd),("seed",f3_seed()),("mid",mid)]{g.fixed(name,&t);}
+    let n=g.nt("N");g.s|=1u128<<n;g.h|=1u128<<n;
+    for (n,l,r) in [
+        ("SN","S","N"),("N","S","N"),("N","SN","N"),
+        ("SV","S","V"),("V","S","D"),("VB","SV","SV"),("V","SV","SV"),
+        ("C","D","V"),("C","P","V"),("AV","A","V"),("C","AV","SV"),
+        ("C","VB","SV"),("SDR","SD","SV"),("C","SDR","V"),("C","C","N"),
+        ("SF","S","F"),("F","S","F"),("F","SN","F"),("F","SF","N"),
+    ]{g.rule(n,l,r);}
+    for n in ["C","seed","mid","N"]{g.alias("F",n);}
+    let f=g.nt("F");
+    let constants=std::iter::once(g.finish(g.s))
+        .chain(std::iter::repeat(g.finish(g.h)).take(hole_labels)).collect();
+    materialize_symbolic(constants,cap,|l,r|g.combine(*l,*r),|x|x&(1u128<<f)!=0)
+}
+#[cfg(test)]
+mod f3_regular_certificate_tests{
+    use super::*;
+    #[test] fn exact_f3_grammar_is_inductive(){
+        let a=f3_recurrence_algebra(1,100).unwrap().unwrap();
+        assert_eq!(a.algebra.accept.len(),25);
+        assert_eq!(a.algebra.accept.iter().filter(|&&x|x).count(),23);
+        let a=a.quotient().unwrap();
+        assert_eq!(a.algebra.accept.len(),23);
+        assert_eq!(a.is_protection_invariant(),Ok(true));
+        let mut t=f3_seed();
+        for _ in 0..20{
+            assert!(a.algebra.accept[a.eval(&t).unwrap()]);
+            let p=t.redexes();assert_eq!(p.len(),1);
+            t=t.contract(&p[0],100000).unwrap();
+        }
+        assert!(f3_recurrence_algebra(1,1).unwrap().is_none());
+    }
+}
