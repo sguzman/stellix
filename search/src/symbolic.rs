@@ -1750,3 +1750,105 @@ mod materialized_preimage_tests{
         assert!(a.preimage(true,1).unwrap().is_none());
     }
 }
+
+
+impl SymbolicAlgebra {
+    /// Contextual implication: i <= j iff every realized one-hole context
+    /// accepting i also accepts j. Computed as the greatest compatible
+    /// relation contained in acceptance implication.
+    pub fn contextual_preorder(&self)->Result<Vec<Vec<bool>>,Error>{
+        let n=self.validate()?;let d=&self.algebra.delta;let f=&self.algebra.accept;
+        let live=self.realized()?;
+        let mut le=(0..n).map(|i|(0..n).map(|j|!f[i]||f[j]).collect::<Vec<_>>()).collect::<Vec<_>>();
+        loop{
+            let mut changed=false;
+            for i in 0..n{for j in 0..n{
+                if le[i][j]&&(0..n).any(|r|live[r]&&
+                    (!le[d[i][r]][d[j][r]]||!le[d[r][i]][d[r][j]])){
+                    le[i][j]=false;changed=true;
+                }
+            }}
+            if !changed{return Ok(le);}
+        }
+    }
+    /// Exact reflexive preimage language with dominance-compressed successor
+    /// summaries. A dominated state can be discarded because every
+    /// application context preserves contextual implication. Original states
+    /// and the syntactic head spine are retained separately.
+    pub fn compressed_reflexive_preimage(&self,cap:usize)->Result<Option<Self>,Error>{
+        let n=self.validate()?;let d=&self.algebra.delta;let f=&self.algebra.accept;
+        let le=self.contextual_preorder()?;
+        type Summary=(usize,Vec<usize>,Option<Vec<usize>>);
+        let mut constants:Vec<Summary>=vec![(self.algebra.leaf,vec![self.algebra.leaf],Some(vec![]))];
+        constants.extend(self.hole_states.iter().map(|&q|(q,vec![q],None)));
+        materialize_symbolic(constants,cap,|l,r|{
+            let q=d[l.0][r.0];
+            let mut next=vec![q];
+            next.extend(l.1.iter().map(|&x|d[x][r.0]));
+            next.extend(r.1.iter().map(|&x|d[l.0][x]));
+            let spine=match &l.2{
+                Some(v) if v.len()<2=>{let mut v=v.clone();v.push(r.0);Some(v)}
+                Some(v)=>{next.push(d[d[v[0]][r.0]][d[v[1]][r.0]]);None}
+                None=>None,
+            };
+            next.sort_unstable();next.dedup();
+            let maximal=next.iter().copied().filter(|&i|!next.iter().copied().any(|j|
+                i!=j&&le[i][j]&&(!le[j][i]||j<i))).collect();
+            (q,maximal,spine)
+        },|t|t.1.iter().any(|&i|f[i]))
+    }
+    /// Number of exact contextual state pairs crossing from rejection to
+    /// acceptance. Positive means the reflexive preimage is strictly larger.
+    pub fn backward_crossings(&self)->Result<usize,Error>{
+        let p=self.step_pairs()?;let f=&self.algebra.accept;
+        Ok(p.iter().enumerate().map(|(i,row)|if f[i]{0}else{
+            row.iter().enumerate().filter(|&(j,&b)|b&&f[j]).count()
+        }).sum())
+    }
+}
+#[cfg(test)]
+mod compressed_preimage_tests{
+    use super::*;
+    #[test] fn exact_backward_growth_with_dominance_compression(){
+        let a=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        assert_eq!(a.algebra.accept.len(),26);
+        let first=a.compressed_reflexive_preimage(4000).unwrap().unwrap();
+        assert_eq!(first.algebra.accept.len(),776);
+        let first=first.quotient().unwrap();
+        assert_eq!(first.algebra.accept.len(),57);
+        assert_eq!(first.backward_crossings(),Ok(5));
+        let second=first.compressed_reflexive_preimage(4000).unwrap().unwrap();
+        assert_eq!(second.algebra.accept.len(),3494);
+        let second=second.quotient().unwrap();
+        assert_eq!(second.algebra.accept.len(),166);
+        assert_eq!(second.backward_crossings(),Ok(5));
+    }
+    #[test] fn preorder_is_compatible_and_preserves_acceptance(){
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![
+            vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]},hole_states:vec![1,2]};
+        let le=a.contextual_preorder().unwrap();
+        for i in 0..3{
+            assert!(le[i][i]);
+            for j in 0..3{if le[i][j]{
+                assert!(!a.algebra.accept[i]||a.algebra.accept[j]);
+                for k in 0..3{
+                    assert!(le[a.algebra.delta[i][k]][a.algebra.delta[j][k]]);
+                    assert!(le[a.algebra.delta[k][i]][a.algebra.delta[k][j]]);
+                    if le[j][k]{assert!(le[i][k]);}
+                }
+            }}
+        }
+        let full=a.preimage(true,5000).unwrap().unwrap();
+        let compressed=a.compressed_reflexive_preimage(5000).unwrap().unwrap();
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![Template::S,Template::Hole(0),Template::Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        for n in 1..=5{for t in trees(n){
+            assert_eq!(full.algebra.accept[full.eval(&t).unwrap()],
+                compressed.algebra.accept[compressed.eval(&t).unwrap()]);
+        }}
+    }
+}
