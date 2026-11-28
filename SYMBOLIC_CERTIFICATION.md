@@ -235,3 +235,22 @@ Independent JS implementation reconstructed the 26-state G recognizer from the c
 A distinct attempted exclusion search targeted L H with pure left operand L. Combine the pure head summary retaining the first k Q flags with the 26-state G algebra restricted to S-only trees; exclude states whose head arity is below three or whose application to H is accepted by G. A nonempty maximal forward-closed kernel would furnish a permanently protected L H with no descendant in G, because the boundary could never contract. For k=3,4,5, the reachable product sizes were 68,104,170 and exact contextual pair counts 269,777,2600. Each kernel was empty. This rules out this particular finite abstraction strategy at those three parameter values, not existence of a safe term outside B.
 
 Rust classify_origins caches coordinate evaluations across rounds, reuses the provenance DAG and returns Certified/Exposed/Unknown with round/node usage. Code 4338762c1a94936f6d4698782d12ded5f27adf63; two tests drafted and unexecuted. Next extend enumeration to eleven and twelve leaves, retaining concrete unresolved candidates, if any, and seek stronger exclusion invariants. No general decidability, regularity, novelty or official acceptance claim.
+
+## W2-AC — Exhaustive frontier through twelve leaves
+
+Independent JS enumeration using the reconstructed 26-state G table and shared provenance DAG, with 40 complete-development rounds and 12,000 cumulative nodes per term, produced the following exact counts for divergent pure erasures. Eleven leaves: 16,796 total trees, 6,829 divergent, 75,119 origins, 72,772 exposed, 2,346 certified by G (867 immediately), 1 unknown, 1 node cap, maximum 28 rounds. Twelve leaves: 58,786 total trees, 29,288 divergent, 351,456 origins, 337,180 exposed, 14,271 certified (5,613 immediately), 5 unknown, 4 node caps, maximum 40 rounds. Combined 426,575 origins: 409,952 exposed, 16,617 certified, six unknown, zero conflicts. This is not a full classification through twelve leaves.
+
+Preserved frontier (fully parenthesized pure S trees; zero-based left-to-right initial leaf origin):
+
+| ID | Tree | Origin | Initial rounds | Initial nodes |
+|---|---|---:|---:|---:|
+| F1 | `(((((S(S(SS)))(S(SS)))(SS))S)S)` | 10 | 28 | 12000 |
+| F2 | `(S(((((S(S(SS)))(S(SS)))(SS))S)S))` | 11 | 28 | 12000 |
+| F3 | `(((S(SS))S)((S((S((SS)S))S))(SS)))` | 11 | 40 | 529 |
+| F4 | `(((((S(S(SS)))(S(SS)))(SS))S)(SS))` | 11 | 28 | 12000 |
+| F5 | `(((((S(SS))(SS))((S(SS))(SS)))S)S)` | 11 | 27 | 12000 |
+| F6 | `((((((S(S(SS)))(S(SS)))(SS))S)S)S)` | 10 | 28 | 12000 |
+
+Retest each using hash-consed trees with only the target origin marked, coalescing all other leaves to S, checking exposure and G acceptance before every development; 300 rounds and 180,000 nodes. F1,F2,F4,F6 reached the node cap after 46 complete rounds, F5 after 45; F3 reached 300 rounds with 29,412 nodes and 36,762,470 unfolded leaves. All six remained unknown. Head-only tests (300 contractions, same node budget) also unresolved: F1/F4/F5/F6 have growing head paths, F2 stalls immediately (frozen wrapper), F3 stalls after two steps at the 27-leaf protected expression `((S(S((S((S((SS)S))S))(SH))))(((S((S((SS)S))S))(SH))(S((S((S((SS)S))S))(SH)))))`. F1 contracts in one step to F5 with corresponding mark; F2/F4/F6 are related contexts/argument variants. These are observed structural connections, not inductive proofs of safety or exclusion. F3 is the distinct slow-growing target and should be analyzed first.
+
+Rust opt-in exhaustive regression, with shared G automaton across inputs, committed edd0b9321d375bc2a45a869b8a9eeabdb8ed0a41. The expected counts are from the independent JS computation, not executed Rust. Run from the search crate: cargo test exhaustive_eleven_twelve_origin_frontier -- --ignored --nocapture. Next prove or disprove protection and eventual G entry for F3, then the common head family; do not equate unbounded growth in finite traces with permanent protection. General completeness, novelty, formalization, and official contribution eligibility remain unverified.
