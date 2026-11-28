@@ -281,4 +281,40 @@ theorem zconfig_has_step {t : Term} (hc : ZConfig t) : ∃ u, Step t u := by
 #print axioms zconfig_step_closed
 #print axioms zconfig_has_step
 
+
+theorem steps_trans {a b c : Term} (h : Steps a b) (k : Steps b c) :
+    Steps a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact Steps.next hs (ih k)
+
+theorem steps_left {a b : Term} (h : Steps a b) (r : Term) :
+    Steps (app a r) (app b r) := by
+  induction h with
+  | refl _ => exact Steps.refl _
+  | next hs ht ih => exact Steps.next (Step.left r hs) ih
+
+theorem steps_right (l : Term) {a b : Term} (h : Steps a b) :
+    Steps (app l a) (app l b) := by
+  induction h with
+  | refl _ => exact Steps.refl _
+  | next hs ht ih => exact Steps.next (Step.right l hs) ih
+
+theorem independent_pair {a b c d : Term} (ha : Steps a b) (hc : Steps c d) :
+    Steps (app (app s a) c) (app (app s b) d) :=
+  steps_trans (steps_left (steps_right s ha) c) (steps_right (app s b) hc)
+
+/-- After one root contraction the copies can evolve independently. -/
+theorem duplicator_independent {z u v : Term}
+    (hu : Steps z u) (hv : Steps z v) :
+    Steps (app (app (app s s) s) z)
+      (app (app s u) (app s v)) :=
+  Steps.next (Step.root s s z) (independent_pair hu (steps_right s hv))
+
+#print axioms steps_trans
+#print axioms steps_left
+#print axioms steps_right
+#print axioms independent_pair
+#print axioms duplicator_independent
+
 end Lemora.PureS

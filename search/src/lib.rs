@@ -627,3 +627,100 @@ mod config_tests{
         assert_eq!(a.zachos_config_event(&zachos_seed(),1000).unwrap(),Some(a.zachos_event(1000).unwrap()));
     }
 }
+
+impl Automaton {
+    /// Exact unrestricted future-state set for the regular compositional
+    /// domain: tower configurations, underapplied S contexts, and one-shot
+    /// duplicators S S y z where y is S or S a.
+    pub fn compositional_states(&self,t:&Term,max_macros:usize)->Result<ConfigStates,Error>{
+        let n=self.validate()?;
+        fn go(a:&Automaton,t:&Term,n:usize,budget:usize)->Result<ConfigStates,Error>{
+            use ConfigStates::*;
+            // The K recognizer is exact, and its overlap with underapplied
+            // contexts has the same future-state semantics.
+            match a.zachos_config_states(t,budget)?{
+                Outside=>{}, result=>return Ok(result),
+            }
+            let mut args=Vec::new();
+            let mut head=t;
+            while let Term::App(l,r)=head{args.push(r.as_ref());head=l.as_ref();}
+            args.reverse();
+            let mut unit=vec![false;n];unit[a.leaf]=true;
+            if args.is_empty(){return Ok(Exact(unit));}
+            if args.len()<=2{
+                let mut v=unit;
+                for u in args{
+                    match go(a,u,n,budget)?{
+                        Exact(w)=>v=a.combine(&v,&w),
+                        result=>return Ok(result)
+                    }
+                }
+                return Ok(Exact(v));
+            }
+            if args.len()!=3||args[0]!=&Term::S{return Ok(Outside);}
+            let y=args[1];let z=args[2];
+            if y!=&Term::S && !matches!(y,Term::App(l,_) if l.as_ref()==&Term::S){
+                return Ok(Outside);
+            }
+            let vy=match go(a,y,n,budget)?{Exact(v)=>v,result=>return Ok(result)};
+            let vz=match go(a,z,n,budget)?{Exact(v)=>v,result=>return Ok(result)};
+            let b=a.combine(&unit,&unit);
+            let before=a.combine(&a.combine(&b,&vy),&vz);
+            // After contraction, the two copies can independently follow
+            // arbitrary descendant paths. Contracting immediately suffices.
+            let after=a.combine(&a.combine(&unit,&vz),&a.combine(&vy,&vz));
+            Ok(Exact(before.iter().zip(after).map(|(x,y)|*x||y).collect()))
+        }
+        go(self,t,n,max_macros)
+    }
+}
+#[cfg(test)]
+mod compositional_tests {
+    use super::*;
+    fn s()->Term{Term::S}
+    fn dup(y:Term,z:Term)->Term{app(app(app(s(),s()),y),z)}
+    fn size(cap:usize)->Automaton{
+        Automaton{leaf:1,delta:(0..=cap).map(|i|(0..=cap).map(|j|(i+j).min(cap)).collect()).collect(),accept:vec![false;cap+1]}
+    }
+    fn finite_states(a:&Automaton,t:&Term)->Vec<bool>{
+        let mut seen=HashSet::from([t.clone()]);
+        let mut todo=VecDeque::from([t.clone()]);
+        let mut out=vec![false;a.accept.len()];
+        while let Some(t)=todo.pop_front(){
+            out[a.eval(&t).unwrap()]=true;
+            for p in t.redexes(Order::LeftOuter){
+                let u=t.contract(&p,1000).unwrap();
+                if seen.insert(u.clone()){todo.push_back(u);}
+            }
+        }
+        out
+    }
+    #[test] fn finite_nested_duplication_exact(){
+        let a=size(40);
+        let z=dup(s(),app(s(),s()));
+        let t=dup(app(s(),z.clone()),z);
+        assert_eq!(a.compositional_states(&t,100),Ok(ConfigStates::Exact(finite_states(&a,&t))));
+    }
+    #[test] fn independent_descendants_after_duplication(){
+        let a=size(20);
+        let z=dup(s(),app(s(),s())); // 5 leaves, then 6
+        let t=dup(s(),z);
+        let ConfigStates::Exact(v)=a.compositional_states(&t,100).unwrap() else{panic!("not exact");};
+        assert!(v[12]&&v[13]&&v[14]); // duplicated copies may have distinct sizes
+        assert_eq!(v,finite_states(&a,&t));
+    }
+    #[test] fn independent_infinite_components(){
+        let a=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![true,false]};
+        let z=zachos_seed();
+        let t=app(app(s(),z.clone()),z.clone());
+        assert_eq!(a.compositional_states(&t,100),Ok(ConfigStates::Exact(vec![false,true])));
+        let u=dup(s(),z);
+        assert_eq!(a.compositional_states(&u,100),Ok(ConfigStates::Exact(vec![true,true])));
+    }
+    #[test] fn interaction_outside_domain(){
+        let a=size(20);
+        // S (S S) S S has neither a K tower pair nor the guarded duplicator shape.
+        let t=app(app(app(s(),app(s(),s())),s()),s());
+        assert_eq!(a.compositional_states(&t,100),Ok(ConfigStates::Outside));
+    }
+}

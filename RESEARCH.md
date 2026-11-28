@@ -53,3 +53,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-D tower configuration safety
 
 [ZACHOS_CONFIGURATIONS.md](ZACHOS_CONFIGURATIONS.md): exact regular backward-event complement on a forward-closed infinite tower domain, effective separators for every negative instance in the domain. General S remains open.
+
+## W2-E compositional domains
+
+[COMPOSITIONAL_DOMAINS.md](COMPOSITIONAL_DOMAINS.md): exact regular safety for multiple independent redexes and guarded active duplication, including nonnormalizing arguments. General head activation remains open.
