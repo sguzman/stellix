@@ -2863,3 +2863,25 @@ mod unified_compositional_fixed_point_tests{
         assert_eq!(c.independent_mark_audit(4000).unwrap().unwrap().violations,0);
     }
 }
+
+
+#[cfg(test)]
+mod compact_head_predecessor_tests{
+    use super::*;
+    #[test] fn nine_leaf_single_origin_outside_compact_certificate(){
+        use Template::{S,Hole};
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        let b=node(S,S);
+        let a=node(b.clone(),S);
+        let x=node(S,a);
+        let t=node(node(node(node(S,x.clone()),b.clone()),S),Hole(0));
+        assert_eq!(t.leaves(),Ok(9));
+        assert!(t.protected());
+        assert!(!c.algebra.accept[c.eval(&t).unwrap()]);
+        let address=symbolic_head_address(&t).unwrap();
+        let next=t.contract(&address,1000).unwrap();
+        assert_eq!(next,node(node(node(x,S),node(b,S)),Hole(0)));
+        assert!(c.algebra.accept[c.eval(&next).unwrap()]);
+    }
+}
