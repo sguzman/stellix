@@ -1478,4 +1478,273 @@ theorem f3_no_g_compositional_descendant {u : Template} (hs : SymbolicSteps f3Se
 #print axioms g_high_level_correspondence
 #print axioms f3_no_g_compositional_descendant
 
+
+/- W2-AY: head-shape correspondence and greatest forward-closed head kernel.
+   The finite relation supplies sound closure; explicit witnesses establish maximality. -/
+structure GHeadShape where
+  q : Bool
+  arity : Nat
+  bits : Nat
+  qq : Bool
+  hasPrefix : Bool
+  deriving Inhabited, DecidableEq
+
+def gHeadShapeOp (l r : GHeadShape) : GHeadShape :=
+  ⟨(decide (l.arity > 0)) || l.q || r.q,
+    min (l.arity + 1) 3,
+    if l.arity < 3 then l.bits ||| (if r.q then 2 ^ l.arity else 0) else l.bits,
+    l.q && r.q, l.hasPrefix || (l.qq && r.q)⟩
+
+def gHeadShapeData : Array GHeadShape := #[
+  ⟨false, 0, 0, false, false⟩,
+  ⟨false, 1, 0, false, false⟩,
+  ⟨true, 2, 0, false, false⟩,
+  ⟨true, 3, 0, false, false⟩,
+  ⟨true, 1, 1, false, false⟩,
+  ⟨true, 2, 2, false, false⟩,
+  ⟨true, 3, 4, true, false⟩,
+  ⟨true, 3, 0, true, false⟩,
+  ⟨true, 2, 1, false, false⟩,
+  ⟨true, 2, 3, true, false⟩,
+  ⟨true, 3, 2, false, false⟩,
+  ⟨true, 3, 6, true, false⟩,
+  ⟨true, 3, 4, false, false⟩,
+  ⟨true, 3, 4, true, true⟩,
+  ⟨true, 3, 0, true, true⟩,
+  ⟨true, 3, 1, false, false⟩,
+  ⟨true, 3, 5, true, false⟩,
+  ⟨true, 3, 3, false, false⟩,
+  ⟨true, 3, 7, true, true⟩,
+  ⟨true, 3, 2, true, false⟩,
+  ⟨true, 3, 6, false, false⟩,
+  ⟨true, 3, 6, true, true⟩,
+  ⟨true, 3, 4, false, true⟩,
+  ⟨true, 3, 0, false, true⟩,
+  ⟨true, 3, 1, true, false⟩,
+  ⟨true, 3, 5, false, false⟩,
+  ⟨true, 3, 5, true, true⟩,
+  ⟨true, 3, 3, true, false⟩,
+  ⟨true, 3, 7, false, true⟩,
+  ⟨true, 3, 2, true, true⟩,
+  ⟨true, 3, 6, false, true⟩,
+  ⟨true, 3, 1, true, true⟩,
+  ⟨true, 3, 5, false, true⟩,
+  ⟨true, 3, 3, true, true⟩,
+  ⟨true, 3, 2, false, true⟩,
+  ⟨true, 3, 1, false, true⟩,
+  ⟨true, 3, 3, false, true⟩
+]
+def gHeadShape (x : Fin 37) : GHeadShape := gHeadShapeData[x.val]!
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem gHeadShape_op (x y : Fin 37) :
+    gHeadShape (gHeadFullOp x y) = gHeadShapeOp (gHeadShape x) (gHeadShape y) := by
+  revert y
+  fin_cases x <;> decide
+
+theorem gHeadShape_eval (t : Term) :
+    gHeadShape (eval 0 gHeadFullOp t) =
+      eval ⟨false, 0, 0, false, false⟩ gHeadShapeOp t := by
+  induction t with
+  | s => decide
+  | app l r il ir => simp only [eval, gHeadShape_op, il, ir]
+
+/-- Sound contextual relation on the verified six-state quotient.
+    The 37-state maximality proof below still uses concrete witnesses. -/
+def gHeadRelMasks : Array Nat := #[0, 0, 52, 8, 48, 32]
+abbrev gHeadRel (x y : Fin 6) : Prop := (gHeadRelMasks[x.val]!).testBit y.val = true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem gHeadRel_root (x y z : Fin 6) :
+    gHeadRel (gHeadSmallOp (gHeadSmallOp (gHeadSmallOp 0 x) y) z)
+      (gHeadSmallOp (gHeadSmallOp x z) (gHeadSmallOp y z)) := by
+  revert y z
+  fin_cases x <;> decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem gHeadRel_left (x y z : Fin 6) :
+    gHeadRel x y → gHeadRel (gHeadSmallOp x z) (gHeadSmallOp y z) := by
+  revert y z
+  fin_cases x <;> decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem gHeadRel_right (x y z : Fin 6) :
+    gHeadRel x y → gHeadRel (gHeadSmallOp z x) (gHeadSmallOp z y) := by
+  revert y z
+  fin_cases x <;> decide
+
+theorem gHeadRel_sound {x y : Fin 37} (h : StateStep 0 gHeadFullOp x y) :
+    gHeadRel (gHeadProjection x) (gHeadProjection y) := by
+  have hzero : gHeadProjection 0 = 0 := by decide
+  induction h with
+  | root a b c =>
+      simp only [gHeadProjection_op, hzero]
+      exact gHeadRel_root _ _ _
+  | left t _ ih =>
+      simp only [gHeadProjection_op]
+      exact gHeadRel_left _ _ _ ih
+  | right t _ ih =>
+      simp only [gHeadProjection_op]
+      exact gHeadRel_right _ _ _ ih
+
+theorem gHeadRel_accept (x y : Fin 6) :
+    gHeadRel x y → gHeadSmallAccept x = true → gHeadSmallAccept y = true := by
+  revert y
+  fin_cases x <;> decide
+
+theorem gHeadKernel_closed (x y : Fin 37) :
+    StateStep 0 gHeadFullOp x y → gHeadFullAccept x = true →
+      gHeadFullAccept y = true := by
+  intro h
+  rw [gHeadProjection_accept x, gHeadProjection_accept y]
+  exact gHeadRel_accept _ _ (gHeadRel_sound h)
+
+set_option maxRecDepth 100000 in
+theorem gHeadKernel_arity (x : Fin 37) :
+    gHeadFullAccept x = true → 3 ≤ (gHeadShape x).arity := by
+  fin_cases x <;> decide
+
+theorem gHeadWitness_3_2 : StateStep 0 gHeadFullOp 3 2 := by
+  exact StateStep.root Term.s Term.s Term.s
+
+theorem gHeadWitness_6_9 : StateStep 0 gHeadFullOp 6 9 := by
+  exact StateStep.root Term.s Term.s (Term.app (Term.app Term.s Term.s) Term.s)
+
+theorem gHeadWitness_7_6 : StateStep 0 gHeadFullOp 7 6 := by
+  exact StateStep.left (Term.app (Term.app Term.s Term.s) Term.s) gHeadWitness_3_2
+
+theorem gHeadWitness_10_5 : StateStep 0 gHeadFullOp 10 5 := by
+  exact StateStep.root Term.s (Term.app (Term.app Term.s Term.s) Term.s) Term.s
+
+theorem gHeadWitness_11_9 : StateStep 0 gHeadFullOp 11 9 := by
+  exact StateStep.root Term.s (Term.app (Term.app Term.s Term.s) Term.s) (Term.app (Term.app Term.s Term.s) Term.s)
+
+theorem gHeadWitness_12_17 : StateStep 0 gHeadFullOp 12 17 := by
+  exact StateStep.left Term.s gHeadWitness_6_9
+
+theorem gHeadWitness_15_3 : StateStep 0 gHeadFullOp 15 3 := by
+  exact StateStep.root (Term.app (Term.app Term.s Term.s) Term.s) Term.s Term.s
+
+theorem gHeadWitness_17_6 : StateStep 0 gHeadFullOp 17 6 := by
+  exact StateStep.root (Term.app (Term.app (Term.app Term.s Term.s) Term.s) (Term.app (Term.app Term.s Term.s) Term.s)) (Term.app (Term.app Term.s Term.s) Term.s) Term.s
+
+theorem gHeadWitness_19_11 : StateStep 0 gHeadFullOp 19 11 := by
+  exact StateStep.left (Term.app (Term.app Term.s Term.s) Term.s) gHeadWitness_10_5
+
+theorem gHeadWitness_20_17 : StateStep 0 gHeadFullOp 20 17 := by
+  exact StateStep.left Term.s gHeadWitness_11_9
+
+theorem gHeadWitness_24_7 : StateStep 0 gHeadFullOp 24 7 := by
+  exact StateStep.left (Term.app (Term.app Term.s Term.s) Term.s) gHeadWitness_15_3
+
+theorem gHeadWitness_17_7 : StateStep 0 gHeadFullOp 17 7 := by
+  exact StateStep.root (Term.app (Term.app Term.s Term.s) Term.s) (Term.app (Term.app Term.s Term.s) Term.s) Term.s
+
+theorem gHeadWitness_17_3 : StateStep 0 gHeadFullOp 17 3 := by
+  exact StateStep.left Term.s gHeadWitness_17_7
+
+theorem gHeadWitness_27_7 : StateStep 0 gHeadFullOp 27 7 := by
+  exact StateStep.left (Term.app (Term.app Term.s Term.s) Term.s) gHeadWitness_17_3
+
+/- Every forward-closed predicate avoiding arity below three is
+    contained in the fixed head kernel. This proves maximality without
+    needing exactness of every abstract contextual edge. -/
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem gHeadKernel_greatest (P : Fin 37 → Prop)
+    (hClosed : ∀ x y, StateStep 0 gHeadFullOp x y → P x → P y)
+    (hAvoid : ∀ x, P x → 3 ≤ (gHeadShape x).arity)
+    (x : Fin 37) (hx : P x) : gHeadFullAccept x = true := by
+  fin_cases x
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (0 : Fin 37)).arity) (hAvoid 0 hx))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (1 : Fin 37)).arity) (hAvoid 1 hx))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (2 : Fin 37)).arity) (hAvoid 2 hx))
+  · have h0 : P 2 := hClosed 3 2 gHeadWitness_3_2 hx
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (2 : Fin 37)).arity) (hAvoid 2 h0))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (4 : Fin 37)).arity) (hAvoid 4 hx))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (5 : Fin 37)).arity) (hAvoid 5 hx))
+  · have h0 : P 9 := hClosed 6 9 gHeadWitness_6_9 hx
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h0))
+  · have h0 : P 6 := hClosed 7 6 gHeadWitness_7_6 hx
+    have h1 : P 9 := hClosed 6 9 gHeadWitness_6_9 h0
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h1))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (8 : Fin 37)).arity) (hAvoid 8 hx))
+  · exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 hx))
+  · have h0 : P 5 := hClosed 10 5 gHeadWitness_10_5 hx
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (5 : Fin 37)).arity) (hAvoid 5 h0))
+  · have h0 : P 9 := hClosed 11 9 gHeadWitness_11_9 hx
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h0))
+  · have h0 : P 17 := hClosed 12 17 gHeadWitness_12_17 hx
+    have h1 : P 6 := hClosed 17 6 gHeadWitness_17_6 h0
+    have h2 : P 9 := hClosed 6 9 gHeadWitness_6_9 h1
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h2))
+  · decide
+  · decide
+  · have h0 : P 3 := hClosed 15 3 gHeadWitness_15_3 hx
+    have h1 : P 2 := hClosed 3 2 gHeadWitness_3_2 h0
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (2 : Fin 37)).arity) (hAvoid 2 h1))
+  · decide
+  · have h0 : P 6 := hClosed 17 6 gHeadWitness_17_6 hx
+    have h1 : P 9 := hClosed 6 9 gHeadWitness_6_9 h0
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h1))
+  · decide
+  · have h0 : P 11 := hClosed 19 11 gHeadWitness_19_11 hx
+    have h1 : P 9 := hClosed 11 9 gHeadWitness_11_9 h0
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h1))
+  · have h0 : P 17 := hClosed 20 17 gHeadWitness_20_17 hx
+    have h1 : P 6 := hClosed 17 6 gHeadWitness_17_6 h0
+    have h2 : P 9 := hClosed 6 9 gHeadWitness_6_9 h1
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h2))
+  · decide
+  · decide
+  · decide
+  · have h0 : P 7 := hClosed 24 7 gHeadWitness_24_7 hx
+    have h1 : P 6 := hClosed 7 6 gHeadWitness_7_6 h0
+    have h2 : P 9 := hClosed 6 9 gHeadWitness_6_9 h1
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h2))
+  · decide
+  · decide
+  · have h0 : P 7 := hClosed 27 7 gHeadWitness_27_7 hx
+    have h1 : P 6 := hClosed 7 6 gHeadWitness_7_6 h0
+    have h2 : P 9 := hClosed 6 9 gHeadWitness_6_9 h1
+    exact False.elim ((by decide : ¬ 3 ≤ (gHeadShape (9 : Fin 37)).arity) (hAvoid 9 h2))
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+
+#print axioms gHeadShape_op
+#print axioms gHeadShape_eval
+#print axioms gHeadRel_root
+#print axioms gHeadRel_left
+#print axioms gHeadRel_right
+#print axioms gHeadRel_sound
+#print axioms gHeadRel_accept
+#print axioms gHeadKernel_closed
+#print axioms gHeadKernel_arity
+#print axioms gHeadWitness_3_2
+#print axioms gHeadWitness_6_9
+#print axioms gHeadWitness_7_6
+#print axioms gHeadWitness_10_5
+#print axioms gHeadWitness_11_9
+#print axioms gHeadWitness_12_17
+#print axioms gHeadWitness_15_3
+#print axioms gHeadWitness_17_6
+#print axioms gHeadWitness_19_11
+#print axioms gHeadWitness_20_17
+#print axioms gHeadWitness_24_7
+#print axioms gHeadWitness_17_7
+#print axioms gHeadWitness_17_3
+#print axioms gHeadWitness_27_7
+#print axioms gHeadKernel_greatest
+
 end Lemora.PureS
