@@ -2457,3 +2457,69 @@ mod f3_regular_certificate_tests{
         assert!(f3_recurrence_algebra(1,1).unwrap().is_none());
     }
 }
+
+
+/// Normal tower used in the W2-AF head recurrence:
+/// Z_0 = S (S S) (S S), Z_(n+1) = S S Z_n.
+pub fn frontier_tower(n:usize)->Template{
+    use Template::S;
+    let b=node(S,S);
+    let mut z=node(node(S,b.clone()),b.clone());
+    for _ in 0..n{z=node(b.clone(),z);}
+    z
+}
+/// F(i,j,h) = S Z_(j+1) (Z_i Z_(j+1)) S h.
+/// The head recurrence is infinite for inert h=H, but this alone
+/// does NOT prove permanent protection under arbitrary contextual steps.
+pub fn frontier_head_family(i:usize,j:usize,h:Template)->Result<Template,Error>{
+    let z=frontier_tower(i);
+    let x=frontier_tower(j.checked_add(1).ok_or(Error::SizeOverflow)?);
+    Ok(node(node(node(node(Template::S,x.clone()),node(z,x)),Template::S),h))
+}
+fn frontier_side(i:usize,j:usize,h:Template)->Result<Template,Error>{
+    let v=frontier_tower(j);let z=frontier_tower(i);
+    let x=frontier_tower(j.checked_add(1).ok_or(Error::SizeOverflow)?);
+    Ok(node(node(node(v,Template::S),node(node(z,x),Template::S)),h))
+}
+#[cfg(test)]
+mod frontier_head_macro_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn head_steps(mut t:Template,n:usize)->Template{
+        for _ in 0..n{
+            assert!(t.protected());
+            let p=symbolic_head_address(&t).expect("head redex");
+            t=t.contract(&p,100000).unwrap();
+        }
+        assert!(t.protected());t
+    }
+    fn next(i:usize,j:usize,h:Template)->Template{
+        if i==0{frontier_head_family(j+1,j+1,h).unwrap()}
+        else{frontier_head_family(i-1,j,h).unwrap()}
+    }
+    #[test] fn macro_and_spawned_side_identity(){
+        for i in 0..=4{for j in 0..=4{
+            let h=Hole(0);
+            let t=frontier_head_family(i,j,h.clone()).unwrap();
+            let w=frontier_side(i,j,h.clone()).unwrap();
+            assert_eq!(head_steps(t,if i==0{6}else{5}),node(next(i,j,h.clone()),w.clone()));
+            let k=node(node(node(frontier_tower(i),frontier_tower(j+1)),S),h.clone());
+            assert_eq!(head_steps(k.clone(),if i==0{2}else{1}),next(i,j,h.clone()));
+            if j>0{
+                assert_eq!(head_steps(w,3),node(k,frontier_side(i,j-1,h).unwrap()));
+            }else{
+                let u=head_steps(w,1);
+                assert!(qqq_shield(&u));
+            }
+        }}
+    }
+    #[test] fn f1_and_f5_enter_common_head_family(){
+        let b=node(S,S);
+        let v=node(S,b.clone());
+        let f1=node(node(node(node(node(S,v.clone()),v),b),S),Hole(0));
+        let f5=node(node(node(frontier_tower(0),frontier_tower(0)),S),Hole(0));
+        assert_eq!(f1.leaves(),Ok(11));
+        assert_eq!(head_steps(f1.clone(),1),f5);
+        assert_eq!(head_steps(f1,3),frontier_head_family(0,0,Hole(0)).unwrap());
+    }
+}
