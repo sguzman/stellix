@@ -904,6 +904,7 @@ def f3Seed : Template := .app (.app (.app .s (.app .s .s)) .s) f3D
     This does not yet formalize its exclusion from Pre*(G). -/
 theorem f3_permanently_protected : PermanentlyProtected f3Seed := by
   apply symbolic_certificate_sound f3Certificate
+  change f3Accept (symbolicEval 0 1 f3Op f3Seed)
   decide
 
 #print axioms f3Certificate
