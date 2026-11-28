@@ -3132,6 +3132,58 @@ mod next_origin_frontier_campaign{
         assert_eq!(total,208012);
         assert_eq!(exposed+certified+rescued+unknown,13*divergent);
     }
+
+    // Deliberately opt-in: next Catalan frontier after the completed 13-leaf sweep.
+    #[test]
+    #[ignore = "bounded fourteen-leaf research campaign"]
+    fn fourteen_leaf_compact_frontier(){
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        let a=normalization_automaton();
+        let mut trees=vec![vec![],vec![(Term::S,a.leaf)]];
+        for n in 2..14{
+            let mut next=Vec::new();
+            for i in 1..n{for (l,p) in &trees[i]{for (r,q) in &trees[n-i]{
+                next.push((app(l.clone(),r.clone()),a.delta[*p][*q]));
+            }}}
+            trees.push(next);
+        }
+        let (mut total,mut divergent,mut exposed,mut certified,mut rescued,mut unknown)=(0usize,0usize,0usize,0usize,0usize,0usize);
+        let mut examples=Vec::new();
+        for i in 1..14{for (l,p) in &trees[i]{for (r,q) in &trees[14-i]{
+            total+=1;
+            if a.accept[a.delta[*p][*q]]{continue;}
+            divergent+=1;
+            let t=app(l.clone(),r.clone());
+            let v=classify_origins_with(&c,&t,40,12000).unwrap();
+            for (k,b) in v.origins.iter().enumerate(){
+                match b{
+                    OriginVerdict::Exposed=>exposed+=1,
+                    OriginVerdict::Certified=>certified+=1,
+                    OriginVerdict::Unknown=>{
+                        let x=mark(&t,k,&mut 0);
+                        let mut hit=false;
+                        for cap in [8,32,128]{
+                            let z=head_reachable_states(&c,&x,cap,512).unwrap();
+                            if z.states.iter().zip(&c.algebra.accept).any(|(&a,&b)|a&&b){
+                                hit=true;break;
+                            }
+                        }
+                        if hit{rescued+=1;}else{
+                            unknown+=1;
+                            if examples.len()<32{examples.push((k,v.rounds,v.dag_nodes,t.clone()));}
+                        }
+                    }
+                }
+            }
+        }}}
+        eprintln!("frontier14 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown}");
+        for (origin,rounds,nodes,tree) in examples{
+            eprintln!("frontier14 unknown origin={origin} rounds={rounds} nodes={nodes} tree={tree:?}");
+        }
+        assert_eq!(total,742900);
+        assert_eq!(exposed+certified+rescued+unknown,14*divergent);
+    }
 }
 
 
