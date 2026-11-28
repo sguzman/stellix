@@ -45,3 +45,7 @@ W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new s
 ## W2-B bounded slices
 
 [BOUNDED_SLICES.md](BOUNDED_SLICES.md): exact decidability and regular separators for finite event or safe slices within a checked regular invariant. General completeness remains open.
+
+## W2-C exact infinite orbit
+
+[ZACHOS_EVENTS.md](ZACHOS_EVENTS.md): finite macro-state algorithm deciding arbitrary regular events on the unique infinite Zachos orbit. Orbit recurrence attributed to inspected prior work. General separator completeness remains unresolved.

@@ -186,4 +186,51 @@ theorem steps_spine_under_three {a b : Term} (h : Steps a b)
 #print axioms step_spine_under_three
 #print axioms steps_spine_under_three
 
+
+def Normal (t : Term) : Prop := ∀ u, ¬ Step t u
+
+theorem normal_leaf : Normal s := by
+  intro u h
+  cases h
+
+theorem normal_one {t : Term} (ht : Normal t) : Normal (app s t) := by
+  intro u h
+  cases h with
+  | left r hs => cases hs
+  | right l hs => exact ht _ hs
+
+theorem normal_two {t u : Term} (ht : Normal t) (hu : Normal u) :
+    Normal (app (app s t) u) := by
+  intro v h
+  cases h with
+  | left r hs => exact normal_one ht _ hs
+  | right l hs => exact hu _ hs
+
+def zB : Term := app s s
+def zA : Term := app (app s zB) zB
+def zTower : ℕ → Term
+  | 0 => zA
+  | n+1 => app zB (zTower n)
+
+theorem ztower_normal (n : ℕ) : Normal (zTower n) := by
+  induction n with
+  | zero => exact normal_two (normal_one normal_leaf) (normal_one normal_leaf)
+  | succ n ih => exact normal_two normal_leaf ih
+
+theorem ztower_grow (n : ℕ) :
+    Step (app zA (zTower n)) (app (zTower (n+1)) (zTower (n+1))) :=
+  Step.root zB zB (zTower n)
+
+theorem ztower_countdown (n : ℕ) (t : Term) :
+    Step (app (zTower (n+1)) t)
+      (app (app s t) (app (zTower n) t)) :=
+  Step.root s (zTower n) t
+
+#print axioms normal_leaf
+#print axioms normal_one
+#print axioms normal_two
+#print axioms ztower_normal
+#print axioms ztower_grow
+#print axioms ztower_countdown
+
 end Lemora.PureS

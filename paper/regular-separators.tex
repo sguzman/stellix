@@ -43,6 +43,33 @@ In the first case let $M$ be the maximum leaf count in $I\cap H$ (zero if empty)
 \end{proof}
 For example the language of trees whose left application spine has one argument is forward closed: a root contraction is impossible below spine length three, and induction through the left and right context constructors preserves the spine. The detector consisting of spine lengths at least three together with two-leaf terms is infinite but its intersection with this invariant is the singleton $SS$. Dually the detector of spine-one terms with at least seven leaves has only finitely many safe terms within this invariant. Both examples can be decided by the restricted procedure. General separator completeness, where both slices may be infinite, remains open in this investigation.
 
+
+\section{Exact regular events on a unique infinite orbit}
+The Zachos orbit's explicit tower/context form appears in the public development \cite{competing}, in particular its \texttt{lo\_jump\_ahead\_and\_goe.lean}. We independently derive a finite-algebra event algorithm from the elementary recurrence, without claiming novelty of the orbit. Put $B=SS$, $A=SBB$, $T_0=A$, $T_{n+1}=BT_n$, and $F_r(u)=Sru$. Let $C_0$ be the identity context and $C_{n+1}=C_n\circ F_{T_{n+1}}^{n+1}$. Every tower is normal. The seed $AA$ reaches checkpoint $C_n(AT_n)$, then
+\[
+ C_n\bigl(F_{T_{n+1}}^j(T_{n+1-j}T_{n+1})\bigr),
+ \qquad 0\le j\le n+1.
+\]
+Indeed the first contraction duplicates $BT_n$, and each remaining contraction uses $T_{k+1}r\to F_r(T_kr)$. All surrounding contexts have underapplied head and normal siblings, so every step has exactly one redex. The last term is the next checkpoint. Thus this is the entire unrestricted infinite orbit.
+\begin{theorem}
+For the seed $AA$ above, reachability of any regular tree event is decidable, for unrestricted reduction or any ordinary redex order.
+\end{theorem}
+\begin{proof}
+For a finite deterministic algebra $(Q,s,d)$, set $b=d(s,s)$, $a=d(d(s,b),b)$, $q_0=a$, $q_{n+1}=d(b,q_n)$, and $f_r(v)=d(d(s,r),v)$. Write $c_n$ for the transformation induced by $C_n$. Maintain, for all $r\in Q$, the function $P_n(r)=f_r^n$ and set
+\[
+ M_n(r)=\{f_r^j(d(q_{n-j},r)):0\le j\le n\}.
+\]
+These have finite-state updates
+\[
+ P_{n+1}(r)=f_r\circ P_n(r),\quad
+ M_{n+1}(r)=\{d(q_{n+1},r)\}\cup f_r[M_n(r)].
+\]
+Also $c_{n+1}=c_n\circ P_{n+1}(q_{n+1})$. The exact states visited in cycle $n$ are
+$\{c_n(d(a,q_n))\}\cup c_n[M_{n+1}(q_{n+1})]$.
+The tuple $(q_n,c_n,P_n,M_n)$ ranges over a finite space and evolves deterministically. Check the visited-state set for acceptance at each macro iteration until a hit or a repeated tuple. This decides eventual event reachability without bounding the concrete terms.
+\end{proof}
+This restricted decision result does not prove that the infinite orbit language is regular, that every negative instance has a regular inductive separator, or that arbitrary inputs have finite macro descriptions. The complete orbit and automaton proofs are informal; supporting tower lemmas are in Lean with new CI pending. See \texttt{ZACHOS\_EVENTS.md}.
+
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. The Lean statements formalize the state-pair correspondence and preservation of regular invariants; verification of the new statements is pending at this draft. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
 \begin{thebibliography}{9}

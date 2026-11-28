@@ -411,3 +411,100 @@ mod slice_tests{
         assert_eq!(invariant_slice_event(&Term::S,&i,&e,100),Err(Error::InvalidInvariant));
     }
 }
+
+#[derive(Clone,Debug,Eq,PartialEq,Hash)]
+struct ZachosMacro {
+    tower:usize,
+    context:Vec<usize>,
+    powers:Vec<Vec<usize>>,
+    offsets:Vec<Vec<bool>>,
+}
+
+pub fn zachos_seed()->Term {
+    let b=app(Term::S,Term::S);
+    let a=app(app(Term::S,b.clone()),b);
+    app(a.clone(),a)
+}
+impl Automaton {
+    fn zachos_initial(&self)->Result<(usize,ZachosMacro),Error>{
+        let n=self.validate()?;
+        let b=self.delta[self.leaf][self.leaf];
+        let a=self.delta[self.delta[self.leaf][b]][b];
+        let id=(0..n).collect::<Vec<_>>();
+        let mut offsets=vec![vec![false;n];n];
+        for r in 0..n{offsets[r][self.delta[a][r]]=true;}
+        Ok((a,ZachosMacro{tower:a,context:id.clone(),powers:vec![id;n],offsets}))
+    }
+    fn zachos_advance(&self,m:&ZachosMacro)->(Vec<bool>,ZachosMacro){
+        let n=self.accept.len();
+        let d=|a,b|self.delta[a][b];
+        let b=d(self.leaf,self.leaf);
+        let a=d(d(self.leaf,b),b);
+        let q=d(b,m.tower);
+        let mut powers=vec![vec![0;n];n];
+        let mut offsets=vec![vec![false;n];n];
+        for r in 0..n{
+            let f=|v|d(d(self.leaf,r),v);
+            offsets[r][d(q,r)]=true;
+            for v in 0..n{
+                powers[r][v]=f(m.powers[r][v]);
+                if m.offsets[r][v]{offsets[r][f(v)]=true;}
+            }
+        }
+        let mut events=vec![false;n];
+        events[m.context[d(a,m.tower)]]=true;
+        for v in 0..n{if offsets[q][v]{events[m.context[v]]=true;}}
+        let context=(0..n).map(|v|m.context[powers[q][v]]).collect();
+        (events,ZachosMacro{tower:q,context,powers,offsets})
+    }
+    /// Exact event decision on the unique infinite Zachos orbit, subject to
+    /// an explicit finite-macro-state budget. No bound on concrete tree size.
+    pub fn zachos_event(&self,max_macros:usize)->Result<Reach,Error>{
+        let (_,mut m)=self.zachos_initial()?;
+        let mut seen=HashSet::new();
+        loop{
+            if seen.contains(&m){return Ok(Reach::No);}
+            if seen.len()==max_macros{return Ok(Reach::Budget);}
+            seen.insert(m.clone());
+            let (events,next)=self.zachos_advance(&m);
+            if events.iter().zip(&self.accept).any(|(e,a)|*e&&*a){return Ok(Reach::Yes);}
+            m=next;
+        }
+    }
+}
+#[cfg(test)]
+mod zachos_tests {
+    use super::*;
+    #[test] fn macro_events_match_unique_concrete_orbit(){
+        let a=Automaton{leaf:0,delta:vec![vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false,true,false]};
+        let (_,mut m)=a.zachos_initial().unwrap();
+        let mut t=zachos_seed();
+        for n in 0..10{
+            let (events,next)=a.zachos_advance(&m);
+            let mut actual=vec![false;3];
+            for j in 0..=n+2{
+                actual[a.eval(&t).unwrap()]=true;
+                let redexes=t.redexes(Order::LeftOuter);
+                assert_eq!(redexes.len(),1);
+                if j<n+2{t=t.contract(&redexes[0],10_000).unwrap();}
+            }
+            assert_eq!(events,actual);
+            m=next;
+        }
+    }
+    #[test] fn parity_detector_exact_infinite_exclusion(){
+        let a=Automaton{leaf:1,delta:vec![vec![0,1],vec![1,0]],accept:vec![false,true]};
+        assert_eq!(a.zachos_event(100),Ok(Reach::No));
+        let a=Automaton{accept:vec![true,false],..a};
+        assert_eq!(a.zachos_event(100),Ok(Reach::Yes));
+        assert_eq!(a.zachos_event(0),Ok(Reach::Budget));
+    }
+    #[test] fn later_macro_event(){
+        // Saturated size detector: seed has ten leaves, first contraction fourteen.
+        let n=15;
+        let a=Automaton{leaf:1,delta:(0..n).map(|i|(0..n).map(|j|(i+j).min(n-1)).collect()).collect(),
+            accept:(0..n).map(|i|i==14).collect()};
+        assert!(!a.accept[a.eval(&zachos_seed()).unwrap()]);
+        assert_eq!(a.zachos_event(10),Ok(Reach::Yes));
+    }
+}
