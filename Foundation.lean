@@ -458,4 +458,68 @@ theorem protected_common_descendant {a n : Template}
 #print axioms symbolic_unsafe_steps
 #print axioms protected_common_descendant
 
+
+/-- Parallel reduction: reduce subterms, optionally contracting a root
+    redex with the same reduced argument in both copies. -/
+inductive Parallel : Template → Template → Prop where
+  | s : Parallel .s .s
+  | hole (i : ℕ) : Parallel (.hole i) (.hole i)
+  | app {a b c d : Template} : Parallel a b → Parallel c d →
+      Parallel (.app a c) (.app b d)
+  | root {x y z x' y' z' : Template} :
+      Parallel x x' → Parallel y y' → Parallel z z' →
+      Parallel (.app (.app (.app .s x) y) z) (.app (.app x' z') (.app y' z'))
+
+theorem parallel_refl (t : Template) : Parallel t t := by
+  induction t with
+  | s => exact Parallel.s
+  | hole i => exact Parallel.hole i
+  | app l r hl hr => exact Parallel.app hl hr
+
+theorem symbolic_step_parallel {a b : Template} (h : SymbolicStep a b) :
+    Parallel a b := by
+  induction h with
+  | root x y z => exact Parallel.root (parallel_refl x) (parallel_refl y) (parallel_refl z)
+  | left r hs ih => exact Parallel.app ih (parallel_refl r)
+  | right l hs ih => exact Parallel.app (parallel_refl l) ih
+
+theorem symbolic_steps_trans {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps b c) : SymbolicSteps a c := by
+  induction h with
+  | refl t => exact k
+  | next hs ht ih => exact SymbolicSteps.next hs (ih k)
+
+theorem symbolic_steps_left {a b : Template} (h : SymbolicSteps a b)
+    (r : Template) : SymbolicSteps (.app a r) (.app b r) := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl _
+  | next hs ht ih => exact SymbolicSteps.next (SymbolicStep.left r hs) ih
+
+theorem symbolic_steps_right (l : Template) {a b : Template}
+    (h : SymbolicSteps a b) : SymbolicSteps (.app l a) (.app l b) := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl _
+  | next hs ht ih => exact SymbolicSteps.next (SymbolicStep.right l hs) ih
+
+theorem parallel_sequential {a b : Template} (h : Parallel a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | s => exact SymbolicSteps.refl _
+  | hole i => exact SymbolicSteps.refl _
+  | app hl hr il ir =>
+    exact symbolic_steps_trans (symbolic_steps_left il _) (symbolic_steps_right _ ir)
+  | root hx hy hz ix iy iz =>
+    exact symbolic_steps_trans
+      (symbolic_steps_left (symbolic_steps_left (symbolic_steps_right .s ix) _) _)
+      (symbolic_steps_trans (symbolic_steps_left (symbolic_steps_right _ iy) _)
+        (symbolic_steps_trans (symbolic_steps_right _ iz)
+          (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _))))
+
+#print axioms parallel_refl
+#print axioms symbolic_step_parallel
+#print axioms symbolic_steps_trans
+#print axioms symbolic_steps_left
+#print axioms symbolic_steps_right
+#print axioms parallel_sequential
+
 end Lemora.PureS
