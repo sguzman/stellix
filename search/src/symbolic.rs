@@ -2839,3 +2839,27 @@ mod unified_frontier_tests{
         assert!(union_origin_completion(&u,1).unwrap().is_none());
     }
 }
+
+
+#[cfg(test)]
+mod unified_compositional_fixed_point_tests{
+    use super::*;
+    #[test] fn compositional_extension_restores_origin_independence(){
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=u.compositional_closure(1000).unwrap().unwrap();
+        assert_eq!(c.algebra.accept.len(),91);
+        let c=c.quotient().unwrap();
+        assert_eq!(c.algebra.accept.len(),55);
+        assert_eq!(c.algebra.accept.iter().filter(|&&v|v).count(),54);
+        assert_eq!(c.observation_audit(),Ok(ObservationAudit{
+            head_pairs:29,argument_pairs:498,head_crossings:0,
+            argument_crossings:0,bad_accepting:0}));
+        assert_eq!(c.forward_crossings(),Ok(13));
+        let next=c.compositional_closure(1000).unwrap().unwrap();
+        assert_eq!(c.language_equivalent(&next),Ok(true));
+        let marks=c.all_single_markings(1000).unwrap().unwrap();
+        assert_eq!(marks.algebra.accept.len(),218);
+        assert_eq!(c.language_equivalent(&marks),Ok(true));
+        assert_eq!(c.independent_mark_audit(4000).unwrap().unwrap().violations,0);
+    }
+}
