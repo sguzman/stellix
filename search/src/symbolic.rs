@@ -2181,6 +2181,10 @@ pub fn classify_origins(t:&Term,max_rounds:usize,max_nodes:usize)
     ->Result<OriginClassification,Error>{
     let g=HeadShieldProtection::new()?.materialize(1,300)?
         .ok_or(Error::InvalidAutomaton)?.quotient()?;
+    classify_origins_with(&g,t,max_rounds,max_nodes)
+}
+fn classify_origins_with(g:&SymbolicAlgebra,t:&Term,max_rounds:usize,max_nodes:usize)
+    ->Result<OriginClassification,Error>{
     let n=t.leaves()?;
     let mut dag=OriginDag{nodes:vec![],ids:std::collections::HashMap::new(),cap:max_nodes};
     let mut verdict=vec![OriginVerdict::Unknown;n];
@@ -2235,5 +2239,49 @@ mod simultaneous_origin_classification_tests{
         assert_eq!(r.origins.len(),9);
         assert_eq!(r.origins[8],OriginVerdict::Certified);
         assert!(r.origins.iter().all(|v|*v!=OriginVerdict::Unknown));
+    }
+}
+
+
+#[cfg(test)]
+mod exhaustive_origin_frontier_tests {
+    use super::*;
+    // Deliberately opt-in: Catalan enumeration and divergent DAG development.
+    // Run cargo test exhaustive_eleven_twelve_origin_frontier -- --ignored --nocapture.
+    #[test]
+    #[ignore = "exhaustive research campaign, not a routine unit test"]
+    fn exhaustive_eleven_twelve_origin_frontier(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap()
+            .unwrap().quotient().unwrap();
+        let a=normalization_automaton();
+        let mut trees=vec![vec![],vec![(Term::S,a.leaf)]];
+        for n in 2..=12{
+            let mut next=vec![];
+            for i in 1..n{for (l,p) in &trees[i]{for (r,q) in &trees[n-i]{
+                next.push((app(l.clone(),r.clone()),a.delta[*p][*q]));
+            }}}
+            trees.push(next);
+            if n<11{continue;}
+            let (mut divergent,mut exposed,mut certified,mut unknown)=(0,0,0,0);
+            for (t,q) in &trees[n]{
+                if a.accept[*q]{continue;}
+                divergent+=1;
+                let r=classify_origins_with(&g,t,40,12000).unwrap();
+                for (origin,v) in r.origins.iter().enumerate(){
+                    match v{
+                        OriginVerdict::Exposed=>exposed+=1,
+                        OriginVerdict::Certified=>certified+=1,
+                        OriginVerdict::Unknown=>{
+                            unknown+=1;
+                            eprintln!("unknown n={n} origin={origin} rounds={} nodes={} tree={t:?}",
+                                r.rounds,r.dag_nodes);
+                        }
+                    }
+                }
+            }
+            let expected=if n==11{(6829,72772,2346,1)}else{(29288,337180,14271,5)};
+            eprintln!("n={n} divergent={divergent} exposed={exposed} certified={certified} unknown={unknown}");
+            assert_eq!((divergent,exposed,certified,unknown),expected);
+        }
     }
 }
