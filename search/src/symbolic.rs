@@ -2885,3 +2885,155 @@ mod compact_head_predecessor_tests{
         assert!(c.algebra.accept[c.eval(&next).unwrap()]);
     }
 }
+
+
+/// Reachable algebra states proved by finite head-first witnesses.
+/// When complete is false, absent states are unknown, not unreachable.
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct HeadReachableStates {
+    pub states:Vec<bool>,
+    pub complete:bool,
+    pub nodes:usize,
+}
+
+/// Build the finite observed dependency graph, then compute the least
+/// fixed point of witnessed reachable states. Each node contributes its
+/// own evaluation, its head successor's states, and the independent
+/// Cartesian product of its spine arguments' reachable states.
+/// Repeated copies of an argument share a dependency but choose states
+/// independently in the fold. A cut dependency never proves absence.
+pub fn head_reachable_states(a:&SymbolicAlgebra,start:&Template,
+    max_nodes:usize,max_leaves:usize)->Result<HeadReachableStates,Error>{
+    use std::collections::HashMap;
+    let n=a.validate()?;
+    let initial=a.eval(start)?;
+    if max_nodes==0||start.leaves()?>max_leaves{
+        let mut states=vec![false;n];states[initial]=true;
+        return Ok(HeadReachableStates{states,complete:false,nodes:0});
+    }
+    struct Equation{
+        atom:usize, args:Option<Vec<usize>>, head:Option<usize>,
+    }
+    fn intern(t:Template,cap:usize,ids:&mut HashMap<Template,usize>,
+        terms:&mut Vec<Template>)->Option<usize>{
+        if let Some(&i)=ids.get(&t){return Some(i);}
+        if terms.len()>=cap{return None;}
+        let i=terms.len();ids.insert(t.clone(),i);terms.push(t);Some(i)
+    }
+    let mut terms=vec![start.clone()];
+    let mut ids=HashMap::from([(start.clone(),0)]);
+    let mut eqs=vec![];let mut complete=true;
+    let mut i=0;
+    while i<terms.len(){
+        let t=terms[i].clone();
+        let (atom,args)=observation_spine(&t);
+        let atom=a.eval(atom)?;
+        let mut deps=vec![];let mut all_args=true;
+        for arg in args{
+            match intern(arg.clone(),max_nodes,&mut ids,&mut terms){
+                Some(k)=>deps.push(k),
+                None=>{complete=false;all_args=false;}
+            }
+        }
+        let mut head=None;
+        if let Some(p)=symbolic_head_address(&t){
+            match t.contract(&p,max_leaves){
+                Ok(u)=>{head=intern(u,max_nodes,&mut ids,&mut terms);
+                    if head.is_none(){complete=false;}},
+                Err(Error::LeafLimit)=>complete=false,
+                Err(e)=>return Err(e)
+            }
+        }
+        eqs.push(Equation{atom,args:all_args.then_some(deps),head});
+        i+=1;
+    }
+    let count=terms.len();
+    let mut states=vec![vec![false;n];count];
+    for (i,t) in terms.iter().enumerate(){states[i][a.eval(t)?]=true;}
+    let mut parents=vec![vec![];count];
+    for (i,eq) in eqs.iter().enumerate(){
+        if let Some(args)=&eq.args{for &j in args{parents[j].push(i);}}
+        if let Some(j)=eq.head{parents[j].push(i);}
+    }
+    let mut queue=VecDeque::from_iter(0..count);
+    let mut queued=vec![true;count];
+    while let Some(i)=queue.pop_front(){
+        queued[i]=false;
+        let eq=&eqs[i];
+        let mut next=states[i].clone();
+        if let Some(j)=eq.head{for q in 0..n{next[q]|=states[j][q];}}
+        if let Some(args)=&eq.args{
+            let mut fold=vec![false;n];fold[eq.atom]=true;
+            for &j in args{fold=a.algebra.combine(&fold,&states[j]);}
+            for q in 0..n{next[q]|=fold[q];}
+        }
+        if next!=states[i]{
+            states[i]=next;
+            for &j in &parents[i]{if !queued[j]{queued[j]=true;queue.push_back(j);}}
+        }
+    }
+    // Equality with the globally realized state set is also an exact
+    // upper-bound certificate, even if some concrete dependencies were cut.
+    let states=states.swap_remove(0);
+    complete|=states==a.realized()?;
+    Ok(HeadReachableStates{states,complete,nodes:count})
+}
+
+#[cfg(test)]
+mod head_state_reachability_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn exact_bfs(a:&SymbolicAlgebra,t:&Template)->Option<Vec<bool>>{
+        let mut seen=HashSet::from([t.clone()]);
+        let mut todo=VecDeque::from([t.clone()]);
+        let mut states=vec![false;a.algebra.accept.len()];
+        while let Some(v)=todo.pop_front(){
+            states[a.eval(&v).unwrap()]=true;
+            for p in v.redexes(){
+                let u=v.contract(&p,100).ok()?;
+                if seen.insert(u.clone()){
+                    if seen.len()>1000{return None;}
+                    todo.push_back(u);
+                }
+            }
+        }
+        Some(states)
+    }
+    #[test] fn finite_head_graph_matches_contextual_reachability(){
+        let a=SymbolicAlgebra{algebra:Automaton{
+            leaf:0,delta:(0..7).map(|i|(0..7).map(|j|(2*i+3*j+1)%7).collect()).collect(),
+            accept:vec![false;7]},hole_states:vec![1]};
+        let mut by_size=vec![vec![],vec![S,Hole(0)]];
+        let mut checked=0;
+        for n in 2..=5{
+            let mut level=vec![];
+            for i in 1..n{for l in &by_size[i]{for r in &by_size[n-i]{
+                level.push(node(l.clone(),r.clone()));
+            }}}
+            by_size.push(level);
+        }
+        for t in by_size.iter().flatten(){
+            if let Some(expected)=exact_bfs(&a,t){
+                let actual=head_reachable_states(&a,t,1000,100).unwrap();
+                assert!(actual.complete);
+                assert_eq!(actual.states,expected);
+                let cut=head_reachable_states(&a,t,1,100).unwrap();
+                assert!(cut.states.iter().zip(&expected).all(|(&x,&y)|!x||y));
+                if cut.complete{assert_eq!(cut.states,expected);}
+                checked+=1;
+            }
+        }
+        assert!(checked>=500);
+    }
+    #[test] fn compact_certificate_head_predecessor_found_without_dense_preimage(){
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        let b=node(S,S);let x=node(S,node(b.clone(),S));
+        let t=node(node(node(node(S,x),b),S),Hole(0));
+        let cut=head_reachable_states(&c,&t,0,100).unwrap();
+        assert!(!cut.complete);assert_eq!(cut.nodes,0);
+        assert!(!cut.states.iter().zip(&c.algebra.accept).any(|(&x,&y)|x&&y));
+        let reach=head_reachable_states(&c,&t,100,1000).unwrap();
+        assert!(reach.states.iter().zip(&c.algebra.accept).any(|(&x,&y)|x&&y));
+    }
+}
