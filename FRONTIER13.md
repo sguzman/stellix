@@ -22,3 +22,22 @@ Exact marked templates; H denotes one initial inert occurrence, application full
 | T14 | `((((S(S(S(SS))))(S(S(SS))))(S(SS)))H)` | 12 | 21 | 12000 |
 
 T1–T12 share the exact shape L (S P (S H)) with pure L,P. T1–T9 have fixed L=S(SS)S and six-leaf P; T10–T12 have fixed P=S((SS)S)S and five-leaf L. T13 contains the same five-leaf P and a different enclosing context; T14 has an outer trailing H and the independent-tower family shape. These are syntactic groupings, not safety proofs. Analyze shared recurrence hypotheses first. No general completeness, novelty, or prize claim.
+
+## W2-BN — Exact recurrence-family reduction
+
+Normalize only the pure L and P subexpressions in T1–T12, leaving D=S P(S H) and the surrounding application intact. The following four pairs have common marked contextual descendants by pure normalization: T1/T7, T4/T6, T8/T9, T11/T12. Explicit common normalized P values for the first three are S A(S A), S((SS)(SS))S, S L0(S L0), where A=(SS)S and L0=S(SS)S; for the last pair the common L is S(SS)(S(SS)) and P=S A S. Confluence and persistent unsafety imply permanent protection is invariant under finite reduction, so fourteen residuals reduce to ten logically independent representative obligations (eight F3-like, T13, T14). They are not yet solved.
+
+For T1–T9, two head contractions of L0 D give S(S D)(D(S D)), hence safety reduces to the active argument D(S D), since the outer S with two arguments never activates and S D is protected. For T10, two head contractions yield S((SS)D)(D((SS)D)); for T11, three yield S((S(SS))D)(D((S(SS))D)); T12 has the same latter endpoint after one extra step. Unlike the original F3, the new initial seeds (SS)D and (S(SS))D are not in the old V grammar. Generalization requires genuine new closure, not just relabeling the original proof.
+
+Opaque-variable head traces of the P Z macros (Z treated as an inert atom, not reduced) partition the nine P variants into six exit forms. With B=SS, A=BS, L0=S B S, and juxtaposition left associated:
+
+| Cases | Head terminal form of P Z |
+|---|---|
+| T1,T7 | Z r ((S Z)r), r=(S A)Z |
+| T2 | Z r ((S Z)r), r=B Z |
+| T3 | Z r ((Z(S Z))r), r=(S(S Z))(Z(S Z)) |
+| T4,T6 | Z(S Z)((B Z)(S Z)) |
+| T5 | Z r ((S Z)r), r=(Z(S Z))(S Z) |
+| T8,T9 | Z r (((S L0)Z)r), r=(Z(S Z))((S L0)Z) |
+
+All are finite head identities for arbitrary substituted Z by compatibility, even if Z itself has redexes: stop at the first use of Z as head. However several r contain Z in function position, unlike the original V grammar, so membership in a new protected recurrence class is not automatic. T13 enters D applied to S(S D)S with an extra suffix; T14 has a pure active prefix with trailing H and after four head contractions activates H as argument to a pure three-argument S prefix (not as function). Further analysis must prove observation closure or find exposure. No claim that finite safe traces imply permanent protection.
