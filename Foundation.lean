@@ -2131,4 +2131,151 @@ theorem t14_seed_protected : PermanentlyProtected t14Seed :=
 #print axioms permanently_protected_predecessor
 #print axioms t14_seed_protected
 
+-- W2-CB: first two D-family certificates (T1,T7,T2).
+
+def d13Family1Table : Array (Array (Fin 24)) := #[
+  #[2, 4, 6, 3, 3, 8, 7, 7, 7, 11, 12, 7, 7, 14, 21, 14, 3, 14, 14, 3, 14, 21, 14, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 3, 15, 15, 15, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 3, 16, 16, 16, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 17, 17, 17, 3, 17, 17, 3, 17, 17, 17, 3],
+  #[9, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 10, 7, 7, 7, 7, 18, 18, 18, 3, 18, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 19, 3, 19, 19, 3, 19, 19, 19, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 13, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 3, 20, 20, 3, 20, 20, 20, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 22, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 23, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 3],
+  #[15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 23, 20, 20, 3, 20, 20, 20, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 3]
+]
+def d13Family1Op (x y : Fin 24) : Fin 24 := (d13Family1Table[x.val]!)[y.val]!
+def d13Family1HeadMask : Array Nat := #[0, 0, 0, 14327816, 0, 0, 0, 1152, 0, 0, 0, 0, 0, 1056768, 0, 8192, 0, 8192, 0, 4194304, 9437184, 0, 1048576, 9437184]
+def d13Family1ArgMask : Array Nat := #[0, 0, 1, 16777215, 2, 1, 4, 8165, 32, 5, 288, 512, 1024, 7792181, 5677056, 7791109, 7790594, 7790593, 7790624, 7790880, 7857717, 2113536, 7790593, 7856417]
+abbrev d13Family1HeadRel (x y : Fin 24) : Prop := (d13Family1HeadMask[x.val]!).testBit y.val = true
+abbrev d13Family1ArgRel (x y : Fin 24) : Prop := (d13Family1ArgMask[x.val]!).testBit y.val = true
+abbrev d13Family1Bad (x : Fin 24) : Prop := (8 : Nat).testBit x.val = true
+abbrev d13Family1Accept (x : Fin 24) : Prop := (16252919 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def d13Family1Certificate : ObservationCertificate (Fin 24) where
+  s0 := 0
+  h0 := 1
+  op := d13Family1Op
+  headRel := d13Family1HeadRel
+  argRel := d13Family1ArgRel
+  bad := d13Family1Bad
+  accept := d13Family1Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def frontier13T1 : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s .s) .s) (.app (.app .s .s) .s))) (.app .s (.hole 0))))
+def frontier13T1Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s (.app (.app .s .s) .s)))) (.app .s (.hole 0))))
+theorem frontier13T1_entry : SymbolicSteps frontier13T1 frontier13T1Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.right _ (SymbolicStep.left _ (SymbolicStep.right _ (SymbolicStep.root _ _ _)))) (SymbolicSteps.refl _))
+theorem frontier13T1_protected : PermanentlyProtected frontier13T1 := by
+  apply permanently_protected_predecessor frontier13T1_entry
+  apply observation_certificate_sound d13Family1Certificate
+  change d13Family1Accept (symbolicEval 0 1 d13Family1Op frontier13T1Entry)
+  decide
+
+def frontier13T7 : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) (.app .s .s)) .s)) (.app .s (.hole 0))))
+def frontier13T7Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s (.app (.app .s .s) .s)))) (.app .s (.hole 0))))
+theorem frontier13T7_entry : SymbolicSteps frontier13T7 frontier13T7Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.right _ (SymbolicStep.left _ (SymbolicStep.right _ (SymbolicStep.root _ _ _)))) (SymbolicSteps.next (SymbolicStep.right _ (SymbolicStep.left _ (SymbolicStep.right _ (SymbolicStep.root _ _ _)))) (SymbolicSteps.refl _)))
+theorem frontier13T7_protected : PermanentlyProtected frontier13T7 := by
+  apply permanently_protected_predecessor frontier13T7_entry
+  apply observation_certificate_sound d13Family1Certificate
+  change d13Family1Accept (symbolicEval 0 1 d13Family1Op frontier13T7Entry)
+  decide
+
+def d13Family2Table : Array (Array (Fin 24)) := #[
+  #[2, 4, 6, 3, 3, 8, 7, 7, 7, 11, 12, 7, 7, 14, 21, 14, 3, 14, 14, 3, 14, 21, 14, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 3, 15, 15, 15, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 3, 16, 16, 16, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 17, 17, 17, 3, 17, 17, 3, 17, 17, 17, 3],
+  #[9, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 18, 18, 18, 3, 18, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 3, 10, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 18, 18, 18, 3, 18, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 18, 18, 18, 3, 18, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 19, 3, 19, 19, 3, 19, 19, 19, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 18, 18, 18, 3, 18, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 13, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 3, 20, 20, 3, 20, 20, 20, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 22, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 23, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 3],
+  #[18, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 23, 20, 20, 3, 20, 20, 20, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 3]
+]
+def d13Family2Op (x y : Fin 24) : Fin 24 := (d13Family2Table[x.val]!)[y.val]!
+def d13Family2HeadMask : Array Nat := #[0, 0, 0, 14065672, 0, 0, 0, 128, 0, 0, 0, 0, 0, 1056768, 0, 0, 0, 8192, 8192, 4194304, 9437184, 0, 1048576, 9437184]
+def d13Family2ArgMask : Array Nat := #[0, 0, 1, 16777215, 2, 1, 4, 8165, 32, 5, 36, 512, 1024, 7792181, 5677056, 7790593, 7790594, 7790593, 7791141, 7790628, 7857717, 2113536, 7790593, 7856165]
+abbrev d13Family2HeadRel (x y : Fin 24) : Prop := (d13Family2HeadMask[x.val]!).testBit y.val = true
+abbrev d13Family2ArgRel (x y : Fin 24) : Prop := (d13Family2ArgMask[x.val]!).testBit y.val = true
+abbrev d13Family2Bad (x : Fin 24) : Prop := (8 : Nat).testBit x.val = true
+abbrev d13Family2Accept (x : Fin 24) : Prop := (16252919 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def d13Family2Certificate : ObservationCertificate (Fin 24) where
+  s0 := 0
+  h0 := 1
+  op := d13Family2Op
+  headRel := d13Family2HeadRel
+  argRel := d13Family2ArgRel
+  bad := d13Family2Bad
+  accept := d13Family2Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def frontier13T2 : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s .s))) (.app .s (.hole 0))))
+def frontier13T2Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s .s))) (.app .s (.hole 0))))
+theorem frontier13T2_entry : SymbolicSteps frontier13T2 frontier13T2Entry := by
+  exact (SymbolicSteps.refl _)
+theorem frontier13T2_protected : PermanentlyProtected frontier13T2 := by
+  apply permanently_protected_predecessor frontier13T2_entry
+  apply observation_certificate_sound d13Family2Certificate
+  change d13Family2Accept (symbolicEval 0 1 d13Family2Op frontier13T2Entry)
+  decide
+
+#print axioms d13Family1Certificate
+#print axioms frontier13T1_entry
+#print axioms frontier13T1_protected
+#print axioms frontier13T7_entry
+#print axioms frontier13T7_protected
+#print axioms d13Family2Certificate
+#print axioms frontier13T2_entry
+#print axioms frontier13T2_protected
+
 end Lemora.PureS
