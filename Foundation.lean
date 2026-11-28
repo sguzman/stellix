@@ -1840,4 +1840,295 @@ theorem symbolic_steps_iff_head_factor (t u : Template) :
 #print axioms symbolic_steps_head_factor
 #print axioms symbolic_steps_iff_head_factor
 
+
+/-- Finite observation certificates need only sound head/argument relations,
+    not full contextual forward closure. -/
+structure ObservationCertificate (Q : Type) where
+  s0 : Q
+  h0 : Q
+  op : Q → Q → Q
+  headRel : Q → Q → Prop
+  argRel : Q → Q → Prop
+  bad : Q → Prop
+  accept : Q → Prop
+  root : ∀ x y z, headRel (op (op (op s0 x) y) z) (op (op x z) (op y z))
+  headLeft : ∀ a b r, headRel a b → headRel (op a r) (op b r)
+  argLast : ∀ l r, argRel (op l r) r
+  argEarlier : ∀ l a r, argRel l a → argRel (op l r) a
+  applied : ∀ r, bad (op h0 r)
+  badLeft : ∀ l r, bad l → bad (op l r)
+  headClosed : ∀ a b, headRel a b → accept a → accept b
+  argClosed : ∀ a b, argRel a b → accept a → accept b
+  disjoint : ∀ a, accept a → ¬ bad a
+
+def ObservationCertificate.eval {Q : Type} (c : ObservationCertificate Q)
+    (t : Template) : Q := symbolicEval c.s0 c.h0 c.op t
+
+theorem observation_certificate_head {Q : Type} (c : ObservationCertificate Q)
+    {t u : Template} (hs : HeadStep t u) : c.headRel (c.eval t) (c.eval u) := by
+  induction hs with
+  | root x y z => exact c.root (c.eval x) (c.eval y) (c.eval z)
+  | left r hs ih => exact c.headLeft _ _ (c.eval r) ih
+
+theorem observation_certificate_arg {Q : Type} (c : ObservationCertificate Q)
+    {t a : Template} (hs : SpineArgument t a) : c.argRel (c.eval t) (c.eval a) := by
+  induction hs with
+  | last l r => exact c.argLast (c.eval l) (c.eval r)
+  | earlier r hs ih => exact c.argEarlier _ _ (c.eval r) ih
+
+theorem observation_certificate_bad {Q : Type} (c : ObservationCertificate Q)
+    {t : Template} (hs : BadHead t) : c.bad (c.eval t) := by
+  induction hs with
+  | applied i r => exact c.applied (c.eval r)
+  | more r hs ih => exact c.badLeft _ (c.eval r) ih
+
+theorem observation_certificate_closed {Q : Type} (c : ObservationCertificate Q) :
+    ObservationClosed (fun t => c.accept (c.eval t)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht hb
+    exact c.disjoint _ ht (observation_certificate_bad c hb)
+  · intro t u ht hs
+    exact c.headClosed _ _ (observation_certificate_head c hs) ht
+  · intro t a ht hs
+    exact c.argClosed _ _ (observation_certificate_arg c hs) ht
+
+theorem observation_certificate_sound {Q : Type} (c : ObservationCertificate Q)
+    {t : Template} (ht : c.accept (c.eval t)) : PermanentlyProtected t :=
+  (observation_safe_iff_permanently_protected t).mp
+    ⟨_, observation_certificate_closed c, ht⟩
+
+-- Minimized T14 R/A/E grammar (W2-BP), with exact finite observation masks.
+def t14Table : Array (Array (Fin 11)) := #[
+  #[2, 3, 5, 3, 4, 6, 4, 4, 4, 8, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[4, 3, 4, 3, 4, 4, 4, 8, 4, 8, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[4, 3, 4, 3, 4, 4, 4, 4, 4, 4, 3],
+  #[4, 3, 4, 3, 4, 4, 4, 7, 4, 7, 3],
+  #[4, 3, 4, 3, 4, 7, 4, 4, 4, 4, 3],
+  #[4, 3, 4, 3, 4, 4, 4, 9, 4, 9, 3],
+  #[4, 3, 4, 3, 4, 4, 4, 4, 4, 9, 3],
+  #[4, 10, 4, 3, 4, 4, 4, 9, 4, 9, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10]
+]
+def t14Op (x y : Fin 11) : Fin 11 := (t14Table[x.val]!)[y.val]!
+def t14HeadMask : Array Nat := #[0, 0, 0, 1032, 528, 0, 0, 0, 0, 512, 1024]
+def t14ArgMask : Array Nat := #[0, 0, 1, 2047, 1013, 4, 32, 676, 641, 677, 1703]
+abbrev t14HeadRel (x y : Fin 11) : Prop := (t14HeadMask[x.val]!).testBit y.val = true
+abbrev t14ArgRel (x y : Fin 11) : Prop := (t14ArgMask[x.val]!).testBit y.val = true
+abbrev t14Bad (x : Fin 11) : Prop := (8 : Nat).testBit x.val = true
+abbrev t14Accept (x : Fin 11) : Prop := (2039 : Nat).testBit x.val = true
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def t14Certificate : ObservationCertificate (Fin 11) where
+  s0 := 0
+  h0 := 1
+  op := t14Op
+  headRel := t14HeadRel
+  argRel := t14ArgRel
+  bad := t14Bad
+  accept := t14Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def t14V : Template := .app .s (.app .s .s)
+def t14X : Template := .app (.app .s t14V) t14V
+def t14Reduct : Template := .app (.app t14X t14X) (.hole 0)
+def t14Seed : Template :=
+  .app (.app (.app (.app .s (.app .s t14V)) (.app .s t14V)) t14V) (.hole 0)
+
+theorem t14_seed_step : HeadStep t14Seed t14Reduct := by
+  exact HeadStep.left _ (HeadStep.root _ _ _)
+
+theorem t14_reduct_protected : PermanentlyProtected t14Reduct := by
+  apply observation_certificate_sound t14Certificate
+  change t14Accept (symbolicEval 0 1 t14Op t14Reduct)
+  decide
+
+#print axioms observation_certificate_head
+#print axioms observation_certificate_arg
+#print axioms observation_certificate_bad
+#print axioms observation_certificate_closed
+#print axioms observation_certificate_sound
+#print axioms t14Certificate
+#print axioms t14_seed_step
+#print axioms t14_reduct_protected
+
+
+/-- Contract all redexes of the source in one parallel development. -/
+def completeDevelopment : Template → Template
+  | .app (.app (.app .s x) y) z =>
+      .app (.app (completeDevelopment x) (completeDevelopment z))
+        (.app (completeDevelopment y) (completeDevelopment z))
+  | .app l r => .app (completeDevelopment l) (completeDevelopment r)
+  | .s => .s
+  | .hole i => .hole i
+
+theorem development_nonroot (l r : Template)
+    (h : ¬ ∃ x y, l = .app (.app .s x) y) :
+    completeDevelopment (.app l r) =
+      .app (completeDevelopment l) (completeDevelopment r) := by
+  cases l with
+  | s => rfl
+  | hole i => rfl
+  | app a b =>
+    cases a with
+    | s => rfl
+    | hole i => rfl
+    | app c x =>
+      cases c with
+      | s => exact False.elim (h ⟨x, b, rfl⟩)
+      | hole i => rfl
+      | app c d => rfl
+
+theorem parallel_two_prefix {x y u : Template}
+    (h : Parallel (.app (.app .s x) y) u) :
+    ∃ x' y', u = .app (.app .s x') y' ∧ Parallel x x' ∧ Parallel y y' := by
+  cases h with
+  | app hleft hy =>
+    cases hleft with
+    | app hs hx =>
+      cases hs
+      exact ⟨_, _, rfl, hx, hy⟩
+
+/-- Every parallel reduct reduces in parallel to the complete development
+    of the original source (the triangle property). -/
+theorem parallel_development_triangle {t u : Template} (h : Parallel t u) :
+    Parallel u (completeDevelopment t) := by
+  have aux : ∀ n : Nat, ∀ a b : Template, sizeOf a < n →
+      Parallel a b → Parallel b (completeDevelopment a) := by
+    intro n
+    induction n with
+    | zero =>
+      intro a b hn hab
+      omega
+    | succ n ih =>
+      intro a b hn hab
+      cases hab with
+      | s => exact Parallel.s
+      | hole i => exact Parallel.hole i
+      | @app l l' r r' hl hr =>
+        by_cases hroot : ∃ x y, l = .app (.app .s x) y
+        · obtain ⟨x, y, heq⟩ := hroot
+          have hxsmall : sizeOf x < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hysmall : sizeOf y < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          subst l
+          obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
+          change Parallel (.app (.app (.app .s x') y') r')
+            (.app (.app (completeDevelopment x) (completeDevelopment r))
+              (.app (completeDevelopment y) (completeDevelopment r)))
+          exact Parallel.root (ih x x' hxsmall hx)
+            (ih y y' hysmall hy) (ih r r' hrsmall hr)
+        · rw [development_nonroot l r hroot]
+          have hlsmall : sizeOf l < n := by
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          exact Parallel.app (ih l l' hlsmall hl) (ih r r' hrsmall hr)
+      | @root x y z x' y' z' hx hy hz =>
+        have hxsmall : sizeOf x < n := by
+          simp at hn
+          omega
+        have hysmall : sizeOf y < n := by
+          simp at hn
+          omega
+        have hzsmall : sizeOf z < n := by
+          simp at hn
+          omega
+        change Parallel _ (.app (.app (completeDevelopment x) (completeDevelopment z))
+          (.app (completeDevelopment y) (completeDevelopment z)))
+        exact Parallel.app
+          (Parallel.app (ih x x' hxsmall hx) (ih z z' hzsmall hz))
+          (Parallel.app (ih y y' hysmall hy) (ih z z' hzsmall hz))
+  exact aux (sizeOf t + 1) t u (by omega) h
+
+theorem parallel_diamond {t u v : Template} (h : Parallel t u) (k : Parallel t v) :
+    ∃ w, Parallel u w ∧ Parallel v w :=
+  ⟨completeDevelopment t, parallel_development_triangle h, parallel_development_triangle k⟩
+
+inductive ParallelSteps : Template → Template → Prop where
+  | refl (t : Template) : ParallelSteps t t
+  | next {a b c : Template} : Parallel a b → ParallelSteps b c → ParallelSteps a c
+
+theorem parallel_steps_sequential {a b : Template} (h : ParallelSteps a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl t
+  | next hs ht ih => exact symbolic_steps_trans (parallel_sequential hs) ih
+
+theorem symbolic_steps_parallel_steps {a b : Template} (h : SymbolicSteps a b) :
+    ParallelSteps a b := by
+  induction h with
+  | refl t => exact ParallelSteps.refl t
+  | next hs ht ih => exact ParallelSteps.next (symbolic_step_parallel hs) ih
+
+theorem parallel_strip {a b c : Template} (h : Parallel a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ Parallel c d := by
+  induction k generalizing b with
+  | refl t => exact ⟨b, ParallelSteps.refl b, h⟩
+  | next hs ht ih =>
+    obtain ⟨w, hbw, hmid⟩ := parallel_diamond h hs
+    obtain ⟨d, hwd, hcd⟩ := ih hmid
+    exact ⟨d, ParallelSteps.next hbw hwd, hcd⟩
+
+theorem parallel_steps_confluent {a b c : Template}
+    (h : ParallelSteps a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ ParallelSteps c d := by
+  induction h generalizing c with
+  | refl t => exact ⟨c, k, ParallelSteps.refl c⟩
+  | next hs ht ih =>
+    obtain ⟨w, hmid, hcw⟩ := parallel_strip hs k
+    obtain ⟨d, hbd, hwd⟩ := ih hmid
+    exact ⟨d, hbd, ParallelSteps.next hcw hwd⟩
+
+theorem symbolic_steps_confluent {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps a c) :
+    ∃ d, SymbolicSteps b d ∧ SymbolicSteps c d := by
+  obtain ⟨d, hb, hc⟩ := parallel_steps_confluent
+    (symbolic_steps_parallel_steps h) (symbolic_steps_parallel_steps k)
+  exact ⟨d, parallel_steps_sequential hb, parallel_steps_sequential hc⟩
+
+theorem permanently_protected_predecessor {a b : Template}
+    (h : SymbolicSteps a b) (hb : PermanentlyProtected b) :
+    PermanentlyProtected a := by
+  intro u hu hbad
+  obtain ⟨v, hbv, huv⟩ := symbolic_steps_confluent h hu
+  exact hb v hbv (symbolic_unsafe_steps huv hbad)
+
+theorem t14_seed_protected : PermanentlyProtected t14Seed :=
+  permanently_protected_predecessor
+    (SymbolicSteps.next (head_step_symbolic t14_seed_step) (SymbolicSteps.refl _))
+    t14_reduct_protected
+
+#print axioms development_nonroot
+#print axioms parallel_two_prefix
+#print axioms parallel_development_triangle
+#print axioms parallel_diamond
+#print axioms parallel_steps_sequential
+#print axioms symbolic_steps_parallel_steps
+#print axioms parallel_strip
+#print axioms parallel_steps_confluent
+#print axioms symbolic_steps_confluent
+#print axioms permanently_protected_predecessor
+#print axioms t14_seed_protected
+
 end Lemora.PureS
