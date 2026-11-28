@@ -2607,3 +2607,94 @@ mod head_observation_tests{
         }}
     }
 }
+
+
+/// Exact observation-closure audit (W2-AH). The two binary relations
+/// are existentially realized head steps and immediate spine arguments.
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct ObservationAudit {
+    pub head_pairs:usize,pub argument_pairs:usize,
+    pub head_crossings:usize,pub argument_crossings:usize,pub bad_accepting:usize,
+}
+impl SymbolicAlgebra{
+    pub fn observation_audit(&self)->Result<ObservationAudit,Error>{
+        let live=self.realized()?;let n=live.len();let qs=(0..n).filter(|&i|live[i]).collect::<Vec<_>>();
+        let d=|x:usize,y:usize|self.algebra.delta[x][y];
+        let s=self.algebra.leaf;let f=&self.algebra.accept;
+        fn insert(p:&mut [Vec<bool>],q:&mut VecDeque<(usize,usize)>,a:usize,b:usize){
+            if !p[a][b]{p[a][b]=true;q.push_back((a,b));}
+        }
+        let mut hp=vec![vec![false;n];n];let mut ap=hp.clone();let mut hq=VecDeque::new();let mut aq=VecDeque::new();
+        for &x in &qs{for &y in &qs{
+            insert(&mut ap,&mut aq,d(x,y),y);
+            for &z in &qs{insert(&mut hp,&mut hq,d(d(d(s,x),y),z),d(d(x,z),d(y,z)));}
+        }}
+        while let Some((a,b))=hq.pop_front(){for &r in &qs{
+            insert(&mut hp,&mut hq,d(a,r),d(b,r));
+        }}
+        while let Some((a,b))=aq.pop_front(){for &r in &qs{
+            insert(&mut ap,&mut aq,d(a,r),b);
+        }}
+        let mut bad=vec![false;n];let mut todo=VecDeque::new();
+        for &h in &self.hole_states{for &r in &qs{
+            let k=d(h,r);if !bad[k]{bad[k]=true;todo.push_back(k);}
+        }}
+        while let Some(x)=todo.pop_front(){for &r in &qs{
+            let k=d(x,r);if !bad[k]{bad[k]=true;todo.push_back(k);}
+        }}
+        let count=|p:&[Vec<bool>]|p.iter().flatten().filter(|&&b|b).count();
+        let cross=|p:&[Vec<bool>]|p.iter().enumerate().map(|(i,row)|if !f[i]{0}else{
+            row.iter().enumerate().filter(|&(j,&b)|b&&!f[j]).count()
+        }).sum();
+        Ok(ObservationAudit{head_pairs:count(&hp),argument_pairs:count(&ap),
+            head_crossings:cross(&hp),argument_crossings:cross(&ap),
+            bad_accepting:bad.iter().zip(f).filter(|&(&a,&b)|a&&b).count()})
+    }
+}
+/// Minimized, independently audited regular observation certificate.
+/// The grammar and derivation are in SYMBOLIC_CERTIFICATION.md W2-AH.
+pub fn frontier_observation_algebra(hole_labels:usize)->SymbolicAlgebra{
+    const D:[[usize;24];24]=[
+[2,4,6,3,4,8,10,4,8,8,10,14,8,8,8,8,4,8,20,8,8,8,8,8],
+[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+[5,7,5,3,7,5,5,7,5,5,5,11,5,17,5,5,7,5,5,5,5,5,5,5],
+[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+[7,7,7,3,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],
+[5,3,5,3,3,9,5,3,9,9,5,9,9,9,9,9,3,9,9,9,9,9,9,9],
+[5,7,11,3,7,5,5,7,5,5,5,5,5,5,5,5,7,5,5,5,5,5,5,5],
+[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+[5,7,5,3,7,9,5,7,9,9,5,9,9,9,9,9,7,9,9,9,9,9,9,9],
+[5,3,5,3,3,12,5,3,12,12,5,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[5,7,5,3,7,5,5,7,5,5,5,5,5,5,5,5,7,5,5,5,5,5,5,5],
+[13,3,5,3,3,9,5,3,9,9,5,15,9,9,9,9,3,9,9,9,9,9,9,9],
+[12,16,12,3,3,12,12,3,12,12,12,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[5,3,5,3,3,9,5,3,9,9,5,9,9,9,9,9,3,9,21,9,9,9,9,9],
+[5,7,5,3,7,9,5,7,9,9,5,9,9,9,9,19,7,9,9,9,9,9,9,9],
+[18,3,5,3,3,12,5,3,12,12,5,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[16,16,16,3,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],
+[5,3,5,3,3,9,5,3,9,9,5,9,9,9,9,9,3,9,22,9,9,9,9,9],
+[5,16,5,3,3,9,5,3,9,9,5,9,9,9,9,9,3,9,9,9,9,9,9,9],
+[23,3,5,3,3,12,5,3,12,12,5,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[5,7,5,3,7,9,5,7,9,9,5,9,9,9,9,9,7,9,9,9,9,22,9,9],
+[5,16,5,3,3,12,5,3,12,12,5,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[5,16,5,3,3,12,5,3,12,12,5,12,12,12,12,12,3,12,12,12,12,12,12,12],
+[5,16,5,3,3,9,5,3,9,9,5,9,9,9,9,9,3,9,9,9,9,9,9,9]
+    ];
+    SymbolicAlgebra{algebra:Automaton{leaf:0,delta:D.iter().map(|r|r.to_vec()).collect(),
+        accept:(0..24).map(|i|i!=3).collect()},hole_states:vec![1;hole_labels]}
+}
+#[cfg(test)]
+mod frontier_observation_algebra_tests{
+    use super::*;
+    #[test] fn finite_observation_certificate(){
+        let a=frontier_observation_algebra(1);
+        assert_eq!(a.observation_audit(),Ok(ObservationAudit{head_pairs:22,argument_pairs:177,
+            head_crossings:0,argument_crossings:0,bad_accepting:0}));
+        assert_eq!(a.forward_crossings(),Ok(3));
+        assert_eq!(a.quotient().unwrap().algebra.accept.len(),24);
+        for i in 0..=4{for j in 0..=4{
+            let t=frontier_head_family(i,j,Template::Hole(0)).unwrap();
+            assert!(a.algebra.accept[a.eval(&t).unwrap()]);
+        }}
+    }
+}
