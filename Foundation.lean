@@ -773,4 +773,74 @@ theorem observation_safe_iff_permanently_protected (t : Template) :
 #print axioms observation_safe_steps
 #print axioms observation_safe_iff_permanently_protected
 
+
+
+/-- Bottom-up evaluation with all inert hole labels interpreted uniformly. -/
+def symbolicEval {Q : Type} (s0 h0 : Q) (op : Q → Q → Q) : Template → Q
+  | .s => s0
+  | .hole _ => h0
+  | .app l r => op (symbolicEval s0 h0 op l) (symbolicEval s0 h0 op r)
+
+/-- A certificate need only overapproximate contextual steps and unsafe trees.
+    No finiteness, exactness, or realizability hypothesis is needed for soundness. -/
+structure SymbolicSafetyCertificate (Q : Type) where
+  s0 : Q
+  h0 : Q
+  op : Q → Q → Q
+  rel : Q → Q → Prop
+  bad : Q → Prop
+  accept : Q → Prop
+  root : ∀ x y z, rel (op (op (op s0 x) y) z) (op (op x z) (op y z))
+  left : ∀ a b r, rel a b → rel (op a r) (op b r)
+  right : ∀ a b l, rel a b → rel (op l a) (op l b)
+  applied : ∀ r, bad (op h0 r)
+  badLeft : ∀ l r, bad l → bad (op l r)
+  badRight : ∀ l r, bad r → bad (op l r)
+  closed : ∀ a b, rel a b → accept a → accept b
+  disjoint : ∀ a, accept a → ¬ bad a
+
+def SymbolicSafetyCertificate.eval {Q : Type} (c : SymbolicSafetyCertificate Q)
+    (t : Template) : Q :=
+  symbolicEval c.s0 c.h0 c.op t
+
+theorem certificate_step {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t u : Template} (hs : SymbolicStep t u) : c.rel (c.eval t) (c.eval u) := by
+  induction hs with
+  | root x y z => exact c.root (c.eval x) (c.eval y) (c.eval z)
+  | left r h ih => exact c.left _ _ (c.eval r) ih
+  | right l h ih => exact c.right _ _ (c.eval l) ih
+
+theorem certificate_unsafe {Q : Type} (c : SymbolicSafetyCertificate Q)
+    (t : Template) : Unsafe t → c.bad (c.eval t) := by
+  induction t with
+  | s => simp [Unsafe]
+  | hole i => simp [Unsafe]
+  | app l r il ir =>
+    intro hu
+    simp only [Unsafe] at hu
+    rcases hu with hh | hl | hr
+    · cases l with
+      | s => simp [isHole] at hh
+      | hole i => exact c.applied (c.eval r)
+      | app a b => simp [isHole] at hh
+    · exact c.badLeft (c.eval l) (c.eval r) (il hl)
+    · exact c.badRight (c.eval l) (c.eval r) (ir hr)
+
+theorem certificate_steps {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t u : Template} (hs : SymbolicSteps t u) (ht : c.accept (c.eval t)) :
+    c.accept (c.eval u) := by
+  induction hs with
+  | refl _ => exact ht
+  | next hstep hrest ih => exact ih (c.closed _ _ (certificate_step c hstep) ht)
+
+theorem symbolic_certificate_sound {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t : Template} (ht : c.accept (c.eval t)) : PermanentlyProtected t := by
+  intro u hs hu
+  exact c.disjoint _ (certificate_steps c hs ht) (certificate_unsafe c u hu)
+
+#print axioms certificate_step
+#print axioms certificate_unsafe
+#print axioms certificate_steps
+#print axioms symbolic_certificate_sound
+
 end Lemora.PureS
