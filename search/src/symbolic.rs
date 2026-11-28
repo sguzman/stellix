@@ -3037,3 +3037,40 @@ mod head_state_reachability_tests{
         assert!(reach.states.iter().zip(&c.algebra.accept).any(|(&x,&y)|x&&y));
     }
 }
+
+
+#[cfg(test)]
+mod head_reachability_frontier_tests{
+    use super::*;
+    use Template::{S,Hole};
+    fn frontier()->Vec<Template>{
+        let b=node(S,S);let v=node(S,b.clone());
+        let p=node(node(node(node(S,v.clone()),v),b),S);
+        let f1=node(p.clone(),Hole(0));
+        let z=frontier_tower(0);
+        vec![f1.clone(),node(S,f1.clone()),f3_seed(),
+            node(p,node(S,Hole(0))),node(node(node(z.clone(),z),S),Hole(0)),
+            node(f1,S)]
+    }
+    #[test] fn compare_six_known_frontier_cases(){
+        let g=HeadShieldProtection::new().unwrap().materialize(1,300).unwrap().unwrap().quotient().unwrap();
+        let u=unified_frontier_certificate(1000).unwrap().unwrap();
+        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        let cases=frontier();
+        assert_eq!(cases.iter().map(|t|t.leaves().unwrap()).collect::<Vec<_>>(),vec![11,12,12,12,12,12]);
+        for (i,t) in cases.iter().enumerate(){
+            let old=g.algebra.accept[g.eval(t).unwrap()];
+            let direct=c.algebra.accept[c.eval(t).unwrap()];
+            let mut found=false;
+            for cap in [8,32,128]{
+                let v=head_reachable_states(&c,t,cap,512).unwrap();
+                let hit=v.states.iter().zip(&c.algebra.accept).any(|(&x,&y)|x&&y);
+                eprintln!("frontier F{} G_direct={} C_direct={} cap={} nodes={} states={} complete={} hit={}",
+                    i+1,old,direct,cap,v.nodes,v.states.iter().filter(|&&b|b).count(),v.complete,hit);
+                assert!(v.nodes<=cap);
+                found|=hit;
+            }
+            assert!(found,"known protected F{} did not reach compact certificate",i+1);
+        }
+    }
+}
