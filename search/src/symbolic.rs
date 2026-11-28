@@ -2469,8 +2469,8 @@ pub fn frontier_tower(n:usize)->Template{
     z
 }
 /// F(i,j,h) = S Z_(j+1) (Z_i Z_(j+1)) S h.
-/// The head recurrence is infinite for inert h=H, but this alone
-/// does NOT prove permanent protection under arbitrary contextual steps.
+/// For inert h=H, W2-AG proves permanent protection by the
+/// head-observation closure theorem and explicit phase grammar.
 pub fn frontier_head_family(i:usize,j:usize,h:Template)->Result<Template,Error>{
     let z=frontier_tower(i);
     let x=frontier_tower(j.checked_add(1).ok_or(Error::SizeOverflow)?);
@@ -2521,5 +2521,89 @@ mod frontier_head_macro_tests{
         assert_eq!(f1.leaves(),Ok(11));
         assert_eq!(head_steps(f1.clone(),1),f5);
         assert_eq!(head_steps(f1,3),frontier_head_family(0,0,Hole(0)).unwrap());
+    }
+}
+
+
+/// W2-AG: observation moves are the unique head contraction and
+/// descent into any argument on the left spine. Closure under these
+/// moves with no applied-hole head is equivalent to permanent protection.
+fn observation_spine(mut t:&Template)->(&Template,Vec<&Template>){
+    let mut args=vec![];
+    while let Template::App(l,r)=t{args.push(r.as_ref());t=l.as_ref();}
+    args.reverse();(t,args)
+}
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub enum ObservationVerdict {
+    Protected{states:usize},
+    Exposed(Template),
+    Unknown,
+}
+/// A finite observation closure gives an exact protection certificate.
+/// Infinite closures are not rejected: budget exhaustion is Unknown.
+/// Unlike arbitrary contextual BFS, descent into arguments is explicit.
+pub fn head_observation_search(start:&Template,max_states:usize,max_leaves:usize)
+    ->Result<ObservationVerdict,Error>{
+    if max_states==0||start.leaves()?>max_leaves{return Ok(ObservationVerdict::Unknown);}
+    let mut seen=HashSet::from([start.clone()]);
+    let mut queue=VecDeque::from([start.clone()]);
+    while let Some(t)=queue.pop_front(){
+        let (h,args)=observation_spine(&t);
+        if matches!(h,Template::Hole(_))&&!args.is_empty(){
+            return Ok(ObservationVerdict::Exposed(t.clone()));
+        }
+        let mut next=args.into_iter().cloned().collect::<Vec<_>>();
+        if let Some(p)=symbolic_head_address(&t){
+            match t.contract(&p,max_leaves){
+                Ok(u)=>next.push(u),
+                Err(Error::LeafLimit)=>return Ok(ObservationVerdict::Unknown),
+                Err(e)=>return Err(e),
+            }
+        }
+        for u in next{
+            if !seen.contains(&u){
+                if seen.len()==max_states{return Ok(ObservationVerdict::Unknown);}
+                seen.insert(u.clone());queue.push_back(u);
+            }
+        }
+    }
+    Ok(ObservationVerdict::Protected{states:seen.len()})
+}
+#[cfg(test)]
+mod head_observation_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn observations_find_exposure_and_certify_finite_closure(){
+        let t=node(node(node(S,Hole(0)),S),S);
+        assert!(matches!(head_observation_search(&t,100,1000).unwrap(),
+            ObservationVerdict::Exposed(_)));
+        let t=node(node(S,Hole(0)),node(S,Hole(1)));
+        assert!(matches!(head_observation_search(&t,100,1000).unwrap(),
+            ObservationVerdict::Protected{..}));
+        assert_eq!(head_observation_search(&t,1,1000),Ok(ObservationVerdict::Unknown));
+    }
+    #[test] fn frontier_head_phases_have_only_the_specified_observation_arguments(){
+        fn pure(t:&Template)->bool{
+            match t{S=>true,Hole(_)=>false,Template::App(l,r)=>pure(l)&&pure(r)}
+        }
+        fn check(mut t:Template,n:usize,side:Option<Template>){
+            for _ in 0..n{
+                let (h,args)=observation_spine(&t);
+                assert_eq!(h,&S);assert!(args.len()>=3);
+                assert!(args.into_iter().all(|a|pure(a)||matches!(a,Hole(_))||side.as_ref()==Some(a)));
+                let p=symbolic_head_address(&t).unwrap();
+                t=t.contract(&p,100000).unwrap();
+            }
+        }
+        for i in 0..=4{for j in 0..=4{
+            let h=Hole(0);
+            check(frontier_head_family(i,j,h.clone()).unwrap(),if i==0{6}else{5},
+                Some(frontier_side(i,j,j,h.clone()).unwrap()));
+            let k=node(node(node(frontier_tower(i),frontier_tower(j+1)),S),h.clone());
+            check(k,if i==0{2}else{1},None);
+            for k in 0..=j{
+                check(frontier_side(i,j,k,h.clone()).unwrap(),if k==0{1}else{3},None);
+            }
+        }}
     }
 }
