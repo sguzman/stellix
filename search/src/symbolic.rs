@@ -743,3 +743,138 @@ mod compositional_protection_tests{
         assert!(matches!(exposure_trace(&t,1,100),Ok(Exposure::Unsafe(_))));
     }
 }
+
+/** Deterministic finite algebra over S and finitely many inert hole labels.
+    The underlying Automaton.leaf is the S state; all hole states are explicit.
+    A label outside the provided alphabet is an error, never a safe result. */
+#[derive(Clone,Debug)]
+pub struct SymbolicAlgebra {
+    pub algebra:Automaton,
+    pub hole_states:Vec<usize>,
+}
+impl SymbolicAlgebra {
+    fn validate(&self)->Result<usize,Error>{
+        let n=self.algebra.validate()?;
+        if self.hole_states.iter().any(|&q|q>=n){return Err(Error::InvalidAutomaton);}
+        Ok(n)
+    }
+    pub fn eval(&self,t:&Template)->Result<usize,Error>{
+        self.validate()?;
+        fn go(a:&SymbolicAlgebra,t:&Template)->Result<usize,Error>{
+            match t{
+                Template::S=>Ok(a.algebra.leaf),
+                Template::Hole(i)=>a.hole_states.get(*i).copied().ok_or(Error::InvalidAutomaton),
+                Template::App(l,r)=>Ok(a.algebra.delta[go(a,l)?][go(a,r)?])
+            }
+        }
+        go(self,t)
+    }
+    pub fn realized(&self)->Result<Vec<bool>,Error>{
+        let n=self.validate()?;
+        let mut live=vec![false;n];live[self.algebra.leaf]=true;
+        for &q in &self.hole_states{live[q]=true;}
+        loop{
+            let next=self.algebra.combine(&live,&live);
+            let mut changed=false;
+            for i in 0..n{if next[i]&&!live[i]{live[i]=true;changed=true;}}
+            if !changed{return Ok(live);}
+        }
+    }
+    /// Exact existential one-step contextual state relation. The duplicated
+    /// argument is represented by the same realized state on both sides.
+    pub fn step_pairs(&self)->Result<Vec<Vec<bool>>,Error>{
+        let live=self.realized()?;let n=live.len();
+        let qs=(0..n).filter(|&q|live[q]).collect::<Vec<_>>();
+        let d=|x:usize,y:usize|self.algebra.delta[x][y];
+        let s=self.algebra.leaf;
+        let mut pairs=vec![vec![false;n];n];
+        let mut queue=VecDeque::new();
+        fn insert(p:&mut [Vec<bool>],q:&mut VecDeque<(usize,usize)>,a:usize,b:usize){
+            if !p[a][b]{p[a][b]=true;q.push_back((a,b));}
+        }
+        for &x in &qs{for &y in &qs{for &z in &qs{
+            insert(&mut pairs,&mut queue,d(d(d(s,x),y),z),d(d(x,z),d(y,z)));
+        }}}
+        while let Some((a,b))=queue.pop_front(){
+            for &r in &qs{
+                insert(&mut pairs,&mut queue,d(a,r),d(b,r));
+                insert(&mut pairs,&mut queue,d(r,a),d(r,b));
+            }
+        }
+        Ok(pairs)
+    }
+    /// Exact state set of unsafe symbolic trees. Start with a hole in
+    /// immediate function position, then close under arbitrary contexts.
+    pub fn unsafe_states(&self)->Result<Vec<bool>,Error>{
+        let live=self.realized()?;let n=live.len();
+        let qs=(0..n).filter(|&q|live[q]).collect::<Vec<_>>();
+        let d=|x:usize,y:usize|self.algebra.delta[x][y];
+        let mut bad=vec![false;n];
+        let mut queue=VecDeque::new();
+        for &h in &self.hole_states{for &q in &qs{
+            let p=d(h,q);if !bad[p]{bad[p]=true;queue.push_back(p);}
+        }}
+        while let Some(p)=queue.pop_front(){for &q in &qs{
+            for r in [d(p,q),d(q,p)]{if !bad[r]{bad[r]=true;queue.push_back(r);}}
+        }}
+        Ok(bad)
+    }
+    /// Largest union of realized states that is protected and forward closed.
+    /// Rejection means the algebra cannot certify safety, not actual exposure.
+    pub fn protection_kernel(&self)->Result<Vec<bool>,Error>{
+        let live=self.realized()?;let pairs=self.step_pairs()?;
+        let mut bad=self.unsafe_states()?;
+        let mut q=VecDeque::from_iter((0..live.len()).filter(|&i|bad[i]));
+        while let Some(b)=q.pop_front(){
+            for a in 0..live.len(){if pairs[a][b]&&!bad[a]{bad[a]=true;q.push_back(a);}}
+        }
+        Ok(live.into_iter().zip(bad).map(|(l,b)|l&&!b).collect())
+    }
+    pub fn certifies(&self,t:&Template)->Result<bool,Error>{
+        let q=self.eval(t)?;
+        Ok(self.protection_kernel()?[q])
+    }
+}
+#[cfg(test)]
+mod symbolic_algebra_tests{
+    use super::*;
+    use Template::{S,Hole};
+    #[test] fn exact_unsafe_seed_and_context(){
+        // 0=S, 1=hole, 2=compound protected, 3=unsafe.
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![
+            vec![2,2,2,3],vec![3;4],vec![2,2,2,3],vec![3;4]],accept:vec![false;4]},hole_states:vec![1]};
+        assert_eq!(a.realized(),Ok(vec![true;4]));
+        assert_eq!(a.unsafe_states(),Ok(vec![false,false,false,true]));
+        assert_eq!(a.protection_kernel(),Ok(vec![true,true,false,false]));
+        assert!(a.certifies(&S).unwrap());
+        assert!(a.certifies(&Hole(0)).unwrap());
+        assert!(!a.certifies(&node(S,Hole(0))).unwrap()); // coarse algebra
+        assert_eq!(a.certifies(&Hole(1)),Err(Error::InvalidAutomaton));
+    }
+    #[test] fn probe_kernel_certifies_finite_protection(){
+        let a=SymbolicAlgebra{algebra:normalization_automaton(),hole_states:vec![30,30]};
+        let k=a.protection_kernel().unwrap();
+        assert_eq!(k,(0..39).map(|i|i!=38).collect::<Vec<_>>());
+        assert!(a.certifies(&node(S,Hole(1))).unwrap());
+        assert!(!a.certifies(&node(Hole(0),S)).unwrap());
+    }
+    #[test] fn exact_pairs_and_unsafe_states_over_two_labels(){
+        let a=SymbolicAlgebra{algebra:Automaton{leaf:0,delta:vec![
+            vec![1,0,1],vec![2,1,1],vec![1,0,0]],accept:vec![false;3]},hole_states:vec![1,2]};
+        let p=a.step_pairs().unwrap();
+        let b=a.unsafe_states().unwrap();
+        fn trees(n:usize)->Vec<Template>{
+            if n==1{return vec![S,Hole(0),Hole(1)];}
+            let mut out=vec![];
+            for i in 1..n{for l in trees(i){for r in trees(n-i){out.push(node(l.clone(),r));}}}
+            out
+        }
+        let mut witnessed=vec![vec![false;3];3];let mut bad=vec![false;3];
+        for n in 1..=5{for t in trees(n){
+            let x=a.eval(&t).unwrap();
+            if !t.protected(){bad[x]=true;}
+            for addr in t.redexes(){let u=t.contract(&addr,100).unwrap();witnessed[x][a.eval(&u).unwrap()]=true;}
+        }}
+        assert_eq!(p,witnessed);assert_eq!(b,bad);
+    }
+}
