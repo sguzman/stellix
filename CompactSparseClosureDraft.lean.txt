@@ -1,0 +1,25 @@
+-- W2-DK: uncompiled sparse-relation closure reflection.
+-- Coverage is checked on all pairs, closure only on positive pairs.
+namespace CompactParallel
+
+theorem headLeft_of_pairs {Q I : Type} (op : Q → Q → Q)
+    (head : Q → Q → Prop) (pair : I → Q × Q)
+    (choose : Q → Q → I)
+    (cover : ∀ a b, head a b → pair (choose a b) = (a, b))
+    (checked : ∀ i r, head (op (pair i).1 r) (op (pair i).2 r)) :
+    ∀ a b r, head a b → head (op a r) (op b r) := by
+  intro a b r h
+  simpa only [cover a b h] using checked (choose a b) r
+
+theorem argEarlier_of_pairs {Q I : Type} (op : Q → Q → Q)
+    (arg : Q → Q → Prop) (pair : I → Q × Q)
+    (choose : Q → Q → I)
+    (cover : ∀ a b, arg a b → pair (choose a b) = (a, b))
+    (checked : ∀ i r, arg (op (pair i).1 r) (pair i).2) :
+    ∀ a b r, arg a b → arg (op a r) b := by
+  intro a b r h
+  simpa only [cover a b h] using checked (choose a b) r
+
+end CompactParallel
+#print axioms CompactParallel.headLeft_of_pairs
+#print axioms CompactParallel.argEarlier_of_pairs
