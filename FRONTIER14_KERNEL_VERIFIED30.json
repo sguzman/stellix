@@ -1,0 +1,464 @@
+{
+  "run": 46214233607,
+  "source": "6489f3b80af33eba988dd21340622d78145f78c6",
+  "verifiedProtectionTheorems": 30,
+  "axiomLines": 70,
+  "batches": [
+    {
+      "batch": 1,
+      "job": 141194534772,
+      "entries": [
+        {
+          "name": "f14Direct1Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct1_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct2Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct2_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct3Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct3_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct4Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct4_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct5Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct5_protected",
+          "axioms": [
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "job": 141194534730,
+      "entries": [
+        {
+          "name": "f14Direct11Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct11_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct12Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct12_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct13Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct13_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct14Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct14_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct15Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct15_protected",
+          "axioms": [
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "job": 141194534776,
+      "entries": [
+        {
+          "name": "f14Direct16Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct16_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct17Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct17_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct18Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct18_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct19Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct19_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct20Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct20_protected",
+          "axioms": [
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 6,
+      "job": 141194534768,
+      "entries": [
+        {
+          "name": "f14Direct26Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct26_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct27Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct27_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct28Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct28_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct29Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct29_protected",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct30Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Direct30_protected",
+          "axioms": [
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 11,
+      "job": 141194534790,
+      "entries": [
+        {
+          "name": "f14Suffix51Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix51_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix51_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix52Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix52_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix52_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix53Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix53_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix53_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix54Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix54_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix54_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix55Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix55_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix55_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 12,
+      "job": 141194534816,
+      "entries": [
+        {
+          "name": "f14Suffix56Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix56_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix56_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix57Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix57_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix57_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Suffix58Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Suffix58_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Suffix58_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Prefix59Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Prefix59_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Prefix59_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Prefix60Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Prefix60_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Prefix60_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    }
+  ]
+}
