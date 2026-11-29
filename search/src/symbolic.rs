@@ -4206,7 +4206,7 @@ mod frontier14_macro_synthesis {
 
     #[test]
     #[ignore = "targeted full opaque macro exit partitions"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_macro_exit_partition_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL19.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),19);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),19);
         let mut ps=std::collections::BTreeSet::new();
@@ -4253,6 +4253,92 @@ mod frontier14_macro_synthesis {
             }else{eprintln!("frontier14 exit-residual {}",encode(t));}
         }
         eprintln!("frontier14 exit-summary hits={hits} unknown={}",ts.len()-hits);
+    }
+
+
+    // W2-CW: permit a pure right operand on the specific S G prefix.
+    // This is not the unsafe rule G Pure. Include full opaque P G K
+    // pre-exit phases, not just the phases of P G with K appended.
+    fn shield_pure_operand_recurrence(p:&Template,full_exit:bool)->Option<Grammar>{
+        let g=Hole(G);let k=Hole(K);let j=Hole(J);let ph=Hole(PH);
+        let pure=Hole(PURE);let sh=node(S,Hole(1));
+        let d=node(node(S,p.clone()),sh.clone());
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(pure.clone(),pure.clone()))?;
+        for x in [pure.clone(),Hole(1),sh.clone(),g.clone(),j.clone(),k.clone(),ph.clone()]{
+            gr.rule(O,x)?;
+        }
+        for x in [d.clone(),node(pure.clone(),g.clone()),node(g.clone(),g.clone()),
+                  j.clone(),node(j.clone(),k.clone()),node(node(S,g.clone()),pure.clone())]{
+            gr.rule(G,x)?;
+        }
+        gr.rule(K,node(sh,g.clone()))?;
+        for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
+                  node(j.clone(),g.clone()),node(j.clone(),k.clone()),node(j,pure.clone())]{
+            gr.rule(J,x)?;
+        }
+        for x in [node(ph.clone(),g.clone()),node(ph.clone(),k.clone()),node(ph,pure)]{
+            gr.rule(PH,x)?;
+        }
+        let mut t=node(p.clone(),g.clone());
+        for _ in 0..64{
+            let (h,_)=observation_spine(&t);if h==&g{break;}
+            gr.rule(PH,node(t.clone(),k.clone()))?;
+            let Some(addr)=symbolic_head_address(&t) else{break;};
+            let Ok(u)=t.contract(&addr,2048) else{break;};t=u;
+        }
+        if full_exit{
+            let mut t=node(node(p.clone(),g.clone()),k);
+            for _ in 0..64{
+                let (h,_)=observation_spine(&t);if h==&g{break;}
+                gr.rule(PH,t.clone())?;
+                let Some(addr)=symbolic_head_address(&t) else{break;};
+                let Ok(u)=t.contract(&addr,2048) else{break;};t=u;
+            }
+        }
+        Some(gr)
+    }
+
+    #[test]
+    #[ignore = "targeted shield recurrence with pure second operands"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL19.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),19);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),19);
+        let seeds=[("long-exit-1","(((SS)S)(S(S(SS))))",true),
+                   ("long-exit-2","(((S(SS))S)(S(SS)))",true),
+                   ("nested-shield","((S((SS)S))S)",false)];
+        let mut certs=Vec::new();
+        for (name,p,full) in seeds{
+            let gr=shield_pure_operand_recurrence(&parse(p),full).expect("grammar");
+            let a=gr.algebra().unwrap().expect("finite partition");
+            let au=a.observation_audit().unwrap();
+            assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+            eprintln!("frontier14 pure-operand seed={name} raw={} audit={au:?}",a.algebra.accept.len());
+            let a=a.quotient().unwrap();let au=a.observation_audit().unwrap();
+            assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+            certs.push((name,a));
+        }
+        let mut hits=Vec::new();
+        for (i,t) in ts.iter().enumerate(){
+            let mut v=t.clone();let mut path:Vec<Vec<Side>>=Vec::new();
+            let mut hit=None;
+            for _ in 0..=12{
+                if let Some((name,a))=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]){
+                    hit=Some((*name,a));break;
+                }
+                let Some(addr)=symbolic_head_address(&v) else{break;};
+                let Ok(u)=v.contract(&addr,4096) else{break;};
+                path.push(addr);v=u;
+            }
+            if let Some((name,a))=hit{
+                hits.push(i+1);
+                eprintln!("frontier14 pure-operand-hit id={} seed={name} depth={} tree={}",i+1,path.len(),encode(t));
+                eprintln!("frontier14 pure-operand-kernel id={} seed={name} tree={} entry={} path={path:?} leaf={} hole={} accept={:?} delta={:?}",
+                    i+1,encode(t),encode(&v),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+            }else{eprintln!("frontier14 pure-operand-residual {}",encode(t));}
+        }
+        assert!([1,2,3,16,17].iter().all(|i|hits.contains(i)));
+        eprintln!("frontier14 pure-operand-summary hits={} unknown={}",hits.len(),ts.len()-hits.len());
     }
 
 }
