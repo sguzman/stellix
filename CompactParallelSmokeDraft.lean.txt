@@ -51,7 +51,6 @@ theorem smokeNode6 : denote smokeGraph 6 = .app .s (.app (.app (.app .s .s) .s) 
   rw [denote_app (g := smokeGraph) (i := 6) (l := 0) (r := 4) (by decide), smokeNode0, smokeNode4]
 theorem smokeNode7 : denote smokeGraph 7 = smokeInput := by
   rw [denote_app (g := smokeGraph) (i := 7) (l := 6) (r := 1) (by decide), smokeNode6, smokeNode1]
-  rfl
 
 theorem smokeRowChecks : ∀ i, i < 5 → rowCheck smokeGraph smokeProofs 10 i = true := by
   intro i hi
