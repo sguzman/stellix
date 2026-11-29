@@ -1,0 +1,114 @@
+-- W2-DC: executable local checks and finite-range reflection, draft.
+-- Append after CompactParallelDraft.lean.txt inside Lemora.PureS.
+namespace CompactParallel
+
+instance (g : Nat → Node) (i l r : Nat) : Decidable (AppAt g i l r) := by
+  unfold AppAt
+  infer_instance
+
+instance (g : Nat → Node) (rows : Nat → Row) (i : Nat) :
+    Decidable (ValidRow g rows i) := by
+  unfold ValidRow
+  split <;> infer_instance
+
+instance {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) :
+    Decidable (LabelValid c g labels i) := by
+  unfold LabelValid
+  split <;> infer_instance
+
+-- Use explicit boundedness of every source and target. The earlier proof
+-- IDs and ordered child IDs then imply bounds for intermediate vertices.
+def rowCheck (g : Nat → Node) (rows : Nat → Row) (nodes i : Nat) : Bool :=
+  decide ((rows i).src < nodes ∧ (rows i).dst < nodes ∧ ValidRow g rows i)
+
+theorem rowCheck_sound {g : Nat → Node} {rows : Nat → Row} {nodes i : Nat}
+    (h : rowCheck g rows nodes i = true) : ValidRow g rows i := by
+  exact (of_decide_eq_true h).2.2
+
+def labelCheck {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) : Bool :=
+  decide (LabelValid c g labels i)
+
+theorem labelCheck_sound {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    {g : Nat → Node} {labels : Nat → Q} {i : Nat}
+    (h : labelCheck c g labels i = true) : LabelValid c g labels i :=
+  of_decide_eq_true h
+
+-- Checking finite ranges rather than a single giant forall allows the
+-- concrete obligations to be divided into independent kernel chunks.
+def checkRange (f : Nat → Bool) (start : Nat) : Nat → Bool
+  | 0 => true
+  | n+1 => f start && checkRange f (start+1) n
+
+theorem checkRange_sound (f : Nat → Bool) (start count : Nat)
+    (h : checkRange f start count = true) :
+    ∀ i, start ≤ i → i < start + count → f i = true := by
+  induction count generalizing start with
+  | zero =>
+    intro i lo hi
+    omega
+  | succ n ih =>
+    simp only [checkRange, Bool.and_eq_true] at h
+    intro i lo hi
+    by_cases same : i = start
+    · subst i
+      exact h.1
+    · exact ih (start+1) h.2 i (by omega) (by omega)
+
+-- A chain names proof rows, not merely the two endpoint trees.
+-- The empty chain is valid precisely when its start and end coincide.
+def checkChain (rows : Nat → Row) (n : Nat) (start goal : Nat) :
+    List Nat → Bool
+  | [] => decide (start = goal)
+  | j :: js =>
+    decide (j < n ∧ (rows j).src = start) &&
+      checkChain rows n (rows j).dst goal js
+
+theorem checkChain_sound (g : Nat → Node) (rows : Nat → Row) (n : Nat)
+    (valid : ∀ j, j < n → ValidRow g rows j) (start goal : Nat)
+    (js : List Nat) (h : checkChain rows n start goal js = true) :
+    SymbolicSteps (denote g start) (denote g goal) := by
+  induction js generalizing start with
+  | nil =>
+    simp only [checkChain, decide_eq_true_eq] at h
+    subst goal
+    exact SymbolicSteps.refl _
+  | cons j js ih =>
+    simp only [checkChain, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨bound, same⟩, rest⟩ := h
+    have step := circuit_sound g rows n valid j bound
+    rw [same] at step
+    exact symbolic_steps_trans (parallel_sequential step) (ih (rows j).dst rest)
+
+-- Use the claimed finite labels, not evaluation of the unfolded target.
+-- Input identity is a separate explicit obligation; callers must bind
+-- the start node to the intended small marked tree.
+theorem reflected_protection {Q : Type} [DecidableEq Q]
+    (c : ObservationCertificate Q) (g : Nat → Node) (rows : Nat → Row)
+    (labels : Nat → Q) (nodes n start goal : Nat) (js : List Nat)
+    (rowOK : ∀ i, i < n → rowCheck g rows nodes i = true)
+    (labelOK : ∀ i, i < nodes → labelCheck c g labels i = true)
+    (chainOK : checkChain rows n start goal js = true)
+    (goalBound : goal < nodes) (accepted : c.accept (labels goal))
+    (input : Template) (inputOK : denote g start = input) :
+    PermanentlyProtected input := by
+  have v : ∀ i, i < n → ValidRow g rows i :=
+    fun i hi => rowCheck_sound (rowOK i hi)
+  have l : ∀ i, i < nodes → LabelValid c g labels i :=
+    fun i hi => labelCheck_sound c (labelOK i hi)
+  have hgoal : c.accept (c.eval (denote g goal)) := by
+    rw [labels_sound c g labels nodes l goal goalBound]
+    exact accepted
+  have h := permanently_protected_predecessor
+    (checkChain_sound g rows n v start goal js chainOK)
+    (observation_certificate_sound c hgoal)
+  rw [inputOK] at h
+  exact h
+
+end CompactParallel
+#print axioms CompactParallel.rowCheck_sound
+#print axioms CompactParallel.labelCheck_sound
+#print axioms CompactParallel.checkRange_sound
+#print axioms CompactParallel.checkChain_sound
+#print axioms CompactParallel.reflected_protection
