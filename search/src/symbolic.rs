@@ -3792,7 +3792,7 @@ mod frontier14_macro_synthesis {
 
     #[test]
     #[ignore = "targeted tower and wider frozen-shield campaign"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_tower2_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL26.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),26);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),26);
         let mut certs=Vec::new();
@@ -3835,6 +3835,100 @@ mod frontier14_macro_synthesis {
             }else{eprintln!("frontier14 tower-residual {}",encode(t));}
         }
         eprintln!("frontier14 tower-summary hits={hits} unknown={}",ts.len()-hits);
+    }
+
+
+    // W2-CR: compositional substitution of the new audited languages.
+    // Only exact finite observation closure is accepted; bounded reachable
+    // searches can establish entry but never refute it.
+    #[test]
+    #[ignore = "targeted compositional closure of synthesized recurrence languages"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),24);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),24);
+        let mut ps=std::collections::BTreeSet::new();
+        for t in include_str!("../../FRONTIER14_RESIDUAL84.txt").lines().map(parse){
+            find_macros(&t,&mut ps);
+        }
+        let mut lifted:Vec<(String,SymbolicAlgebra)>=vec![];
+        let mut capped=0usize;
+        let mut accepted_seeds=0usize;
+        let mut add=|name:String,a:SymbolicAlgebra|{
+            let audit=a.observation_audit().unwrap();
+            if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)!=(0,0,0){return;}
+            accepted_seeds+=1;
+            // Deduplicate exact quotiented transition tables when possible.
+            if let Some(c)=a.compositional_closure(500).unwrap(){
+                let c=c.quotient().unwrap();
+                let au=c.observation_audit().unwrap();
+                assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+                if lifted.iter().any(|(_,b)|b.algebra.leaf==c.algebra.leaf&&b.hole_states==c.hole_states&&b.algebra.accept==c.algebra.accept&&b.algebra.delta==c.algebra.delta){return;}
+                eprintln!("frontier14 new-lift certificate={name} states={}",c.algebra.accept.len());
+                lifted.push((name,c));
+            }else{capped+=1;eprintln!("frontier14 new-lift cap certificate={name}");}
+        };
+        for p in &ps{
+            let pt=parse(p);
+            for (generic,extend,label) in [(false,false,"original"),(true,false,"generic"),(true,true,"suffix")]{
+                if let Some(g)=candidate_extended(&pt,generic,extend){
+                    if let Some(a)=g.algebra().unwrap(){
+                        add(format!("{label}:{p}"),a.quotient().unwrap());
+                    }
+                }
+            }
+        }
+        add("tower".to_string(),tower_suffix_certificate().unwrap());
+        let p=parse("((S((SS)S))S)");
+        if let Some(g)=candidate_shield(&p,true,true,true){
+            if let Some(a)=g.algebra().unwrap(){add("wide-shield".to_string(),a.quotient().unwrap());}
+        }
+        eprintln!("frontier14 new-lift seeds={accepted_seeds} distinct={} capped={capped}",lifted.len());
+        let mut direct=0;let mut reachable=0;
+        for t in &ts{
+            let mut hit=lifted.iter().position(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]);
+            let mut mode="direct";
+            if hit.is_none(){
+                // Related D macros first; other certificates are still tried
+                // if the exact name is absent or these searches do not hit.
+                let mut local=std::collections::BTreeSet::new();find_macros(t,&mut local);
+                for related in [true,false]{
+                    for (i,(name,a)) in lifted.iter().enumerate(){
+                        let is_related=name.split_once(':').map(|(_,p)|local.contains(p)).unwrap_or(false);
+                        if is_related!=related{continue;}
+                        let z=head_reachable_states(a,t,256,1024).unwrap();
+                        if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){
+                            hit=Some(i);mode="reachable";break;
+                        }
+                    }
+                    if hit.is_some(){break;}
+                }
+            }
+            if let Some(i)=hit{
+                if mode=="direct"{direct+=1;}else{reachable+=1;}
+                let (name,a)=&lifted[i];
+                eprintln!("frontier14 new-lift-hit certificate={name} mode={mode} tree={}",encode(t));
+                // Export a short concrete entry path if one is available.
+                let mut witness=None;
+                let mut seen=HashSet::from([t.clone()]);
+                let mut todo=VecDeque::from([(t.clone(),Vec::<Vec<Side>>::new())]);
+                while let Some((v,path))=todo.pop_front(){
+                    if a.algebra.accept[a.eval(&v).unwrap()]{witness=Some((v,path));break;}
+                    if path.len()>=8||seen.len()>=4096{continue;}
+                    for r in v.redexes(){
+                        if let Ok(u)=v.contract(&r,512){
+                            if seen.len()<4096&&seen.insert(u.clone()){
+                                let mut q=path.clone();q.push(r);todo.push_back((u,q));
+                            }
+                        }
+                    }
+                }
+                if let Some((entry,path))=witness{
+                    eprintln!("frontier14 new-lift-kernel certificate={name} tree={} entry={} path={path:?} leaf={} hole={} accept={:?} delta={:?}",
+                        encode(t),encode(&entry),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+                }
+            }else{eprintln!("frontier14 new-lift-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 new-lift-summary direct={direct} reachable={reachable} unknown={}",ts.len()-direct-reachable);
     }
 
 }
