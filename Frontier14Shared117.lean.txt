@@ -2837,7 +2837,6 @@ theorem f14Operand67_protected : PermanentlyProtected f14Operand67Input := by
   apply observation_certificate_sound f14Operand66Certificate
   change f14Operand66Accept (symbolicEval 0 1 f14Operand66Op f14Operand67Entry)
   decide
-#print axioms f14Operand66Certificate
 #print axioms f14Operand67_entry
 #print axioms f14Operand67_protected
 
@@ -2852,7 +2851,6 @@ theorem f14Operand68_protected : PermanentlyProtected f14Operand68Input := by
   apply observation_certificate_sound f14Operand66Certificate
   change f14Operand66Accept (symbolicEval 0 1 f14Operand66Op f14Operand68Entry)
   decide
-#print axioms f14Operand66Certificate
 #print axioms f14Operand68_entry
 #print axioms f14Operand68_protected
 
@@ -2867,7 +2865,6 @@ theorem f14Operand69_protected : PermanentlyProtected f14Operand69Input := by
   apply observation_certificate_sound f14Operand66Certificate
   change f14Operand66Accept (symbolicEval 0 1 f14Operand66Op f14Operand69Entry)
   decide
-#print axioms f14Operand66Certificate
 #print axioms f14Operand69_entry
 #print axioms f14Operand69_protected
 
@@ -2882,7 +2879,6 @@ theorem f14Operand70_protected : PermanentlyProtected f14Operand70Input := by
   apply observation_certificate_sound f14Operand66Certificate
   change f14Operand66Accept (symbolicEval 0 1 f14Operand66Op f14Operand70Entry)
   decide
-#print axioms f14Operand66Certificate
 #print axioms f14Operand70_entry
 #print axioms f14Operand70_protected
 
