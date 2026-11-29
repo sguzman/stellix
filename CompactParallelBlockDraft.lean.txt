@@ -1,0 +1,56 @@
+-- W2-DG: bounded reflection obligations for large shared DAG circuits.
+-- Append after the verified generic reflection framework.
+-- Draft only; never use native_decide or evaluate unfolded denotations.
+
+namespace CompactParallel
+
+-- Fixed block length keeps the arithmetic in Presburger arithmetic.
+-- Each premise can be proved in its own declaration by ordinary decide.
+def checkBlock128 (f : Nat → Bool) (n k : Nat) : Bool :=
+  checkRange f (128 * k) (min 128 (n - 128 * k))
+
+theorem checkBlocks128_sound (f : Nat → Bool) (n : Nat)
+    (blocks : ∀ k, k < (n + 127) / 128 → checkBlock128 f n k = true) :
+    ∀ i, i < n → f i = true := by
+  intro i hi
+  let k := i / 128
+  have hk : k < (n + 127) / 128 := by
+    dsimp [k]
+    omega
+  have lo : 128 * k ≤ i := by
+    dsimp [k]
+    omega
+  have upper : i < 128 * k + 128 := by
+    dsimp [k]
+    omega
+  have remain : i < 128 * k + (n - 128 * k) := by omega
+  have hi' : i < 128 * k + min 128 (n - 128 * k) := by
+    rw [Nat.min_def]
+    split <;> omega
+  exact checkRange_sound f (128 * k) (min 128 (n - 128 * k))
+    (blocks k hk) i lo hi'
+
+-- The last block is partial. The proof covers every valid index,
+-- including the boundary between consecutive blocks.
+def blockSmoke (i : Nat) : Bool := decide (i < 129)
+theorem blockSmoke0 : checkBlock128 blockSmoke 129 0 = true := by decide
+theorem blockSmoke1 : checkBlock128 blockSmoke 129 1 = true := by decide
+theorem blockSmoke_all : ∀ i, i < 129 → blockSmoke i = true := by
+  apply checkBlocks128_sound
+  intro k hk
+  have h : k = 0 ∨ k = 1 := by omega
+  rcases h with h | h
+  · subst k
+    exact blockSmoke0
+  · subst k
+    exact blockSmoke1
+
+-- A corrupt last index must be detected in the last partial block,
+-- while the first block still passes.
+def blockBad (i : Nat) : Bool := decide (i < 128)
+example : checkBlock128 blockBad 129 0 = true := by decide
+example : checkBlock128 blockBad 129 1 = false := by decide
+
+end CompactParallel
+#print axioms CompactParallel.checkBlocks128_sound
+#print axioms CompactParallel.blockSmoke_all
