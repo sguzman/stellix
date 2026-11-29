@@ -3088,7 +3088,7 @@ mod next_origin_frontier_campaign{
     // Deliberately opt-in: do not add a Catalan sweep to routine CI.
     #[test]
     #[ignore = "bounded fourteen-leaf extended-certificate campaign"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_full_frontier_replay(){
         let u=unified_frontier_certificate(1000).unwrap().unwrap();
         let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
         let a=normalization_automaton();
@@ -3435,5 +3435,160 @@ mod d_family_grammar_tests{
             }
             assert!(hit,"T{id} did not enter audited grammar");
         }
+    }
+}
+
+
+// W2-CN: synthesize candidate D-family observation grammars from an opaque
+// macro trace. The generator is only a heuristic; the exact observation
+// audit, not the shape of a finite trace, is the acceptance criterion.
+#[cfg(test)]
+mod frontier14_macro_synthesis {
+    use super::*;
+    use Template::{S,Hole,App};
+    const G:usize=2; const J:usize=3; const K:usize=4;
+    const PH:usize=5; const PURE:usize=6; const O:usize=7;
+
+    fn parse(s:&str)->Template {
+        fn go(b:&mut std::slice::Iter<'_,u8>)->Template{
+            match b.next().copied().expect("template leaf"){
+                b'S'=>S,b'H'=>Hole(0),
+                b'('=>{let l=go(b);let r=go(b);assert_eq!(b.next(),Some(&b')'));node(l,r)},
+                _=>panic!("invalid template")
+            }
+        }
+        let mut b=s.as_bytes().iter();let t=go(&mut b);assert!(b.next().is_none());t
+    }
+    fn encode(t:&Template)->String{
+        match t{S=>"S".into(),Hole(0)=>"H".into(),Hole(_)=>panic!("unexpected hole"),
+            App(l,r)=>format!("({}{})",encode(l),encode(r))}
+    }
+
+    struct Grammar{
+        bin:Vec<(usize,usize,usize)>,unit:Vec<(usize,usize)>,
+        aux:std::collections::HashMap<(usize,usize),usize>,next:usize,
+    }
+    impl Grammar{
+        fn new()->Self{Self{bin:vec![],unit:vec![],aux:Default::default(),next:8}}
+        // Hole labels here are nonterminal IDs, not actual marked leaves.
+        fn pattern(&mut self,t:&Template)->Option<usize>{
+            match t{
+                S=>Some(0),Hole(i)=>Some(*i),
+                App(l,r)=>{
+                    let l=self.pattern(l)?;let r=self.pattern(r)?;
+                    if let Some(&q)=self.aux.get(&(l,r)){return Some(q);}
+                    if self.next>=128{return None;}
+                    let q=self.next;self.next+=1;
+                    self.aux.insert((l,r),q);self.bin.push((l,r,q));Some(q)
+                }
+            }
+        }
+        fn rule(&mut self,q:usize,t:Template)->Option<()>{
+            let p=self.pattern(&t)?;self.unit.push((p,q));Some(())
+        }
+        fn algebra(&self)->Result<Option<SymbolicAlgebra>,Error>{
+            let close=|mut m:u128|{loop{let old=m;
+                for &(a,b) in &self.unit{if m&(1u128<<a)!=0{m|=1u128<<b;}}
+                if old==m{return m;}
+            }};
+            materialize_symbolic(vec![close(1),close(2)],300,|&l,&r|{
+                let mut m=0u128;
+                for &(a,b,c) in &self.bin{
+                    if l&(1u128<<a)!=0&&r&(1u128<<b)!=0{m|=1u128<<c;}
+                }
+                close(m)
+            },|&m|m&(1u128<<O)!=0)
+        }
+    }
+    fn candidate(p:&Template)->Option<Grammar>{
+        let b=node(S,S);let v=node(S,b.clone());
+        let a=node(b.clone(),S);let l0=node(v.clone(),S);
+        let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let g=Hole(G);let j=Hole(J);let k=Hole(K);let ph=Hole(PH);
+        let mut q=Grammar::new();
+        q.rule(PURE,S)?;q.rule(PURE,node(Hole(PURE),Hole(PURE)))?;
+        for x in [Hole(PURE),Hole(1),sh.clone(),g.clone(),j.clone(),k.clone(),ph.clone()]{
+            q.rule(O,x)?;
+        }
+        for x in [d.clone(),node(S,g.clone()),node(b.clone(),g.clone()),
+            node(v,g.clone()),node(node(S,a.clone()),g.clone()),
+            node(node(S,l0.clone()),g.clone()),node(a,g.clone()),node(l0,g.clone()),
+            node(node(S,node(S,g.clone())),S),
+            node(g.clone(),g.clone()),node(j.clone(),k.clone()),j.clone()]{
+            q.rule(G,x)?;
+        }
+        q.rule(K,node(sh,g.clone()))?;
+        for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
+            node(j.clone(),g.clone()),node(j,k.clone())]{q.rule(J,x)?;}
+        q.rule(PH,node(ph.clone(),g.clone()))?;
+        q.rule(PH,node(ph,k.clone()))?;
+        let mut t=node(p.clone(),g.clone());
+        // Include every pre-exit phase with a frozen K suffix. Repeated
+        // occurrences of G are independent; no equality assumption.
+        for _ in 0..32{
+            let (h,_)=observation_spine(&t);
+            if h==&g{return Some(q);}
+            let addr=symbolic_head_address(&t)?;
+            q.rule(PH,node(t.clone(),k.clone()))?;
+            t=t.contract(&addr,256).ok()?;
+        }
+        None
+    }
+    fn macro_arg(t:&Template)->Option<Template>{
+        let l0=node(node(S,node(S,S)),S);
+        let App(l,r)=t else{return None;};
+        if l.as_ref()!=&l0{return None;}
+        let App(a,b)=r.as_ref() else{return None;};
+        if b.as_ref()!=&node(S,Hole(0)){return None;}
+        let App(s,p)=a.as_ref() else{return None;};
+        if s.as_ref()!=&S{return None;}
+        Some(p.as_ref().clone())
+    }
+
+    // Targeted replay avoids repeating the already verified Catalan sweep.
+    // Full reproduction: cargo test --release fourteen_leaf_full_frontier_replay -- --ignored --nocapture
+    #[test]
+    #[ignore = "targeted fourteen-leaf recurrence grammar synthesis"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL84.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),84);
+        assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),84);
+        assert!(ts.iter().all(|t|t.leaves()==Ok(14)));
+        let mut candidates=0;let mut audited=0;let mut rejected=0;let mut capped=0;
+        let mut certificates=Vec::new();
+        for t in &ts{
+            let Some(p)=macro_arg(t) else{continue;};
+            assert_eq!(p.leaves(),Ok(7));
+            candidates+=1;
+            let Some(g)=candidate(&p) else{capped+=1;eprintln!("frontier14 macro construction skipped P={}",encode(&p));continue;};
+            let Some(a)=g.algebra().unwrap() else{capped+=1;eprintln!("frontier14 macro state cap P={}",encode(&p));continue;};
+            let a=a.quotient().unwrap();let audit=a.observation_audit().unwrap();
+            if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)!=(0,0,0){
+                rejected+=1;eprintln!("frontier14 macro rejected P={} audit={audit:?}",encode(&p));continue;
+            }
+            audited+=1;
+            eprintln!("frontier14 macro audited P={} states={}",encode(&p),a.algebra.accept.len());
+            certificates.push((encode(&p),a));
+        }
+        assert_eq!(candidates,49);assert_eq!(audited+rejected+capped,candidates);
+        let mut hits=0;
+        for t in &ts{
+            // Every positive direct result comes from an audited recognizer.
+            // Try reachable entry only into that term's own macro grammar,
+            // avoiding a large cross-product reachability sweep.
+            let mut hit=certificates.iter().find(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]).map(|(p,_)|(p.as_str(),"direct"));
+            if hit.is_none(){
+                if let Some(p)=macro_arg(t){
+                    let p=encode(&p);
+                    if let Some((name,a))=certificates.iter().find(|(name,_)|*name==p){
+                        let z=head_reachable_states(a,t,512,2048).unwrap();
+                        if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){hit=Some((name.as_str(),"reachable"));}
+                    }
+                }
+            }
+            if let Some((p,mode))=hit{hits+=1;eprintln!("frontier14 macro-hit P={p} mode={mode} tree={}",encode(t));}
+            else{eprintln!("frontier14 macro-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 macro-summary candidates={candidates} audited={audited} rejected={rejected} skipped={capped} hits={hits} unknown={}",ts.len()-hits);
     }
 }
