@@ -40,3 +40,28 @@ Parsing all 183 stored trees gives the following exact shape summaries:
 - Root-to-mark path counts: `RR: 9`, `RRR: 114`, `RRRR: 26`, `RRRRR: 5`, `RRRRRR: 1`, `LR: 1`, `LRRR: 9`, `LRRRR: 13`, `LRRRRR: 2`, `LLRRRR: 1`, `RLRRR: 1`, `RLRRRR: 1`.
 
 Thus every residual mark is in preorder position 11, 12, or 13, and the overwhelming majority lie on the final right spine. This is a useful structural clue, not yet a grammar or proof.
+
+
+## T14-extended certificate follow-up
+
+The separate extended-certificate campaign completed successfully in CI run
+46204439397, job 141163744238, at commit
+`ac25db05389e21692330f146300ed8d365e17dd0` (234.79 seconds).
+
+Using the T14-extended compositional certificate and head-first budgets
+128, 512, 2,048 and 8,192 nodes (leaf cap 1,024) gives:
+
+- Exposed: 6,317,434 (unchanged).
+- Certified: 372,775, an increase of only two.
+- Pre-search unknown: 181.
+- Rescued by head-first reachability: zero.
+- Remaining unknown: 181, at positions 11: 2, 12: 26, 13: 153.
+
+The stronger certificate therefore adds only two proofs, and increasing the
+head-first budget does not resolve the other 181. These remain unknown, not
+evidence of either permanent protection or exposure.
+
+The next isolated CI campaign at commit
+`7d5f885e6ce0dc6c12f0c14f2c6e8319f0975f43` tests an 80-round/48,000-node
+shared-development retry and all seven audited D-family languages plus the
+T14 grammar. Its result is pending at the time of this update.
