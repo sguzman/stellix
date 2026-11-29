@@ -3508,9 +3508,14 @@ mod frontier14_macro_synthesis {
         candidate_extended(p,generic,false)
     }
     fn candidate_extended(p:&Template,generic:bool,extend:bool)->Option<Grammar>{
+        candidate_shield(p,generic,extend,false)
+    }
+    fn candidate_shield(p:&Template,generic:bool,extend:bool,wide_shield:bool)->Option<Grammar>{
         let b=node(S,S);let v=node(S,b.clone());
         let a=node(b.clone(),S);let l0=node(v.clone(),S);
-        let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let sh=node(S,Hole(1));
+        let shield=if wide_shield{node(b.clone(),sh.clone())}else{sh.clone()};
+        let d=node(node(S,p.clone()),shield.clone());
         let g=Hole(G);let j=Hole(J);let k=Hole(K);let ph=Hole(PH);
         let mut q=Grammar::new();
         q.rule(PURE,S)?;q.rule(PURE,node(Hole(PURE),Hole(PURE)))?;
@@ -3530,7 +3535,12 @@ mod frontier14_macro_synthesis {
         // with a,b pure. The finite audit checks the entire combined
         // grammar, including all interactions with the fixed D macro.
         if generic{q.rule(G,node(Hole(PURE),g.clone()))?;}
-        q.rule(K,node(sh,g.clone()))?;
+        q.rule(K,node(sh.clone(),g.clone()))?;
+        if wide_shield{
+            q.rule(O,shield.clone())?;
+            q.rule(K,node(shield,g.clone()))?;
+            q.rule(K,node(node(S,g.clone()),node(sh,g.clone())))?;
+        }
         for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
             node(j.clone(),g.clone()),node(j,k.clone())]{q.rule(J,x)?;}
         q.rule(PH,node(ph.clone(),g.clone()))?;
@@ -3694,7 +3704,7 @@ mod frontier14_macro_synthesis {
 
     #[test]
     #[ignore = "targeted extended recurrence suffix and macro-exit campaign"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_suffix15_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL41.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),41);
         assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),41);
@@ -3758,6 +3768,73 @@ mod frontier14_macro_synthesis {
             }
         }
         eprintln!("frontier14 suffix-summary candidates={} audited={} rejected={rejected} skipped={skipped} hits={hits} direct={direct} exposed={exposed} unknown={}",ps.len(),certs.len(),ts.len()-hits-exposed);
+    }
+
+
+    // W2-CQ: extend the T14 R/A/E invariant to protected trailing
+    // payloads H and S H, and arbitrary PURE suffixes of active E.
+    fn tower_suffix_certificate()->Result<SymbolicAlgebra,Error>{
+        let b=node(S,S);let v=node(S,b.clone());let x=node(node(S,v.clone()),v.clone());
+        let r=Hole(8);let a=Hole(9);let e=Hole(10);let payload=Hole(11);
+        let mut q=Grammar::new();q.next=12;
+        q.rule(PURE,S).unwrap();q.rule(PURE,node(Hole(PURE),Hole(PURE))).unwrap();
+        q.rule(8,x).unwrap();q.rule(8,node(v,r.clone())).unwrap();q.rule(8,a.clone()).unwrap();
+        q.rule(9,node(r.clone(),r.clone())).unwrap();
+        q.rule(9,node(node(b,r),a.clone())).unwrap();
+        q.rule(9,node(node(S,a.clone()),a.clone())).unwrap();
+        q.rule(11,Hole(1)).unwrap();q.rule(11,node(S,Hole(1))).unwrap();
+        q.rule(10,node(a,payload.clone())).unwrap();
+        q.rule(10,node(e.clone(),e.clone())).unwrap();
+        q.rule(10,node(e.clone(),Hole(PURE))).unwrap();
+        for x in [Hole(PURE),payload,e]{q.rule(O,x).unwrap();}
+        q.algebra()?.ok_or(Error::InvalidAutomaton)?.quotient()
+    }
+
+    #[test]
+    #[ignore = "targeted tower and wider frozen-shield campaign"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL26.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),26);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),26);
+        let mut certs=Vec::new();
+        let tower=tower_suffix_certificate().unwrap();let a=tower.observation_audit().unwrap();
+        assert_eq!((a.head_crossings,a.argument_crossings,a.bad_accepting),(0,0,0));
+        eprintln!("frontier14 tower states={} audit={a:?}",tower.algebra.accept.len());
+        certs.push(("tower-suffix".to_string(),tower));
+        let p=parse("(S((SS)S))"); // overwritten below by exact six-leaf prefix from residual
+        let first=&ts[0];
+        let App(_,right)=first else{panic!("expected macro")};
+        let App(left,shield)=right.as_ref() else{panic!("expected shield")};
+        let App(s0,p0)=left.as_ref() else{panic!("expected S P")};
+        assert_eq!(s0.as_ref(),&S);
+        assert_eq!(shield.as_ref(),&parse("((SS)(SH))"));
+        assert_ne!(p0.as_ref(),&p);
+        let p=p0.as_ref().clone();
+        if let Some(g)=candidate_shield(&p,true,true,true){
+            if let Some(a)=g.algebra().unwrap(){
+                let a=a.quotient().unwrap();let audit=a.observation_audit().unwrap();
+                eprintln!("frontier14 shield P={} states={} audit={audit:?}",encode(&p),a.algebra.accept.len());
+                if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)==(0,0,0){
+                    certs.push(("wide-shield".to_string(),a));
+                }
+            }
+        }
+        let mut hits=0;
+        for t in &ts{
+            let mut hit=None;
+            for (name,a) in &certs{
+                if a.algebra.accept[a.eval(t).unwrap()]{
+                    hit=Some((name,"direct"));break;
+                }
+                let z=head_reachable_states(a,t,1024,2048).unwrap();
+                if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){
+                    hit=Some((name,"reachable"));break;
+                }
+            }
+            if let Some((name,mode))=hit{
+                hits+=1;eprintln!("frontier14 tower-hit certificate={name} mode={mode} tree={}",encode(t));
+            }else{eprintln!("frontier14 tower-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 tower-summary hits={hits} unknown={}",ts.len()-hits);
     }
 
 }
