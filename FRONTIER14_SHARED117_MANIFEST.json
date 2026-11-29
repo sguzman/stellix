@@ -98,10 +98,7 @@
       "machine": "f14Typed74",
       "states": 26,
       "theorems": [
-        "f14TypedCase74",
-        "f14TypedCase75",
-        "f14TypedCase76",
-        "f14TypedCase77"
+        "f14TypedCase74"
       ]
     },
     {
@@ -121,7 +118,8 @@
       "machine": "f14Typed73",
       "states": 25,
       "theorems": [
-        "f14TypedCase73"
+        "f14TypedCase73",
+        "f14TypedCase77"
       ]
     },
     {
@@ -187,7 +185,8 @@
       "machine": "f14Typed72",
       "states": 24,
       "theorems": [
-        "f14TypedCase72"
+        "f14TypedCase72",
+        "f14TypedCase76"
       ]
     },
     {
@@ -247,7 +246,8 @@
       "machine": "f14Typed71",
       "states": 20,
       "theorems": [
-        "f14TypedCase71"
+        "f14TypedCase71",
+        "f14TypedCase75"
       ]
     },
     {
@@ -312,5 +312,5 @@
       "canonical": "f14Operand66"
     }
   ],
-  "sourceCommit": "951515d8c80ac7107b3a1b8ec90d871f423af6d3"
+  "sourceCommit": "e415f412222c3eb1a96a02a0ac6f02e57e4535c5"
 }
