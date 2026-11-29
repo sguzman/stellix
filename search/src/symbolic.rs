@@ -3477,7 +3477,7 @@ mod frontier14_macro_synthesis {
                 App(l,r)=>{
                     let l=self.pattern(l)?;let r=self.pattern(r)?;
                     if let Some(&q)=self.aux.get(&(l,r)){return Some(q);}
-                    if self.next>=128{return None;}
+                    if self.next>=512{return None;}
                     let q=self.next;self.next+=1;
                     self.aux.insert((l,r),q);self.bin.push((l,r,q));Some(q)
                 }
@@ -3487,20 +3487,27 @@ mod frontier14_macro_synthesis {
             let p=self.pattern(&t)?;self.unit.push((p,q));Some(())
         }
         fn algebra(&self)->Result<Option<SymbolicAlgebra>,Error>{
-            let close=|mut m:u128|{loop{let old=m;
-                for &(a,b) in &self.unit{if m&(1u128<<a)!=0{m|=1u128<<b;}}
+            type Mask=[u64;8];
+            fn has(m:&Mask,q:usize)->bool{m[q/64]&(1u64<<(q%64))!=0}
+            fn insert(m:&mut Mask,q:usize){m[q/64]|=1u64<<(q%64);}
+            let close=|mut m:Mask|{loop{let old=m;
+                for &(a,b) in &self.unit{if has(&m,a){insert(&mut m,b);}}
                 if old==m{return m;}
             }};
-            materialize_symbolic(vec![close(1),close(2)],300,|&l,&r|{
-                let mut m=0u128;
+            let mut s=[0;8];insert(&mut s,0);let mut h=[0;8];insert(&mut h,1);
+            materialize_symbolic(vec![close(s),close(h)],500,|l,r|{
+                let mut m=[0;8];
                 for &(a,b,c) in &self.bin{
-                    if l&(1u128<<a)!=0&&r&(1u128<<b)!=0{m|=1u128<<c;}
+                    if has(l,a)&&has(r,b){insert(&mut m,c);}
                 }
                 close(m)
-            },|&m|m&(1u128<<O)!=0)
+            },|m|has(m,O))
         }
     }
     fn candidate_with_pure_prefix(p:&Template,generic:bool)->Option<Grammar>{
+        candidate_extended(p,generic,false)
+    }
+    fn candidate_extended(p:&Template,generic:bool,extend:bool)->Option<Grammar>{
         let b=node(S,S);let v=node(S,b.clone());
         let a=node(b.clone(),S);let l0=node(v.clone(),S);
         let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
@@ -3527,16 +3534,29 @@ mod frontier14_macro_synthesis {
         for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
             node(j.clone(),g.clone()),node(j,k.clone())]{q.rule(J,x)?;}
         q.rule(PH,node(ph.clone(),g.clone()))?;
-        q.rule(PH,node(ph,k.clone()))?;
+        q.rule(PH,node(ph.clone(),k.clone()))?;
+        if extend{
+            // Permanently active prefixes may also carry pure trailing
+            // arguments. Never extend arbitrary G by a pure suffix.
+            q.rule(J,node(Hole(J),Hole(PURE)))?;
+            q.rule(PH,node(ph,Hole(PURE)))?;
+        }
         let mut t=node(p.clone(),g.clone());
         // Include every pre-exit phase with a frozen K suffix. Repeated
         // occurrences of G are independent; no equality assumption.
-        for _ in 0..32{
-            let (h,_)=observation_spine(&t);
+        for _ in 0..if extend{64}else{32}{
+            let (h,args)=observation_spine(&t);
             if h==&g{return Some(q);}
+            if extend&&h==&S&&args.len()==2{
+                // The formerly skipped two-argument exit consumes K in
+                // one contraction. Include this phase and let the exact
+                // closure audit decide whether its reduct is admissible.
+                q.rule(PH,node(t,k.clone()))?;
+                return Some(q);
+            }
             let addr=symbolic_head_address(&t)?;
             q.rule(PH,node(t.clone(),k.clone()))?;
-            t=t.contract(&addr,256).ok()?;
+            t=t.contract(&addr,if extend{2048}else{256}).ok()?;
         }
         None
     }
@@ -3604,7 +3624,7 @@ mod frontier14_macro_synthesis {
     // observation audits remain mandatory.
     #[test]
     #[ignore = "targeted generic pure-prefix recurrence grammar"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_generic24_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL65.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),65);
         assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),65);
@@ -3655,6 +3675,89 @@ mod frontier14_macro_synthesis {
             eprintln!("frontier14 kernel-export family=generic P={p} leaf={} hole={} accept={:?} delta={:?}",
                 a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
         }
+    }
+
+
+    // Find fixed D = S P (S H) anywhere in a remaining template.
+    fn find_macros(t:&Template,out:&mut std::collections::BTreeSet<String>){
+        if let App(l,r)=t{
+            if r.as_ref()==&node(S,Hole(0)){
+                if let App(s,p)=l.as_ref(){
+                    if s.as_ref()==&S && !encode(p).contains('H'){
+                        out.insert(encode(p));
+                    }
+                }
+            }
+            find_macros(l,out);find_macros(r,out);
+        }
+    }
+
+    #[test]
+    #[ignore = "targeted extended recurrence suffix and macro-exit campaign"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL41.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),41);
+        assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),41);
+        let mut ps=std::collections::BTreeSet::new();
+        for t in &ts{find_macros(t,&mut ps);}
+        let mut certs=Vec::new();let mut skipped=0;let mut rejected=0;
+        for p in &ps{
+            let pt=parse(p);
+            let Some(g)=candidate_extended(&pt,true,true) else{
+                skipped+=1;eprintln!("frontier14 suffix skipped P={p}");continue;
+            };
+            let Some(a)=g.algebra().unwrap() else{
+                skipped+=1;eprintln!("frontier14 suffix cap P={p}");continue;
+            };
+            let a=a.quotient().unwrap();let audit=a.observation_audit().unwrap();
+            if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)!=(0,0,0){
+                rejected+=1;eprintln!("frontier14 suffix rejected P={p} audit={audit:?}");continue;
+            }
+            eprintln!("frontier14 suffix audited P={p} states={}",a.algebra.accept.len());
+            certs.push((p.clone(),a));
+        }
+        assert_eq!(ps.len(),certs.len()+skipped+rejected);
+        let mut hits=0;let mut direct=0;let mut exposed=0;
+        for t in &ts{
+            let mut hit=certs.iter().position(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]);
+            let mut mode="direct";
+            if hit.is_none(){
+                let mut local=std::collections::BTreeSet::new();find_macros(t,&mut local);
+                for (i,(p,a)) in certs.iter().enumerate(){
+                    if !local.contains(p){continue;}
+                    let z=head_reachable_states(a,t,512,2048).unwrap();
+                    if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){hit=Some(i);mode="reachable";break;}
+                }
+            }
+            if let Some(i)=hit{
+                hits+=1;direct+=usize::from(mode=="direct");
+                let (p,a)=&certs[i];
+                eprintln!("frontier14 suffix-hit P={p} mode={mode} tree={}",encode(t));
+                if mode=="direct"{
+                    eprintln!("frontier14 suffix-kernel P={p} tree={} leaf={} hole={} accept={:?} delta={:?}",
+                        encode(t),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+                }
+            }else{
+                // A bounded contextual BFS may supply a concrete exposure
+                // witness; budget exhaustion does not classify the term.
+                let mut seen=HashSet::from([t.clone()]);let mut todo=VecDeque::from([(t.clone(),Vec::<Vec<Side>>::new())]);
+                let mut witness=None;
+                while let Some((v,path))=todo.pop_front(){
+                    if !v.protected(){witness=Some(path);break;}
+                    if path.len()>=8||seen.len()>=4096{continue;}
+                    for r in v.redexes(){
+                        if let Ok(u)=v.contract(&r,512){
+                            if seen.len()<4096&&seen.insert(u.clone()){
+                                let mut q=path.clone();q.push(r);todo.push_back((u,q));
+                            }
+                        }
+                    }
+                }
+                if let Some(path)=witness{exposed+=1;eprintln!("frontier14 suffix-exposed tree={} path={path:?}",encode(t));}
+                else{eprintln!("frontier14 suffix-residual {}",encode(t));}
+            }
+        }
+        eprintln!("frontier14 suffix-summary candidates={} audited={} rejected={rejected} skipped={skipped} hits={hits} direct={direct} exposed={exposed} unknown={}",ps.len(),certs.len(),ts.len()-hits-exposed);
     }
 
 }
