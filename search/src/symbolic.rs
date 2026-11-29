@@ -3500,7 +3500,7 @@ mod frontier14_macro_synthesis {
             },|&m|m&(1u128<<O)!=0)
         }
     }
-    fn candidate(p:&Template)->Option<Grammar>{
+    fn candidate_with_pure_prefix(p:&Template,generic:bool)->Option<Grammar>{
         let b=node(S,S);let v=node(S,b.clone());
         let a=node(b.clone(),S);let l0=node(v.clone(),S);
         let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
@@ -3517,6 +3517,12 @@ mod frontier14_macro_synthesis {
             node(g.clone(),g.clone()),node(j.clone(),k.clone()),j.clone()]{
             q.rule(G,x)?;
         }
+        // Any pure prefix can carry a G argument. For Q pure, either
+        // Q takes a head step to a pure Q', or Q is S-headed with
+        // arity <= 2. The arity-two contraction yields (a G)(b G)
+        // with a,b pure. The finite audit checks the entire combined
+        // grammar, including all interactions with the fixed D macro.
+        if generic{q.rule(G,node(Hole(PURE),g.clone()))?;}
         q.rule(K,node(sh,g.clone()))?;
         for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
             node(j.clone(),g.clone()),node(j,k.clone())]{q.rule(J,x)?;}
@@ -3549,7 +3555,7 @@ mod frontier14_macro_synthesis {
     // Full reproduction: cargo test --release fourteen_leaf_full_frontier_replay -- --ignored --nocapture
     #[test]
     #[ignore = "targeted fourteen-leaf recurrence grammar synthesis"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_macro19_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL84.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),84);
         assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),84);
@@ -3560,7 +3566,7 @@ mod frontier14_macro_synthesis {
             let Some(p)=macro_arg(t) else{continue;};
             assert_eq!(p.leaves(),Ok(7));
             candidates+=1;
-            let Some(g)=candidate(&p) else{capped+=1;eprintln!("frontier14 macro construction skipped P={}",encode(&p));continue;};
+            let Some(g)=candidate_with_pure_prefix(&p,false) else{capped+=1;eprintln!("frontier14 macro construction skipped P={}",encode(&p));continue;};
             let Some(a)=g.algebra().unwrap() else{capped+=1;eprintln!("frontier14 macro state cap P={}",encode(&p));continue;};
             let a=a.quotient().unwrap();let audit=a.observation_audit().unwrap();
             if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)!=(0,0,0){
@@ -3591,4 +3597,64 @@ mod frontier14_macro_synthesis {
         }
         eprintln!("frontier14 macro-summary candidates={candidates} audited={audited} rejected={rejected} skipped={capped} hits={hits} unknown={}",ts.len()-hits);
     }
+
+    // W2-CO: generalize G by the single production Pure G. This
+    // addresses missing pure prefixes in opaque macro exit arguments.
+    // The language may still be invalid for particular P: exact
+    // observation audits remain mandatory.
+    #[test]
+    #[ignore = "targeted generic pure-prefix recurrence grammar"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL65.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),65);
+        assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),65);
+        assert!(ts.iter().all(|t|t.leaves()==Ok(14)));
+        let mut certificates=Vec::new();
+        let (mut candidates,mut audited,mut rejected,mut skipped)=(0,0,0,0);
+        for t in &ts{
+            let Some(p)=macro_arg(t) else{continue;};
+            candidates+=1;
+            let Some(g)=candidate_with_pure_prefix(&p,true) else{
+                skipped+=1;eprintln!("frontier14 generic skipped P={}",encode(&p));continue;
+            };
+            let Some(a)=g.algebra().unwrap() else{
+                skipped+=1;eprintln!("frontier14 generic cap P={}",encode(&p));continue;
+            };
+            let a=a.quotient().unwrap();let audit=a.observation_audit().unwrap();
+            if (audit.head_crossings,audit.argument_crossings,audit.bad_accepting)!=(0,0,0){
+                rejected+=1;eprintln!("frontier14 generic rejected P={} audit={audit:?}",encode(&p));continue;
+            }
+            audited+=1;
+            eprintln!("frontier14 generic audited P={} states={}",encode(&p),a.algebra.accept.len());
+            certificates.push((encode(&p),a));
+        }
+        assert_eq!(candidates,30);assert_eq!(audited+rejected+skipped,candidates);
+        let mut hits=0;
+        for t in &ts{
+            if let Some((p,a))=certificates.iter().find(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]){
+                hits+=1;
+                eprintln!("frontier14 generic-hit P={p} tree={} state={}",encode(t),a.eval(t).unwrap());
+            }else{eprintln!("frontier14 generic-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 generic-summary candidates={candidates} audited={audited} rejected={rejected} skipped={skipped} hits={hits} unknown={}",ts.len()-hits);
+
+        // Export deterministic finite machines for later kernel replay,
+        // including the nineteen earlier direct-entry proofs.
+        let original=include_str!("../../FRONTIER14_MACRO19.txt");
+        for line in original.lines(){
+            let p=line.strip_prefix("P=").unwrap().split_once(" mode=direct tree=").unwrap();
+            let pt=parse(p.0);let t=parse(p.1);
+            let a=candidate_with_pure_prefix(&pt,false).unwrap().algebra().unwrap().unwrap().quotient().unwrap();
+            let audit=a.observation_audit().unwrap();
+            assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0));
+            assert!(a.algebra.accept[a.eval(&t).unwrap()]);
+            eprintln!("frontier14 kernel-export family=original P={} tree={} leaf={} hole={} accept={:?} delta={:?}",
+                p.0,p.1,a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+        }
+        for (p,a) in &certificates{
+            eprintln!("frontier14 kernel-export family=generic P={p} leaf={} hole={} accept={:?} delta={:?}",
+                a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+        }
+    }
+
 }
