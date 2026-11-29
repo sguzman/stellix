@@ -295,7 +295,7 @@ All fourteen original divergent-origin residuals now have kernel-checked permane
 The next exhaustive sweep enumerates all $C_{13}=742900$ fourteen-leaf pure trees. The pinned normalization automaton rejects 477885 erasures, giving 6690390 single-origin marked trees in the divergent stratum. The initial finite shared-development and head-state search classifies 6317434 as exposed and 372773 as permanently protected, leaving 183 unresolved. The normalization input and the initial exposure classifications are computational results, not an exhaustive Lean theorem.
 
 \paragraph{Residual partition.}
-The exact residual sets are nested, with distinct elements verified by parsing the stored trees and marking their preorder origins. Table~\ref{tab:frontier14} records the disjoint increments. The last three rows use independently audited finite algebras and explicit finite reduction witnesses; their separate Rust replay is queued as of this draft. The preceding rows have completed Rust replay. Consequently zero unresolved is the independently audited candidate result, whereas 19 remain in the last completed Rust replay. None of the newly generated fourteen-leaf instance proofs is yet confirmed by Lean.
+The exact residual sets are nested, with distinct elements verified by parsing the stored trees and marking their preorder origins. Table~\ref{tab:frontier14} records the disjoint increments. The last two rows use independently audited finite algebras and explicit finite reduction witnesses; their combined Rust replay is pending as of this draft. The preceding rows have completed Rust replay. Consequently zero unresolved is the independently audited candidate result, whereas 12 remain in the last completed Rust replay. None of the newly generated fourteen-leaf instance proofs is yet confirmed by Lean.
 
 \begin{table}[ht]
 \centering
@@ -316,7 +316,7 @@ Typed short exits and four-layer tower & 7 & 5\\
 Typed two-layer tower & 5 & 0\\
 \hline
 \end{tabular}
-\caption{Fourteen-leaf residual classifications. The final three rows await the independent Rust replay; all rows refer to a finite stratum, not general decidability.}
+\caption{Fourteen-leaf residual classifications. The final two rows await the independent Rust replay; all rows refer to a finite stratum, not general decidability.}
 \label{tab:frontier14}
 \end{table}
 
@@ -347,11 +347,13 @@ Put $F_0=BVU$, $F_1=SU(VU)$. The grammar is
 Repeated nonterminals denote independent occurrences. The raw bottom-up determinization has 48 reachable states and the minimized algebra has 26. Exact finite saturation verifies that the accepting states for $O$ have no outgoing head or spine-argument crossing and no applied-hole head. The five last residuals enter this language by head reductions of lengths $2,4,3,5,4$ respectively. The finite audit, rather than the grammar's informal interpretation, is the certificate.
 
 \paragraph{Reproducibility and verification limits.}
-The consolidated last-19 dataset contains eight distinct finite algebras and explicit contextual contraction paths of length at most five. Independent recomputation of every finite relation, table range check, and replay of each witness succeeds. The ledger reconciles all 183 original residuals without duplicates: 82 have individual exported machine-and-path records and Lean proof drafts, while the other 101 have prior computational replay support but still lack individually exported proof records. The candidate accounting is
+The consolidated last-19 dataset contains eight distinct finite algebras and explicit contextual contraction paths of length at most five. Independent recomputation of every finite relation, table range check, and replay of each witness succeeds. The ledger reconciles all 183 original residuals without duplicates, and each now has an individually exported finite machine and witness. For 180, the witness is a sequence of concrete contextual contractions. Three use compact, exact shared-tree complete-development sequences with respective round counts $1,25,25$. Their common 65-state algebra has 52 head pairs, 744 argument pairs, and no closure violation. An independent verifier reconstructs the initial tree from the graph, checks each complete-development root against topologically ordered, interned application nodes, and checks the accepting evaluation of the final root. The latter two graphs have respectively 20461 and 16438 nodes while representing approximately $2.62\cdot10^{88}$ and $1.61\cdot10^{77}$ unfolded leaves. These counts are computed with exact integer recurrence on the graph, not by expansion. This is a compact computational certificate, not yet a Lean-verified compressed evaluator. Drafts for the 180 explicit contextual witnesses are prepared; the three development witnesses still require formal reflection.
+
+The candidate accounting is
 \[
  6317434+372956+0=6690390.
 \]
-The last completed Rust accounting is $6317434+372937+19=6690390$. The combined replay is CI run 46216449533. The first two monolithic Lean jobs were interrupted by runner shutdowns; the replacement independent-batch run 46214233607 is queued. These are status statements, not evidence of kernel verification. The exact residual ledger, automata, witnesses and grammar sources are available in the repository under \texttt{FRONTIER14.md} and its referenced datasets. Neither a general regularity theorem nor a solution to Wolfram's universality problem follows from these finite computations.
+The last completed Rust accounting is $6317434+372944+12=6690390$ (run 46215191603). The initial combined replay failed to compile because of a tuple-reference mismatch, corrected in the rerun 46217682665. The first two monolithic Lean jobs and one replacement batch were interrupted by runner shutdowns; remaining batches in run 46214233607 are pending. These are status statements, not evidence of kernel verification. The exact residual ledger, automata, witnesses and grammar sources are available in the repository under \texttt{FRONTIER14.md} and its referenced datasets. Neither a general regularity theorem nor a solution to Wolfram's universality problem follows from these finite computations.
 
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. Lean formalizes state-pair correspondence, regular invariants, the head-observation characterization, and the positive $F_3$ protection proof. The normalization table remains an attributed input; the head-kernel maximality theorem concerns abstract state predicates, not maximal concrete safety. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
