@@ -1,0 +1,81 @@
+-- W2-DE: low-cost integration fixture, independent of the 65-state machine.
+-- Marked input S (S S S S) H reduces inside its first argument only.
+-- Append after the generic compact soundness and reflection sources.
+-- Draft; Lean replay pending.
+namespace CompactParallel
+
+def smokeTable : Array (Array (Fin 7)) := #[#[1, 1, 1, 4, 6, 6, 6], #[2, 2, 2, 5, 6, 6, 6], #[2, 2, 2, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6]]
+def smokeOp (x y : Fin 7) : Fin 7 := (smokeTable[x.val]!)[y.val]!
+def smokeHeadMask : Array Nat := #[0, 0, 4, 0, 0, 0, 64]
+def smokeArgMask : Array Nat := #[0, 7, 7, 0, 8, 15, 127]
+abbrev smokeHead (x y : Fin 7) : Prop := (smokeHeadMask[x.val]!).testBit y.val = true
+abbrev smokeArg (x y : Fin 7) : Prop := (smokeArgMask[x.val]!).testBit y.val = true
+abbrev smokeBad (x : Fin 7) : Prop := (64 : Nat).testBit x.val = true
+abbrev smokeAccept (x : Fin 7) : Prop := (63 : Nat).testBit x.val = true
+def smokeMachine : ObservationCertificate (Fin 7) where
+  s0 := 0
+  h0 := 3
+  op := smokeOp
+  headRel := smokeHead
+  argRel := smokeArg
+  bad := smokeBad
+  accept := smokeAccept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def smokeNodes : Array Node := #[.s, .hole, .app 0 0, .app 2 0, .app 3 0, .app 2 2, .app 0 4, .app 6 1, .app 0 5, .app 8 1]
+def smokeRows : Array Row := #[⟨0, 0, .s⟩, ⟨1, 1, .hole⟩,
+  ⟨4, 5, .root 0 0 0 0 2 3 2 2⟩, ⟨6, 8, .app 0 2⟩, ⟨7, 9, .app 3 1⟩]
+def smokeLabels : Array (Fin 7) := #[0, 3, 1, 2, 2, 2, 1, 5, 1, 5]
+def smokeGraph (i : Nat) : Node := smokeNodes[i]!
+def smokeProofs (i : Nat) : Row := smokeRows[i]!
+def smokeLabel (i : Nat) : Fin 7 := smokeLabels[i]!
+def smokeInput : Template := .app (.app .s (.app (.app (.app .s .s) .s) .s)) (.hole 0)
+
+theorem smokeNode0 : denote smokeGraph 0 = .s := denote_s (by decide)
+theorem smokeNode1 : denote smokeGraph 1 = .hole 0 := denote_hole (by decide)
+theorem smokeNode2 : denote smokeGraph 2 = .app .s .s := by
+  rw [denote_app (g := smokeGraph) (i := 2) (l := 0) (r := 0) (by decide), smokeNode0]
+theorem smokeNode3 : denote smokeGraph 3 = .app (.app .s .s) .s := by
+  rw [denote_app (g := smokeGraph) (i := 3) (l := 2) (r := 0) (by decide), smokeNode2, smokeNode0]
+theorem smokeNode4 : denote smokeGraph 4 = .app (.app (.app .s .s) .s) .s := by
+  rw [denote_app (g := smokeGraph) (i := 4) (l := 3) (r := 0) (by decide), smokeNode3, smokeNode0]
+theorem smokeNode6 : denote smokeGraph 6 = .app .s (.app (.app (.app .s .s) .s) .s) := by
+  rw [denote_app (g := smokeGraph) (i := 6) (l := 0) (r := 4) (by decide), smokeNode0, smokeNode4]
+theorem smokeNode7 : denote smokeGraph 7 = smokeInput := by
+  rw [denote_app (g := smokeGraph) (i := 7) (l := 6) (r := 1) (by decide), smokeNode6, smokeNode1]
+  rfl
+
+theorem smokeRowChecks : ∀ i, i < 5 → rowCheck smokeGraph smokeProofs 10 i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 5 (by decide) i (Nat.zero_le _) (by simpa using hi)
+theorem smokeLabelChecks : ∀ i, i < 10 → labelCheck smokeMachine smokeGraph smokeLabel i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 10 (by decide) i (Nat.zero_le _) (by simpa using hi)
+
+theorem smokeProtected : PermanentlyProtected smokeInput := by
+  exact reflected_protection smokeMachine smokeGraph smokeProofs smokeLabel
+    10 5 7 9 [4] smokeRowChecks smokeLabelChecks (by decide) (by decide)
+    (by decide) smokeInput smokeNode7
+
+-- Negative controls: local inference, premise order, endpoint, chain and label.
+example : rowCheck smokeGraph (fun i => if i = 2 then
+    ⟨4, 4, .root 0 0 0 0 2 3 2 2⟩ else smokeProofs i) 10 2 = false := by decide
+example : rowCheck smokeGraph (fun i => if i = 3 then
+    ⟨6, 8, .app 0 3⟩ else smokeProofs i) 10 3 = false := by decide
+example : rowCheck smokeGraph smokeProofs 9 4 = false := by decide
+example : checkChain smokeProofs 5 7 9 [] = false := by decide
+example : checkChain smokeProofs 5 7 9 [5] = false := by decide
+example : labelCheck smokeMachine smokeGraph
+    (fun i => if i = 9 then 6 else smokeLabel i) 9 = false := by decide
+
+end CompactParallel
+#print axioms CompactParallel.smokeMachine
+#print axioms CompactParallel.smokeProtected
