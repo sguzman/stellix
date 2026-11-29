@@ -1,0 +1,831 @@
+-- W2-DI: uncompiled fallback for shared117 group 3 (40 states).
+-- Replace only the existing group 3 block, after Core.lean.txt.
+-- 120 independent row decisions; three aggregators; original certificate and instance inventory unchanged.
+-- Does not reduce total cubic worst-case work; isolates obligations for later module-level sharding.
+-- No native_decide, no new axioms. Do not activate while existing CI is running.
+-- SHARED_GROUP 3 f14BacklogMachine10
+def f14BacklogMachine10Table : Array (Array (Fin 40)) := #[
+  #[2, 4, 6, 3, 4, 8, 10, 10, 10, 12, 10, 13, 10, 10, 16, 25, 32, 16, 4, 16, 16, 16, 10, 10, 16, 38, 25, 25, 25, 25, 3, 25, 32, 16, 25, 16, 10, 4, 38, 25],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 17, 26, 17, 17, 3, 17, 17, 17, 7, 7, 17, 26, 26, 26, 26, 26, 3, 26, 17, 17, 26, 17, 7, 3, 26, 26],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 18, 18, 18, 18, 3, 18, 18, 18, 3, 3, 18, 18, 18, 18, 18, 18, 3, 18, 18, 18, 18, 18, 3, 3, 18, 18],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 27, 19, 19, 3, 19, 19, 19, 7, 7, 19, 27, 27, 27, 27, 27, 3, 27, 19, 19, 27, 19, 7, 3, 27, 27],
+  #[9, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 20, 28, 20, 20, 3, 20, 20, 20, 7, 7, 20, 28, 28, 28, 28, 28, 3, 28, 20, 20, 28, 20, 7, 3, 28, 28],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 7, 7, 3, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 7, 7, 3, 7, 7, 3, 3, 3],
+  #[7, 3, 11, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 20, 28, 20, 20, 3, 20, 20, 20, 7, 7, 20, 28, 28, 28, 28, 28, 3, 28, 20, 20, 28, 20, 7, 3, 28, 28],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 21, 29, 21, 21, 3, 21, 21, 21, 7, 7, 21, 29, 29, 29, 29, 29, 3, 29, 21, 21, 29, 21, 7, 3, 29, 29],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 22, 18, 22, 22, 3, 22, 22, 22, 7, 7, 22, 18, 18, 18, 18, 18, 3, 18, 22, 22, 18, 22, 7, 3, 18, 18],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 23, 30, 23, 23, 3, 23, 23, 23, 7, 7, 23, 30, 30, 30, 30, 30, 3, 30, 23, 23, 30, 23, 7, 3, 30, 30],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 20, 28, 20, 20, 3, 20, 20, 20, 7, 7, 20, 28, 28, 28, 28, 28, 3, 28, 20, 20, 28, 20, 7, 3, 28, 28],
+  #[7, 3, 14, 3, 15, 7, 14, 7, 14, 7, 14, 7, 14, 14, 22, 18, 33, 22, 3, 22, 22, 22, 7, 7, 22, 34, 18, 18, 18, 18, 3, 18, 33, 22, 18, 22, 7, 3, 34, 18],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 24, 31, 24, 24, 3, 24, 24, 24, 7, 7, 24, 31, 31, 31, 31, 31, 3, 31, 24, 24, 31, 24, 7, 3, 31, 31],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 31, 31, 31, 31, 3, 31, 31, 31, 3, 3, 31, 31, 31, 31, 31, 31, 3, 31, 31, 31, 31, 31, 3, 3, 31, 31],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 33, 34, 33, 33, 3, 33, 33, 33, 7, 7, 33, 34, 34, 34, 34, 34, 3, 34, 33, 33, 34, 33, 7, 3, 34, 34],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 14, 15, 14, 14, 3, 14, 14, 14, 7, 7, 14, 15, 15, 15, 15, 15, 3, 15, 14, 14, 15, 14, 7, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 14, 15, 14, 35, 3, 14, 14, 14, 7, 7, 14, 15, 39, 15, 15, 15, 3, 15, 14, 14, 15, 14, 7, 3, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 14, 15, 14, 14, 3, 14, 14, 14, 7, 7, 14, 15, 15, 15, 15, 15, 3, 15, 14, 14, 15, 14, 7, 3, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 14, 15, 14, 14, 3, 14, 14, 14, 7, 7, 14, 15, 15, 15, 15, 15, 3, 15, 14, 14, 15, 14, 7, 3, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 7, 7, 3, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 7, 7, 3, 7, 7, 3, 3, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3, 7, 36, 37, 7, 36, 7, 36, 7, 7, 3, 37, 3, 37, 3, 3, 3, 7, 36, 37, 7, 7, 3, 3, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 24, 31, 24, 24, 31, 24, 24, 24, 24, 7, 24, 31, 31, 31, 31, 31, 3, 31, 24, 24, 31, 24, 7, 3, 31, 31],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 34, 34, 34, 34, 3, 34, 34, 34, 3, 3, 34, 34, 34, 34, 34, 34, 3, 34, 34, 34, 34, 34, 3, 3, 34, 34],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 15, 3, 15, 15, 15, 3, 3, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 3, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 39, 3, 15, 15, 15, 3, 3, 15, 15, 39, 15, 15, 15, 3, 15, 15, 15, 15, 15, 3, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 15, 3, 15, 15, 15, 3, 3, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 3, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 15, 3, 15, 15, 15, 3, 3, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 3, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 37, 37, 3, 37, 3, 37, 3, 3, 3, 37, 3, 37, 3, 3, 3, 3, 37, 37, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 31, 31, 31, 31, 31, 31, 31, 31, 31, 3, 31, 31, 31, 31, 31, 31, 3, 31, 31, 31, 31, 31, 3, 3, 31, 31],
+  #[21, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 33, 34, 33, 33, 3, 33, 33, 33, 7, 7, 33, 34, 34, 34, 34, 34, 3, 34, 33, 33, 34, 33, 7, 3, 34, 34],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 24, 31, 24, 24, 3, 24, 24, 24, 7, 7, 24, 31, 31, 31, 31, 31, 3, 31, 24, 24, 31, 24, 7, 3, 31, 31],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 31, 31, 31, 31, 3, 31, 31, 31, 3, 3, 31, 31, 31, 31, 31, 31, 3, 31, 31, 31, 31, 31, 3, 3, 31, 31],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 24, 31, 24, 24, 37, 24, 24, 24, 36, 7, 24, 31, 31, 31, 31, 31, 3, 31, 24, 24, 31, 24, 7, 3, 31, 31],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 36, 37, 36, 36, 37, 36, 36, 36, 36, 7, 36, 37, 37, 37, 37, 37, 3, 37, 36, 36, 37, 36, 7, 3, 37, 37],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 37, 37, 37, 37, 37, 37, 37, 37, 37, 3, 37, 37, 37, 37, 37, 37, 3, 37, 37, 37, 37, 37, 3, 3, 37, 37],
+  #[29, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 34, 34, 34, 34, 3, 34, 34, 34, 3, 3, 34, 34, 34, 34, 34, 34, 3, 34, 34, 34, 34, 34, 3, 3, 34, 34],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 31, 31, 31, 31, 37, 31, 31, 31, 37, 3, 31, 31, 31, 31, 31, 31, 3, 31, 31, 31, 31, 31, 3, 3, 31, 31]
+]
+def f14BacklogMachine10Op (x y : Fin 40) : Fin 40 := (f14BacklogMachine10Table[x.val]!)[y.val]!
+def f14BacklogMachine10HeadMask : Array Nat := #[0, 0, 0, 707260612616, 0, 0, 0, 111702327424, 0, 0, 0, 0, 0, 0, 8606728192, 19327385600, 0, 0, 0, 8589934592, 0, 16384, 0, 34359738368, 68736253952, 0, 0, 17179869184, 0, 32768, 549755813888, 139586437120, 0, 0, 0, 16777216, 68736253952, 139586437120, 0, 2147483648]
+def f14BacklogMachine10ArgMask : Array Nat := #[0, 0, 1, 1099511627775, 137439215634, 1, 4, 115997376485, 32, 5, 68732073408, 36, 512, 2048, 47265316709, 892266596917, 42970267648, 47265300481, 1098437885394, 47265300481, 47265301028, 47265300485, 115997375936, 47265300516, 47269511013, 570089832448, 845001293825, 845001293825, 845001294372, 845001293829, 845001293860, 892271066997, 4295032832, 47265302528, 892266596352, 47265300481, 47269494821, 892271050789, 274911461376, 892266594305]
+abbrev f14BacklogMachine10HeadRel (x y : Fin 40) : Prop := (f14BacklogMachine10HeadMask[x.val]!).testBit y.val = true
+abbrev f14BacklogMachine10ArgRel (x y : Fin 40) : Prop := (f14BacklogMachine10ArgMask[x.val]!).testBit y.val = true
+abbrev f14BacklogMachine10Bad (x : Fin 40) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14BacklogMachine10Accept (x : Fin 40) : Prop := (1098437885943 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow0 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 0) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 0 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow1 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 1) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 1 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow2 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 2) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 2 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow3 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 3) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 3 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow4 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 4) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 4 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow5 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 5) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 5 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow6 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 6) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 6 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow7 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 7) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 7 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow8 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 8) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 8 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow9 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 9) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 9 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow10 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 10) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 10 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow11 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 11) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 11 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow12 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 12) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 12 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow13 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 13) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 13 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow14 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 14) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 14 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow15 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 15) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 15 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow16 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 16) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 16 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow17 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 17) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 17 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow18 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 18) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 18 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow19 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 19) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 19 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow20 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 20) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 20 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow21 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 21) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 21 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow22 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 22) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 22 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow23 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 23) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 23 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow24 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 24) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 24 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow25 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 25) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 25 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow26 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 26) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 26 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow27 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 27) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 27 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow28 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 28) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 28 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow29 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 29) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 29 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow30 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 30) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 30 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow31 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 31) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 31 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow32 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 32) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 32 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow33 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 33) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 33 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow34 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 34) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 34 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow35 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 35) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 35 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow36 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 36) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 36 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow37 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 37) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 37 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow38 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 38) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 38 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10RootRow39 : ∀ y z : Fin 40,
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 39) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op 39 z) (f14BacklogMachine10Op y z)) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10Root (x y z : Fin 40) :
+    f14BacklogMachine10HeadRel (f14BacklogMachine10Op (f14BacklogMachine10Op (f14BacklogMachine10Op 0 x) y) z) (f14BacklogMachine10Op (f14BacklogMachine10Op x z) (f14BacklogMachine10Op y z)) := by
+  revert y z
+  fin_cases x
+  · exact f14BacklogMachine10RootRow0
+  · exact f14BacklogMachine10RootRow1
+  · exact f14BacklogMachine10RootRow2
+  · exact f14BacklogMachine10RootRow3
+  · exact f14BacklogMachine10RootRow4
+  · exact f14BacklogMachine10RootRow5
+  · exact f14BacklogMachine10RootRow6
+  · exact f14BacklogMachine10RootRow7
+  · exact f14BacklogMachine10RootRow8
+  · exact f14BacklogMachine10RootRow9
+  · exact f14BacklogMachine10RootRow10
+  · exact f14BacklogMachine10RootRow11
+  · exact f14BacklogMachine10RootRow12
+  · exact f14BacklogMachine10RootRow13
+  · exact f14BacklogMachine10RootRow14
+  · exact f14BacklogMachine10RootRow15
+  · exact f14BacklogMachine10RootRow16
+  · exact f14BacklogMachine10RootRow17
+  · exact f14BacklogMachine10RootRow18
+  · exact f14BacklogMachine10RootRow19
+  · exact f14BacklogMachine10RootRow20
+  · exact f14BacklogMachine10RootRow21
+  · exact f14BacklogMachine10RootRow22
+  · exact f14BacklogMachine10RootRow23
+  · exact f14BacklogMachine10RootRow24
+  · exact f14BacklogMachine10RootRow25
+  · exact f14BacklogMachine10RootRow26
+  · exact f14BacklogMachine10RootRow27
+  · exact f14BacklogMachine10RootRow28
+  · exact f14BacklogMachine10RootRow29
+  · exact f14BacklogMachine10RootRow30
+  · exact f14BacklogMachine10RootRow31
+  · exact f14BacklogMachine10RootRow32
+  · exact f14BacklogMachine10RootRow33
+  · exact f14BacklogMachine10RootRow34
+  · exact f14BacklogMachine10RootRow35
+  · exact f14BacklogMachine10RootRow36
+  · exact f14BacklogMachine10RootRow37
+  · exact f14BacklogMachine10RootRow38
+  · exact f14BacklogMachine10RootRow39
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow0 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 0 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 0 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow1 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 1 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 1 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow2 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 2 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 2 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow3 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 3 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 3 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow4 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 4 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 4 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow5 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 5 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 5 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow6 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 6 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 6 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow7 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 7 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 7 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow8 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 8 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 8 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow9 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 9 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 9 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow10 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 10 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 10 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow11 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 11 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 11 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow12 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 12 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 12 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow13 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 13 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 13 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow14 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 14 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 14 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow15 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 15 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 15 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow16 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 16 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 16 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow17 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 17 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 17 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow18 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 18 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 18 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow19 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 19 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 19 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow20 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 20 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 20 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow21 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 21 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 21 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow22 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 22 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 22 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow23 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 23 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 23 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow24 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 24 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 24 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow25 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 25 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 25 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow26 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 26 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 26 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow27 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 27 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 27 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow28 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 28 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 28 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow29 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 29 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 29 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow30 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 30 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 30 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow31 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 31 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 31 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow32 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 32 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 32 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow33 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 33 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 33 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow34 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 34 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 34 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow35 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 35 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 35 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow36 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 36 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 36 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow37 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 37 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 37 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow38 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 38 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 38 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeftRow39 : ∀ b r : Fin 40,
+    f14BacklogMachine10HeadRel 39 b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op 39 r) (f14BacklogMachine10Op b r) := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10HeadLeft (a b r : Fin 40) :
+    f14BacklogMachine10HeadRel a b → f14BacklogMachine10HeadRel (f14BacklogMachine10Op a r) (f14BacklogMachine10Op b r) := by
+  revert b r
+  fin_cases a
+  · exact f14BacklogMachine10HeadLeftRow0
+  · exact f14BacklogMachine10HeadLeftRow1
+  · exact f14BacklogMachine10HeadLeftRow2
+  · exact f14BacklogMachine10HeadLeftRow3
+  · exact f14BacklogMachine10HeadLeftRow4
+  · exact f14BacklogMachine10HeadLeftRow5
+  · exact f14BacklogMachine10HeadLeftRow6
+  · exact f14BacklogMachine10HeadLeftRow7
+  · exact f14BacklogMachine10HeadLeftRow8
+  · exact f14BacklogMachine10HeadLeftRow9
+  · exact f14BacklogMachine10HeadLeftRow10
+  · exact f14BacklogMachine10HeadLeftRow11
+  · exact f14BacklogMachine10HeadLeftRow12
+  · exact f14BacklogMachine10HeadLeftRow13
+  · exact f14BacklogMachine10HeadLeftRow14
+  · exact f14BacklogMachine10HeadLeftRow15
+  · exact f14BacklogMachine10HeadLeftRow16
+  · exact f14BacklogMachine10HeadLeftRow17
+  · exact f14BacklogMachine10HeadLeftRow18
+  · exact f14BacklogMachine10HeadLeftRow19
+  · exact f14BacklogMachine10HeadLeftRow20
+  · exact f14BacklogMachine10HeadLeftRow21
+  · exact f14BacklogMachine10HeadLeftRow22
+  · exact f14BacklogMachine10HeadLeftRow23
+  · exact f14BacklogMachine10HeadLeftRow24
+  · exact f14BacklogMachine10HeadLeftRow25
+  · exact f14BacklogMachine10HeadLeftRow26
+  · exact f14BacklogMachine10HeadLeftRow27
+  · exact f14BacklogMachine10HeadLeftRow28
+  · exact f14BacklogMachine10HeadLeftRow29
+  · exact f14BacklogMachine10HeadLeftRow30
+  · exact f14BacklogMachine10HeadLeftRow31
+  · exact f14BacklogMachine10HeadLeftRow32
+  · exact f14BacklogMachine10HeadLeftRow33
+  · exact f14BacklogMachine10HeadLeftRow34
+  · exact f14BacklogMachine10HeadLeftRow35
+  · exact f14BacklogMachine10HeadLeftRow36
+  · exact f14BacklogMachine10HeadLeftRow37
+  · exact f14BacklogMachine10HeadLeftRow38
+  · exact f14BacklogMachine10HeadLeftRow39
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow0 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 0 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 0 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow1 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 1 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 1 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow2 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 2 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 2 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow3 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 3 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 3 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow4 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 4 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 4 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow5 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 5 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 5 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow6 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 6 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 6 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow7 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 7 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 7 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow8 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 8 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 8 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow9 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 9 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 9 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow10 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 10 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 10 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow11 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 11 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 11 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow12 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 12 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 12 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow13 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 13 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 13 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow14 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 14 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 14 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow15 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 15 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 15 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow16 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 16 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 16 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow17 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 17 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 17 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow18 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 18 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 18 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow19 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 19 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 19 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow20 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 20 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 20 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow21 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 21 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 21 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow22 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 22 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 22 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow23 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 23 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 23 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow24 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 24 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 24 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow25 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 25 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 25 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow26 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 26 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 26 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow27 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 27 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 27 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow28 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 28 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 28 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow29 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 29 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 29 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow30 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 30 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 30 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow31 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 31 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 31 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow32 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 32 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 32 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow33 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 33 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 33 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow34 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 34 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 34 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow35 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 35 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 35 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow36 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 36 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 36 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow37 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 37 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 37 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow38 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 38 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 38 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlierRow39 : ∀ a r : Fin 40,
+    f14BacklogMachine10ArgRel 39 a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op 39 r) a := by decide
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem f14BacklogMachine10ArgEarlier (l a r : Fin 40) :
+    f14BacklogMachine10ArgRel l a → f14BacklogMachine10ArgRel (f14BacklogMachine10Op l r) a := by
+  revert a r
+  fin_cases l
+  · exact f14BacklogMachine10ArgEarlierRow0
+  · exact f14BacklogMachine10ArgEarlierRow1
+  · exact f14BacklogMachine10ArgEarlierRow2
+  · exact f14BacklogMachine10ArgEarlierRow3
+  · exact f14BacklogMachine10ArgEarlierRow4
+  · exact f14BacklogMachine10ArgEarlierRow5
+  · exact f14BacklogMachine10ArgEarlierRow6
+  · exact f14BacklogMachine10ArgEarlierRow7
+  · exact f14BacklogMachine10ArgEarlierRow8
+  · exact f14BacklogMachine10ArgEarlierRow9
+  · exact f14BacklogMachine10ArgEarlierRow10
+  · exact f14BacklogMachine10ArgEarlierRow11
+  · exact f14BacklogMachine10ArgEarlierRow12
+  · exact f14BacklogMachine10ArgEarlierRow13
+  · exact f14BacklogMachine10ArgEarlierRow14
+  · exact f14BacklogMachine10ArgEarlierRow15
+  · exact f14BacklogMachine10ArgEarlierRow16
+  · exact f14BacklogMachine10ArgEarlierRow17
+  · exact f14BacklogMachine10ArgEarlierRow18
+  · exact f14BacklogMachine10ArgEarlierRow19
+  · exact f14BacklogMachine10ArgEarlierRow20
+  · exact f14BacklogMachine10ArgEarlierRow21
+  · exact f14BacklogMachine10ArgEarlierRow22
+  · exact f14BacklogMachine10ArgEarlierRow23
+  · exact f14BacklogMachine10ArgEarlierRow24
+  · exact f14BacklogMachine10ArgEarlierRow25
+  · exact f14BacklogMachine10ArgEarlierRow26
+  · exact f14BacklogMachine10ArgEarlierRow27
+  · exact f14BacklogMachine10ArgEarlierRow28
+  · exact f14BacklogMachine10ArgEarlierRow29
+  · exact f14BacklogMachine10ArgEarlierRow30
+  · exact f14BacklogMachine10ArgEarlierRow31
+  · exact f14BacklogMachine10ArgEarlierRow32
+  · exact f14BacklogMachine10ArgEarlierRow33
+  · exact f14BacklogMachine10ArgEarlierRow34
+  · exact f14BacklogMachine10ArgEarlierRow35
+  · exact f14BacklogMachine10ArgEarlierRow36
+  · exact f14BacklogMachine10ArgEarlierRow37
+  · exact f14BacklogMachine10ArgEarlierRow38
+  · exact f14BacklogMachine10ArgEarlierRow39
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14BacklogMachine10Certificate : ObservationCertificate (Fin 40) where
+  s0 := 0
+  h0 := 1
+  op := f14BacklogMachine10Op
+  headRel := f14BacklogMachine10HeadRel
+  argRel := f14BacklogMachine10ArgRel
+  bad := f14BacklogMachine10Bad
+  accept := f14BacklogMachine10Accept
+  root := f14BacklogMachine10Root
+  headLeft := f14BacklogMachine10HeadLeft
+  argLast := by decide
+  argEarlier := f14BacklogMachine10ArgEarlier
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+#print axioms f14BacklogMachine10Certificate
+
+def f14BacklogCase88Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s .s))) (.app .s (.app .s (.hole 0)))))
+def f14BacklogCase88Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) (.app .s .s))) (.app .s (.app .s (.hole 0)))))
+theorem f14BacklogCase88_entry : SymbolicSteps f14BacklogCase88Input f14BacklogCase88Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14BacklogCase88_protected : PermanentlyProtected f14BacklogCase88Input := by
+  apply permanently_protected_predecessor f14BacklogCase88_entry
+  apply observation_certificate_sound f14BacklogMachine10Certificate
+  change f14BacklogMachine10Accept (symbolicEval 0 1 f14BacklogMachine10Op f14BacklogCase88Entry)
+  decide
+#print axioms f14BacklogCase88_entry
+#print axioms f14BacklogCase88_protected
+
+-- MACHINE 11: Comp(D3)
+
