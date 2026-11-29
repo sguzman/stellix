@@ -51,6 +51,7 @@ theorem smokeNode6 : denote smokeGraph 6 = .app .s (.app (.app (.app .s .s) .s) 
   rw [denote_app (g := smokeGraph) (i := 6) (l := 0) (r := 4) (by decide), smokeNode0, smokeNode4]
 theorem smokeNode7 : denote smokeGraph 7 = smokeInput := by
   rw [denote_app (g := smokeGraph) (i := 7) (l := 6) (r := 1) (by decide), smokeNode6, smokeNode1]
+  rfl
 
 theorem smokeRowChecks : ∀ i, i < 5 → rowCheck smokeGraph smokeProofs 10 i = true := by
   intro i hi
@@ -62,7 +63,7 @@ theorem smokeLabelChecks : ∀ i, i < 10 → labelCheck smokeMachine smokeGraph 
 theorem smokeProtected : PermanentlyProtected smokeInput := by
   exact reflected_protection smokeMachine smokeGraph smokeProofs smokeLabel
     10 5 7 9 [4] smokeRowChecks smokeLabelChecks (by decide) (by decide)
-    (by decide) smokeInput smokeNode7
+    (by change smokeAccept (smokeLabel 9); decide) smokeInput smokeNode7
 
 -- Negative controls: local inference, premise order, endpoint, chain and label.
 example : rowCheck smokeGraph (fun i => if i = 2 then
