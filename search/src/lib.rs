@@ -783,3 +783,5 @@ mod activation_tests{
 
 
 pub mod symbolic;
+#[cfg(test)]
+mod compact;
