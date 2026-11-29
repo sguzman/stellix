@@ -63,9 +63,9 @@ def ValidRow (g : Nat → Node) (rows : Nat → Row) (i : Nat) : Prop :=
     a < i ∧ b < i ∧
     AppAt g r.src (rows a).src (rows b).src ∧
     AppAt g r.dst (rows a).dst (rows b).dst
-  | .root a b c s sx sxy xz yz =>
-    a < i ∧ b < i ∧ c < i ∧ g s = .s ∧
-    AppAt g sx s (rows a).src ∧
+  | .root a b c sid sx sxy xz yz =>
+    a < i ∧ b < i ∧ c < i ∧ g sid = .s ∧
+    AppAt g sx sid (rows a).src ∧
     AppAt g sxy sx (rows b).src ∧
     AppAt g r.src sxy (rows c).src ∧
     AppAt g xz (rows a).dst (rows c).dst ∧
@@ -90,7 +90,7 @@ theorem local_sound (g : Nat → Node) (rows : Nat → Row) (i : Nat)
     obtain ⟨ha, hb, hs, ht⟩ := h
     rw [denote_app hs, denote_app ht]
     exact Parallel.app (prev a ha) (prev b hb)
-  | root a b c s sx sxy xz yz =>
+  | root a b c sid sx sxy xz yz =>
     simp only [ValidRow, hk] at h
     obtain ⟨ha, hb, hc, hs, hsx, hsxy, hsrc, hxz, hyz, hdst⟩ := h
     rw [denote_app hsrc, denote_app hsxy, denote_app hsx, denote_s hs,
@@ -175,7 +175,12 @@ theorem chain_sound (g : Nat → Node) (start : Nat) :
         Parallel (denote g a) (denote g b) := by
       intro a b hab
       exact h a b (by simp [hab])
-    simpa using symbolic_steps_trans (parallel_sequential first) (ih x rest)
+    have endpoint : (x :: xs).getLastD start = xs.getLastD x := by
+      cases xs with
+      | nil => rfl
+      | cons y ys => simp [List.getLastD]
+    rw [endpoint]
+    exact symbolic_steps_trans (parallel_sequential first) (ih x rest)
 
 theorem accepted_chain_protected {Q : Type} (c : ObservationCertificate Q)
     (g : Nat → Node) (start : Nat) (xs : List Nat)
