@@ -1,0 +1,116 @@
+{
+  "groups": 25,
+  "proofs": 117,
+  "method": "greedy descending state-count-cubed proxy, not a runtime estimate; 12 batches, maximum concurrency 3 recommended",
+  "batches": [
+    {
+      "batch": 1,
+      "groups": [
+        1
+      ],
+      "cost": 117649,
+      "proofs": 1
+    },
+    {
+      "batch": 2,
+      "groups": [
+        2
+      ],
+      "cost": 85184,
+      "proofs": 1
+    },
+    {
+      "batch": 3,
+      "groups": [
+        3
+      ],
+      "cost": 64000,
+      "proofs": 1
+    },
+    {
+      "batch": 4,
+      "groups": [
+        4
+      ],
+      "cost": 64000,
+      "proofs": 2
+    },
+    {
+      "batch": 5,
+      "groups": [
+        5
+      ],
+      "cost": 64000,
+      "proofs": 2
+    },
+    {
+      "batch": 6,
+      "groups": [
+        6,
+        25
+      ],
+      "cost": 56600,
+      "proofs": 3
+    },
+    {
+      "batch": 7,
+      "groups": [
+        7
+      ],
+      "cost": 54872,
+      "proofs": 4
+    },
+    {
+      "batch": 8,
+      "groups": [
+        8,
+        21
+      ],
+      "cost": 57304,
+      "proofs": 16
+    },
+    {
+      "batch": 9,
+      "groups": [
+        9,
+        19
+      ],
+      "cost": 55042,
+      "proofs": 3
+    },
+    {
+      "batch": 10,
+      "groups": [
+        10,
+        15,
+        18,
+        23,
+        24
+      ],
+      "cost": 61661,
+      "proofs": 41
+    },
+    {
+      "batch": 11,
+      "groups": [
+        11,
+        13,
+        17,
+        22
+      ],
+      "cost": 55025,
+      "proofs": 7
+    },
+    {
+      "batch": 12,
+      "groups": [
+        12,
+        14,
+        16,
+        20
+      ],
+      "cost": 55872,
+      "proofs": 36
+    }
+  ]
+}
