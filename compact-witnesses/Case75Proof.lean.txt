@@ -1,0 +1,959 @@
+-- Generated draft for compressed frontier backlog line 75.
+-- Append in order after verified compact reflection, witnessMachine, and blockwise lemmas.
+namespace CompactParallel
+def case75Input : Template := (.app (.app (.app (.app (.app .s .s) (.app .s (.app .s .s))) (.app .s (.app .s .s))) (.app (.app .s (.app .s .s)) .s)) (.app .s (.hole 0)))
+theorem case75Node0 : denote case75Graph 0 = .s := denote_s (by decide)
+theorem case75Node2 : denote case75Graph 2 = (.app .s .s) := by
+  rw [denote_app (g := case75Graph) (i := 2) (l := 0) (r := 0) (by decide), case75Node0]
+theorem case75Node3 : denote case75Graph 3 = (.app .s (.app .s .s)) := by
+  rw [denote_app (g := case75Graph) (i := 3) (l := 0) (r := 2) (by decide), case75Node0, case75Node2]
+theorem case75Node4 : denote case75Graph 4 = (.app (.app .s .s) (.app .s (.app .s .s))) := by
+  rw [denote_app (g := case75Graph) (i := 4) (l := 2) (r := 3) (by decide), case75Node2, case75Node3]
+theorem case75Node5 : denote case75Graph 5 = (.app (.app (.app .s .s) (.app .s (.app .s .s))) (.app .s (.app .s .s))) := by
+  rw [denote_app (g := case75Graph) (i := 5) (l := 4) (r := 3) (by decide), case75Node4, case75Node3]
+theorem case75Node6 : denote case75Graph 6 = (.app (.app .s (.app .s .s)) .s) := by
+  rw [denote_app (g := case75Graph) (i := 6) (l := 3) (r := 0) (by decide), case75Node3, case75Node0]
+theorem case75Node7 : denote case75Graph 7 = (.app (.app (.app (.app .s .s) (.app .s (.app .s .s))) (.app .s (.app .s .s))) (.app (.app .s (.app .s .s)) .s)) := by
+  rw [denote_app (g := case75Graph) (i := 7) (l := 5) (r := 6) (by decide), case75Node5, case75Node6]
+theorem case75Node1 : denote case75Graph 1 = (.hole 0) := denote_hole (by decide)
+theorem case75Node8 : denote case75Graph 8 = (.app .s (.hole 0)) := by
+  rw [denote_app (g := case75Graph) (i := 8) (l := 0) (r := 1) (by decide), case75Node0, case75Node1]
+theorem case75Node9 : denote case75Graph 9 = (.app (.app (.app (.app (.app .s .s) (.app .s (.app .s .s))) (.app .s (.app .s .s))) (.app (.app .s (.app .s .s)) .s)) (.app .s (.hole 0))) := by
+  rw [denote_app (g := case75Graph) (i := 9) (l := 7) (r := 8) (by decide), case75Node7, case75Node8]
+
+def case75RowCheck (i : Nat) : Bool := rowCheck case75Graph case75Proofs 16438 i
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck0 : checkBlock128 case75RowCheck 12603 0 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck1 : checkBlock128 case75RowCheck 12603 1 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck2 : checkBlock128 case75RowCheck 12603 2 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck3 : checkBlock128 case75RowCheck 12603 3 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck4 : checkBlock128 case75RowCheck 12603 4 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck5 : checkBlock128 case75RowCheck 12603 5 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck6 : checkBlock128 case75RowCheck 12603 6 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck7 : checkBlock128 case75RowCheck 12603 7 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck8 : checkBlock128 case75RowCheck 12603 8 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck9 : checkBlock128 case75RowCheck 12603 9 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck10 : checkBlock128 case75RowCheck 12603 10 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck11 : checkBlock128 case75RowCheck 12603 11 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck12 : checkBlock128 case75RowCheck 12603 12 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck13 : checkBlock128 case75RowCheck 12603 13 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck14 : checkBlock128 case75RowCheck 12603 14 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck15 : checkBlock128 case75RowCheck 12603 15 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck16 : checkBlock128 case75RowCheck 12603 16 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck17 : checkBlock128 case75RowCheck 12603 17 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck18 : checkBlock128 case75RowCheck 12603 18 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck19 : checkBlock128 case75RowCheck 12603 19 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck20 : checkBlock128 case75RowCheck 12603 20 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck21 : checkBlock128 case75RowCheck 12603 21 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck22 : checkBlock128 case75RowCheck 12603 22 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck23 : checkBlock128 case75RowCheck 12603 23 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck24 : checkBlock128 case75RowCheck 12603 24 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck25 : checkBlock128 case75RowCheck 12603 25 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck26 : checkBlock128 case75RowCheck 12603 26 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck27 : checkBlock128 case75RowCheck 12603 27 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck28 : checkBlock128 case75RowCheck 12603 28 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck29 : checkBlock128 case75RowCheck 12603 29 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck30 : checkBlock128 case75RowCheck 12603 30 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck31 : checkBlock128 case75RowCheck 12603 31 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck32 : checkBlock128 case75RowCheck 12603 32 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck33 : checkBlock128 case75RowCheck 12603 33 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck34 : checkBlock128 case75RowCheck 12603 34 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck35 : checkBlock128 case75RowCheck 12603 35 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck36 : checkBlock128 case75RowCheck 12603 36 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck37 : checkBlock128 case75RowCheck 12603 37 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck38 : checkBlock128 case75RowCheck 12603 38 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck39 : checkBlock128 case75RowCheck 12603 39 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck40 : checkBlock128 case75RowCheck 12603 40 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck41 : checkBlock128 case75RowCheck 12603 41 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck42 : checkBlock128 case75RowCheck 12603 42 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck43 : checkBlock128 case75RowCheck 12603 43 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck44 : checkBlock128 case75RowCheck 12603 44 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck45 : checkBlock128 case75RowCheck 12603 45 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck46 : checkBlock128 case75RowCheck 12603 46 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck47 : checkBlock128 case75RowCheck 12603 47 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck48 : checkBlock128 case75RowCheck 12603 48 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck49 : checkBlock128 case75RowCheck 12603 49 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck50 : checkBlock128 case75RowCheck 12603 50 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck51 : checkBlock128 case75RowCheck 12603 51 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck52 : checkBlock128 case75RowCheck 12603 52 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck53 : checkBlock128 case75RowCheck 12603 53 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck54 : checkBlock128 case75RowCheck 12603 54 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck55 : checkBlock128 case75RowCheck 12603 55 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck56 : checkBlock128 case75RowCheck 12603 56 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck57 : checkBlock128 case75RowCheck 12603 57 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck58 : checkBlock128 case75RowCheck 12603 58 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck59 : checkBlock128 case75RowCheck 12603 59 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck60 : checkBlock128 case75RowCheck 12603 60 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck61 : checkBlock128 case75RowCheck 12603 61 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck62 : checkBlock128 case75RowCheck 12603 62 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck63 : checkBlock128 case75RowCheck 12603 63 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck64 : checkBlock128 case75RowCheck 12603 64 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck65 : checkBlock128 case75RowCheck 12603 65 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck66 : checkBlock128 case75RowCheck 12603 66 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck67 : checkBlock128 case75RowCheck 12603 67 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck68 : checkBlock128 case75RowCheck 12603 68 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck69 : checkBlock128 case75RowCheck 12603 69 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck70 : checkBlock128 case75RowCheck 12603 70 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck71 : checkBlock128 case75RowCheck 12603 71 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck72 : checkBlock128 case75RowCheck 12603 72 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck73 : checkBlock128 case75RowCheck 12603 73 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck74 : checkBlock128 case75RowCheck 12603 74 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck75 : checkBlock128 case75RowCheck 12603 75 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck76 : checkBlock128 case75RowCheck 12603 76 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck77 : checkBlock128 case75RowCheck 12603 77 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck78 : checkBlock128 case75RowCheck 12603 78 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck79 : checkBlock128 case75RowCheck 12603 79 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck80 : checkBlock128 case75RowCheck 12603 80 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck81 : checkBlock128 case75RowCheck 12603 81 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck82 : checkBlock128 case75RowCheck 12603 82 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck83 : checkBlock128 case75RowCheck 12603 83 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck84 : checkBlock128 case75RowCheck 12603 84 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck85 : checkBlock128 case75RowCheck 12603 85 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck86 : checkBlock128 case75RowCheck 12603 86 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck87 : checkBlock128 case75RowCheck 12603 87 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck88 : checkBlock128 case75RowCheck 12603 88 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck89 : checkBlock128 case75RowCheck 12603 89 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck90 : checkBlock128 case75RowCheck 12603 90 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck91 : checkBlock128 case75RowCheck 12603 91 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck92 : checkBlock128 case75RowCheck 12603 92 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck93 : checkBlock128 case75RowCheck 12603 93 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck94 : checkBlock128 case75RowCheck 12603 94 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck95 : checkBlock128 case75RowCheck 12603 95 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck96 : checkBlock128 case75RowCheck 12603 96 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck97 : checkBlock128 case75RowCheck 12603 97 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75RowCheck98 : checkBlock128 case75RowCheck 12603 98 = true := by decide
+theorem case75RowChecks : ∀ i, i < 12603 → case75RowCheck i = true := by
+  apply checkBlocks128_sound
+  intro k hk
+  have bound : k < 99 := by simpa using hk
+  interval_cases k
+  · exact case75RowCheck0
+  · exact case75RowCheck1
+  · exact case75RowCheck2
+  · exact case75RowCheck3
+  · exact case75RowCheck4
+  · exact case75RowCheck5
+  · exact case75RowCheck6
+  · exact case75RowCheck7
+  · exact case75RowCheck8
+  · exact case75RowCheck9
+  · exact case75RowCheck10
+  · exact case75RowCheck11
+  · exact case75RowCheck12
+  · exact case75RowCheck13
+  · exact case75RowCheck14
+  · exact case75RowCheck15
+  · exact case75RowCheck16
+  · exact case75RowCheck17
+  · exact case75RowCheck18
+  · exact case75RowCheck19
+  · exact case75RowCheck20
+  · exact case75RowCheck21
+  · exact case75RowCheck22
+  · exact case75RowCheck23
+  · exact case75RowCheck24
+  · exact case75RowCheck25
+  · exact case75RowCheck26
+  · exact case75RowCheck27
+  · exact case75RowCheck28
+  · exact case75RowCheck29
+  · exact case75RowCheck30
+  · exact case75RowCheck31
+  · exact case75RowCheck32
+  · exact case75RowCheck33
+  · exact case75RowCheck34
+  · exact case75RowCheck35
+  · exact case75RowCheck36
+  · exact case75RowCheck37
+  · exact case75RowCheck38
+  · exact case75RowCheck39
+  · exact case75RowCheck40
+  · exact case75RowCheck41
+  · exact case75RowCheck42
+  · exact case75RowCheck43
+  · exact case75RowCheck44
+  · exact case75RowCheck45
+  · exact case75RowCheck46
+  · exact case75RowCheck47
+  · exact case75RowCheck48
+  · exact case75RowCheck49
+  · exact case75RowCheck50
+  · exact case75RowCheck51
+  · exact case75RowCheck52
+  · exact case75RowCheck53
+  · exact case75RowCheck54
+  · exact case75RowCheck55
+  · exact case75RowCheck56
+  · exact case75RowCheck57
+  · exact case75RowCheck58
+  · exact case75RowCheck59
+  · exact case75RowCheck60
+  · exact case75RowCheck61
+  · exact case75RowCheck62
+  · exact case75RowCheck63
+  · exact case75RowCheck64
+  · exact case75RowCheck65
+  · exact case75RowCheck66
+  · exact case75RowCheck67
+  · exact case75RowCheck68
+  · exact case75RowCheck69
+  · exact case75RowCheck70
+  · exact case75RowCheck71
+  · exact case75RowCheck72
+  · exact case75RowCheck73
+  · exact case75RowCheck74
+  · exact case75RowCheck75
+  · exact case75RowCheck76
+  · exact case75RowCheck77
+  · exact case75RowCheck78
+  · exact case75RowCheck79
+  · exact case75RowCheck80
+  · exact case75RowCheck81
+  · exact case75RowCheck82
+  · exact case75RowCheck83
+  · exact case75RowCheck84
+  · exact case75RowCheck85
+  · exact case75RowCheck86
+  · exact case75RowCheck87
+  · exact case75RowCheck88
+  · exact case75RowCheck89
+  · exact case75RowCheck90
+  · exact case75RowCheck91
+  · exact case75RowCheck92
+  · exact case75RowCheck93
+  · exact case75RowCheck94
+  · exact case75RowCheck95
+  · exact case75RowCheck96
+  · exact case75RowCheck97
+  · exact case75RowCheck98
+
+def case75LabelCheck (i : Nat) : Bool := labelCheck witnessMachine case75Graph case75Label i
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck0 : checkBlock128 case75LabelCheck 16438 0 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck1 : checkBlock128 case75LabelCheck 16438 1 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck2 : checkBlock128 case75LabelCheck 16438 2 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck3 : checkBlock128 case75LabelCheck 16438 3 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck4 : checkBlock128 case75LabelCheck 16438 4 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck5 : checkBlock128 case75LabelCheck 16438 5 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck6 : checkBlock128 case75LabelCheck 16438 6 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck7 : checkBlock128 case75LabelCheck 16438 7 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck8 : checkBlock128 case75LabelCheck 16438 8 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck9 : checkBlock128 case75LabelCheck 16438 9 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck10 : checkBlock128 case75LabelCheck 16438 10 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck11 : checkBlock128 case75LabelCheck 16438 11 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck12 : checkBlock128 case75LabelCheck 16438 12 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck13 : checkBlock128 case75LabelCheck 16438 13 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck14 : checkBlock128 case75LabelCheck 16438 14 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck15 : checkBlock128 case75LabelCheck 16438 15 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck16 : checkBlock128 case75LabelCheck 16438 16 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck17 : checkBlock128 case75LabelCheck 16438 17 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck18 : checkBlock128 case75LabelCheck 16438 18 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck19 : checkBlock128 case75LabelCheck 16438 19 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck20 : checkBlock128 case75LabelCheck 16438 20 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck21 : checkBlock128 case75LabelCheck 16438 21 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck22 : checkBlock128 case75LabelCheck 16438 22 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck23 : checkBlock128 case75LabelCheck 16438 23 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck24 : checkBlock128 case75LabelCheck 16438 24 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck25 : checkBlock128 case75LabelCheck 16438 25 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck26 : checkBlock128 case75LabelCheck 16438 26 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck27 : checkBlock128 case75LabelCheck 16438 27 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck28 : checkBlock128 case75LabelCheck 16438 28 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck29 : checkBlock128 case75LabelCheck 16438 29 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck30 : checkBlock128 case75LabelCheck 16438 30 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck31 : checkBlock128 case75LabelCheck 16438 31 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck32 : checkBlock128 case75LabelCheck 16438 32 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck33 : checkBlock128 case75LabelCheck 16438 33 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck34 : checkBlock128 case75LabelCheck 16438 34 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck35 : checkBlock128 case75LabelCheck 16438 35 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck36 : checkBlock128 case75LabelCheck 16438 36 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck37 : checkBlock128 case75LabelCheck 16438 37 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck38 : checkBlock128 case75LabelCheck 16438 38 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck39 : checkBlock128 case75LabelCheck 16438 39 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck40 : checkBlock128 case75LabelCheck 16438 40 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck41 : checkBlock128 case75LabelCheck 16438 41 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck42 : checkBlock128 case75LabelCheck 16438 42 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck43 : checkBlock128 case75LabelCheck 16438 43 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck44 : checkBlock128 case75LabelCheck 16438 44 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck45 : checkBlock128 case75LabelCheck 16438 45 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck46 : checkBlock128 case75LabelCheck 16438 46 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck47 : checkBlock128 case75LabelCheck 16438 47 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck48 : checkBlock128 case75LabelCheck 16438 48 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck49 : checkBlock128 case75LabelCheck 16438 49 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck50 : checkBlock128 case75LabelCheck 16438 50 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck51 : checkBlock128 case75LabelCheck 16438 51 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck52 : checkBlock128 case75LabelCheck 16438 52 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck53 : checkBlock128 case75LabelCheck 16438 53 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck54 : checkBlock128 case75LabelCheck 16438 54 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck55 : checkBlock128 case75LabelCheck 16438 55 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck56 : checkBlock128 case75LabelCheck 16438 56 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck57 : checkBlock128 case75LabelCheck 16438 57 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck58 : checkBlock128 case75LabelCheck 16438 58 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck59 : checkBlock128 case75LabelCheck 16438 59 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck60 : checkBlock128 case75LabelCheck 16438 60 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck61 : checkBlock128 case75LabelCheck 16438 61 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck62 : checkBlock128 case75LabelCheck 16438 62 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck63 : checkBlock128 case75LabelCheck 16438 63 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck64 : checkBlock128 case75LabelCheck 16438 64 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck65 : checkBlock128 case75LabelCheck 16438 65 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck66 : checkBlock128 case75LabelCheck 16438 66 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck67 : checkBlock128 case75LabelCheck 16438 67 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck68 : checkBlock128 case75LabelCheck 16438 68 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck69 : checkBlock128 case75LabelCheck 16438 69 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck70 : checkBlock128 case75LabelCheck 16438 70 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck71 : checkBlock128 case75LabelCheck 16438 71 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck72 : checkBlock128 case75LabelCheck 16438 72 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck73 : checkBlock128 case75LabelCheck 16438 73 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck74 : checkBlock128 case75LabelCheck 16438 74 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck75 : checkBlock128 case75LabelCheck 16438 75 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck76 : checkBlock128 case75LabelCheck 16438 76 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck77 : checkBlock128 case75LabelCheck 16438 77 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck78 : checkBlock128 case75LabelCheck 16438 78 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck79 : checkBlock128 case75LabelCheck 16438 79 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck80 : checkBlock128 case75LabelCheck 16438 80 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck81 : checkBlock128 case75LabelCheck 16438 81 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck82 : checkBlock128 case75LabelCheck 16438 82 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck83 : checkBlock128 case75LabelCheck 16438 83 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck84 : checkBlock128 case75LabelCheck 16438 84 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck85 : checkBlock128 case75LabelCheck 16438 85 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck86 : checkBlock128 case75LabelCheck 16438 86 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck87 : checkBlock128 case75LabelCheck 16438 87 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck88 : checkBlock128 case75LabelCheck 16438 88 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck89 : checkBlock128 case75LabelCheck 16438 89 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck90 : checkBlock128 case75LabelCheck 16438 90 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck91 : checkBlock128 case75LabelCheck 16438 91 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck92 : checkBlock128 case75LabelCheck 16438 92 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck93 : checkBlock128 case75LabelCheck 16438 93 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck94 : checkBlock128 case75LabelCheck 16438 94 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck95 : checkBlock128 case75LabelCheck 16438 95 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck96 : checkBlock128 case75LabelCheck 16438 96 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck97 : checkBlock128 case75LabelCheck 16438 97 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck98 : checkBlock128 case75LabelCheck 16438 98 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck99 : checkBlock128 case75LabelCheck 16438 99 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck100 : checkBlock128 case75LabelCheck 16438 100 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck101 : checkBlock128 case75LabelCheck 16438 101 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck102 : checkBlock128 case75LabelCheck 16438 102 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck103 : checkBlock128 case75LabelCheck 16438 103 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck104 : checkBlock128 case75LabelCheck 16438 104 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck105 : checkBlock128 case75LabelCheck 16438 105 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck106 : checkBlock128 case75LabelCheck 16438 106 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck107 : checkBlock128 case75LabelCheck 16438 107 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck108 : checkBlock128 case75LabelCheck 16438 108 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck109 : checkBlock128 case75LabelCheck 16438 109 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck110 : checkBlock128 case75LabelCheck 16438 110 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck111 : checkBlock128 case75LabelCheck 16438 111 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck112 : checkBlock128 case75LabelCheck 16438 112 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck113 : checkBlock128 case75LabelCheck 16438 113 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck114 : checkBlock128 case75LabelCheck 16438 114 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck115 : checkBlock128 case75LabelCheck 16438 115 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck116 : checkBlock128 case75LabelCheck 16438 116 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck117 : checkBlock128 case75LabelCheck 16438 117 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck118 : checkBlock128 case75LabelCheck 16438 118 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck119 : checkBlock128 case75LabelCheck 16438 119 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck120 : checkBlock128 case75LabelCheck 16438 120 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck121 : checkBlock128 case75LabelCheck 16438 121 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck122 : checkBlock128 case75LabelCheck 16438 122 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck123 : checkBlock128 case75LabelCheck 16438 123 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck124 : checkBlock128 case75LabelCheck 16438 124 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck125 : checkBlock128 case75LabelCheck 16438 125 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck126 : checkBlock128 case75LabelCheck 16438 126 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck127 : checkBlock128 case75LabelCheck 16438 127 = true := by decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75LabelCheck128 : checkBlock128 case75LabelCheck 16438 128 = true := by decide
+theorem case75LabelChecks : ∀ i, i < 16438 → case75LabelCheck i = true := by
+  apply checkBlocks128_sound
+  intro k hk
+  have bound : k < 129 := by simpa using hk
+  interval_cases k
+  · exact case75LabelCheck0
+  · exact case75LabelCheck1
+  · exact case75LabelCheck2
+  · exact case75LabelCheck3
+  · exact case75LabelCheck4
+  · exact case75LabelCheck5
+  · exact case75LabelCheck6
+  · exact case75LabelCheck7
+  · exact case75LabelCheck8
+  · exact case75LabelCheck9
+  · exact case75LabelCheck10
+  · exact case75LabelCheck11
+  · exact case75LabelCheck12
+  · exact case75LabelCheck13
+  · exact case75LabelCheck14
+  · exact case75LabelCheck15
+  · exact case75LabelCheck16
+  · exact case75LabelCheck17
+  · exact case75LabelCheck18
+  · exact case75LabelCheck19
+  · exact case75LabelCheck20
+  · exact case75LabelCheck21
+  · exact case75LabelCheck22
+  · exact case75LabelCheck23
+  · exact case75LabelCheck24
+  · exact case75LabelCheck25
+  · exact case75LabelCheck26
+  · exact case75LabelCheck27
+  · exact case75LabelCheck28
+  · exact case75LabelCheck29
+  · exact case75LabelCheck30
+  · exact case75LabelCheck31
+  · exact case75LabelCheck32
+  · exact case75LabelCheck33
+  · exact case75LabelCheck34
+  · exact case75LabelCheck35
+  · exact case75LabelCheck36
+  · exact case75LabelCheck37
+  · exact case75LabelCheck38
+  · exact case75LabelCheck39
+  · exact case75LabelCheck40
+  · exact case75LabelCheck41
+  · exact case75LabelCheck42
+  · exact case75LabelCheck43
+  · exact case75LabelCheck44
+  · exact case75LabelCheck45
+  · exact case75LabelCheck46
+  · exact case75LabelCheck47
+  · exact case75LabelCheck48
+  · exact case75LabelCheck49
+  · exact case75LabelCheck50
+  · exact case75LabelCheck51
+  · exact case75LabelCheck52
+  · exact case75LabelCheck53
+  · exact case75LabelCheck54
+  · exact case75LabelCheck55
+  · exact case75LabelCheck56
+  · exact case75LabelCheck57
+  · exact case75LabelCheck58
+  · exact case75LabelCheck59
+  · exact case75LabelCheck60
+  · exact case75LabelCheck61
+  · exact case75LabelCheck62
+  · exact case75LabelCheck63
+  · exact case75LabelCheck64
+  · exact case75LabelCheck65
+  · exact case75LabelCheck66
+  · exact case75LabelCheck67
+  · exact case75LabelCheck68
+  · exact case75LabelCheck69
+  · exact case75LabelCheck70
+  · exact case75LabelCheck71
+  · exact case75LabelCheck72
+  · exact case75LabelCheck73
+  · exact case75LabelCheck74
+  · exact case75LabelCheck75
+  · exact case75LabelCheck76
+  · exact case75LabelCheck77
+  · exact case75LabelCheck78
+  · exact case75LabelCheck79
+  · exact case75LabelCheck80
+  · exact case75LabelCheck81
+  · exact case75LabelCheck82
+  · exact case75LabelCheck83
+  · exact case75LabelCheck84
+  · exact case75LabelCheck85
+  · exact case75LabelCheck86
+  · exact case75LabelCheck87
+  · exact case75LabelCheck88
+  · exact case75LabelCheck89
+  · exact case75LabelCheck90
+  · exact case75LabelCheck91
+  · exact case75LabelCheck92
+  · exact case75LabelCheck93
+  · exact case75LabelCheck94
+  · exact case75LabelCheck95
+  · exact case75LabelCheck96
+  · exact case75LabelCheck97
+  · exact case75LabelCheck98
+  · exact case75LabelCheck99
+  · exact case75LabelCheck100
+  · exact case75LabelCheck101
+  · exact case75LabelCheck102
+  · exact case75LabelCheck103
+  · exact case75LabelCheck104
+  · exact case75LabelCheck105
+  · exact case75LabelCheck106
+  · exact case75LabelCheck107
+  · exact case75LabelCheck108
+  · exact case75LabelCheck109
+  · exact case75LabelCheck110
+  · exact case75LabelCheck111
+  · exact case75LabelCheck112
+  · exact case75LabelCheck113
+  · exact case75LabelCheck114
+  · exact case75LabelCheck115
+  · exact case75LabelCheck116
+  · exact case75LabelCheck117
+  · exact case75LabelCheck118
+  · exact case75LabelCheck119
+  · exact case75LabelCheck120
+  · exact case75LabelCheck121
+  · exact case75LabelCheck122
+  · exact case75LabelCheck123
+  · exact case75LabelCheck124
+  · exact case75LabelCheck125
+  · exact case75LabelCheck126
+  · exact case75LabelCheck127
+  · exact case75LabelCheck128
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case75_protected : PermanentlyProtected case75Input := by
+  exact reflected_protection witnessMachine case75Graph case75Proofs case75Label
+    16438 12603 9 16437 [8, 11, 14, 19, 26, 38, 56, 80, 117, 172, 238, 343, 484, 687, 959, 1325, 1813, 2436, 3231, 4216, 5402, 6811, 8474, 10402, 12602]
+    case75RowChecks case75LabelChecks (by decide) (by decide)
+    (by change witnessMachineAccept (case75Label 16437); decide)
+    case75Input case75Node9
+end CompactParallel
+#print axioms CompactParallel.case75_protected
