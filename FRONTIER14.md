@@ -24,7 +24,7 @@ All positions 0–10 have zero unknowns. The 183 exact inputs are preserved in `
 
 ## Method and limits
 
-The campaign used the current unified compositional certificate, `classify_origins_with` with 40 development rounds and a 12,000-node DAG cap, then attempted head-first reachable-state search on each unknown at node caps 8, 32 and 128 (leaf cap 512). The exhaustive tree count and origin accounting identity passed. The run was CI job 141162969708 in workflow run 46204186856, on branch `research/frontier14` commit `6aba122db277f4ee236314de8b48e1f2146ee6d8`; runtime 22.56 seconds. This is a complete finite classification only at fourteen leaves. `Unknown` means the chosen finite budgets and recognizer did not decide that marking; it is not evidence of permanent protection or of exposure.
+The campaign used the current unified compositional certificate, `classify_origins_with` with 40 development rounds and a 12,000-node DAG cap, then attempted head-first reachable-state search on each unknown at node caps 8, 32 and 128 (leaf cap 512). The exhaustive tree count and origin accounting identity passed. The run was CI job 141162969708 in workflow run 46204186856, on branch `research/frontier14` commit `6aba122db277f4ee236314de8b48e1f2146ee6d8`; runtime 22.56 seconds. This is exhaustive finite enumeration at fourteen leaves, with incomplete classification. `Unknown` means the chosen finite budgets and recognizer did not decide that marking; it is not evidence of permanent protection or of exposure.
 
 ## Next mathematical target
 
@@ -64,4 +64,12 @@ evidence of either permanent protection or exposure.
 The next isolated CI campaign at commit
 `7d5f885e6ce0dc6c12f0c14f2c6e8319f0975f43` tests an 80-round/48,000-node
 shared-development retry and all seven audited D-family languages plus the
-T14 grammar. Its result is pending at the time of this update.
+T14 grammar. Its result is recorded below.
+
+## Audited D-family follow-up — completed
+
+CI run [46204737613](https://github.com/sguzman/lemora/actions/runs/46204737613), job 141164688502, tested commit `7d5f885e6ce0dc6c12f0c14f2c6e8319f0975f43`. Exactly one opt-in test passed in 426.24 seconds; routine Lean and verifier jobs were intentionally skipped. Results: 183 initial unknowns, 2 T14-extended hits, 2 deeper-development certificate hits, then 82 additional first-hit matches to audited observation certificates. No new exposure witnesses. First-hit counts: T14=0, D1=14, D2=7, D3=7, D4=14, D5=7, D8=16, D10=17. Final unresolved count: 97. Accounting: 6,317,434 exposed + 372,859 computationally certified + 97 unknown = 6,690,390 markings. The new fourteen-leaf instances have not been individually checked by Lean. The log printed only the first 32 of 97; the original 183 exact inputs remain available.
+
+## W2-CM — compositional certificate lifts and full residual export
+
+Commit `4ba67e959ec5e8ce6e87739efe0c4001b3fbd323` extends the isolated campaign with complete baseline/final residual logging, root-to-mark path and sibling-leaf-count profiles, and separate compositional closures of the eight existing T14/D-family observation languages (construction cap 300, quotient and exact observation audit before use). Test direct membership first, then sound head-first reachability (256 nodes, 1024 leaves) for the 97 residuals. Separate lifts intentionally avoid a potentially explosive joint product. Structural signatures are diagnostics, not proofs of equivalent behavior. Require the prior count of 97 and accounting of every newly classified marking. No new classification claim until actual CI results are inspected. A failed construction or capped reachability is not a negative result. If a lifted language fails the audit, the test fails and its result must not be used. Next: collect all exact residuals from the completed log and use the profiles to construct a common suffix grammar or a justified combination of certificate languages.
