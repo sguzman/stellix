@@ -1,4 +1,4 @@
--- W2-DD: staged shared-machine payload; append each group after generic core.
+-- W2-DD: shared-machine payload; group by actual certificate reference, not declaration adjacency.
 -- SHARED_GROUP 1 f14BacklogMachine11
 def f14BacklogMachine11Table : Array (Array (Fin 49)) := #[
   #[2, 4, 6, 3, 4, 8, 10, 10, 11, 12, 10, 10, 10, 14, 10, 17, 25, 31, 17, 4, 17, 17, 10, 10, 17, 42, 25, 25, 25, 3, 25, 31, 17, 17, 17, 25, 25, 17, 17, 17, 10, 4, 42, 25, 25, 25, 25, 17, 25],
@@ -1050,44 +1050,6 @@ theorem f14TypedCase74_protected : PermanentlyProtected f14TypedCase74Input := b
 #print axioms f14TypedCase74_entry
 #print axioms f14TypedCase74_protected
 
-def f14TypedCase75Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
-def f14TypedCase75Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))))
-theorem f14TypedCase75_entry : SymbolicSteps f14TypedCase75Input f14TypedCase75Entry := by
-  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
-theorem f14TypedCase75_protected : PermanentlyProtected f14TypedCase75Input := by
-  apply permanently_protected_predecessor f14TypedCase75_entry
-  apply observation_certificate_sound f14Typed71Certificate
-  change f14Typed71Accept (symbolicEval 0 1 f14Typed71Op f14TypedCase75Entry)
-  decide
-#print axioms f14TypedCase75_entry
-#print axioms f14TypedCase75_protected
-
-def f14TypedCase76Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))
-def f14TypedCase76Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))))
-theorem f14TypedCase76_entry : SymbolicSteps f14TypedCase76Input f14TypedCase76Entry := by
-  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
-theorem f14TypedCase76_protected : PermanentlyProtected f14TypedCase76Input := by
-  apply permanently_protected_predecessor f14TypedCase76_entry
-  apply observation_certificate_sound f14Typed72Certificate
-  change f14Typed72Accept (symbolicEval 0 1 f14Typed72Op f14TypedCase76Entry)
-  decide
-#print axioms f14TypedCase76_entry
-#print axioms f14TypedCase76_protected
-
-def f14TypedCase77Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))
-def f14TypedCase77Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))))
-theorem f14TypedCase77_entry : SymbolicSteps f14TypedCase77Input f14TypedCase77Entry := by
-  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
-theorem f14TypedCase77_protected : PermanentlyProtected f14TypedCase77Input := by
-  apply permanently_protected_predecessor f14TypedCase77_entry
-  apply observation_certificate_sound f14Typed73Certificate
-  change f14Typed73Accept (symbolicEval 0 1 f14Typed73Op f14TypedCase77Entry)
-  decide
-#print axioms f14TypedCase77_entry
-#print axioms f14TypedCase77_protected
-
--- Machine typed-tower2
-
 -- SHARED_GROUP 12 f14Typed78
 def f14Typed78Table : Array (Array (Fin 26)) := #[
   #[2, 4, 6, 3, 3, 8, 9, 7, 7, 7, 11, 12, 13, 3, 3, 16, 3, 3, 3, 3, 16, 22, 3, 3, 3, 3],
@@ -1274,6 +1236,20 @@ theorem f14TypedCase73_protected : PermanentlyProtected f14TypedCase73Input := b
 #print axioms f14TypedCase73_protected
 
 -- Machine tower4
+
+def f14TypedCase77Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))
+def f14TypedCase77Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s (.app .s .s))) .s) .s)) (.app .s (.hole 0))))))
+theorem f14TypedCase77_entry : SymbolicSteps f14TypedCase77Input f14TypedCase77Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
+theorem f14TypedCase77_protected : PermanentlyProtected f14TypedCase77Input := by
+  apply permanently_protected_predecessor f14TypedCase77_entry
+  apply observation_certificate_sound f14Typed73Certificate
+  change f14Typed73Accept (symbolicEval 0 1 f14Typed73Op f14TypedCase77Entry)
+  decide
+#print axioms f14TypedCase77_entry
+#print axioms f14TypedCase77_protected
+
+-- Machine typed-tower2
 
 -- SHARED_GROUP 14 f14BacklogMachine1
 def f14BacklogMachine1Table : Array (Array (Fin 24)) := #[
@@ -1959,6 +1935,18 @@ theorem f14TypedCase72_protected : PermanentlyProtected f14TypedCase72Input := b
 
 -- Machine short-exit-3
 
+def f14TypedCase76Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))
+def f14TypedCase76Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s .s))) (.app .s (.hole 0))))))
+theorem f14TypedCase76_entry : SymbolicSteps f14TypedCase76Input f14TypedCase76Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
+theorem f14TypedCase76_protected : PermanentlyProtected f14TypedCase76Input := by
+  apply permanently_protected_predecessor f14TypedCase76_entry
+  apply observation_certificate_sound f14Typed72Certificate
+  change f14Typed72Accept (symbolicEval 0 1 f14Typed72Op f14TypedCase76Entry)
+  decide
+#print axioms f14TypedCase76_entry
+#print axioms f14TypedCase76_protected
+
 -- SHARED_GROUP 18 f14BacklogMachine5
 def f14BacklogMachine5Table : Array (Array (Fin 23)) := #[
   #[2, 4, 6, 3, 3, 8, 7, 7, 7, 10, 7, 12, 7, 14, 20, 14, 3, 14, 3, 14, 20, 14, 3],
@@ -2531,6 +2519,18 @@ theorem f14TypedCase71_protected : PermanentlyProtected f14TypedCase71Input := b
 #print axioms f14TypedCase71_protected
 
 -- Machine short-exit-2
+
+def f14TypedCase75Input : Template := (.app (.app (.app (.app .s (.app .s .s)) .s) .s) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
+def f14TypedCase75Entry : Template := (.app (.app .s (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))) (.app (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))) (.app (.app .s (.app .s .s)) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))))
+theorem f14TypedCase75_entry : SymbolicSteps f14TypedCase75Input f14TypedCase75Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))))
+theorem f14TypedCase75_protected : PermanentlyProtected f14TypedCase75Input := by
+  apply permanently_protected_predecessor f14TypedCase75_entry
+  apply observation_certificate_sound f14Typed71Certificate
+  change f14Typed71Accept (symbolicEval 0 1 f14Typed71Op f14TypedCase75Entry)
+  decide
+#print axioms f14TypedCase75_entry
+#print axioms f14TypedCase75_protected
 
 -- SHARED_GROUP 23 f14BacklogMachine16
 def f14BacklogMachine16Table : Array (Array (Fin 19)) := #[
