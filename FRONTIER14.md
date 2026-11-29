@@ -29,3 +29,14 @@ The campaign used the current unified compositional certificate, `classify_origi
 ## Next mathematical target
 
 The residuals concentrate at the last three preorder leaves (2, 26, 155). Analyze their common structural suffix and test stronger observation languages before increasing the global search budget. In particular compare the T14-extended certificate and the seven D-family grammars, then derive a shared grammar for the new terminal-leaf residuals if the structure supports it. Do not claim all fourteen-leaf markings classified until every one is either given an explicit exposure witness or a kernel-checked protection certificate. No general regularity, decidability, universality, novelty, or prize claim.
+
+## Residual structure
+
+Parsing all 183 stored trees gives the following exact shape summaries:
+
+- Root split (left leaves + right leaves): `1+13: 14`, `4+10: 63`, `5+9: 55`, `6+8: 17`, `12+2: 9`, `13+1: 25`.
+- Root left-spine arity: `1: 14`, `3: 97`, `4: 67`, `5: 5`.
+- Marked-leaf depth: `2: 10`, `3: 114`, `4: 35`, `5: 19`, `6: 5`.
+- Root-to-mark path counts: `RR: 9`, `RRR: 114`, `RRRR: 26`, `RRRRR: 5`, `RRRRRR: 1`, `LR: 1`, `LRRR: 9`, `LRRRR: 13`, `LRRRRR: 2`, `LLRRRR: 1`, `RLRRR: 1`, `RLRRRR: 1`.
+
+Thus every residual mark is in preorder position 11, 12, or 13, and the overwhelming majority lie on the final right spine. This is a useful structural clue, not yet a grammar or proof.
