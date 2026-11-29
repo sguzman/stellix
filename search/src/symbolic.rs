@@ -4091,7 +4091,7 @@ mod frontier14_macro_synthesis {
 
     #[test]
     #[ignore = "targeted pure-prefix recurrent core"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_pure_prefix5_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),24);
         let mut certs=Vec::new();
@@ -4131,6 +4131,128 @@ mod frontier14_macro_synthesis {
         }
         assert!((17..=21).all(|i|ids.contains(&i)));
         eprintln!("frontier14 pure-prefix-summary hits={hits} unknown={}",ts.len()-hits);
+    }
+
+
+    // W2-CV: retain full opaque P G K exit shapes as state distinctions.
+    // K is NOT added to G: applying a frozen shield can expose H.
+    // These extra patterns refine the partition; their membership alone
+    // is not used as a proof. Compute and audit the maximal safe kernel.
+    fn macro_exit_partition(p:&Template)->Option<Grammar>{
+        let g=Hole(G);let k=Hole(K);let j=Hole(J);let ph=Hole(PH);
+        let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(Hole(PURE),Hole(PURE)))?;
+        for x in [Hole(PURE),Hole(1),sh.clone(),g.clone(),j.clone(),k.clone(),ph.clone()]{
+            gr.rule(O,x)?;
+        }
+        for x in [d.clone(),node(Hole(PURE),g.clone()),node(g.clone(),g.clone()),
+            node(j.clone(),k.clone()),j.clone()]{gr.rule(G,x)?;}
+        gr.rule(K,node(sh,g.clone()))?;
+        for x in [node(d,g.clone()),node(node(g.clone(),g.clone()),g.clone()),
+            node(j.clone(),g.clone()),node(j.clone(),k.clone()),node(j,Hole(PURE))]{
+            gr.rule(J,x)?;
+        }
+        for x in [node(ph.clone(),g.clone()),node(ph.clone(),k.clone()),node(ph,Hole(PURE))]{
+            gr.rule(PH,x)?;
+        }
+        // Keep the previous P G pre-exit phases, when available.
+        let mut t=node(p.clone(),g.clone());
+        for _ in 0..64{
+            let (h,_)=observation_spine(&t);
+            if h==&g{break;}
+            gr.rule(PH,node(t.clone(),k.clone()))?;
+            let Some(addr)=symbolic_head_address(&t) else{break;};
+            let Ok(u)=t.contract(&addr,2048) else{break;};t=u;
+        }
+        // The full two-argument trace, including steps after K is
+        // consumed, refines exact bottom-up state information.
+        let mut t=node(node(p.clone(),g.clone()),k);
+        for _ in 0..64{
+            gr.pattern(&t)?;
+            let (_,args)=observation_spine(&t);
+            for a in args{gr.pattern(a)?;}
+            let Some(addr)=symbolic_head_address(&t) else{break;};
+            let Ok(u)=t.contract(&addr,2048) else{break;};t=u;
+        }
+        Some(gr)
+    }
+    fn pure_head_normal(t:&Template)->Option<Template>{
+        let mut t=t.clone();
+        for _ in 0..64{
+            let Some(addr)=symbolic_head_address(&t) else{return Some(t);};
+            t=t.contract(&addr,2048).ok()?;
+        }
+        None
+    }
+    // A small independent exact partition of head identity, arity and
+    // first two argument categories. Categories distinguish pure,
+    // literal H, S H, shield applied, and other marked terms.
+    fn payload_spine_partition()->Result<SymbolicAlgebra,Error>{
+        // (pure, head-is-H, capped arity, first category, second category, category)
+        type Shape=(bool,bool,u8,u8,u8,u8);
+        let s:Shape=(true,false,0,0,0,0);
+        let h:Shape=(false,true,0,0,0,1);
+        materialize_symbolic(vec![s,h],500,|l,r|{
+            let arity=(l.2+1).min(3);
+            let first=if l.2==0{r.5}else{l.3};
+            let second=if l.2==1{r.5}else{l.4};
+            let pure=l.0&&r.0;
+            let category=if pure{0}else if !l.1&&arity==1&&first==1{2}
+                else if !l.1&&arity==2&&first==1{3}else{4};
+            (pure,l.1,arity,first,second,category)
+        },|_|false)?.ok_or(Error::InvalidAutomaton)
+    }
+
+    #[test]
+    #[ignore = "targeted full opaque macro exit partitions"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL19.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),19);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),19);
+        let mut ps=std::collections::BTreeSet::new();
+        for t in &ts{find_macros(t,&mut ps);}
+        let mut extra=Vec::new();
+        for p in &ps{
+            if let Some(q)=pure_head_normal(&parse(p)){extra.push(encode(&q));}
+        }
+        ps.extend(extra);
+        let shape=payload_spine_partition().unwrap();
+        let mut certs=Vec::new();let mut skipped=0;let mut products=0;let mut capped=0;
+        for p in &ps{
+            let Some(g)=macro_exit_partition(&parse(p)) else{skipped+=1;continue;};
+            let Some(a)=g.algebra().unwrap() else{skipped+=1;continue;};
+            let k=certified_kernel(&a);
+            eprintln!("frontier14 exit-partition P={p} raw={} kernel={}",a.algebra.accept.len(),k.algebra.accept.len());
+            certs.push((format!("exit:{p}"),k));
+            // Products retain the unquotiented phase distinctions.
+            if let Some(z)=product_partition(&a,&shape,300).unwrap(){
+                products+=1;certs.push((format!("spine:{p}"),certified_kernel(&z)));
+            }else{capped+=1;}
+        }
+        eprintln!("frontier14 exit-partitions candidates={} skipped={skipped} products={products} capped={capped}",ps.len());
+        let mut hits=0;
+        for t in &ts{
+            let mut hit=certs.iter().position(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]);
+            let mut mode="direct";
+            if hit.is_none(){
+                for (i,(_,a)) in certs.iter().enumerate(){
+                    let z=head_reachable_states(a,t,256,1024).unwrap();
+                    if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){
+                        hit=Some(i);mode="reachable";break;
+                    }
+                }
+            }
+            if let Some(i)=hit{
+                hits+=1;
+                let (name,a)=&certs[i];
+                eprintln!("frontier14 exit-hit certificate={name} mode={mode} tree={}",encode(t));
+                if mode=="direct"{
+                    eprintln!("frontier14 exit-kernel certificate={name} tree={} leaf={} hole={} accept={:?} delta={:?}",
+                        encode(t),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+                }
+            }else{eprintln!("frontier14 exit-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 exit-summary hits={hits} unknown={}",ts.len()-hits);
     }
 
 }
