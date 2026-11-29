@@ -8,8 +8,7 @@ instance (g : Nat → Node) (i l r : Nat) : Decidable (AppAt g i l r) := by
 
 instance (g : Nat → Node) (rows : Nat → Row) (i : Nat) :
     Decidable (ValidRow g rows i) := by
-  unfold ValidRow
-  split <;> infer_instance
+  cases hk : (rows i).rule <;> simp only [ValidRow, hk] <;> infer_instance
 
 instance {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
     (g : Nat → Node) (labels : Nat → Q) (i : Nat) :
