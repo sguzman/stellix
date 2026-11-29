@@ -3980,7 +3980,7 @@ mod frontier14_macro_synthesis {
     }
     #[test]
     #[ignore = "targeted greatest observation safety kernel and partition refinement"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_safety_kernel_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),24);
         let mut ps=std::collections::BTreeSet::new();
@@ -4042,6 +4042,95 @@ mod frontier14_macro_synthesis {
             }else{eprintln!("frontier14 kernel-residual {}",encode(t));}
         }
         eprintln!("frontier14 kernel-summary direct={direct} reachable={reachable} unknown={}",ts.len()-direct-reachable);
+    }
+
+
+    // W2-CT: pure-prefix recurrent core. Unlike the D macro, Q is
+    // pure, so G can contain Q itself and J may carry *any* safe O
+    // suffix. The grammar is accepted only after exact finite audit.
+    fn pure_prefix_recurrence(q0:&Template)->Option<Grammar>{
+        let mut q=q0.clone();
+        let mut phases=Vec::new();
+        for _ in 0..32{
+            let Some(addr)=symbolic_head_address(&q) else{break;};
+            phases.push(q.clone());
+            q=q.contract(&addr,2048).ok()?;
+        }
+        let (h,args)=observation_spine(&q);
+        if h!=&S||args.len()!=2{return None;}
+        let g=Hole(G);let j=Hole(J);let k=Hole(K);let o=Hole(O);
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(Hole(PURE),Hole(PURE)))?;
+        for x in [Hole(PURE),Hole(1),node(S,Hole(1)),g.clone(),j.clone(),k.clone()]{
+            gr.rule(O,x)?;
+        }
+        for x in [q.clone(),node(Hole(PURE),g.clone()),node(g.clone(),g.clone()),j.clone()]{
+            gr.rule(G,x)?;
+        }
+        for p in phases{gr.rule(G,p)?;}
+        gr.rule(K,node(node(S,Hole(1)),g.clone()))?;
+        for x in [node(q.clone(),g.clone()),node(node(g.clone(),g.clone()),g.clone()),node(j,o)]{
+            gr.rule(J,x)?;
+        }
+        // For each original and head-normal Q, record the finite opaque
+        // Q Z prefix to the first Z-headed exit. Independent occurrences
+        // of the nonterminal G are intentional.
+        for p in [q,q0.clone()]{
+            let mut t=node(p,g.clone());let mut exited=false;
+            for _ in 0..40{
+                let (h,_)=observation_spine(&t);
+                if h==&g{exited=true;break;}
+                let addr=symbolic_head_address(&t)?;
+                gr.rule(J,t.clone())?;
+                t=t.contract(&addr,2048).ok()?;
+            }
+            if !exited{return None;}
+        }
+        Some(gr)
+    }
+
+    #[test]
+    #[ignore = "targeted pure-prefix recurrent core"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),24);
+        let mut certs=Vec::new();
+        for i in 16..20{
+            let (h,args)=observation_spine(&ts[i]);
+            assert_eq!(h,&S);assert_eq!(args.len(),4);
+            assert_eq!(args[0],&node(S,S));assert_eq!(args[1],&S);
+            assert_eq!(args[3],&node(S,Hole(0)));
+            let q=args[2];
+            let gr=pure_prefix_recurrence(q).expect("pure prefix grammar");
+            let a=gr.algebra().unwrap().expect("finite partition");
+            let audit=a.observation_audit().unwrap();
+            assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0));
+            eprintln!("frontier14 pure-prefix seed={} raw_states={} audit={audit:?}",i+1,a.algebra.accept.len());
+            let a=a.quotient().unwrap();let au=a.observation_audit().unwrap();
+            assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+            certs.push((i+1,a));
+        }
+        let mut hits=0;let mut ids=Vec::new();
+        for (i,t) in ts.iter().enumerate(){
+            let mut v=t.clone();let mut path:Vec<Vec<Side>>=Vec::new();
+            let mut hit=None;
+            for _ in 0..=12{
+                if let Some((seed,a))=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]){
+                    hit=Some((*seed,a));break;
+                }
+                let Some(addr)=symbolic_head_address(&v) else{break;};
+                let Ok(u)=v.contract(&addr,4096) else{break;};
+                path.push(addr);v=u;
+            }
+            if let Some((seed,a))=hit{
+                hits+=1;ids.push(i+1);
+                eprintln!("frontier14 pure-prefix-hit id={} seed={seed} depth={} tree={}",i+1,path.len(),encode(t));
+                eprintln!("frontier14 pure-prefix-kernel id={} seed={seed} tree={} entry={} path={path:?} leaf={} hole={} accept={:?} delta={:?}",
+                    i+1,encode(t),encode(&v),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+            }else{eprintln!("frontier14 pure-prefix-residual {}",encode(t));}
+        }
+        assert!((17..=21).all(|i|ids.contains(&i)));
+        eprintln!("frontier14 pure-prefix-summary hits={hits} unknown={}",ts.len()-hits);
     }
 
 }
