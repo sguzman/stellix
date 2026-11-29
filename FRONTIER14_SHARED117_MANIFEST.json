@@ -1,0 +1,316 @@
+{
+  "proofs": 117,
+  "groups": [
+    {
+      "group": 1,
+      "machine": "f14BacklogMachine11",
+      "states": 49,
+      "theorems": [
+        "f14BacklogCase89"
+      ]
+    },
+    {
+      "group": 2,
+      "machine": "f14Operand64",
+      "states": 44,
+      "theorems": [
+        "f14Operand64"
+      ]
+    },
+    {
+      "group": 3,
+      "machine": "f14BacklogMachine10",
+      "states": 40,
+      "theorems": [
+        "f14BacklogCase88"
+      ]
+    },
+    {
+      "group": 4,
+      "machine": "f14BacklogMachine14",
+      "states": 40,
+      "theorems": [
+        "f14BacklogCase94",
+        "f14BacklogCase95"
+      ]
+    },
+    {
+      "group": 5,
+      "machine": "f14BacklogMachine9",
+      "states": 40,
+      "theorems": [
+        "f14BacklogCase87",
+        "f14BacklogCase93"
+      ]
+    },
+    {
+      "group": 6,
+      "machine": "f14BacklogMachine13",
+      "states": 38,
+      "theorems": [
+        "f14BacklogCase91"
+      ]
+    },
+    {
+      "group": 7,
+      "machine": "f14BacklogMachine15",
+      "states": 38,
+      "theorems": [
+        "f14BacklogCase96",
+        "f14BacklogCase97",
+        "f14BacklogCase98",
+        "f14BacklogCase99"
+      ]
+    },
+    {
+      "group": 8,
+      "machine": "f14BacklogMachine12",
+      "states": 36,
+      "theorems": [
+        "f14BacklogCase90",
+        "f14BacklogCase92"
+      ]
+    },
+    {
+      "group": 9,
+      "machine": "f14Operand65",
+      "states": 35,
+      "theorems": [
+        "f14Operand65"
+      ]
+    },
+    {
+      "group": 10,
+      "machine": "f14BacklogMachine3",
+      "states": 28,
+      "theorems": [
+        "f14BacklogCase3",
+        "f14BacklogCase20",
+        "f14BacklogCase29",
+        "f14BacklogCase38",
+        "f14BacklogCase47",
+        "f14BacklogCase56",
+        "f14BacklogCase80"
+      ]
+    },
+    {
+      "group": 11,
+      "machine": "f14Typed74",
+      "states": 26,
+      "theorems": [
+        "f14TypedCase74",
+        "f14TypedCase75",
+        "f14TypedCase76",
+        "f14TypedCase77"
+      ]
+    },
+    {
+      "group": 12,
+      "machine": "f14Typed78",
+      "states": 26,
+      "theorems": [
+        "f14TypedCase78",
+        "f14TypedCase79",
+        "f14TypedCase80",
+        "f14TypedCase81",
+        "f14TypedCase82"
+      ]
+    },
+    {
+      "group": 13,
+      "machine": "f14Typed73",
+      "states": 25,
+      "theorems": [
+        "f14TypedCase73"
+      ]
+    },
+    {
+      "group": 14,
+      "machine": "f14BacklogMachine1",
+      "states": 24,
+      "theorems": [
+        "f14BacklogCase1",
+        "f14BacklogCase7",
+        "f14BacklogCase18",
+        "f14BacklogCase24",
+        "f14BacklogCase27",
+        "f14BacklogCase33",
+        "f14BacklogCase36",
+        "f14BacklogCase42",
+        "f14BacklogCase45",
+        "f14BacklogCase51",
+        "f14BacklogCase54",
+        "f14BacklogCase60",
+        "f14BacklogCase78",
+        "f14BacklogCase84"
+      ]
+    },
+    {
+      "group": 15,
+      "machine": "f14BacklogMachine2",
+      "states": 24,
+      "theorems": [
+        "f14BacklogCase2",
+        "f14BacklogCase19",
+        "f14BacklogCase28",
+        "f14BacklogCase37",
+        "f14BacklogCase46",
+        "f14BacklogCase55",
+        "f14BacklogCase79"
+      ]
+    },
+    {
+      "group": 16,
+      "machine": "f14BacklogMachine6",
+      "states": 24,
+      "theorems": [
+        "f14BacklogCase8",
+        "f14BacklogCase9",
+        "f14BacklogCase16",
+        "f14BacklogCase17",
+        "f14BacklogCase25",
+        "f14BacklogCase26",
+        "f14BacklogCase34",
+        "f14BacklogCase35",
+        "f14BacklogCase43",
+        "f14BacklogCase44",
+        "f14BacklogCase52",
+        "f14BacklogCase53",
+        "f14BacklogCase61",
+        "f14BacklogCase62",
+        "f14BacklogCase85",
+        "f14BacklogCase86"
+      ]
+    },
+    {
+      "group": 17,
+      "machine": "f14Typed72",
+      "states": 24,
+      "theorems": [
+        "f14TypedCase72"
+      ]
+    },
+    {
+      "group": 18,
+      "machine": "f14BacklogMachine5",
+      "states": 23,
+      "theorems": [
+        "f14BacklogCase5",
+        "f14BacklogCase22",
+        "f14BacklogCase31",
+        "f14BacklogCase40",
+        "f14BacklogCase49",
+        "f14BacklogCase58",
+        "f14BacklogCase82"
+      ]
+    },
+    {
+      "group": 19,
+      "machine": "f14BacklogMachine7",
+      "states": 23,
+      "theorems": [
+        "f14BacklogCase15",
+        "f14BacklogCase77"
+      ]
+    },
+    {
+      "group": 20,
+      "machine": "f14BacklogMachine17",
+      "states": 22,
+      "theorems": [
+        "f14BacklogCase100"
+      ]
+    },
+    {
+      "group": 21,
+      "machine": "f14BacklogMachine4",
+      "states": 22,
+      "theorems": [
+        "f14BacklogCase4",
+        "f14BacklogCase6",
+        "f14BacklogCase21",
+        "f14BacklogCase23",
+        "f14BacklogCase30",
+        "f14BacklogCase32",
+        "f14BacklogCase39",
+        "f14BacklogCase41",
+        "f14BacklogCase48",
+        "f14BacklogCase50",
+        "f14BacklogCase57",
+        "f14BacklogCase59",
+        "f14BacklogCase81",
+        "f14BacklogCase83"
+      ]
+    },
+    {
+      "group": 22,
+      "machine": "f14Typed71",
+      "states": 20,
+      "theorems": [
+        "f14TypedCase71"
+      ]
+    },
+    {
+      "group": 23,
+      "machine": "f14BacklogMachine16",
+      "states": 19,
+      "theorems": [
+        "f14BacklogCase10",
+        "f14BacklogCase11",
+        "f14BacklogCase12",
+        "f14BacklogCase13",
+        "f14BacklogCase63",
+        "f14BacklogCase64",
+        "f14BacklogCase65",
+        "f14BacklogCase66",
+        "f14BacklogCase67",
+        "f14BacklogCase68",
+        "f14BacklogCase69",
+        "f14BacklogCase70",
+        "f14BacklogCase71",
+        "f14BacklogCase72",
+        "f14BacklogCase73"
+      ]
+    },
+    {
+      "group": 24,
+      "machine": "f14Operand66",
+      "states": 19,
+      "theorems": [
+        "f14Operand66",
+        "f14Operand67",
+        "f14Operand68",
+        "f14Operand69",
+        "f14Operand70"
+      ]
+    },
+    {
+      "group": 25,
+      "machine": "f14BacklogMachine8",
+      "states": 12,
+      "theorems": [
+        "f14BacklogCase76",
+        "f14BacklogCase101"
+      ]
+    }
+  ],
+  "aliases": [
+    {
+      "old": "f14Operand67",
+      "canonical": "f14Operand66"
+    },
+    {
+      "old": "f14Operand68",
+      "canonical": "f14Operand66"
+    },
+    {
+      "old": "f14Operand69",
+      "canonical": "f14Operand66"
+    },
+    {
+      "old": "f14Operand70",
+      "canonical": "f14Operand66"
+    }
+  ],
+  "sourceCommit": "951515d8c80ac7107b3a1b8ec90d871f423af6d3"
+}
