@@ -4477,7 +4477,7 @@ mod frontier14_macro_synthesis {
                 path=if i==17{vec![vec![L],vec![],vec![R]]}
                     else{vec![vec![L,L],vec![L],vec![],vec![R]]};
                 v=t.clone();for addr in &path{v=v.contract(addr,4096).expect("contextual witness");}
-                hit=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]);
+                hit=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]).map(|(name,a)|(name,a));
             }
             if let Some((name,a))=hit{
                 hits+=1;
