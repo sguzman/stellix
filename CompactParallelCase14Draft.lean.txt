@@ -160,12 +160,9 @@ theorem case14_labels : ∀ i, i < 14 → labelCheck witnessMachine case14Graph 
   exact checkRange_sound _ 0 14 (by decide) i (Nat.zero_le _) (by simpa using hi)
 
 theorem case14_protected : PermanentlyProtected case14Input := by
-  apply reflected_protection witnessMachine case14Graph case14Proofs case14Label
-    14 8 9 13 [7] case14_rows case14_labels
-  · decide
-  · decide
-  · decide
-  · exact case14Node9
+  exact reflected_protection witnessMachine case14Graph case14Proofs case14Label
+    14 8 9 13 [7] case14_rows case14_labels (by decide) (by decide)
+    (by change witnessMachineAccept (case14Label 13); decide) case14Input case14Node9
 
 -- Deliberate false chain and invalid node label controls.
 example : checkChain case14Proofs 8 9 13 [] = false := by decide
