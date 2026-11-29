@@ -3,7 +3,7 @@
 \newtheorem{theorem}{Theorem}
 \title{Regular-event reachability and finite-algebra certificates for the pure S combinator}
 \author{Lemora research draft}
-\date{November 28, 2026}
+\date{November 29, 2026 (UTC; research draft)}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -289,6 +289,69 @@ The symbolic $S$ rewrite relation with inert marked leaves is confluent. Define 
 
 \paragraph{Formalized D-family certificates.}
 All fourteen original divergent-origin residuals now have kernel-checked permanent-protection proofs. The T14 residual uses its independently minimized eleven-state algebra; the other thirteen are covered by seven minimized D-family observation algebras. For each family, the exact finite application table and head/argument closure relations are reflected into Lean. The generic \texttt{ObservationCertificate} theorem discharges safety and contextual closure; explicit symbolic reduction sequences enter the relevant regular language, and the verified confluence-based predecessor theorem transports protection back to each original residual. The final seven proofs cover T5, T8, T9, T10, T11, T12, and T13. CI run 46202281179 passed both Lean and Rust/verifier jobs; the Lean artifact contains 173 audited declarations and no forbidden axioms. The merged source at \texttt{762c0786} was verified to match the tested PR head. This finite classification does not imply general regularity, decidability, or pure-$S$ universality. Exact residual inputs, grammar construction and audit counts are preserved in \texttt{FRONTIER13.md} and the Rust source.
+
+
+\section{The fourteen-leaf computational frontier}
+The next exhaustive sweep enumerates all $C_{13}=742900$ fourteen-leaf pure trees. The pinned normalization automaton rejects 477885 erasures, giving 6690390 single-origin marked trees in the divergent stratum. The initial finite shared-development and head-state search classifies 6317434 as exposed and 372773 as permanently protected, leaving 183 unresolved. The normalization input and the initial exposure classifications are computational results, not an exhaustive Lean theorem.
+
+\paragraph{Residual partition.}
+The exact residual sets are nested, with distinct elements verified by parsing the stored trees and marking their preorder origins. Table~\ref{tab:frontier14} records the disjoint increments. The last three rows use independently audited finite algebras and explicit finite reduction witnesses; their separate Rust replay is queued as of this draft. The preceding rows have completed Rust replay. Consequently zero unresolved is the independently audited candidate result, whereas 19 remain in the last completed Rust replay. None of the newly generated fourteen-leaf instance proofs is yet confirmed by Lean.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\hline
+Method & Additional protections & Remaining \\
+\hline
+Initial sweep & --- & 183\\
+Existing certificate extensions & 86 & 97\\
+Compositional lifts & 13 & 84\\
+Fixed macro grammars & 19 & 65\\
+Pure-prefix closure & 24 & 41\\
+Active suffix extensions & 15 & 26\\
+Tower and shield extensions & 2 & 24\\
+Pure recurrent prefix & 5 & 19\\
+Specific pure operand & 7 & 12\\
+Typed short exits and four-layer tower & 7 & 5\\
+Typed two-layer tower & 5 & 0\\
+\hline
+\end{tabular}
+\caption{Fourteen-leaf residual classifications. The final three rows await the independent Rust replay; all rows refer to a finite stratum, not general decidability.}
+\label{tab:frontier14}
+\end{table}
+
+The first extensions reuse the previous certificates, including compositional lifts. The later grammars are synthesized from finite opaque head traces of fixed pure prefixes. Allowing $\mathrm{Pure}\,G$ as a production for the recurrent class $G$ repairs a family of previously rejected grammars. Another productive production is $(S G)\,\mathrm{Pure}$; unrestricted $G\,\mathrm{Pure}$ is not justified by this rule. The frozen term $(SH)G$ may be safe by itself yet become unsafe under application, so the frozen shield must not be indiscriminately included in a recursively applicable class.
+
+\paragraph{Greatest abstract observation-safe predicate.}
+For a finite realized algebra, let $E$ be the union of the exact abstract head-step and spine-argument relations, and let $B$ be the states of applied-hole heads. The complement of the reverse-reachable set $E^{-*}(B)$ in the realized states is the greatest accepting set disjoint from $B$ and closed under $E$. Indeed any closed set avoiding $B$ must avoid every finite predecessor of $B$; the complement itself is closed and avoids $B$. This provides a sound observation certificate even when a proposed grammar's original accepting predicate fails the audit. The result is maximal only within the fixed abstraction; abstract paths can combine incompatible concrete representatives. Experiments with 144 compositional extensions and several finite product refinements found no further residual hits. The negative results do not establish exposure or refute permanent protection.
+
+\paragraph{Typed recurrences.}
+The final short-exit certificates distinguish a recurrent binary-or-active class $R$ from a class $J$ which can carry a shield or other permitted observation. For a representative two-layer grammar, use the following abbreviations:
+\[
+ P=(SS)S,\quad D=SP(SH),\quad W=SD,\quad U=SW,
+ \quad B=SS,\quad V=SB,\quad Q=SV.
+\]
+Put $F_0=BVU$, $F_1=SU(VU)$. The grammar is
+\begin{align*}
+ R &::= SPU\mid UR\mid(SU)R\mid SRR\mid J
+       \mid QU\mid VR\\
+   &\phantom{::={}}\mid F_0\mid F_1\mid(VU)R\mid(BR)(UR),\\
+ J &::= RR\mid JO\mid DJ\mid PJK\mid SJ(SJ)K\\
+   &\phantom{::={}}\mid WRJ\mid PRR\mid SR(SR)R
+       \mid(BR)J\mid SJJ\mid VRR,\\
+ K &::= (SH)J,\\
+ O &::= \mathrm{Pure}\mid H\mid SH\mid D\mid W\mid U\mid SU
+       \mid R\mid J\mid K\\
+   &\phantom{::={}}\mid SJ\mid SJK\mid SR\mid BR\mid WR\mid VU.
+\end{align*}
+Repeated nonterminals denote independent occurrences. The raw bottom-up determinization has 48 reachable states and the minimized algebra has 26. Exact finite saturation verifies that the accepting states for $O$ have no outgoing head or spine-argument crossing and no applied-hole head. The five last residuals enter this language by head reductions of lengths $2,4,3,5,4$ respectively. The finite audit, rather than the grammar's informal interpretation, is the certificate.
+
+\paragraph{Reproducibility and verification limits.}
+The consolidated last-19 dataset contains eight distinct finite algebras and explicit contextual contraction paths of length at most five. Independent recomputation of every finite relation, table range check, and replay of each witness succeeds. The ledger reconciles all 183 original residuals without duplicates: 82 have individual exported machine-and-path records and Lean proof drafts, while the other 101 have prior computational replay support but still lack individually exported proof records. The candidate accounting is
+\[
+ 6317434+372956+0=6690390.
+\]
+The last completed Rust accounting is $6317434+372937+19=6690390$. The combined replay is CI run 46216449533. The first two monolithic Lean jobs were interrupted by runner shutdowns; the replacement independent-batch run 46214233607 is queued. These are status statements, not evidence of kernel verification. The exact residual ledger, automata, witnesses and grammar sources are available in the repository under \texttt{FRONTIER14.md} and its referenced datasets. Neither a general regularity theorem nor a solution to Wolfram's universality problem follows from these finite computations.
 
 \section{Independent implementation}
 The Rust model uses bounded exact tree rewriting and finite relation saturation. Lean formalizes state-pair correspondence, regular invariants, the head-observation characterization, and the positive $F_3$ protection proof. The normalization table remains an attributed input; the head-kernel maximality theorem concerns abstract state predicates, not maximal concrete safety. See \texttt{problems/wolfram-s-combinator/} for sources and exact finite diagnostics. All algorithms distinguish unknown from certified non-reachability.
