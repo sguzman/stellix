@@ -1,0 +1,194 @@
+-- W2-DB: draft generic compact parallel-proof circuit soundness.
+-- Insert inside Lemora.PureS after the observation and confluence core.
+-- Not yet Lean checked. Never unfold the large concrete DAG roots for decide.
+namespace CompactParallel
+
+inductive Node where
+  | s
+  | hole
+  | app (left right : Nat)
+  deriving DecidableEq, Inhabited
+
+-- A mathematical denotation only. The executable checker uses indices
+-- and finite states, not this recursively expanded term.
+def denote (g : Nat → Node) (i : Nat) : Template :=
+  match g i with
+  | .s => .s
+  | .hole => .hole 0
+  | .app l r =>
+    if hl : l < i then
+      if hr : r < i then .app (denote g l) (denote g r)
+      else .s
+    else .s
+termination_by i
+decreasing_by all_goals assumption
+
+def AppAt (g : Nat → Node) (i l r : Nat) : Prop :=
+  g i = .app l r ∧ l < i ∧ r < i
+
+theorem denote_s {g : Nat → Node} {i : Nat} (h : g i = .s) :
+    denote g i = .s := by
+  rw [denote, h]
+
+theorem denote_hole {g : Nat → Node} {i : Nat} (h : g i = .hole) :
+    denote g i = .hole 0 := by
+  rw [denote, h]
+
+theorem denote_app {g : Nat → Node} {i l r : Nat} (h : AppAt g i l r) :
+    denote g i = .app (denote g l) (denote g r) := by
+  obtain ⟨shape, hl, hr⟩ := h
+  rw [denote, shape]
+  simp only [dif_pos hl, dif_pos hr]
+
+inductive Rule where
+  | s
+  | hole
+  | app (a b : Nat)
+  -- Explicit intermediate graph node IDs remove search from the checker.
+  | root (a b c s sx sxy xz yz : Nat)
+  deriving Inhabited
+
+structure Row where
+  src : Nat
+  dst : Nat
+  rule : Rule
+  deriving Inhabited
+
+def ValidRow (g : Nat → Node) (rows : Nat → Row) (i : Nat) : Prop :=
+  let r := rows i
+  match r.rule with
+  | .s => g r.src = .s ∧ g r.dst = .s
+  | .hole => g r.src = .hole ∧ g r.dst = .hole
+  | .app a b =>
+    a < i ∧ b < i ∧
+    AppAt g r.src (rows a).src (rows b).src ∧
+    AppAt g r.dst (rows a).dst (rows b).dst
+  | .root a b c s sx sxy xz yz =>
+    a < i ∧ b < i ∧ c < i ∧ g s = .s ∧
+    AppAt g sx s (rows a).src ∧
+    AppAt g sxy sx (rows b).src ∧
+    AppAt g r.src sxy (rows c).src ∧
+    AppAt g xz (rows a).dst (rows c).dst ∧
+    AppAt g yz (rows b).dst (rows c).dst ∧
+    AppAt g r.dst xz yz
+
+theorem local_sound (g : Nat → Node) (rows : Nat → Row) (i : Nat)
+    (h : ValidRow g rows i)
+    (prev : ∀ j, j < i → Parallel (denote g (rows j).src) (denote g (rows j).dst)) :
+    Parallel (denote g (rows i).src) (denote g (rows i).dst) := by
+  cases hk : (rows i).rule with
+  | s =>
+    simp only [ValidRow, hk] at h
+    rw [denote_s h.1, denote_s h.2]
+    exact Parallel.s
+  | hole =>
+    simp only [ValidRow, hk] at h
+    rw [denote_hole h.1, denote_hole h.2]
+    exact Parallel.hole 0
+  | app a b =>
+    simp only [ValidRow, hk] at h
+    obtain ⟨ha, hb, hs, ht⟩ := h
+    rw [denote_app hs, denote_app ht]
+    exact Parallel.app (prev a ha) (prev b hb)
+  | root a b c s sx sxy xz yz =>
+    simp only [ValidRow, hk] at h
+    obtain ⟨ha, hb, hc, hs, hsx, hsxy, hsrc, hxz, hyz, hdst⟩ := h
+    rw [denote_app hsrc, denote_app hsxy, denote_app hsx, denote_s hs,
+        denote_app hdst, denote_app hxz, denote_app hyz]
+    exact Parallel.root (prev a ha) (prev b hb) (prev c hc)
+
+-- Prefix induction checks dependency order; no recursion on expanded terms.
+theorem circuit_sound (g : Nat → Node) (rows : Nat → Row) (n : Nat)
+    (valid : ∀ i, i < n → ValidRow g rows i) :
+    ∀ i, i < n → Parallel (denote g (rows i).src) (denote g (rows i).dst) := by
+  induction n with
+  | zero =>
+    intro i hi
+    omega
+  | succ n ih =>
+    have v : ∀ i, i < n → ValidRow g rows i := fun i hi => valid i (by omega)
+    intro i hi
+    by_cases lt : i < n
+    · exact ih v i lt
+    · have eq : i = n := by omega
+      subst i
+      exact local_sound g rows n (valid n (by omega)) (fun j hj => ih v j hj)
+
+-- The evaluator stores one finite state per graph node. A local equation
+-- is sufficient to relate it to the mathematical, expanded semantics.
+def LabelValid {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) : Prop :=
+  match g i with
+  | .s => labels i = c.s0
+  | .hole => labels i = c.h0
+  | .app l r => l < i ∧ r < i ∧ labels i = c.op (labels l) (labels r)
+
+theorem labels_sound {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (n : Nat)
+    (valid : ∀ i, i < n → LabelValid c g labels i) :
+    ∀ i, i < n → c.eval (denote g i) = labels i := by
+  induction n with
+  | zero =>
+    intro i hi
+    omega
+  | succ n ih =>
+    have v : ∀ i, i < n → LabelValid c g labels i := fun i hi => valid i (by omega)
+    intro i hi
+    by_cases lt : i < n
+    · exact ih v i lt
+    · have eq : i = n := by omega
+      subst i
+      have h := valid n (by omega)
+      cases hg : g n with
+      | s =>
+        simp only [LabelValid, hg] at h
+        rw [denote_s hg]
+        exact h.symm
+      | hole =>
+        simp only [LabelValid, hg] at h
+        rw [denote_hole hg]
+        exact h.symm
+      | app l r =>
+        simp only [LabelValid, hg] at h
+        obtain ⟨hl, hr, heq⟩ := h
+        rw [denote_app ⟨hg, hl, hr⟩]
+        change c.op (c.eval (denote g l)) (c.eval (denote g r)) = labels n
+        rw [ih v l hl, ih v r hr]
+        exact heq.symm
+
+-- The chain is a finite list of endpoint pairs with checked Parallel
+-- proofs, connected by exact graph IDs. This lemma does not depend on the
+-- strategy used to generate those pairs.
+theorem chain_sound (g : Nat → Node) (start : Nat) :
+    ∀ (xs : List Nat), (∀ a b, (a,b) ∈ (start :: xs).zip xs →
+      Parallel (denote g a) (denote g b)) →
+      SymbolicSteps (denote g start) (denote g (xs.getLastD start)) := by
+  intro xs
+  induction xs generalizing start with
+  | nil =>
+    intro _
+    exact SymbolicSteps.refl _
+  | cons x xs ih =>
+    intro h
+    have first : Parallel (denote g start) (denote g x) := h start x (by simp)
+    have rest : ∀ a b, (a,b) ∈ (x :: xs).zip xs →
+        Parallel (denote g a) (denote g b) := by
+      intro a b hab
+      exact h a b (by simp [hab])
+    simpa using symbolic_steps_trans (parallel_sequential first) (ih x rest)
+
+theorem accepted_chain_protected {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (start : Nat) (xs : List Nat)
+    (chain : ∀ a b, (a,b) ∈ (start :: xs).zip xs →
+      Parallel (denote g a) (denote g b))
+    (accepted : c.accept (c.eval (denote g (xs.getLastD start)))) :
+    PermanentlyProtected (denote g start) :=
+  permanently_protected_predecessor (chain_sound g start xs chain)
+    (observation_certificate_sound c accepted)
+
+end CompactParallel
+#print axioms CompactParallel.local_sound
+#print axioms CompactParallel.circuit_sound
+#print axioms CompactParallel.labels_sound
+#print axioms CompactParallel.chain_sound
+#print axioms CompactParallel.accepted_chain_protected
