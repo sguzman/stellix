@@ -4488,6 +4488,7 @@ mod frontier14_macro_synthesis {
         }
         eprintln!("frontier14 final-summary hits={hits} unknown={}",ts.len()-hits);
         assert_eq!(hits,19);
+        crate::compact::replay_all();
     }
 
 }
