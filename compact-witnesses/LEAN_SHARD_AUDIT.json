@@ -1,0 +1,21 @@
+{
+  "status": "exact persisted source data audit passed; Lean compilation and kernel decisions pending",
+  "stats": [
+    {
+      "line": 74,
+      "nodes": 20461,
+      "rows": 15826,
+      "labels": 20461,
+      "rowBlocks": 124,
+      "labelBlocks": 160
+    },
+    {
+      "line": 75,
+      "nodes": 16438,
+      "rows": 12603,
+      "labels": 16438,
+      "rowBlocks": 99,
+      "labelBlocks": 129
+    }
+  ]
+}
