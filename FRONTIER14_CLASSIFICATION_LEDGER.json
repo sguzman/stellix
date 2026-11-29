@@ -1,0 +1,1606 @@
+{
+  "total": 183,
+  "explicitMachineWitnesses": 82,
+  "earlierReplayOnly": 101,
+  "stages": [
+    {
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "hits": 86,
+      "exactWitnesses": 0
+    },
+    {
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "hits": 13,
+      "exactWitnesses": 0
+    },
+    {
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "hits": 19,
+      "exactWitnesses": 19
+    },
+    {
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "hits": 24,
+      "exactWitnesses": 24
+    },
+    {
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "hits": 15,
+      "exactWitnesses": 15
+    },
+    {
+      "stage": "tower2",
+      "before": 26,
+      "after": 24,
+      "hits": 2,
+      "exactWitnesses": 0
+    },
+    {
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "hits": 5,
+      "exactWitnesses": 5
+    },
+    {
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "hits": 7,
+      "exactWitnesses": 7
+    },
+    {
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "hits": 7,
+      "exactWitnesses": 7
+    },
+    {
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "hits": 5,
+      "exactWitnesses": 5
+    }
+  ],
+  "records": [
+    {
+      "tree": "(S(((S(SS))S)((S(((SS)S)((SS)S)))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((S((SS)S))(SS)))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((S(S((SS)S)))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((S((SS)(SS)))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((S((S(SS))S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((S(((SS)S)S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S(((S(SS))(SS))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((((SS)S)(SS))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))S)((S((((S(SS))S)S)S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S(((S(SS))(SS))((S((S((SS)S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S((((SS)S)(SS))((S((S((SS)S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S((((S(SS))S)S)((S((S((SS)S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S((((SS)S)(S((S((S((SS)S))S))(SH))))S))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(S((((S(S(S(SS))))(S(S(SS))))(S(SS)))H))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((SS)((S((S((SS)S))S))(SH))))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)((S(SS))S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))(S(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S(((SS)S)((SS)S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S((SS)S))(SS)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S(S((SS)S)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S((SS)(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S((S(SS))S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S(((SS)S)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S(((S(SS))(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((((SS)S)(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((((S(SS))S)S)S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S(((SS)S)((SS)S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S((SS)S))(SS)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S(S((SS)S)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S((SS)(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S((S(SS))S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S(((SS)S)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S(((S(SS))(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((((SS)S)(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((((S(SS))S)S)S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S(((SS)S)((SS)S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((S((SS)S))(SS)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((S(S((SS)S)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((S((SS)(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((S((S(SS))S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((S(((SS)S)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S(((S(SS))(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((((SS)S)(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))S)((S((((S(SS))S)S)S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S(((SS)S)((SS)S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((S((SS)S))(SS)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((S(S((SS)S)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((S((SS)(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((S((S(SS))S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((S(((SS)S)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S(((S(SS))(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((((SS)S)(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))S)((S((((S(SS))S)S)S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S(((SS)S)((SS)S)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S((SS)S))(SS)))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S(S((SS)S)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S((SS)(SS)))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S((S(SS))S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S(((SS)S)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S(((S(SS))(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((((SS)S)(SS))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((((S(SS))S)S)S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(S(SS)))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))((SS)S))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)((SS)S))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(S(SS)))(SS))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S((SS)S))(SS))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)(SS))(SS))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)(SS))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((((SS)S)S)(SS))((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))(SS))S)((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(S(SS)))S)S)((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S((SS)S))S)S)((S((S((SS)S))S))(SH)))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(S(S(SS))))(S(SS)))((S(SS))S))(SH))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((((SS)(S(SS)))(S(SS)))((S(SS))S))(SH))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((S(S(S(SS))))(S(S(SS))))(S(SS)))(SH))",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S(S((S((S((SS)S))S))(SH)))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S(((SS)S)((SS)S)))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S((SS)S))(SS)))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S(S((SS)S)))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S((SS)(SS)))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S((S(SS))S))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S(((SS)S)S))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S(((S(SS))(SS))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((((SS)S)(SS))S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((((S(SS))S)S)S))(SH))))S)",
+      "stage": "prior-certificates",
+      "before": 183,
+      "after": 97,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)((SS)S)))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)S))(SS)))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S((SS)S)))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)(SS)))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S(SS))S))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(((SS)S)S))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))(SS))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)S)(SS))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S(SS))S)S)S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))(SS))((S((S((SS)S))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(SS))((S((S((SS)S))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)S)((S((S((SS)S))S))(S(SH))))",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "((((SS)S)(S((S((S((SS)S))S))(S(SH)))))S)",
+      "stage": "compositional-lifts",
+      "before": 97,
+      "after": 84,
+      "witness": null
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)S))(S(SS))))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 1
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)S))((SS)S)))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 2
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S((SS)S)))(SS)))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 3
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)(SS)))(SS)))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 4
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S(SS))S))(SS)))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 5
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(((SS)S)S))(SS)))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 6
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S(S((SS)S))))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 7
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S((SS)(SS))))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 8
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S((S(SS))S)))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 9
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S(((SS)S)S)))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 10
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)(S(SS))))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 11
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)((SS)S)))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 12
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S(SS))(SS)))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 13
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(((SS)S)(SS)))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 14
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S(S(SS)))S))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 15
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S((SS)S))S))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 16
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(((SS)(SS))S))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 17
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(((S(SS))S)S))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 18
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((((SS)S)S)S))S))(SH)))",
+      "stage": "macro19",
+      "before": 84,
+      "after": 65,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 19
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)(S((SS)S))))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 20
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)((SS)(SS))))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 21
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)(((SS)S)S)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 22
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)(SS))((SS)S)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 23
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))S)((SS)S)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 24
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)S)S)((SS)S)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 25
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))(SS))(SS)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 26
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)S)(SS))(SS)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 27
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(S(SS)))S)(SS)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 28
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S((SS)S))S)(SS)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 29
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S(SS))S)S)(SS)))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 30
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))((SS)S))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 31
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)S)((SS)S))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 32
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(S(SS)))(SS))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 33
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S((SS)S))(SS))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 34
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)(SS))(SS))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 35
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((((SS)S)S)(SS))S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 36
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(S(S(SS))))S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 37
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(S((SS)S)))S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 38
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S((S(SS))S))S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 39
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S(SS))(SS))S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 40
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((((SS)S)(SS))S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 41
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S((SS)S))S)S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 42
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((((S(SS))S)S)S)S))(SH)))",
+      "stage": "generic24",
+      "before": 65,
+      "after": 41,
+      "witness": {
+        "file": "FRONTIER14_KERNEL43.json",
+        "id": 43
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S(S(S(S(SS)))))S))(SH)))",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 44
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((SS)S)(S(SS)))S))(SH)))",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 45
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S(SS))S)(SS))S))(SH)))",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 46
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((((S(S(SS)))S)S)S))(SH)))",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 47
+      }
+    },
+    {
+      "tree": "((((SS)S)(S(SS)))((S((S((SS)S))S))(SH)))",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 48
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S(((SS)S)((SS)S)))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 49
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((S((SS)S))(SS)))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 50
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((S(S((SS)S)))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 51
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((S((SS)(SS)))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 52
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((S((S(SS))S))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 53
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((S(((SS)S)S))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 54
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S(((S(SS))(SS))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 55
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((((SS)S)(SS))S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 56
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((S((((S(SS))S)S)S))(SH)))S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 57
+      }
+    },
+    {
+      "tree": "(((((SS)S)(S((S((S((SS)S))S))(SH))))S)S)",
+      "stage": "suffix15",
+      "before": 41,
+      "after": 26,
+      "witness": {
+        "file": "FRONTIER14_SUFFIX_WITNESSES.json",
+        "id": 58
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((SS)S))S))((SS)(SH))))",
+      "stage": "tower2",
+      "before": 26,
+      "after": 24,
+      "witness": null
+    },
+    {
+      "tree": "(((((S(S(S(SS))))(S(S(SS))))(S(SS)))H)S)",
+      "stage": "tower2",
+      "before": 26,
+      "after": 24,
+      "witness": null
+    },
+    {
+      "tree": "((((S(SS))S)((((SS)S)(S(SS)))(SS)))(SH))",
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "witness": {
+        "file": "FRONTIER14_PURE_PREFIX5.json",
+        "id": 59
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((((S(SS))S)(SS))(SS)))(SH))",
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "witness": {
+        "file": "FRONTIER14_PURE_PREFIX5.json",
+        "id": 60
+      }
+    },
+    {
+      "tree": "((((S(SS))S)((((S(S(SS)))S)S)(SS)))(SH))",
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "witness": {
+        "file": "FRONTIER14_PURE_PREFIX5.json",
+        "id": 61
+      }
+    },
+    {
+      "tree": "((((S(SS))S)(((S((S(S(SS)))S))S)S))(SH))",
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "witness": {
+        "file": "FRONTIER14_PURE_PREFIX5.json",
+        "id": 62
+      }
+    },
+    {
+      "tree": "((((S(S(SS)))((S((S(S(SS)))S))S))S)(SH))",
+      "stage": "prefix5",
+      "before": 24,
+      "after": 19,
+      "witness": {
+        "file": "FRONTIER14_PURE_PREFIX5.json",
+        "id": 63
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((SS)S)(S(S(SS)))))(SH)))",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 64
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S(((S(SS))S)(S(SS))))(SH)))",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 65
+      }
+    },
+    {
+      "tree": "(((S(SS))S)((S((S((S((SS)S))S))(SH)))S))",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 66
+      }
+    },
+    {
+      "tree": "((((SS)S)(S((S((S((SS)S))S))(SH))))(SS))",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 67
+      }
+    },
+    {
+      "tree": "(((S(S(SS)))(S((S((S((SS)S))S))(SH))))S)",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 68
+      }
+    },
+    {
+      "tree": "((((SS)(SS))(S((S((S((SS)S))S))(SH))))S)",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 69
+      }
+    },
+    {
+      "tree": "(((((SS)S)S)(S((S((S((SS)S))S))(SH))))S)",
+      "stage": "operand7",
+      "before": 19,
+      "after": 12,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 70
+      }
+    },
+    {
+      "tree": "((((SS)S)(SS))((S(((SS)S)(S(SS))))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 71
+      }
+    },
+    {
+      "tree": "((((SS)S)(SS))((S(((S(SS))S)(SS)))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 72
+      }
+    },
+    {
+      "tree": "((((SS)S)(SS))((S(((S(S(SS)))S)S))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 73
+      }
+    },
+    {
+      "tree": "(((S((SS)S))S)(S(S(S((S((SS)S))(SH))))))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 74
+      }
+    },
+    {
+      "tree": "((((S(SS))S)S)((S(((SS)S)(S(SS))))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 75
+      }
+    },
+    {
+      "tree": "((((S(SS))S)S)((S(((S(SS))S)(SS)))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 76
+      }
+    },
+    {
+      "tree": "((((S(SS))S)S)((S(((S(S(SS)))S)S))(SH)))",
+      "stage": "typed7",
+      "before": 12,
+      "after": 5,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 77
+      }
+    },
+    {
+      "tree": "((((SS)S)(S(SS)))(S(S((S((SS)S))(SH)))))",
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 78
+      }
+    },
+    {
+      "tree": "((((SS)S)((SS)S))(S(S((S((SS)S))(SH)))))",
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 79
+      }
+    },
+    {
+      "tree": "((((S(SS))S)(SS))(S(S((S((SS)S))(SH)))))",
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 80
+      }
+    },
+    {
+      "tree": "((((S(SS))(SS))S)(S(S((S((SS)S))(SH)))))",
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 81
+      }
+    },
+    {
+      "tree": "((((S(S(SS)))S)S)(S(S((S((SS)S))(SH)))))",
+      "stage": "final5",
+      "before": 5,
+      "after": 0,
+      "witness": {
+        "file": "FRONTIER14_FINAL19_CERTIFICATES.json",
+        "id": 82
+      }
+    }
+  ]
+}
