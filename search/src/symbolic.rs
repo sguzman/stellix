@@ -3085,55 +3085,7 @@ mod next_origin_frontier_campaign{
             Term::App(l,r)=>node(mark(l,k,next),mark(r,k,next))
         }
     }
-    // Deliberately opt-in; do not add a Catalan sweep to routine CI.
-    #[test]
-    #[ignore = "bounded thirteen-leaf research campaign"]
-    fn thirteen_leaf_compact_frontier(){
-        let u=unified_frontier_certificate(1000).unwrap().unwrap();
-        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
-        let a=normalization_automaton();
-        let mut trees=vec![vec![],vec![(Term::S,a.leaf)]];
-        for n in 2..13{
-            let mut next=vec![];
-            for i in 1..n{for (l,p) in &trees[i]{for (r,q) in &trees[n-i]{
-                next.push((app(l.clone(),r.clone()),a.delta[*p][*q]));
-            }}}
-            trees.push(next);
-        }
-        let (mut total,mut divergent,mut exposed,mut certified,mut rescued,mut unknown)=(0,0,0,0,0,0);
-        for i in 1..13{for (l,p) in &trees[i]{for (r,q) in &trees[13-i]{
-            total+=1;
-            if a.accept[a.delta[*p][*q]]{continue;}
-            divergent+=1;
-            let t=app(l.clone(),r.clone());
-            let v=classify_origins_with(&c,&t,40,12000).unwrap();
-            for (k,b) in v.origins.iter().enumerate(){
-                match b{
-                    OriginVerdict::Exposed=>exposed+=1,
-                    OriginVerdict::Certified=>certified+=1,
-                    OriginVerdict::Unknown=>{
-                        let x=mark(&t,k,&mut 0);
-                        let mut hit=false;
-                        for cap in [8,32,128]{
-                            let z=head_reachable_states(&c,&x,cap,512).unwrap();
-                            if z.states.iter().zip(&c.algebra.accept).any(|(&a,&b)|a&&b){
-                                hit=true;break;
-                            }
-                        }
-                        if hit{rescued+=1;}else{
-                            unknown+=1;
-                            eprintln!("frontier13 unknown origin={k} rounds={} nodes={} tree={t:?}",v.rounds,v.dag_nodes);
-                        }
-                    }
-                }
-            }
-        }}}
-        eprintln!("frontier13 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown}");
-        assert_eq!(total,208012);
-        assert_eq!(exposed+certified+rescued+unknown,13*divergent);
-    }
-
-    // Deliberately opt-in: next Catalan frontier after the completed 13-leaf sweep.
+    // Deliberately opt-in: do not add a Catalan sweep to routine CI.
     #[test]
     #[ignore = "bounded fourteen-leaf research campaign"]
     fn fourteen_leaf_compact_frontier(){
@@ -3149,8 +3101,7 @@ mod next_origin_frontier_campaign{
             trees.push(next);
         }
         let (mut total,mut divergent,mut exposed,mut certified,mut rescued,mut unknown)=(0usize,0usize,0usize,0usize,0usize,0usize);
-        let mut examples=Vec::new();
-        let mut unknown_by_origin=vec![0usize;14];
+        let mut unresolved=Vec::new();
         for i in 1..14{for (l,p) in &trees[i]{for (r,q) in &trees[14-i]{
             total+=1;
             if a.accept[a.delta[*p][*q]]{continue;}
@@ -3172,75 +3123,74 @@ mod next_origin_frontier_campaign{
                         }
                         if hit{rescued+=1;}else{
                             unknown+=1;
-                            unknown_by_origin[k]+=1;
-                            examples.push((k,v.rounds,v.dag_nodes,t.clone()));
+                            unresolved.push((k,t.clone()));
                         }
                     }
                 }
             }
         }}}
-        eprintln!("frontier14 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown} unknown_by_origin={unknown_by_origin:?}");
-        for (origin,rounds,nodes,tree) in examples{
-            eprintln!("frontier14 unknown origin={origin} rounds={rounds} nodes={nodes} tree={tree:?}");
-        }
+        eprintln!("frontier14 total={total} divergent={divergent} exposed={exposed} certified={certified} rescued={rescued} unknown={unknown}");
         assert_eq!(total,742900);
         assert_eq!(exposed+certified+rescued+unknown,14*divergent);
-    }
-    // Re-run the same exact frontier with the T14-extended certificate and larger
-    // head-first budgets. This isolates how much the new observation language buys.
-    #[test]
-    #[ignore = "bounded fourteen-leaf extended-certificate campaign"]
-    fn fourteen_leaf_extended_frontier(){
-        let u=t14_extended_certificate(1000).unwrap().unwrap();
-        let c=u.compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
-        let a=normalization_automaton();
-        let mut trees=vec![vec![],vec![(Term::S,a.leaf)]];
-        for n in 2..14{
-            let mut next=Vec::new();
-            for i in 1..n{for (l,p) in &trees[i]{for (r,q) in &trees[n-i]{
-                next.push((app(l.clone(),r.clone()),a.delta[*p][*q]));
-            }}}
-            trees.push(next);
-        }
-        let (mut total,mut divergent,mut exposed,mut certified,mut pre_unknown,mut rescued,mut unknown)=(0usize,0usize,0usize,0usize,0usize,0usize,0usize);
-        let mut by_origin=vec![0usize;14];
-        let mut examples=Vec::new();
-        for i in 1..14{for (l,p) in &trees[i]{for (r,q) in &trees[14-i]{
-            total+=1;
-            if a.accept[a.delta[*p][*q]]{continue;}
-            divergent+=1;
-            let t=app(l.clone(),r.clone());
-            let v=classify_origins_with(&c,&t,40,12000).unwrap();
-            for (k,b) in v.origins.iter().enumerate(){
-                match b{
-                    OriginVerdict::Exposed=>exposed+=1,
-                    OriginVerdict::Certified=>certified+=1,
-                    OriginVerdict::Unknown=>{
-                        pre_unknown+=1;
-                        let x=mark(&t,k,&mut 0);
-                        let mut hit=false;
-                        for cap in [128,512,2048,8192]{
-                            let z=head_reachable_states(&c,&x,cap,1024).unwrap();
-                            if z.states.iter().zip(&c.algebra.accept).any(|(&a,&b)|a&&b){
-                                hit=true;break;
-                            }
-                        }
-                        if hit{rescued+=1;}else{
-                            unknown+=1;by_origin[k]+=1;
-                            if examples.len()<32{examples.push((k,v.rounds,v.dag_nodes,t.clone()));}
-                        }
-                    }
-                }
-            }
-        }}}
-        eprintln!("frontier14_extended total={total} divergent={divergent} exposed={exposed} certified={certified} pre_unknown={pre_unknown} rescued={rescued} unknown={unknown} unknown_by_origin={by_origin:?}");
-        for (origin,rounds,nodes,tree) in examples{
-            eprintln!("frontier14_extended unknown origin={origin} rounds={rounds} nodes={nodes} tree={tree:?}");
-        }
-        assert_eq!(total,742900);
-        assert_eq!(exposed+certified+rescued+unknown,14*divergent);
-    }
 
+        // Retry only the residuals with a larger shared-orbit budget. Unknown
+        // remains a budget result, never a negative proof.
+        let mut remaining=Vec::new();
+        let (mut deeper_exposed,mut deeper_certified)=(0usize,0usize);
+        for (k,t) in unresolved{
+            let v=classify_origins_with(&c,&t,80,48000).unwrap();
+            match v.origins[k]{
+                OriginVerdict::Exposed=>deeper_exposed+=1,
+                OriginVerdict::Certified=>deeper_certified+=1,
+                OriginVerdict::Unknown=>remaining.push((k,t)),
+            }
+        }
+        eprintln!("frontier14 deeper_orbit exposed={deeper_exposed} certified={deeper_certified} remaining={}",remaining.len());
+
+        // Test whether the remaining terms have protected reducts in any
+        // already audited finite observation language. Positive hits are
+        // sound witnesses; missing hits are still only unknown.
+        let mut certs:Vec<(&str,SymbolicAlgebra)>=Vec::new();
+        certs.push(("unified-C",c.clone()));
+        let extended=t14_extended_certificate(1000).unwrap().unwrap()
+            .compositional_closure(1000).unwrap().unwrap().quotient().unwrap();
+        let audit=extended.observation_audit().unwrap();
+        assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0));
+        certs.push(("T14-extended",extended));
+        let t14=t14_observation_grammar(1000).unwrap().unwrap();
+        let audit=t14.observation_audit().unwrap();
+        assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0));
+        certs.push(("T14",t14));
+        for (case,name) in [(1,"D1"),(2,"D2"),(3,"D3"),(4,"D4"),(5,"D5"),(8,"D8"),(10,"D10")]{
+            let d=d_family_observation_grammar(case,1000).unwrap().unwrap();
+            let audit=d.observation_audit().unwrap();
+            assert_eq!((audit.head_crossings,audit.argument_crossings,audit.bad_accepting),(0,0,0),
+                "invalid observation certificate {name}");
+            certs.push((name,d));
+        }
+        let mut by_certificate=vec![0usize;certs.len()];
+        let mut still_unknown=Vec::new();
+        for (k,t) in remaining{
+            let x=mark(&t,k,&mut 0);
+            let mut hit=None;
+            for (i,(name,cert)) in certs.iter().enumerate(){
+                let direct=cert.algebra.accept[cert.eval(&x).unwrap()];
+                let reachable=if direct{true}else{
+                    let z=head_reachable_states(cert,&x,512,2048).unwrap();
+                    z.states.iter().zip(&cert.algebra.accept).any(|(&a,&b)|a&&b)
+                };
+                if reachable{hit=Some(i);eprintln!("frontier14 certificate-hit origin={k} certificate={name}");break;}
+            }
+            if let Some(i)=hit{by_certificate[i]+=1;}else{still_unknown.push((k,t));}
+        }
+        for (i,(name,_)) in certs.iter().enumerate(){
+            eprintln!("frontier14 certificate {name} hits={}",by_certificate[i]);
+        }
+        eprintln!("frontier14 residual_after_audited_certificates={}",still_unknown.len());
+        for (origin,tree) in still_unknown.iter().take(32){
+            eprintln!("frontier14 remaining origin={origin} tree={tree:?}");
+        }
+    }
 }
 
 
