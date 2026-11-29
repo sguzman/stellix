@@ -2617,10 +2617,11 @@ pub struct ObservationAudit {
     pub head_crossings:usize,pub argument_crossings:usize,pub bad_accepting:usize,
 }
 impl SymbolicAlgebra{
-    pub fn observation_audit(&self)->Result<ObservationAudit,Error>{
+    // Exact observation relations over realized bottom-up states.
+    fn observation_relations(&self)->Result<(Vec<Vec<bool>>,Vec<Vec<bool>>,Vec<bool>),Error>{
         let live=self.realized()?;let n=live.len();let qs=(0..n).filter(|&i|live[i]).collect::<Vec<_>>();
         let d=|x:usize,y:usize|self.algebra.delta[x][y];
-        let s=self.algebra.leaf;let f=&self.algebra.accept;
+        let s=self.algebra.leaf;
         fn insert(p:&mut [Vec<bool>],q:&mut VecDeque<(usize,usize)>,a:usize,b:usize){
             if !p[a][b]{p[a][b]=true;q.push_back((a,b));}
         }
@@ -2642,6 +2643,11 @@ impl SymbolicAlgebra{
         while let Some(x)=todo.pop_front(){for &r in &qs{
             let k=d(x,r);if !bad[k]{bad[k]=true;todo.push_back(k);}
         }}
+        Ok((hp,ap,bad))
+    }
+    pub fn observation_audit(&self)->Result<ObservationAudit,Error>{
+        let (hp,ap,bad)=self.observation_relations()?;
+        let f=&self.algebra.accept;
         let count=|p:&[Vec<bool>]|p.iter().flatten().filter(|&&b|b).count();
         let cross=|p:&[Vec<bool>]|p.iter().enumerate().map(|(i,row)|if !f[i]{0}else{
             row.iter().enumerate().filter(|&(j,&b)|b&&!f[j]).count()
@@ -2649,6 +2655,27 @@ impl SymbolicAlgebra{
         Ok(ObservationAudit{head_pairs:count(&hp),argument_pairs:count(&ap),
             head_crossings:cross(&hp),argument_crossings:cross(&ap),
             bad_accepting:bad.iter().zip(f).filter(|&(&a,&b)|a&&b).count()})
+    }
+    /// Greatest observation-closed subset of the fixed realized algebra,
+    /// disjoint from bad-head states. Exact for this abstraction only.
+    pub fn observation_safety_kernel(&self)->Result<Self,Error>{
+        let (hp,ap,bad)=self.observation_relations()?;
+        let live=self.realized()?;
+        let mut unsafe_states=bad;
+        let n=live.len();
+        let mut predecessors=vec![Vec::new();n];
+        for i in 0..n{for j in 0..n{
+            if hp[i][j]||ap[i][j]{predecessors[j].push(i);}
+        }}
+        let mut q=VecDeque::from_iter((0..n).filter(|&i|unsafe_states[i]));
+        while let Some(j)=q.pop_front(){
+            for &i in &predecessors[j]{
+                if !unsafe_states[i]{unsafe_states[i]=true;q.push_back(i);}
+            }
+        }
+        let mut out=self.clone();
+        out.algebra.accept=(0..n).map(|i|live[i]&&!unsafe_states[i]).collect();
+        Ok(out)
     }
 }
 /// Minimized, independently audited regular observation certificate.
@@ -3843,7 +3870,7 @@ mod frontier14_macro_synthesis {
     // searches can establish entry but never refute it.
     #[test]
     #[ignore = "targeted compositional closure of synthesized recurrence languages"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_new_lift_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),24);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),24);
         let mut ps=std::collections::BTreeSet::new();
@@ -3929,6 +3956,92 @@ mod frontier14_macro_synthesis {
             }else{eprintln!("frontier14 new-lift-residual {}",encode(t));}
         }
         eprintln!("frontier14 new-lift-summary direct={direct} reachable={reachable} unknown={}",ts.len()-direct-reachable);
+    }
+
+
+    // W2-CS: salvage useful state partitions even from rejected grammars.
+    fn product_partition(a:&SymbolicAlgebra,b:&SymbolicAlgebra,cap:usize)->Result<Option<SymbolicAlgebra>,Error>{
+        materialize_symbolic(vec![(a.algebra.leaf,b.algebra.leaf),(a.hole_states[0],b.hole_states[0])],cap,
+            |l,r|(a.algebra.delta[l.0][r.0],b.algebra.delta[l.1][r.1]),|_|false)
+    }
+    fn certified_kernel(a:&SymbolicAlgebra)->SymbolicAlgebra{
+        let k=a.observation_safety_kernel().unwrap();
+        let au=k.observation_audit().unwrap();
+        assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+        let prior=a.observation_audit().unwrap();
+        if (prior.head_crossings,prior.argument_crossings,prior.bad_accepting)==(0,0,0){
+            let live=a.realized().unwrap();
+            assert!(a.algebra.accept.iter().enumerate().all(|(i,&v)|!live[i]||!v||k.algebra.accept[i]));
+        }
+        let k=k.quotient().unwrap();
+        let au=k.observation_audit().unwrap();
+        assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+        k
+    }
+    #[test]
+    #[ignore = "targeted greatest observation safety kernel and partition refinement"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL24.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),24);
+        let mut ps=std::collections::BTreeSet::new();
+        for t in &ts{find_macros(t,&mut ps);}
+        let mut raw=Vec::new();
+        for p in &ps{
+            let pt=parse(p);
+            for (generic,extend,label) in [(false,false,"original"),(true,false,"generic"),(true,true,"suffix")]{
+                if let Some(g)=candidate_extended(&pt,generic,extend){
+                    if let Some(a)=g.algebra().unwrap(){raw.push((format!("{label}:{p}"),a));}
+                }
+            }
+        }
+        raw.push(("tower".to_string(),tower_suffix_certificate().unwrap()));
+        let p=parse("((S((SS)S))S)");
+        if let Some(g)=candidate_shield(&p,true,true,true){
+            if let Some(a)=g.algebra().unwrap(){raw.push(("wide-shield".to_string(),a));}
+        }
+        let mut kernels:Vec<(String,SymbolicAlgebra)>=Vec::new();
+        let mut add=|name:String,k:SymbolicAlgebra|{
+            if kernels.iter().any(|(_,b)|
+                b.algebra.leaf==k.algebra.leaf&&b.hole_states==k.hole_states&&
+                b.algebra.accept==k.algebra.accept&&b.algebra.delta==k.algebra.delta){return;}
+            kernels.push((name,k));
+        };
+        for (name,a) in &raw{add(name.clone(),certified_kernel(a));}
+        let mut products=0;let mut caps=0;
+        for i in 0..raw.len(){for j in i+1..raw.len(){
+            let (an,a)=&raw[i];let (bn,b)=&raw[j];
+            let ap=an.split_once(':').map(|(_,p)|p);
+            let bp=bn.split_once(':').map(|(_,p)|p);
+            if !(ap.is_some()&&ap==bp||an=="tower"||bn=="tower"){continue;}
+            match product_partition(a,b,180).unwrap(){
+                Some(p)=>{products+=1;add(format!("{an}+{bn}"),certified_kernel(&p));}
+                None=>caps+=1,
+            }
+        }}
+        eprintln!("frontier14 kernel-summary-partitions raw={} products={products} caps={caps} distinct={}",raw.len(),kernels.len());
+        let mut direct=0;let mut reachable=0;
+        for t in &ts{
+            let mut hit=kernels.iter().position(|(_,a)|a.algebra.accept[a.eval(t).unwrap()]);
+            let mut mode="direct";
+            if hit.is_none(){
+                for (i,(_,a)) in kernels.iter().enumerate(){
+                    let z=head_reachable_states(a,t,256,1024).unwrap();
+                    if z.states.iter().zip(&a.algebra.accept).any(|(&x,&y)|x&&y){
+                        hit=Some(i);mode="reachable";break;
+                    }
+                }
+            }
+            if let Some(i)=hit{
+                if mode=="direct"{direct+=1;}else{reachable+=1;}
+                let (name,a)=&kernels[i];
+                eprintln!("frontier14 kernel-hit certificate={name} mode={mode} tree={}",encode(t));
+                if mode=="direct"{
+                    eprintln!("frontier14 kernel-machine certificate={name} tree={} leaf={} hole={} accept={:?} delta={:?}",
+                        encode(t),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+                }
+            }else{eprintln!("frontier14 kernel-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 kernel-summary direct={direct} reachable={reachable} unknown={}",ts.len()-direct-reachable);
     }
 
 }
