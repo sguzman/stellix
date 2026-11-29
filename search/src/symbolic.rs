@@ -4301,7 +4301,7 @@ mod frontier14_macro_synthesis {
 
     #[test]
     #[ignore = "targeted shield recurrence with pure second operands"]
-    fn fourteen_leaf_extended_frontier(){
+    fn fourteen_leaf_pure_operand7_replay(){
         let ts=include_str!("../../FRONTIER14_RESIDUAL19.txt").lines().map(parse).collect::<Vec<_>>();
         assert_eq!(ts.len(),19);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),19);
         let seeds=[("long-exit-1","(((SS)S)(S(S(SS))))",true),
@@ -4350,6 +4350,144 @@ mod frontier14_macro_synthesis {
         }
         assert!([1,2,3,16,17,18,19].iter().all(|i|hits.contains(i)));
         eprintln!("frontier14 pure-operand-summary hits={} unknown={}",hits.len(),ts.len()-hits.len());
+    }
+
+
+    // W2-CX: distinct recurrent R and shield-safe C classes.
+    // S R C is accepted as an observation only, not as a C core.
+    fn typed_short_exit(p:&Template,wide:bool)->Option<Grammar>{
+        let r=Hole(G);let c=Hole(J);let k=Hole(K);let pure=Hole(PURE);
+        let b=node(S,S);let v=node(S,b.clone());let q=node(S,v.clone());
+        let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(pure.clone(),pure.clone()))?;
+        for t in [pure,Hole(1),sh.clone(),d.clone(),r.clone(),c.clone(),k.clone(),
+                  node(b.clone(),r.clone()),node(S,c.clone()),node(S,r.clone()),
+                  node(node(S,r.clone()),c.clone())]{gr.rule(O,t)?;}
+        for t in [node(v.clone(),d.clone()),node(v.clone(),r.clone()),node(q,r.clone()),c.clone()]{gr.rule(G,t)?;}
+        gr.rule(K,node(sh,r.clone()))?;
+        for t in [node(r.clone(),r.clone()),node(d,r.clone()),
+                  node(node(b.clone(),r.clone()),c.clone()),node(node(S,c.clone()),c.clone()),
+                  node(c.clone(),k.clone())]{gr.rule(J,t)?;}
+        if wide{
+            gr.rule(G,node(node(b,v.clone()),r.clone()))?;
+            gr.rule(G,node(node(S,r.clone()),node(v,r.clone())))?;
+        }
+        let mut t=node(node(p.clone(),r.clone()),k);
+        for _ in 0..64{
+            let (h,args)=observation_spine(&t);if h==&r{break;}
+            gr.rule(J,t.clone())?;
+            for a in args{gr.rule(O,(*a).clone())?;}
+            let Some(addr)=symbolic_head_address(&t) else{break;};
+            let Ok(u)=t.contract(&addr,2048) else{break;};t=u;
+        }
+        Some(gr)
+    }
+    // Four unary layers over D ensure the exposed D receives an already
+    // active R-product. Intermediate unary subtrees are observations only.
+    fn typed_tower4()->Option<Grammar>{
+        let r=Hole(G);let c=Hole(J);let k=Hole(K);let o=Hole(O);let pure=Hole(PURE);
+        let p=node(node(S,S),S);let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let mut u=d.clone();for _ in 0..4{u=node(S,u);}
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(pure.clone(),pure.clone()))?;
+        for t in [pure,Hole(1),sh.clone(),d.clone(),r.clone(),c.clone(),k.clone(),
+                  node(node(S,c.clone()),k.clone()),node(S,c.clone())]{gr.rule(O,t)?;}
+        let mut w=d.clone();for _ in 0..5{w=node(S,w);gr.rule(O,w.clone())?;}
+        for t in [u.clone(),node(r.clone(),r.clone()),c.clone()]{gr.rule(G,t)?;}
+        for t in [node(node(r.clone(),r.clone()),r.clone()),node(c.clone(),o),
+                  node(d,c.clone()),node(node(p,c.clone()),k.clone()),
+                  node(node(node(S,c.clone()),node(S,c.clone())),k.clone())]{gr.rule(J,t)?;}
+        gr.rule(K,node(sh,c.clone()))?;
+        let mut t=node(node(u,r.clone()),r);
+        for _ in 0..4{
+            gr.rule(J,t.clone())?;
+            let addr=symbolic_head_address(&t)?;t=t.contract(&addr,2048).ok()?;
+        }
+        gr.rule(J,t)?;
+        Some(gr)
+    }
+    // W2-CY: two-layer tower, with R (binary-or-active) separate from
+    // J (closed under arbitrary safe trailing observations).
+    // V U R and (SS R)(U R) belong to R, deliberately not to J.
+    fn typed_tower2()->Option<Grammar>{
+        let r=Hole(G);let j=Hole(J);let k=Hole(K);let o=Hole(O);let pure=Hole(PURE);
+        let p=node(node(S,S),S);let sh=node(S,Hole(1));let d=node(node(S,p.clone()),sh.clone());
+        let sd=node(S,d.clone());let u=node(S,sd.clone());let su=node(S,u.clone());
+        let b=node(S,S);let v=node(S,b.clone());let q=node(S,v.clone());
+        let vu=node(v.clone(),u.clone());
+        let f0=node(node(b.clone(),v.clone()),u.clone());let f1=node(node(S,u.clone()),vu.clone());
+        let mut gr=Grammar::new();
+        gr.rule(PURE,S)?;gr.rule(PURE,node(pure.clone(),pure.clone()))?;
+        for t in [pure,Hole(1),sh.clone(),d.clone(),sd.clone(),u.clone(),su.clone(),
+                  r.clone(),j.clone(),k.clone(),node(S,j.clone()),node(node(S,j.clone()),k.clone()),
+                  node(S,r.clone()),node(b.clone(),r.clone()),node(sd.clone(),r.clone()),vu.clone()]{gr.rule(O,t)?;}
+        for t in [node(node(S,p.clone()),u.clone()),node(u.clone(),r.clone()),node(su,r.clone()),
+                  node(node(S,r.clone()),r.clone()),j.clone(),node(q,u.clone()),node(v.clone(),r.clone()),
+                  f0,f1,node(vu,r.clone()),node(node(b.clone(),r.clone()),node(u,r.clone()))]{gr.rule(G,t)?;}
+        for t in [node(r.clone(),r.clone()),node(j.clone(),o),node(d,j.clone()),
+                  node(node(p.clone(),j.clone()),k.clone()),node(node(node(S,j.clone()),node(S,j.clone())),k),
+                  node(node(sd,r.clone()),j.clone()),node(node(p,r.clone()),r.clone()),
+                  node(node(node(S,r.clone()),node(S,r.clone())),r.clone()),
+                  node(node(b,r.clone()),j.clone()),node(node(S,j.clone()),j.clone()),
+                  node(node(v,r.clone()),r)]{gr.rule(J,t)?;}
+        gr.rule(K,node(sh,j))?;
+        Some(gr)
+    }
+
+    #[test]
+    #[ignore = "complete targeted replay of all nineteen final frontier14 cases"]
+    fn fourteen_leaf_extended_frontier(){
+        let ts=include_str!("../../FRONTIER14_RESIDUAL19.txt").lines().map(parse).collect::<Vec<_>>();
+        assert_eq!(ts.len(),19);assert_eq!(ts.iter().cloned().collect::<HashSet<_>>().len(),19);
+        let mut certs=Vec::new();
+        let mut add=|name:&str,gr:Grammar|{
+            let a=gr.algebra().unwrap().expect("finite partition");
+            let au=a.observation_audit().unwrap();
+            assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+            eprintln!("frontier14 final seed={name} raw={} audit={au:?}",a.algebra.accept.len());
+            let a=a.quotient().unwrap();let au=a.observation_audit().unwrap();
+            assert_eq!((au.head_crossings,au.argument_crossings,au.bad_accepting),(0,0,0));
+            certs.push((name.to_string(),a));
+        };
+        for (name,p,full) in [("long-exit-1","(((SS)S)(S(S(SS))))",true),
+                              ("long-exit-2","(((S(SS))S)(S(SS)))",true),
+                              ("nested-shield","((S((SS)S))S)",false)]{
+            add(name,shield_pure_operand_recurrence(&parse(p),full).unwrap());
+        }
+        for (name,p,wide) in [("short-exit-1","(((SS)S)(S(SS)))",false),
+                              ("short-exit-2","(((S(SS))S)(SS))",true),
+                              ("short-exit-3","(((S(S(SS)))S)S)",true)]{
+            add(name,typed_short_exit(&parse(p),wide).unwrap());
+        }
+        add("tower4",typed_tower4().unwrap());add("tower2",typed_tower2().unwrap());
+        let mut hits=0;
+        for (i,t) in ts.iter().enumerate(){
+            let mut v=t.clone();let mut path:Vec<Vec<Side>>=Vec::new();let mut hit=None;
+            for _ in 0..=14{
+                if let Some((name,a))=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]){
+                    hit=Some((name,a));break;
+                }
+                let Some(addr)=symbolic_head_address(&v) else{break;};
+                let Ok(u)=v.contract(&addr,4096) else{break;};
+                path.push(addr);v=u;
+            }
+            if hit.is_none()&&(i==17||i==18){
+                use Side::{L,R};
+                path=if i==17{vec![vec![L],vec![],vec![R]]}
+                    else{vec![vec![L,L],vec![L],vec![],vec![R]]};
+                v=t.clone();for addr in &path{v=v.contract(addr,4096).expect("contextual witness");}
+                hit=certs.iter().find(|(_,a)|a.algebra.accept[a.eval(&v).unwrap()]);
+            }
+            if let Some((name,a))=hit{
+                hits+=1;
+                eprintln!("frontier14 final-hit id={} seed={name} depth={} tree={}",i+1,path.len(),encode(t));
+                eprintln!("frontier14 final-kernel id={} seed={name} tree={} entry={} path={path:?} leaf={} hole={} accept={:?} delta={:?}",
+                    i+1,encode(t),encode(&v),a.algebra.leaf,a.hole_states[0],a.algebra.accept,a.algebra.delta);
+            }else{eprintln!("frontier14 final-residual {}",encode(t));}
+        }
+        eprintln!("frontier14 final-summary hits={hits} unknown={}",ts.len()-hits);
+        assert_eq!(hits,19);
     }
 
 }
