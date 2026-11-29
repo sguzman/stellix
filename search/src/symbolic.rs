@@ -3215,8 +3215,75 @@ mod next_origin_frontier_campaign{
             deeper_exposed+deeper_certified+by_certificate.iter().sum::<usize>()+still_unknown.len();
         assert_eq!(resolved,unknown);
         eprintln!("frontier14 residual_after_audited_certificates={}",still_unknown.len());
-        for (origin,tree) in still_unknown.iter().take(32){
-            eprintln!("frontier14 remaining origin={origin} tree={tree:?}");
+        assert_eq!(still_unknown.len(),97);
+        // Preserve the full exact baseline for downstream structural work.
+        // Root-to-mark path with side-subtree leaf counts is a diagnostic,
+        // not an equivalence of reduction behavior.
+        fn size(t:&Term)->usize {
+            match t{Term::S=>1,Term::App(l,r)=>size(l)+size(r)}
+        }
+        fn signature(t:&Term,k:usize,out:&mut Vec<(char,usize)>){
+            match t{
+                Term::S=>assert_eq!(k,0),
+                Term::App(l,r)=>{
+                    let n=size(l);
+                    if k<n{out.push(('L',size(r)));signature(l,k,out);}
+                    else{out.push(('R',n));signature(r,k-n,out);}
+                }
+            }
+        }
+        let mut profiles=std::collections::BTreeMap::new();
+        for (origin,tree) in &still_unknown{
+            let mut sig=Vec::new();signature(tree,*origin,&mut sig);
+            *profiles.entry(sig).or_insert(0usize)+=1;
+            eprintln!("frontier14 baseline-residual origin={origin} tree={tree:?}");
+        }
+        for (sig,n) in profiles{eprintln!("frontier14 baseline-profile {sig:?} count={n}");}
+
+        // Comp(D_i) allows protected subtrees to fill holes in a protected
+        // skeleton. Audit each materialized quotient before using it.
+        // Do not identify resource exhaustion with non-membership.
+        let mut lifted=Vec::new();
+        for (name,cert) in &certs{
+            let Some(c)=cert.compositional_closure(300).unwrap() else{
+                eprintln!("frontier14 lift construction-cap certificate={name}");continue;
+            };
+            let c=c.quotient().unwrap();
+            let a=c.observation_audit().unwrap();
+            assert_eq!((a.head_crossings,a.argument_crossings,a.bad_accepting),(0,0,0),
+                "invalid lifted observation certificate {name}");
+            eprintln!("frontier14 lift certificate={name} states={}",c.algebra.accept.len());
+            lifted.push((*name,c));
+        }
+        let mut final_unknown=Vec::new();
+        let mut lift_hits=std::collections::BTreeMap::new();
+        for (origin,tree) in still_unknown{
+            let x=mark(&tree,origin,&mut 0);
+            let mut hit=None;
+            for (name,c) in &lifted{
+                if c.algebra.accept[c.eval(&x).unwrap()]{hit=Some((*name,"direct"));break;}
+            }
+            if hit.is_none(){
+                for (name,c) in &lifted{
+                    let z=head_reachable_states(c,&x,256,1024).unwrap();
+                    if z.states.iter().zip(&c.algebra.accept).any(|(&a,&b)|a&&b){
+                        hit=Some((*name,"reachable"));break;
+                    }
+                }
+            }
+            if let Some(key)=hit{
+                *lift_hits.entry(key).or_insert(0usize)+=1;
+                eprintln!("frontier14 lifted-hit origin={origin} certificate={} mode={}",key.0,key.1);
+            }else{
+                final_unknown.push((origin,tree));
+            }
+        }
+        let n_hits=lift_hits.values().sum::<usize>();
+        assert_eq!(n_hits+final_unknown.len(),97);
+        for ((name,mode),n) in lift_hits{eprintln!("frontier14 lifted-count certificate={name} mode={mode} count={n}");}
+        eprintln!("frontier14 after_lift hits={n_hits} unknown={}",final_unknown.len());
+        for (origin,tree) in final_unknown{
+            eprintln!("frontier14 final-residual origin={origin} tree={tree:?}");
         }
     }
 }
