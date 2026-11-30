@@ -20,8 +20,11 @@ Line mapping showed recursion errors at the earlier graph-node denotation
 lemmas. Run 46493627382 also confirmed the first chunk assembler placed its
 aggregate declarations after the protection theorem. The assembler now scopes
 the options around node lemmas, emits at-most-16-block aggregate chunks before
-the protection theorem, and prints aggregate axiom lists. Neither theorem is
-yet claimed; rerun evidence is pending.
+the protection theorem, and prints aggregate axiom lists. Run 46494522246
+elaborated the node and aggregate lemmas, but failed in case74's
+`reflected_protection` application; case75 was skipped. The script now gives
+row and label soundness proofs explicit local names before that application.
+Neither theorem is yet claimed; rerun evidence is pending.
 
 # W2-DU — resumed compressed-witness kernel replay (2026-11-30)
 

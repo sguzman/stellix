@@ -9,9 +9,9 @@ draft="$src/Case${case_id}Proof.lean.txt"
 mkdir -p "$mod"
 name="CompactCase${case_id}Proof"
 if [[ "$case_id" == 74 ]]; then
-  groups=71; row_count=15826; row_blocks=124; label_count=20461; label_blocks=160
+  groups=71; row_count=15826; row_blocks=124; label_count=20461; label_blocks=160; node_count=20461
 else
-  groups=58; row_count=12603; row_blocks=99; label_count=16438; label_blocks=129
+  groups=58; row_count=12603; row_blocks=99; label_count=16438; label_blocks=129; node_count=16438
 fi
 
 emit_aggregate() {
@@ -38,7 +38,7 @@ emit_aggregate() {
 emit_aggregate Row "$row_count" "$row_blocks" > "$mod/$name.aggregates"
 emit_aggregate Label "$label_count" "$label_blocks" >> "$mod/$name.aggregates"
 
-awk -v p="case${case_id}" '
+awk -v p="case${case_id}" -v row_count="$row_count" -v node_count="$node_count" '
   /^def case[0-9]+(RowCheck|LabelCheck) \(/ { next }
   /^set_option maxRecDepth 100000 in$/ { pending=$0 ORS; next }
   pending != "" && /^set_option maxHeartbeats 0 in$/ { pending=pending $0 ORS; next }
@@ -46,10 +46,16 @@ awk -v p="case${case_id}" '
   pending != "" { printf "%s", pending; pending="" }
   skipping_print && /^#print axioms / { skipping_print=0; next }
   $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
-  skipping_aggregate && $0 ~ "^theorem " p "_protected :" { skipping_aggregate=0 }
+  skipping_aggregate && $0 ~ "^theorem " p "_protected :" {
+    skipping_aggregate=0
+    print
+    printf "  have rowOK : ∀ i, i < %d → rowCheck %sGraph %sProofs %d i = true := %sRowChecks\n", row_count, p, p, node_count, p
+    printf "  have labelOK : ∀ i, i < %d → labelCheck witnessMachine %sGraph %sLabel i = true := %sLabelChecks\n", node_count, p, p, p
+    next
+  }
   skipping_aggregate { next }
   $0 ~ "^theorem " p "Node[0-9]+ :" { print "set_option maxRecDepth 100000 in"; print "set_option maxHeartbeats 0 in" }
-  { print }
+  { gsub(p "RowChecks " p "LabelChecks", "rowOK labelOK"); print; next }
 ' "$draft" > "$mod/$name.body"
 
 {
