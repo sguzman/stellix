@@ -24,7 +24,10 @@ the protection theorem, and prints aggregate axiom lists. Run 46494522246
 elaborated the node and aggregate lemmas, but failed in case74's
 `reflected_protection` application; case75 was skipped. The script now gives
 row and label soundness proofs explicit local names before that application.
-Neither theorem is yet claimed; rerun evidence is pending.
+Run 46496347580 still hit recursion depth; its generated Lean artifact showed
+the draft's high-depth options had been lost while filtering the aggregate
+proofs. The assembler now explicitly emits those options around the final
+theorem. Neither theorem is yet claimed; rerun evidence is pending.
 
 # W2-DU — resumed compressed-witness kernel replay (2026-11-30)
 

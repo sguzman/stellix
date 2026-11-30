@@ -43,16 +43,18 @@ awk -v p="case${case_id}" -v row_count="$row_count" -v node_count="$node_count" 
   /^set_option maxRecDepth 100000 in$/ { pending=$0 ORS; next }
   pending != "" && /^set_option maxHeartbeats 0 in$/ { pending=pending $0 ORS; next }
   pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; skipping_print=1; next }
-  pending != "" { printf "%s", pending; pending="" }
-  skipping_print && /^#print axioms / { skipping_print=0; next }
-  $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
   skipping_aggregate && $0 ~ "^theorem " p "_protected :" {
+    pending=""
     skipping_aggregate=0
+    print "-- FRONTIER_PROTECTION_OPTIONS"
     print
     printf "  have rowOK : ∀ i, i < %d → rowCheck %sGraph %sProofs %d i = true := %sRowChecks\n", row_count, p, p, node_count, p
     printf "  have labelOK : ∀ i, i < %d → labelCheck witnessMachine %sGraph %sLabel i = true := %sLabelChecks\n", node_count, p, p, p
     next
   }
+  pending != "" { printf "%s", pending; pending="" }
+  skipping_print && /^#print axioms / { skipping_print=0; next }
+  $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
   skipping_aggregate { next }
   $0 ~ "^theorem " p "Node[0-9]+ :" { print "set_option maxRecDepth 100000 in"; print "set_option maxHeartbeats 0 in" }
   { gsub(p "RowChecks " p "LabelChecks", "rowOK labelOK"); print; next }
@@ -63,9 +65,12 @@ awk -v p="case${case_id}" -v row_count="$row_count" -v node_count="$node_count" 
   for ((g=0; g<groups; g++)); do printf 'import CompactCase%sChecks%02d\n' "$case_id" "$g"; done
   printf 'namespace Lemora.PureS\n'
   awk -v p="case${case_id}" -v aggregates="$mod/$name.aggregates" '
-    $0 ~ "^theorem " p "_protected :" {
+    $0 == "-- FRONTIER_PROTECTION_OPTIONS" {
       while ((getline line < aggregates) > 0) print line
       close(aggregates)
+      print "set_option maxRecDepth 100000 in"
+      print "set_option maxHeartbeats 0 in"
+      next
     }
     { print }
   ' "$mod/$name.body"
