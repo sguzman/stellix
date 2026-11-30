@@ -11,9 +11,9 @@ counted; the individual protection count remains 117/183.
 
 To avoid retrying the full failed matrix at once, batch 1 was rerun alone:
 workflow run 46272274270, job 142192474444, source commit
-`da64198b1017c7a57459288d7dabb8ff0855f7d3`. It has started; at the latest poll
-it was still in dependency-cache setup. Its result and exact axiom output must
-be audited before counting anything. If it succeeds, retry
+`da64198b1017c7a57459288d7dabb8ff0855f7d3`. It has completed dependency setup
+and its exact-batch Lean verifier is in progress. Its result and exact axiom
+output must be audited before counting anything. If it succeeds, retry
 the remaining failed batches individually. This recovery work concerns only
 the fourteen-leaf finite classification and is not a proof of the general
 conjecture.
