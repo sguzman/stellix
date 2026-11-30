@@ -20,6 +20,7 @@ name="CompactCase${case_id}Proof"
     pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; skipping_print=1; next }
     pending != "" { printf "%s", pending; pending="" }
     skipping_print && /^#print axioms / { skipping_print=0; next }
+    $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { print "set_option maxRecDepth 100000 in"; print "set_option maxHeartbeats 0 in" }
     { print }
   ' "$draft"
   printf '\nend Lemora.PureS\n'
