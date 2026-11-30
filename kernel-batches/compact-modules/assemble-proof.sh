@@ -6,47 +6,63 @@ root="$(git rev-parse --show-toplevel)"
 src="$root/problems/wolfram-s-combinator/compact-witnesses"
 mod="$root/.workspace/compact-modules"
 draft="$src/Case${case_id}Proof.lean.txt"
-if [[ "$case_id" == 74 ]]; then groups=71; first=0
-else groups=58; first=0; fi
+mkdir -p "$mod"
 name="CompactCase${case_id}Proof"
+if [[ "$case_id" == 74 ]]; then
+  groups=71; row_count=15826; row_blocks=124; label_count=20461; label_blocks=160
+else
+  groups=58; row_count=12603; row_blocks=99; label_count=16438; label_blocks=129
+fi
+
+emit_aggregate() {
+  local family="$1" count="$2" blocks="$3"
+  local fn="case${case_id}${family}Check"
+  local chunks=$(((blocks + 15) / 16))
+  for ((q=0; q<chunks; q++)); do
+    local start=$((q * 16)) size=16
+    (( start + size <= blocks )) || size=$((blocks - start))
+    printf 'set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\n'
+    printf 'theorem case%s%sChecksChunk%d (r : Nat) (hr : r < %d) : checkBlock128 %s %d (%d * 16 + r) = true := by\n  interval_cases r\n' "$case_id" "$family" "$q" "$size" "$fn" "$count" "$q"
+    for ((r=0; r<size; r++)); do printf '  · exact case%s%sCheck%d\n' "$case_id" "$family" "$((start + r))"; done
+  done
+  local chunks=$(((blocks + 15) / 16))
+  printf 'set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\ntheorem case%s%sChecks : ∀ i, i < %d → %s i = true := by\n  apply checkBlocks128_sound\n  intro k hk\n  have hblocks : k < %d := by simpa using hk\n  let q := k / 16\n  let r := k %% 16\n  have hqr : k = 16 * q + r := by dsimp [q, r]; omega\n  have hq : q < %d := by dsimp [q]; omega\n  interval_cases q\n' "$case_id" "$family" "$count" "$fn" "$blocks" "$chunks"
+  for ((q=0; q<chunks; q++)); do
+    local size=16
+    (( q * 16 + size <= blocks )) || size=$((blocks - q * 16))
+    printf '  · rw [hqr]\n    exact case%s%sChecksChunk%d r (by omega)\n' "$case_id" "$family" "$q"
+  done
+  printf '#print axioms case%s%sChecks\n' "$case_id" "$family"
+}
+
+emit_aggregate Row "$row_count" "$row_blocks" > "$mod/$name.aggregates"
+emit_aggregate Label "$label_count" "$label_blocks" >> "$mod/$name.aggregates"
+
+awk -v p="case${case_id}" '
+  /^def case[0-9]+(RowCheck|LabelCheck) \(/ { next }
+  /^set_option maxRecDepth 100000 in$/ { pending=$0 ORS; next }
+  pending != "" && /^set_option maxHeartbeats 0 in$/ { pending=pending $0 ORS; next }
+  pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; skipping_print=1; next }
+  pending != "" { printf "%s", pending; pending="" }
+  skipping_print && /^#print axioms / { skipping_print=0; next }
+  $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
+  skipping_aggregate && $0 ~ "^theorem " p "_protected :" { skipping_aggregate=0 }
+  skipping_aggregate { next }
+  $0 ~ "^theorem " p "Node[0-9]+ :" { print "set_option maxRecDepth 100000 in"; print "set_option maxHeartbeats 0 in" }
+  { print }
+' "$draft" > "$mod/$name.body"
+
 {
   printf 'import CompactCase%sData\n' "$case_id"
-  for ((g=first; g<groups; g++)); do printf 'import CompactCase%sChecks%02d\n' "$case_id" "$g"; done
+  for ((g=0; g<groups; g++)); do printf 'import CompactCase%sChecks%02d\n' "$case_id" "$g"; done
   printf 'namespace Lemora.PureS\n'
-  awk -v p="case${case_id}" '
-    /^def case[0-9]+(RowCheck|LabelCheck) \(/ { next }
-    /^set_option maxRecDepth 100000 in$/ { pending=$0 ORS; next }
-    pending != "" && /^set_option maxHeartbeats 0 in$/ { pending=pending $0 ORS; next }
-    pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; skipping_print=1; next }
-    pending != "" { printf "%s", pending; pending="" }
-    skipping_print && /^#print axioms / { skipping_print=0; next }
-    $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
-    skipping_aggregate && $0 ~ "^theorem " p "_protected :" { skipping_aggregate=0 }
-    skipping_aggregate { next }
+  awk -v p="case${case_id}" -v aggregates="$mod/$name.aggregates" '
+    $0 ~ "^theorem " p "_protected :" {
+      while ((getline line < aggregates) > 0) print line
+      close(aggregates)
+    }
     { print }
-  ' "$draft"
-  if [[ "$case_id" == 74 ]]; then row_count=15826; row_blocks=124; label_count=20461; label_blocks=160
-  else row_count=12603; row_blocks=99; label_count=16438; label_blocks=129; fi
-  emit_aggregate() {
-    local family="$1" count="$2" blocks="$3"
-    local fn="case${case_id}${family}Check"
-    local chunks=$(((blocks + 15) / 16))
-    printf '\n'
-    for ((q=0; q<chunks; q++)); do
-      local start=$((q * 16)) size=16
-      (( start + size <= blocks )) || size=$((blocks - start))
-      printf 'set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\ntheorem case%s%sChecksChunk%d (r : Nat) (hr : r < %d) : checkBlock128 %s %d (%d * 16 + r) = true := by\n  interval_cases r\n' "$case_id" "$family" "$q" "$size" "$fn" "$count" "$q"
-      for ((r=0; r<size; r++)); do printf '  · exact case%s%sCheck%d\n' "$case_id" "$family" "$((start + r))"; done
-    done
-    printf 'set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\ntheorem case%s%sChecks : ∀ i, i < %d → %s i = true := by\n  apply checkBlocks128_sound\n  intro k hk\n  let q := k / 16\n  let r := k %% 16\n  have hqr : k = 16 * q + r := by dsimp [q, r]; omega\n  have hq : q < %d := by dsimp [q]; omega\n  interval_cases q\n' "$case_id" "$family" "$count" "$fn" "$chunks"
-    for ((q=0; q<chunks; q++)); do
-      local size=16
-      (( q * 16 + size <= blocks )) || size=$((blocks - q * 16))
-      printf '  · rw [hqr]\n    exact case%s%sChecksChunk%d r (by omega)\n' "$case_id" "$family" "$q"
-    done
-  }
-  emit_aggregate Row "$row_count" "$row_blocks"
-  emit_aggregate Label "$label_count" "$label_blocks"
+  ' "$mod/$name.body"
   printf '\nend Lemora.PureS\n'
 } > "$mod/$name.lean"
 cp "$mod/$name.lean" "$root/problems/wolfram-s-combinator/kernel-batches/compact-modules/$name.lean.txt"
