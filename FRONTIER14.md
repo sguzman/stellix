@@ -1,5 +1,23 @@
 # W2-CL — Fourteen-leaf frontier
 
+## W2-DW — shared-117 retry results (2026-11-30)
+
+The targeted matrix retry 46272274270 attempt 2 ended without additional
+audited proofs. For batches 1, 3, 4, 5, 6, and 7, captured job logs explicitly
+report GitHub runner shutdown with exit code 143, not Lean proof errors.
+Batches 2, 8, and 9 ended cancelled without usable verifier output. Successful
+batches 10–12 and their 84 audited theorems are preserved. No new theorem is
+counted; the individual protection count remains 117/183.
+
+To avoid retrying the full failed matrix at once, batch 1 was rerun alone:
+workflow run 46272274270, job 142192474444, source commit
+`da64198b1017c7a57459288d7dabb8ff0855f7d3`. It has started; at the latest poll
+it was still in dependency-cache setup. Its result and exact axiom output must
+be audited before counting anything. If it succeeds, retry
+the remaining failed batches individually. This recovery work concerns only
+the fourteen-leaf finite classification and is not a proof of the general
+conjecture.
+
 ## Current kernel checkpoint, 2026-11-30
 
 Final-only CI run 46497874151 at source commit
