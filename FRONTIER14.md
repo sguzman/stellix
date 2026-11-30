@@ -1,5 +1,18 @@
 # W2-CL — Fourteen-leaf frontier
 
+## Compressed-witness kernel replay, cases 74 and 75
+
+CI run 46475772570 compiled both case data modules and all six check shards.
+The shard logs contain 129 modules covering 512 bounded row/label blocks,
+with zero forbidden-axiom hits. These are intermediate table checks, not the
+aggregate reflected-protection theorems. The final aggregation job stopped
+before Lean elaboration because its generated proof module was not staged at
+the compiler wrapper's expected source path. The script is fixed and a
+final-only workflow reuses the successful artifacts. Until that run's exact
+`case74_protected` and `case75_protected` declarations and axiom logs pass, the
+verified residual count remains 115/183 and neither compressed witness is
+claimed as Lean-proved.
+
 # W2-DU — resumed compressed-witness kernel replay (2026-11-30)
 
 The owner resumed the campaign after the migration pause. The remaining

@@ -24,4 +24,5 @@ name="CompactCase${case_id}Proof"
   ' "$draft"
   printf '\nend Lemora.PureS\n'
 } > "$mod/$name.lean"
+cp "$mod/$name.lean" "$root/problems/wolfram-s-combinator/kernel-batches/compact-modules/$name.lean.txt"
 bash "$root/problems/wolfram-s-combinator/kernel-batches/compact-modules/compile.sh" "$name"

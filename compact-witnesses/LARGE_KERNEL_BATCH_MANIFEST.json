@@ -1,9 +1,14 @@
 {
-  "status": "staged for isolated kernel CI; no result claimed yet",
+  "status": "512 bounded block theorems passed Lean and axiom audit; aggregate protection proofs pending",
   "checkpoint_branch": "research/frontier14",
   "checkpoint_commit": "c1f3122f2f891b9a5fb8aaf6d85cf9ebb2ff642e",
   "certificate_source_commit": "6e7458c6be6a3603ab4249d157f67abc38de5f9e",
   "certificate_artifact_run": 46283958333,
+  "block_check_artifact_run": 46475772570,
+  "block_check_source_commit": "561b2650c9195e31a4d6ad62a3b109f660c89396",
+  "block_check_modules_by_shard": [22, 22, 22, 21, 21, 21],
+  "block_checks_passed": 512,
+  "forbidden_axiom_hits": 0,
   "block_size": 128,
   "proof_modules": {
     "case74": {
