@@ -1,5 +1,30 @@
 # W2-CL — Fourteen-leaf frontier
 
+## Current kernel checkpoint, 2026-11-30
+
+Final-only CI run 46497874151 at source commit
+`3044b3d3adea0a7976e86544c49bc14bcbe79980` passed both `case74_protected` and
+`case75_protected` in Lean and printed their axiom dependencies:
+`[propext, Classical.choice, Quot.sound]` for each. The compile wrapper found
+no forbidden `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` dependency.
+The run imported the pinned verified machine artifacts and all 129 check
+modules for the 512 row/label blocks. Both generated sources, `.olean` files,
+and logs are in CI artifact `compact-large-protection-proofs`.
+
+The count is now 117/183 individually kernel-verified residuals; 66 explicit
+proofs remain. All 183 have computational witnesses. This establishes these
+two concrete fourteen-leaf protection instances only; no general universality
+or full-conjecture result follows.
+
+## Explicit backlog status
+
+Shared-117 CI run 46272274270 at source `da64198b1017c7a57459288d7dabb8ff0855f7d3`
+completed batches 10–12, covering 84 Lean-verified protection theorems; their
+artifacts remain available and the checked archive records all 84. The other
+nine jobs ended on runner-shutdown signals, not Lean errors. A targeted rerun
+of batches 1–9 is now active. Its outcomes remain pending and do not change the
+117/183 proof count until exact theorem axioms are audited.
+
 ## Compressed-witness kernel replay, cases 74 and 75
 
 CI run 46475772570 compiled both case data modules and all six check shards.

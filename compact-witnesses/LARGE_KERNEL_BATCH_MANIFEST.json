@@ -1,5 +1,5 @@
 {
-  "status": "512 bounded block theorems passed Lean and axiom audit; aggregate protection proofs pending",
+  "status": "case74_protected and case75_protected passed Lean and axiom audit",
   "checkpoint_branch": "research/frontier14",
   "checkpoint_commit": "c1f3122f2f891b9a5fb8aaf6d85cf9ebb2ff642e",
   "certificate_source_commit": "6e7458c6be6a3603ab4249d157f67abc38de5f9e",
@@ -9,6 +9,12 @@
   "block_check_modules_by_shard": [22, 22, 22, 21, 21, 21],
   "block_checks_passed": 512,
   "forbidden_axiom_hits": 0,
+  "protection_proof_run": 46497874151,
+  "protection_proof_source_commit": "3044b3d3adea0a7976e86544c49bc14bcbe79980",
+  "protection_theorems": {
+    "case74_protected": ["propext", "Classical.choice", "Quot.sound"],
+    "case75_protected": ["propext", "Classical.choice", "Quot.sound"]
+  },
   "block_size": 128,
   "proof_modules": {
     "case74": {
