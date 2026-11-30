@@ -28,6 +28,11 @@ Run 46496347580 still hit recursion depth; its generated Lean artifact showed
 the draft's high-depth options had been lost while filtering the aggregate
 proofs. The assembler now explicitly emits those options around the final
 theorem. Neither theorem is yet claimed; rerun evidence is pending.
+Run 46497336459 compiled both protection theorem declarations, but the
+generated module omitted their `#print axioms` commands. Compilation alone
+does not meet the required axiom-audit gate, so the residual count remains
+115/183. The filter now preserves the final theorem axiom prints while still
+removing per-block declarations; rerun to obtain that evidence.
 
 # W2-DU — resumed compressed-witness kernel replay (2026-11-30)
 

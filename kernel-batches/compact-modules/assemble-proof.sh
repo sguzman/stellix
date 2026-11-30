@@ -42,7 +42,7 @@ awk -v p="case${case_id}" -v row_count="$row_count" -v node_count="$node_count" 
   /^def case[0-9]+(RowCheck|LabelCheck) \(/ { next }
   /^set_option maxRecDepth 100000 in$/ { pending=$0 ORS; next }
   pending != "" && /^set_option maxHeartbeats 0 in$/ { pending=pending $0 ORS; next }
-  pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; skipping_print=1; next }
+  pending != "" && $0 ~ "^theorem " p "(RowCheck|LabelCheck)[0-9]+ :" { pending=""; next }
   skipping_aggregate && $0 ~ "^theorem " p "_protected :" {
     pending=""
     skipping_aggregate=0
@@ -53,7 +53,7 @@ awk -v p="case${case_id}" -v row_count="$row_count" -v node_count="$node_count" 
     next
   }
   pending != "" { printf "%s", pending; pending="" }
-  skipping_print && /^#print axioms / { skipping_print=0; next }
+  $0 ~ "^#print axioms (CompactParallel\\.)?" p "(RowCheck|LabelCheck)[0-9]+$" { next }
   $0 ~ "^theorem " p "(RowChecks|LabelChecks) :" { skipping_aggregate=1; next }
   skipping_aggregate { next }
   $0 ~ "^theorem " p "Node[0-9]+ :" { print "set_option maxRecDepth 100000 in"; print "set_option maxHeartbeats 0 in" }
