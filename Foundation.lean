@@ -226,6 +226,12 @@ theorem ztower_countdown (n : ℕ) (t : Term) :
       (app (app s t) (app (zTower n) t)) :=
   Step.root s (zTower n) t
 
+def zFrame (r t : Term) : Term := app (app s r) t
+
+def zFrameIter (r : Term) : ℕ → Term → Term
+  | 0, t => t
+  | n+1, t => zFrame r (zFrameIter r n t)
+
 #print axioms normal_leaf
 #print axioms normal_one
 #print axioms normal_two
@@ -299,6 +305,23 @@ theorem steps_right (l : Term) {a b : Term} (h : Steps a b) :
   induction h with
   | refl _ => exact Steps.refl _
   | next hs ht ih => exact Steps.next (Step.right l hs) ih
+
+/-- The tower pair is a one-counter loop with a frozen garbage frame.
+    Each countdown step decrements the left tower index and adds one frame;
+    at zero, `A` resets both active indices to the successor of the right one. -/
+theorem ztower_counter_macro (k l : ℕ) :
+    Steps (app (zTower k) (zTower l))
+      (zFrameIter (zTower l) k
+        (app (zTower (l+1)) (zTower (l+1)))) := by
+  induction k with
+  | zero =>
+      exact Steps.next (ztower_grow l) (Steps.refl _)
+  | succ k ih =>
+      simpa [zFrameIter, zFrame] using
+        (Steps.next (ztower_countdown k (zTower l))
+          (steps_right (app s (zTower l)) ih))
+
+#print axioms ztower_counter_macro
 
 theorem independent_pair {a b c d : Term} (ha : Steps a b) (hc : Steps c d) :
     Steps (app (app s a) c) (app (app s b) d) :=
