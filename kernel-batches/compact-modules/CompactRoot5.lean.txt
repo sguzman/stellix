@@ -1,0 +1,36 @@
+import CompactBase
+namespace Lemora.PureS
+namespace CompactParallel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow5 : ∀ (r : Fin (witnessRootCount 5)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 5 r)) y) 5)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 5 r) 5) (witnessMachineOp y 5)) := by decide
+#print axioms witnessRootRow5
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow6 : ∀ (r : Fin (witnessRootCount 6)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 6 r)) y) 6)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 6 r) 6) (witnessMachineOp y 6)) := by decide
+#print axioms witnessRootRow6
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow7 : ∀ (r : Fin (witnessRootCount 7)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 7 r)) y) 7)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 7 r) 7) (witnessMachineOp y 7)) := by decide
+#print axioms witnessRootRow7
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow8 : ∀ (r : Fin (witnessRootCount 8)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 8 r)) y) 8)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 8 r) 8) (witnessMachineOp y 8)) := by decide
+#print axioms witnessRootRow8
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow9 : ∀ (r : Fin (witnessRootCount 9)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 9 r)) y) 9)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 9 r) 9) (witnessMachineOp y 9)) := by decide
+#print axioms witnessRootRow9
+
+end CompactParallel
+end Lemora.PureS

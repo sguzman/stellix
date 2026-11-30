@@ -1,0 +1,1867 @@
+-- Verbatim general declarations from main Foundation.lean (blob 015eb43cedd324bdf9efc2ee24c1e000ffe8ace7).
+-- Concrete historical certificates omitted; namespace intentionally open.
+import Mathlib
+
+namespace Lemora.PureS
+
+inductive Term where
+  | s : Term
+  | app : Term → Term → Term
+  deriving DecidableEq, Repr
+
+open Term
+
+def leaves : Term → ℕ
+  | s => 1
+  | app l r => leaves l + leaves r
+
+inductive Step : Term → Term → Prop where
+  | root (x y z : Term) :
+      Step (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Term} (r : Term) : Step a b → Step (app a r) (app b r)
+  | right (l : Term) {a b : Term} : Step a b → Step (app l a) (app l b)
+
+inductive Steps : Term → Term → Prop where
+  | refl (t : Term) : Steps t t
+  | next {a b c : Term} : Step a b → Steps b c → Steps a c
+
+theorem leaves_pos (t : Term) : 0 < leaves t := by
+  induction t with
+  | s => decide
+  | app l r hl hr => simp only [leaves]; omega
+
+theorem root_leaf_delta (x y z : Term) :
+    leaves (app (app x z) (app y z)) + 1 =
+      leaves (app (app (app s x) y) z) + leaves z := by
+  simp only [leaves]
+  omega
+
+theorem step_leaves_mono {a b : Term} (h : Step a b) :
+    leaves a ≤ leaves b := by
+  induction h with
+  | root x y z =>
+    have hz := leaves_pos z
+    simp only [leaves]
+    omega
+  | left r _ ih => simp only [leaves]; omega
+  | right l _ ih => simp only [leaves]; omega
+
+theorem steps_leaves_mono {a b : Term} (h : Steps a b) :
+    leaves a ≤ leaves b := by
+  induction h with
+  | refl t => exact le_rfl
+  | next hstep _ ih => exact le_trans (step_leaves_mono hstep) ih
+
+/-- Any intermediate term on a path to a bounded target is itself bounded. -/
+theorem intermediate_bound {a b c : Term} (_ : Steps a b) (h : Steps b c)
+    (N : ℕ) (hc : leaves c ≤ N) : leaves b ≤ N :=
+  le_trans (steps_leaves_mono h) hc
+
+inductive Split : Term → Term → Prop where
+  | root : Split s (app s s)
+  | left {a b : Term} (r : Term) : Split a b → Split (app a r) (app b r)
+  | right (l : Term) {a b : Term} : Split a b → Split (app l a) (app l b)
+
+inductive Splits : Term → Term → Prop where
+  | refl (t : Term) : Splits t t
+  | next {a b c : Term} : Split a b → Splits b c → Splits a c
+
+theorem split_adds_one {a b : Term} (h : Split a b) :
+    leaves b = leaves a + 1 := by
+  induction h with
+  | root => decide
+  | left r _ ih => simp only [leaves]; omega
+  | right l _ ih => simp only [leaves]; omega
+
+theorem splits_trans {a b c : Term} (h : Splits a b) (k : Splits b c) :
+    Splits a c := by
+  induction h with
+  | refl _ => exact k
+  | next hstep _ ih => exact Splits.next hstep (ih k)
+
+theorem splits_left {a b : Term} (h : Splits a b) (r : Term) :
+    Splits (app a r) (app b r) := by
+  induction h with
+  | refl _ => exact Splits.refl _
+  | next hstep _ ih => exact Splits.next (Split.left r hstep) ih
+
+theorem splits_right (l : Term) {a b : Term} (h : Splits a b) :
+    Splits (app l a) (app l b) := by
+  induction h with
+  | refl _ => exact Splits.refl _
+  | next hstep _ ih => exact Splits.next (Split.right l hstep) ih
+
+theorem split_leaf_reaches_all (t : Term) : Splits s t := by
+  induction t with
+  | s => exact Splits.refl _
+  | app l r hl hr =>
+    exact Splits.next Split.root (splits_trans (splits_left hl s) (splits_right l hr))
+
+
+
+/-- A deterministic bottom-up algebra on the closed S trees. -/
+def eval {Q : Type} (s0 : Q) (op : Q → Q → Q) : Term → Q
+  | s => s0
+  | app l r => op (eval s0 op l) (eval s0 op r)
+
+/-- Contextual closure of the diagonal root-state pairs, using realizable
+    states as siblings. Terms in these constructors witness realizability. -/
+inductive StateStep {Q : Type} (s0 : Q) (op : Q → Q → Q) : Q → Q → Prop where
+  | root (x y z : Term) :
+      StateStep s0 op
+        (op (op (op s0 (eval s0 op x)) (eval s0 op y)) (eval s0 op z))
+        (op (op (eval s0 op x) (eval s0 op z))
+            (op (eval s0 op y) (eval s0 op z)))
+  | left {a b : Q} (r : Term) : StateStep s0 op a b →
+      StateStep s0 op (op a (eval s0 op r)) (op b (eval s0 op r))
+  | right (l : Term) {a b : Q} : StateStep s0 op a b →
+      StateStep s0 op (op (eval s0 op l) a) (op (eval s0 op l) b)
+
+theorem state_step_sound {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    {a b : Term} (h : Step a b) :
+    StateStep s0 op (eval s0 op a) (eval s0 op b) := by
+  induction h with
+  | root x y z => exact StateStep.root x y z
+  | left r _ ih => exact StateStep.left r ih
+  | right l _ ih => exact StateStep.right l ih
+
+theorem state_step_complete {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    {a b : Q} (h : StateStep s0 op a b) :
+    ∃ t u : Term, Step t u ∧ eval s0 op t = a ∧ eval s0 op u = b := by
+  induction h with
+  | root x y z =>
+    exact ⟨app (app (app s x) y) z, app (app x z) (app y z), Step.root x y z, rfl, rfl⟩
+  | left r _ ih =>
+    obtain ⟨t,u,hs,ht,hu⟩ := ih
+    exact ⟨app t r, app u r, Step.left r hs, by simp only [eval, ht], by simp only [eval, hu]⟩
+  | right l _ ih =>
+    obtain ⟨t,u,hs,ht,hu⟩ := ih
+    exact ⟨app l t, app l u, Step.right l hs, by simp only [eval, ht], by simp only [eval, hu]⟩
+
+theorem regular_invariant {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (P : Q → Prop) (hc : ∀ a b, StateStep s0 op a b → P a → P b)
+    {t u : Term} (h : Steps t u) :
+    P (eval s0 op t) → P (eval s0 op u) := by
+  induction h with
+  | refl _ => exact fun hp => hp
+  | next hs _ ih =>
+    exact fun hp => ih (hc _ _ (state_step_sound s0 op hs) hp)
+
+
+
+/-- Number of arguments on the left application spine. -/
+def spine : Term → ℕ
+  | s => 0
+  | app l _ => spine l + 1
+
+/-- Underapplied head skeletons cannot change their head arity. -/
+theorem step_spine_under_three {a b : Term} (h : Step a b)
+    (ha : spine a < 3) : spine b = spine a := by
+  induction h with
+  | root x y z => simp [spine] at ha
+  | left r hs ih =>
+    simp only [spine] at ha ⊢
+    rw [ih (by omega)]
+  | right l hs ih => rfl
+
+theorem steps_spine_under_three {a b : Term} (h : Steps a b)
+    (ha : spine a < 3) : spine b = spine a := by
+  induction h with
+  | refl t => rfl
+  | next hs ht ih =>
+    have he := step_spine_under_three hs ha
+    exact (ih (by omega)).trans he
+
+
+
+def Normal (t : Term) : Prop := ∀ u, ¬ Step t u
+
+theorem normal_leaf : Normal s := by
+  intro u h
+  cases h
+
+theorem normal_one {t : Term} (ht : Normal t) : Normal (app s t) := by
+  intro u h
+  cases h with
+  | left r hs => cases hs
+  | right l hs => exact ht _ hs
+
+theorem normal_two {t u : Term} (ht : Normal t) (hu : Normal u) :
+    Normal (app (app s t) u) := by
+  intro v h
+  cases h with
+  | left r hs => exact normal_one ht _ hs
+  | right l hs => exact hu _ hs
+
+def zB : Term := app s s
+def zA : Term := app (app s zB) zB
+def zTower : ℕ → Term
+  | 0 => zA
+  | n+1 => app zB (zTower n)
+
+theorem ztower_normal (n : ℕ) : Normal (zTower n) := by
+  induction n with
+  | zero => exact normal_two (normal_one normal_leaf) (normal_one normal_leaf)
+  | succ n ih => exact normal_two normal_leaf ih
+
+theorem ztower_grow (n : ℕ) :
+    Step (app zA (zTower n)) (app (zTower (n+1)) (zTower (n+1))) :=
+  Step.root zB zB (zTower n)
+
+theorem ztower_countdown (n : ℕ) (t : Term) :
+    Step (app (zTower (n+1)) t)
+      (app (app s t) (app (zTower n) t)) :=
+  Step.root s (zTower n) t
+
+
+
+/-- A root redex with three normal arguments has no alternative contraction. -/
+theorem normal_args_root_unique {x y z v : Term}
+    (hx : Normal x) (hy : Normal y) (hz : Normal z)
+    (h : Step (app (app (app s x) y) z) v) :
+    v = app (app x z) (app y z) := by
+  cases h with
+  | root => rfl
+  | left r hs => exact False.elim (normal_two hx hy _ hs)
+  | right l hs => exact False.elim (hz _ hs)
+
+inductive ZConfig : Term → Prop where
+  | active (k l : ℕ) : ZConfig (app (zTower k) (zTower l))
+  | wrap (r : ℕ) {t : Term} : ZConfig t → ZConfig (app (app s (zTower r)) t)
+
+theorem zconfig_step_closed {t u : Term} (hc : ZConfig t) (hs : Step t u) :
+    ZConfig u := by
+  induction hc generalizing u with
+  | active k l =>
+    cases k with
+    | zero =>
+      have he := normal_args_root_unique
+        (normal_one normal_leaf) (normal_one normal_leaf) (ztower_normal l) hs
+      rw [he]
+      exact ZConfig.active (l+1) (l+1)
+    | succ k =>
+      have he := normal_args_root_unique normal_leaf (ztower_normal k) (ztower_normal l) hs
+      rw [he]
+      exact ZConfig.wrap l (ZConfig.active k l)
+  | wrap r ht ih =>
+    cases hs with
+    | left v hleft => exact False.elim (normal_one (ztower_normal r) _ hleft)
+    | right v hright => exact ZConfig.wrap r (ih hright)
+
+theorem zconfig_has_step {t : Term} (hc : ZConfig t) : ∃ u, Step t u := by
+  induction hc with
+  | active k l =>
+    cases k with
+    | zero => exact ⟨_, ztower_grow l⟩
+    | succ k => exact ⟨_, ztower_countdown k (zTower l)⟩
+  | wrap r ht ih =>
+    obtain ⟨u,hs⟩ := ih
+    exact ⟨_, Step.right _ hs⟩
+
+
+
+theorem steps_trans {a b c : Term} (h : Steps a b) (k : Steps b c) :
+    Steps a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact Steps.next hs (ih k)
+
+theorem steps_left {a b : Term} (h : Steps a b) (r : Term) :
+    Steps (app a r) (app b r) := by
+  induction h with
+  | refl _ => exact Steps.refl _
+  | next hs ht ih => exact Steps.next (Step.left r hs) ih
+
+theorem steps_right (l : Term) {a b : Term} (h : Steps a b) :
+    Steps (app l a) (app l b) := by
+  induction h with
+  | refl _ => exact Steps.refl _
+  | next hs ht ih => exact Steps.next (Step.right l hs) ih
+
+theorem independent_pair {a b c d : Term} (ha : Steps a b) (hc : Steps c d) :
+    Steps (app (app s a) c) (app (app s b) d) :=
+  steps_trans (steps_left (steps_right s ha) c) (steps_right (app s b) hc)
+
+/-- After one root contraction the copies can evolve independently. -/
+theorem duplicator_independent {z u v : Term}
+    (hu : Steps z u) (hv : Steps z v) :
+    Steps (app (app (app s s) s) z)
+      (app (app s u) (app s v)) :=
+  Steps.next (Step.root s s z) (independent_pair hu (steps_right s hv))
+
+
+
+/-- A root contraction can create a second active head without inspecting
+    either of its two input subtrees. -/
+theorem activate_first (y z : Term) :
+    Step (app (app (app s (app s s)) y) z)
+      (app (app (app s s) z) (app y z)) :=
+  Step.root (app s s) y z
+
+theorem activate_second (y z : Term) :
+    Step (app (app (app s s) z) (app y z))
+      (app (app s (app y z)) (app z (app y z))) :=
+  Step.root s z (app y z)
+
+theorem activation_two_steps (y z : Term) :
+    Steps (app (app (app s (app s s)) y) z)
+      (app (app s (app y z)) (app z (app y z))) :=
+  Steps.next (activate_first y z) (Steps.next (activate_second y z) (Steps.refl _))
+
+
+
+/-- Symbolic syntax with inert labeled holes. -/
+inductive Template where
+  | s : Template
+  | hole : ℕ → Template
+  | app : Template → Template → Template
+
+def eraseTemplate : Template → Term
+  | .s => s
+  | .hole _ => s
+  | .app l r => app (eraseTemplate l) (eraseTemplate r)
+
+inductive SymbolicStep : Template → Template → Prop where
+  | root (x y z : Template) :
+      SymbolicStep (.app (.app (.app .s x) y) z) (.app (.app x z) (.app y z))
+  | left {a b : Template} (r : Template) :
+      SymbolicStep a b → SymbolicStep (.app a r) (.app b r)
+  | right (l : Template) {a b : Template} :
+      SymbolicStep a b → SymbolicStep (.app l a) (.app l b)
+
+theorem erase_symbolic_step {a b : Template} (h : SymbolicStep a b) :
+    Step (eraseTemplate a) (eraseTemplate b) := by
+  induction h with
+  | root x y z => exact Step.root (eraseTemplate x) (eraseTemplate y) (eraseTemplate z)
+  | left r hs ih => exact Step.left (eraseTemplate r) ih
+  | right l hs ih => exact Step.right (eraseTemplate l) ih
+
+def depthSum : Term → ℕ
+  | s => 0
+  | app l r => depthSum l + depthSum r + leaves l + leaves r
+
+/-- At fixed leaf count a contraction strictly decreases total leaf depth. -/
+theorem equal_size_depth_decreases {a b : Term} (h : Step a b)
+    (he : leaves a = leaves b) : depthSum b < depthSum a := by
+  induction h with
+  | root x y z =>
+    have hx := leaves_pos x
+    cases z with
+    | s =>
+      simp only [depthSum, leaves] at *
+      omega
+    | app l r =>
+      have hl := leaves_pos l
+      have hr := leaves_pos r
+      simp only [leaves] at he
+      omega
+  | left r hs ih =>
+    simp only [leaves, depthSum] at he ⊢
+    have hh := ih (by omega)
+    omega
+  | right l hs ih =>
+    simp only [leaves, depthSum] at he ⊢
+    have hh := ih (by omega)
+    omega
+
+
+
+/-- A hole is an inert leaf, never a symbolic redex source. -/
+def isHole : Template → Prop
+  | .hole _ => True
+  | _ => False
+
+def Unsafe : Template → Prop
+  | .s => False
+  | .hole _ => False
+  | .app l r => isHole l ∨ Unsafe l ∨ Unsafe r
+
+theorem symbolic_source_not_hole {a b : Template} (h : SymbolicStep a b) :
+    ¬ isHole a := by
+  cases h <;> simp [isHole]
+
+/-- An exposed inert function-position hole cannot be erased by S rewriting. -/
+theorem symbolic_unsafe_persists {a b : Template} (h : SymbolicStep a b) :
+    Unsafe a → Unsafe b := by
+  induction h with
+  | root x y z =>
+    simp only [Unsafe, isHole]
+    tauto
+  | left r hs ih =>
+    intro hu
+    simp only [Unsafe] at hu ⊢
+    rcases hu with hh | hh | hh
+    · exact False.elim (symbolic_source_not_hole hs hh)
+    · exact Or.inr (Or.inl (ih hh))
+    · exact Or.inr (Or.inr hh)
+  | right l hs ih =>
+    intro hu
+    simp only [Unsafe] at hu ⊢
+    rcases hu with hh | hh | hh
+    · exact Or.inl hh
+    · exact Or.inr (Or.inl hh)
+    · exact Or.inr (Or.inr (ih hh))
+
+inductive SymbolicSteps : Template → Template → Prop where
+  | refl (t : Template) : SymbolicSteps t t
+  | next {a b c : Template} : SymbolicStep a b → SymbolicSteps b c → SymbolicSteps a c
+
+theorem symbolic_unsafe_steps {a b : Template} (h : SymbolicSteps a b) :
+    Unsafe a → Unsafe b := by
+  induction h with
+  | refl t => exact id
+  | next hs ht ih => exact fun hu => ih (symbolic_unsafe_persists hs hu)
+
+/-- Confluence toward a common normal form is an explicit hypothesis here;
+    the orthogonality theorem is not formalized by this declaration. -/
+theorem protected_common_descendant {a n : Template}
+    (hc : ∀ b, SymbolicSteps a b → SymbolicSteps b n)
+    (hn : ¬ Unsafe n) {b : Template} (hb : SymbolicSteps a b) :
+    ¬ Unsafe b := by
+  intro hu
+  exact hn (symbolic_unsafe_steps (hc b hb) hu)
+
+
+
+/-- Parallel reduction: reduce subterms, optionally contracting a root
+    redex with the same reduced argument in both copies. -/
+inductive Parallel : Template → Template → Prop where
+  | s : Parallel .s .s
+  | hole (i : ℕ) : Parallel (.hole i) (.hole i)
+  | app {a b c d : Template} : Parallel a b → Parallel c d →
+      Parallel (.app a c) (.app b d)
+  | root {x y z x' y' z' : Template} :
+      Parallel x x' → Parallel y y' → Parallel z z' →
+      Parallel (.app (.app (.app .s x) y) z) (.app (.app x' z') (.app y' z'))
+
+theorem parallel_refl (t : Template) : Parallel t t := by
+  induction t with
+  | s => exact Parallel.s
+  | hole i => exact Parallel.hole i
+  | app l r hl hr => exact Parallel.app hl hr
+
+theorem symbolic_step_parallel {a b : Template} (h : SymbolicStep a b) :
+    Parallel a b := by
+  induction h with
+  | root x y z => exact Parallel.root (parallel_refl x) (parallel_refl y) (parallel_refl z)
+  | left r hs ih => exact Parallel.app ih (parallel_refl r)
+  | right l hs ih => exact Parallel.app (parallel_refl l) ih
+
+theorem symbolic_steps_trans {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps b c) : SymbolicSteps a c := by
+  induction h with
+  | refl t => exact k
+  | next hs ht ih => exact SymbolicSteps.next hs (ih k)
+
+theorem symbolic_steps_left {a b : Template} (h : SymbolicSteps a b)
+    (r : Template) : SymbolicSteps (.app a r) (.app b r) := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl _
+  | next hs ht ih => exact SymbolicSteps.next (SymbolicStep.left r hs) ih
+
+theorem symbolic_steps_right (l : Template) {a b : Template}
+    (h : SymbolicSteps a b) : SymbolicSteps (.app l a) (.app l b) := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl _
+  | next hs ht ih => exact SymbolicSteps.next (SymbolicStep.right l hs) ih
+
+theorem parallel_sequential {a b : Template} (h : Parallel a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | s => exact SymbolicSteps.refl _
+  | hole i => exact SymbolicSteps.refl _
+  | app hl hr il ir =>
+    exact symbolic_steps_trans (symbolic_steps_left il _) (symbolic_steps_right _ ir)
+  | root hx hy hz ix iy iz =>
+    exact symbolic_steps_trans
+      (symbolic_steps_left (symbolic_steps_left (symbolic_steps_right .s ix) _) _)
+      (symbolic_steps_trans (symbolic_steps_left (symbolic_steps_right _ iy) _)
+        (symbolic_steps_trans (symbolic_steps_right _ iz)
+          (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _))))
+
+
+
+
+/-- The root S contraction or its lift along the left spine. -/
+inductive HeadStep : Template → Template → Prop where
+  | root (x y z : Template) :
+      HeadStep (.app (.app (.app .s x) y) z) (.app (.app x z) (.app y z))
+  | left {a b : Template} (r : Template) : HeadStep a b → HeadStep (.app a r) (.app b r)
+
+inductive HeadSteps : Template → Template → Prop where
+  | refl (t : Template) : HeadSteps t t
+  | next {a b c : Template} : HeadStep a b → HeadSteps b c → HeadSteps a c
+
+theorem head_step_symbolic {a b : Template} (h : HeadStep a b) : SymbolicStep a b := by
+  induction h with
+  | root x y z => exact SymbolicStep.root x y z
+  | left r hs ih => exact SymbolicStep.left r ih
+
+theorem head_steps_left {a b : Template} (h : HeadSteps a b) (r : Template) :
+    HeadSteps (.app a r) (.app b r) := by
+  induction h with
+  | refl _ => exact HeadSteps.refl _
+  | next hs ht ih => exact HeadSteps.next (HeadStep.left r hs) ih
+
+/-- Identical atomic head and arity, with parallel-related spine arguments. -/
+inductive SpineParallel : Template → Template → Prop where
+  | s : SpineParallel .s .s
+  | hole (i : ℕ) : SpineParallel (.hole i) (.hole i)
+  | append {a b r q : Template} : SpineParallel a b → Parallel r q →
+      SpineParallel (.app a r) (.app b q)
+
+/-- W2-AG: parallel reduction factors into a finite head prefix followed
+    by parallel reduction of the spine arguments. -/
+theorem parallel_head_factor {t u : Template} (h : Parallel t u) :
+    ∃ v, HeadSteps t v ∧ SpineParallel v u := by
+  induction h with
+  | s => exact ⟨_, HeadSteps.refl _, SpineParallel.s⟩
+  | hole i => exact ⟨_, HeadSteps.refl _, SpineParallel.hole i⟩
+  | app hl hr il ir =>
+    obtain ⟨v, hv, hp⟩ := il
+    exact ⟨_, head_steps_left hv _, SpineParallel.append hp hr⟩
+  | root hx hy hz ix iy iz =>
+    obtain ⟨v, hv, hp⟩ := ix
+    exact ⟨_, HeadSteps.next (HeadStep.root _ _ _)
+        (head_steps_left (head_steps_left hv _) _),
+      SpineParallel.append (SpineParallel.append hp hz) (Parallel.app hy hz)⟩
+
+inductive SpineArgument : Template → Template → Prop where
+  | last (l r : Template) : SpineArgument (.app l r) r
+  | earlier {l a : Template} (r : Template) : SpineArgument l a →
+      SpineArgument (.app l r) a
+
+inductive BadHead : Template → Prop where
+  | applied (i : ℕ) (r : Template) : BadHead (.app (.hole i) r)
+  | more {l : Template} (r : Template) : BadHead l → BadHead (.app l r)
+
+theorem spine_parallel_argument {v u a : Template}
+    (h : SpineParallel v u) (ha : SpineArgument u a) :
+    ∃ b, SpineArgument v b ∧ Parallel b a := by
+  induction h generalizing a with
+  | s => cases ha
+  | hole i => cases ha
+  | append hl hr ih =>
+    cases ha with
+    | last => exact ⟨_, SpineArgument.last _ _, hr⟩
+    | earlier r harg =>
+      obtain ⟨b, hb, hp⟩ := ih harg
+      exact ⟨b, SpineArgument.earlier _ hb, hp⟩
+
+theorem spine_parallel_bad {v u : Template} (h : SpineParallel v u)
+    (hu : BadHead u) : BadHead v := by
+  induction h with
+  | s => cases hu
+  | hole i => cases hu
+  | append hl hr ih =>
+    cases hu with
+    | applied i r =>
+      cases hl
+      exact BadHead.applied _ _
+    | more r hb => exact BadHead.more _ (ih hb)
+
+/-- A head step in the parallel-related spine can be matched on the source,
+    with parallel-related results. -/
+theorem spine_parallel_head {v u u' : Template} (hs : HeadStep u u')
+    (h : SpineParallel v u) : ∃ v', HeadStep v v' ∧ Parallel v' u' := by
+  induction hs generalizing v with
+  | root x y z =>
+    cases h with
+    | append h1 hz =>
+      cases h1 with
+      | append h2 hy =>
+        cases h2 with
+        | append h3 hx =>
+          cases h3
+          exact ⟨_, HeadStep.root _ _ _, Parallel.app (Parallel.app hx hz) (Parallel.app hy hz)⟩
+  | left r hs ih =>
+    cases h with
+    | append hl hr =>
+      obtain ⟨v', hv, hp⟩ := ih hl
+      exact ⟨_, HeadStep.left _ hv, Parallel.app hp hr⟩
+
+def ObservationClosed (P : Template → Prop) : Prop :=
+  (∀ t, P t → ¬ BadHead t) ∧
+  (∀ t u, P t → HeadStep t u → P u) ∧
+  (∀ t a, P t → SpineArgument t a → P a)
+
+/-- The union of all good observation-closed predicates. -/
+def ObservationSafe (t : Template) : Prop :=
+  ∃ P : Template → Prop, ObservationClosed P ∧ P t
+
+theorem observation_safe_closed : ObservationClosed ObservationSafe := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht
+    obtain ⟨P, hc, hp⟩ := ht
+    exact hc.1 t hp
+  · intro t u ht hs
+    obtain ⟨P, hc, hp⟩ := ht
+    exact ⟨P, hc, hc.2.1 t u hp hs⟩
+  · intro t a ht ha
+    obtain ⟨P, hc, hp⟩ := ht
+    exact ⟨P, hc, hc.2.2 t a hp ha⟩
+
+theorem observation_head_steps {t u : Template} (h : HeadSteps t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  induction h with
+  | refl _ => exact ht
+  | next hs ht' ih =>
+    exact ih (observation_safe_closed.2.1 _ _ ht hs)
+
+/-- The parallel image of the greatest observation-closed predicate is
+    itself observation closed. Hence the greatest predicate is parallel closed. -/
+theorem observation_parallel_closed {t u : Template} (h : Parallel t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  let R : Template → Prop := fun w => ∃ v, ObservationSafe v ∧ Parallel v w
+  have hc : ObservationClosed R := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro w hw hb
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      exact observation_safe_closed.1 q (observation_head_steps hq hv) (spine_parallel_bad hsp hb)
+    · intro w w' hw hs
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      obtain ⟨q', hstep, hpar⟩ := spine_parallel_head hs hsp
+      exact ⟨q', observation_safe_closed.2.1 _ _ (observation_head_steps hq hv) hstep, hpar⟩
+    · intro w a hw ha
+      obtain ⟨v, hv, hp⟩ := hw
+      obtain ⟨q, hq, hsp⟩ := parallel_head_factor hp
+      obtain ⟨b, hb, hpar⟩ := spine_parallel_argument hsp ha
+      exact ⟨b, observation_safe_closed.2.2 _ _ (observation_head_steps hq hv) hb, hpar⟩
+  exact ⟨R, hc, t, ht, h⟩
+
+
+
+
+/-- A left prefix inherits observation safety: its head steps lift through
+    the final argument and all its arguments are also arguments of the whole. -/
+theorem observation_safe_left {l r : Template}
+    (h : ObservationSafe (.app l r)) : ObservationSafe l := by
+  let R : Template → Prop := fun t => ObservationSafe t ∨ ∃ a, ObservationSafe (.app t a)
+  have hc : ObservationClosed R := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro t ht hb
+      rcases ht with ht | ⟨a, ha⟩
+      · exact observation_safe_closed.1 t ht hb
+      · exact observation_safe_closed.1 _ ha (BadHead.more a hb)
+    · intro t u ht hs
+      rcases ht with ht | ⟨a, ha⟩
+      · exact Or.inl (observation_safe_closed.2.1 _ _ ht hs)
+      · exact Or.inr ⟨a, observation_safe_closed.2.1 _ _ ha (HeadStep.left a hs)⟩
+    · intro t b ht hb
+      rcases ht with ht | ⟨a, ha⟩
+      · exact Or.inl (observation_safe_closed.2.2 _ _ ht hb)
+      · exact Or.inl (observation_safe_closed.2.2 _ _ ha (SpineArgument.earlier a hb))
+  exact ⟨R, hc, Or.inr ⟨r, h⟩⟩
+
+theorem observation_safe_not_unsafe (t : Template) :
+    ObservationSafe t → ¬ Unsafe t := by
+  induction t with
+  | s => simp [Unsafe]
+  | hole i => simp [Unsafe]
+  | app l r il ir =>
+    intro ht hu
+    simp only [Unsafe] at hu
+    rcases hu with hh | hl | hr
+    · cases l with
+      | s => simp [isHole] at hh
+      | hole i => exact observation_safe_closed.1 _ ht (BadHead.applied i r)
+      | app a b => simp [isHole] at hh
+    · exact il (observation_safe_left ht) hl
+    · exact ir (observation_safe_closed.2.2 _ _ ht (SpineArgument.last l r)) hr
+
+theorem bad_head_unsafe {t : Template} (h : BadHead t) : Unsafe t := by
+  induction h with
+  | applied i r => exact Or.inl trivial
+  | more r hb ih => exact Or.inr (Or.inl ih)
+
+theorem spine_argument_unsafe_lift {t a u : Template}
+    (h : SpineArgument t a) (hs : SymbolicSteps a u) (hu : Unsafe u) :
+    ∃ v, SymbolicSteps t v ∧ Unsafe v := by
+  induction h with
+  | last l r => exact ⟨_, symbolic_steps_right l hs, Or.inr (Or.inr hu)⟩
+  | earlier r ha ih =>
+    obtain ⟨v, hv, hbad⟩ := ih hs
+    exact ⟨_, symbolic_steps_left hv r, Or.inr (Or.inl hbad)⟩
+
+def PermanentlyProtected (t : Template) : Prop :=
+  ∀ u, SymbolicSteps t u → ¬ Unsafe u
+
+theorem permanently_protected_observation_closed : ObservationClosed PermanentlyProtected := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht hb
+    exact ht t (SymbolicSteps.refl _) (bad_head_unsafe hb)
+  · intro t u ht hs v hv
+    exact ht v (SymbolicSteps.next (head_step_symbolic hs) hv)
+  · intro t a ht ha u hs hu
+    obtain ⟨v, hv, hbad⟩ := spine_argument_unsafe_lift ha hs hu
+    exact ht v hv hbad
+
+theorem observation_safe_steps {t u : Template} (hs : SymbolicSteps t u)
+    (ht : ObservationSafe t) : ObservationSafe u := by
+  induction hs with
+  | refl _ => exact ht
+  | next hstep hrest ih =>
+    exact ih (observation_parallel_closed (symbolic_step_parallel hstep) ht)
+
+/-- Exact observation characterization of arbitrary contextual protection. -/
+theorem observation_safe_iff_permanently_protected (t : Template) :
+    ObservationSafe t ↔ PermanentlyProtected t := by
+  constructor
+  · intro ht u hs
+    exact observation_safe_not_unsafe u (observation_safe_steps hs ht)
+  · intro ht
+    exact ⟨PermanentlyProtected, permanently_protected_observation_closed, ht⟩
+
+
+
+
+/-- Bottom-up evaluation with all inert hole labels interpreted uniformly. -/
+def symbolicEval {Q : Type} (s0 h0 : Q) (op : Q → Q → Q) : Template → Q
+  | .s => s0
+  | .hole _ => h0
+  | .app l r => op (symbolicEval s0 h0 op l) (symbolicEval s0 h0 op r)
+
+/-- A certificate need only overapproximate contextual steps and unsafe trees.
+    No finiteness, exactness, or realizability hypothesis is needed for soundness. -/
+structure SymbolicSafetyCertificate (Q : Type) where
+  s0 : Q
+  h0 : Q
+  op : Q → Q → Q
+  rel : Q → Q → Prop
+  bad : Q → Prop
+  accept : Q → Prop
+  root : ∀ x y z, rel (op (op (op s0 x) y) z) (op (op x z) (op y z))
+  left : ∀ a b r, rel a b → rel (op a r) (op b r)
+  right : ∀ a b l, rel a b → rel (op l a) (op l b)
+  applied : ∀ r, bad (op h0 r)
+  badLeft : ∀ l r, bad l → bad (op l r)
+  badRight : ∀ l r, bad r → bad (op l r)
+  closed : ∀ a b, rel a b → accept a → accept b
+  disjoint : ∀ a, accept a → ¬ bad a
+
+def SymbolicSafetyCertificate.eval {Q : Type} (c : SymbolicSafetyCertificate Q)
+    (t : Template) : Q :=
+  symbolicEval c.s0 c.h0 c.op t
+
+theorem certificate_step {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t u : Template} (hs : SymbolicStep t u) : c.rel (c.eval t) (c.eval u) := by
+  induction hs with
+  | root x y z => exact c.root (c.eval x) (c.eval y) (c.eval z)
+  | left r h ih => exact c.left _ _ (c.eval r) ih
+  | right l h ih => exact c.right _ _ (c.eval l) ih
+
+theorem certificate_unsafe {Q : Type} (c : SymbolicSafetyCertificate Q)
+    (t : Template) : Unsafe t → c.bad (c.eval t) := by
+  induction t with
+  | s => simp [Unsafe]
+  | hole i => simp [Unsafe]
+  | app l r il ir =>
+    intro hu
+    simp only [Unsafe] at hu
+    rcases hu with hh | hl | hr
+    · cases l with
+      | s => simp [isHole] at hh
+      | hole i => exact c.applied (c.eval r)
+      | app a b => simp [isHole] at hh
+    · exact c.badLeft (c.eval l) (c.eval r) (il hl)
+    · exact c.badRight (c.eval l) (c.eval r) (ir hr)
+
+theorem certificate_steps {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t u : Template} (hs : SymbolicSteps t u) (ht : c.accept (c.eval t)) :
+    c.accept (c.eval u) := by
+  induction hs with
+  | refl _ => exact ht
+  | next hstep hrest ih => exact ih (c.closed _ _ (certificate_step c hstep) ht)
+
+theorem symbolic_certificate_sound {Q : Type} (c : SymbolicSafetyCertificate Q)
+    {t : Template} (ht : c.accept (c.eval t)) : PermanentlyProtected t := by
+  intro u hs hu
+  exact c.disjoint _ (certificate_steps c hs ht) (certificate_unsafe c u hu)
+
+
+
+/-- Finite observation certificates need only sound head/argument relations,
+    not full contextual forward closure. -/
+structure ObservationCertificate (Q : Type) where
+  s0 : Q
+  h0 : Q
+  op : Q → Q → Q
+  headRel : Q → Q → Prop
+  argRel : Q → Q → Prop
+  bad : Q → Prop
+  accept : Q → Prop
+  root : ∀ x y z, headRel (op (op (op s0 x) y) z) (op (op x z) (op y z))
+  headLeft : ∀ a b r, headRel a b → headRel (op a r) (op b r)
+  argLast : ∀ l r, argRel (op l r) r
+  argEarlier : ∀ l a r, argRel l a → argRel (op l r) a
+  applied : ∀ r, bad (op h0 r)
+  badLeft : ∀ l r, bad l → bad (op l r)
+  headClosed : ∀ a b, headRel a b → accept a → accept b
+  argClosed : ∀ a b, argRel a b → accept a → accept b
+  disjoint : ∀ a, accept a → ¬ bad a
+
+def ObservationCertificate.eval {Q : Type} (c : ObservationCertificate Q)
+    (t : Template) : Q := symbolicEval c.s0 c.h0 c.op t
+
+theorem observation_certificate_head {Q : Type} (c : ObservationCertificate Q)
+    {t u : Template} (hs : HeadStep t u) : c.headRel (c.eval t) (c.eval u) := by
+  induction hs with
+  | root x y z => exact c.root (c.eval x) (c.eval y) (c.eval z)
+  | left r hs ih => exact c.headLeft _ _ (c.eval r) ih
+
+theorem observation_certificate_arg {Q : Type} (c : ObservationCertificate Q)
+    {t a : Template} (hs : SpineArgument t a) : c.argRel (c.eval t) (c.eval a) := by
+  induction hs with
+  | last l r => exact c.argLast (c.eval l) (c.eval r)
+  | earlier r hs ih => exact c.argEarlier _ _ (c.eval r) ih
+
+theorem observation_certificate_bad {Q : Type} (c : ObservationCertificate Q)
+    {t : Template} (hs : BadHead t) : c.bad (c.eval t) := by
+  induction hs with
+  | applied i r => exact c.applied (c.eval r)
+  | more r hs ih => exact c.badLeft _ (c.eval r) ih
+
+theorem observation_certificate_closed {Q : Type} (c : ObservationCertificate Q) :
+    ObservationClosed (fun t => c.accept (c.eval t)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro t ht hb
+    exact c.disjoint _ ht (observation_certificate_bad c hb)
+  · intro t u ht hs
+    exact c.headClosed _ _ (observation_certificate_head c hs) ht
+  · intro t a ht hs
+    exact c.argClosed _ _ (observation_certificate_arg c hs) ht
+
+theorem observation_certificate_sound {Q : Type} (c : ObservationCertificate Q)
+    {t : Template} (ht : c.accept (c.eval t)) : PermanentlyProtected t :=
+  (observation_safe_iff_permanently_protected t).mp
+    ⟨_, observation_certificate_closed c, ht⟩
+/-- Contract all redexes of the source in one parallel development. -/
+def completeDevelopment : Template → Template
+  | .app (.app (.app .s x) y) z =>
+      .app (.app (completeDevelopment x) (completeDevelopment z))
+        (.app (completeDevelopment y) (completeDevelopment z))
+  | .app l r => .app (completeDevelopment l) (completeDevelopment r)
+  | .s => .s
+  | .hole i => .hole i
+
+theorem development_nonroot (l r : Template)
+    (h : ¬ ∃ x y, l = .app (.app .s x) y) :
+    completeDevelopment (.app l r) =
+      .app (completeDevelopment l) (completeDevelopment r) := by
+  cases l with
+  | s => rfl
+  | hole i => rfl
+  | app a b =>
+    cases a with
+    | s => rfl
+    | hole i => rfl
+    | app c x =>
+      cases c with
+      | s => exact False.elim (h ⟨x, b, rfl⟩)
+      | hole i => rfl
+      | app c d => rfl
+
+theorem parallel_two_prefix {x y u : Template}
+    (h : Parallel (.app (.app .s x) y) u) :
+    ∃ x' y', u = .app (.app .s x') y' ∧ Parallel x x' ∧ Parallel y y' := by
+  cases h with
+  | app hleft hy =>
+    cases hleft with
+    | app hs hx =>
+      cases hs
+      exact ⟨_, _, rfl, hx, hy⟩
+
+/-- Every parallel reduct reduces in parallel to the complete development
+    of the original source (the triangle property). -/
+theorem parallel_development_triangle {t u : Template} (h : Parallel t u) :
+    Parallel u (completeDevelopment t) := by
+  have aux : ∀ n : Nat, ∀ a b : Template, sizeOf a < n →
+      Parallel a b → Parallel b (completeDevelopment a) := by
+    intro n
+    induction n with
+    | zero =>
+      intro a b hn hab
+      omega
+    | succ n ih =>
+      intro a b hn hab
+      cases hab with
+      | s => exact Parallel.s
+      | hole i => exact Parallel.hole i
+      | @app l l' r r' hl hr =>
+        by_cases hroot : ∃ x y, l = .app (.app .s x) y
+        · obtain ⟨x, y, heq⟩ := hroot
+          have hxsmall : sizeOf x < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hysmall : sizeOf y < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          subst l
+          obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
+          change Parallel (.app (.app (.app .s x') y') r')
+            (.app (.app (completeDevelopment x) (completeDevelopment r))
+              (.app (completeDevelopment y) (completeDevelopment r)))
+          exact Parallel.root (ih x x' hxsmall hx)
+            (ih y y' hysmall hy) (ih r r' hrsmall hr)
+        · rw [development_nonroot l r hroot]
+          have hlsmall : sizeOf l < n := by
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          exact Parallel.app (ih l l' hlsmall hl) (ih r r' hrsmall hr)
+      | @root x y z x' y' z' hx hy hz =>
+        have hxsmall : sizeOf x < n := by
+          simp at hn
+          omega
+        have hysmall : sizeOf y < n := by
+          simp at hn
+          omega
+        have hzsmall : sizeOf z < n := by
+          simp at hn
+          omega
+        change Parallel _ (.app (.app (completeDevelopment x) (completeDevelopment z))
+          (.app (completeDevelopment y) (completeDevelopment z)))
+        exact Parallel.app
+          (Parallel.app (ih x x' hxsmall hx) (ih z z' hzsmall hz))
+          (Parallel.app (ih y y' hysmall hy) (ih z z' hzsmall hz))
+  exact aux (sizeOf t + 1) t u (by omega) h
+
+theorem parallel_diamond {t u v : Template} (h : Parallel t u) (k : Parallel t v) :
+    ∃ w, Parallel u w ∧ Parallel v w :=
+  ⟨completeDevelopment t, parallel_development_triangle h, parallel_development_triangle k⟩
+
+inductive ParallelSteps : Template → Template → Prop where
+  | refl (t : Template) : ParallelSteps t t
+  | next {a b c : Template} : Parallel a b → ParallelSteps b c → ParallelSteps a c
+
+theorem parallel_steps_sequential {a b : Template} (h : ParallelSteps a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl t
+  | next hs ht ih => exact symbolic_steps_trans (parallel_sequential hs) ih
+
+theorem symbolic_steps_parallel_steps {a b : Template} (h : SymbolicSteps a b) :
+    ParallelSteps a b := by
+  induction h with
+  | refl t => exact ParallelSteps.refl t
+  | next hs ht ih => exact ParallelSteps.next (symbolic_step_parallel hs) ih
+
+theorem parallel_strip {a b c : Template} (h : Parallel a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ Parallel c d := by
+  induction k generalizing b with
+  | refl t => exact ⟨b, ParallelSteps.refl b, h⟩
+  | next hs ht ih =>
+    obtain ⟨w, hbw, hmid⟩ := parallel_diamond h hs
+    obtain ⟨d, hwd, hcd⟩ := ih hmid
+    exact ⟨d, ParallelSteps.next hbw hwd, hcd⟩
+
+theorem parallel_steps_confluent {a b c : Template}
+    (h : ParallelSteps a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ ParallelSteps c d := by
+  induction h generalizing c with
+  | refl t => exact ⟨c, k, ParallelSteps.refl c⟩
+  | next hs ht ih =>
+    obtain ⟨w, hmid, hcw⟩ := parallel_strip hs k
+    obtain ⟨d, hbd, hwd⟩ := ih hmid
+    exact ⟨d, hbd, ParallelSteps.next hcw hwd⟩
+
+theorem symbolic_steps_confluent {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps a c) :
+    ∃ d, SymbolicSteps b d ∧ SymbolicSteps c d := by
+  obtain ⟨d, hb, hc⟩ := parallel_steps_confluent
+    (symbolic_steps_parallel_steps h) (symbolic_steps_parallel_steps k)
+  exact ⟨d, parallel_steps_sequential hb, parallel_steps_sequential hc⟩
+
+theorem permanently_protected_predecessor {a b : Template}
+    (h : SymbolicSteps a b) (hb : PermanentlyProtected b) :
+    PermanentlyProtected a := by
+  intro u hu hbad
+  obtain ⟨v, hbv, huv⟩ := symbolic_steps_confluent h hu
+  exact hb v hbv (symbolic_unsafe_steps huv hbad)
+
+
+-- W2-DB: draft generic compact parallel-proof circuit soundness.
+-- Insert inside Lemora.PureS after the observation and confluence core.
+-- Not yet Lean checked. Never unfold the large concrete DAG roots for decide.
+namespace CompactParallel
+
+inductive Node where
+  | s
+  | hole
+  | app (left right : Nat)
+  deriving DecidableEq, Inhabited
+
+-- A mathematical denotation only. The executable checker uses indices
+-- and finite states, not this recursively expanded term.
+def denote (g : Nat → Node) (i : Nat) : Template :=
+  match g i with
+  | .s => .s
+  | .hole => .hole 0
+  | .app l r =>
+    if hl : l < i then
+      if hr : r < i then .app (denote g l) (denote g r)
+      else .s
+    else .s
+termination_by i
+decreasing_by all_goals assumption
+
+def AppAt (g : Nat → Node) (i l r : Nat) : Prop :=
+  g i = .app l r ∧ l < i ∧ r < i
+
+theorem denote_s {g : Nat → Node} {i : Nat} (h : g i = .s) :
+    denote g i = .s := by
+  rw [denote, h]
+
+theorem denote_hole {g : Nat → Node} {i : Nat} (h : g i = .hole) :
+    denote g i = .hole 0 := by
+  rw [denote, h]
+
+theorem denote_app {g : Nat → Node} {i l r : Nat} (h : AppAt g i l r) :
+    denote g i = .app (denote g l) (denote g r) := by
+  obtain ⟨shape, hl, hr⟩ := h
+  rw [denote, shape]
+  simp only [dif_pos hl, dif_pos hr]
+
+inductive Rule where
+  | s
+  | hole
+  | app (a b : Nat)
+  -- Explicit intermediate graph node IDs remove search from the checker.
+  | root (a b c s sx sxy xz yz : Nat)
+  deriving Inhabited
+
+structure Row where
+  src : Nat
+  dst : Nat
+  rule : Rule
+  deriving Inhabited
+
+def ValidRow (g : Nat → Node) (rows : Nat → Row) (i : Nat) : Prop :=
+  let r := rows i
+  match r.rule with
+  | .s => g r.src = .s ∧ g r.dst = .s
+  | .hole => g r.src = .hole ∧ g r.dst = .hole
+  | .app a b =>
+    a < i ∧ b < i ∧
+    AppAt g r.src (rows a).src (rows b).src ∧
+    AppAt g r.dst (rows a).dst (rows b).dst
+  | .root a b c sid sx sxy xz yz =>
+    a < i ∧ b < i ∧ c < i ∧ g sid = .s ∧
+    AppAt g sx sid (rows a).src ∧
+    AppAt g sxy sx (rows b).src ∧
+    AppAt g r.src sxy (rows c).src ∧
+    AppAt g xz (rows a).dst (rows c).dst ∧
+    AppAt g yz (rows b).dst (rows c).dst ∧
+    AppAt g r.dst xz yz
+
+theorem local_sound (g : Nat → Node) (rows : Nat → Row) (i : Nat)
+    (h : ValidRow g rows i)
+    (prev : ∀ j, j < i → Parallel (denote g (rows j).src) (denote g (rows j).dst)) :
+    Parallel (denote g (rows i).src) (denote g (rows i).dst) := by
+  cases hk : (rows i).rule with
+  | s =>
+    simp only [ValidRow, hk] at h
+    rw [denote_s h.1, denote_s h.2]
+    exact Parallel.s
+  | hole =>
+    simp only [ValidRow, hk] at h
+    rw [denote_hole h.1, denote_hole h.2]
+    exact Parallel.hole 0
+  | app a b =>
+    simp only [ValidRow, hk] at h
+    obtain ⟨ha, hb, hs, ht⟩ := h
+    rw [denote_app hs, denote_app ht]
+    exact Parallel.app (prev a ha) (prev b hb)
+  | root a b c sid sx sxy xz yz =>
+    simp only [ValidRow, hk] at h
+    obtain ⟨ha, hb, hc, hs, hsx, hsxy, hsrc, hxz, hyz, hdst⟩ := h
+    rw [denote_app hsrc, denote_app hsxy, denote_app hsx, denote_s hs,
+        denote_app hdst, denote_app hxz, denote_app hyz]
+    exact Parallel.root (prev a ha) (prev b hb) (prev c hc)
+
+-- Prefix induction checks dependency order; no recursion on expanded terms.
+theorem circuit_sound (g : Nat → Node) (rows : Nat → Row) (n : Nat)
+    (valid : ∀ i, i < n → ValidRow g rows i) :
+    ∀ i, i < n → Parallel (denote g (rows i).src) (denote g (rows i).dst) := by
+  induction n with
+  | zero =>
+    intro i hi
+    omega
+  | succ n ih =>
+    have v : ∀ i, i < n → ValidRow g rows i := fun i hi => valid i (by omega)
+    intro i hi
+    by_cases lt : i < n
+    · exact ih v i lt
+    · have eq : i = n := by omega
+      subst i
+      exact local_sound g rows n (valid n (by omega)) (fun j hj => ih v j hj)
+
+-- The evaluator stores one finite state per graph node. A local equation
+-- is sufficient to relate it to the mathematical, expanded semantics.
+def LabelValid {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) : Prop :=
+  match g i with
+  | .s => labels i = c.s0
+  | .hole => labels i = c.h0
+  | .app l r => l < i ∧ r < i ∧ labels i = c.op (labels l) (labels r)
+
+theorem labels_sound {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (n : Nat)
+    (valid : ∀ i, i < n → LabelValid c g labels i) :
+    ∀ i, i < n → c.eval (denote g i) = labels i := by
+  induction n with
+  | zero =>
+    intro i hi
+    omega
+  | succ n ih =>
+    have v : ∀ i, i < n → LabelValid c g labels i := fun i hi => valid i (by omega)
+    intro i hi
+    by_cases lt : i < n
+    · exact ih v i lt
+    · have eq : i = n := by omega
+      subst i
+      have h := valid n (by omega)
+      cases hg : g n with
+      | s =>
+        simp only [LabelValid, hg] at h
+        rw [denote_s hg]
+        exact h.symm
+      | hole =>
+        simp only [LabelValid, hg] at h
+        rw [denote_hole hg]
+        exact h.symm
+      | app l r =>
+        simp only [LabelValid, hg] at h
+        obtain ⟨hl, hr, heq⟩ := h
+        rw [denote_app ⟨hg, hl, hr⟩]
+        change c.op (c.eval (denote g l)) (c.eval (denote g r)) = labels n
+        rw [ih v l hl, ih v r hr]
+        exact heq.symm
+
+-- The chain is a finite list of endpoint pairs with checked Parallel
+-- proofs, connected by exact graph IDs. This lemma does not depend on the
+-- strategy used to generate those pairs.
+theorem chain_sound (g : Nat → Node) (start : Nat) :
+    ∀ (xs : List Nat), (∀ a b, (a,b) ∈ (start :: xs).zip xs →
+      Parallel (denote g a) (denote g b)) →
+      SymbolicSteps (denote g start) (denote g (xs.getLastD start)) := by
+  intro xs
+  induction xs generalizing start with
+  | nil =>
+    intro _
+    exact SymbolicSteps.refl _
+  | cons x xs ih =>
+    intro h
+    have first : Parallel (denote g start) (denote g x) := h start x (by simp)
+    have rest : ∀ a b, (a,b) ∈ (x :: xs).zip xs →
+        Parallel (denote g a) (denote g b) := by
+      intro a b hab
+      exact h a b (by simp [hab])
+    have endpoint : (x :: xs).getLastD start = xs.getLastD x := by
+      cases xs with
+      | nil => rfl
+      | cons y ys => simp [List.getLastD]
+    rw [endpoint]
+    exact symbolic_steps_trans (parallel_sequential first) (ih x rest)
+
+theorem accepted_chain_protected {Q : Type} (c : ObservationCertificate Q)
+    (g : Nat → Node) (start : Nat) (xs : List Nat)
+    (chain : ∀ a b, (a,b) ∈ (start :: xs).zip xs →
+      Parallel (denote g a) (denote g b))
+    (accepted : c.accept (c.eval (denote g (xs.getLastD start)))) :
+    PermanentlyProtected (denote g start) :=
+  permanently_protected_predecessor (chain_sound g start xs chain)
+    (observation_certificate_sound c accepted)
+
+end CompactParallel
+#print axioms CompactParallel.local_sound
+#print axioms CompactParallel.circuit_sound
+#print axioms CompactParallel.labels_sound
+#print axioms CompactParallel.chain_sound
+#print axioms CompactParallel.accepted_chain_protected
+
+
+-- W2-DC: executable local checks and finite-range reflection, draft.
+-- Append after CompactParallelDraft.lean.txt inside Lemora.PureS.
+namespace CompactParallel
+
+instance (g : Nat → Node) (i l r : Nat) : Decidable (AppAt g i l r) := by
+  unfold AppAt
+  infer_instance
+
+instance (g : Nat → Node) (rows : Nat → Row) (i : Nat) :
+    Decidable (ValidRow g rows i) := by
+  cases hk : (rows i).rule <;> simp only [ValidRow, hk] <;> infer_instance
+
+instance {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) :
+    Decidable (LabelValid c g labels i) := by
+  unfold LabelValid
+  split <;> infer_instance
+
+-- Use explicit boundedness of every source and target. The earlier proof
+-- IDs and ordered child IDs then imply bounds for intermediate vertices.
+def rowCheck (g : Nat → Node) (rows : Nat → Row) (nodes i : Nat) : Bool :=
+  decide ((rows i).src < nodes ∧ (rows i).dst < nodes ∧ ValidRow g rows i)
+
+theorem rowCheck_sound {g : Nat → Node} {rows : Nat → Row} {nodes i : Nat}
+    (h : rowCheck g rows nodes i = true) : ValidRow g rows i := by
+  exact (of_decide_eq_true h).2.2
+
+def labelCheck {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    (g : Nat → Node) (labels : Nat → Q) (i : Nat) : Bool :=
+  decide (LabelValid c g labels i)
+
+theorem labelCheck_sound {Q : Type} [DecidableEq Q] (c : ObservationCertificate Q)
+    {g : Nat → Node} {labels : Nat → Q} {i : Nat}
+    (h : labelCheck c g labels i = true) : LabelValid c g labels i :=
+  of_decide_eq_true h
+
+-- Checking finite ranges rather than a single giant forall allows the
+-- concrete obligations to be divided into independent kernel chunks.
+def checkRange (f : Nat → Bool) (start : Nat) : Nat → Bool
+  | 0 => true
+  | n+1 => f start && checkRange f (start+1) n
+
+theorem checkRange_sound (f : Nat → Bool) (start count : Nat)
+    (h : checkRange f start count = true) :
+    ∀ i, start ≤ i → i < start + count → f i = true := by
+  induction count generalizing start with
+  | zero =>
+    intro i lo hi
+    omega
+  | succ n ih =>
+    simp only [checkRange, Bool.and_eq_true] at h
+    intro i lo hi
+    by_cases same : i = start
+    · subst i
+      exact h.1
+    · exact ih (start+1) h.2 i (by omega) (by omega)
+
+-- A chain names proof rows, not merely the two endpoint trees.
+-- The empty chain is valid precisely when its start and end coincide.
+def checkChain (rows : Nat → Row) (n : Nat) (start goal : Nat) :
+    List Nat → Bool
+  | [] => decide (start = goal)
+  | j :: js =>
+    decide (j < n ∧ (rows j).src = start) &&
+      checkChain rows n (rows j).dst goal js
+
+theorem checkChain_sound (g : Nat → Node) (rows : Nat → Row) (n : Nat)
+    (valid : ∀ j, j < n → ValidRow g rows j) (start goal : Nat)
+    (js : List Nat) (h : checkChain rows n start goal js = true) :
+    SymbolicSteps (denote g start) (denote g goal) := by
+  induction js generalizing start with
+  | nil =>
+    simp only [checkChain, decide_eq_true_eq] at h
+    subst goal
+    exact SymbolicSteps.refl _
+  | cons j js ih =>
+    simp only [checkChain, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨bound, same⟩, rest⟩ := h
+    have step := circuit_sound g rows n valid j bound
+    rw [same] at step
+    exact symbolic_steps_trans (parallel_sequential step) (ih (rows j).dst rest)
+
+-- Use the claimed finite labels, not evaluation of the unfolded target.
+-- Input identity is a separate explicit obligation; callers must bind
+-- the start node to the intended small marked tree.
+theorem reflected_protection {Q : Type} [DecidableEq Q]
+    (c : ObservationCertificate Q) (g : Nat → Node) (rows : Nat → Row)
+    (labels : Nat → Q) (nodes n start goal : Nat) (js : List Nat)
+    (rowOK : ∀ i, i < n → rowCheck g rows nodes i = true)
+    (labelOK : ∀ i, i < nodes → labelCheck c g labels i = true)
+    (chainOK : checkChain rows n start goal js = true)
+    (goalBound : goal < nodes) (accepted : c.accept (labels goal))
+    (input : Template) (inputOK : denote g start = input) :
+    PermanentlyProtected input := by
+  have v : ∀ i, i < n → ValidRow g rows i :=
+    fun i hi => rowCheck_sound (rowOK i hi)
+  have l : ∀ i, i < nodes → LabelValid c g labels i :=
+    fun i hi => labelCheck_sound c (labelOK i hi)
+  have hgoal : c.accept (c.eval (denote g goal)) := by
+    rw [labels_sound c g labels nodes l goal goalBound]
+    exact accepted
+  have h := permanently_protected_predecessor
+    (checkChain_sound g rows n v start goal js chainOK)
+    (observation_certificate_sound c hgoal)
+  rw [inputOK] at h
+  exact h
+
+end CompactParallel
+#print axioms CompactParallel.rowCheck_sound
+#print axioms CompactParallel.labelCheck_sound
+#print axioms CompactParallel.checkRange_sound
+#print axioms CompactParallel.checkChain_sound
+#print axioms CompactParallel.reflected_protection
+
+
+-- W2-DE: low-cost integration fixture, independent of the 65-state machine.
+-- Marked input S (S S S S) H reduces inside its first argument only.
+-- Append after the generic compact soundness and reflection sources.
+-- Draft; Lean replay pending.
+namespace CompactParallel
+
+def smokeTable : Array (Array (Fin 7)) := #[#[1, 1, 1, 4, 6, 6, 6], #[2, 2, 2, 5, 6, 6, 6], #[2, 2, 2, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6], #[6, 6, 6, 6, 6, 6, 6]]
+def smokeOp (x y : Fin 7) : Fin 7 := (smokeTable[x.val]!)[y.val]!
+def smokeHeadMask : Array Nat := #[0, 0, 4, 0, 0, 0, 64]
+def smokeArgMask : Array Nat := #[0, 7, 7, 0, 8, 15, 127]
+abbrev smokeHead (x y : Fin 7) : Prop := (smokeHeadMask[x.val]!).testBit y.val = true
+abbrev smokeArg (x y : Fin 7) : Prop := (smokeArgMask[x.val]!).testBit y.val = true
+abbrev smokeBad (x : Fin 7) : Prop := (64 : Nat).testBit x.val = true
+abbrev smokeAccept (x : Fin 7) : Prop := (63 : Nat).testBit x.val = true
+def smokeMachine : ObservationCertificate (Fin 7) where
+  s0 := 0
+  h0 := 3
+  op := smokeOp
+  headRel := smokeHead
+  argRel := smokeArg
+  bad := smokeBad
+  accept := smokeAccept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def smokeNodes : Array Node := #[.s, .hole, .app 0 0, .app 2 0, .app 3 0, .app 2 2, .app 0 4, .app 6 1, .app 0 5, .app 8 1]
+def smokeRows : Array Row := #[⟨0, 0, .s⟩, ⟨1, 1, .hole⟩,
+  ⟨4, 5, .root 0 0 0 0 2 3 2 2⟩, ⟨6, 8, .app 0 2⟩, ⟨7, 9, .app 3 1⟩]
+def smokeLabels : Array (Fin 7) := #[0, 3, 1, 2, 2, 2, 1, 5, 1, 5]
+def smokeGraph (i : Nat) : Node := smokeNodes[i]!
+def smokeProofs (i : Nat) : Row := smokeRows[i]!
+def smokeLabel (i : Nat) : Fin 7 := smokeLabels[i]!
+def smokeInput : Template := .app (.app .s (.app (.app (.app .s .s) .s) .s)) (.hole 0)
+
+theorem smokeNode0 : denote smokeGraph 0 = .s := denote_s (by decide)
+theorem smokeNode1 : denote smokeGraph 1 = .hole 0 := denote_hole (by decide)
+theorem smokeNode2 : denote smokeGraph 2 = .app .s .s := by
+  rw [denote_app (g := smokeGraph) (i := 2) (l := 0) (r := 0) (by decide), smokeNode0]
+theorem smokeNode3 : denote smokeGraph 3 = .app (.app .s .s) .s := by
+  rw [denote_app (g := smokeGraph) (i := 3) (l := 2) (r := 0) (by decide), smokeNode2, smokeNode0]
+theorem smokeNode4 : denote smokeGraph 4 = .app (.app (.app .s .s) .s) .s := by
+  rw [denote_app (g := smokeGraph) (i := 4) (l := 3) (r := 0) (by decide), smokeNode3, smokeNode0]
+theorem smokeNode6 : denote smokeGraph 6 = .app .s (.app (.app (.app .s .s) .s) .s) := by
+  rw [denote_app (g := smokeGraph) (i := 6) (l := 0) (r := 4) (by decide), smokeNode0, smokeNode4]
+theorem smokeNode7 : denote smokeGraph 7 = smokeInput := by
+  rw [denote_app (g := smokeGraph) (i := 7) (l := 6) (r := 1) (by decide), smokeNode6, smokeNode1]
+  rfl
+
+theorem smokeRowChecks : ∀ i, i < 5 → rowCheck smokeGraph smokeProofs 10 i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 5 (by decide) i (Nat.zero_le _) (by simpa using hi)
+theorem smokeLabelChecks : ∀ i, i < 10 → labelCheck smokeMachine smokeGraph smokeLabel i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 10 (by decide) i (Nat.zero_le _) (by simpa using hi)
+
+theorem smokeProtected : PermanentlyProtected smokeInput := by
+  exact reflected_protection smokeMachine smokeGraph smokeProofs smokeLabel
+    10 5 7 9 [4] smokeRowChecks smokeLabelChecks (by decide) (by decide)
+    (by change smokeAccept (smokeLabel 9); decide) smokeInput smokeNode7
+
+-- Negative controls: local inference, premise order, endpoint, chain and label.
+example : rowCheck smokeGraph (fun i => if i = 2 then
+    ⟨4, 4, .root 0 0 0 0 2 3 2 2⟩ else smokeProofs i) 10 2 = false := by decide
+example : rowCheck smokeGraph (fun i => if i = 3 then
+    ⟨6, 8, .app 0 3⟩ else smokeProofs i) 10 3 = false := by decide
+example : rowCheck smokeGraph smokeProofs 9 4 = false := by decide
+example : checkChain smokeProofs 5 7 9 [] = false := by decide
+example : checkChain smokeProofs 5 7 9 [5] = false := by decide
+example : labelCheck smokeMachine smokeGraph
+    (fun i => if i = 9 then 6 else smokeLabel i) 9 = false := by decide
+
+end CompactParallel
+#print axioms CompactParallel.smokeMachine
+#print axioms CompactParallel.smokeProtected
+
+
+
+-- W2-DG: bounded reflection obligations for large shared DAG circuits.
+-- Append after the verified generic reflection framework.
+-- Draft only; never use native_decide or evaluate unfolded denotations.
+
+namespace CompactParallel
+
+-- Fixed block length keeps the arithmetic in Presburger arithmetic.
+-- Each premise can be proved in its own declaration by ordinary decide.
+def checkBlock128 (f : Nat → Bool) (n k : Nat) : Bool :=
+  checkRange f (128 * k) (min 128 (n - 128 * k))
+
+theorem checkBlocks128_sound (f : Nat → Bool) (n : Nat)
+    (blocks : ∀ k, k < (n + 127) / 128 → checkBlock128 f n k = true) :
+    ∀ i, i < n → f i = true := by
+  intro i hi
+  let k := i / 128
+  have hk : k < (n + 127) / 128 := by
+    dsimp [k]
+    omega
+  have lo : 128 * k ≤ i := by
+    dsimp [k]
+    omega
+  have upper : i < 128 * k + 128 := by
+    dsimp [k]
+    omega
+  have remain : i < 128 * k + (n - 128 * k) := by omega
+  have hi' : i < 128 * k + min 128 (n - 128 * k) := by
+    rw [Nat.min_def]
+    split <;> omega
+  exact checkRange_sound f (128 * k) (min 128 (n - 128 * k))
+    (blocks k hk) i lo hi'
+
+-- The last block is partial. The proof covers every valid index,
+-- including the boundary between consecutive blocks.
+def blockSmoke (i : Nat) : Bool := decide (i < 129)
+theorem blockSmoke0 : checkBlock128 blockSmoke 129 0 = true := by decide
+theorem blockSmoke1 : checkBlock128 blockSmoke 129 1 = true := by decide
+theorem blockSmoke_all : ∀ i, i < 129 → blockSmoke i = true := by
+  apply checkBlocks128_sound
+  intro k hk
+  have h : k = 0 ∨ k = 1 := by omega
+  rcases h with h | h
+  · subst k
+    exact blockSmoke0
+  · subst k
+    exact blockSmoke1
+
+-- A corrupt last index must be detected in the last partial block,
+-- while the first block still passes.
+def blockBad (i : Nat) : Bool := decide (i < 128)
+example : checkBlock128 blockBad 129 0 = true := by decide
+example : checkBlock128 blockBad 129 1 = false := by decide
+
+end CompactParallel
+#print axioms CompactParallel.checkBlocks128_sound
+#print axioms CompactParallel.blockSmoke_all
+
+
+-- W2-DJ: uncompiled generic reduction of root-inference checks.
+-- Insert within Lemora.PureS after the certificate core.
+-- R z may be Fin (number of distinct signatures for column z).
+namespace CompactParallel
+
+theorem root_of_representatives {Q : Type} (s0 : Q)
+    (op : Q → Q → Q) (head : Q → Q → Prop)
+    (R : Q → Type) (representative : (z : Q) → R z → Q)
+    (choose : (z : Q) → Q → R z)
+    (sigS : ∀ z x, op s0 (representative z (choose z x)) = op s0 x)
+    (sigZ : ∀ z x, op (representative z (choose z x)) z = op x z)
+    (checked : ∀ z (r : R z) y,
+      head (op (op (op s0 (representative z r)) y) z)
+        (op (op (representative z r) z) (op y z))) :
+    ∀ x y z, head (op (op (op s0 x) y) z) (op (op x z) (op y z)) := by
+  intro x y z
+  simpa only [sigS z x, sigZ z x] using checked z (choose z x) y
+
+end CompactParallel
+#print axioms CompactParallel.root_of_representatives
+
+
+-- W2-DK: uncompiled sparse-relation closure reflection.
+-- Coverage is checked on all pairs, closure only on positive pairs.
+namespace CompactParallel
+
+theorem headLeft_of_pairs {Q I : Type} (op : Q → Q → Q)
+    (head : Q → Q → Prop) (pair : I → Q × Q)
+    (choose : Q → Q → I)
+    (cover : ∀ a b, head a b → pair (choose a b) = (a, b))
+    (checked : ∀ i r, head (op (pair i).1 r) (op (pair i).2 r)) :
+    ∀ a b r, head a b → head (op a r) (op b r) := by
+  intro a b r h
+  simpa only [cover a b h] using checked (choose a b) r
+
+theorem argEarlier_of_pairs {Q I : Type} (op : Q → Q → Q)
+    (arg : Q → Q → Prop) (pair : I → Q × Q)
+    (choose : Q → Q → I)
+    (cover : ∀ a b, arg a b → pair (choose a b) = (a, b))
+    (checked : ∀ i r, arg (op (pair i).1 r) (pair i).2) :
+    ∀ a b r, arg a b → arg (op a r) b := by
+  intro a b r h
+  simpa only [cover a b h] using checked (choose a b) r
+
+end CompactParallel
+#print axioms CompactParallel.headLeft_of_pairs
+#print axioms CompactParallel.argEarlier_of_pairs
+
+
+
+namespace CompactParallel
+def witnessMachineTable : Array (Array (Fin 65)) := #[
+  #[2, 4, 6, 3, 4, 9, 13, 18, 4, 20, 20, 20, 20, 26, 30, 20, 4, 20, 20, 33, 20, 20, 4, 20, 20, 20, 26, 20, 20, 20, 20, 20, 20, 20, 20, 20, 4, 20, 45, 20, 49, 20, 51, 53, 20, 20, 4, 20, 45, 20, 20, 57, 20, 59, 4, 20, 4, 20, 20, 4, 4, 20, 4, 57, 59],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 1, 7, 3, 8, 7, 15, 7, 8, 21, 10, 17, 24, 27, 14, 15, 16, 17, 21, 34, 35, 21, 22, 17, 24, 25, 35, 27, 37, 39, 35, 17, 34, 35, 34, 35, 1, 17, 37, 17, 17, 17, 52, 54, 17, 35, 1, 17, 37, 35, 17, 35, 17, 8, 1, 17, 1, 35, 17, 8, 1, 17, 1, 17, 1],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  #[7, 1, 10, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 58, 11, 60, 1, 11, 1, 11, 11, 1, 1, 11, 1, 58, 60],
+  #[12, 1, 14, 3, 16, 10, 10, 10, 16, 10, 10, 17, 10, 10, 10, 10, 16, 17, 10, 17, 10, 10, 22, 17, 10, 10, 10, 10, 28, 17, 10, 17, 17, 10, 17, 10, 1, 17, 28, 17, 17, 17, 17, 1, 17, 10, 1, 17, 28, 10, 17, 10, 17, 16, 1, 17, 1, 10, 17, 16, 1, 17, 1, 17, 1],
+  #[7, 1, 10, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  #[19, 1, 11, 3, 22, 11, 11, 11, 22, 11, 11, 11, 11, 11, 11, 11, 22, 11, 11, 11, 11, 11, 22, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 22, 1, 11, 1, 11, 11, 22, 1, 11, 1, 11, 1],
+  #[17, 3, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 1, 3, 11, 3, 11, 3],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 3],
+  #[10, 3, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 1, 3, 11, 3, 11, 3],
+  #[25, 1, 10, 3, 1, 17, 28, 17, 1, 17, 17, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 17, 1, 17, 17, 1, 17, 17, 17, 17, 17, 17, 1, 1, 17, 1, 17, 17, 1, 1, 17, 1, 17, 1],
+  #[29, 3, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 31, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 1, 3, 11, 3, 11, 3],
+  #[24, 1, 10, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[1, 3, 1, 3, 1, 1, 1, 1, 1, 1, 3, 3, 3, 1, 3, 1, 3, 3, 1, 3, 1, 1, 3, 3, 3, 3, 1, 1, 3, 3, 1, 3, 3, 1, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1, 3, 1, 3, 1, 3, 3, 3, 1, 3, 1, 3, 3, 3, 3, 3],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[32, 1, 11, 3, 22, 11, 11, 11, 22, 11, 11, 11, 11, 11, 11, 11, 22, 11, 11, 11, 11, 11, 22, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 22, 1, 11, 1, 11, 11, 22, 1, 11, 1, 11, 1],
+  #[10, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 36, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 36],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[34, 1, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[23, 36, 23, 3, 36, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 36, 23, 36, 23, 23, 36, 36, 23, 36, 23, 36],
+  #[10, 3, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 1, 3, 11, 3, 11, 3],
+  #[17, 3, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 1, 3, 11, 3, 11, 3],
+  #[17, 1, 17, 3, 1, 17, 17, 17, 1, 17, 17, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 1, 17, 17, 17, 17, 17, 17, 1, 17, 17, 1, 17, 17, 17, 17, 17, 17, 1, 1, 17, 1, 17, 17, 1, 1, 17, 1, 17, 1],
+  #[25, 1, 10, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 38, 11, 11, 11, 11, 11, 11, 11, 3, 11, 38, 11, 11, 11, 11, 3, 11, 11, 3, 11, 38, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 50, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 41, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[40, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 3],
+  #[10, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 3],
+  #[11, 1, 42, 3, 43, 11, 42, 11, 1, 42, 11, 11, 11, 42, 11, 11, 1, 11, 42, 11, 42, 11, 1, 11, 11, 11, 42, 11, 11, 11, 42, 11, 11, 42, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 42, 1, 11, 11, 42, 11, 42, 11, 43, 1, 11, 1, 42, 11, 43, 1, 11, 1, 11, 1],
+  #[10, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[17, 1, 17, 3, 1, 11, 17, 11, 1, 11, 11, 11, 11, 17, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[36, 36, 36, 3, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 38, 11, 11, 11, 11, 3, 11, 11, 3, 11, 38, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[44, 46, 44, 3, 46, 47, 44, 47, 46, 47, 47, 47, 47, 44, 47, 47, 46, 47, 47, 47, 47, 47, 46, 47, 47, 47, 44, 47, 48, 47, 47, 47, 47, 47, 47, 47, 46, 47, 48, 47, 47, 47, 47, 46, 47, 47, 46, 47, 48, 47, 47, 47, 47, 46, 46, 47, 46, 47, 47, 46, 46, 47, 46, 47, 46],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 23, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[23, 36, 23, 3, 36, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 36, 23, 36, 23, 23, 36, 36, 23, 36, 23, 36],
+  #[23, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 3],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 36, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 36],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 3, 36, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 36],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 55, 11, 46, 55, 55, 11, 11, 11, 11, 3, 3, 55, 46, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 38, 11, 11, 11, 11, 1, 11, 11, 1, 11, 38, 11, 11, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 46, 3, 46, 46, 46, 3, 3, 3, 3, 3, 3, 46, 46, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[23, 36, 23, 3, 36, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 47, 23, 56, 47, 47, 23, 23, 23, 23, 36, 36, 47, 56, 23, 23, 36, 36, 23, 36, 23, 36],
+  #[47, 56, 47, 3, 56, 47, 47, 47, 56, 47, 47, 47, 47, 47, 47, 47, 56, 47, 47, 47, 47, 47, 56, 47, 47, 47, 47, 47, 48, 47, 47, 47, 47, 47, 47, 47, 56, 47, 48, 47, 47, 47, 47, 56, 47, 47, 56, 47, 48, 47, 47, 47, 47, 56, 56, 47, 56, 47, 47, 56, 56, 47, 56, 47, 56],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 23, 11, 11, 1, 1, 11, 1, 11, 11, 1, 1, 11, 1, 11, 1],
+  #[23, 36, 23, 3, 36, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 23, 23, 36, 23, 23, 23, 23, 23, 23, 36, 36, 23, 36, 23, 23, 36, 36, 23, 36, 23, 36],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 61, 11, 62, 1, 11, 1, 11, 1],
+  #[17, 3, 17, 3, 3, 11, 17, 11, 3, 11, 11, 11, 11, 17, 11, 11, 3, 11, 11, 11, 11, 11, 3, 11, 11, 11, 17, 11, 11, 11, 11, 11, 11, 11, 11, 11, 3, 11, 11, 11, 11, 11, 11, 3, 11, 11, 3, 11, 11, 11, 11, 11, 11, 1, 3, 11, 3, 11, 11, 3, 3, 11, 3, 11, 3],
+  #[1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 62, 1, 62, 1, 1, 1, 1, 1],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 47, 23, 46, 47, 47, 23, 23, 23, 23, 3, 3, 47, 46, 23, 23, 3, 3, 23, 3, 23, 3],
+  #[36, 36, 36, 3, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 56, 36, 56, 56, 56, 36, 36, 36, 36, 36, 36, 56, 56, 36, 36, 36, 36, 36, 36, 36, 36],
+  #[11, 1, 11, 3, 1, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 11, 11, 1, 11, 11, 11, 11, 11, 11, 1, 1, 11, 1, 63, 11, 64, 1, 11, 1, 11, 1],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 36, 3, 23, 3, 23, 3],
+  #[1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 64, 1, 64, 1, 1, 1, 1, 1],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 3, 36, 3, 3, 3, 3, 3],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 36, 3, 23, 3, 23, 23, 3, 3, 23, 3, 23, 36],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 3, 36, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 36],
+  #[17, 3, 17, 3, 3, 23, 17, 23, 3, 23, 23, 23, 23, 17, 23, 23, 3, 23, 23, 23, 23, 23, 3, 23, 23, 23, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 23, 23, 3, 23, 23, 23, 23, 23, 23, 3, 3, 23, 3, 23, 23, 36, 3, 23, 3, 23, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 36, 3, 36, 3, 3, 3, 3, 3]
+]
+def witnessMachineOp (x y : Fin 65) : Fin 65 := (witnessMachineTable[x.val]!)[y.val]!
+def witnessMachineHeadMask : Array Nat := #[0, 2, 0, 72128031501582346, 0, 0, 0, 128, 0, 0, 1024, 36455682416838656, 0, 0, 0, 0, 0, 159706219939840, 0, 0, 0, 0, 0, 1548112380297216, 16777216, 33554432, 0, 0, 0, 549755815936, 0, 2201170739200, 0, 0, 17179869184, 0, 72057662757404672, 0, 274877906944, 0, 1099520016384, 0, 0, 0, 36187126693363712, 0, 72127962782105600, 140737488355328, 281474976710656, 0, 8388608, 0, 0, 0, 0, 36169534507319296, 72057594037927936, 0, 9223372036854775808, 0, 18446744073709551616, 0, 0, 0, 0]
+def witnessMachineArgMask : Array Nat := #[0, 36893488147419103223, 1, 36893488147419103231, 6431210705352982802, 1, 4, 165, 585467951558164753, 32, 146965187968956133, 12006517373008805605, 5, 64, 16389, 32833, 585467951558230293, 12006517373008805605, 128, 33, 2780606288859930112, 2359809, 585467951562424757, 12006517373008805605, 16814145, 167780417, 67117056, 134225921, 281750123053124, 16389, 16384, 16389, 129, 524288, 21477720577, 146965166306623489, 36893488147419103223, 281750123053057, 281750123053125, 536870913, 16389, 2147500032, 146965131947680324, 585467951558688784, 281750190170181, 281749854617600, 24923439651293831511, 12006517373008805605, 281750123053125, 1099511627776, 1099511644165, 4398046511104, 4398046511105, 8796093022208, 8796093022209, 36468876883533893, 36893488147419103223, 9225623836668461056, 9225623836668461057, 18455751272964292608, 18455751272964292609, 144119586122366976, 720589134518812672, 9369739024744316928, 28401951050012033024]
+abbrev witnessMachineHead (x y : Fin 65) : Prop := (witnessMachineHeadMask[x.val]!).testBit y.val = true
+abbrev witnessMachineArg (x y : Fin 65) : Prop := (witnessMachineArgMask[x.val]!).testBit y.val = true
+abbrev witnessMachineBad (x : Fin 65) : Prop := (8 : Nat).testBit x.val = true
+abbrev witnessMachineAccept (x : Fin 65) : Prop := (36893488147419103223 : Nat).testBit x.val = true
+
+-- Root signatures reduce the expensive universal check to representative triples.
+def witnessRootCounts : Array Nat := #[32, 24, 27, 17, 26, 22, 26, 22, 25, 23, 22, 22, 22, 25, 22, 22, 25, 22, 23, 22, 23, 22, 25, 22, 22, 22, 25, 22, 23, 22, 23, 23, 22, 23, 22, 22, 24, 22, 23, 22, 23, 22, 22, 24, 26, 23, 28, 26, 27, 23, 22, 23, 22, 26, 24, 26, 28, 25, 22, 28, 24, 22, 24, 22, 24]
+def witnessRootCount (z : Fin 65) : Nat := witnessRootCounts[z.val]!
+def witnessRootReps : Array (Array (Fin 65)) := #[
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 18, 19, 20, 21, 23, 26, 27, 31, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 15, 19, 23, 26, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 5, 6, 7, 9, 13, 14, 19, 38, 40, 42, 43, 51, 53],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 19, 23, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 26, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 15, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 28, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 30, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 28, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 29, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 44, 46, 47, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 44, 46, 47, 48, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 44, 46, 47, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 28, 36, 38, 40, 42, 43, 44, 46, 47, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 19, 23, 33, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 44, 46, 47, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 44, 46, 47, 48, 51, 53, 56, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 33, 36, 38, 40, 42, 43, 51, 53, 57, 59, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 19, 23, 33, 36, 38, 40, 42, 43, 48, 51, 53, 57, 59, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 19, 36, 38, 40, 42, 43, 51, 53, 63, 64],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 19, 23, 36, 38, 40, 42, 43, 48, 51, 53, 63, 64]
+]
+def witnessRootIndices : Array (Array Nat) := #[
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 10, 11, 12, 13, 4, 9, 14, 15, 16, 17, 4, 18, 10, 9, 19, 20, 9, 9, 16, 21, 10, 16, 10, 9, 22, 9, 23, 9, 24, 18, 25, 26, 9, 16, 1, 18, 27, 16, 18, 28, 9, 29, 1, 9, 22, 16, 9, 4, 1, 9, 1, 30, 31],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 12, 4, 9, 8, 13, 8, 9, 1, 14, 9, 9, 15, 12, 9, 9, 8, 9, 9, 16, 9, 9, 17, 9, 18, 9, 19, 9, 20, 21, 9, 8, 1, 14, 22, 8, 14, 23, 9, 24, 1, 9, 17, 8, 9, 4, 1, 9, 1, 25, 26],
+  #[0, 1, 2, 3, 1, 4, 5, 6, 1, 7, 7, 7, 7, 8, 9, 7, 1, 7, 7, 10, 7, 7, 1, 7, 7, 7, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 7, 11, 7, 12, 7, 13, 14, 7, 7, 1, 7, 11, 7, 7, 15, 7, 16, 1, 7, 1, 7, 7, 1, 1, 7, 1, 15, 16],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 10, 9, 11, 12, 9, 4, 10, 8, 13, 9, 9, 1, 14, 9, 9, 11, 9, 10, 10, 9, 10, 10, 15, 10, 9, 16, 10, 17, 10, 18, 10, 19, 20, 10, 9, 1, 14, 21, 9, 14, 22, 10, 23, 1, 10, 16, 9, 10, 4, 1, 10, 1, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 9, 4, 9, 8, 12, 8, 9, 1, 13, 9, 9, 14, 9, 9, 9, 8, 9, 9, 15, 9, 9, 16, 9, 17, 9, 18, 9, 19, 20, 9, 8, 1, 13, 21, 8, 13, 22, 9, 23, 1, 9, 16, 8, 9, 4, 1, 9, 1, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 10, 9, 11, 12, 9, 4, 10, 8, 13, 9, 9, 1, 14, 9, 9, 11, 9, 10, 10, 9, 10, 10, 9, 10, 9, 15, 10, 16, 10, 17, 10, 18, 19, 10, 9, 1, 14, 20, 9, 14, 21, 10, 22, 1, 10, 15, 9, 10, 4, 1, 10, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 9, 4, 9, 8, 12, 8, 9, 1, 13, 9, 9, 10, 9, 9, 9, 8, 9, 9, 14, 9, 9, 15, 9, 16, 9, 17, 9, 18, 19, 9, 8, 1, 13, 20, 8, 13, 21, 9, 22, 1, 9, 15, 8, 9, 4, 1, 9, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 10, 11, 12, 10, 1, 9, 8, 13, 10, 10, 1, 14, 10, 10, 11, 10, 9, 9, 10, 9, 9, 10, 9, 10, 15, 9, 16, 9, 17, 9, 18, 19, 9, 10, 1, 14, 20, 10, 14, 21, 9, 22, 1, 9, 15, 10, 9, 4, 1, 9, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 12, 1, 9, 8, 13, 12, 12, 1, 14, 9, 9, 10, 12, 9, 9, 12, 9, 9, 12, 9, 12, 15, 9, 16, 9, 17, 9, 18, 19, 9, 12, 1, 14, 20, 12, 14, 21, 9, 22, 1, 9, 15, 12, 9, 4, 1, 9, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 9, 4, 9, 8, 12, 8, 9, 1, 13, 9, 9, 10, 9, 9, 9, 8, 9, 9, 14, 9, 9, 15, 9, 16, 9, 17, 9, 18, 19, 9, 8, 1, 13, 20, 8, 13, 21, 9, 22, 1, 9, 15, 8, 9, 4, 1, 9, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 13, 8, 8, 9, 9, 8, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 13, 9, 9, 8, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 13, 8, 8, 9, 9, 8, 8, 8, 14, 13, 15, 8, 16, 9, 17, 18, 8, 13, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 13, 8, 9, 9, 8, 8, 8, 14, 8, 15, 9, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 8, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 18, 8, 19, 20, 14, 8, 9, 21, 8, 22, 1, 20, 23, 8, 9, 4, 1, 9, 1, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 19, 8, 20, 21, 22, 8, 13, 23, 9, 24, 1, 19, 25, 8, 9, 4, 1, 9, 1, 26, 27],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 18, 8, 19, 20, 14, 8, 9, 21, 8, 22, 1, 20, 23, 8, 9, 4, 1, 9, 1, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 13, 8, 8, 9, 9, 8, 8, 8, 14, 13, 15, 8, 16, 9, 17, 18, 19, 13, 20, 21, 15, 8, 9, 22, 8, 23, 1, 21, 24, 8, 9, 4, 1, 9, 1, 25, 26],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 8, 9, 4, 1, 9, 1, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 9, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 4, 9, 14, 8, 9, 4, 1, 9, 14, 21, 22],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 10, 9, 11, 12, 9, 4, 10, 8, 13, 9, 9, 1, 14, 9, 9, 11, 9, 10, 10, 9, 10, 10, 15, 10, 9, 16, 10, 17, 10, 18, 10, 19, 20, 10, 9, 1, 14, 21, 9, 14, 22, 9, 23, 4, 10, 16, 9, 10, 4, 1, 14, 16, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 18, 8, 19, 20, 14, 8, 9, 21, 8, 22, 1, 20, 23, 8, 9, 4, 1, 9, 1, 24, 25],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 19, 8, 20, 21, 22, 8, 13, 23, 9, 24, 1, 19, 25, 8, 9, 4, 1, 9, 1, 26, 27],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 4, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 13, 8, 8, 14, 8, 15, 8, 16, 9, 17, 18, 8, 8, 1, 9, 15, 8, 9, 19, 8, 20, 1, 9, 14, 21, 9, 22, 14, 9, 1, 23, 24],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 10, 9, 11, 12, 9, 4, 10, 8, 13, 9, 9, 1, 14, 9, 9, 11, 9, 10, 10, 9, 10, 10, 15, 10, 9, 16, 10, 17, 10, 18, 10, 19, 20, 10, 9, 1, 14, 21, 9, 14, 22, 10, 23, 1, 10, 16, 24, 14, 25, 16, 10, 1, 26, 27],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 1, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 9, 1, 22, 23],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 8, 9, 8, 10, 11, 8, 1, 8, 8, 12, 8, 8, 1, 9, 8, 8, 10, 8, 8, 8, 8, 9, 9, 8, 8, 8, 13, 8, 14, 8, 15, 9, 16, 17, 8, 8, 1, 9, 14, 8, 9, 18, 8, 19, 1, 9, 13, 8, 9, 4, 1, 9, 13, 20, 21],
+  #[0, 1, 2, 3, 4, 5, 6, 7, 4, 8, 9, 9, 9, 10, 11, 8, 1, 9, 8, 12, 8, 8, 1, 13, 9, 9, 10, 8, 9, 9, 8, 9, 9, 8, 9, 8, 14, 9, 15, 9, 16, 9, 17, 18, 9, 8, 1, 13, 19, 8, 13, 20, 9, 21, 1, 9, 14, 8, 9, 4, 1, 13, 14, 22, 23]
+]
+def witnessRootIndex (z x : Fin 65) : Nat := (witnessRootIndices[z.val]!)[x.val]!
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootIndexBound (z x : Fin 65) : witnessRootIndex z x < witnessRootCount z := by
+  revert x
+  fin_cases z <;> decide
+def witnessRootChoose (z x : Fin 65) : Fin (witnessRootCount z) :=
+  ⟨witnessRootIndex z x, witnessRootIndexBound z x⟩
+def witnessRootRep (z : Fin 65) (r : Fin (witnessRootCount z)) : Fin 65 :=
+  (witnessRootReps[z.val]!)[r.val]!
+
+def witnessHeadPairTable : Array (Fin 65 × Fin 65) := #[(1, 1), (3, 1), (3, 3), (3, 36), (3, 46), (3, 56), (7, 7), (10, 10), (11, 11), (11, 23), (11, 38), (11, 42), (11, 47), (11, 48), (11, 55), (17, 11), (17, 17), (17, 23), (17, 31), (17, 38), (17, 40), (17, 44), (17, 47), (23, 23), (23, 47), (23, 48), (23, 50), (24, 24), (25, 25), (29, 11), (29, 39), (31, 31), (31, 41), (34, 34), (36, 36), (36, 56), (38, 38), (40, 23), (40, 40), (44, 44), (44, 47), (44, 55), (46, 46), (46, 56), (47, 47), (48, 48), (50, 23), (55, 47), (55, 55), (56, 56), (58, 63), (60, 64)]
+def witnessHeadPair (i : Fin 52) : Fin 65 × Fin 65 := witnessHeadPairTable[i.val]!
+def witnessHeadChooseTable : Array (Array (Fin 52)) := #[
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 11, 0, 0, 0, 0, 12, 13, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 19, 0, 20, 0, 0, 0, 21, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 25, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+]
+def witnessHeadChoose (a b : Fin 65) : Fin 52 := (witnessHeadChooseTable[a.val]!)[b.val]!
+
+def witnessArgPairTable : Array (Fin 65 × Fin 65) := #[(1, 0), (1, 1), (1, 2), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15), (1, 16), (1, 17), (1, 18), (1, 19), (1, 20), (1, 21), (1, 22), (1, 23), (1, 24), (1, 25), (1, 26), (1, 27), (1, 28), (1, 29), (1, 30), (1, 31), (1, 32), (1, 33), (1, 34), (1, 35), (1, 36), (1, 37), (1, 38), (1, 39), (1, 40), (1, 41), (1, 42), (1, 43), (1, 44), (1, 45), (1, 46), (1, 47), (1, 48), (1, 49), (1, 50), (1, 51), (1, 52), (1, 53), (1, 54), (1, 55), (1, 56), (1, 57), (1, 58), (1, 59), (1, 60), (1, 61), (1, 62), (1, 63), (1, 64), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8), (3, 9), (3, 10), (3, 11), (3, 12), (3, 13), (3, 14), (3, 15), (3, 16), (3, 17), (3, 18), (3, 19), (3, 20), (3, 21), (3, 22), (3, 23), (3, 24), (3, 25), (3, 26), (3, 27), (3, 28), (3, 29), (3, 30), (3, 31), (3, 32), (3, 33), (3, 34), (3, 35), (3, 36), (3, 37), (3, 38), (3, 39), (3, 40), (3, 41), (3, 42), (3, 43), (3, 44), (3, 45), (3, 46), (3, 47), (3, 48), (3, 49), (3, 50), (3, 51), (3, 52), (3, 53), (3, 54), (3, 55), (3, 56), (3, 57), (3, 58), (3, 59), (3, 60), (3, 61), (3, 62), (3, 63), (3, 64), (4, 1), (4, 4), (4, 8), (4, 16), (4, 22), (4, 36), (4, 46), (4, 54), (4, 56), (4, 59), (4, 60), (4, 62), (5, 0), (6, 2), (7, 0), (7, 2), (7, 5), (7, 7), (8, 0), (8, 4), (8, 8), (8, 53), (8, 59), (9, 5), (10, 0), (10, 2), (10, 5), (10, 6), (10, 7), (10, 9), (10, 10), (10, 12), (10, 13), (10, 14), (10, 15), (10, 18), (10, 19), (10, 20), (10, 21), (10, 24), (10, 25), (10, 26), (10, 27), (10, 30), (10, 32), (10, 33), (10, 34), (10, 35), (10, 45), (10, 49), (10, 51), (10, 57), (11, 0), (11, 2), (11, 5), (11, 6), (11, 7), (11, 9), (11, 10), (11, 11), (11, 12), (11, 13), (11, 14), (11, 15), (11, 17), (11, 18), (11, 19), (11, 20), (11, 21), (11, 23), (11, 24), (11, 25), (11, 26), (11, 27), (11, 28), (11, 29), (11, 30), (11, 31), (11, 32), (11, 33), (11, 34), (11, 35), (11, 37), (11, 38), (11, 39), (11, 40), (11, 41), (11, 42), (11, 44), (11, 45), (11, 47), (11, 48), (11, 49), (11, 50), (11, 51), (11, 52), (11, 55), (11, 57), (11, 58), (11, 61), (11, 63), (12, 0), (12, 2), (13, 6), (14, 0), (14, 2), (14, 14), (15, 0), (15, 6), (15, 15), (16, 0), (16, 2), (16, 4), (16, 8), (16, 16), (16, 53), (16, 59), (17, 0), (17, 2), (17, 5), (17, 6), (17, 7), (17, 9), (17, 10), (17, 11), (17, 12), (17, 13), (17, 14), (17, 15), (17, 17), (17, 18), (17, 19), (17, 20), (17, 21), (17, 23), (17, 24), (17, 25), (17, 26), (17, 27), (17, 28), (17, 29), (17, 30), (17, 31), (17, 32), (17, 33), (17, 34), (17, 35), (17, 37), (17, 38), (17, 39), (17, 40), (17, 41), (17, 42), (17, 44), (17, 45), (17, 47), (17, 48), (17, 49), (17, 50), (17, 51), (17, 52), (17, 55), (17, 57), (17, 58), (17, 61), (17, 63), (18, 7), (19, 0), (19, 5), (20, 9), (20, 10), (20, 11), (20, 12), (20, 15), (20, 17), (20, 18), (20, 20), (20, 21), (20, 23), (20, 24), (20, 25), (20, 27), (20, 28), (20, 29), (20, 30), (20, 31), (20, 32), (20, 33), (20, 34), (20, 35), (20, 37), (20, 39), (20, 41), (20, 44), (20, 45), (20, 47), (20, 49), (20, 50), (20, 52), (20, 55), (20, 57), (20, 58), (20, 61), (21, 0), (21, 9), (21, 18), (21, 21), (22, 0), (22, 2), (22, 4), (22, 5), (22, 7), (22, 8), (22, 16), (22, 22), (22, 53), (22, 59), (23, 0), (23, 2), (23, 5), (23, 6), (23, 7), (23, 9), (23, 10), (23, 11), (23, 12), (23, 13), (23, 14), (23, 15), (23, 17), (23, 18), (23, 19), (23, 20), (23, 21), (23, 23), (23, 24), (23, 25), (23, 26), (23, 27), (23, 28), (23, 29), (23, 30), (23, 31), (23, 32), (23, 33), (23, 34), (23, 35), (23, 37), (23, 38), (23, 39), (23, 40), (23, 41), (23, 42), (23, 44), (23, 45), (23, 47), (23, 48), (23, 49), (23, 50), (23, 51), (23, 52), (23, 55), (23, 57), (23, 58), (23, 61), (23, 63), (24, 0), (24, 6), (24, 12), (24, 15), (24, 24), (25, 0), (25, 6), (25, 13), (25, 25), (25, 27), (26, 13), (26, 26), (27, 0), (27, 13), (27, 27), (28, 2), (28, 6), (28, 28), (28, 38), (28, 48), (29, 0), (29, 2), (29, 14), (30, 14), (31, 0), (31, 2), (31, 14), (32, 0), (32, 7), (33, 19), (34, 0), (34, 9), (34, 18), (34, 19), (34, 21), (34, 32), (34, 34), (35, 0), (35, 20), (35, 26), (35, 30), (35, 33), (35, 35), (35, 45), (35, 49), (35, 51), (35, 57), (36, 0), (36, 1), (36, 2), (36, 4), (36, 5), (36, 6), (36, 7), (36, 8), (36, 9), (36, 10), (36, 11), (36, 12), (36, 13), (36, 14), (36, 15), (36, 16), (36, 17), (36, 18), (36, 19), (36, 20), (36, 21), (36, 22), (36, 23), (36, 24), (36, 25), (36, 26), (36, 27), (36, 28), (36, 29), (36, 30), (36, 31), (36, 32), (36, 33), (36, 34), (36, 35), (36, 36), (36, 37), (36, 38), (36, 39), (36, 40), (36, 41), (36, 42), (36, 43), (36, 44), (36, 45), (36, 46), (36, 47), (36, 48), (36, 49), (36, 50), (36, 51), (36, 52), (36, 53), (36, 54), (36, 55), (36, 56), (36, 57), (36, 58), (36, 59), (36, 60), (36, 61), (36, 62), (36, 63), (36, 64), (37, 0), (37, 28), (37, 38), (37, 48), (38, 0), (38, 2), (38, 6), (38, 28), (38, 38), (38, 48), (39, 0), (39, 29), (40, 0), (40, 2), (40, 14), (41, 14), (41, 31), (42, 2), (42, 6), (42, 9), (42, 13), (42, 18), (42, 19), (42, 20), (42, 26), (42, 30), (42, 33), (42, 45), (42, 49), (42, 51), (42, 57), (43, 4), (43, 19), (43, 53), (43, 59), (44, 0), (44, 2), (44, 6), (44, 13), (44, 26), (44, 28), (44, 38), (44, 48), (45, 38), (45, 48), (46, 0), (46, 1), (46, 2), (46, 4), (46, 6), (46, 8), (46, 13), (46, 16), (46, 22), (46, 26), (46, 28), (46, 36), (46, 38), (46, 43), (46, 44), (46, 46), (46, 47), (46, 48), (46, 53), (46, 54), (46, 55), (46, 56), (46, 59), (46, 60), (46, 62), (46, 64), (47, 0), (47, 2), (47, 5), (47, 6), (47, 7), (47, 9), (47, 10), (47, 11), (47, 12), (47, 13), (47, 14), (47, 15), (47, 17), (47, 18), (47, 19), (47, 20), (47, 21), (47, 23), (47, 24), (47, 25), (47, 26), (47, 27), (47, 28), (47, 29), (47, 30), (47, 31), (47, 32), (47, 33), (47, 34), (47, 35), (47, 37), (47, 38), (47, 39), (47, 40), (47, 41), (47, 42), (47, 44), (47, 45), (47, 47), (47, 48), (47, 49), (47, 50), (47, 51), (47, 52), (47, 55), (47, 57), (47, 58), (47, 61), (47, 63), (48, 0), (48, 2), (48, 6), (48, 28), (48, 38), (48, 48), (49, 40), (50, 0), (50, 2), (50, 14), (50, 40), (51, 42), (52, 0), (52, 42), (53, 43), (54, 0), (54, 43), (55, 0), (55, 2), (55, 6), (55, 13), (55, 26), (55, 28), (55, 38), (55, 44), (55, 47), (55, 48), (55, 55), (56, 0), (56, 1), (56, 2), (56, 4), (56, 5), (56, 6), (56, 7), (56, 8), (56, 9), (56, 10), (56, 11), (56, 12), (56, 13), (56, 14), (56, 15), (56, 16), (56, 17), (56, 18), (56, 19), (56, 20), (56, 21), (56, 22), (56, 23), (56, 24), (56, 25), (56, 26), (56, 27), (56, 28), (56, 29), (56, 30), (56, 31), (56, 32), (56, 33), (56, 34), (56, 35), (56, 36), (56, 37), (56, 38), (56, 39), (56, 40), (56, 41), (56, 42), (56, 43), (56, 44), (56, 45), (56, 46), (56, 47), (56, 48), (56, 49), (56, 50), (56, 51), (56, 52), (56, 53), (56, 54), (56, 55), (56, 56), (56, 57), (56, 58), (56, 59), (56, 60), (56, 61), (56, 62), (56, 63), (56, 64), (57, 51), (57, 63), (58, 0), (58, 51), (58, 63), (59, 53), (59, 64), (60, 0), (60, 53), (60, 64), (61, 42), (61, 57), (62, 42), (62, 43), (62, 57), (62, 59), (63, 51), (63, 57), (63, 63), (64, 51), (64, 53), (64, 57), (64, 59), (64, 63), (64, 64)]
+def witnessArgPair (i : Fin 744) : Fin 65 × Fin 65 := witnessArgPairTable[i.val]!
+def witnessArgChooseTable : Array (Array (Fin 744)) := #[
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63],
+  #[64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129],
+  #[0, 130, 0, 0, 131, 0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 133, 0, 0, 0, 0, 0, 134, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 135, 0, 0, 0, 0, 0, 0, 0, 0, 0, 136, 0, 0, 0, 0, 0, 0, 0, 137, 0, 138, 0, 0, 139, 140, 0, 141, 0, 0],
+  #[142, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 143, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[144, 0, 145, 0, 0, 146, 0, 147, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[148, 0, 0, 0, 149, 0, 0, 0, 150, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 151, 0, 0, 0, 0, 0, 152, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 153, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[154, 0, 155, 0, 0, 156, 157, 158, 0, 159, 160, 0, 161, 162, 163, 164, 0, 0, 165, 166, 167, 168, 0, 0, 169, 170, 171, 172, 0, 0, 173, 0, 174, 175, 176, 177, 0, 0, 0, 0, 0, 0, 0, 0, 0, 178, 0, 0, 0, 179, 0, 180, 0, 0, 0, 0, 0, 181, 0, 0, 0, 0, 0, 0, 0],
+  #[182, 0, 183, 0, 0, 184, 185, 186, 0, 187, 188, 189, 190, 191, 192, 193, 0, 194, 195, 196, 197, 198, 0, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 0, 212, 213, 214, 215, 216, 217, 0, 218, 219, 0, 220, 221, 222, 223, 224, 225, 0, 0, 226, 0, 227, 228, 0, 0, 229, 0, 230, 0],
+  #[231, 0, 232, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 233, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[234, 0, 235, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 236, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[237, 0, 0, 0, 0, 0, 238, 0, 0, 0, 0, 0, 0, 0, 0, 239, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[240, 0, 241, 0, 242, 0, 0, 0, 243, 0, 0, 0, 0, 0, 0, 0, 244, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 245, 0, 0, 0, 0, 0, 246, 0, 0, 0, 0, 0],
+  #[247, 0, 248, 0, 0, 249, 250, 251, 0, 252, 253, 254, 255, 256, 257, 258, 0, 259, 260, 261, 262, 263, 0, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 0, 277, 278, 279, 280, 281, 282, 0, 283, 284, 0, 285, 286, 287, 288, 289, 290, 0, 0, 291, 0, 292, 293, 0, 0, 294, 0, 295, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 296, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[297, 0, 0, 0, 0, 298, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 299, 300, 301, 302, 0, 0, 303, 0, 304, 305, 0, 306, 307, 0, 308, 309, 310, 0, 311, 312, 313, 314, 315, 316, 317, 318, 319, 0, 320, 0, 321, 0, 322, 0, 0, 323, 324, 0, 325, 0, 326, 327, 0, 328, 0, 0, 329, 0, 330, 331, 0, 0, 332, 0, 0, 0],
+  #[333, 0, 0, 0, 0, 0, 0, 0, 0, 334, 0, 0, 0, 0, 0, 0, 0, 0, 335, 0, 0, 336, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[337, 0, 338, 0, 339, 340, 0, 341, 342, 0, 0, 0, 0, 0, 0, 0, 343, 0, 0, 0, 0, 0, 344, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 345, 0, 0, 0, 0, 0, 346, 0, 0, 0, 0, 0],
+  #[347, 0, 348, 0, 0, 349, 350, 351, 0, 352, 353, 354, 355, 356, 357, 358, 0, 359, 360, 361, 362, 363, 0, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 0, 377, 378, 379, 380, 381, 382, 0, 383, 384, 0, 385, 386, 387, 388, 389, 390, 0, 0, 391, 0, 392, 393, 0, 0, 394, 0, 395, 0],
+  #[396, 0, 0, 0, 0, 0, 397, 0, 0, 0, 0, 0, 398, 0, 0, 399, 0, 0, 0, 0, 0, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[401, 0, 0, 0, 0, 0, 402, 0, 0, 0, 0, 0, 0, 403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 404, 0, 405, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 406, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 407, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[408, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 409, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 410, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 411, 0, 0, 0, 412, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 413, 0, 0, 0, 0, 0, 0, 0, 0, 0, 414, 0, 0, 0, 0, 0, 0, 0, 0, 0, 415, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[416, 0, 417, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 418, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 419, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[420, 0, 421, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 422, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[423, 0, 0, 0, 0, 0, 0, 424, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 425, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[426, 0, 0, 0, 0, 0, 0, 0, 0, 427, 0, 0, 0, 0, 0, 0, 0, 0, 428, 429, 0, 430, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 431, 0, 432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[433, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 434, 0, 0, 0, 0, 0, 435, 0, 0, 0, 436, 0, 0, 437, 0, 438, 0, 0, 0, 0, 0, 0, 0, 0, 0, 439, 0, 0, 0, 440, 0, 441, 0, 0, 0, 0, 0, 442, 0, 0, 0, 0, 0, 0, 0],
+  #[443, 444, 445, 0, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506],
+  #[507, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 508, 0, 0, 0, 0, 0, 0, 0, 0, 0, 509, 0, 0, 0, 0, 0, 0, 0, 0, 0, 510, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[511, 0, 512, 0, 0, 0, 513, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 514, 0, 0, 0, 0, 0, 0, 0, 0, 0, 515, 0, 0, 0, 0, 0, 0, 0, 0, 0, 516, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[517, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 518, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[519, 0, 520, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 521, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 522, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 523, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 524, 0, 0, 0, 525, 0, 0, 526, 0, 0, 0, 527, 0, 0, 0, 0, 528, 529, 530, 0, 0, 0, 0, 0, 531, 0, 0, 0, 532, 0, 0, 533, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 534, 0, 0, 0, 535, 0, 536, 0, 0, 0, 0, 0, 537, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 538, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 539, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 540, 0, 0, 0, 0, 0, 541, 0, 0, 0, 0, 0],
+  #[542, 0, 543, 0, 0, 0, 544, 0, 0, 0, 0, 0, 0, 545, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 546, 0, 547, 0, 0, 0, 0, 0, 0, 0, 0, 0, 548, 0, 0, 0, 0, 0, 0, 0, 0, 0, 549, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 550, 0, 0, 0, 0, 0, 0, 0, 0, 0, 551, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[552, 553, 554, 0, 555, 0, 556, 0, 557, 0, 0, 0, 0, 558, 0, 0, 559, 0, 0, 0, 0, 0, 560, 0, 0, 0, 561, 0, 562, 0, 0, 0, 0, 0, 0, 0, 563, 0, 564, 0, 0, 0, 0, 565, 566, 0, 567, 568, 569, 0, 0, 0, 0, 570, 571, 572, 573, 0, 0, 574, 575, 0, 576, 0, 577],
+  #[578, 0, 579, 0, 0, 580, 581, 582, 0, 583, 584, 585, 586, 587, 588, 589, 0, 590, 591, 592, 593, 594, 0, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 0, 608, 609, 610, 611, 612, 613, 0, 614, 615, 0, 616, 617, 618, 619, 620, 621, 0, 0, 622, 0, 623, 624, 0, 0, 625, 0, 626, 0],
+  #[627, 0, 628, 0, 0, 0, 629, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 630, 0, 0, 0, 0, 0, 0, 0, 0, 0, 631, 0, 0, 0, 0, 0, 0, 0, 0, 0, 632, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 633, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[634, 0, 635, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 636, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 637, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 638, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[639, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 641, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[642, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 643, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[644, 0, 645, 0, 0, 0, 646, 0, 0, 0, 0, 0, 0, 647, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 648, 0, 649, 0, 0, 0, 0, 0, 0, 0, 0, 0, 650, 0, 0, 0, 0, 0, 651, 0, 0, 652, 653, 0, 0, 0, 0, 0, 0, 654, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  #[655, 656, 657, 0, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 719, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 720, 0],
+  #[721, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 722, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 723, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 724, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 725],
+  #[726, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 727, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 728],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 729, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 730, 0, 0, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 731, 732, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 733, 0, 734, 0, 0, 0, 0, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 735, 0, 0, 0, 0, 0, 736, 0, 0, 0, 0, 0, 737, 0],
+  #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 738, 0, 739, 0, 0, 0, 740, 0, 741, 0, 0, 0, 742, 743]
+]
+def witnessArgChoose (a b : Fin 65) : Fin 744 := (witnessArgChooseTable[a.val]!)[b.val]!
+
+end CompactParallel
+end Lemora.PureS

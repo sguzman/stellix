@@ -1,0 +1,33 @@
+{
+  "status": "staged for isolated kernel CI; no result claimed yet",
+  "checkpoint_branch": "research/frontier14",
+  "checkpoint_commit": "c1f3122f2f891b9a5fb8aaf6d85cf9ebb2ff642e",
+  "certificate_source_commit": "6e7458c6be6a3603ab4249d157f67abc38de5f9e",
+  "certificate_artifact_run": 46283958333,
+  "block_size": 128,
+  "proof_modules": {
+    "case74": {
+      "graph_blob": "e607c9e677189e06e999b66e2a8a311730c998d1",
+      "rows_blob": "5f205950128812fe247aa3e30852b42c09c034da",
+      "proof_blob": "4d2ff9bf721f7b507d387ced3845e4cb7e569e62",
+      "graph_nodes": 20461,
+      "proof_rows": 15826,
+      "row_blocks": 124,
+      "label_blocks": 160,
+      "total_block_checks": 284
+    },
+    "case75": {
+      "graph_blob": "272dc18a3d6b262f86747a1d1cc00c5c29801eab",
+      "rows_blob": "8e554a5089807fa34e236acb5be0b1805a161b44",
+      "proof_blob": "a79ed66bed9a788573d03a4508671d8c3ca495a3",
+      "graph_nodes": 16438,
+      "proof_rows": 12603,
+      "row_blocks": 99,
+      "label_blocks": 129,
+      "total_block_checks": 228
+    }
+  },
+  "workflow_shards": 6,
+  "check_group_size": 4,
+  "total_check_groups": 129
+}

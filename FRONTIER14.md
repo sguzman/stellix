@@ -1,5 +1,31 @@
 # W2-CL — Fourteen-leaf frontier
 
+# W2-DU — resumed compressed-witness kernel replay (2026-11-30)
+
+The owner resumed the campaign after the migration pause. The remaining
+recorded task is case74 and case75, not a larger leaf frontier. Their source
+graph, proof rows and reflected-protection drafts are preserved in
+`compact-witnesses/`. The exact case74 graph/row blobs match the successful
+large-data pilot at `research/frontier14-compact` commit
+`243706395d33b487b36a5a05b9437458eb5d1d3c`; the required imported compact
+certificate artifacts from run 46283958333 were checked and remain available.
+
+An isolated branch based on the paused checkpoint stages reproducible
+128-entry kernel checks: 124 row and 160 label blocks for case74, 99 row and
+129 label blocks for case75. Six CI shards compile the blocks, followed by
+aggregate reflected-protection proofs for both exact inputs. The manifest pins
+source blobs and block accounting. This is staged work only; no CI result or
+additional kernel-verified residual is claimed until the final proof modules
+and their axiom logs pass. At resume, 115/183 residuals were kernel verified,
+with 66 explicit and two compressed residuals pending.
+
+Next: inspect the pushed workflow's data compilation, every block shard, and
+both aggregate theorem audits. If successful, update the verified count and
+resume the existing explicit backlog. If a block or final theorem fails,
+retain exact logs, repair only the identified issue, and rerun that bounded
+scope. Do not expand the frontier or infer exposure/protection from a partial
+module result.
+
 ## Exact finite sweep
 
 <badge color="success">Exhaustive enumeration completed</badge>

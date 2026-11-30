@@ -1,0 +1,36 @@
+import CompactBase
+namespace Lemora.PureS
+namespace CompactParallel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow15 : ∀ (r : Fin (witnessRootCount 15)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 15 r)) y) 15)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 15 r) 15) (witnessMachineOp y 15)) := by decide
+#print axioms witnessRootRow15
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow16 : ∀ (r : Fin (witnessRootCount 16)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 16 r)) y) 16)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 16 r) 16) (witnessMachineOp y 16)) := by decide
+#print axioms witnessRootRow16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow17 : ∀ (r : Fin (witnessRootCount 17)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 17 r)) y) 17)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 17 r) 17) (witnessMachineOp y 17)) := by decide
+#print axioms witnessRootRow17
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow18 : ∀ (r : Fin (witnessRootCount 18)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 18 r)) y) 18)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 18 r) 18) (witnessMachineOp y 18)) := by decide
+#print axioms witnessRootRow18
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootRow19 : ∀ (r : Fin (witnessRootCount 19)) (y : Fin 65),
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep 19 r)) y) 19)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep 19 r) 19) (witnessMachineOp y 19)) := by decide
+#print axioms witnessRootRow19
+
+end CompactParallel
+end Lemora.PureS

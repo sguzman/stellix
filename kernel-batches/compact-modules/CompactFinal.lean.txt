@@ -1,0 +1,328 @@
+import CompactCoverage
+import CompactRoot0
+import CompactRoot5
+import CompactRoot10
+import CompactRoot15
+import CompactRoot20
+import CompactRoot25
+import CompactRoot30
+import CompactRoot35
+import CompactRoot40
+import CompactRoot45
+import CompactRoot50
+import CompactRoot55
+import CompactRoot60
+import CompactHead0
+import CompactArg0
+import CompactArg5
+import CompactArg10
+import CompactArg15
+import CompactArg20
+import CompactArg25
+import CompactArg30
+import CompactArg35
+import CompactArg40
+import CompactArg45
+import CompactArg50
+import CompactArg55
+import CompactArg60
+namespace Lemora.PureS
+namespace CompactParallel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootChecked (z : Fin 65) (r : Fin (witnessRootCount z)) (y : Fin 65) :
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 (witnessRootRep z r)) y) z)
+      (witnessMachineOp (witnessMachineOp (witnessRootRep z r) z) (witnessMachineOp y z)) := by
+  revert r y
+  fin_cases z
+  · exact witnessRootRow0
+  · exact witnessRootRow1
+  · exact witnessRootRow2
+  · exact witnessRootRow3
+  · exact witnessRootRow4
+  · exact witnessRootRow5
+  · exact witnessRootRow6
+  · exact witnessRootRow7
+  · exact witnessRootRow8
+  · exact witnessRootRow9
+  · exact witnessRootRow10
+  · exact witnessRootRow11
+  · exact witnessRootRow12
+  · exact witnessRootRow13
+  · exact witnessRootRow14
+  · exact witnessRootRow15
+  · exact witnessRootRow16
+  · exact witnessRootRow17
+  · exact witnessRootRow18
+  · exact witnessRootRow19
+  · exact witnessRootRow20
+  · exact witnessRootRow21
+  · exact witnessRootRow22
+  · exact witnessRootRow23
+  · exact witnessRootRow24
+  · exact witnessRootRow25
+  · exact witnessRootRow26
+  · exact witnessRootRow27
+  · exact witnessRootRow28
+  · exact witnessRootRow29
+  · exact witnessRootRow30
+  · exact witnessRootRow31
+  · exact witnessRootRow32
+  · exact witnessRootRow33
+  · exact witnessRootRow34
+  · exact witnessRootRow35
+  · exact witnessRootRow36
+  · exact witnessRootRow37
+  · exact witnessRootRow38
+  · exact witnessRootRow39
+  · exact witnessRootRow40
+  · exact witnessRootRow41
+  · exact witnessRootRow42
+  · exact witnessRootRow43
+  · exact witnessRootRow44
+  · exact witnessRootRow45
+  · exact witnessRootRow46
+  · exact witnessRootRow47
+  · exact witnessRootRow48
+  · exact witnessRootRow49
+  · exact witnessRootRow50
+  · exact witnessRootRow51
+  · exact witnessRootRow52
+  · exact witnessRootRow53
+  · exact witnessRootRow54
+  · exact witnessRootRow55
+  · exact witnessRootRow56
+  · exact witnessRootRow57
+  · exact witnessRootRow58
+  · exact witnessRootRow59
+  · exact witnessRootRow60
+  · exact witnessRootRow61
+  · exact witnessRootRow62
+  · exact witnessRootRow63
+  · exact witnessRootRow64
+
+theorem witnessMachineRoot (x y z : Fin 65) :
+    witnessMachineHead (witnessMachineOp (witnessMachineOp (witnessMachineOp 0 x) y) z)
+      (witnessMachineOp (witnessMachineOp x z) (witnessMachineOp y z)) :=
+  root_of_representatives 0 witnessMachineOp witnessMachineHead
+    (fun z => Fin (witnessRootCount z)) witnessRootRep witnessRootChoose
+    witnessRootSigS witnessRootSigZ witnessRootChecked x y z
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessHeadChecked (i : Fin 52) (r : Fin 65) : witnessMachineHead (witnessMachineOp (witnessHeadPair i).1 r) (witnessMachineOp (witnessHeadPair i).2 r) := by
+  revert i
+  fin_cases r
+  · exact witnessHeadCheckRow0
+  · exact witnessHeadCheckRow1
+  · exact witnessHeadCheckRow2
+  · exact witnessHeadCheckRow3
+  · exact witnessHeadCheckRow4
+  · exact witnessHeadCheckRow5
+  · exact witnessHeadCheckRow6
+  · exact witnessHeadCheckRow7
+  · exact witnessHeadCheckRow8
+  · exact witnessHeadCheckRow9
+  · exact witnessHeadCheckRow10
+  · exact witnessHeadCheckRow11
+  · exact witnessHeadCheckRow12
+  · exact witnessHeadCheckRow13
+  · exact witnessHeadCheckRow14
+  · exact witnessHeadCheckRow15
+  · exact witnessHeadCheckRow16
+  · exact witnessHeadCheckRow17
+  · exact witnessHeadCheckRow18
+  · exact witnessHeadCheckRow19
+  · exact witnessHeadCheckRow20
+  · exact witnessHeadCheckRow21
+  · exact witnessHeadCheckRow22
+  · exact witnessHeadCheckRow23
+  · exact witnessHeadCheckRow24
+  · exact witnessHeadCheckRow25
+  · exact witnessHeadCheckRow26
+  · exact witnessHeadCheckRow27
+  · exact witnessHeadCheckRow28
+  · exact witnessHeadCheckRow29
+  · exact witnessHeadCheckRow30
+  · exact witnessHeadCheckRow31
+  · exact witnessHeadCheckRow32
+  · exact witnessHeadCheckRow33
+  · exact witnessHeadCheckRow34
+  · exact witnessHeadCheckRow35
+  · exact witnessHeadCheckRow36
+  · exact witnessHeadCheckRow37
+  · exact witnessHeadCheckRow38
+  · exact witnessHeadCheckRow39
+  · exact witnessHeadCheckRow40
+  · exact witnessHeadCheckRow41
+  · exact witnessHeadCheckRow42
+  · exact witnessHeadCheckRow43
+  · exact witnessHeadCheckRow44
+  · exact witnessHeadCheckRow45
+  · exact witnessHeadCheckRow46
+  · exact witnessHeadCheckRow47
+  · exact witnessHeadCheckRow48
+  · exact witnessHeadCheckRow49
+  · exact witnessHeadCheckRow50
+  · exact witnessHeadCheckRow51
+  · exact witnessHeadCheckRow52
+  · exact witnessHeadCheckRow53
+  · exact witnessHeadCheckRow54
+  · exact witnessHeadCheckRow55
+  · exact witnessHeadCheckRow56
+  · exact witnessHeadCheckRow57
+  · exact witnessHeadCheckRow58
+  · exact witnessHeadCheckRow59
+  · exact witnessHeadCheckRow60
+  · exact witnessHeadCheckRow61
+  · exact witnessHeadCheckRow62
+  · exact witnessHeadCheckRow63
+  · exact witnessHeadCheckRow64
+theorem witnessMachineHeadLeft (a b r : Fin 65) : witnessMachineHead a b → witnessMachineHead (witnessMachineOp a r) (witnessMachineOp b r) :=
+  headLeft_of_pairs witnessMachineOp witnessMachineHead witnessHeadPair witnessHeadChoose witnessHeadCover witnessHeadChecked a b r
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgChecked (i : Fin 744) (r : Fin 65) : witnessMachineArg (witnessMachineOp (witnessArgPair i).1 r) (witnessArgPair i).2 := by
+  revert i
+  fin_cases r
+  · exact witnessArgCheckRow0
+  · exact witnessArgCheckRow1
+  · exact witnessArgCheckRow2
+  · exact witnessArgCheckRow3
+  · exact witnessArgCheckRow4
+  · exact witnessArgCheckRow5
+  · exact witnessArgCheckRow6
+  · exact witnessArgCheckRow7
+  · exact witnessArgCheckRow8
+  · exact witnessArgCheckRow9
+  · exact witnessArgCheckRow10
+  · exact witnessArgCheckRow11
+  · exact witnessArgCheckRow12
+  · exact witnessArgCheckRow13
+  · exact witnessArgCheckRow14
+  · exact witnessArgCheckRow15
+  · exact witnessArgCheckRow16
+  · exact witnessArgCheckRow17
+  · exact witnessArgCheckRow18
+  · exact witnessArgCheckRow19
+  · exact witnessArgCheckRow20
+  · exact witnessArgCheckRow21
+  · exact witnessArgCheckRow22
+  · exact witnessArgCheckRow23
+  · exact witnessArgCheckRow24
+  · exact witnessArgCheckRow25
+  · exact witnessArgCheckRow26
+  · exact witnessArgCheckRow27
+  · exact witnessArgCheckRow28
+  · exact witnessArgCheckRow29
+  · exact witnessArgCheckRow30
+  · exact witnessArgCheckRow31
+  · exact witnessArgCheckRow32
+  · exact witnessArgCheckRow33
+  · exact witnessArgCheckRow34
+  · exact witnessArgCheckRow35
+  · exact witnessArgCheckRow36
+  · exact witnessArgCheckRow37
+  · exact witnessArgCheckRow38
+  · exact witnessArgCheckRow39
+  · exact witnessArgCheckRow40
+  · exact witnessArgCheckRow41
+  · exact witnessArgCheckRow42
+  · exact witnessArgCheckRow43
+  · exact witnessArgCheckRow44
+  · exact witnessArgCheckRow45
+  · exact witnessArgCheckRow46
+  · exact witnessArgCheckRow47
+  · exact witnessArgCheckRow48
+  · exact witnessArgCheckRow49
+  · exact witnessArgCheckRow50
+  · exact witnessArgCheckRow51
+  · exact witnessArgCheckRow52
+  · exact witnessArgCheckRow53
+  · exact witnessArgCheckRow54
+  · exact witnessArgCheckRow55
+  · exact witnessArgCheckRow56
+  · exact witnessArgCheckRow57
+  · exact witnessArgCheckRow58
+  · exact witnessArgCheckRow59
+  · exact witnessArgCheckRow60
+  · exact witnessArgCheckRow61
+  · exact witnessArgCheckRow62
+  · exact witnessArgCheckRow63
+  · exact witnessArgCheckRow64
+theorem witnessMachineArgEarlier (a b r : Fin 65) : witnessMachineArg a b → witnessMachineArg (witnessMachineOp a r) b :=
+  argEarlier_of_pairs witnessMachineOp witnessMachineArg witnessArgPair witnessArgChoose witnessArgCover witnessArgChecked a b r
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def witnessMachine : ObservationCertificate (Fin 65) where
+  s0 := 0
+  h0 := 1
+  op := witnessMachineOp
+  headRel := witnessMachineHead
+  argRel := witnessMachineArg
+  bad := witnessMachineBad
+  accept := witnessMachineAccept
+  root := witnessMachineRoot
+  headLeft := witnessMachineHeadLeft
+  argLast := by decide
+  argEarlier := witnessMachineArgEarlier
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def case14Nodes : Array Node := #[.s, .hole, .app 0 0, .app 0 2, .app 0 3, .app 0 4, .app 5 4, .app 6 3, .app 7 1, .app 0 8, .app 4 3, .app 10 10, .app 11 1, .app 0 12]
+def case14Rows : Array Row := #[⟨0, 0, .s⟩, ⟨2, 2, .app 0 0⟩, ⟨3, 3, .app 0 1⟩, ⟨4, 4, .app 0 2⟩, ⟨7, 11, .root 3 3 2 0 5 6 10 10⟩, ⟨1, 1, .hole⟩, ⟨8, 12, .app 4 5⟩, ⟨9, 13, .app 0 6⟩]
+def case14Labels : Array (Fin 65) := #[0, 1, 2, 6, 13, 26, 17, 17, 3, 3, 28, 38, 46, 4]
+def case14Graph (i : Nat) : Node := case14Nodes[i]!
+def case14Proofs (i : Nat) : Row := case14Rows[i]!
+def case14Label (i : Nat) : Fin 65 := case14Labels[i]!
+def case14Input : Template := (.app .s (.app (.app (.app (.app .s (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s .s))) (.hole 0)))
+
+-- Prove denotation of the small start by local equations only.
+theorem case14Node0 : denote case14Graph 0 = .s :=
+  denote_s (by decide)
+theorem case14Node2 : denote case14Graph 2 = (.app .s .s) := by
+  rw [denote_app (g := case14Graph) (i := 2) (l := 0) (r := 0) (by decide), case14Node0]
+theorem case14Node3 : denote case14Graph 3 = (.app .s (.app .s .s)) := by
+  rw [denote_app (g := case14Graph) (i := 3) (l := 0) (r := 2) (by decide), case14Node0, case14Node2]
+theorem case14Node4 : denote case14Graph 4 = (.app .s (.app .s (.app .s .s))) := by
+  rw [denote_app (g := case14Graph) (i := 4) (l := 0) (r := 3) (by decide), case14Node0, case14Node3]
+theorem case14Node5 : denote case14Graph 5 = (.app .s (.app .s (.app .s (.app .s .s)))) := by
+  rw [denote_app (g := case14Graph) (i := 5) (l := 0) (r := 4) (by decide), case14Node0, case14Node4]
+theorem case14Node6 : denote case14Graph 6 = (.app (.app .s (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s (.app .s .s)))) := by
+  rw [denote_app (g := case14Graph) (i := 6) (l := 5) (r := 4) (by decide), case14Node5, case14Node4]
+theorem case14Node7 : denote case14Graph 7 = (.app (.app (.app .s (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s .s))) := by
+  rw [denote_app (g := case14Graph) (i := 7) (l := 6) (r := 3) (by decide), case14Node6, case14Node3]
+theorem case14Node1 : denote case14Graph 1 = (.hole 0) :=
+  denote_hole (by decide)
+theorem case14Node8 : denote case14Graph 8 = (.app (.app (.app (.app .s (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s .s))) (.hole 0)) := by
+  rw [denote_app (g := case14Graph) (i := 8) (l := 7) (r := 1) (by decide), case14Node7, case14Node1]
+theorem case14Node9 : denote case14Graph 9 = (.app .s (.app (.app (.app (.app .s (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s (.app .s .s)))) (.app .s (.app .s .s))) (.hole 0))) := by
+  rw [denote_app (g := case14Graph) (i := 9) (l := 0) (r := 8) (by decide), case14Node0, case14Node8]
+
+theorem case14_rows : ∀ i, i < 8 → rowCheck case14Graph case14Proofs 14 i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 8 (by decide) i (Nat.zero_le _) (by simpa using hi)
+
+theorem case14_labels : ∀ i, i < 14 → labelCheck witnessMachine case14Graph case14Label i = true := by
+  intro i hi
+  exact checkRange_sound _ 0 14 (by decide) i (Nat.zero_le _) (by simpa using hi)
+
+theorem case14_protected : PermanentlyProtected case14Input := by
+  exact reflected_protection witnessMachine case14Graph case14Proofs case14Label
+    14 8 9 13 [7] case14_rows case14_labels (by decide) (by decide)
+    (by change witnessMachineAccept (case14Label 13); decide) case14Input case14Node9
+
+-- Deliberate false chain and invalid node label controls.
+example : checkChain case14Proofs 8 9 13 [] = false := by decide
+example : labelCheck witnessMachine case14Graph (fun i => if i = 0 then 1 else case14Label i) 0 = false := by decide
+end CompactParallel
+#print axioms CompactParallel.witnessMachine
+#print axioms CompactParallel.case14_protected
+
+
+end Lemora.PureS

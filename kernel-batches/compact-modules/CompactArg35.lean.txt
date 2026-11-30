@@ -1,0 +1,26 @@
+import CompactBase
+namespace Lemora.PureS
+namespace CompactParallel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCheckRow35 : ∀ i : Fin 744, witnessMachineArg (witnessMachineOp (witnessArgPair i).1 35) (witnessArgPair i).2 := by decide
+#print axioms witnessArgCheckRow35
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCheckRow36 : ∀ i : Fin 744, witnessMachineArg (witnessMachineOp (witnessArgPair i).1 36) (witnessArgPair i).2 := by decide
+#print axioms witnessArgCheckRow36
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCheckRow37 : ∀ i : Fin 744, witnessMachineArg (witnessMachineOp (witnessArgPair i).1 37) (witnessArgPair i).2 := by decide
+#print axioms witnessArgCheckRow37
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCheckRow38 : ∀ i : Fin 744, witnessMachineArg (witnessMachineOp (witnessArgPair i).1 38) (witnessArgPair i).2 := by decide
+#print axioms witnessArgCheckRow38
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCheckRow39 : ∀ i : Fin 744, witnessMachineArg (witnessMachineOp (witnessArgPair i).1 39) (witnessArgPair i).2 := by decide
+#print axioms witnessArgCheckRow39
+
+end CompactParallel
+end Lemora.PureS
