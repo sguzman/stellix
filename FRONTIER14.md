@@ -15,7 +15,10 @@ claimed as Lean-proved. Final-only run 46491929431 imported all artifacts but
 hit Lean's recursion-depth limit while elaborating the finite-index aggregate
 row/label lemmas, before reaching `case74_protected`. The assembler now gives
 those aggregate lemmas the same high recursion-depth and unlimited-heartbeat
-options used by the individual checks; the proof claim still awaits a rerun.
+options used by the individual checks, but run 46492590336 repeated the same
+failure. The issue is the single 124/160-way `interval_cases` proof term. The
+assembler now divides block lemmas into chunks of at most 16; the proof claim
+still awaits a rerun.
 
 # W2-DU — resumed compressed-witness kernel replay (2026-11-30)
 
