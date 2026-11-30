@@ -9,5 +9,7 @@ for task in $(seq 0 128); do
   if (( task < 71 )); then case_id=74; group="$task"
   else case_id=75; group=$((task - 71)); fi
   bash "$src/assemble-check.sh" "$case_id" "$group"
-  bash "$src/compile.sh" "CompactCase${case_id}Checks$(printf '%02d' "$group")"
+  name="CompactCase${case_id}Checks$(printf '%02d' "$group")"
+  cp "$root/.workspace/compact-modules/$name.lean" "$src/$name.lean.txt"
+  bash "$src/compile.sh" "$name"
 done

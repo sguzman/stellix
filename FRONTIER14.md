@@ -26,6 +26,13 @@ retain exact logs, repair only the identified issue, and rerun that bounded
 scope. Do not expand the frontier or infer exposure/protection from a partial
 module result.
 
+First resumed workflow run 46473991865 compiled both case data modules, then
+all six check shards exited before Lean elaboration because generated source
+was not copied to the established compiler wrapper's expected source path.
+This is a script-path failure, not a check result. The wrapper is corrected;
+rerun and require every block and both aggregate theorem audits before changing
+the 115/183 verified count.
+
 ## Exact finite sweep
 
 <badge color="success">Exhaustive enumeration completed</badge>
