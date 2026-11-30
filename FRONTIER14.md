@@ -18,6 +18,12 @@ the remaining failed batches individually. This recovery work concerns only
 the fourteen-leaf finite classification and is not a proof of the general
 conjecture.
 
+Checkpoint poll at 2026-11-30 21:44 UTC confirms job 142192474444 is still
+`in_progress` in the exact verifier step; its live logs are unavailable until
+completion. No Lean output is available, so this poll adds no theorem and the
+count remains 117/183. Continue polling this same job before deciding whether
+to audit a success or record a runner interruption.
+
 ## Current kernel checkpoint, 2026-11-30
 
 Final-only CI run 46497874151 at source commit
