@@ -14,8 +14,8 @@ the row lemmas by cases on `x`.
 
 Pilot evidence on 2026-11-30 UTC:
 
-- Correctly generated row lemmas `Frontier14Root0`, `Frontier14Root1`, and
-  `Frontier14Root2` compiled. Each axiom audit reported only `propext`,
+- Correctly generated row lemmas `Frontier14Root0` through
+  `Frontier14Root8` compiled. Each axiom audit reported only `propext`,
   `Classical.choice`, and `Quot.sound`.
 - The first generator draft substituted the row for the fixed initial state
   rather than the quantified first argument. Its row-1 and row-2 outputs were
@@ -24,7 +24,8 @@ Pilot evidence on 2026-11-30 UTC:
   theorem to the audited 117/183 count.
 - The exact generated `.lean`, `.olean`, `.log`, and `.cache-key` files are
   cached in the local `.workspace/formal-conjectures` checkout. A follow-up
-  invocation returned `CACHED Frontier14Root1` without recompiling.
+  invocation returned `CACHED Frontier14Root1` without recompiling. Rows
+  3–8 took 33–40 seconds each; sampled peak RSS ranged from 8.1 to 11.3 GiB.
 
 This pilot does not yet establish that the other certificate fields, the
 remaining machines, or the remaining 66 protection theorems fit the same
