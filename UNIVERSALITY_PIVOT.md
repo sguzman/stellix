@@ -111,11 +111,17 @@ pure-S terms without a completeness theorem.
 
 ## Next concrete step
 
-Keep the Minsky architecture and turn the branch signal into a dispatcher.
-Search small pure-S contexts `D` that consume the zero/positive residuals and
-route to distinct continuations while preserving the other counter. Enumerate
-exact reduction paths (not leaf-count frontiers), then state and prove the
-Lean simulation lemma before scaling to two registers. If no selector survives
-the bounded search, record the precise counterexample and pivot to a proved
-structural obstruction. Frontier 15 and all further exhaustive leaf-count
-sweeps remain stopped.
+This was the next step before the owner-requested pause. A bounded synthesis
+has since found a preliminary one-leaf discriminator candidate `D = S`:
+`S T_0 K0 K1` and `S T_1 K0 K1` reach head forms headed by `K0` and `K1`,
+respectively. The search stopped at its first hit, with a 128-head-step and
+16,384-leaf cap; it does not establish the result for `T_n` when `n > 1` or
+preservation of the other counter. See the exact bounded reproducer in
+`search/examples/tower_dispatch.rs`.
+
+The owner has now explicitly asked that active research stop and that future
+work be enumerated. Do not continue synthesis or formalization until resumed.
+The ordered work program, including this discriminator's proof obligations,
+Minsky composition, cyclic-tag and Rule 110 alternatives, finite algebra, and
+structural obstruction work, is in `UNIVERSALITY_WORK_PROGRAM.md`.
+Frontier 15 and all further exhaustive leaf-count sweeps remain stopped.
