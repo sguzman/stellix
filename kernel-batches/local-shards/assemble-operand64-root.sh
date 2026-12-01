@@ -12,7 +12,7 @@ expected_axioms="depends on axioms: [propext, Classical.choice, Quot.sound]"
 
 data_fingerprint=$(sha256sum Frontier14Operand64Data.olean | cut -d ' ' -f 1)
 for row in {0..43}; do
-  part="Frontier14Operand64Root\${row}"
+  part="Frontier14Operand64Root${row}"
   expected_key="operand64-root-v1 row=$row data-sha256=$data_fingerprint lean=leanprover/lean4:v4.33.1"
   [[ -s "$part.lean" && -s "$part.olean" && -s "$part.log" && -s "$part.cache-key" ]]
   [[ $(cat "$part.cache-key") == "$expected_key" ]]
@@ -36,7 +36,7 @@ fi
 {
   echo 'import Frontier14Operand64Data'
   for row in {0..43}; do
-    echo "import Frontier14Operand64Root\${row}"
+    echo "import Frontier14Operand64Root${row}"
   done
   cat <<'EOF'
 namespace Lemora.PureS
@@ -49,7 +49,7 @@ theorem f14Operand64Root : ∀ x y z, f14Operand64HeadRel
   fin_cases x
 EOF
   for row in {0..43}; do
-    echo "  · exact f14Operand64Root\${row} y z"
+    echo "  · exact f14Operand64Root${row} y z"
   done
   cat <<'EOF'
 #print axioms f14Operand64Root

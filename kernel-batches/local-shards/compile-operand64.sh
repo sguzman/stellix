@@ -24,7 +24,9 @@ fi
 import Frontier14Operand64Root
 namespace Lemora.PureS
 EOF
-  sed -n '6,90p' "$draft" |
+  # Root imports the prepared data module, so include only the certificate,
+  # entry, and theorem section (the draft's lines 59-90).
+  sed -n '59,90p' "$draft" |
     sed -e '/apply permanently_protected_predecessor f14Operand64_entry/d' -e 's/f14Operand64Entry)/f14Operand64Input)/' -e 's/root := by decide/root := f14Operand64Root/'
   echo 'end Lemora.PureS'
 } > "$source"

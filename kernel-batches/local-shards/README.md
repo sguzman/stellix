@@ -59,3 +59,25 @@ tracked `Frontier14OperandDraft.lean.txt`, proves root-field rows 0–43 with
 `assemble-operand64-root.sh`, and then uses `compile-operand64.sh` for the
 remaining certificate fields and exact protection theorem. Each successful
 row is content-keyed and reused on resume.
+
+Verified result on 2026-11-30 UTC: all 44 Operand64 root rows compiled from the
+prepared data module and passed exact axiom audits. Their aggregate root
+theorem compiled with `[propext, Classical.choice, Quot.sound]`. The isolated
+certificate, reflexive entry theorem, and exact `f14Operand64_protected`
+theorem then compiled; their audits were respectively the same three standard
+axioms, no axioms, and the same three standard axioms. The protection count
+increased from 118/183 to 119/183. Peak sampled RSS was at most 10.5 GiB per
+row and about 11.3 GiB for the final certificate. No forbidden axiom or Lean
+error appeared. The generated exact source is
+`Frontier14Operand64Protection.lean.txt`, and the machine-readable audit is
+`FRONTIER14_LOCAL_OPERAND64_AUDIT.json`; build outputs and all row caches stay
+in `.workspace/formal-conjectures`.
+
+The first wrapper draft accidentally included data declarations already
+imported by the root module. That compile failed with duplicate-declaration
+errors and produced no `.olean`; it is excluded from the evidence. The wrapper
+now extracts only the certificate and theorem section, and the successful
+compile above used that corrected source. The root assembler also had escaped
+row interpolation in its first draft; correcting it allowed the cache audit
+and aggregate compile to pass. Both fixes are in the local worktree and need
+to be committed with this milestone.
