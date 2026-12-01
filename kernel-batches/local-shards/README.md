@@ -7,8 +7,8 @@ The deterministic matcher parses all 183 exact inputs in
 Wolfram dossier and shared Formal Conjectures cache, including historical
 direct-batch source at commit `6489f3b80af33eba988dd21340622d78145f78c6`.
 All 183 distinct trees now have exact source mappings. The audited protection
-theorems map to distinct target trees: 170 are locally verified, with 13
-historical direct-batch targets still open. The source, full TSV, and current
+theorems map to distinct target trees: all 183 are locally verified. The
+source, full TSV, and current
 machine-readable counts are `frontier14-crosswalk.rs`,
 `FRONTIER14_INPUT_CROSSWALK.tsv.txt`, and
 `FRONTIER14_INPUT_CROSSWALK_AUDIT.json`. A source mapping is not itself a
@@ -27,14 +27,15 @@ with `compile-frontier14-suffix47-sharded.sh` inside `nix develop`.
 
 ## Historical direct residuals
 
-Locally verified exact protections `f14Direct6`, `8`, `9`, `10`, `21`, `22`,
-`23`, `25`, `31`, and `34` from the pinned historical source commit. Each
+Locally verified exact protections `f14Direct6`–`10`, `21`–`25`, and
+`31`–`43` from the pinned historical source commit (23 direct targets total).
+Each
 certificate and protection reports only `[propext]`; no `sorryAx`,
 `Lean.ofReduceBool`, `trustCompiler`, or Lean errors appeared. The verifier
 checks exact source and module fingerprints before reusing a cached `.olean`.
 Run one target at a time, for example
 `nix develop -c bash problems/wolfram-s-combinator/kernel-batches/local-shards/compile-frontier14-direct.sh f14Direct21`.
-There are 13 direct targets remaining; see `STATE.md` and the audit JSON.
+All 23 direct targets are complete; see `STATE.md` and the audit JSON.
 
 ## Machine13 Case 91
 
