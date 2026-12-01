@@ -200,7 +200,8 @@ fn search_register_adapters(dispatch: &Expr) {
             tested += 1;
             let mut outputs = Vec::new();
             let mut valid = true;
-            let mut common_arity = None;
+            let mut zero_arity = None;
+            let mut positive_arity = None;
             for n in 0..=2 {
                 let (end, trace) = reduce_head_trace(
                     apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
@@ -216,16 +217,21 @@ fn search_register_adapters(dispatch: &Expr) {
                     break;
                 }
                 let arity = spine_arity(residual);
-                if common_arity.is_some_and(|expected| expected != arity) {
+                let branch_arity = if n == 0 {
+                    &mut zero_arity
+                } else {
+                    &mut positive_arity
+                };
+                if branch_arity.is_some_and(|expected| expected != arity) {
                     valid = false;
                     break;
                 }
-                common_arity = Some(arity);
+                *branch_arity = Some(arity);
                 outputs.push(residual.clone());
             }
             if valid {
                 hits += 1;
-                println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}\tcommon_spine_arity={}", common_arity.unwrap());
+                println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}\tzero_spine_arity={}\tpositive_spine_arity={}", zero_arity.unwrap(), positive_arity.unwrap());
                 for (n, output) in outputs.iter().enumerate() {
                     println!(
                         "  n={n}\thead=S\tspine_arity={}\tregister_copies={}\tleaves={:?}",
@@ -246,7 +252,7 @@ fn search_register_adapters(dispatch: &Expr) {
         }
     }
     println!(
-        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits={hits}\tpredicate=common_spine_arity\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
+        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits={hits}\tpredicate=branchwise_fixed_spine_arity\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
         candidates.len()
     );
 }

@@ -80,10 +80,11 @@ negative result.
 A targeted continuation-pair search generated terms over `{S,r}` with exactly
 one `r` per continuation and at most four leaves. Across 841 pairs and
 counter inputs 0, 1, and 2, it found no result that stopped at a head `S`,
-retained `r`, and had the same spine arity for all three inputs. Each trace was
-capped at 64 head steps and 1024 leaves. This only rejects that finite grammar
-under that acceptance predicate; it is not an impossibility result for other
-decoders or frame layouts.
+retained `r`, and had a fixed spine arity within each branch (zero separately,
+positive counters 1 and 2 together). Each trace was capped at 64 head steps
+and 1024 leaves. This includes the earlier stricter common-arity predicate.
+It only rejects that finite grammar under these acceptance predicates; it is
+not an impossibility result for other decoders or frame layouts.
 
 ### Next A02 question
 
