@@ -230,6 +230,105 @@ theorem positive_retains_register_copies (k : Nat) :
   simp [positiveResidual, substitute, registerSubstitution, occurrences, U,
     substituted_tower_has_no_register_data]
 
+/-!
+### A02: arity equalization by one pre-applied S argument
+
+The positive continuation is instantiated as `S S` (that is, `C d` with
+`C = S` and `d = S`), while the zero continuation is `S`. Both branches
+then call the same head `S` with three arguments, although their payloads
+still differ.
+-/
+
+def adapterSubstitution : Nat → Tpl
+  | 0 => s
+  | 1 => B
+  | i + 2 => hole (i + 2)
+
+def adapterU : Tpl := app s B
+def adapterZ : Tpl := app (app B (app B B)) adapterU
+def adapterW : Tpl := app (app B adapterU) adapterZ
+def adapterV (k : Nat) : Tpl := app (app (tower k) B) adapterU
+
+def zeroAdapterConfig : Tpl :=
+  app (app s (app adapterZ adapterW)) (app adapterW (app adapterZ adapterW))
+def positiveAdapterConfig (k : Nat) : Tpl :=
+  app (app s (adapterV k)) (app adapterU (adapterV k))
+
+def tplLeaves : Tpl → Nat
+  | .s => 1
+  | .hole _ => 1
+  | .app l r => tplLeaves l + tplLeaves r
+
+theorem tower_tpl_leaves (n : Nat) : tplLeaves (tower n) = 5 + 2 * n := by
+  induction n with
+  | zero => simp [tower, A, B, tplLeaves]
+  | succ n ih => simp [tower, B, tplLeaves, ih]; omega
+
+theorem zero_adapter_leaves : tplLeaves zeroAdapterConfig = 61 := by
+  decide
+
+theorem positive_adapter_leaves (k : Nat) :
+    tplLeaves (positiveAdapterConfig k) = 24 + 4 * k := by
+  simp [positiveAdapterConfig, adapterV, adapterU, B, tplLeaves,
+    tower_tpl_leaves]
+  omega
+
+theorem adapter_leaf_mod_four_distinguishes (k : Nat) :
+    tplLeaves zeroAdapterConfig % 4 != tplLeaves (positiveAdapterConfig k) % 4 := by
+  rw [zero_adapter_leaves, positive_adapter_leaves]
+  norm_num [Nat.add_mod, Nat.mul_mod]
+
+theorem tower_substitution_invariant (σ : Nat → Tpl) (n : Nat) :
+    substitute σ (tower n) = tower n := by
+  induction n with
+  | zero => simp [tower, A, B, substitute]
+  | succ n ih => simp [tower, B, substitute, ih]
+
+theorem head_steps_trans {a b c : Tpl}
+    (h : HeadSteps a b) (k : HeadSteps b c) : HeadSteps a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact HeadSteps.next hs (ih k)
+
+theorem selector_zero_adapter_trace :
+    HeadSteps (substitute adapterSubstitution (select 0)) zeroAdapterConfig := by
+  have h0 := selector_zero_trace_substitutes adapterSubstitution
+  have h1 : HeadStep (substitute adapterSubstitution zeroResidual)
+      (app (app B adapterW) (app adapterZ adapterW)) := by
+    simpa [substitute, adapterSubstitution, zeroResidual, B, U, Z,
+      adapterU, adapterZ, adapterW] using
+      (HeadStep.root B adapterZ adapterW)
+  have h2 : HeadStep (app (app B adapterW) (app adapterZ adapterW))
+      zeroAdapterConfig := by
+    simpa [B, zeroAdapterConfig] using
+      (HeadStep.root s adapterW (app adapterZ adapterW))
+  exact head_steps_trans h0 (HeadSteps.next h1 (HeadSteps.next h2 (HeadSteps.refl _)))
+
+theorem selector_positive_adapter_trace (k : Nat) :
+    HeadSteps (substitute adapterSubstitution (select (k + 1)))
+      (positiveAdapterConfig k) := by
+  have h0 := selector_positive_trace_substitutes k adapterSubstitution
+  have h1 : HeadStep (substitute adapterSubstitution (positiveResidual k))
+      (positiveAdapterConfig k) := by
+    simpa [substitute, adapterSubstitution, positiveResidual, B, U,
+      adapterU, adapterV, positiveAdapterConfig, tower_substitution_invariant] using
+      (HeadStep.root s adapterU (adapterV k))
+  exact head_steps_trans h0 (HeadSteps.next h1 (HeadSteps.refl _))
+
+theorem zero_adapter_arity : (spineArgs zeroAdapterConfig).length = 2 := by
+  rfl
+
+theorem positive_adapter_arity (k : Nat) :
+    (spineArgs (positiveAdapterConfig k)).length = 2 := by
+  rfl
+
+theorem zero_adapter_head : headHole zeroAdapterConfig = none := by
+  rfl
+
+theorem positive_adapter_head (k : Nat) :
+    headHole (positiveAdapterConfig k) = none := by
+  rfl
+
 #print axioms selector_positive_trace
 #print axioms selector_zero_trace
 #print axioms head_steps_are_s_steps
@@ -244,5 +343,10 @@ theorem positive_retains_register_copies (k : Nat) :
 #print axioms selector_positive_register_trace
 #print axioms substituted_tower_has_no_register_data
 #print axioms positive_retains_register_copies
+#print axioms selector_zero_adapter_trace
+#print axioms selector_positive_adapter_trace
+#print axioms tower_tpl_leaves
+#print axioms positive_adapter_leaves
+#print axioms adapter_leaf_mod_four_distinguishes
 
 end Lemora.PureS.A01

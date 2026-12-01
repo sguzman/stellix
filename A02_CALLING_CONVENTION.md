@@ -42,3 +42,54 @@ archive invariant using the exact active call signatures. If the adapter
 grammar cannot consume the unequal arities while preserving the decoded
 register, record the smallest counterexample and revise the grammar; do not
 infer that all pure-S dispatch is impossible.
+
+## A02-1 — pre-application arity adapter and register probes
+
+The exact selector residuals admit a useful partial arity equalization. Set
+the zero continuation to `S` and the positive continuation to `B = S S`.
+Write `U = S B`, `Z = B (B B) U`, `W = (B U) Z`, and
+`V_k = (T_k B) U`. The additional head steps give
+
+```text
+zero:     S (Z W) (W (Z W))
+positive: S V_k (U V_k)
+```
+
+Both returned configurations have head `S` and spine arity 2. `A01Selector.lean`
+proves the exact substituted `HeadSteps` paths for the zero case and every
+positive `k`; it proves the tower leaf formula and a leaf-count-mod-4
+separation: the zero result has 61 leaves, while the positive result has
+`24 + 4k`. The distinction is a decoder for these exact macro outputs; it is
+not a machine instruction, and it says nothing about stability after further
+reductions or about the contents of an unused register.
+
+Rust `tower_dispatch` independently reproduces the same arity and leaf counts
+for counters 0, 1, and 2. Local Lean reports no axioms for the zero adapter
+trace; the positive trace uses `propext`. The leaf-count and modulo theorem
+audit uses only `propext` and `Quot.sound`, with no `sorryAx` or other
+nonstandard axiom.
+
+Two direct register placements were tested. Replacing the continuations by
+`S r` and `(S S) r` makes the residual head be `r`, with spine arity 3 and
+17 / 14 / 14 occurrences of `r` for counters 0 / 1 / 2. Appending `r` to
+`D T_n S (S S)` instead did not reach a terminal head within 128 steps; at
+the cap, spine arities were 46 / 49 / 48, marker counts 3 / 4 / 5, and leaf
+counts 3248 / 3085 / 3000. The latter is budget-limited evidence, not a
+negative result.
+
+A targeted continuation-pair search generated terms over `{S,r}` with exactly
+one `r` per continuation and at most four leaves. Across 841 pairs and
+counter inputs 0, 1, and 2, it found no result that stopped at a head `S`
+with spine arity 2 while retaining `r`. Each trace was capped at 64 head
+steps and 1024 leaves. This only rejects that finite grammar under that
+acceptance predicate.
+
+### Next A02 question
+
+Change the configuration interface so the other register is a data field of
+the selected macro output rather than an extra continuation argument or a
+trailing redex. Define an explicit decoder first, then search for an adapter
+whose three test instances agree under that decoder and preserve the field.
+Carry the exact A02-1 traces into the search as a control. If this interface
+has no small solution, record the minimized counterexample and move to a
+two-rail/frame representation; do not enlarge the closed-term leaf census.
