@@ -41,13 +41,22 @@ fn s_trees(leaves: usize) -> Vec<Expr> {
 }
 
 fn root_contract(term: &Expr) -> Option<Expr> {
-    let Expr::App(left, z) = term else { return None };
-    let Expr::App(left_left, y) = left.as_ref() else { return None };
-    let Expr::App(head, x) = left_left.as_ref() else { return None };
+    let Expr::App(left, z) = term else {
+        return None;
+    };
+    let Expr::App(left_left, y) = left.as_ref() else {
+        return None;
+    };
+    let Expr::App(head, x) = left_left.as_ref() else {
+        return None;
+    };
     if **head != Expr::S {
         return None;
     }
-    Some(app(app((**x).clone(), (**z).clone()), app((**y).clone(), (**z).clone())))
+    Some(app(
+        app((**x).clone(), (**z).clone()),
+        app((**y).clone(), (**z).clone()),
+    ))
 }
 
 /// Contract only along the active left spine (normal-order head reduction).
@@ -55,7 +64,9 @@ fn head_step(term: &Expr) -> Option<Expr> {
     if let Some(next) = root_contract(term) {
         return Some(next);
     }
-    let Expr::App(left, right) = term else { return None };
+    let Expr::App(left, right) = term else {
+        return None;
+    };
     head_step(left).map(|next_left| app(next_left, (**right).clone()))
 }
 
@@ -94,7 +105,9 @@ fn reduce_head(mut term: Expr, max_steps: usize, max_leaves: usize) -> End {
         if let Some(variable) = head_variable(&term) {
             return End::Head(variable);
         }
-        let Some(next) = head_step(&term) else { return End::Stuck };
+        let Some(next) = head_step(&term) else {
+            return End::Stuck;
+        };
         if capped_leaves(&next, max_leaves).is_none() {
             return End::Budget;
         }
@@ -109,7 +122,9 @@ fn reduce_head_trace(mut term: Expr, max_steps: usize, max_leaves: usize) -> (En
         if let Some(variable) = head_variable(&term) {
             return (End::Head(variable), trace);
         }
-        let Some(next) = head_step(&term) else { return (End::Stuck, trace) };
+        let Some(next) = head_step(&term) else {
+            return (End::Stuck, trace);
+        };
         if capped_leaves(&next, max_leaves).is_none() {
             return (End::Budget, trace);
         }
@@ -185,6 +200,7 @@ fn search_register_adapters(dispatch: &Expr) {
             tested += 1;
             let mut outputs = Vec::new();
             let mut valid = true;
+            let mut common_arity = None;
             for n in 0..=2 {
                 let (end, trace) = reduce_head_trace(
                     apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
@@ -194,17 +210,22 @@ fn search_register_adapters(dispatch: &Expr) {
                 let residual = trace.last().unwrap();
                 if end != End::Stuck
                     || !head_is_s(residual)
-                    || spine_arity(residual) != 2
                     || variable_occurrences(residual, 2) == 0
                 {
                     valid = false;
                     break;
                 }
+                let arity = spine_arity(residual);
+                if common_arity.is_some_and(|expected| expected != arity) {
+                    valid = false;
+                    break;
+                }
+                common_arity = Some(arity);
                 outputs.push(residual.clone());
             }
             if valid {
                 hits += 1;
-                println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}");
+                println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}\tcommon_spine_arity={}", common_arity.unwrap());
                 for (n, output) in outputs.iter().enumerate() {
                     println!(
                         "  n={n}\thead=S\tspine_arity={}\tregister_copies={}\tleaves={:?}",
@@ -225,7 +246,7 @@ fn search_register_adapters(dispatch: &Expr) {
         }
     }
     println!(
-        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits={hits}\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
+        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits={hits}\tpredicate=common_spine_arity\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
         candidates.len()
     );
 }
@@ -320,12 +341,7 @@ fn main() {
                     }
                     for n in 0..=2 {
                         let with_trailing_register = app(
-                            apply_dispatch_with(
-                                dispatch,
-                                tower(n),
-                                Expr::S,
-                                app(Expr::S, Expr::S),
-                            ),
+                            apply_dispatch_with(dispatch, tower(n), Expr::S, app(Expr::S, Expr::S)),
                             Expr::Var(2),
                         );
                         let (end, trace) = reduce_head_trace(
@@ -347,7 +363,10 @@ fn main() {
                 }
             }
         }
-        println!("searched_s_leaves={leaves}\tcandidates={}", candidates.len());
+        println!(
+            "searched_s_leaves={leaves}\tcandidates={}",
+            candidates.len()
+        );
     }
 
     println!(
