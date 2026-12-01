@@ -134,3 +134,18 @@ That failed compile produced no `.olean` and is not proof evidence. The
 corrected source includes the exact supporting confluence proof from
 `Foundation.lean`, fingerprints that file in its cache key, and prints the
 predecessor lemma's axiom set before checking both residuals.
+
+## Machine7 cases 15 and 77
+
+Verified locally on 2026-11-30 UTC using the 23-state `f14BacklogMachine7`
+certificate. One cached module compiled both exact entry paths and protection
+theorems. The certificate reports `[propext]`; the predecessor lemma and both
+protections report `[propext, Classical.choice, Quot.sound]`; both entries
+are axiom-free. No forbidden axiom or Lean error appears. The count is now
+138/183, leaving 45. The exact crosswalk has 12 mapped targets remaining and
+33 residuals still lacking an exact Lean mapping. Exact source, audit, and
+compiler are `Frontier14Machine7Cases15And77.lean.txt`,
+`FRONTIER14_LOCAL_MACHINE7_CASES_AUDIT.json`, and
+`compile-machine7-cases15-77.sh`. The successful `.olean`, log, and content
+key remain cached in `.workspace/formal-conjectures`. No CI or remote push
+was run.

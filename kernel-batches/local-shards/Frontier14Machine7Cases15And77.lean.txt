@@ -1,0 +1,232 @@
+import Frontier14Core
+namespace Lemora.PureS
+/-- Contract all redexes of the source in one parallel development. -/
+def completeDevelopment : Template → Template
+  | .app (.app (.app .s x) y) z =>
+      .app (.app (completeDevelopment x) (completeDevelopment z))
+        (.app (completeDevelopment y) (completeDevelopment z))
+  | .app l r => .app (completeDevelopment l) (completeDevelopment r)
+  | .s => .s
+  | .hole i => .hole i
+
+theorem development_nonroot (l r : Template)
+    (h : ¬ ∃ x y, l = .app (.app .s x) y) :
+    completeDevelopment (.app l r) =
+      .app (completeDevelopment l) (completeDevelopment r) := by
+  cases l with
+  | s => rfl
+  | hole i => rfl
+  | app a b =>
+    cases a with
+    | s => rfl
+    | hole i => rfl
+    | app c x =>
+      cases c with
+      | s => exact False.elim (h ⟨x, b, rfl⟩)
+      | hole i => rfl
+      | app c d => rfl
+
+theorem parallel_two_prefix {x y u : Template}
+    (h : Parallel (.app (.app .s x) y) u) :
+    ∃ x' y', u = .app (.app .s x') y' ∧ Parallel x x' ∧ Parallel y y' := by
+  cases h with
+  | app hleft hy =>
+    cases hleft with
+    | app hs hx =>
+      cases hs
+      exact ⟨_, _, rfl, hx, hy⟩
+
+/-- Every parallel reduct reduces in parallel to the complete development
+    of the original source (the triangle property). -/
+theorem parallel_development_triangle {t u : Template} (h : Parallel t u) :
+    Parallel u (completeDevelopment t) := by
+  have aux : ∀ n : Nat, ∀ a b : Template, sizeOf a < n →
+      Parallel a b → Parallel b (completeDevelopment a) := by
+    intro n
+    induction n with
+    | zero =>
+      intro a b hn hab
+      omega
+    | succ n ih =>
+      intro a b hn hab
+      cases hab with
+      | s => exact Parallel.s
+      | hole i => exact Parallel.hole i
+      | @app l l' r r' hl hr =>
+        by_cases hroot : ∃ x y, l = .app (.app .s x) y
+        · obtain ⟨x, y, heq⟩ := hroot
+          have hxsmall : sizeOf x < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hysmall : sizeOf y < n := by
+            rw [heq] at hn
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          subst l
+          obtain ⟨x', y', rfl, hx, hy⟩ := parallel_two_prefix hl
+          change Parallel (.app (.app (.app .s x') y') r')
+            (.app (.app (completeDevelopment x) (completeDevelopment r))
+              (.app (completeDevelopment y) (completeDevelopment r)))
+          exact Parallel.root (ih x x' hxsmall hx)
+            (ih y y' hysmall hy) (ih r r' hrsmall hr)
+        · rw [development_nonroot l r hroot]
+          have hlsmall : sizeOf l < n := by
+            simp at hn
+            omega
+          have hrsmall : sizeOf r < n := by
+            simp at hn
+            omega
+          exact Parallel.app (ih l l' hlsmall hl) (ih r r' hrsmall hr)
+      | @root x y z x' y' z' hx hy hz =>
+        have hxsmall : sizeOf x < n := by
+          simp at hn
+          omega
+        have hysmall : sizeOf y < n := by
+          simp at hn
+          omega
+        have hzsmall : sizeOf z < n := by
+          simp at hn
+          omega
+        change Parallel _ (.app (.app (completeDevelopment x) (completeDevelopment z))
+          (.app (completeDevelopment y) (completeDevelopment z)))
+        exact Parallel.app
+          (Parallel.app (ih x x' hxsmall hx) (ih z z' hzsmall hz))
+          (Parallel.app (ih y y' hysmall hy) (ih z z' hzsmall hz))
+  exact aux (sizeOf t + 1) t u (by omega) h
+
+theorem parallel_diamond {t u v : Template} (h : Parallel t u) (k : Parallel t v) :
+    ∃ w, Parallel u w ∧ Parallel v w :=
+  ⟨completeDevelopment t, parallel_development_triangle h, parallel_development_triangle k⟩
+
+inductive ParallelSteps : Template → Template → Prop where
+  | refl (t : Template) : ParallelSteps t t
+  | next {a b c : Template} : Parallel a b → ParallelSteps b c → ParallelSteps a c
+
+theorem parallel_steps_sequential {a b : Template} (h : ParallelSteps a b) :
+    SymbolicSteps a b := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl t
+  | next hs ht ih => exact symbolic_steps_trans (parallel_sequential hs) ih
+
+theorem symbolic_steps_parallel_steps {a b : Template} (h : SymbolicSteps a b) :
+    ParallelSteps a b := by
+  induction h with
+  | refl t => exact ParallelSteps.refl t
+  | next hs ht ih => exact ParallelSteps.next (symbolic_step_parallel hs) ih
+
+theorem parallel_strip {a b c : Template} (h : Parallel a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ Parallel c d := by
+  induction k generalizing b with
+  | refl t => exact ⟨b, ParallelSteps.refl b, h⟩
+  | next hs ht ih =>
+    obtain ⟨w, hbw, hmid⟩ := parallel_diamond h hs
+    obtain ⟨d, hwd, hcd⟩ := ih hmid
+    exact ⟨d, ParallelSteps.next hbw hwd, hcd⟩
+
+theorem parallel_steps_confluent {a b c : Template}
+    (h : ParallelSteps a b) (k : ParallelSteps a c) :
+    ∃ d, ParallelSteps b d ∧ ParallelSteps c d := by
+  induction h generalizing c with
+  | refl t => exact ⟨c, k, ParallelSteps.refl c⟩
+  | next hs ht ih =>
+    obtain ⟨w, hmid, hcw⟩ := parallel_strip hs k
+    obtain ⟨d, hbd, hwd⟩ := ih hmid
+    exact ⟨d, hbd, ParallelSteps.next hcw hwd⟩
+
+theorem symbolic_steps_confluent {a b c : Template}
+    (h : SymbolicSteps a b) (k : SymbolicSteps a c) :
+    ∃ d, SymbolicSteps b d ∧ SymbolicSteps c d := by
+  obtain ⟨d, hb, hc⟩ := parallel_steps_confluent
+    (symbolic_steps_parallel_steps h) (symbolic_steps_parallel_steps k)
+  exact ⟨d, parallel_steps_sequential hb, parallel_steps_sequential hc⟩
+
+theorem permanently_protected_predecessor {a b : Template}
+    (h : SymbolicSteps a b) (hb : PermanentlyProtected b) :
+    PermanentlyProtected a := by
+  intro u hu hbad
+  obtain ⟨v, hbv, huv⟩ := symbolic_steps_confluent h hu
+  exact hb v hbv (symbolic_unsafe_steps huv hbad)
+
+#print axioms permanently_protected_predecessor
+-- MACHINE 7: D10
+def f14BacklogMachine7Table : Array (Array (Fin 23)) := #[
+  #[2, 4, 6, 3, 3, 8, 7, 7, 7, 11, 12, 7, 7, 14, 20, 14, 3, 14, 3, 14, 20, 14, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 3, 15, 15, 15, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 3, 16, 16, 16, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 17, 17, 17, 3, 17, 3, 17, 17, 17, 3],
+  #[9, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[10, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 18, 18, 18, 3, 18, 3, 18, 18, 18, 3],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 3, 15, 15, 15, 3],
+  #[7, 3, 7, 3, 13, 7, 7, 7, 7, 7, 7, 7, 7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 19, 19, 3, 19, 3, 19, 19, 19, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 21, 13, 3, 13, 3, 13, 21, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 19, 19, 19, 19, 3, 19, 19, 19, 3],
+  #[15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 3, 13, 13, 13, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 19, 19, 19, 22, 19, 3, 19, 19, 19, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 22, 22, 3, 22, 22, 22, 3]
+]
+def f14BacklogMachine7Op (x y : Fin 23) : Fin 23 := (f14BacklogMachine7Table[x.val]!)[y.val]!
+def f14BacklogMachine7HeadMask : Array Nat := #[0, 0, 0, 7249928, 0, 0, 0, 128, 0, 0, 0, 0, 0, 532480, 0, 8192, 0, 8192, 2097152, 4718592, 0, 524288, 4718592]
+def f14BacklogMachine7ArgMask : Array Nat := #[0, 0, 1, 8388607, 2, 1, 4, 8165, 32, 5, 33, 512, 1024, 3860021, 2793472, 3858981, 3858434, 3858433, 3858465, 3925557, 1064960, 3858433, 3924001]
+abbrev f14BacklogMachine7HeadRel (x y : Fin 23) : Prop := (f14BacklogMachine7HeadMask[x.val]!).testBit y.val = true
+abbrev f14BacklogMachine7ArgRel (x y : Fin 23) : Prop := (f14BacklogMachine7ArgMask[x.val]!).testBit y.val = true
+abbrev f14BacklogMachine7Bad (x : Fin 23) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14BacklogMachine7Accept (x : Fin 23) : Prop := (8126455 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14BacklogMachine7Certificate : ObservationCertificate (Fin 23) where
+  s0 := 0
+  h0 := 1
+  op := f14BacklogMachine7Op
+  headRel := f14BacklogMachine7HeadRel
+  argRel := f14BacklogMachine7ArgRel
+  bad := f14BacklogMachine7Bad
+  accept := f14BacklogMachine7Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+#print axioms f14BacklogMachine7Certificate
+
+def f14BacklogCase15Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))))
+def f14BacklogCase15Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s .s) (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))))
+theorem f14BacklogCase15_entry : SymbolicSteps f14BacklogCase15Input f14BacklogCase15Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14BacklogCase15_protected : PermanentlyProtected f14BacklogCase15Input := by
+  apply permanently_protected_predecessor f14BacklogCase15_entry
+  apply observation_certificate_sound f14BacklogMachine7Certificate
+  change f14BacklogMachine7Accept (symbolicEval 0 1 f14BacklogMachine7Op f14BacklogCase15Entry)
+  decide
+#print axioms f14BacklogCase15_entry
+#print axioms f14BacklogCase15_protected
+
+def f14BacklogCase77Input : Template := (.app (.app (.app (.app .s .s) .s) (.app .s (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))))) .s)
+def f14BacklogCase77Entry : Template := (.app (.app (.app .s (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) .s) (.app (.app .s (.app .s (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))))) .s))
+theorem f14BacklogCase77_entry : SymbolicSteps f14BacklogCase77Input f14BacklogCase77Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))
+theorem f14BacklogCase77_protected : PermanentlyProtected f14BacklogCase77Input := by
+  apply permanently_protected_predecessor f14BacklogCase77_entry
+  apply observation_certificate_sound f14BacklogMachine7Certificate
+  change f14BacklogMachine7Accept (symbolicEval 0 1 f14BacklogMachine7Op f14BacklogCase77Entry)
+  decide
+#print axioms f14BacklogCase77_entry
+#print axioms f14BacklogCase77_protected
+end Lemora.PureS
