@@ -1,5 +1,7 @@
 # Pure-S universality: future work program
 
+**Historical planning snapshot.** The owner resumed research on 2026-12-01. The expanded, authoritative scheduling and evidence contract is now `RESEARCH_PORTFOLIO.md` and `RESEARCH_CAMPAIGN_LEDGER.md`; its A01 contains an explicit schematic derivation of the selector, and the publication lane P14 tracks the standalone manuscript. The stop recorded below describes the earlier checkpoint, not the current authorization. No Frontier15 enumeration is authorized.
+
 Status: planning checkpoint, 2026-12-01. Frontier14 is complete at 183/183.
 The owner requested an explicit stop after that milestone. No further search,
 formalization, or universality experiment is authorized until work resumes.
