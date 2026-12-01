@@ -149,3 +149,21 @@ compiler are `Frontier14Machine7Cases15And77.lean.txt`,
 `compile-machine7-cases15-77.sh`. The successful `.olean`, log, and content
 key remain cached in `.workspace/formal-conjectures`. No CI or remote push
 was run.
+
+## Machine9 cases 87 and 93
+
+Verified locally on 2026-11-30 UTC using the 40-state `f14BacklogMachine9`
+certificate. A monolithic attempt reached 35.5 GiB RSS and was interrupted
+without producing an `.olean`; it is excluded from evidence. The exact
+certificate root was then split into 40 fixed-first-state rows. Each row
+compiled and passed its axiom check, and the assembled generic root theorem
+reports `[propext, Classical.choice, Quot.sound]`. The final certificate,
+both axiom-free entry paths, and both exact protection theorems then compiled;
+the certificate and protections use only those same three standard axioms.
+No forbidden axiom or Lean error appears. This raises the total from 138/183
+to 140/183, leaving 43. `prepare-machine9-data.sh`,
+`compile-machine9-root-row.sh`, and `assemble-machine9-root.sh` preserve the
+data, 40 row modules, and generic root theorem in the shared cache.
+`compile-machine9-cases87-93.sh` reuses that theorem. Exact generated source
+and audit are `Frontier14Machine9Cases87And93.lean.txt` and
+`FRONTIER14_LOCAL_MACHINE9_CASES_AUDIT.json`. No CI or remote push was run.
