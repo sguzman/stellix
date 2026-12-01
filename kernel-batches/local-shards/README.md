@@ -48,3 +48,14 @@ This proves one of the remaining protection theorems. The shared-117 source
 accounts for 32 of the other 65 outstanding theorems; the remaining 33 still
 need an exact source mapping. Other machines and fields have not yet been
 compiled with this decomposition.
+
+## Operand64 follow-up
+
+The first direct compile of the complete 44-state Operand64 certificate grew
+past the 20 GiB per-process cap and was interrupted without a proof result. Do
+not count it. The cached workflow now extracts the exact machine data from the
+tracked `Frontier14OperandDraft.lean.txt`, proves root-field rows 0–43 with
+`compile-operand64-root-row.sh`, assembles them with
+`assemble-operand64-root.sh`, and then uses `compile-operand64.sh` for the
+remaining certificate fields and exact protection theorem. Each successful
+row is content-keyed and reused on resume.
