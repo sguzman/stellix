@@ -99,10 +99,11 @@ realized by term contexts. Neither condition has been shown.
 ## Structural invariant track
 
 The existing exact local invariant is `root_leaf_delta`: a root contraction
-changes leaf count by `leaves(x)+leaves(y)-1`, which is at least one. Therefore
-every S step strictly increases leaf count, and every finite trace has
-strictly increasing size. This does not rule out universality; garbage-based
-machines may grow monotonically. A useful next counterexample search is to
+changes leaf count by `leaves(z)-1`, which is nonnegative and can be zero.
+At equal leaf count, total leaf depth strictly decreases, as proved by
+`equal_size_depth_decreases`. Thus pure S steps are nondecreasing in leaf
+count, not strictly increasing. This does not rule out universality;
+garbage-based machines may grow monotonically. A useful next counterexample search is to
 look for two distinct control encodings with identical bounded head/spine
 observations but different required next instructions. If every proposed
 selector collapses under that observational equivalence, formalize the
