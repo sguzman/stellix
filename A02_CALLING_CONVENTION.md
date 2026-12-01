@@ -23,11 +23,14 @@ This refutes only that narrow convention.
 
 The Lean `registerSubstitution` instantiates the two continuation holes as
 `a r` and `b r`, where `r` is a third inert marker. Substitution preserves the
-exact head paths. The resulting residuals contain 13 copies of `r` in the
-zero case and 6 in the positive case. Thus this simple placement does not
-erase the other-register marker during the branch macro. It duplicates it
-unequally and gives no proof that subsequent continuation reductions leave
-the register value semantically unchanged or keep archived copies inert.
+exact head paths. The additional quantified theorems plug an arbitrary term
+`R` for `r` and prove the same paths; by the definition of `HeadStep`, the
+chosen macro contracts only on the left spine and does not reduce inside the
+`R` subtrees. The residuals contain 13 copies of `r` in the zero case and 6
+in the positive case. Thus this placement preserves the register term
+structurally across this macro, but duplicates it unequally. It does not
+prove that subsequent continuation reductions leave the register value
+semantically unchanged or keep archived copies inert.
 
 ## Next experiment
 

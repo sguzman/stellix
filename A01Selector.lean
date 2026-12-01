@@ -40,6 +40,27 @@ inductive HeadSteps : Tpl → Tpl → Prop where
   | refl (t : Tpl) : HeadSteps t t
   | next {a b c : Tpl} : HeadStep a b → HeadSteps b c → HeadSteps a c
 
+/-- Full contextual S rewriting over trees with inert hole constants. -/
+inductive Step : Tpl → Tpl → Prop where
+  | root (x y z : Tpl) :
+      Step (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Tpl} (r : Tpl) : Step a b → Step (app a r) (app b r)
+  | right (l : Tpl) {a b : Tpl} : Step a b → Step (app l a) (app l b)
+
+inductive Steps : Tpl → Tpl → Prop where
+  | refl (t : Tpl) : Steps t t
+  | next {a b c : Tpl} : Step a b → Steps b c → Steps a c
+
+theorem head_step_is_s_step {a b : Tpl} (h : HeadStep a b) : Step a b := by
+  induction h with
+  | root x y z => exact Step.root x y z
+  | left r hs ih => exact Step.left r ih
+
+theorem head_steps_are_s_steps {a b : Tpl} (h : HeadSteps a b) : Steps a b := by
+  induction h with
+  | refl t => exact Steps.refl t
+  | next hs ht ih => exact Steps.next (head_step_is_s_step hs) ih
+
 def substitute (σ : Nat → Tpl) : Tpl → Tpl
   | .s => .s
   | .hole i => σ i
@@ -172,6 +193,28 @@ def registerSubstitution : Nat → Tpl
   | 1 => app (hole 1) (hole 2)
   | i + 2 => hole (i + 2)
 
+def plugRegister (r : Tpl) : Nat → Tpl
+  | 2 => r
+  | i => hole i
+
+theorem selector_zero_register_trace (r : Tpl) :
+    HeadSteps
+      (substitute (plugRegister r)
+        (substitute registerSubstitution (select 0)))
+      (substitute (plugRegister r)
+        (substitute registerSubstitution zeroResidual)) := by
+  exact head_steps_substitute
+    (head_steps_substitute selector_zero_trace registerSubstitution) (plugRegister r)
+
+theorem selector_positive_register_trace (k : Nat) (r : Tpl) :
+    HeadSteps
+      (substitute (plugRegister r)
+        (substitute registerSubstitution (select (k + 1))))
+      (substitute (plugRegister r)
+        (substitute registerSubstitution (positiveResidual k))) := by
+  exact head_steps_substitute
+    (head_steps_substitute (selector_positive_trace k) registerSubstitution) (plugRegister r)
+
 theorem zero_retains_register_copies :
     occurrences 2 (substitute registerSubstitution zeroResidual) = 13 := by
   decide
@@ -189,6 +232,7 @@ theorem positive_retains_register_copies (k : Nat) :
 
 #print axioms selector_positive_trace
 #print axioms selector_zero_trace
+#print axioms head_steps_are_s_steps
 #print axioms selector_zero_trace_substitutes
 #print axioms selector_positive_trace_substitutes
 #print axioms zero_residual_occurrences
@@ -196,6 +240,8 @@ theorem positive_retains_register_copies (k : Nat) :
 #print axioms zero_call_signature
 #print axioms positive_call_signature
 #print axioms zero_retains_register_copies
+#print axioms selector_zero_register_trace
+#print axioms selector_positive_register_trace
 #print axioms substituted_tower_has_no_register_data
 #print axioms positive_retains_register_copies
 

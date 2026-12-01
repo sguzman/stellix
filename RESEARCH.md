@@ -8,6 +8,8 @@ A01's exact selector theorem and local evidence are in
 [A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md); A02 is active.
 Its exact argument mismatch and unused-register marker probe are documented in
 [A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md).
+[LaTeX draft](paper/a01-tower-selector.tex); the local Nix paper build is
+pending daemon availability, so no PDF has been produced or visually reviewed.
 
 2026-11-28 UTC. Owner authorized this target after credible Sun campaign exhaustion; see ../oeis-308734/CLOSURE.md. This is the one active target. No external submission or prize claim. A new public formalization posted recently makes careful novelty and prize-scope triage essential.
 

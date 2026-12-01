@@ -23,7 +23,11 @@ prove the register is semantically untouched.
 lifting contractions along the left application spine. Substitution of
 arbitrary terms for holes preserves each displayed `HeadSteps` path. It does
 not assert that substituted arguments are normal or that returned data is
-inert after the path.
+inert after the path. The register-marker instance `a r`, `b r` is quantified:
+an arbitrary term may be plugged for `r` and the same exact path still holds;
+the path itself does not contract inside the plugged term. The file also
+defines full contextual `Step`/`Steps` relations over the same syntax and
+proves that every displayed head path is a legal sequence of S contractions.
 
 ## Verification
 
@@ -34,9 +38,10 @@ nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conj
 ```
 
 Result: successful elaboration. `#print axioms` reports no axioms for the
-zero/positive trace theorems and their substitution corollaries, no axioms
-for the zero multiplicity theorem, and `[propext]` for positive
-multiplicities. No `sorryAx` or `Lean.ofReduceBool` appears.
+zero/positive trace theorems, arbitrary substitution corollaries, or
+register-plugged trace theorems, or the conversion to contextual S steps; no
+axioms for the zero multiplicity theorem; and `[propext]` for positive
+multiplicity lemmas. No `sorryAx` or `Lean.ofReduceBool` appears.
 
 Rust command:
 
