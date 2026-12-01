@@ -167,3 +167,17 @@ data, 40 row modules, and generic root theorem in the shared cache.
 `compile-machine9-cases87-93.sh` reuses that theorem. Exact generated source
 and audit are `Frontier14Machine9Cases87And93.lean.txt` and
 `FRONTIER14_LOCAL_MACHINE9_CASES_AUDIT.json`. No CI or remote push was run.
+
+## Machine12 cases 90 and 92
+
+Verified locally on 2026-11-30 UTC using the 36-state `f14BacklogMachine12`
+certificate. Its monolithic compile reached 34.5 GiB RSS and was interrupted
+without producing an `.olean`; it is excluded from evidence. The root field
+was split into 36 fixed-first-state rows, all compiled and axiom-audited, then
+assembled into a generic root theorem. The final certificate, both axiom-free
+entry paths, and exact protection theorems compiled; only
+`[propext, Classical.choice, Quot.sound]` were reported. No forbidden axiom
+or Lean error appears. The count moves from 140/183 to 142/183, leaving 41.
+The preparation, row, assembly, and case compiler scripts, exact generated
+Lean source, and audit are in this directory. All row and module outputs stay
+cached under `.workspace/formal-conjectures`. No CI or remote push was run.
