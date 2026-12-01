@@ -1,5 +1,19 @@
 # Local Frontier 14 proof shards
 
+## Machine14 cases 94 and 95
+
+Verified locally on 2026-11-30 UTC using the 40-state
+`f14BacklogMachine14` certificate. Forty fixed-first-state root rows compiled
+with individual axiom audits and were assembled into the generic root
+theorem. The final certificate and both protection theorems report only
+`[propext, Classical.choice, Quot.sound]`; both exact entry lemmas are
+axiom-free. No forbidden axiom or Lean error appeared. This raises the
+individual protection count from 146/183 to 148/183. Exact generated source
+and audit are `Frontier14Machine14Cases94And95.lean.txt` and
+`FRONTIER14_LOCAL_MACHINE14_CASES_AUDIT.json`. The row and final module source,
+olean, log, and content keys remain cached in `.workspace/formal-conjectures`.
+No CI or remote push was run.
+
 These shards split one ternary finite certificate obligation by its first
 argument. The fixed row has only `49^2 = 2,401` cases instead of one
 `49^3 = 117,649` case proof. The row modules import the already cached
