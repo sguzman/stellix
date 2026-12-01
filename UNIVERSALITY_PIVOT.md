@@ -120,8 +120,9 @@ respectively. The search stopped at its first hit, with a 128-head-step and
 preservation of the other counter. See the exact bounded reproducer in
 `search/examples/tower_dispatch.rs`.
 
-The owner has now explicitly asked that active research stop and that future
-work be enumerated. Do not continue synthesis or formalization until resumed.
+The earlier Frontier14 pause was fulfilled and superseded by the replacement
+universality goal. A01 is now locally kernel-verified; A02 is ACTIVE.
+See RESEARCH_PORTFOLIO.md and RESEARCH_CAMPAIGN_LEDGER.md for execution.
 The ordered work program, including this discriminator's proof obligations,
 Minsky composition, cyclic-tag and Rule 110 alternatives, finite algebra, and
 structural obstruction work, is in `UNIVERSALITY_WORK_PROGRAM.md`.

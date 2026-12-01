@@ -3,8 +3,8 @@
 **Historical planning snapshot.** The owner resumed research on 2026-12-01. The expanded, authoritative scheduling and evidence contract is now `RESEARCH_PORTFOLIO.md` and `RESEARCH_CAMPAIGN_LEDGER.md`; its A01 contains an explicit schematic derivation of the selector, and the publication lane P14 tracks the standalone manuscript. The stop recorded below describes the earlier checkpoint, not the current authorization. No Frontier15 enumeration is authorized.
 
 Status: planning checkpoint, 2026-12-01. Frontier14 is complete at 183/183.
-The owner requested an explicit stop after that milestone. No further search,
-formalization, or universality experiment is authorized until work resumes.
+The former stop after Frontier14 was fulfilled and superseded by the owner's
+replacement universality goal. Research is ACTIVE; A02 is the current package.
 
 ## Current evidence and limits
 
@@ -141,7 +141,7 @@ reduction. A table without realizability is only an abstract observer.
 **Question.** Which control-flow requirements are impossible for the chosen
 encodings, and are there invariants broader than those encodings?
 
-**Work.** Formalize occurrence non-erasure, strict leaf growth, active-spine
+**Work.** Formalize occurrence non-erasure, nondecreasing leaf count and equal-size depth decrease, active-spine
 behavior, and bounded head-observation equivalence. Search pairs of states
 that collide under a proposed abstraction but require different next
 instructions. Prove encoding-specific no-go results before attempting any
@@ -173,5 +173,5 @@ independent proof review.
 
 The first three packages have direct dependencies on the current tower
 construction. Later packages are alternate routes, not claims that the
-Minsky path has failed. The owner-requested stop remains in effect after this
-planning artifact.
+Minsky path has failed. Continue under the current portfolio and ledger;
+the historical Frontier14 stop no longer applies.
