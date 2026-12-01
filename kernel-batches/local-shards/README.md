@@ -2,15 +2,22 @@
 
 These shards split one ternary finite certificate obligation by its first
 argument. The fixed row has only `49^2 = 2,401` cases instead of one
-`49^3 = 117,649` case proof. The tested row modules import the already cached
+`49^3 = 117,649` case proof. The row modules import the already cached
 `Frontier14Core.olean` indirectly through `Frontier14Machine11.olean`.
 
 From the pinned `formal-conjectures` checkout, run
 `compile-machine11-root-row.sh N` for `0 <= N < 49`. The script saves each
 source, log, and `.olean` beside the existing checkout artifacts and skips a
-matching completed shard. Keep Lean compilation serial until peak memory is
-measured across more rows. The certificate root theorem can later dispatch to
-the row lemmas by cases on `x`.
+matching completed shard. Then run `assemble-machine11-root.sh` to audit all
+49 cached rows and compile their generic root-field theorem. Run
+`compile-machine11-case89.sh` afterward to check the other machine-11
+certificate fields and the exact case-89 protection theorem. These helper
+scripts use content fingerprints and skip matching successful results.
+
+Measured rows stayed below 12 GiB sampled RSS. The work was split across two
+disjoint serial batches (one Lean process in each); the maximum observed pair
+was about 19.1 GiB combined. The assembled root theorem took under a minute;
+the case-89 certificate/protection module sampled about 13.2 GiB RSS.
 
 Pilot evidence on 2026-11-30 UTC:
 
@@ -26,8 +33,18 @@ Pilot evidence on 2026-11-30 UTC:
   cached in the local `.workspace/formal-conjectures` checkout. A follow-up
   invocation returned `CACHED Frontier14Root1` without recompiling. Rows
   3–8 took 33–40 seconds each; sampled peak RSS ranged from 8.1 to 11.3 GiB.
+- Rows 9–48 all compiled and passed an exact axiom-log check. The assembled
+  generic root theorem passed with `[propext, Classical.choice, Quot.sound]`.
+- The isolated machine-11 certificate, case-89 entry, and exact
+  `f14BacklogCase89_protected` theorem compiled. Their axiom audits were
+  respectively `[propext, Classical.choice, Quot.sound]`, no axioms, and
+  `[propext, Classical.choice, Quot.sound]`. This raises the individual
+  protection count by one, from 117/183 to 118/183.
+- Durable source and audit record: `Frontier14Machine11Case89.lean.txt` and
+  `FRONTIER14_LOCAL_CASE89_AUDIT.json` in this directory. Generated `.olean`
+  and row caches remain in the shared `.workspace/formal-conjectures` tree.
 
-This pilot does not yet establish that the other certificate fields, the
-remaining machines, or the remaining 66 protection theorems fit the same
-resource profile. In particular, the shared-117 source accounts for only 33
-of those 66; the other 33 still need exact source mapping.
+This proves one of the remaining protection theorems. The shared-117 source
+accounts for 32 of the other 65 outstanding theorems; the remaining 33 still
+need an exact source mapping. Other machines and fields have not yet been
+compiled with this decomposition.
