@@ -181,3 +181,17 @@ or Lean error appears. The count moves from 140/183 to 142/183, leaving 41.
 The preparation, row, assembly, and case compiler scripts, exact generated
 Lean source, and audit are in this directory. All row and module outputs stay
 cached under `.workspace/formal-conjectures`. No CI or remote push was run.
+
+## Machine15 cases 96 through 99
+
+Verified locally on 2026-11-30 UTC using the 38-state
+`f14BacklogMachine15` certificate. Its 38 root rows were compiled and
+axiom-audited independently, then assembled into a generic root theorem. The
+final certificate, four axiom-free entry paths, and four exact protection
+theorems compiled with only `[propext, Classical.choice, Quot.sound]`. No
+forbidden axiom or Lean error appears. This moves the count from 142/183 to
+146/183, leaving 37: four exact source-mapped targets and 33 residuals
+without an exact Lean mapping. Preparation, row, assembly, and case compiler
+scripts, exact generated source, and audit are recorded in this directory;
+module artifacts remain cached in `.workspace/formal-conjectures`. No CI or
+remote push was run.
