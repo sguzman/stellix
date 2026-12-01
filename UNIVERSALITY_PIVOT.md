@@ -1,12 +1,13 @@
-# Pure S universality pivot — 2026-11-30
+# Pure S universality pivot — 2026-12-01
 
 ## Frontier audit and scope
 
 The stored 14-leaf frontier has 183 residual *inputs with computational
-witnesses*. At the latest audited checkpoint, 117/183 have individual Lean
-protection theorems; 66 explicit residual theorems remain. Thus “183 verified
-residuals” is not an accurate description. This pivot does not continue any
-leaf-count enumeration: no Frontier 15 or other fixed-leaf brute-force sweep.
+witnesses*. All 183 now have distinct, locally Lean-verified protection
+theorems, recorded in the crosswalk audit and checkpoint commit `412a25f`.
+This closes the finite classification milestone; it is not a universality
+result. This pivot does not continue any leaf-count enumeration: no Frontier
+15 or other fixed-leaf brute-force sweep.
 
 The certificate ledger divides the 183 by the method that recognized or lifted
 them, not by computational role: 83 prior-certificate contextual cases, 13
@@ -16,7 +17,9 @@ shared-117 `f14BacklogMachine16` and `f14Operand66` entries reuse the same
 19-state observation table; `f14BacklogMachine8` is a different 12-state
 observer. These finite tables certify safety properties of marked residuals.
 They are not small-state executions of S programs and do not demonstrate
-Boolean gates, counters, oscillators, or conditional selectors.
+Boolean gates or conditional selectors. The separate Zachos construction
+below gives a counter-like recurrence and an oscillator, not an instruction
+set.
 
 The operational inventory found so far is therefore deliberately narrow:
 
@@ -26,6 +29,7 @@ The operational inventory found so far is therefore deliberately narrow:
 | Unary countdown/reset with retained history | Zachos towers `T_0=A`, `T_(n+1)=B T_n`, with `A=S B B`, `B=S S` | A deterministic countdown whose steps add frozen `S r _` frames, followed by a reset to the successor tower. |
 | Oscillator / repeated cycle | Zachos checkpoint recurrence | The seed has an infinite deterministic orbit. This is one recurrent orbit, not an instruction set. |
 | Unbounded spine/frame growth | Each countdown installs one wrapper; checkpoints grow the right tower | Persistent growth on this orbit. No universal lower/upper growth theorem is inferred. |
+| Zero/nonzero branch signal | `ztower_zero_succ_outputs_ne` distinguishes the zero reset output from a positive countdown output by leaf count | The one-step residual shapes differ for every `k,l`; this is an observable signal, not yet a dispatcher to two continuations. |
 | Conditional selector / gate | None identified in the 14-leaf certificate families | This is the central missing primitive for a universal construction. |
 
 ## Concrete local result
@@ -45,6 +49,17 @@ redex address, frozen frame indices, and active pair. For 12 contractions it
 observed exactly one redex at every row; the pair counts down to `(0,l)`, resets
 to `(l+1,l+1)`, then adds a frame. This validates the operational reading for
 the sampled trace, not universality or a general proof of unique reduction.
+
+The first Minsky zero-test probe now has a formal branch signal. For a fixed
+right counter `T_l`, the zero branch contracts to
+`T_(l+1) T_(l+1)`, while the positive branch from `T_(k+1) T_l` contracts to
+`S T_l (T_k T_l)`. Lean proves these terms unequal for all `k,l` by their
+leaf counts in `ztower_zero_succ_outputs_ne`; an isolated local compile and
+`#print axioms` audit report `[propext, Quot.sound]`. The Rust
+`probe_zero_vs_positive(2)` run used the left-outermost reducer and observed
+distinct 22-leaf and 24-leaf outputs after one unique contraction. This is a
+branch *signal* only: it does not route either result to a chosen continuation
+and does not establish a Minsky instruction.
 
 ## Three architecture hypotheses, ranked
 
@@ -96,9 +111,11 @@ pure-S terms without a completeness theorem.
 
 ## Next concrete step
 
-Keep the Minsky architecture and construct or refute a tower-shape zero test.
-Produce a small selector candidate, enumerate its exact reduction paths (not
-leaf-count frontiers), then state the Lean simulation lemma before scaling to
-two registers. If no selector survives the bounded search, record the precise
-counterexample and pivot to a proved structural obstruction. Frontier 15 and
-all further exhaustive leaf-count sweeps remain stopped.
+Keep the Minsky architecture and turn the branch signal into a dispatcher.
+Search small pure-S contexts `D` that consume the zero/positive residuals and
+route to distinct continuations while preserving the other counter. Enumerate
+exact reduction paths (not leaf-count frontiers), then state and prove the
+Lean simulation lemma before scaling to two registers. If no selector survives
+the bounded search, record the precise counterexample and pivot to a proved
+structural obstruction. Frontier 15 and all further exhaustive leaf-count
+sweeps remain stopped.

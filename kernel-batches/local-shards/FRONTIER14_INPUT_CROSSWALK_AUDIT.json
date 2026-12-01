@@ -26,5 +26,5 @@
   "local_direct_verified_targets": ["f14Direct6", "f14Direct7", "f14Direct8", "f14Direct9", "f14Direct10", "f14Direct21", "f14Direct22", "f14Direct23", "f14Direct24", "f14Direct25", "f14Direct31", "f14Direct32", "f14Direct33", "f14Direct34", "f14Direct35", "f14Direct36", "f14Direct37", "f14Direct38", "f14Direct39", "f14Direct40", "f14Direct41", "f14Direct42", "f14Direct43"],
   "local_mapped_verified_target": "f14Suffix47",
   "remote_ci": "not run",
-  "remote_push": "pending checkpoint push"
+  "remote_push": "pushed research/frontier14-proof-resume at 412a25f; remote SHA verified"
 }

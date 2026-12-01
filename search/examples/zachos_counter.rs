@@ -41,9 +41,39 @@ fn configuration(t: &Term) -> Option<(Vec<usize>, usize, usize)> {
     }
 }
 
+fn contract_unique(t: &Term) -> Term {
+    let redexes = t.redexes(Order::LeftOuter);
+    assert_eq!(redexes.len(), 1, "branch probe should have one redex");
+    t.contract(&redexes[0], 1_000_000)
+        .expect("branch probe contraction fits leaf cap")
+}
+
+fn probe_zero_vs_positive(l: usize) {
+    let zero_input = app(tower(0), tower(l));
+    let positive_input = app(tower(1), tower(l));
+    let zero_output = contract_unique(&zero_input);
+    let positive_output = contract_unique(&positive_input);
+
+    assert_eq!(zero_output, app(tower(l + 1), tower(l + 1)));
+    assert_eq!(
+        positive_output,
+        app(
+            app(Term::S, tower(l)),
+            app(tower(0), tower(l))
+        )
+    );
+    assert_ne!(zero_output, positive_output);
+    println!(
+        "branch_probe\tzero leaves={}\tpositive leaves={}\toutputs_distinct=true",
+        zero_output.leaves().expect("finite term"),
+        positive_output.leaves().expect("finite term")
+    );
+}
+
 fn main() {
     let steps = env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(12usize);
     let cap = 1_000_000usize;
+    probe_zero_vs_positive(2);
     let mut t = zachos_seed();
     println!("step\tleaves\tredexes\taddress\tframes\tactive_pair");
     for step in 0..=steps {

@@ -212,6 +212,11 @@ def zTower : ℕ → Term
   | 0 => zA
   | n+1 => app zB (zTower n)
 
+theorem ztower_leaves (n : ℕ) : leaves (zTower n) = 5 + 2 * n := by
+  induction n with
+  | zero => simp [zTower, zA, zB, leaves]
+  | succ n ih => simp [zTower, zB, leaves, ih]; omega
+
 theorem ztower_normal (n : ℕ) : Normal (zTower n) := by
   induction n with
   | zero => exact normal_two (normal_one normal_leaf) (normal_one normal_leaf)
@@ -322,6 +327,19 @@ theorem ztower_counter_macro (k l : ℕ) :
           (steps_right (app s (zTower l)) ih))
 
 #print axioms ztower_counter_macro
+
+/-- One countdown/reset step leaves different observable output shapes in the
+    zero and positive cases. This is a branch signal, not yet a dispatcher. -/
+theorem ztower_zero_succ_outputs_ne (k l : ℕ) :
+    app (zTower (l+1)) (zTower (l+1)) ≠
+      app (app s (zTower l)) (app (zTower k) (zTower l)) := by
+  intro h
+  have hsizes := congrArg leaves h
+  simp only [leaves, ztower_leaves] at hsizes
+  omega
+
+#print axioms ztower_leaves
+#print axioms ztower_zero_succ_outputs_ne
 
 theorem independent_pair {a b c d : Term} (ha : Steps a b) (hc : Steps c d) :
     Steps (app (app s a) c) (app (app s b) d) :=
