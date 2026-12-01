@@ -115,6 +115,19 @@ to 122/183. The exact source and audit record are
 `FRONTIER14_LOCAL_MACHINE8_CASES_AUDIT.json`; the successful `.olean`, log,
 and content key stay in the shared cache.
 
+## Machine4 cases
+
+Verified locally on 2026-11-30 UTC: the 22-state `f14BacklogMachine4`
+certificate and all fourteen exact protections listed in
+`FRONTIER14_LOCAL_MACHINE4_CASES_AUDIT.json` compiled in one isolated module.
+All fourteen entry theorems are axiom-free. The machine certificate reports
+`[propext]`; the predecessor lemma and each protection report
+`[propext, Classical.choice, Quot.sound]`. No forbidden axiom or Lean error
+appears. This moves the count from 122/183 to 136/183. Sampled Lean RSS was
+11,459,916 KiB. Exact source is `Frontier14Machine4Cases.lean.txt`; the
+successful `.olean`, log, and content key remain cached in
+`.workspace/formal-conjectures`.
+
 The first isolated compile failed because `permanently_protected_predecessor`
 is defined in Lemora's `Foundation.lean`, not in the imported upstream core.
 That failed compile produced no `.olean` and is not proof evidence. The
