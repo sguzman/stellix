@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, env, fs, path::{Path, PathBuf}};
+use std::{collections::BTreeMap, env, fs, path::{Path, PathBuf}, process::Command};
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 enum Tree { S, H, App(Box<Tree>, Box<Tree>) }
@@ -52,6 +52,16 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     for e in fs::read_dir(dir)? { let p=e?.path(); if p.is_dir(){files(&p,out)?} else if p.extension().is_some_and(|x| x=="txt" || x=="lean"){out.push(p)} }
     Ok(())
 }
+fn scan_source(label: &str, text: &str, found: &mut BTreeMap<String,Vec<String>>) {
+    for line in text.lines() {
+        let Some((head,expr))=line.split_once(": Template :=") else { continue };
+        let Some(name)=head.strip_prefix("def ").map(str::trim).filter(|n| n.ends_with("Input")) else { continue };
+        let mut p=Parser::new(expr); let Some(tree)=p.lean_tree() else { continue };
+        p.ws(); if p.i != p.s.len() { continue; }
+        let mut key=String::new(); fmt(&tree,&mut key);
+        found.entry(key).or_default().push(format!("{label}::{name}"));
+    }
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root=PathBuf::from(env::args().nth(1).unwrap_or_else(|| "problems/wolfram-s-combinator".into()));
@@ -72,14 +82,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut found=BTreeMap::<String,Vec<String>>::new();
     for path in srcs {
         let Ok(text)=fs::read_to_string(&path) else { continue };
-        for line in text.lines() {
-            let Some((head,expr))=line.split_once(": Template :=") else { continue };
-            let Some(name)=head.strip_prefix("def ").map(str::trim).filter(|n| n.ends_with("Input")) else { continue };
-            let mut p=Parser::new(expr); let Some(tree)=p.lean_tree() else { continue };
-            p.ws(); if p.i != p.s.len() { continue; }
-            let mut key=String::new(); fmt(&tree,&mut key);
-            found.entry(key).or_default().push(format!("{}::{name}",path.display()));
-        }
+        scan_source(&path.display().to_string(),&text,&mut found);
+    }
+    let historical="6489f3b80af33eba988dd21340622d78145f78c6:problems/wolfram-s-combinator/kernel-batches/Proofs.lean.txt";
+    let replay=Command::new("git").args(["show",historical]).output()?;
+    if replay.status.success() {
+        scan_source(&format!("git:{historical}"),&String::from_utf8_lossy(&replay.stdout),&mut found);
     }
     let mapped=targets.iter().filter(|(k,_)|found.contains_key(*k)).count();
     println!("targets={} distinct={} exact_input_matches={}",targets.values().map(Vec::len).sum::<usize>(),targets.len(),mapped);
