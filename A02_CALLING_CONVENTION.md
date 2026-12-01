@@ -86,6 +86,18 @@ and 1024 leaves. This includes the earlier stricter common-arity predicate.
 It only rejects that finite grammar under these acceptance predicates; it is
 not an impossibility result for other decoders or frame layouts.
 
+### A02-2 — explicit passive-register frame
+
+The next decoder was fixed syntactically as `S payload r`: the outer head is
+`S`, the final spine argument is exactly the unused register `r`, and `r` has
+no occurrences in `payload`. This keeps the field inert under head reduction
+until a later instruction supplies the third argument to `S`. The same 841
+continuation pairs were checked on counters 0, 1, and 2 with the existing
+64-step and 1024-leaf caps. No pair produced this frame for all three inputs.
+This rules out that exact passive-frame decoder within the searched grammar;
+the next A02 attempt should change the frame representation, for example to a
+two-rail frame, rather than simply increasing the continuation leaf cap.
+
 ### Next A02 question
 
 Change the configuration interface so the other register is a data field of

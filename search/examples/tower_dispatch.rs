@@ -185,6 +185,19 @@ fn head_is_s(term: &Expr) -> bool {
     matches!(current, Expr::S)
 }
 
+fn exact_s_register_frame(term: &Expr) -> bool {
+    let Expr::App(inner, field) = term else {
+        return false;
+    };
+    if **field != Expr::Var(2) {
+        return false;
+    }
+    let Expr::App(head, payload) = inner.as_ref() else {
+        return false;
+    };
+    **head == Expr::S && variable_occurrences(payload, 2) == 0
+}
+
 fn search_register_adapters(dispatch: &Expr) {
     const MAX_CONTINUATION_LEAVES: usize = 4;
     const MAX_STEPS: usize = 64;
@@ -195,6 +208,7 @@ fn search_register_adapters(dispatch: &Expr) {
         .collect();
     let mut tested = 0usize;
     let mut hits = 0usize;
+    let mut exact_frame_hits = 0usize;
     for zero in &candidates {
         for positive in &candidates {
             tested += 1;
@@ -202,6 +216,7 @@ fn search_register_adapters(dispatch: &Expr) {
             let mut valid = true;
             let mut zero_arity = None;
             let mut positive_arity = None;
+            let mut exact_frame = true;
             for n in 0..=2 {
                 let (end, trace) = reduce_head_trace(
                     apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
@@ -209,6 +224,7 @@ fn search_register_adapters(dispatch: &Expr) {
                     MAX_LEAVES,
                 );
                 let residual = trace.last().unwrap();
+                exact_frame &= end == End::Stuck && exact_s_register_frame(residual);
                 if end != End::Stuck
                     || !head_is_s(residual)
                     || variable_occurrences(residual, 2) == 0
@@ -249,10 +265,22 @@ fn search_register_adapters(dispatch: &Expr) {
                     return;
                 }
             }
+            if exact_frame {
+                exact_frame_hits += 1;
+                println!("exact_s_register_frame_hit\tzero={zero:?}\tpositive={positive:?}");
+                for n in 0..=2 {
+                    let (_, trace) = reduce_head_trace(
+                        apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
+                        MAX_STEPS,
+                        MAX_LEAVES,
+                    );
+                    println!("  n={n}\tframe={:?}", trace.last().unwrap());
+                }
+            }
         }
     }
     println!(
-        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits={hits}\tpredicate=branchwise_fixed_spine_arity\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
+        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\tbranchwise_fixed_arity_hits={hits}\texact_S_payload_register_frames={exact_frame_hits}\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
         candidates.len()
     );
 }
