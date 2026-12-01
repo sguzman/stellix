@@ -444,6 +444,43 @@ theorem no_redex_no_step {t u : Tpl} (h : NoRedex t) : ¬ Step t u := by
       | left rr hleft => exact ihl hl hleft
       | right ll hright => exact ihr hr hright
 
+/-- Leftmost-outermost redex choice: root redexes block descent, and a normal
+left child is required before reduction is allowed in the right child. -/
+inductive LOStep : Tpl → Tpl → Prop where
+  | root (x y z : Tpl) :
+      LOStep (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Tpl} (r : Tpl) :
+      (∀ x y z, app a r ≠ app (app (app s x) y) z) →
+      LOStep a b → LOStep (app a r) (app b r)
+  | right (l : Tpl) {a b : Tpl} :
+      (∀ x y z, app l a ≠ app (app (app s x) y) z) →
+      NoRedex l → LOStep a b →
+      LOStep (app l a) (app l b)
+
+inductive LOSteps : Tpl → Tpl → Prop where
+  | refl (t : Tpl) : LOSteps t t
+  | next {a b c : Tpl} : LOStep a b → LOSteps b c → LOSteps a c
+
+theorem passiveRegisterFrame_lo_step {register a b : Tpl}
+    (hn : NoRedex register) (h : LOStep a b) :
+    LOStep (passiveRegisterFrame register a) (passiveRegisterFrame register b) := by
+  have hleft : NoRedex (app s register) := by
+    refine ⟨trivial, hn, ?_⟩
+    intro x y z h
+    cases h
+  have hroot : ∀ x y z,
+      app (app s register) a ≠ app (app (app s x) y) z := by
+    intro x y z h
+    cases h
+  exact LOStep.right (app s register) hroot hleft h
+
+theorem passiveRegisterFrame_lo_steps {register a b : Tpl}
+    (hn : NoRedex register) (h : LOSteps a b) :
+    LOSteps (passiveRegisterFrame register a) (passiveRegisterFrame register b) := by
+  induction h with
+  | refl t => exact LOSteps.refl _
+  | next hs ht ih => exact LOSteps.next (passiveRegisterFrame_lo_step hn hs) ih
+
 theorem zero_adapter_no_register : occurrences 2 zeroAdapterConfig = 0 := by
   simp [zeroAdapterConfig, adapterZ, adapterW, adapterU, B, occurrences]
 
@@ -510,6 +547,8 @@ theorem framed_adapter_config_injective :
 #print axioms selector_zero_framed_trace
 #print axioms selector_positive_framed_trace
 #print axioms passiveRegisterFrame_head_irreducible
+#print axioms passiveRegisterFrame_lo_step
+#print axioms passiveRegisterFrame_lo_steps
 #print axioms tower_no_redex
 #print axioms no_redex_no_step
 #print axioms zero_framed_register_occurrences

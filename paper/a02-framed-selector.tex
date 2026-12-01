@@ -59,7 +59,7 @@ unchanged in its frame field.
 \begin{proof}
 The S rewrite relation is closed under right application contexts. Apply that
 closure once to each step of the finite trace. Lean formalizes this induction
-as `passiveRegisterFrame_steps`; it also proves the zero and arbitrary-positive
+as \texttt{passiveRegisterFrame\_steps}; it also proves the zero and arbitrary-positive
 selector traces lift. The adapter bodies contain no occurrence of the chosen
 register marker, so the framed term contains it exactly once.
 \end{proof}
@@ -74,11 +74,16 @@ retained the exact $T_m$ field, and reached $F_{T_m}(C_0)$ in eight steps for
 $n=0$ or $F_{T_m}(C_k)$ in four steps for positive $n$. The body leaf counts
 were $61$, $24$, and $28$ for $n=0,1,2$.
 
-The Lean file also proves that each tower $T_m$ has no S redex. Its current
-`Steps` theorem certifies contextual path lifting for every $k$; it does not
-yet formalize the general leftmost-outermost choice theorem for the framed
-path. The strategy evidence is therefore theorem-level for path existence
-and finite empirical evidence for leftmost-outermost agreement.
+The Lean file proves that each tower $T_m$ has no S redex and defines a strict
+leftmost-outermost step relation: a root redex blocks descent, and the right
+child is entered only after the left child is normal. It proves that any step
+in a body lifts through the outer frame when the register is normal. The
+existing selector traces have not yet been shown to satisfy this strict
+relation for arbitrary counters; the older head-path relation alone does not
+establish that priority. Thus the nine Rust executions are empirical
+leftmost-outermost evidence, while the formal result currently establishes
+contextual lifting only. Uniform instruction semantics, composition and
+halting reflection remain open.
 
 The framed decoder is an injective encoding on valid configurations. Its
 payload tag is either zero or positive $k$, represented by $C_0$ or $C_{k+1}$;
