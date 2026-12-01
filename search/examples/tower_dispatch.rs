@@ -185,30 +185,121 @@ fn head_is_s(term: &Expr) -> bool {
     matches!(current, Expr::S)
 }
 
-fn exact_s_register_frame(term: &Expr) -> bool {
-    let Expr::App(inner, field) = term else {
-        return false;
+fn decode_two_rail_frame(term: &Expr) -> Option<(&Expr, &Expr)> {
+    let Expr::App(inner, right_rail) = term else {
+        return None;
     };
-    if **field != Expr::Var(2) {
-        return false;
+    let Expr::App(head, left_rail) = inner.as_ref() else {
+        return None;
+    };
+    if **head != Expr::S {
+        return None;
     }
-    let Expr::App(head, payload) = inner.as_ref() else {
-        return false;
+    let Expr::App(left_payload, left_register) = left_rail.as_ref() else {
+        return None;
     };
-    **head == Expr::S && variable_occurrences(payload, 2) == 0
+    let Expr::App(right_payload, right_register) = right_rail.as_ref() else {
+        return None;
+    };
+    if **left_register != Expr::Var(2)
+        || **right_register != Expr::Var(2)
+        || variable_occurrences(left_payload, 2) != 0
+        || variable_occurrences(right_payload, 2) != 0
+    {
+        return None;
+    }
+    Some((left_payload, right_payload))
+}
+
+fn decode_left_register_frame(term: &Expr) -> Option<&Expr> {
+    let Expr::App(inner, payload) = term else {
+        return None;
+    };
+    let Expr::App(head, register) = inner.as_ref() else {
+        return None;
+    };
+    if **head != Expr::S || **register != Expr::Var(2) || variable_occurrences(payload, 2) != 0 {
+        return None;
+    }
+    Some(payload)
+}
+
+fn leftmost_outermost_step(term: &Expr) -> Option<Expr> {
+    if let Some(next) = root_contract(term) {
+        return Some(next);
+    }
+    let Expr::App(left, right) = term else {
+        return None;
+    };
+    if let Some(next_left) = leftmost_outermost_step(left) {
+        return Some(app(next_left, (**right).clone()));
+    }
+    leftmost_outermost_step(right).map(|next_right| app((**left).clone(), next_right))
+}
+
+fn framed_body<'a>(term: &'a Expr, expected_register: &Expr) -> Option<&'a Expr> {
+    let Expr::App(left, body) = term else {
+        return None;
+    };
+    let Expr::App(head, register) = left.as_ref() else {
+        return None;
+    };
+    if **head == Expr::S && register.as_ref() == expected_register {
+        Some(body)
+    } else {
+        None
+    }
+}
+
+fn probe_passive_register_frames(dispatch: &Expr) {
+    let zero_continuation = Expr::S;
+    let positive_continuation = app(Expr::S, Expr::S);
+    for register_counter in 0..=2 {
+        let register = tower(register_counter);
+        for n in 0..=2 {
+            let steps = if n == 0 { 8 } else { 4 };
+            let body = apply_dispatch_with(
+                dispatch,
+                tower(n),
+                zero_continuation.clone(),
+                positive_continuation.clone(),
+            );
+            let mut frame = app(app(Expr::S, register.clone()), body.clone());
+            for _ in 0..steps {
+                frame = leftmost_outermost_step(&frame)
+                    .expect("framed selector has the expected leftmost-outermost redex");
+                assert!(framed_body(&frame, &register).is_some());
+            }
+            let decoded_body = framed_body(&frame, &register)
+                .expect("outer passive frame retains the register term");
+            let expected_body = contract_head_n(body, steps, 16_384)
+                .expect("head-path control reaches the adapter residual");
+            assert_eq!(decoded_body, &expected_body);
+            println!(
+                "passive_register_frame_counter={register_counter}\tselected_counter={n}\tstrategy=leftmost_outermost\tsteps={steps}\touter_spine_arity={}\tregister_leaves={}\tbody_head_S={}\tbody_leaves={:?}",
+                spine_arity(&frame),
+                capped_leaves(&register, 16_384).unwrap(),
+                head_is_s(decoded_body),
+                capped_leaves(decoded_body, 16_384)
+            );
+        }
+    }
 }
 
 fn search_register_adapters(dispatch: &Expr) {
-    const MAX_CONTINUATION_LEAVES: usize = 4;
+    // B01 expands the A02 grammar to multiple marker occurrences while keeping
+    // each continuation at most five leaves.
+    const MAX_CONTINUATION_LEAVES: usize = 5;
     const MAX_STEPS: usize = 64;
     const MAX_LEAVES: usize = 1_024;
     let candidates: Vec<_> = (1..=MAX_CONTINUATION_LEAVES)
         .flat_map(context_trees)
-        .filter(|term| variable_occurrences(term, 2) == 1)
+        .filter(|term| variable_occurrences(term, 2) > 0)
         .collect();
     let mut tested = 0usize;
     let mut hits = 0usize;
-    let mut exact_frame_hits = 0usize;
+    let mut two_rail_hits = 0usize;
+    let mut left_register_hits = 0usize;
     for zero in &candidates {
         for positive in &candidates {
             tested += 1;
@@ -216,7 +307,8 @@ fn search_register_adapters(dispatch: &Expr) {
             let mut valid = true;
             let mut zero_arity = None;
             let mut positive_arity = None;
-            let mut exact_frame = true;
+            let mut two_rail = true;
+            let mut left_register = true;
             for n in 0..=2 {
                 let (end, trace) = reduce_head_trace(
                     apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
@@ -224,7 +316,9 @@ fn search_register_adapters(dispatch: &Expr) {
                     MAX_LEAVES,
                 );
                 let residual = trace.last().unwrap();
-                exact_frame &= end == End::Stuck && exact_s_register_frame(residual);
+                two_rail &= end == End::Stuck && decode_two_rail_frame(residual).is_some();
+                left_register &=
+                    end == End::Stuck && decode_left_register_frame(residual).is_some();
                 if end != End::Stuck
                     || !head_is_s(residual)
                     || variable_occurrences(residual, 2) == 0
@@ -247,40 +341,64 @@ fn search_register_adapters(dispatch: &Expr) {
             }
             if valid {
                 hits += 1;
-                println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}\tzero_spine_arity={}\tpositive_spine_arity={}", zero_arity.unwrap(), positive_arity.unwrap());
-                for (n, output) in outputs.iter().enumerate() {
-                    println!(
-                        "  n={n}\thead=S\tspine_arity={}\tregister_copies={}\tleaves={:?}",
-                        spine_arity(output),
-                        variable_occurrences(output, 2),
-                        capped_leaves(output, MAX_LEAVES)
-                    );
-                }
-                if hits == 8 {
-                    println!("register_adapter_search\tadditional_hits_suppressed=true");
-                    println!(
-                        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\thits_at_least={hits}\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
-                        candidates.len()
-                    );
-                    return;
+                if hits <= 8 {
+                    println!("register_adapter_hit\tzero={zero:?}\tpositive={positive:?}\tzero_spine_arity={}\tpositive_spine_arity={}", zero_arity.unwrap(), positive_arity.unwrap());
+                    for (n, output) in outputs.iter().enumerate() {
+                        println!(
+                            "  n={n}\thead=S\tspine_arity={}\tregister_copies={}\tleaves={:?}",
+                            spine_arity(output),
+                            variable_occurrences(output, 2),
+                            capped_leaves(output, MAX_LEAVES)
+                        );
+                    }
+                } else if hits == 9 {
+                    println!("register_adapter_search\tadditional_shape_hits_suppressed=true");
                 }
             }
-            if exact_frame {
-                exact_frame_hits += 1;
-                println!("exact_s_register_frame_hit\tzero={zero:?}\tpositive={positive:?}");
+            if two_rail {
+                two_rail_hits += 1;
+                if two_rail_hits <= 8 {
+                    println!("two_rail_frame_hit\tzero={zero:?}\tpositive={positive:?}");
+                }
                 for n in 0..=2 {
                     let (_, trace) = reduce_head_trace(
                         apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
                         MAX_STEPS,
                         MAX_LEAVES,
                     );
-                    println!("  n={n}\tframe={:?}", trace.last().unwrap());
+                    let frame = trace.last().unwrap();
+                    if two_rail_hits <= 8 {
+                        println!(
+                            "  n={n}\trails={:?}\tframe={frame:?}",
+                            decode_two_rail_frame(frame).unwrap()
+                        );
+                    }
+                }
+            }
+            if left_register {
+                left_register_hits += 1;
+                if left_register_hits <= 8 {
+                    println!("left_register_frame_hit\tzero={zero:?}\tpositive={positive:?}");
+                }
+                for n in 0..=2 {
+                    let (_, trace) = reduce_head_trace(
+                        apply_dispatch_with(dispatch, tower(n), zero.clone(), positive.clone()),
+                        MAX_STEPS,
+                        MAX_LEAVES,
+                    );
+                    let frame = trace.last().unwrap();
+                    if left_register_hits <= 8 {
+                        println!(
+                            "  n={n}\tpayload={:?}\tframe={frame:?}",
+                            decode_left_register_frame(frame).unwrap()
+                        );
+                    }
                 }
             }
         }
     }
     println!(
-        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\tbranchwise_fixed_arity_hits={hits}\texact_S_payload_register_frames={exact_frame_hits}\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
+        "register_adapter_search_summary\tcontinuations={}\tpairs_tested={tested}\tbranchwise_fixed_arity_hits={hits}\texact_two_rail_frames={two_rail_hits}\texact_left_register_frames={left_register_hits}\tmax_leaves={MAX_CONTINUATION_LEAVES}\tmax_steps={MAX_STEPS}\tterm_leaf_cap={MAX_LEAVES}",
         candidates.len()
     );
 }
@@ -392,6 +510,7 @@ fn main() {
                             capped_leaves(residual, MAX_TERM_LEAVES)
                         );
                     }
+                    probe_passive_register_frames(dispatch);
                     search_register_adapters(dispatch);
                     return;
                 }

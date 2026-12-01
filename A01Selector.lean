@@ -278,6 +278,42 @@ theorem adapter_leaf_mod_four_distinguishes (k : Nat) :
   rw [zero_adapter_leaves, positive_adapter_leaves]
   norm_num [Nat.add_mod, Nat.mul_mod]
 
+inductive AdapterBranch where
+  | zero
+  | positive (k : Nat)
+  deriving DecidableEq, Repr
+
+def adapterBranchBody : AdapterBranch → Tpl
+  | .zero => zeroAdapterConfig
+  | .positive k => positiveAdapterConfig k
+
+theorem positive_adapter_config_injective {k l : Nat}
+    (h : positiveAdapterConfig k = positiveAdapterConfig l) : k = l := by
+  have hLeaves := congrArg tplLeaves h
+  rw [positive_adapter_leaves k, positive_adapter_leaves l] at hLeaves
+  omega
+
+theorem zero_adapter_ne_positive_adapter (k : Nat) :
+    zeroAdapterConfig ≠ positiveAdapterConfig k := by
+  intro h
+  have hLeaves := congrArg tplLeaves h
+  rw [zero_adapter_leaves, positive_adapter_leaves k] at hLeaves
+  omega
+
+theorem adapterBranchBody_injective : Function.Injective adapterBranchBody := by
+  intro a b h
+  cases a with
+  | zero =>
+      cases b with
+      | zero => rfl
+      | positive k => exact False.elim (zero_adapter_ne_positive_adapter k h)
+  | positive k =>
+      cases b with
+      | zero => exact False.elim (zero_adapter_ne_positive_adapter k h.symm)
+      | positive l =>
+          have hkl := positive_adapter_config_injective h
+          simp [hkl]
+
 theorem tower_substitution_invariant (σ : Nat → Tpl) (n : Nat) :
     substitute σ (tower n) = tower n := by
   induction n with
@@ -329,6 +365,124 @@ theorem positive_adapter_head (k : Nat) :
     headHole (positiveAdapterConfig k) = none := by
   rfl
 
+/-- A two-rail frame duplicates the same payload/register cell under a
+two-argument S head, so head reduction cannot enter either rail yet. -/
+def twoRailFrame (payload register : Tpl) : Tpl :=
+  app (app s (app payload register)) (app payload register)
+
+theorem no_head_step_s (u : Tpl) : ¬ HeadStep s u := by
+  intro h
+  cases h
+
+theorem no_head_step_s_one (x u : Tpl) : ¬ HeadStep (app s x) u := by
+  intro h
+  cases h with
+  | left _ hs => exact no_head_step_s _ hs
+
+theorem twoRailFrame_head_irreducible (payload register : Tpl) :
+    ∀ u, ¬ HeadStep (twoRailFrame payload register) u := by
+  intro u h
+  cases h with
+  | left _ hs => exact no_head_step_s_one _ _ hs
+
+/-- Store an unused register in a frozen outer context while the body reduces. -/
+def passiveRegisterFrame (register body : Tpl) : Tpl :=
+  app (app s register) body
+
+theorem passiveRegisterFrame_step {register a b : Tpl} (h : Step a b) :
+    Step (passiveRegisterFrame register a) (passiveRegisterFrame register b) := by
+  exact Step.right (app s register) h
+
+theorem passiveRegisterFrame_steps {register a b : Tpl} (h : Steps a b) :
+    Steps (passiveRegisterFrame register a) (passiveRegisterFrame register b) := by
+  induction h with
+  | refl t => exact Steps.refl _
+  | next hs ht ih => exact Steps.next (passiveRegisterFrame_step hs) ih
+
+theorem selector_zero_framed_trace (register : Tpl) :
+    Steps (passiveRegisterFrame register
+      (substitute adapterSubstitution (select 0)))
+      (passiveRegisterFrame register zeroAdapterConfig) := by
+  exact passiveRegisterFrame_steps
+    (head_steps_are_s_steps selector_zero_adapter_trace)
+
+theorem selector_positive_framed_trace (register : Tpl) (k : Nat) :
+    Steps (passiveRegisterFrame register
+      (substitute adapterSubstitution (select (k + 1))))
+      (passiveRegisterFrame register (positiveAdapterConfig k)) := by
+  exact passiveRegisterFrame_steps
+    (head_steps_are_s_steps (selector_positive_adapter_trace k))
+
+theorem passiveRegisterFrame_head_irreducible (register body : Tpl) :
+    ∀ u, ¬ HeadStep (passiveRegisterFrame register body) u := by
+  intro u h
+  cases h with
+  | left _ hs => exact no_head_step_s_one _ _ hs
+
+/-- Recursive certificate that a template contains no S redex at any node. -/
+def NoRedex : Tpl → Prop
+  | .s => True
+  | .hole _ => True
+  | .app l r =>
+      NoRedex l ∧ NoRedex r ∧
+        (∀ x y z, app l r ≠ app (app (app s x) y) z)
+
+theorem tower_no_redex (n : Nat) : NoRedex (tower n) := by
+  induction n with
+  | zero => simp [tower, A, B, NoRedex]
+  | succ n ih => simp [tower, B, NoRedex, ih]
+
+theorem no_redex_no_step {t u : Tpl} (h : NoRedex t) : ¬ Step t u := by
+  induction t generalizing u with
+  | s => intro hs; cases hs
+  | hole i => intro hs; cases hs
+  | app l r ihl ihr =>
+      rcases h with ⟨hl, hr, hroot⟩
+      intro hs
+      cases hs with
+      | root _ _ _ => exact hroot _ _ _ rfl
+      | left rr hleft => exact ihl hl hleft
+      | right ll hright => exact ihr hr hright
+
+theorem zero_adapter_no_register : occurrences 2 zeroAdapterConfig = 0 := by
+  simp [zeroAdapterConfig, adapterZ, adapterW, adapterU, B, occurrences]
+
+theorem positive_adapter_no_register (k : Nat) :
+    occurrences 2 (positiveAdapterConfig k) = 0 := by
+  simp [positiveAdapterConfig, adapterV, adapterU, B, occurrences,
+    tower_has_no_holes]
+
+theorem passiveRegisterFrame_occurrences (i : Nat) (body : Tpl) :
+    occurrences i (passiveRegisterFrame (hole i) body) = 1 + occurrences i body := by
+  simp [passiveRegisterFrame, occurrences]
+
+theorem zero_framed_register_occurrences :
+    occurrences 2 (passiveRegisterFrame (hole 2) zeroAdapterConfig) = 1 := by
+  rw [passiveRegisterFrame_occurrences, zero_adapter_no_register]
+
+theorem positive_framed_register_occurrences (k : Nat) :
+    occurrences 2 (passiveRegisterFrame (hole 2) (positiveAdapterConfig k)) = 1 := by
+  rw [passiveRegisterFrame_occurrences, positive_adapter_no_register]
+
+def tplLeft : Tpl → Tpl
+  | .app l _ => l
+  | t => t
+
+def tplRight : Tpl → Tpl
+  | .app _ r => r
+  | t => t
+
+theorem framed_adapter_config_injective :
+    Function.Injective (fun p : Tpl × AdapterBranch =>
+      passiveRegisterFrame p.1 (adapterBranchBody p.2)) := by
+  intro p q h
+  have hLeft := congrArg tplLeft h
+  have hBody := congrArg tplRight h
+  simp [passiveRegisterFrame, tplLeft] at hLeft
+  simp [passiveRegisterFrame, tplRight] at hBody
+  have hBranch := adapterBranchBody_injective hBody
+  exact Prod.ext hLeft hBranch
+
 #print axioms selector_positive_trace
 #print axioms selector_zero_trace
 #print axioms head_steps_are_s_steps
@@ -348,5 +502,18 @@ theorem positive_adapter_head (k : Nat) :
 #print axioms tower_tpl_leaves
 #print axioms positive_adapter_leaves
 #print axioms adapter_leaf_mod_four_distinguishes
+#print axioms positive_adapter_config_injective
+#print axioms zero_adapter_ne_positive_adapter
+#print axioms adapterBranchBody_injective
+#print axioms no_head_step_s_one
+#print axioms twoRailFrame_head_irreducible
+#print axioms selector_zero_framed_trace
+#print axioms selector_positive_framed_trace
+#print axioms passiveRegisterFrame_head_irreducible
+#print axioms tower_no_redex
+#print axioms no_redex_no_step
+#print axioms zero_framed_register_occurrences
+#print axioms positive_framed_register_occurrences
+#print axioms framed_adapter_config_injective
 
 end Lemora.PureS.A01

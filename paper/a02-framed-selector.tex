@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{limitation}{Limitation}
+\title{A Passive Outer Frame for the Pure-$S$ Tower Selector}
+\author{Lemora research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The tower selector for the pure $S$ combinator has zero and positive
+continuations with different residual argument structures. This note records
+a simple way to preserve a second register while the selector runs: put the
+register in an underapplied outer context and reduce inside the body. Lean
+verifies the contextual path lifting and exact marker multiplicity. A local
+Rust normal-order experiment agrees on nine closed tower instances. The result
+is a restricted calling-convention component, not a machine simulation or a
+universality proof.
+\end{abstract}
+
+\section{Selector and frame}
+Application associates to the left, and the only rewrite rule is
+\[
+  Sxyz \longrightarrow xz(yz).
+\]
+Let $B=SS$, $A=SBB$, $T_0=A$, and $T_{k+1}=BT_k$. The selector is
+$D=S$. Its zero continuation is instantiated as $S$, and its positive
+continuation as $B$. The exact head paths end at
+\[
+  C_0=S(ZW)(W(ZW)),\qquad
+  C_{k+1}=S V_k(UV_k),
+\]
+where $U=SB$, $Z=B(BB)U$, $W=(BU)Z$, and $V_k=(T_kB)U$.
+Both outputs have an outer $S$ spine of arity two. Their leaf counts are
+$61$ and $24+4k$, respectively, so residue modulo four separates the zero
+branch from every positive branch. These are exact macro outputs; this
+observation alone does not assert stability under subsequent reductions.
+
+For an unused register term $R$, define the frame
+\[
+  F_R(t)=(SR)t.
+\]
+It stores $R$ as the first argument of a two-argument outer $S$, while $t$ is
+the active body.
+
+\begin{proposition}[Contextual preservation]
+If $t\to_S u$ is any one-step reduction in the body, then
+\[
+  F_R(t)\to_S F_R(u)
+\]
+by reducing in the right child. Consequently every finite body trace
+$t\to_S^*u$ lifts to $F_R(t)\to_S^*F_R(u)$, with the register subtree $R$
+unchanged in its frame field.
+\end{proposition}
+\begin{proof}
+The S rewrite relation is closed under right application contexts. Apply that
+closure once to each step of the finite trace. Lean formalizes this induction
+as `passiveRegisterFrame_steps`; it also proves the zero and arbitrary-positive
+selector traces lift. The adapter bodies contain no occurrence of the chosen
+register marker, so the framed term contains it exactly once.
+\end{proof}
+
+\section{Strategy check and evidence}
+The outer frame has only two arguments and therefore is not itself an S
+redex. If $R$ is a normal form and the body has a redex on its left head path,
+leftmost-outermost reduction selects a body redex before any later argument.
+The local Rust evaluator checked closed frames $F_{T_m}(D T_n S B)$ for
+$m,n\in\{0,1,2\}$. In all nine cases it followed the unframed head trace,
+retained the exact $T_m$ field, and reached $F_{T_m}(C_0)$ in eight steps for
+$n=0$ or $F_{T_m}(C_k)$ in four steps for positive $n$. The body leaf counts
+were $61$, $24$, and $28$ for $n=0,1,2$.
+
+The Lean file also proves that each tower $T_m$ has no S redex. Its current
+`Steps` theorem certifies contextual path lifting for every $k$; it does not
+yet formalize the general leftmost-outermost choice theorem for the framed
+path. The strategy evidence is therefore theorem-level for path existence
+and finite empirical evidence for leftmost-outermost agreement.
+
+The framed decoder is an injective encoding on valid configurations. Its
+payload tag is either zero or positive $k$, represented by $C_0$ or $C_{k+1}$;
+the leaf formulas prove these codes do not collide and that distinct positive
+indices have distinct bodies. Injectivity of the outer frame then gives an
+injective map from $(R,\text{branch})$ into the syntax of framed terms. The
+Lean audit uses only `propext` and `Quot.sound` through the leaf-count proof,
+with no `sorryAx`.
+
+\section{Scope and next obligation}
+This frame carries a register across one selector macro without inserting it
+into branch continuations or an ever-growing argument spine. The selected
+body still has a positive branch containing the predecessor tower $T_k$ and
+a distinct zero payload. A fixed leftmost-outermost correspondence, uniform
+instruction semantics, composition of instructions, and halting reflection remain open.
+The note does not establish computational universality in any of the
+challenge's models.
+
+Reproduce the Lean and Rust checks from the repository root with:
+\begin{verbatim}
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/A01Selector.lean'
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example tower_dispatch
+\end{verbatim}
+
+\end{document}

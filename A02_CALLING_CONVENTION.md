@@ -98,12 +98,75 @@ This rules out that exact passive-frame decoder within the searched grammar;
 the next A02 attempt should change the frame representation, for example to a
 two-rail frame, rather than simply increasing the continuation leaf cap.
 
+### A02-3 — two-rail and reversed-field frames
+
+The decoder was extended to an ordered two-rail frame `S (p r) (q r)`, where
+both rails carry the same literal register field but may have distinct
+payloads; decoding returns the exact tuple `(p, q, r)`. The equal-rail case
+`p = q` was included. The search also tested the reversed single-field frame
+`S r payload`. Continuations over `{S,r}` with exactly one `r` and at most
+six leaves give 351 candidates and 123,201 ordered pairs. For counters 0, 1,
+and 2, with 64 head steps and 1024 term leaves per trace, there were no hits
+for either two-rail form, the reversed field, or branchwise-fixed spine arity.
+This enlarges the previous four-leaf search by a targeted two leaves under a
+new explicit frame decoder; the finite result remains inconclusive globally.
+
+Lean also proves that the equal-rail frame `S (p r) (p r)` has no head step
+for arbitrary `p` and `r`, because its outer S has only two arguments. The
+theorem is axiom-free. This establishes the intended inert-frame property, but
+no tested continuation pair synthesizes that frame.
+
+The single-marker continuation subgrammar is recorded in
+`dead-ends/A02-one-marker-continuations.md`. Keep the A01 theorem; the next
+campaign tests alternative counter representations.
+
+### B01 bounded multi-marker follow-up
+
+The continuation grammar was expanded to allow any positive number of marker
+occurrences per term, through five total leaves. This gives 527 continuations
+and 277,729 ordered pairs. Under the same 0/1/2 inputs, 64-step and 1024-leaf
+caps, the search found no branchwise-fixed-arity, asymmetric two-rail, or
+left-register frame. This remains bounded evidence. The tested continuation
+grammars and reopen conditions are summarized in
+`dead-ends/B01-small-marker-adapters.md`.
+
+### A02-4 — frozen outer register frame
+
+The register need not be placed inside either branch continuation. Keep it in
+an outer context `F_r(t) = S r t`, and run the selector in the right-hand body.
+The outer S has only two arguments, so no head redex can consume or duplicate
+the register. For every full S step `t -> u`, context closure gives
+`F_r(t) -> F_r(u)` by reducing in the right child. Lean proves this lifting for
+arbitrary finite `Steps`, proves the zero and all-positive adapter paths lift,
+and proves that the adapter bodies contain no register marker, so the frame
+contains exactly one. The generic frame-lifting theorem is axiom-free; positive
+path and occurrence audits use only `propext`.
+
+The output decoder is now an injective encoding on valid states. Define
+`AdapterBranch = zero | positive k` and map its constructors to the exact Lean
+terms `zeroAdapterConfig` and `positiveAdapterConfig k`. The zero payload has
+61 leaves; positive payloads have `24+4k`, proving both zero/positive
+separation and injectivity in `k`. Wrapping this body in `F_r` gives an
+injective map from `(r, AdapterBranch)` to the framed syntax. The proof uses
+the standard Lean axioms `propext` and `Quot.sound` only through the existing
+leaf theorem dependencies; no `sorryAx` is used. This is a structural decoder
+on the encoded image, not a full machine transition theorem.
+
+Rust independently ran leftmost-outermost reduction on the closed frames
+`S T_m (D T_n S (S S))` for `m,n = 0,1,2`. It matched the body head-path
+control for all nine cases: eight steps for `n=0`, four for `n=1,2`; the outer
+frame remained `S T_m body` with spine arity 2 and the exact `T_m` term in the
+register field. This is the first concrete passive-register calling
+convention for the selector. The Lean theorem certifies a full contextual
+reduction path, while the current direct leftmost-outermost audit is finite;
+a general strategy correspondence and a uniform machine instruction remain
+open. The branch payloads are exactly `zeroAdapterConfig` or
+`positiveAdapterConfig k`, so the existing leaf discriminator and embedded
+`T_k` formula remain available to a decoder.
+
 ### Next A02 question
 
-Change the configuration interface so the other register is a data field of
-the selected macro output rather than an extra continuation argument or a
-trailing redex. Define an explicit decoder first, then search for an adapter
-whose three test instances agree under that decoder and preserve the field.
-Carry the exact A02-1 traces into the search as a control. If this interface
-has no small solution, record the minimized counterexample and move to a
-two-rail/frame representation; do not enlarge the closed-term leaf census.
+Formalize that this macro's chosen head steps coincide with fixed
+leftmost-outermost reduction when the register field is a normal tower. Then
+use the injective frame decoder to carry the exact A02-1 traces into subsequent
+instruction synthesis; do not enlarge the closed-term leaf census.
