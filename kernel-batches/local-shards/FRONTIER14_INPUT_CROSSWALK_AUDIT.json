@@ -1,0 +1,23 @@
+{
+  "date_utc": "2026-11-30",
+  "frontier": 14,
+  "exact_unknown_inputs": 183,
+  "distinct_unknown_inputs": 183,
+  "inputs_with_exact_lean_template_declaration": 140,
+  "inputs_without_exact_lean_template_declaration": 43,
+  "unmapped_equals_frontier14_kernel43_tree_set": true,
+  "source_roots_scanned": [
+    "problems/wolfram-s-combinator",
+    ".workspace/formal-conjectures"
+  ],
+  "source_files_scanned": "all .lean and .lean.txt files below source roots",
+  "protection_status_checked": false,
+  "unique_protection_coverage_proved": false,
+  "prior_claimed_protections": 150,
+  "prior_count_reconciled_to_unique_targets": false,
+  "tool": "frontier14-crosswalk.rs",
+  "full_output": "FRONTIER14_INPUT_CROSSWALK.tsv.txt",
+  "validation": "unmapped tree set compared with FRONTIER14_KERNEL43.json; exact set equality",
+  "remote_ci": "not run",
+  "remote_push": "not run"
+}

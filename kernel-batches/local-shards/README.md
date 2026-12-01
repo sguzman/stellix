@@ -1,5 +1,20 @@
 # Local Frontier 14 proof shards
 
+## Target crosswalk audit
+
+The deterministic matcher parses the 183 exact inputs in
+`FRONTIER14_UNKNOWN.txt` and scans exact `Template` input declarations in the
+Wolfram dossier and shared Formal Conjectures cache. It finds 140 exact input
+matches and 43 without a matching declaration. The 43 unmatched trees are
+exactly the 43 trees in `FRONTIER14_KERNEL43.json` (checked by set equality).
+This disagrees with the older count of 33 unmapped residuals; the recorded
+150/183 protection theorem count therefore needs unique-target reconciliation
+before it can be claimed as 150 distinct residuals. The source, full TSV, and
+machine-readable audit are `frontier14-crosswalk.rs`,
+`FRONTIER14_INPUT_CROSSWALK.tsv.txt`, and
+`FRONTIER14_INPUT_CROSSWALK_AUDIT.json`. This is source mapping evidence only;
+it does not verify any additional protection theorem.
+
 ## Machine13 Case 91
 
 Verified locally on 2026-11-30 UTC using the 38-state
