@@ -81,3 +81,43 @@ compile above used that corrected source. The root assembler also had escaped
 row interpolation in its first draft; correcting it allowed the cache audit
 and aggregate compile to pass. Both fixes are in the local worktree and need
 to be committed with this milestone.
+
+## Operand65 follow-up
+
+Verified result on 2026-11-30 UTC: all 35 fixed-first-state root rows compiled
+and passed their exact axiom-log checks. Each row's source, `.olean`, log, and
+content key is cached in `.workspace/formal-conjectures`; the aggregate root
+module compiled with `[propext, Classical.choice, Quot.sound]`. The isolated
+certificate, entry theorem, and exact `f14Operand65_protected` theorem also
+compiled. Their audits report those same three standard axioms, no axioms,
+and those same three standard axioms, respectively. No forbidden axiom or
+Lean error appears. Exact generated theorem source and the machine-readable
+audit are `Frontier14Operand65Protection.lean.txt` and
+`FRONTIER14_LOCAL_OPERAND65_AUDIT.json` in this directory.
+
+This raises the individual protection count from 119/183 to 120/183, leaving
+63. The exact target-to-proof crosswalk is being reconciled against the
+individual theorem audit; manifest membership alone is not counted as a
+verified proof. No CI or remote push was run. The cached exact
+source/olean/log/key for the final module remain in
+`.workspace/formal-conjectures`.
+
+## Machine8 cases 76 and 101
+
+Verified locally on 2026-11-30 UTC using the 12-state `f14BacklogMachine8`
+certificate. One isolated module compiled both exact protection theorems,
+their entry paths, and the shared predecessor lemma. The certificate audit
+uses `[propext]`; the predecessor lemma and both protections use
+`[propext, Classical.choice, Quot.sound]`; both entry lemmas are axiom-free.
+No forbidden axiom or Lean error appears. This raises the total from 120/183
+to 122/183. The exact source and audit record are
+`Frontier14Machine8Cases76And101.lean.txt` and
+`FRONTIER14_LOCAL_MACHINE8_CASES_AUDIT.json`; the successful `.olean`, log,
+and content key stay in the shared cache.
+
+The first isolated compile failed because `permanently_protected_predecessor`
+is defined in Lemora's `Foundation.lean`, not in the imported upstream core.
+That failed compile produced no `.olean` and is not proof evidence. The
+corrected source includes the exact supporting confluence proof from
+`Foundation.lean`, fingerprints that file in its cache key, and prints the
+predecessor lemma's axiom set before checking both residuals.
