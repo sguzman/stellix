@@ -15,10 +15,14 @@ fn app(left: Expr, right: Expr) -> Expr {
     Expr::App(Box::new(left), Box::new(right))
 }
 
-fn tower_pair() -> (Expr, Expr) {
+fn tower(n: usize) -> Expr {
     let b = app(Expr::S, Expr::S);
     let a = app(app(Expr::S, b.clone()), b.clone());
-    (a.clone(), app(b, a))
+    let mut t = a;
+    for _ in 0..n {
+        t = app(b.clone(), t);
+    }
+    t
 }
 
 fn s_trees(leaves: usize) -> Vec<Expr> {
@@ -99,6 +103,22 @@ fn reduce_head(mut term: Expr, max_steps: usize, max_leaves: usize) -> End {
     End::Budget
 }
 
+fn reduce_head_trace(mut term: Expr, max_steps: usize, max_leaves: usize) -> (End, Vec<Expr>) {
+    let mut trace = vec![term.clone()];
+    for _ in 0..=max_steps {
+        if let Some(variable) = head_variable(&term) {
+            return (End::Head(variable), trace);
+        }
+        let Some(next) = head_step(&term) else { return (End::Stuck, trace) };
+        if capped_leaves(&next, max_leaves).is_none() {
+            return (End::Budget, trace);
+        }
+        term = next;
+        trace.push(term.clone());
+    }
+    (End::Budget, trace)
+}
+
 fn apply_dispatch(dispatch: &Expr, counter: Expr) -> Expr {
     app(app(app(dispatch.clone(), counter), Expr::Var(0)), Expr::Var(1))
 }
@@ -107,7 +127,6 @@ fn main() {
     const MAX_S_LEAVES: usize = 12;
     const MAX_HEAD_STEPS: usize = 128;
     const MAX_TERM_LEAVES: usize = 16_384;
-    let (zero, positive) = tower_pair();
     let mut total = 0usize;
     let mut budgets = 0usize;
 
@@ -115,12 +134,12 @@ fn main() {
         let candidates = s_trees(leaves);
         for dispatch in &candidates {
             let zero_end = reduce_head(
-                apply_dispatch(dispatch, zero.clone()),
+                apply_dispatch(dispatch, tower(0)),
                 MAX_HEAD_STEPS,
                 MAX_TERM_LEAVES,
             );
             let positive_end = reduce_head(
-                apply_dispatch(dispatch, positive.clone()),
+                apply_dispatch(dispatch, tower(1)),
                 MAX_HEAD_STEPS,
                 MAX_TERM_LEAVES,
             );
@@ -131,6 +150,17 @@ fn main() {
                     println!(
                         "candidate_s_leaves={leaves}\tzero_head=K{zero_head}\tpositive_head=K{positive_head}\tD={dispatch:?}"
                     );
+                    for n in 0..=8 {
+                        let (end, trace) = reduce_head_trace(
+                            apply_dispatch(dispatch, tower(n)),
+                            MAX_HEAD_STEPS,
+                            MAX_TERM_LEAVES,
+                        );
+                        println!("trace_counter={n}\tend={end:?}\tsteps={}", trace.len() - 1);
+                        for (step, term) in trace.iter().enumerate() {
+                            println!("  {step}\t{term:?}");
+                        }
+                    }
                     return;
                 }
             }

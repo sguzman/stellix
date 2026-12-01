@@ -4,9 +4,9 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 
 | ID | State | Evidence / dependency | Next concrete action / reopen trigger |
 |---|---|---|---|
-| A00 | active | Public sources indexed in portfolio; independent proof review pending | Pin both competing repositories and map exact models and theorems to existing dossier; then activate A01 |
-| A01 | queued | Explicit schematic 6-step/3-step derivation and independent n=0..8 symbolic controls in portfolio, no Lean verification | Construct exact HeadSteps proof and head/arity theorem; record residual arguments and occurrence counts |
-| A02 | queued | A01 | Prove actual continuation calling convention and untouched-register invariant |
+| A00 | verified-restricted | `A00_PRIOR_ART_RECONCILIATION.md`; Forage409 HEAD `fd31dfb0f018e41fef08f6d5ddef6344a10d29b1` and cstrawberry HEAD `47edfaa400209dee85837e032dec0620915004e5` match exact prior-audit pins; no independent replay | Reopen only for a changed source or a theorem-level overlap question |
+| A01 | verified-restricted | `A01Selector.lean`; Lean proves zero (6 head steps) and every positive tower (3 head steps), substitution-preserving paths, continuation counts, and selected inert head; Rust trace for n=0..8 | Continue to A02; limitation: branch calls have different residual argument structures, and active substitutions can reduce after the trace |
+| A02 | active | `A02_CALLING_CONVENTION.md`; A01 Lean call arities 3 (zero) / 2 (positive); a third marker embedded once in each continuation survives as 13 / 6 copies | Specify/test an adapter returning a common decoded configuration for 0, T1, T2 while preserving the other register and isolating frames; retain the distinction between marker occurrence and semantic preservation |
 | A03 | queued | A02 | Compose increment, conditional decrement, labels and halt |
 | A04 | queued | A03 | Uniform Minsky simulation, no false halts; owner checkpoint for credible full solution |
 | B01 | queued | A01 | Targeted exact symbolic synthesis if a calling convention needs additional primitives |

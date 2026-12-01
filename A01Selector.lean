@@ -1,0 +1,202 @@
+import Mathlib
+
+/-!
+Exact symbolic head traces for the tower zero/nonzero selector.
+The holes are inert markers: this theorem certifies a head-reduction path
+with open arguments, not behavior after reducing inside those arguments.
+-/
+
+namespace Lemora.PureS.A01
+
+inductive Tpl where
+  | s : Tpl
+  | hole : Nat → Tpl
+  | app : Tpl → Tpl → Tpl
+  deriving DecidableEq, Repr
+
+open Tpl
+
+def B : Tpl := app s s
+def A : Tpl := app (app s B) B
+def tower : Nat → Tpl
+  | 0 => A
+  | n + 1 => app B (tower n)
+
+def U : Tpl := app (hole 0) (hole 1)
+def Z : Tpl := app (app (hole 1) (app B (hole 1))) U
+
+def select (n : Nat) : Tpl := app (app (app s (tower n)) (hole 0)) (hole 1)
+
+def zeroResidual : Tpl := app (app U Z) (app (app (hole 1) U) Z)
+def positiveResidual (k : Nat) : Tpl :=
+  app (app (hole 1) U) (app (app (tower k) (hole 1)) U)
+
+inductive HeadStep : Tpl → Tpl → Prop where
+  | root (x y z : Tpl) :
+      HeadStep (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Tpl} (r : Tpl) : HeadStep a b → HeadStep (app a r) (app b r)
+
+inductive HeadSteps : Tpl → Tpl → Prop where
+  | refl (t : Tpl) : HeadSteps t t
+  | next {a b c : Tpl} : HeadStep a b → HeadSteps b c → HeadSteps a c
+
+def substitute (σ : Nat → Tpl) : Tpl → Tpl
+  | .s => .s
+  | .hole i => σ i
+  | .app l r => .app (substitute σ l) (substitute σ r)
+
+theorem head_step_substitute {a b : Tpl} (h : HeadStep a b) (σ : Nat → Tpl) :
+    HeadStep (substitute σ a) (substitute σ b) := by
+  induction h with
+  | root x y z => exact HeadStep.root (substitute σ x) (substitute σ y) (substitute σ z)
+  | left r hs ih => exact HeadStep.left (substitute σ r) ih
+
+theorem head_steps_substitute {a b : Tpl} (h : HeadSteps a b) (σ : Nat → Tpl) :
+    HeadSteps (substitute σ a) (substitute σ b) := by
+  induction h with
+  | refl t => exact HeadSteps.refl (substitute σ t)
+  | next hs ht ih => exact HeadSteps.next (head_step_substitute hs σ) ih
+
+theorem selector_positive_trace (k : Nat) :
+    HeadSteps (select (k + 1)) (positiveResidual k) := by
+  have h1 : HeadStep (select (k + 1))
+      (app (app (tower (k + 1)) (hole 1)) U) := by
+    exact HeadStep.root (tower (k + 1)) (hole 0) (hole 1)
+  have h2 : HeadStep (app (app (tower (k + 1)) (hole 1)) U)
+      (app (app (app s (hole 1)) (app (tower k) (hole 1))) U) := by
+    simpa [tower, B] using
+      (HeadStep.left U (HeadStep.root s (tower k) (hole 1)))
+  have h3 : HeadStep
+      (app (app (app s (hole 1)) (app (tower k) (hole 1))) U)
+      (positiveResidual k) := by
+    simpa [positiveResidual] using
+      (HeadStep.root (hole 1) (app (tower k) (hole 1)) U)
+  exact HeadSteps.next h1 (HeadSteps.next h2 (HeadSteps.next h3 (HeadSteps.refl _)))
+
+theorem selector_zero_trace : HeadSteps (select 0) zeroResidual := by
+  let q1 := app (app A (hole 1)) U
+  let q2 := app (app (app B (hole 1)) (app B (hole 1))) U
+  let q3 := app (app (app s (app B (hole 1)))
+      (app (hole 1) (app B (hole 1)))) U
+  let q4 := app (app (app B (hole 1)) U) Z
+  let q5 := app (app (app s U) (app (hole 1) U)) Z
+  have h1 : HeadStep (select 0) q1 := by
+    simpa [select, tower, A, B, U, q1] using
+      (HeadStep.root A (hole 0) (hole 1))
+  have h2 : HeadStep q1 q2 := by
+    dsimp [q1, q2, A, B]
+    exact HeadStep.left U (HeadStep.root B B (hole 1))
+  have h3 : HeadStep q2 q3 := by
+    dsimp [q2, q3, B]
+    exact HeadStep.left U (HeadStep.root s (hole 1) (app B (hole 1)))
+  have h4 : HeadStep q3 q4 := by
+    dsimp [q3, q4]
+    simpa [Z, U, B] using
+      (HeadStep.root (app B (hole 1))
+        (app (hole 1) (app B (hole 1))) U)
+  have h5 : HeadStep q4 q5 := by
+    dsimp [q4, q5, B]
+    simpa [Z, U] using
+      (HeadStep.left Z (HeadStep.root s (hole 1) U))
+  have h6 : HeadStep q5 zeroResidual := by
+    dsimp [q5, zeroResidual]
+    exact HeadStep.root U (app (hole 1) U) Z
+  exact HeadSteps.next h1 (HeadSteps.next h2 (HeadSteps.next h3
+    (HeadSteps.next h4 (HeadSteps.next h5 (HeadSteps.next h6 (HeadSteps.refl _))))))
+
+theorem selector_zero_trace_substitutes (σ : Nat → Tpl) :
+    HeadSteps (substitute σ (select 0)) (substitute σ zeroResidual) :=
+  head_steps_substitute selector_zero_trace σ
+
+theorem selector_positive_trace_substitutes (k : Nat) (σ : Nat → Tpl) :
+    HeadSteps (substitute σ (select (k + 1)))
+      (substitute σ (positiveResidual k)) :=
+  head_steps_substitute (selector_positive_trace k) σ
+
+def occurrences (i : Nat) : Tpl → Nat
+  | .s => 0
+  | .hole j => if i = j then 1 else 0
+  | .app l r => occurrences i l + occurrences i r
+
+theorem tower_has_no_holes (n i : Nat) : occurrences i (tower n) = 0 := by
+  induction n with
+  | zero => simp [tower, A, B, occurrences]
+  | succ n ih => simp [tower, B, occurrences, ih]
+
+theorem zero_residual_occurrences :
+    occurrences 0 zeroResidual = 4 ∧ occurrences 1 zeroResidual = 9 := by
+  decide
+
+theorem positive_residual_occurrences (k : Nat) :
+    occurrences 0 (positiveResidual k) = 2 ∧
+    occurrences 1 (positiveResidual k) = 4 := by
+  constructor <;> simp [positiveResidual, occurrences, U, tower_has_no_holes]
+
+def headHole : Tpl → Option Nat
+  | .s => none
+  | .hole i => some i
+  | .app l _ => headHole l
+
+theorem zero_residual_head : headHole zeroResidual = some 0 := by
+  rfl
+
+theorem positive_residual_head (k : Nat) :
+    headHole (positiveResidual k) = some 1 := by
+  rfl
+
+/-- Arguments encountered from the head outward, in application order. -/
+def spineArgs : Tpl → List Tpl
+  | .s => []
+  | .hole _ => []
+  | .app l r => spineArgs l ++ [r]
+
+theorem zero_call_signature :
+    spineArgs zeroResidual =
+      [hole 1, Z, app (app (hole 1) U) Z] := by
+  rfl
+
+theorem positive_call_signature (k : Nat) :
+    spineArgs (positiveResidual k) =
+      [U, app (app (tower k) (hole 1)) U] := by
+  rfl
+
+theorem zero_call_arity : (spineArgs zeroResidual).length = 3 := by
+  rfl
+
+theorem positive_call_arity (k : Nat) :
+    (spineArgs (positiveResidual k)).length = 2 := by
+  rfl
+
+def registerSubstitution : Nat → Tpl
+  | 0 => app (hole 0) (hole 2)
+  | 1 => app (hole 1) (hole 2)
+  | i + 2 => hole (i + 2)
+
+theorem zero_retains_register_copies :
+    occurrences 2 (substitute registerSubstitution zeroResidual) = 13 := by
+  decide
+
+theorem substituted_tower_has_no_register_data (n : Nat) :
+    occurrences 2 (substitute registerSubstitution (tower n)) = 0 := by
+  induction n with
+  | zero => simp [tower, A, B, substitute, occurrences]
+  | succ n ih => simp [tower, B, substitute, occurrences, ih]
+
+theorem positive_retains_register_copies (k : Nat) :
+    occurrences 2 (substitute registerSubstitution (positiveResidual k)) = 6 := by
+  simp [positiveResidual, substitute, registerSubstitution, occurrences, U,
+    substituted_tower_has_no_register_data]
+
+#print axioms selector_positive_trace
+#print axioms selector_zero_trace
+#print axioms selector_zero_trace_substitutes
+#print axioms selector_positive_trace_substitutes
+#print axioms zero_residual_occurrences
+#print axioms positive_residual_occurrences
+#print axioms zero_call_signature
+#print axioms positive_call_signature
+#print axioms zero_retains_register_copies
+#print axioms substituted_tower_has_no_register_data
+#print axioms positive_retains_register_copies
+
+end Lemora.PureS.A01

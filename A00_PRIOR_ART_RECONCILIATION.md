@@ -1,0 +1,48 @@
+# A00 — prior-art and model reconciliation
+
+Checked 2026-12-01 against the local dossiers and the current public source
+reports. This closes the lightweight A00 comparison needed before A01; it is
+not an independent replay of the competing Lean developments or sponsor
+adjudication.
+
+## Pinned sources
+
+The current `HEAD` of `Forage409/pure-s-combinator-universality-lean4` is
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`. The current `HEAD` of
+`cstrawberry/predictive-universe` is
+`47edfaa400209dee85837e032dec0620915004e5`. Both were checked with
+`git ls-remote ... HEAD`; those are the same exact commits already audited in
+`CONTROLLER_AUDIT.md` and `UNIVERSALITY_PIVOT.md`. The v2 report for the
+Forage409 repository adds results and revisions while retaining that repo
+identity. Relevant primary pages: [Forage409 project and v2 report](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry project account](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Dance of the Starlings](https://www.cs.ru.nl/~henk/BEKW.pdf), [Waldmann](https://doi.org/10.1006/inco.2000.2874), [Vatan](https://arxiv.org/abs/2210.12893), and [Wolfram's challenge statement](https://www.combinatorprize.org/).
+
+## Exact comparison with Lemora's existing results
+
+| Source claim (as stated by its authors) | Model proved/reported | Match to Lemora | Boundary for our next work |
+|---|---|---|---|
+| Forage409 `grand_pure_s_tm_universality_and_readback` and `grand_program_free_cts_universality` | Effective encodings with computable, root-restarted, finite selectors; a selected sequence of contextual S contractions; fixed regular readers and source halting/readback equivalence. The v2 report also describes a program-free cyclic-tag route. | Lemora's tree semantics includes such selected traces, but `A01Selector.lean` concerns a fixed pure head-reduction path on a specific tower family. | These are not claims about unrestricted existential reachability, every redex order, or the ordinary leftmost-outermost strategy. Their theorem declarations and Lean proofs have not been independently replayed here. |
+| Forage409 `grand_controller_separation_and_spurious_halts` | A root-restarted walker is also universal for unary leaf-splitting, and particular S encodings have short unrestricted paths to halt-like states. | Matches `CONTROLLER_AUDIT.md`'s separation of controller power from rule power and its exact leaf-splitting reachability analysis. | The shortcut examples refute robustness of those particular encodings, not all possible pure-S encodings or the selected-trace theorem. |
+| cstrawberry `RootResetHeadline` and companion universal-computation report | A fixed root-reset finite controller selects legal contextual contractions; a fixed detector reads halting on the selected trace. | Same broad selected-controller category as the Forage construction; Lemora's A01 selector instead specifies the head-reduction sequence directly as a relation on open S trees with inert holes. | Selected-path universality does not imply that halting is detected on all maximal or unrestricted paths. The companion's avoidance/obstruction declarations are scoped to stated architectures and assumptions; see the exact file-level notes in `CONTROLLER_AUDIT.md`. |
+| Waldmann's normalization theorem | Decidability of whether a pure-S term has a normal form, and regular-tree characterization of normalizing terms. | Lemora's `Foundation.lean` formalizes local rewrite facts, protected marked origins, and regular-event methods. | Normal-form halting cannot be the arbitrary-machine halting detector for an effective encoding. This says nothing by itself about regular events along a non-normalizing path. |
+| Vatan's 2026 revised paper | A non-definability result for K-like combinators in pure S, with the stated `Sigma x ->* x` criterion. | Relevant background for any translation that silently assumes K or erasure. | Non-definability of K is not an operational non-universality theorem; do not use it to dismiss retained-history or event-based encodings. |
+
+The sponsor allows computation to continue indefinitely while an event is
+detected during evolution and discusses evaluation-order/multiway choices.
+The official challenge does not reduce to a single theorem schema accepted by
+all parties. Keep the portfolio's U1 (ordinary fixed strategy), U2
+(unrestricted existential event), U3 (specified external selector), and U4
+(precisely scoped obstruction) labels separate. The existing `CONTROLLER_AUDIT.md`
+contains the detailed selected-vs-unrestricted matrix and the exact current
+source-file theorem boundaries. Frontier14's 183 protections concern marked
+origin permanence under prescribed tree observations; they do not by
+themselves supply a computation gate.
+
+## A00 disposition
+
+The current competitor commits are pinned and agree with the prior source
+audit. No new result is imported, and no competing Lean suite was compiled.
+The immediate mathematical task is therefore A01: prove the exact symbolic
+zero/all-positive tower traces, while keeping branch shape separate from a
+callable two-counter instruction. If a later result depends on stronger
+multiway or all-path behavior, revisit the relevant pinned source statements
+and their full hypotheses before claiming overlap or novelty.

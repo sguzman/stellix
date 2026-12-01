@@ -1,5 +1,14 @@
 # Campaign 4 — Wolfram S-combinator: scope and new frontier audit
 
+Current sustained-research plan: [21-package universality portfolio](RESEARCH_PORTFOLIO.md)
+and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). A00 source reconciliation is
+recorded in [A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md).
+A01's exact selector theorem and local evidence are in
+[A01Selector.lean](A01Selector.lean) and
+[A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md); A02 is active.
+Its exact argument mismatch and unused-register marker probe are documented in
+[A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md).
+
 2026-11-28 UTC. Owner authorized this target after credible Sun campaign exhaustion; see ../oeis-308734/CLOSURE.md. This is the one active target. No external submission or prize claim. A new public formalization posted recently makes careful novelty and prize-scope triage essential.
 
 ## Exact challenge and sponsor interpretation

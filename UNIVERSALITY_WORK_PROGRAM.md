@@ -15,14 +15,15 @@ formalization, or universality experiment is authorized until work resumes.
   macro and a persistent frame. Its encoding is not yet a register machine.
 - The zero and positive one-step tower cases have different residual shapes;
   `ztower_zero_succ_outputs_ne` proves inequality by leaf count.
-- A bounded exact head-reduction synthesis returned the one-leaf candidate
-  `D = S`: for the two tested controls, `D T_0 K0 K1` reaches a head form headed
-  by `K0`, while `D T_1 K0 K1` reaches one headed by `K1`. The search applies
-  normal-order head steps with a 128-step and 16,384-leaf cap. It stopped at
-  the first hit. This is a promising discriminator, not yet a generalized
-  zero-test theorem, a complete instruction encoding, or a universality
-  result. Reproduce with the `tower_dispatch` example in the pinned search
-  devShell.
+- The one-leaf candidate `D = S` is now formalized for the complete tower
+  family in `A01Selector.lean`: inert-hole head paths are exactly six steps
+  for `T_0` and three for every `T_(k+1)`, with the residual terms and hole
+  multiplicities proved. The relation is preserved by arbitrary term
+  substitution, but the head-marker interpretation assumes the holes remain
+  inert through the displayed trace. Rust independently prints exact traces
+  for `n=0..8` through `tower_dispatch`. This is a zero/nonzero branch signal,
+  not yet a two-register instruction or universality result: the branches
+  return different argument structures and active arguments can reduce.
 - No Frontier15 or later leaf-count enumeration is planned.
 
 ## Work packages, ordered by dependency
@@ -163,7 +164,8 @@ independent proof review.
 
 ## Resume order
 
-1. Verify and generalize the `D = S` zero/nonzero head discriminator.
+1. Find or refute an A02 calling convention for the proved `D = S` residuals,
+   preserving an unused register across zero, one, and larger counter values.
 2. Attempt one two-register-preserving Minsky instruction.
 3. Continue the bounded selector synthesis alongside formalization.
 4. If the tower route stalls, take the cyclic-tag and Rule 110 probes in that
