@@ -992,6 +992,10 @@ theorem tower_positive_s_control_push_lo (k : Nat) (a b c d : Tpl) :
 def sssPositiveActiveState (k : Nat) (b c d : Tpl) : Tpl :=
   towerSPositivePushedResidual k SSS b c d
 
+def sssControlState (payload rightControl zeroControl : Tpl) : Tpl :=
+  app (app (app SSS payload) (app rightControl payload))
+    (app zeroControl payload)
+
 def sssPositiveAccumulatedSuffix (k : Nat) (b c d : Tpl) : List Tpl :=
   let step := towerSControlStep SSS b
   let zero := app (app s c) d
@@ -1008,6 +1012,13 @@ def sssZeroBoundarySuffix (b c d : Tpl) : List Tpl :=
   let zero := app (app s c) d
   let p := app (app (tower 0) step) zero
   [app b p, app (app s p) (app b p), app zero p]
+
+def sssZeroRearmedSuffix (b d : Tpl) (suffix : List Tpl) : List Tpl :=
+  let step := towerSControlStep SSS b
+  let zero := app (app s SSS) d
+  let q := app (app step (app B step)) zero
+  [app d q, app (app s q) (app d q), app (app step zero) q] ++
+    (sssZeroBoundarySuffix b SSS d ++ suffix)
 
 /-- With the three-S continuation, one active positive state dispatches its
 predecessor into the same continuation again. The previous branch material
@@ -1095,6 +1106,29 @@ theorem tower_zero_s_control_push_suffix_lo (a b c d : Tpl)
   simpa [towerSControlStep, towerSZeroPushedResidual, step, zero, payload,
     selected, applyLOArguments] using loSteps_trans hiterator' hdispatch
 
+/-- The zero-iterator tail re-expands into the three-S control after two
+strict LO contractions, preserving any arguments already to its right. -/
+theorem sss_zero_payload_unfold_suffix_lo (b d : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (towerZeroIteratorTail (towerSControlStep SSS b) (app (app s SSS) d))
+        suffix)
+      (applyLOArguments
+        (app (app (app SSS (app (app s SSS) d))
+          (app b (app (app s SSS) d)))
+          (app (app B (towerSControlStep SSS b)) (app (app s SSS) d)))
+        suffix) := by
+  let step := towerSControlStep SSS b
+  let zero := app (app s SSS) d
+  let generated := app (app B step) zero
+  have hfirst := s_continuation_push_suffix_lo
+    (app (app s SSS) b) (app B step) zero suffix
+  have hsecond := s_continuation_push_suffix_lo SSS b zero
+    (generated :: suffix)
+  simpa [towerZeroIteratorTail, towerSControlStep, step, zero, generated,
+    applyLOArguments] using loSteps_trans hfirst hsecond
+
 /-- At the zero boundary, the SSS continuation expands into three archived
 arguments; the zero iterator then dispatches to its exact zero residual. -/
 theorem sss_zero_boundary_transition_lo (b c d : Tpl)
@@ -1114,6 +1148,41 @@ theorem sss_zero_boundary_transition_lo (b c d : Tpl)
   simpa [sssPositiveActiveState, towerSPositivePushedResidual,
     sssZeroBoundarySuffix, towerSControlStep, step, zero, p, generated,
     applyLOArguments] using loSteps_trans hexpand hzero
+
+/-- When the selected zero continuation is itself `SSS`, the zero boundary
+re-arms the same three-S control with a new payload and retains both batches
+of generated arguments. -/
+theorem sss_zero_rearm_lo (b d : Tpl) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (sssPositiveActiveState 0 b SSS d) suffix)
+      (applyLOArguments
+        (sssControlState (app (app s SSS) d) b
+          (app B (towerSControlStep SSS b)))
+        (sssZeroRearmedSuffix b d suffix)) := by
+  let step := towerSControlStep SSS b
+  let zero := app (app s SSS) d
+  let p := app (app (tower 0) step) zero
+  let q := app (app step (app B step)) zero
+  let oldArchive := sssZeroBoundarySuffix b SSS d
+  let newArchive :=
+    [app d q, app (app s q) (app d q), app (app step zero) q]
+  have hboundary := sss_zero_boundary_transition_lo b SSS d suffix
+  have hexpand := sss_three_argument_expand_suffix_lo q (app d q)
+    (app (app step zero) q) (oldArchive ++ suffix)
+  have hexpand' :
+      LOSteps
+        (applyLOArguments (towerSZeroPushedResidual SSS b SSS d)
+          (oldArchive ++ suffix))
+        (applyLOArguments q (newArchive ++ oldArchive ++ suffix)) := by
+    simpa [towerSZeroPushedResidual, towerSControlStep, step, zero, q,
+      newArchive, applyLOArguments, List.append_assoc] using hexpand
+  have hunfold := sss_zero_payload_unfold_suffix_lo b d
+    (newArchive ++ oldArchive ++ suffix)
+  simpa [sssPositiveActiveState, sssZeroRearmedSuffix, sssZeroBoundarySuffix,
+    sssControlState, towerSControlStep, towerSPositivePushedResidual,
+    step, zero, p, q, newArchive, oldArchive, applyLOArguments,
+    List.append_assoc] using
+      loSteps_trans hboundary (loSteps_trans hexpand' hunfold)
 
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
@@ -1409,6 +1478,8 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_zero_s_control_push_lo
 #print axioms tower_zero_s_control_push_suffix_lo
 #print axioms sss_zero_boundary_transition_lo
+#print axioms sss_zero_payload_unfold_suffix_lo
+#print axioms sss_zero_rearm_lo
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo

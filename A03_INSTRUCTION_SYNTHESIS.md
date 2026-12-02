@@ -341,9 +341,38 @@ three-term archive, against the active-state family for counter levels 0–8
 and all 64 triples of controls from the four-tree grammar. There were zero
 exact state matches. This rejects only direct return to that bounded family
 within this horizon; it is neither a proof against later recurrence nor a
-general impossibility result. Next, seek a distinct decoder or reinterpret the
-zero residual as an increment/back-edge; if the exact A03 architecture stalls,
-advance to the portfolio's alternative counter encodings.
+general impossibility result.
+
+### Zero-boundary re-arming of the SSS control
+
+The bounded search checked equality with the tower-parameterized active
+family. A separate symbolic observation gives a different route: when the
+zero control is also `SSS`, the iterator payload `q=step (B step) zero`
+unfolds in two LO contractions to
+`SSS zero (b zero) ((B step) zero)`. After the zero-boundary residual's
+`SSS` continuation expands in two contractions, this payload unfold returns
+the same `SSS` control skeleton with payload `zero`:
+
+```text
+sssControlState(p,b,z) := SSS p (b p) (z p)
+
+appArgs(A_0,G) ->LO^12
+  appArgs(sssControlState(zero,b,B step),
+    [d q, (S q)(d q), (step zero)q] ++ J ++ G),
+q = step (B step) zero,
+J = [b p_0, (S p_0)(b p_0), zero p_0].
+```
+
+Lean proves the suffix-preserving trace as `sss_zero_rearm_lo`, depending on
+`propext` and `Quot.sound`. Rust matches all 64 combinations of the four
+small `b,d` controls and suffix lengths 0–3 after exactly 12 LO contractions.
+This re-arms the syntactic control skeleton, but does not establish that the
+new payload `zero` represents an integer counter, that `B step` is a useful
+zero continuation, or that repeated cycles implement an increment or machine
+instruction. The next A03 test is to compose this re-armed state with the
+positive countdown and determine whether its changed payload/control pair
+admits a reusable counter interpretation while preserving the expanded
+archive.
 
 ### Reproduction commands
 
@@ -362,8 +391,9 @@ nix develop .#search -c cargo run --locked --release --manifest-path problems/wo
 ```
 
 The regression passed. The run reported 1,280 decrement, 1,280 full-descent,
-and 256 zero-boundary cases; the post-boundary probe ran 512 LO transitions
-with zero exact re-entry matches, normal forms, or leaf-cap events. The
+256 zero-boundary, and 64 zero-rearm cases; the post-boundary direct tower
+family probe ran 512 LO transitions with zero exact matches, normal forms, or
+leaf-cap events. The
 search library emitted two pre-existing warnings (`n` unused and
 `frontier_side` dead code). The manuscript was built in `.#paper` with
 `pdflatex -halt-on-error -interaction=nonstopmode`; it produced a visually

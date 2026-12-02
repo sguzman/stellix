@@ -15,10 +15,12 @@ replacement universality goal. Research is ACTIVE; A03 is the current package.
   macro and a persistent frame. Its encoding is not yet a register machine.
 - The active A03 `SSS` candidate now has a Lean-verified positive countdown
   with arbitrary suffix preservation and a quantified zero-boundary residual
-  under the full archive. Rust matches 1,280 decrement, 1,280 full-descent,
-  and 256 zero-boundary traces. A reusable zero decoder, increment/back-edge,
-  second register, and halting observation remain open; see the current A03
-  entry in `RESEARCH_CAMPAIGN_LEDGER.md` for exact claims and command evidence.
+  under the full archive. With zero control `SSS`, Lean also proves a 12-step
+  re-arm to the same syntactic control skeleton with a changed payload and
+  zero control. Rust matches 1,280 decrement, 1,280 full-descent, 256
+  zero-boundary, and 64 re-arm traces. Counter semantics and an increment or
+  backward edge remain open; see the current A03 entry in
+  `RESEARCH_CAMPAIGN_LEDGER.md` for exact claims and command evidence.
 - The zero and positive one-step tower cases have different residual shapes;
   `ztower_zero_succ_outputs_ne` proves inequality by leaf count.
 - The one-leaf candidate `D = S` is now formalized for the complete tower

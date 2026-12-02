@@ -204,11 +204,38 @@ $b,c,d,G$. The pinned Rust evaluator matched the exact eight-step path for
 all 64 tested control triples and suffix lengths 0--3 (256 cases).
 \end{proof}
 
+\begin{proposition}[Re-arming the SSS state at zero]
+Suppose the zero control is also $SSS$, so $z=S(SSS)d$, and put
+\[
+  q=s(Bs)z,\qquad
+  J=[bp_0,(S p_0)(b p_0),z p_0],\qquad
+  K=[d q,(S q)(d q),(s z)q].
+\]
+For every finite argument list $G$,
+\[
+  \operatorname{appArgs}(A_0,G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}(SSS\ z\ (b z)\ ((B s)z),K\mathbin{++}J\mathbin{++}G).
+\]
+\end{proposition}
+\begin{proof}
+The boundary residual from Proposition 6 expands its outer $SSS$ in two
+contractions, exposing $q$ with arguments $d q$, $(S q)(d q)$, and $(s z)q$.
+Two more contractions of $q=s(Bs)z$ produce
+$SSS\ z\ (b z)\ ((B s)z)$ under those arguments. Together with the eight
+contractions of Proposition 6, the path has 12 LO contractions. Lean verifies
+the arbitrary-suffix relation as
+\texttt{sss\_zero\_\allowbreak{}rearm\_\allowbreak{}lo}; its audit reports
+\texttt{propext} and \texttt{Quot.sound}, with no \texttt{sorryAx}. Rust
+matches all 64 tested $(b,d)$ pairs and suffix lengths 0--3.
+\end{proof}
+
 The zero-boundary output has a different continuation shape; it has not been
-shown to re-enter a reusable control state. A machine encoding still needs an
-increment or backward program edge, a state decoder, a second-register
-invariant, a halting observation, and a proof that no false halts occur; these
-results do not establish them.
+shown to carry counter semantics. The re-armed term has the same syntactic
+$SSS$ control skeleton with a changed payload and zero control; this is not yet
+a counter increment or a machine instruction. An encoding still needs a
+backward program edge, a second-register invariant, a halting observation, and
+a proof that no false halts occur; these results do not establish them.
 
 A bounded follow-on Rust probe tested direct re-entry after the zero residual.
 For each of the 16 activation survivors it followed 32 additional leftmost-

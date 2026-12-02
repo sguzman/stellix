@@ -166,6 +166,54 @@ fn verify_zero_boundary_transitions() -> usize {
     cases
 }
 
+fn verify_zero_rearm_transitions() -> usize {
+    let cs = controls();
+    let a = sss();
+    let mut cases = 0;
+    for b in &cs {
+        for d in &cs {
+            let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+            let zero = app(app(Term::S, a.clone()), d.clone());
+            let p = app(app(tower(0), step.clone()), zero.clone());
+            let q = app(app(step.clone(), app(app(Term::S, Term::S), step.clone())), zero.clone());
+            let old_archive = vec![
+                app(b.clone(), p.clone()),
+                app(app(Term::S, p.clone()), app(b.clone(), p.clone())),
+                app(zero.clone(), p),
+            ];
+            let new_archive = vec![
+                app(d.clone(), q.clone()),
+                app(app(Term::S, q.clone()), app(d.clone(), q.clone())),
+                app(app(step.clone(), zero.clone()), q.clone()),
+            ];
+            for suffix_len in 0..=3 {
+                let old_suffix = (0..suffix_len)
+                    .map(|i| cs[(i + cases) % cs.len()].clone())
+                    .collect::<Vec<_>>();
+                let source = apply_args(active_state(0, b, &a, d), &old_suffix);
+                let mut expected_suffix = new_archive.clone();
+                expected_suffix.extend(old_archive.iter().cloned());
+                expected_suffix.extend(old_suffix);
+                let rearmed = app(
+                    app(app(a.clone(), zero.clone()), app(b.clone(), zero.clone())),
+                    app(app(app(Term::S, Term::S), step.clone()), zero.clone()),
+                );
+                let expected = apply_args(rearmed, &expected_suffix);
+                let mut actual = source;
+                for _ in 0..12 {
+                    actual = actual
+                        .step(Order::LeftOuter, LEAF_CAP)
+                        .expect("bounded exact zero-rearm trace")
+                        .expect("zero-rearm path has the next redex");
+                }
+                assert_eq!(actual, expected);
+                cases += 1;
+            }
+        }
+    }
+    cases
+}
+
 fn verify_zero_reentry_horizon() -> (usize, usize, usize, usize, usize) {
     let cs = controls();
     let a = sss();
@@ -337,6 +385,8 @@ fn main() {
     println!("sss_positive_active_full_descent_cases={descent_cases} max_counter=4 suffix_lengths=0..3 exact_steps=6n");
     let zero_cases = verify_zero_boundary_transitions();
     println!("sss_zero_boundary_transition_cases={zero_cases} control_triples=64 suffix_lengths=0..3 exact_steps=8");
+    let rearm_cases = verify_zero_rearm_transitions();
+    println!("sss_zero_rearm_transition_cases={rearm_cases} control_pairs=16 suffix_lengths=0..3 exact_steps=12");
     let (decoder_patterns, decoder_steps, decoder_hits, decoder_normal, decoder_caps) =
         verify_zero_reentry_horizon();
     println!("sss_zero_reentry_horizon patterns={decoder_patterns} lo_steps={decoder_steps} exact_state_hits={decoder_hits} normal={decoder_normal} leaf_caps={decoder_caps} horizon=32 target_controls=64 counter_levels=0..8 archive=exact_three_term_suffix");
@@ -351,6 +401,7 @@ mod tests {
         assert_eq!(verify_active_decrements(), 1_280);
         assert_eq!(verify_full_descents(), 1_280);
         assert_eq!(verify_zero_boundary_transitions(), 256);
+        assert_eq!(verify_zero_rearm_transitions(), 64);
         let (patterns, _, hits, _, _) = verify_zero_reentry_horizon();
         assert_eq!(patterns, 16);
         assert_eq!(hits, 0);
