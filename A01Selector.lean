@@ -768,6 +768,58 @@ theorem tower_s_dispatch_marker_counts (k : Nat) :
   simp [towerSPositiveResidual, towerSZeroResidual, towerZeroIteratorTail,
     occurrences, tower_has_no_holes, B]
 
+/-- A two-argument S continuation consumes its first payload and leaves an
+extra argument to the right, so strict LO advances the selected left branch. -/
+theorem s_continuation_push_lo (a b payload trailing : Tpl) :
+    LOStep
+      (app (app (app (app s a) b) payload) trailing)
+      (app (app (app a payload) (app b payload)) trailing) := by
+  apply LOStep.left trailing
+  · intro x y z hroot
+    simp at hroot
+  · exact LOStep.root a b payload
+
+def towerSControlStep (a b : Tpl) : Tpl :=
+  app s (app (app s a) b)
+
+def towerSPositivePushedResidual (k : Nat) (a b c d : Tpl) : Tpl :=
+  let step := towerSControlStep a b
+  let zero := app (app s c) d
+  let predecessor := app (app (tower k) step) zero
+  app (app (app a predecessor) (app b predecessor))
+    (app zero predecessor)
+
+def towerSZeroPushedResidual (a b c d : Tpl) : Tpl :=
+  let step := towerSControlStep a b
+  let zero := app (app s c) d
+  let payload := app (app step (app B step)) zero
+  app (app (app c payload) (app d payload)) (app (app step zero) payload)
+
+theorem tower_positive_s_control_push_lo (k : Nat) (a b c d : Tpl) :
+    LOSteps
+      (app (app (tower (k + 1)) (towerSControlStep a b)) (app (app s c) d))
+      (towerSPositivePushedResidual k a b c d) := by
+  let step := towerSControlStep a b
+  let zero := app (app s c) d
+  let predecessor := app (app (tower k) step) zero
+  have hdispatch := tower_positive_s_dispatch_lo k (app (app s a) b) zero
+  have hpush := s_continuation_push_lo a b predecessor (app zero predecessor)
+  simpa [towerSControlStep, towerSPositivePushedResidual, step, zero,
+    predecessor] using
+      loSteps_trans hdispatch (LOSteps.next hpush (LOSteps.refl _))
+
+theorem tower_zero_s_control_push_lo (a b c d : Tpl) :
+    LOSteps
+      (app (app (tower 0) (towerSControlStep a b)) (app (app s c) d))
+      (towerSZeroPushedResidual a b c d) := by
+  let step := towerSControlStep a b
+  let zero := app (app s c) d
+  let payload := app (app step (app B step)) zero
+  have hdispatch := tower_zero_iterator_lo step zero
+  have hpush := s_continuation_push_lo c d payload (app (app step zero) payload)
+  simpa [towerSControlStep, towerSZeroPushedResidual, step, zero, payload] using
+    loSteps_trans hdispatch (LOSteps.next hpush (LOSteps.refl _))
+
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
   induction h with
@@ -808,6 +860,23 @@ theorem passiveRegisterFrame_lo_steps {register a b : Tpl}
   induction h with
   | refl t => exact LOSteps.refl _
   | next hs ht ih => exact LOSteps.next (passiveRegisterFrame_lo_step hn hs) ih
+
+theorem tower_positive_s_control_push_framed_lo (register : Tpl)
+    (hn : NoRedex register) (k : Nat) (a b c d : Tpl) :
+    LOSteps
+      (passiveRegisterFrame register
+        (app (app (tower (k + 1)) (towerSControlStep a b)) (app (app s c) d)))
+      (passiveRegisterFrame register
+        (towerSPositivePushedResidual k a b c d)) :=
+  passiveRegisterFrame_lo_steps hn (tower_positive_s_control_push_lo k a b c d)
+
+theorem tower_zero_s_control_push_framed_lo (register : Tpl)
+    (hn : NoRedex register) (a b c d : Tpl) :
+    LOSteps
+      (passiveRegisterFrame register
+        (app (app (tower 0) (towerSControlStep a b)) (app (app s c) d)))
+      (passiveRegisterFrame register (towerSZeroPushedResidual a b c d)) :=
+  passiveRegisterFrame_lo_steps hn (tower_zero_s_control_push_lo a b c d)
 
 /-- The tower iterator recurrence remains a strict LO trace with an inert
 register stored in the outer frame. -/
@@ -1034,6 +1103,11 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_zero_s_dispatch_residual_lo
 #print axioms tower_s_dispatch_two_args
 #print axioms tower_s_dispatch_marker_counts
+#print axioms s_continuation_push_lo
+#print axioms tower_positive_s_control_push_lo
+#print axioms tower_zero_s_control_push_lo
+#print axioms tower_positive_s_control_push_framed_lo
+#print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo
 #print axioms tower_positive_s_dispatch_framed_lo
 #print axioms tower_zero_iterator_framed_lo

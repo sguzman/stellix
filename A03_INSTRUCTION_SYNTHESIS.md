@@ -206,3 +206,41 @@ The next useful change is to make the state decoder tolerate distinct zero
 and positive-boundary terms, not to raise the same uniform step cap. Track the
 dormant `y p_k` branch as explicit garbage and prove it cannot be evaluated
 before the selected positive transition reaches its next configuration.
+
+## Active-frontier push theorem (2026-12-01)
+
+The two-argument dispatch has an exact next step that exposes the selected
+continuation at the active left edge. For arbitrary S-trees `a,b,c,d`, define
+`step = S (S a b)` and `zero = S c d`. Then Lean proves strict-LO paths
+
+```text
+T_(k+1) step zero ->LO^4 a p_k (b p_k) (zero p_k)
+T_0     step zero ->LO^6 c q   (d q)   (step zero q)
+```
+
+where `p_k = T_k step zero` and `q = step (B step) zero`. The first three
+positive contractions and first five zero contractions are the existing A02
+dispatch theorem; the final contraction fires the selected continuation
+`S a b` or `S c d` and leaves the other branch as the rightmost argument.
+The new declarations are `s_continuation_push_lo`,
+`tower_positive_s_control_push_lo`, `tower_zero_s_control_push_lo`, and their
+normal passive-register frame lifts. The documented pinned Lean command
+compiled the file and printed the axiom audit: these declarations depend only
+on `propext`, with no `sorryAx` or `trustCompiler`.
+
+The new Rust example `search/examples/a03_garbage_frontier.rs` checks the
+exact residual syntax using the library's strict leftmost-outermost redex
+selection. It covers all 256 ordered quadruples of closed S controls from the
+four trees with at most three leaves, and positive tower levels `k=0..3`:
+1,024 positive cases in exactly four steps and 256 zero cases in exactly six
+steps. The pinned Nix test and executable both pass. These bounded executions
+corroborate the symbolic formulas; the universal traces are the Lean result.
+
+This is an active-frontier rewrite, not yet a machine transition. The trailing
+`zero p_k` and `(step zero) q` terms are retained arguments; they are not
+proved inert and may later become reducible under LO. No counter update,
+program-label update, second-register preservation, or halting observation
+has been established. The next experiment should search for continuation
+controls whose exact pushed residuals re-enter a decoded configuration while
+retaining the trailing term in an explicit garbage field, and test the same
+decoder on zero and positive branches.
