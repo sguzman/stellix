@@ -3,6 +3,37 @@
 Status: active, 2026-12-02. A02 is closed at its restricted macro-interface
 criterion; this note begins A03 and does not claim a Minsky instruction.
 
+## SSS payload peel and second zero cycle (2026-12-02)
+
+Lean now proves a reusable three-step strict-LO trace for arbitrary terms
+`c,d,y,z` and any appended suffix:
+
+```text
+SSS (S c d) y z  ->LO^3  c y (d y) (S (S c d) y) z
+```
+
+The new theorem `sss_control_peel_s_payload_suffix_lo` composes the two-step
+SSS expansion with the suffix-stable S-continuation push. Its axiom audit is
+`propext, Quot.sound`; no `sorryAx` or `trustCompiler` occurs. In the
+re-armed state this specializes to a further three-step SSS state with payload
+`b zero`, right control `d`, and zero control `S zero`, while prepending
+`(B step) zero` to the existing archive. `sss_zero_cycle_lo` proves that
+specialization, also with `propext, Quot.sound`.
+
+The pinned Rust executable and targeted test pass exact syntax comparisons:
+64 specialized cycle cases (16 `(b,d)` pairs and suffix lengths 0--3) and
+1,024 generic peel cases (256 control quadruples and suffix lengths 0--3).
+The full executable also reconfirmed the prior 1,280 decrement, 1,280 full
+descent, 256 zero-boundary, 64 re-arm, and 512-step bounded re-entry checks.
+These establish reusable local transition identities only. The changed
+payload/control pair still has no proven counter interpretation, and the
+result is not an increment, Minsky transition, or universality proof.
+
+Next: compose successive payload peels and characterize whether the resulting
+payload/control sequence admits a stable counter and program-state decoder.
+If it does not, retain the exact lemma and move to B02's alternative counter
+encodings without enlarging the same bounded grammar blindly.
+
 ## Verified A02 boundary
 
 `A01Selector.lean` now defines a strict root-priority `LOStep`. Its

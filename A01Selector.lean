@@ -960,6 +960,24 @@ theorem sss_three_argument_expand_suffix_lo (x y z : Tpl)
   have hsecond' := loSteps_lift_over_argument_suffix hsecond hsecondArgs suffix
   simpa [applyLOArguments, middle] using loSteps_trans hfirst' hsecond'
 
+/-- A three-S controller peels an S-shaped active payload, dispatches to its
+left controller, and archives the right controller under any suffix. -/
+theorem sss_control_peel_s_payload_suffix_lo (c d y z : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (app (app (app SSS (app (app s c) d)) y) z) suffix)
+      (applyLOArguments
+        (app (app (app (app c y) (app d y))
+          (app (app s (app (app s c) d)) y)) z) suffix) := by
+  let payload := app (app s c) d
+  let peeledTail := app (app s payload) y
+  have hexpand := sss_three_argument_expand_suffix_lo payload y z suffix
+  have hpush := s_continuation_push_suffix_lo c d y
+    (peeledTail :: z :: suffix)
+  simpa [payload, peeledTail, applyLOArguments, List.cons_append,
+    List.append_assoc] using loSteps_trans hexpand hpush
+
 def towerSControlStep (a b : Tpl) : Tpl :=
   app s (app (app s a) b)
 
@@ -1019,6 +1037,11 @@ def sssZeroRearmedSuffix (b d : Tpl) (suffix : List Tpl) : List Tpl :=
   let q := app (app step (app B step)) zero
   [app d q, app (app s q) (app d q), app (app step zero) q] ++
     (sssZeroBoundarySuffix b SSS d ++ suffix)
+
+def sssZeroCycleSuffix (b d : Tpl) (suffix : List Tpl) : List Tpl :=
+  let step := towerSControlStep SSS b
+  let zero := app (app s SSS) d
+  [app (app B step) zero] ++ sssZeroRearmedSuffix b d suffix
 
 /-- With the three-S continuation, one active positive state dispatches its
 predecessor into the same continuation again. The previous branch material
@@ -1183,6 +1206,33 @@ theorem sss_zero_rearm_lo (b d : Tpl) (suffix : List Tpl) :
     step, zero, p, q, newArchive, oldArchive, applyLOArguments,
     List.append_assoc] using
       loSteps_trans hboundary (loSteps_trans hexpand' hunfold)
+
+/-- The re-armed zero payload exposes a second SSS control state after three
+more contractions, with the remaining branches appended to the archive. -/
+theorem sss_zero_cycle_lo (b d : Tpl) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (sssControlState (app (app s SSS) d) b
+          (app B (towerSControlStep SSS b)))
+        (sssZeroRearmedSuffix b d suffix))
+      (applyLOArguments
+        (sssControlState (app b (app (app s SSS) d)) d
+          (app s (app (app s SSS) d)))
+        (sssZeroCycleSuffix b d suffix)) := by
+  let step := towerSControlStep SSS b
+  let zero := app (app s SSS) d
+  let payload := app b zero
+  let selected := app (app B step) zero
+  let currentSuffix := sssZeroRearmedSuffix b d suffix
+  let newTail := [app (app s zero) payload, selected]
+  have hexpand := sss_three_argument_expand_suffix_lo zero payload selected
+    currentSuffix
+  have hpush := s_continuation_push_suffix_lo SSS d payload
+    (app (app s zero) payload :: selected :: currentSuffix)
+  simpa [sssControlState, sssZeroCycleSuffix, sssZeroRearmedSuffix,
+    sssZeroBoundarySuffix, towerSControlStep, step, zero, payload, selected,
+    currentSuffix, newTail, applyLOArguments, List.cons_append,
+    List.append_assoc] using loSteps_trans hexpand hpush
 
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
@@ -1472,6 +1522,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_positive_s_dispatch_suffix_lo
 #print axioms tower_zero_iterator_suffix_lo
 #print axioms sss_three_argument_expand_lo
+#print axioms sss_control_peel_s_payload_suffix_lo
 #print axioms sss_positive_active_decrement_lo
 #print axioms sss_positive_active_descent_lo
 #print axioms tower_positive_s_control_push_lo
@@ -1480,6 +1531,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms sss_zero_boundary_transition_lo
 #print axioms sss_zero_payload_unfold_suffix_lo
 #print axioms sss_zero_rearm_lo
+#print axioms sss_zero_cycle_lo
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo

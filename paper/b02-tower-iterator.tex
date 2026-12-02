@@ -230,6 +230,34 @@ the arbitrary-suffix relation as
 matches all 64 tested $(b,d)$ pairs and suffix lengths 0--3.
 \end{proof}
 
+\begin{proposition}[Peeling an S-shaped payload]
+For arbitrary terms $c,d,y,z$ and every finite argument list $G$,
+\[
+ \operatorname{appArgs}(SSS\ (S c d)\ y\ z,G)
+ \longrightarrow_{\mathrm{LO}}^3
+ \operatorname{appArgs}(c\ y\ (d y)\ (S(S c d)y)\ z,G).
+\]
+The same trace is valid beneath every suffix $G$.
+\end{proposition}
+\begin{proof}
+The first contraction expands the outer three-S controller, exposing the
+payload $S c d$ with arguments $y,z$ and the suffix. Two further
+leftmost-outermost contractions expose its two branches: $c$ receives $y$
+and $d y$, while the residual $S(S c d)y$ is retained as the next argument.
+
+The Lean theorem \texttt{sss\_control\_peel\_s\_payload\_suffix\_lo}
+proves the exact three-step path for arbitrary terms and suffixes. Its audit
+reports only \texttt{propext} and \texttt{Quot.sound}. Rust matches 1,024
+closed cases from the tested 256 control quadruples and suffix lengths 0--3.
+\end{proof}
+
+Applied to the state re-armed at zero, this theorem gives a second exact
+three-step cycle: the payload/control fields become $b z$, $d$, and $S z$,
+and $(B s)z$ is added to the front of the retained archive. Lean proves this
+specialization as \texttt{sss\_zero\_cycle\_lo}; Rust matches 64 cases. The
+sequence of such payload/control changes has not been decoded as a counter or
+program state, and gives no Minsky instruction or universality result.
+
 The zero-boundary output has a different continuation shape; it has not been
 shown to carry counter semantics. The re-armed term has the same syntactic
 $SSS$ control skeleton with a changed payload and zero control; this is not yet
