@@ -3,7 +3,7 @@
 Status: active, 2026-12-02. A02 is closed at its restricted macro-interface
 criterion; this note begins A03 and does not claim a Minsky instruction.
 
-## SSS payload peel and second zero cycle (2026-12-02)
+## SSS payload peel through the third zero cycle (2026-12-02)
 
 Lean now proves a reusable three-step strict-LO trace for arbitrary terms
 `c,d,y,z` and any appended suffix:
@@ -36,17 +36,30 @@ lemma once more as `sss_zero_double_cycle_lo`: six contractions from the
 re-armed configuration yield another SSS state with payload
 `lift (lift zero)`, right control `zero`, and zero control
 `S (lift zero) (lift (lift zero))`. Four Rust exact-residual checks cover
-suffix lengths 0--3. This candidate therefore survives two payload peels.
-The next payload update would apply the two-argument control `zero` to the
-current payload, yielding a term with one additional spine argument; the
-two-argument peel schema no longer applies syntactically. Whether LO reduction
-of that larger payload exposes a useful new configuration remains open.
+suffix lengths 0--3. The third peel is also enabled: the double-cycle payload
+is `lift (lift zero) = S SSS (lift zero)`, so `sss_zero_triple_cycle_lo`
+instantiates the generic theorem once more. Four Rust cases verify the exact
+nine-step path from re-arm through all three peels. The resulting payload is
+`zero p2` (where `p2 = lift (lift zero)`); Lean proves it has three spine
+arguments and cannot equal any exact two-argument payload `S c d`. Thus the
+same peel lemma does not directly give a fourth transition. This is a shape
+obstruction to this exact schema, not a claim that the full LO orbit stalls:
+the extra argument may be consumed by subsequent reductions.
 
-Next: characterize the exact post-third-peel residual and its active redex,
-then test whether the resulting control sequence admits a stable counter and
-program-state decoder. If it does not, retain these exact lemmas and move to
-B02's alternative counter encodings without enlarging the same bounded grammar
-blindly.
+The local evaluator then followed the exact post-third-peel residual for 64
+additional strict-LO steps, with the existing 2,000,000-leaf cap. It reached
+the horizon without normalizing or hitting the cap; the residual had 2,524
+leaves and 71 redexes. The selected redex path depth began
+`11, 10, 12, 13, 12, 13, 14, 13, 14, 15, 14, 16` and ended
+`34, 36, 37, 36, 37, 38, 37, 39, 40, 39, 40, 41`. This suggests continued
+movement down a growing left frontier in this single instance, but does not
+prove unbounded growth or universality.
+
+Next: derive and test a recurrence for the leftmost redex path and residual
+shape in this specific instance, then seek a Lean invariant for indefinite
+frontier growth or a reusable decoded state. If neither emerges, retain the
+bounded evidence and move to B02's alternative counter encodings without
+enlarging the same grammar blindly.
 
 ## Verified A02 boundary
 

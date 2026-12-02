@@ -41,6 +41,13 @@ fn apply_args(mut term: Term, args: &[Term]) -> Term {
     term
 }
 
+fn spine_args(term: &Term) -> usize {
+    match term {
+        Term::S => 0,
+        Term::App(left, _) => 1 + spine_args(left),
+    }
+}
+
 fn active_state(k: usize, b: &Term, c: &Term, d: &Term) -> Term {
     let a = sss();
     let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
@@ -324,7 +331,7 @@ fn verify_zero_double_cycle() -> usize {
         expected_suffix.push(app(app(app(Term::S, Term::S), step.clone()), zero.clone()));
         expected_suffix.extend(rearm_archive.iter().cloned());
         expected_suffix.extend(old_archive.iter().cloned());
-        expected_suffix.extend(old_suffix);
+        expected_suffix.extend(old_suffix.clone());
         let expected = apply_args(next_state, &expected_suffix);
         let mut actual = source;
         for _ in 0..6 {
@@ -334,6 +341,60 @@ fn verify_zero_double_cycle() -> usize {
                 .expect("second zero-cycle peel has the next redex");
         }
         assert_eq!(actual, expected);
+
+        let p3 = app(zero.clone(), p2.clone());
+        assert_eq!(spine_args(&p3), 3);
+        let triple_state = app(
+            app(app(a.clone(), p3.clone()), app(p1.clone(), p3.clone())),
+            app(app(Term::S, p2.clone()), p3),
+        );
+        let mut triple_suffix = vec![
+            app(app(Term::S, p1.clone()), p2.clone()),
+            app(app(Term::S, zero.clone()), p1.clone()),
+            app(app(app(Term::S, Term::S), step.clone()), zero.clone()),
+        ];
+        triple_suffix.extend(rearm_archive.iter().cloned());
+        triple_suffix.extend(old_archive.iter().cloned());
+        triple_suffix.extend(old_suffix);
+        let expected_triple = apply_args(triple_state, &triple_suffix);
+        for _ in 0..3 {
+            actual = actual
+                .step(Order::LeftOuter, LEAF_CAP)
+                .expect("bounded exact third-cycle trace")
+                .expect("third peel has the next redex");
+        }
+        assert_eq!(actual, expected_triple);
+        if suffix_len == 0 {
+            let mut orbit = actual;
+            let mut path_depths = Vec::new();
+            let mut stop = "horizon";
+            for _ in 0..64 {
+                let Some(path) = orbit.redexes(Order::LeftOuter).into_iter().next() else {
+                    stop = "normal";
+                    break;
+                };
+                path_depths.push(path.len());
+                match orbit.step(Order::LeftOuter, LEAF_CAP) {
+                    Ok(Some(next)) => orbit = next,
+                    Ok(None) => {
+                        stop = "normal";
+                        break;
+                    }
+                    Err(_) => {
+                        stop = "leaf_cap";
+                        break;
+                    }
+                }
+            }
+            println!(
+                "post_third_peel_lo_probe steps={} stop={stop} first_path_depths={:?} last_path_depths={:?} leaves={} redexes={}",
+                path_depths.len(),
+                &path_depths[..path_depths.len().min(12)],
+                &path_depths[path_depths.len().saturating_sub(12)..],
+                orbit.leaves().expect("bounded probe leaves"),
+                orbit.redexes(Order::LeftOuter).len()
+            );
+        }
         cases += 1;
     }
     cases
@@ -572,6 +633,7 @@ fn main() {
     println!("sss_zero_cycle_transition_cases={cycle_cases} control_pairs=16 suffix_lengths=0..3 exact_steps=3");
     let double_cycle_cases = verify_zero_double_cycle();
     println!("sss_zero_double_cycle_cases={double_cycle_cases} lift=S_SSS suffix_lengths=0..3 exact_steps=6");
+    println!("sss_zero_third_peel_cases={double_cycle_cases} suffix_lengths=0..3 exact_steps=9 post_payload_spine_args=3");
     let peel_cases = verify_sss_payload_peel();
     println!("sss_control_peel_cases={peel_cases} control_quadruples=256 suffix_lengths=0..3 exact_steps=3");
     let (decoder_patterns, decoder_steps, decoder_hits, decoder_normal, decoder_caps) =

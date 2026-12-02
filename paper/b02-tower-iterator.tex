@@ -250,12 +250,9 @@ reports only \texttt{propext} and \texttt{Quot.sound}. Rust matches 1,024
 closed cases from the tested 256 control quadruples and suffix lengths 0--3.
 \end{proof}
 
-Applied to the state re-armed at zero, this theorem gives a second exact
-three-step cycle: the payload/control fields become $b z$, $d$, and $S z$,
-and $(B s)z$ is added to the front of the retained archive. Lean proves this
-specialization as \texttt{sss\_zero\_cycle\_lo}; Rust matches 64 cases. The
-sequence of such payload/control changes has not been decoded as a counter or
-program state, and gives no Minsky instruction or universality result.
+The zero-boundary specialization is \texttt{sss\_zero\_cycle\_lo}, a
+three-step transition checked in 64 Rust cases. It is not a counter
+operation.
 
 For a larger concrete instance, let $L=S\,SSS$ and $z=L L$. Starting from
 the re-armed state with both continuation parameters equal to $L$, a second use of
@@ -264,16 +261,20 @@ with payload $L(Lz)$, right control $z$, and zero control
 $S(Lz)(L(Lz))$. Its suffix begins with $S z (Lz)$, followed by the branch
 argument from the first cycle and the earlier archive. The Lean theorem
 \texttt{sss\_zero\_double\_cycle\_lo} proves this suffix-preserving trace;
-four Rust cases check suffix lengths 0--3. The next payload operation applies
-$z=L L$ to the current payload, so this exact two-argument peel formula no
-longer applies syntactically. Its leftmost-outermost evolution is open.
+four Rust cases check suffix lengths 0--3. A third peel is still enabled,
+since $L(Lz)=S\,SSS\,(Lz)$ has the required shape. After that peel the
+payload is $z\,(L(Lz))$, which has three spine arguments. Lean proves it
+cannot equal any exact $S c d$ form, so the same two-argument peel formula
+does not directly give a fourth transition. This shape obstruction does not
+show that the LO orbit stalls; subsequent reductions may consume the extra
+argument. A bounded Rust probe followed the resulting term for 64 more
+strict-LO steps, reaching its horizon with 2,524 leaves and 71 redexes under
+the 2,000,000-leaf cap. The selected path depth began
+$11,10,12,13,12,13,14,13,14,15,14,16$ and ended
+$34,36,37,36,37,38,37,39,40,39,40,41$. This suggests a growing active
+frontier in this instance, but proves no indefinite growth; a Lean recurrence
+remains open.
 
-These transitions give no counter semantics, backward program edge,
-second-register invariant, halting observation, or false-halt proof. They are
-not a Minsky instruction or a universality result.
-
-An earlier bounded Rust probe followed the 16 activation survivors for 32
-leftmost-outermost steps (512 transitions). It found no exact returns to
-levels 0--8 and the 64 tested controls, no normal forms, and no leaf caps.
-This excludes only that state family and horizon, not universality generally.
+No counter semantics, program edge, second-register invariant, or halting
+reflection is established; universality remains open.
 \end{document}

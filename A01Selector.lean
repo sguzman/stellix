@@ -1262,6 +1262,51 @@ theorem sss_zero_double_cycle_lo (suffix : List Tpl) :
     (sssZeroCycleSuffix lift lift suffix)
   simpa [lift, zero, step, p1, p2] using loSteps_trans hfirst hsecond
 
+/-- The third peel is still possible, but it produces a payload with three
+spine arguments rather than the two-argument shape of the generic lemma. -/
+theorem sss_zero_triple_cycle_lo (suffix : List Tpl) :
+    let lift := app s SSS
+    let zero := app (app s SSS) lift
+    let p1 := app lift zero
+    let p2 := app lift p1
+    let archive := [app (app s zero) p1] ++ sssZeroCycleSuffix lift lift suffix
+    LOSteps
+      (applyLOArguments
+        (app (app (app SSS p2) (app zero p2)) (app (app s p1) p2))
+        archive)
+      (applyLOArguments
+        (app (app (app (app SSS (app zero p2)) (app p1 (app zero p2)))
+          (app (app s p2) (app zero p2))) (app (app s p1) p2))
+        archive) := by
+  let lift := app s SSS
+  let zero := app (app s SSS) lift
+  let p1 := app lift zero
+  let p2 := app lift p1
+  let archive := [app (app s zero) p1] ++ sssZeroCycleSuffix lift lift suffix
+  simpa [lift, zero, p1, p2, archive] using
+    sss_control_peel_s_payload_suffix_lo SSS p1 (app zero p2)
+      (app (app s p1) p2) archive
+
+/-- The post-third-peel payload cannot match the exact two-argument S shape. -/
+theorem sss_zero_triple_payload_spine_arity :
+    let lift := app s SSS
+    let zero := app (app s SSS) lift
+    let p1 := app lift zero
+    let p2 := app lift p1
+    (spineArgs (app zero p2)).length = 3 := by
+  simp [spineArgs]
+
+theorem sss_zero_triple_payload_ne_two_argument (c d : Tpl) :
+    let lift := app s SSS
+    let zero := app (app s SSS) lift
+    let p1 := app lift zero
+    let p2 := app lift p1
+    app zero p2 ≠ app (app s c) d := by
+  intro lift zero p1 p2 h
+  have hlength := congrArg (fun t => (spineArgs t).length) h
+  rw [sss_zero_triple_payload_spine_arity] at hlength
+  simp [spineArgs] at hlength
+
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
   induction h with
@@ -1561,6 +1606,9 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms sss_zero_rearm_lo
 #print axioms sss_zero_cycle_lo
 #print axioms sss_zero_double_cycle_lo
+#print axioms sss_zero_triple_cycle_lo
+#print axioms sss_zero_triple_payload_spine_arity
+#print axioms sss_zero_triple_payload_ne_two_argument
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo
