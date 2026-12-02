@@ -180,7 +180,6 @@ The positive predecessor is still duplicated, and no increment or backward
 program edge has been found. The zero-boundary transition from $A_0$ under its
 accumulated suffix has the following exact form.
 
-\begin{samepage}
 \begin{proposition}[Zero boundary with accumulated suffix]
 With $C=SSS$, $s=S(SCb)$, $z=Scd$, and $p_0=T_0sz$, set
 \[
@@ -258,21 +257,23 @@ specialization as \texttt{sss\_zero\_cycle\_lo}; Rust matches 64 cases. The
 sequence of such payload/control changes has not been decoded as a counter or
 program state, and gives no Minsky instruction or universality result.
 
-The zero-boundary output has a different continuation shape; it has not been
-shown to carry counter semantics. The re-armed term has the same syntactic
-$SSS$ control skeleton with a changed payload and zero control; this is not yet
-a counter increment or a machine instruction. An encoding still needs a
-backward program edge, a second-register invariant, a halting observation, and
-a proof that no false halts occur; these results do not establish them.
+For a larger concrete instance, let $L=S\,SSS$ and $z=L L$. Starting from
+the re-armed state with both continuation parameters equal to $L$, a second use of
+the proposition takes six contractions and yields another SSS-shaped state
+with payload $L(Lz)$, right control $z$, and zero control
+$S(Lz)(L(Lz))$. Its suffix begins with $S z (Lz)$, followed by the branch
+argument from the first cycle and the earlier archive. The Lean theorem
+\texttt{sss\_zero\_double\_cycle\_lo} proves this suffix-preserving trace;
+four Rust cases check suffix lengths 0--3. The next payload operation applies
+$z=L L$ to the current payload, so this exact two-argument peel formula no
+longer applies syntactically. Its leftmost-outermost evolution is open.
 
-A bounded follow-on Rust probe tested direct re-entry after the zero residual.
-For each of the 16 activation survivors it followed 32 additional leftmost-
-outermost steps, comparing each exact term (with the same three-term archive)
-against all active states with levels 0--8 and all 64 control triples from the
-four-term grammar. It observed 512 transitions, zero exact matches, no normal
-forms and no leaf-cap events. This excludes only direct re-entry into that
-bounded state family within the tested horizon; it is not a general
-non-universality result.
-\end{samepage}
+These transitions give no counter semantics, backward program edge,
+second-register invariant, halting observation, or false-halt proof. They are
+not a Minsky instruction or a universality result.
 
+An earlier bounded Rust probe followed the 16 activation survivors for 32
+leftmost-outermost steps (512 transitions). It found no exact returns to
+levels 0--8 and the 64 tested controls, no normal forms, and no leaf caps.
+This excludes only that state family and horizon, not universality generally.
 \end{document}

@@ -29,10 +29,24 @@ These establish reusable local transition identities only. The changed
 payload/control pair still has no proven counter interpretation, and the
 result is not an increment, Minsky transition, or universality proof.
 
-Next: compose successive payload peels and characterize whether the resulting
-payload/control sequence admits a stable counter and program-state decoder.
-If it does not, retain the exact lemma and move to B02's alternative counter
-encodings without enlarging the same bounded grammar blindly.
+Composition test: set `lift = S SSS` and choose both zero-control terms to be
+`lift`, so `zero = lift lift`. After the first zero peel, the new payload is
+`lift zero`, again of the exact shape `S SSS zero`. Lean composes the peel
+lemma once more as `sss_zero_double_cycle_lo`: six contractions from the
+re-armed configuration yield another SSS state with payload
+`lift (lift zero)`, right control `zero`, and zero control
+`S (lift zero) (lift (lift zero))`. Four Rust exact-residual checks cover
+suffix lengths 0--3. This candidate therefore survives two payload peels.
+The next payload update would apply the two-argument control `zero` to the
+current payload, yielding a term with one additional spine argument; the
+two-argument peel schema no longer applies syntactically. Whether LO reduction
+of that larger payload exposes a useful new configuration remains open.
+
+Next: characterize the exact post-third-peel residual and its active redex,
+then test whether the resulting control sequence admits a stable counter and
+program-state decoder. If it does not, retain these exact lemmas and move to
+B02's alternative counter encodings without enlarging the same bounded grammar
+blindly.
 
 ## Verified A02 boundary
 

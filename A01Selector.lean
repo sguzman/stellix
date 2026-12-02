@@ -1234,6 +1234,34 @@ theorem sss_zero_cycle_lo (b d : Tpl) (suffix : List Tpl) :
     currentSuffix, newTail, applyLOArguments, List.cons_append,
     List.append_assoc] using loSteps_trans hexpand hpush
 
+/-- With the four-leaf continuation `S SSS` on both zero-control fields, the
+re-armed state admits a second exact peel while preserving the archive. -/
+theorem sss_zero_double_cycle_lo (suffix : List Tpl) :
+    let lift := app s SSS
+    let zero := app (app s SSS) lift
+    let step := towerSControlStep SSS lift
+    LOSteps
+      (applyLOArguments
+        (sssControlState zero lift (app B step))
+        (sssZeroRearmedSuffix lift lift suffix))
+      (applyLOArguments
+        (app (app (app
+          (app SSS (app lift (app lift zero)))
+          (app zero (app lift (app lift zero))))
+          (app (app s (app lift zero)) (app lift (app lift zero))))
+          (app (app s zero) (app lift zero)))
+        (sssZeroCycleSuffix lift lift suffix)) := by
+  let lift := app s SSS
+  let zero := app (app s SSS) lift
+  let step := towerSControlStep SSS lift
+  let p1 := app lift zero
+  let p2 := app lift p1
+  have hfirst := sss_zero_cycle_lo lift lift suffix
+  have hsecond := sss_control_peel_s_payload_suffix_lo SSS zero
+    (app lift p1) (app (app s zero) p1)
+    (sssZeroCycleSuffix lift lift suffix)
+  simpa [lift, zero, step, p1, p2] using loSteps_trans hfirst hsecond
+
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
   induction h with
@@ -1532,6 +1560,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms sss_zero_payload_unfold_suffix_lo
 #print axioms sss_zero_rearm_lo
 #print axioms sss_zero_cycle_lo
+#print axioms sss_zero_double_cycle_lo
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo

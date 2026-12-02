@@ -46,7 +46,10 @@ fn active_state(k: usize, b: &Term, c: &Term, d: &Term) -> Term {
     let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
     let zero = app(app(Term::S, c.clone()), d.clone());
     let p = app(app(tower(k), step), zero.clone());
-    app(app(app(a, p.clone()), app(b.clone(), p.clone())), app(zero, p))
+    app(
+        app(app(a, p.clone()), app(b.clone(), p.clone())),
+        app(zero, p),
+    )
 }
 
 fn active_suffix(k: usize, b: &Term, c: &Term, d: &Term) -> Vec<Term> {
@@ -175,7 +178,10 @@ fn verify_zero_rearm_transitions() -> usize {
             let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
             let zero = app(app(Term::S, a.clone()), d.clone());
             let p = app(app(tower(0), step.clone()), zero.clone());
-            let q = app(app(step.clone(), app(app(Term::S, Term::S), step.clone())), zero.clone());
+            let q = app(
+                app(step.clone(), app(app(Term::S, Term::S), step.clone())),
+                zero.clone(),
+            );
             let old_archive = vec![
                 app(b.clone(), p.clone()),
                 app(app(Term::S, p.clone()), app(b.clone(), p.clone())),
@@ -251,12 +257,14 @@ fn verify_zero_cycle_transitions() -> usize {
                 let source = apply_args(rearmed, &source_suffix);
                 let payload = app(b.clone(), zero.clone());
                 let next_state = app(
-                    app(app(a.clone(), payload.clone()), app(d.clone(), payload.clone())),
+                    app(
+                        app(a.clone(), payload.clone()),
+                        app(d.clone(), payload.clone()),
+                    ),
                     app(app(Term::S, zero.clone()), payload),
                 );
-                let mut expected_suffix = vec![
-                    app(app(app(Term::S, Term::S), step.clone()), zero.clone()),
-                ];
+                let mut expected_suffix =
+                    vec![app(app(app(Term::S, Term::S), step.clone()), zero.clone())];
                 expected_suffix.extend(source_suffix);
                 let expected = apply_args(next_state, &expected_suffix);
                 let mut actual = source;
@@ -270,6 +278,63 @@ fn verify_zero_cycle_transitions() -> usize {
                 cases += 1;
             }
         }
+    }
+    cases
+}
+
+fn verify_zero_double_cycle() -> usize {
+    let a = sss();
+    let lift = app(Term::S, a.clone());
+    let step = app(Term::S, app(app(Term::S, a.clone()), lift.clone()));
+    let zero = app(lift.clone(), lift.clone());
+    let b_step = app(Term::S, Term::S);
+    let q = app(app(step.clone(), app(b_step, step.clone())), zero.clone());
+    let p0 = app(app(tower(0), step.clone()), zero.clone());
+    let old_archive = vec![
+        app(lift.clone(), p0.clone()),
+        app(app(Term::S, p0.clone()), app(lift.clone(), p0.clone())),
+        app(zero.clone(), p0),
+    ];
+    let rearm_archive = vec![
+        app(lift.clone(), q.clone()),
+        app(app(Term::S, q.clone()), app(lift.clone(), q.clone())),
+        app(app(step.clone(), zero.clone()), q.clone()),
+    ];
+    let p1 = app(lift.clone(), zero.clone());
+    let p2 = app(lift.clone(), p1.clone());
+    let mut cases = 0;
+    for suffix_len in 0..=3 {
+        let old_suffix = controls().into_iter().take(suffix_len).collect::<Vec<_>>();
+        let source_state = app(
+            app(
+                app(a.clone(), zero.clone()),
+                app(lift.clone(), zero.clone()),
+            ),
+            app(app(app(Term::S, Term::S), step.clone()), zero.clone()),
+        );
+        let mut source_suffix = rearm_archive.clone();
+        source_suffix.extend(old_archive.iter().cloned());
+        source_suffix.extend(old_suffix.clone());
+        let source = apply_args(source_state, &source_suffix);
+        let next_state = app(
+            app(app(a.clone(), p2.clone()), app(zero.clone(), p2.clone())),
+            app(app(Term::S, p1.clone()), p2.clone()),
+        );
+        let mut expected_suffix = vec![app(app(Term::S, zero.clone()), p1.clone())];
+        expected_suffix.push(app(app(app(Term::S, Term::S), step.clone()), zero.clone()));
+        expected_suffix.extend(rearm_archive.iter().cloned());
+        expected_suffix.extend(old_archive.iter().cloned());
+        expected_suffix.extend(old_suffix);
+        let expected = apply_args(next_state, &expected_suffix);
+        let mut actual = source;
+        for _ in 0..6 {
+            actual = actual
+                .step(Order::LeftOuter, LEAF_CAP)
+                .expect("bounded exact two-cycle trace")
+                .expect("second zero-cycle peel has the next redex");
+        }
+        assert_eq!(actual, expected);
+        cases += 1;
     }
     cases
 }
@@ -293,7 +358,10 @@ fn verify_sss_payload_peel() -> usize {
                         );
                         let peeled = app(app(Term::S, payload.clone()), y.clone());
                         let output = app(
-                            app(app(app(c.clone(), y.clone()), app(d.clone(), y.clone())), peeled),
+                            app(
+                                app(app(c.clone(), y.clone()), app(d.clone(), y.clone())),
+                                peeled,
+                            ),
                             z.clone(),
                         );
                         let expected = apply_args(output, &suffix);
@@ -424,7 +492,10 @@ fn positive_residual(k: usize, a: &Term, b: &Term, c: &Term, d: &Term) -> Term {
 fn zero_residual(a: &Term, b: &Term, c: &Term, d: &Term) -> Term {
     let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
     let zero = app(app(Term::S, c.clone()), d.clone());
-    let payload = app(app(step.clone(), app(app(Term::S, Term::S), step.clone())), zero.clone());
+    let payload = app(
+        app(step.clone(), app(app(Term::S, Term::S), step.clone())),
+        zero.clone(),
+    );
     let active = app(
         app(c.clone(), payload.clone()),
         app(d.clone(), payload.clone()),
@@ -473,8 +544,18 @@ fn main() {
     }
     robust.sort_by(|x, y| y.0.cmp(&x.0).then_with(|| x.1.cmp(&y.1)));
     println!("a03_garbage_activation controls_per_slot={} tuples={} branch_cases={} step_cap={} leaf_cap={}", cs.len(), cs.len().pow(4), tested, STEP_CAP, LEAF_CAP);
-    println!("stop_counts horizon={} normal={} garbage_or_crossing={} leaf_cap={}", stop_counts[0], stop_counts[1], stop_counts[2], stop_counts[3]);
-    println!("minimum_safe_horizon_histogram={:?}", histogram.iter().enumerate().filter(|(_, n)| **n > 0).collect::<Vec<_>>());
+    println!(
+        "stop_counts horizon={} normal={} garbage_or_crossing={} leaf_cap={}",
+        stop_counts[0], stop_counts[1], stop_counts[2], stop_counts[3]
+    );
+    println!(
+        "minimum_safe_horizon_histogram={:?}",
+        histogram
+            .iter()
+            .enumerate()
+            .filter(|(_, n)| **n > 0)
+            .collect::<Vec<_>>()
+    );
     println!("tuples_safe_for_at_least_8_steps={}", robust.len());
     for (steps, a, b, c, d) in robust.iter().take(32) {
         println!("candidate safe_steps={steps} a={a} b={b} c={c} d={d}");
@@ -489,6 +570,8 @@ fn main() {
     println!("sss_zero_rearm_transition_cases={rearm_cases} control_pairs=16 suffix_lengths=0..3 exact_steps=12");
     let cycle_cases = verify_zero_cycle_transitions();
     println!("sss_zero_cycle_transition_cases={cycle_cases} control_pairs=16 suffix_lengths=0..3 exact_steps=3");
+    let double_cycle_cases = verify_zero_double_cycle();
+    println!("sss_zero_double_cycle_cases={double_cycle_cases} lift=S_SSS suffix_lengths=0..3 exact_steps=6");
     let peel_cases = verify_sss_payload_peel();
     println!("sss_control_peel_cases={peel_cases} control_quadruples=256 suffix_lengths=0..3 exact_steps=3");
     let (decoder_patterns, decoder_steps, decoder_hits, decoder_normal, decoder_caps) =
@@ -507,6 +590,7 @@ mod tests {
         assert_eq!(verify_zero_boundary_transitions(), 256);
         assert_eq!(verify_zero_rearm_transitions(), 64);
         assert_eq!(verify_zero_cycle_transitions(), 64);
+        assert_eq!(verify_zero_double_cycle(), 4);
         assert_eq!(verify_sss_payload_peel(), 1_024);
         let (patterns, _, hits, _, _) = verify_zero_reentry_horizon();
         assert_eq!(patterns, 16);
