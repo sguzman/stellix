@@ -63,19 +63,46 @@ inside that spine. The fourth step contracts \(Bsx\), and the fifth contracts
 the resulting root.
 \end{proof}
 
-The Lean declarations in `A01Selector.lean` are:
+\begin{proposition}[Two-continuation dispatch]
+Let $x,y$ be inert continuation markers, put $s_x=Sx$, and define
+$p_k=T_k s_x y$ and $q=s_x(Bs_x)y$. Then
+\[
+  T_{k+1}s_x y \longrightarrow_{\mathrm{LO}}^3 x p_k (y p_k),
+  \qquad
+  T_0s_x y \longrightarrow_{\mathrm{LO}}^5 y q (s_x y q).
+\]
+Both residuals have two arguments at their heads: the positive residual is
+headed by $x$, and the zero residual by $y$. The positive predecessor is
+duplicated into both continuation positions.
+\end{proposition}
+\begin{proof}
+The two-step positive iterator theorem exposes $s_x y p_k$; one root
+contraction gives $x p_k (y p_k)$. The zero equation is the five-step base
+trace above with $s=s_x$ and seed $y$. The Lean development also lifts the
+positive trace through the passive outer register frame for every normal
+register; the generic zero frame theorem gives the analogous preservation.
+\end{proof}
+
+The Lean declarations in `A01Selector.lean` include:
 \par\noindent\texttt{tower\_positive\_iterator\_lo}
 \par\noindent\texttt{tower\_zero\_iterator\_lo}
-\par Each axiom report lists \texttt{propext}, with no \texttt{sorryAx}. The
-Rust check reports 16 zero instances and 80 positive instances, using all closed S trees through
-three leaves as both \(s\) and \(x\), and positive levels 1 through 5. Its
-tree evaluator selects the first leftmost-outermost redex at each step.
+\par\noindent\texttt{tower\_positive\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_zero\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_s\_dispatch\_selects\_marker}
+\par These selector theorem audits report \texttt{propext}, with no
+\texttt{sorryAx}. The separate all-level nesting theorem reports only
+\texttt{propext} and \texttt{Quot.sound}. Rust tests
+check 16 zero and 80 positive iterator cases, the two-continuation formula
+for 80 closed control pairs, and the wrapped residual at levels 0 through 8.
+The tree evaluator selects the first leftmost-outermost redex at each step.
+Lean proves the all-level wrapped output for $s=\text{seed}=S$ has no redex
+anywhere.
 
-The positive equation resembles an iterator: it exposes \(s x\) and leaves
-the predecessor computation \(T_k s x\) as data. The base equation depends
-on \(Bs\) and is not the positive recurrence at \(k=0\). A machine encoding
-would still need an effective state decoder, mutable control/register updates,
-data preservation, and a halting observation. None follows from these
-two traces.
+The positive equation exposes a recursive predecessor, then the chosen step
+prefix routes it to two continuations. This gives a quantified branch-head
+signal with equal call arity, but it does not isolate the branches: the
+positive predecessor occurs twice. A machine encoding still needs an
+effective state decoder, mutable control/register updates, a garbage policy,
+and a halting observation. These traces establish none of those obligations.
 
 \end{document}

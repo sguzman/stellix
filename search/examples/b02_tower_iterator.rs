@@ -51,6 +51,24 @@ fn positive_iterator_case(level: usize, step: &Term, seed: &Term) {
     assert_eq!(current, expected);
 }
 
+fn positive_s_dispatch_case(level: usize, zero: &Term, positive: &Term) {
+    assert!(level > 0);
+    let step = app(Term::S, zero.clone());
+    let predecessor = app(app(tower(level - 1), step.clone()), positive.clone());
+    let expected = app(
+        app(zero.clone(), predecessor.clone()),
+        app(positive.clone(), predecessor),
+    );
+    let mut current = app(app(tower(level), step), positive.clone());
+
+    for path in [vec![Side::L], vec![], vec![]] {
+        let redexes = current.redexes(Order::LeftOuter);
+        assert_eq!(redexes.first(), Some(&path));
+        current = current.contract(&path, 1_000_000).unwrap();
+    }
+    assert_eq!(current, expected);
+}
+
 fn zero_iterator_case(step: &Term, seed: &Term) {
     let mut current = app(app(tower(0), step.clone()), seed.clone());
     let tail = app(
@@ -68,6 +86,30 @@ fn zero_iterator_case(step: &Term, seed: &Term) {
         current = current.contract(&path, 1_000_000).unwrap();
     }
     assert_eq!(current, expected);
+}
+
+fn tower_ss_iterated_case(level: usize) {
+    let b = app(Term::S, Term::S);
+    let tail = app(app(Term::S, app(b.clone(), Term::S)), Term::S);
+    let zero = app(
+        app(Term::S, tail.clone()),
+        app(app(Term::S, Term::S), tail),
+    );
+    let expected = (0..level).fold(zero, |body, _| app(b.clone(), body));
+    let mut current = app(app(tower(level), Term::S), Term::S);
+    let steps = 2 * level + 5;
+
+    for _ in 0..steps {
+        let address = current
+            .redexes(Order::LeftOuter)
+            .first()
+            .cloned()
+            .expect("the tower iterator has another strict-LO redex");
+        current = current.contract(&address, 1_000_000).unwrap();
+    }
+
+    assert_eq!(current, expected);
+    assert!(current.redexes(Order::LeftOuter).is_empty());
 }
 
 fn main() {
@@ -110,6 +152,25 @@ mod tests {
             for step in &candidates {
                 for seed in &candidates {
                     positive_iterator_case(level, step, seed);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn s_seed_tower_accumulates_exactly_one_b_frame_per_level() {
+        for level in 0..=8 {
+            tower_ss_iterated_case(level);
+        }
+    }
+
+    #[test]
+    fn positive_tower_dispatches_predecessor_to_both_s_continuations() {
+        let candidates = controls();
+        for level in 1..=5 {
+            for zero in &candidates {
+                for positive in &candidates {
+                    positive_s_dispatch_case(level, zero, positive);
                 }
             }
         }

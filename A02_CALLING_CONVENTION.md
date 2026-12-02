@@ -1,9 +1,9 @@
 # A02 — continuation call convention, initial audit
 
-Status: verified-restricted, 2026-12-01. A02 establishes a quantified
-one-register conditional-decrement selector with strict leftmost-outermost
-traces. It does not establish instruction composition or universality; those
-are A03/A04 obligations.
+Status: verified-restricted, 2026-12-01. A02 now has a quantified
+two-continuation tower selector with strict leftmost-outermost traces and a
+passive one-register outer frame. It does not establish branch isolation,
+instruction composition or universality; those are A03/A04 obligations.
 
 ## Selector interface inherited from A01
 
@@ -221,3 +221,49 @@ targeted synthesis for `step`/`seed` and an explicit decoder for both branches,
 tracking predecessor and archive/register occurrences. A hit must be proved as
 a uniform macro; a finite no-hit result must state its grammar and caps.
 Frontier14 enumeration remains closed.
+
+### A02-6 — equal-arity tower dispatch
+
+Take inert holes `x = hole 0` and `y = hole 1`, set `s_x = S x`, and write
+`p_k = T_k s_x y` and `q = s_x (B s_x) y`. The iterator recurrence now gives
+the exact selector:
+
+```text
+positive: T_(k+1) s_x y  ->LO^3  x p_k (y p_k)
+zero:     T_0     s_x y  ->LO^5  y q (s_x y q)
+```
+
+Lean proves these paths as `tower_positive_s_dispatch_residual_lo` and
+`tower_zero_s_dispatch_residual_lo`. The decoded heads are respectively `x`
+and `y`; each head has exactly two spine arguments. Marker counts are `(3,3)`
+in the positive residual and `(5,4)` in the zero residual. The positive
+predecessor is duplicated, once under each continuation. The existing
+`passiveRegisterFrame_lo_steps` theorem lifts either branch through an outer
+`S register body` frame when the register is normal, and the specialized
+positive dispatch frame is `tower_positive_s_dispatch_framed_lo`. These Lean
+results use only `propext`/`Quot.sound` in the current axiom audit, with no
+`sorryAx`.
+
+For `step = seed = S`, Lean proves for every `n` that `T_n S S` reaches the
+explicit `B^n`-wrapped zero residual and that this residual has no redex
+anywhere. This particular tower orbit therefore has a proved strict-LO normal
+form for every `n`; Rust independently checks the exact `2n+5` contraction
+count for levels 0 through 8.
+
+The targeted Rust example now has three regression tests: the arbitrary
+iterator equations (16 zero and 80 positive closed-control cases), the
+`step=seed=S` nested B-frame output for levels 0 through 8 with exactly
+`2n+5` LO contractions, and the positive two-continuation formula for 80
+closed control pairs across levels 1 through 5. All three pass locally in the
+pinned search shell. The corresponding LaTeX note is
+`paper/b02-tower-iterator.tex`.
+
+This closes A02's restricted calling-convention criterion, not the machine
+problem. It is a branch-head signal with equal arity and a syntactic decoder;
+it does not prevent the dormant `y p` continuation from being evaluated later
+under full LO, nor prove either continuation updates a machine state. A03
+reopens from this architecture. First test whether an active positive
+transition can keep `y p` as explicit garbage while producing one decoded
+next configuration, and whether the zero continuation has the matching
+control/register frame. Do not resume the rejected small-control grammar
+without this new decoder and acceptance predicate.

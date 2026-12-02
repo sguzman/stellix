@@ -152,3 +152,57 @@ still bounded-inconclusive because most candidates exhausted the node budget.
 Do not expand these same bounds again without a new mathematical filter.
 The concise cap/evidence/revisit record is
 `dead-ends/A03-branch-specific-small-controls.md`.
+
+## Reopened A03 architecture: tower two-continuation dispatch (2026-12-01)
+
+A02 proved a new uniformly quantified adapter. Let inert continuation markers
+be `x = hole 0` and `y = hole 1`, put `s_x = S x`, `p_k = T_k s_x y`, and
+`q = s_x (B s_x) y`. Strict LO gives
+
+```text
+T_(k+1) s_x y  ->LO^3  x p_k (y p_k)
+T_0     s_x y  ->LO^5  y q (s_x y q)
+```
+
+The output head is `x` for positive and `y` for zero, and each continuation
+has two spine arguments. Lean proves both traces, the two head equations,
+equal call arity, marker counts (positive `(3,3)`, zero `(5,4)`), and the
+positive trace inside the passive outer register frame. These results use
+only `propext` and `Quot.sound` in the audited declarations; no `sorryAx`.
+The Rust example checks the positive formula for 80 closed continuation pairs
+through levels 1–5 and the nested `B`-frame recurrence through level 8; its
+three targeted tests pass. Details and the limitation are in
+`A02_CALLING_CONVENTION.md` and `paper/b02-tower-iterator.tex`.
+
+This reopens A03 because there is now a branch-specific, equal-arity decoder,
+which the prior continuation grammars did not use. It still does not isolate
+the continuations: positive `p_k` occurs in both `x p_k` and `y p_k`, and the
+second application may be visited by full LO after the first becomes normal.
+The immediate transition test is therefore not simply “find x/y.” Specify a
+decoded target configuration containing (PC, active counter, other counter,
+garbage), then test whether the `x p_k` side can create one valid next state
+while keeping `y p_k` in a certified inert garbage field; separately require
+the zero branch to enter the correct zero-target PC with the same passive
+other-counter frame. Reject any candidate that erases the dormant branch by
+an implicit K/I assumption or lets it execute before the macro boundary.
+Once this one-counter transition is exact, extend it to a backward label edge
+and then a second counter. The older finite A03 search counts remain bounded
+inconclusive and are not repeated at larger limits.
+
+### Small zero-boundary identity check
+
+`search/examples/a03_zero_boundary.rs` tests whether the zero payload
+`q=(S x)(B(S x))y` equals the positive predecessor `p_0=T_0(S x)y`, first
+literally and then by strict-LO normal form when both terms normalize. The
+four closed S trees through three leaves for each continuation give 16 pairs.
+At 256 contractions and 65,536 leaves: raw equality 0, equal normal forms 0,
+one pair with two different normal forms, 15 step caps, and no leaf caps. The
+Rust accounting test passes. This is exact for literal equality in that
+grammar and bounded-inconclusive for normalized equality; it does not reject a
+non-identity decoder. Full evidence and the pinned command are in
+`dead-ends/A03-zero-boundary-small-controls.md`.
+
+The next useful change is to make the state decoder tolerate distinct zero
+and positive-boundary terms, not to raise the same uniform step cap. Track the
+dormant `y p_k` branch as explicit garbage and prove it cannot be evaluated
+before the selected positive transition reaches its next configuration.

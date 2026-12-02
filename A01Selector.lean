@@ -644,6 +644,12 @@ inductive LOSteps : Tpl → Tpl → Prop where
   | refl (t : Tpl) : LOSteps t t
   | next {a b c : Tpl} : LOStep a b → LOSteps b c → LOSteps a c
 
+theorem loSteps_trans {a b c : Tpl} (h : LOSteps a b) (k : LOSteps b c) :
+    LOSteps a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact LOSteps.next hs (ih k)
+
 /-- A positive tower, applied to a step term and a seed, exposes one
 step-layer and the recursive predecessor in two strict leftmost-outermost
 contractions. -/
@@ -665,6 +671,22 @@ theorem tower_positive_iterator_lo (k : Nat) (step seed : Tpl) :
     exact LOStep.root step (app (tower k) step) seed
   exact LOSteps.next hfirst
     (LOSteps.next hsecond (LOSteps.refl _))
+
+/-- If the iterator step is the two-leaf prefix `S x`, the positive branch
+immediately dispatches the predecessor to both continuations. -/
+theorem tower_positive_s_dispatch_lo (k : Nat) (x y : Tpl) :
+    LOSteps
+      (app (app (tower (k + 1)) (app s x)) y)
+      (app (app x (app (app (tower k) (app s x)) y))
+        (app y (app (app (tower k) (app s x)) y))) := by
+  have hiterate := tower_positive_iterator_lo k (app s x) y
+  have hdispatch :
+      LOStep
+        (app (app (app s x) y) (app (app (tower k) (app s x)) y))
+        (app (app x (app (app (tower k) (app s x)) y))
+          (app y (app (app (tower k) (app s x)) y))) := by
+    exact LOStep.root x y (app (app (tower k) (app s x)) y)
+  exact loSteps_trans hiterate (LOSteps.next hdispatch (LOSteps.refl _))
 
 /-- The zero tower has a distinct five-step iterator result. -/
 def towerZeroIteratorTail (step seed : Tpl) : Tpl :=
@@ -704,6 +726,47 @@ theorem tower_zero_iterator_lo (step seed : Tpl) :
     (LOSteps.next h2
       (LOSteps.next h3
         (LOSteps.next h4 (LOSteps.next h5 (LOSteps.refl _)))))
+
+def towerSPositiveResidual (k : Nat) : Tpl :=
+  let predecessor := app (app (tower k) (app s (hole 0))) (hole 1)
+  app (app (hole 0) predecessor) (app (hole 1) predecessor)
+
+def towerSZeroResidual : Tpl :=
+  let tail := towerZeroIteratorTail (app s (hole 0)) (hole 1)
+  app (app (hole 1) tail) (app (app (app s (hole 0)) (hole 1)) tail)
+
+theorem tower_positive_s_dispatch_residual_lo (k : Nat) :
+    LOSteps
+      (app (app (tower (k + 1)) (app s (hole 0))) (hole 1))
+      (towerSPositiveResidual k) := by
+  simpa [towerSPositiveResidual] using
+    tower_positive_s_dispatch_lo k (hole 0) (hole 1)
+
+theorem tower_zero_s_dispatch_residual_lo :
+    LOSteps (app (app (tower 0) (app s (hole 0))) (hole 1))
+      towerSZeroResidual := by
+  simpa [towerSZeroResidual] using
+    tower_zero_iterator_lo (app s (hole 0)) (hole 1)
+
+/-- With distinct inert continuation markers, the zero and positive tower
+branches are headed by different markers while each receives two arguments. -/
+theorem tower_s_dispatch_selects_marker (k : Nat) :
+    spineHead (towerSPositiveResidual k) = hole 0 ∧
+      spineHead towerSZeroResidual = hole 1 := by
+  constructor <;> simp [towerSPositiveResidual, towerSZeroResidual, spineHead]
+
+theorem tower_s_dispatch_two_args (k : Nat) :
+    (spineArgs (towerSPositiveResidual k)).length = 2 ∧
+      (spineArgs towerSZeroResidual).length = 2 := by
+  constructor <;> simp [towerSPositiveResidual, towerSZeroResidual, spineArgs]
+
+theorem tower_s_dispatch_marker_counts (k : Nat) :
+    occurrences 0 (towerSPositiveResidual k) = 3 ∧
+      occurrences 1 (towerSPositiveResidual k) = 3 ∧
+      occurrences 0 towerSZeroResidual = 5 ∧
+      occurrences 1 towerSZeroResidual = 4 := by
+  simp [towerSPositiveResidual, towerSZeroResidual, towerZeroIteratorTail,
+    occurrences, tower_has_no_holes, B]
 
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
@@ -756,6 +819,16 @@ theorem tower_positive_iterator_framed_lo (register : Tpl)
         (app (app step seed) (app (app (tower k) step) seed))) :=
   passiveRegisterFrame_lo_steps hn (tower_positive_iterator_lo k step seed)
 
+theorem tower_positive_s_dispatch_framed_lo (register : Tpl)
+    (hn : NoRedex register) (k : Nat) (x y : Tpl) :
+    LOSteps
+      (passiveRegisterFrame register
+        (app (app (tower (k + 1)) (app s x)) y))
+      (passiveRegisterFrame register
+        (app (app x (app (app (tower k) (app s x)) y))
+          (app y (app (app (tower k) (app s x)) y)))) :=
+  passiveRegisterFrame_lo_steps hn (tower_positive_s_dispatch_lo k x y)
+
 /-- The distinct zero-tower base trace also retains the passive outer field. -/
 theorem tower_zero_iterator_framed_lo (register : Tpl)
     (hn : NoRedex register) (step seed : Tpl) :
@@ -765,6 +838,50 @@ theorem tower_zero_iterator_framed_lo (register : Tpl)
         (app (app seed (towerZeroIteratorTail step seed))
           (app (app step seed) (towerZeroIteratorTail step seed)))) :=
   passiveRegisterFrame_lo_steps hn (tower_zero_iterator_lo step seed)
+
+/-- The partial prefix B=S S is normal and cannot form a root redex after
+adding one argument. -/
+theorem b_frame_lo_step {a b : Tpl} (h : LOStep a b) :
+    LOStep (app B a) (app B b) := by
+  apply LOStep.right B ?_ (by simp [B, NoRedex]) h
+  intro x y z hroot
+  simp [B] at hroot
+
+theorem b_frame_lo_steps {a b : Tpl} (h : LOSteps a b) :
+    LOSteps (app B a) (app B b) := by
+  induction h with
+  | refl t => exact LOSteps.refl _
+  | next hs ht ih => exact LOSteps.next (b_frame_lo_step hs) ih
+
+/-- Base residual after the zero-tower iterator trace at step=seed=S. -/
+def towerSSZeroResidual : Tpl :=
+  let tail := app (app s (app B s)) s
+  app (app s tail) (app (app s s) tail)
+
+/-- The `n`-fold B-frame around the fixed zero residual. -/
+def towerSSIteratedOutput : Nat → Tpl
+  | 0 => towerSSZeroResidual
+  | n + 1 => app B (towerSSIteratedOutput n)
+
+theorem towerSSIteratedOutput_no_redex (n : Nat) :
+    NoRedex (towerSSIteratedOutput n) := by
+  induction n with
+  | zero => simp [towerSSIteratedOutput, towerSSZeroResidual, NoRedex, B]
+  | succ n ih => simp [towerSSIteratedOutput, NoRedex, B, ih]
+
+/-- At step=seed=S, every tower completely reduces under strict LO to the
+explicit zero residual nested under exactly n inert B frames. -/
+theorem tower_ss_lo_iterates (n : Nat) :
+    LOSteps (app (app (tower n) s) s) (towerSSIteratedOutput n) := by
+  induction n with
+  | zero =>
+      simpa [towerSSIteratedOutput, towerSSZeroResidual,
+        towerZeroIteratorTail] using tower_zero_iterator_lo s s
+  | succ n ih =>
+      have hpositive := tower_positive_iterator_lo n s s
+      have hwrapped := b_frame_lo_steps ih
+      simpa [tower, B, towerSSIteratedOutput] using
+        loSteps_trans hpositive hwrapped
 
 theorem selector_positive_adapter_framed_lo_trace (register : Tpl)
     (hn : NoRedex register) (k : Nat) :
@@ -911,8 +1028,18 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms passiveRegisterPair_injective
 #print axioms tower_positive_iterator_lo
 #print axioms tower_zero_iterator_lo
+#print axioms tower_positive_s_dispatch_lo
+#print axioms tower_s_dispatch_selects_marker
+#print axioms tower_positive_s_dispatch_residual_lo
+#print axioms tower_zero_s_dispatch_residual_lo
+#print axioms tower_s_dispatch_two_args
+#print axioms tower_s_dispatch_marker_counts
 #print axioms tower_positive_iterator_framed_lo
+#print axioms tower_positive_s_dispatch_framed_lo
 #print axioms tower_zero_iterator_framed_lo
+#print axioms b_frame_lo_steps
+#print axioms tower_ss_lo_iterates
+#print axioms towerSSIteratedOutput_no_redex
 #print axioms passiveTowerPair_lo_steps
 #print axioms head_steps_are_s_steps
 #print axioms selector_zero_trace_substitutes
