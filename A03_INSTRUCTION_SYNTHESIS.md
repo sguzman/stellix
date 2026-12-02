@@ -1,6 +1,6 @@
 # A03 — instruction synthesis, initial continuation probe
 
-Status: active, 2026-12-01. A02 is closed at its restricted macro-interface
+Status: active, 2026-12-02. A02 is closed at its restricted macro-interface
 criterion; this note begins A03 and does not claim a Minsky instruction.
 
 ## Verified A02 boundary
@@ -262,3 +262,115 @@ The Rust example now checks 64 ordered control triples across suffix lengths
 This certifies that suffix arguments do not preempt the selected continuation
 push. It does not prove the suffix is inert after that contraction, nor does
 it establish a decoded machine transition.
+
+## Three-S positive descent with an archived suffix (2026-12-02)
+
+The activation probe tested the actual trailing branch, rather than replacing
+it by an inert hole. For each of the 256 ordered quadruples `(a,b,c,d)` of
+closed S trees with at most three leaves, it started from the positive pushed
+residual at levels `k=1,2,3` and from the zero pushed residual. It followed
+strict LO for up to 128 contractions, declaring the tail untouched only when
+the selected redex stayed strictly inside the active left prefix. A root
+contraction (which consumes the tail as an S argument) or a redex inside the
+tail ended that case; the per-reduction leaf cap was 2,000,000. Results: 256
+cases reached the 128-step horizon without touching the tail, 768 selected a
+root/tail redex earlier, and none hit the leaf cap. Exactly 16 control tuples
+passed all four tests for their tuple, and all have `a=c=SSS`, where
+`SSS=(S S) S`; `b,d` independently range over all four controls. This is a
+bounded synthesis result, not a uniqueness theorem outside this grammar or
+the tested horizon.
+
+The shared continuation `SSS` gives an exact positive recurrence. For
+arbitrary controls `b,c,d`, let `step=S(S SSS b)`, `zero=S c d`,
+`p_k=T_k step zero`, and
+`A_k=SSS p_k (b p_k) (zero p_k)`. Lean proves that for every `k` and every
+existing suffix `g`,
+
+```text
+A_(k+1) g ->LO* A_k [b p_(k+1), (S p_(k+1))(b p_(k+1)), zero p_(k+1)] g
+```
+
+The proof constructs a six-contraction path: expand the `SSS` continuation,
+dispatch the predecessor tower under the generated arguments, then push the
+same `SSS` continuation again. Induction proves that every positive tower
+reaches `A_0` and accumulates the history suffix in order. The Lean audits
+report `propext`, `Classical.choice`, and `Quot.sound` for the dispatch and
+descent theorems; no `sorryAx` or `trustCompiler` is used.
+
+The pinned Rust regression checks 1,280 single-decrement cases and 1,280
+complete descents from levels 0–4, with all 64 tested `(b,c,d)` choices and
+old suffix lengths 0–3. It matches the exact residual syntax after six steps
+per decrement. This is a positive countdown with monotonically accumulated
+arguments. The exact zero-boundary transition is proved below, but its output
+has not been shown to enter a reusable control state. No increment, backward
+program edge, second-register invariant, halting observation, or Minsky
+simulation follows from the positive countdown alone.
+
+## Zero-boundary transition under the archive (2026-12-02)
+
+For `p_0=T_0 s z`, the active `SSS` continuation first expands in two LO
+contractions. This appends the three terms
+`J=[b p_0, (S p_0)(b p_0), z p_0]`. The zero iterator then takes five
+contractions, and its selected continuation takes one more while preserving
+`J` and every pre-existing suffix `G`:
+
+```text
+A_0 G  ->LO*  (c q)(d q)(s z q) (J ++ G),
+q = s (B s) z.
+```
+
+Lean proves the quantified result as `sss_zero_boundary_transition_lo`, using
+`tower_zero_iterator_suffix_lo` and
+`tower_zero_s_control_push_suffix_lo`. The pinned Rust evaluator matches the
+exact eight-step path for all 64 tested `(b,c,d)` triples and suffix lengths
+0–3 (256 cases). This resolves the exact zero-boundary transition with
+arbitrary archived arguments. The result has a different continuation shape
+from the positive decrement; it does not yet show a reusable decoded state,
+and does not supply increment, backward control flow, a second register, or a
+halting observation. The two zero-boundary suffix theorems audit to
+`propext` and `Quot.sound`; the positive decrement/descent theorems also use
+`Classical.choice`. No `sorryAx` or `trustCompiler` occurs.
+
+### Direct state re-entry probe
+
+The Rust harness then followed the zero residual for 32 additional LO steps
+for each of the 16 activation survivors (`a=c=SSS`, four choices each for
+`b,d`). All 512 transitions reached the horizon; none normalized or hit the
+leaf cap. At every point it compared the exact term, with the same generated
+three-term archive, against the active-state family for counter levels 0–8
+and all 64 triples of controls from the four-tree grammar. There were zero
+exact state matches. This rejects only direct return to that bounded family
+within this horizon; it is neither a proof against later recurrence nor a
+general impossibility result. Next, seek a distinct decoder or reinterpret the
+zero residual as an increment/back-edge; if the exact A03 architecture stalls,
+advance to the portfolio's alternative counter encodings.
+
+### Reproduction commands
+
+The local Nix/Lean check printed the theorem-specific audits stated above:
+
+```sh
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/A01Selector.lean'
+```
+
+The focused Rust regression and bounded search were run with the pinned search
+shell and lockfile:
+
+```sh
+nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example a03_garbage_activation
+nix develop .#search -c cargo run --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example a03_garbage_activation
+```
+
+The regression passed. The run reported 1,280 decrement, 1,280 full-descent,
+and 256 zero-boundary cases; the post-boundary probe ran 512 LO transitions
+with zero exact re-entry matches, normal forms, or leaf-cap events. The
+search library emitted two pre-existing warnings (`n` unused and
+`frontier_side` dead code). The manuscript was built in `.#paper` with
+`pdflatex -halt-on-error -interaction=nonstopmode`; it produced a visually
+reviewed three-page PDF with no overfull/underfull or undefined-reference
+warnings. The PDF is a local `/tmp` build artifact; the reproducible source is
+`paper/b02-tower-iterator.tex`.
+
+```sh
+nix develop .#paper -c pdflatex -halt-on-error -interaction=nonstopmode -output-directory=/tmp/pdfs/lemora problems/wolfram-s-combinator/paper/b02-tower-iterator.tex
+```

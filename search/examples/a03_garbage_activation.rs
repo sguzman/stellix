@@ -1,0 +1,358 @@
+//! Test whether the active prefix continues reducing before the actual
+//! trailing branch becomes the leftmost-outermost redex.
+
+use lemora_pure_s::{app, Order, Side, Term};
+
+const STEP_CAP: usize = 128;
+const LEAF_CAP: usize = 2_000_000;
+
+fn tower(n: usize) -> Term {
+    let b = app(Term::S, Term::S);
+    let a = app(app(Term::S, b.clone()), b.clone());
+    (0..n).fold(a, |t, _| app(b.clone(), t))
+}
+
+fn controls() -> Vec<Term> {
+    fn trees(leaves: usize) -> Vec<Term> {
+        if leaves == 1 {
+            return vec![Term::S];
+        }
+        let mut out = Vec::new();
+        for left_size in 1..leaves {
+            for left in trees(left_size) {
+                for right in trees(leaves - left_size) {
+                    out.push(app(left.clone(), right));
+                }
+            }
+        }
+        out
+    }
+    (1..=3).flat_map(trees).collect()
+}
+
+fn sss() -> Term {
+    app(app(Term::S, Term::S), Term::S)
+}
+
+fn apply_args(mut term: Term, args: &[Term]) -> Term {
+    for arg in args {
+        term = app(term, arg.clone());
+    }
+    term
+}
+
+fn active_state(k: usize, b: &Term, c: &Term, d: &Term) -> Term {
+    let a = sss();
+    let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+    let zero = app(app(Term::S, c.clone()), d.clone());
+    let p = app(app(tower(k), step), zero.clone());
+    app(app(app(a, p.clone()), app(b.clone(), p.clone())), app(zero, p))
+}
+
+fn active_suffix(k: usize, b: &Term, c: &Term, d: &Term) -> Vec<Term> {
+    let a = sss();
+    let step = app(Term::S, app(app(Term::S, a), b.clone()));
+    let zero = app(app(Term::S, c.clone()), d.clone());
+    let p = app(app(tower(k + 1), step), zero.clone());
+    vec![
+        app(b.clone(), p.clone()),
+        app(app(Term::S, p.clone()), app(b.clone(), p.clone())),
+        app(zero, p),
+    ]
+}
+
+fn verify_active_decrements() -> usize {
+    let cs = controls();
+    let mut cases = 0;
+    for b in &cs {
+        for c in &cs {
+            for d in &cs {
+                for k in 0..=4 {
+                    for suffix_len in 0..=3 {
+                        let old_suffix = (0..suffix_len)
+                            .map(|i| cs[(i + k) % cs.len()].clone())
+                            .collect::<Vec<_>>();
+                        let source = apply_args(active_state(k + 1, b, c, d), &old_suffix);
+                        let mut expected_suffix = active_suffix(k, b, c, d);
+                        expected_suffix.extend(old_suffix);
+                        let expected = apply_args(active_state(k, b, c, d), &expected_suffix);
+                        let mut actual = source;
+                        for _ in 0..6 {
+                            actual = actual
+                                .step(Order::LeftOuter, LEAF_CAP)
+                                .expect("bounded exact recurrence trace")
+                                .expect("Lean-proved six-step recurrence has a redex");
+                        }
+                        assert_eq!(actual, expected);
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    cases
+}
+
+fn verify_full_descents() -> usize {
+    let cs = controls();
+    let mut cases = 0;
+    for b in &cs {
+        for c in &cs {
+            for d in &cs {
+                for n in 0..=4 {
+                    for suffix_len in 0..=3 {
+                        let old_suffix = (0..suffix_len)
+                            .map(|i| cs[(i + n) % cs.len()].clone())
+                            .collect::<Vec<_>>();
+                        let source = apply_args(active_state(n, b, c, d), &old_suffix);
+                        let mut expected_suffix = (0..n)
+                            .flat_map(|k| active_suffix(k, b, c, d))
+                            .collect::<Vec<_>>();
+                        expected_suffix.extend(old_suffix);
+                        let expected = apply_args(active_state(0, b, c, d), &expected_suffix);
+                        let mut actual = source;
+                        for _ in 0..(6 * n) {
+                            actual = actual
+                                .step(Order::LeftOuter, LEAF_CAP)
+                                .expect("bounded exact full-descent trace")
+                                .expect("positive active tower has the next descent redex");
+                        }
+                        assert_eq!(actual, expected);
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    cases
+}
+
+fn verify_zero_boundary_transitions() -> usize {
+    let cs = controls();
+    let a = sss();
+    let mut cases = 0;
+    for b in &cs {
+        for c in &cs {
+            for d in &cs {
+                let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+                let zero = app(app(Term::S, c.clone()), d.clone());
+                let p = app(app(tower(0), step), zero.clone());
+                let generated = vec![
+                    app(b.clone(), p.clone()),
+                    app(app(Term::S, p.clone()), app(b.clone(), p.clone())),
+                    app(zero, p),
+                ];
+                for suffix_len in 0..=3 {
+                    let old_suffix = (0..suffix_len)
+                        .map(|i| cs[(i + cases) % cs.len()].clone())
+                        .collect::<Vec<_>>();
+                    let source = apply_args(active_state(0, b, c, d), &old_suffix);
+                    let mut expected_suffix = generated.clone();
+                    expected_suffix.extend(old_suffix);
+                    let expected = apply_args(zero_residual(&a, b, c, d), &expected_suffix);
+                    let mut actual = source;
+                    for _ in 0..8 {
+                        actual = actual
+                            .step(Order::LeftOuter, LEAF_CAP)
+                            .expect("bounded exact zero-boundary trace")
+                            .expect("zero-boundary path has the next redex");
+                    }
+                    assert_eq!(actual, expected);
+                    cases += 1;
+                }
+            }
+        }
+    }
+    cases
+}
+
+fn verify_zero_reentry_horizon() -> (usize, usize, usize, usize, usize) {
+    let cs = controls();
+    let a = sss();
+    let mut patterns = 0;
+    let mut transitions = 0;
+    let mut hits = 0;
+    let mut normal = 0;
+    let mut leaf_caps = 0;
+    for b in &cs {
+        for d in &cs {
+            let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+            let zero = app(app(Term::S, a.clone()), d.clone());
+            let p0 = app(app(tower(0), step), zero.clone());
+            let archive = vec![
+                app(b.clone(), p0.clone()),
+                app(app(Term::S, p0.clone()), app(b.clone(), p0.clone())),
+                app(zero, p0),
+            ];
+            let mut actual = apply_args(zero_residual(&a, b, &a, d), &archive);
+            let mut targets = Vec::new();
+            for next_b in &cs {
+                for next_c in &cs {
+                    for next_d in &cs {
+                        for k in 0..=8 {
+                            targets.push(apply_args(
+                                active_state(k, next_b, next_c, next_d),
+                                &archive,
+                            ));
+                        }
+                    }
+                }
+            }
+            for horizon in 0..=32 {
+                if targets.iter().any(|target| target == &actual) {
+                    hits += 1;
+                    break;
+                }
+                if horizon == 32 {
+                    break;
+                }
+                match actual.step(Order::LeftOuter, LEAF_CAP) {
+                    Ok(Some(next)) => {
+                        actual = next;
+                        transitions += 1;
+                    }
+                    Ok(None) => {
+                        normal += 1;
+                        break;
+                    }
+                    Err(_) => {
+                        leaf_caps += 1;
+                        break;
+                    }
+                }
+            }
+            patterns += 1;
+        }
+    }
+    (patterns, transitions, hits, normal, leaf_caps)
+}
+
+fn render(term: &Term) -> String {
+    match term {
+        Term::S => "S".to_owned(),
+        Term::App(left, right) => format!("({} {})", render(left), render(right)),
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Stop {
+    Horizon,
+    Normal,
+    GarbageSelected,
+    LeafCap,
+}
+
+fn active_prefix_horizon(mut term: Term) -> (usize, Stop) {
+    for steps in 0..STEP_CAP {
+        let redexes = term.redexes(Order::LeftOuter);
+        let Some(path) = redexes.first() else {
+            return (steps, Stop::Normal);
+        };
+        // The entire active prefix is the left child of the trailing argument.
+        // A root redex consumes the trailing argument as its third S argument;
+        // a right redex evaluates within the trailing branch.
+        if path.is_empty() || path[0] == Side::R {
+            return (steps, Stop::GarbageSelected);
+        }
+        term = match term.contract(path, LEAF_CAP) {
+            Ok(next) => next,
+            Err(_) => return (steps, Stop::LeafCap),
+        };
+    }
+    (STEP_CAP, Stop::Horizon)
+}
+
+fn positive_residual(k: usize, a: &Term, b: &Term, c: &Term, d: &Term) -> Term {
+    let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+    let zero = app(app(Term::S, c.clone()), d.clone());
+    let predecessor = app(app(tower(k), step), zero.clone());
+    let active = app(
+        app(a.clone(), predecessor.clone()),
+        app(b.clone(), predecessor.clone()),
+    );
+    app(active, app(zero, predecessor))
+}
+
+fn zero_residual(a: &Term, b: &Term, c: &Term, d: &Term) -> Term {
+    let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
+    let zero = app(app(Term::S, c.clone()), d.clone());
+    let payload = app(app(step.clone(), app(app(Term::S, Term::S), step.clone())), zero.clone());
+    let active = app(
+        app(c.clone(), payload.clone()),
+        app(d.clone(), payload.clone()),
+    );
+    app(active, app(app(step, zero), payload))
+}
+
+fn main() {
+    let cs = controls();
+    let mut histogram = [0usize; STEP_CAP + 1];
+    let mut stop_counts = [0usize; 4];
+    let mut robust = Vec::new();
+    let mut tested = 0usize;
+    for a in &cs {
+        for b in &cs {
+            for c in &cs {
+                for d in &cs {
+                    let mut minimum = STEP_CAP;
+                    for k in 1..=3 {
+                        let (steps, stop) = active_prefix_horizon(positive_residual(k, a, b, c, d));
+                        minimum = minimum.min(steps);
+                        stop_counts[match stop {
+                            Stop::Horizon => 0,
+                            Stop::Normal => 1,
+                            Stop::GarbageSelected => 2,
+                            Stop::LeafCap => 3,
+                        }] += 1;
+                        tested += 1;
+                    }
+                    let (steps, stop) = active_prefix_horizon(zero_residual(a, b, c, d));
+                    minimum = minimum.min(steps);
+                    stop_counts[match stop {
+                        Stop::Horizon => 0,
+                        Stop::Normal => 1,
+                        Stop::GarbageSelected => 2,
+                        Stop::LeafCap => 3,
+                    }] += 1;
+                    tested += 1;
+                    histogram[minimum] += 1;
+                    if minimum >= 8 {
+                        robust.push((minimum, render(a), render(b), render(c), render(d)));
+                    }
+                }
+            }
+        }
+    }
+    robust.sort_by(|x, y| y.0.cmp(&x.0).then_with(|| x.1.cmp(&y.1)));
+    println!("a03_garbage_activation controls_per_slot={} tuples={} branch_cases={} step_cap={} leaf_cap={}", cs.len(), cs.len().pow(4), tested, STEP_CAP, LEAF_CAP);
+    println!("stop_counts horizon={} normal={} garbage_or_crossing={} leaf_cap={}", stop_counts[0], stop_counts[1], stop_counts[2], stop_counts[3]);
+    println!("minimum_safe_horizon_histogram={:?}", histogram.iter().enumerate().filter(|(_, n)| **n > 0).collect::<Vec<_>>());
+    println!("tuples_safe_for_at_least_8_steps={}", robust.len());
+    for (steps, a, b, c, d) in robust.iter().take(32) {
+        println!("candidate safe_steps={steps} a={a} b={b} c={c} d={d}");
+    }
+    let recurrence_cases = verify_active_decrements();
+    println!("sss_positive_active_decrement_cases={recurrence_cases} exact_steps=6 levels=0..4 control_triples=64 suffix_lengths=0..3");
+    let descent_cases = verify_full_descents();
+    println!("sss_positive_active_full_descent_cases={descent_cases} max_counter=4 suffix_lengths=0..3 exact_steps=6n");
+    let zero_cases = verify_zero_boundary_transitions();
+    println!("sss_zero_boundary_transition_cases={zero_cases} control_triples=64 suffix_lengths=0..3 exact_steps=8");
+    let (decoder_patterns, decoder_steps, decoder_hits, decoder_normal, decoder_caps) =
+        verify_zero_reentry_horizon();
+    println!("sss_zero_reentry_horizon patterns={decoder_patterns} lo_steps={decoder_steps} exact_state_hits={decoder_hits} normal={decoder_normal} leaf_caps={decoder_caps} horizon=32 target_controls=64 counter_levels=0..8 archive=exact_three_term_suffix");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn three_s_positive_active_state_decrements_with_appended_garbage() {
+        assert_eq!(verify_active_decrements(), 1_280);
+        assert_eq!(verify_full_descents(), 1_280);
+        assert_eq!(verify_zero_boundary_transitions(), 256);
+        let (patterns, _, hits, _, _) = verify_zero_reentry_horizon();
+        assert_eq!(patterns, 16);
+        assert_eq!(hits, 0);
+    }
+}

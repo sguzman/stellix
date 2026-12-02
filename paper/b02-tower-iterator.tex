@@ -1,10 +1,10 @@
-\documentclass[11pt]{article}
+\documentclass[10pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \newtheorem{proposition}{Proposition}
 \title{A Two-Argument Iterator Exposed by Pure S}
 \author{Lemora research note}
-\date{December 1, 2026}
+\date{December 2, 2026}
 \begin{document}
 \maketitle
 
@@ -13,10 +13,13 @@ We record exact leftmost-outermost traces for the tower terms \(T_0=A\),
 \(T_{k+1}=BT_k\), where \(B=SS\) and \(A=SBB\). Positive and zero towers
 produce distinct two-continuation residuals; one additional contraction
 pushes the selected continuation to the active left edge while retaining the
-other branch as a trailing argument. Lean checks the traces for arbitrary
-terms, and a Rust evaluator checks small closed instances. The trailing branch
-is not proved inert, so these results are not yet a machine instruction or a
-universality proof.
+other branch as a trailing argument. A three-S continuation then repeats the
+positive tower countdown while appending old branch material as an ordered
+suffix. Lean checks the traces for arbitrary terms and suffixes, and Rust
+checks bounded closed instances. At the zero boundary, the SSS continuation
+has an exact transition with an arbitrary archived suffix; whether that
+residual re-enters a reusable control state remains open. These results are
+not yet a machine instruction or a universality proof.
 \end{abstract}
 
 Applications associate to the left. Let \(s,x\) be arbitrary terms and put
@@ -129,11 +132,92 @@ The tree evaluator selects the first leftmost-outermost redex at each step.
 Lean proves the all-level wrapped output for $s=\text{seed}=S$ has no redex
 anywhere.
 
-The positive equation exposes a recursive predecessor, then the chosen step
-prefix routes it to two continuations. This gives a quantified branch-head
-signal with equal call arity, but it does not isolate the branches: the
-positive predecessor occurs twice. A machine encoding still needs an
-effective state decoder, mutable control/register updates, a garbage policy,
-and a halting observation. These traces establish none of those obligations.
+\begin{samepage}
+\begin{proposition}[Three-S positive countdown with accumulated suffix]
+Let $C=SSS$, and for arbitrary terms $b,c,d$ put
+\[
+  s=S(SCb),\qquad z=Scd,\qquad p_j=T_j s z,
+  \qquad A_j=Cp_j(bp_j)(zp_j).
+\]
+For a finite argument list $G$, let $\operatorname{appArgs}(t,G)$ denote
+left-associated application of the entries of $G$ to $t$, and define
+\[
+  H_k=[bp_{k+1},\ (S p_{k+1})(b p_{k+1}),\ z p_{k+1}].
+\]
+Then for all $k\ge 0$ and finite lists $G$,
+\[
+  \operatorname{appArgs}(A_{k+1},G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}(A_k,H_k\mathbin{++}G).
+\]
+Consequently every positive tower reaches $A_0$ while retaining an ordered
+history suffix.
+\end{proposition}
+\begin{proof}
+The $C$ continuation expands in two LO contractions. The resulting active
+head is $p_{k+1}$ applied to three generated arguments and the old tail. Its
+positive dispatch and continuation push take three and one more contractions;
+the suffix-lifting lemmas show that none of these steps selects an appended
+argument. The same six-step macro lowers the tower index by one and prepends
+$H_k$. Induction gives the all-level claim. Lean audits report
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no
+\texttt{sorryAx} or \texttt{trustCompiler} is used. Rust matched the exact
+residual syntax after each six-step macro and after full descents from levels
+$0$ through $4$, with 64 tested $(b,c,d)$ triples and suffix lengths $0$
+through $3$.
+\end{proof}
+\end{samepage}
+
+The control $C$ was selected by a bounded activation probe. Among 256 ordered
+control quadruples with each entry a closed S tree of at most three leaves,
+only 16 kept the actual trailing branch unselected for 128 steps on all four
+tested cases (positive levels 1--3 and zero). Every survivor has $a=c=C$;
+$b,d$ range independently over the four controls. The probe used a
+2,000,000-leaf cap and no trace hit it. This is evidence within a finite
+grammar, not a uniqueness or infinite-time theorem.
+
+The positive predecessor is still duplicated, and no increment or backward
+program edge has been found. The zero-boundary transition from $A_0$ under its
+accumulated suffix has the following exact form.
+
+\begin{samepage}
+\begin{proposition}[Zero boundary with accumulated suffix]
+With $C=SSS$, $s=S(SCb)$, $z=Scd$, and $p_0=T_0sz$, set
+\[
+  J=[bp_0,\ (S p_0)(b p_0),\ z p_0],\qquad q=s(Bs)z.
+\]
+For every finite argument list $G$,
+\[
+  \operatorname{appArgs}(C p_0 (b p_0)(z p_0),G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}((c q)(d q)(s z q),J\mathbin{++}G).
+\]
+\end{proposition}
+\begin{proof}
+The two-contraction SSS expansion exposes $p_0$ with the three arguments
+$J$. The five-step zero iterator trace runs under that suffix, then the
+selected $S c d$ continuation contracts once while retaining the iterator's
+final argument and all of $J\mathbin{++}G$, for eight contractions total. The Lean theorem
+\texttt{sss\_\allowbreak{}zero\_\allowbreak{}boundary\_\allowbreak{}transition\_\allowbreak{}lo}
+verifies this path for arbitrary
+$b,c,d,G$. The pinned Rust evaluator matched the exact eight-step path for
+all 64 tested control triples and suffix lengths 0--3 (256 cases).
+\end{proof}
+
+The zero-boundary output has a different continuation shape; it has not been
+shown to re-enter a reusable control state. A machine encoding still needs an
+increment or backward program edge, a state decoder, a second-register
+invariant, a halting observation, and a proof that no false halts occur; these
+results do not establish them.
+
+A bounded follow-on Rust probe tested direct re-entry after the zero residual.
+For each of the 16 activation survivors it followed 32 additional leftmost-
+outermost steps, comparing each exact term (with the same three-term archive)
+against all active states with levels 0--8 and all 64 control triples from the
+four-term grammar. It observed 512 transitions, zero exact matches, no normal
+forms and no leaf-cap events. This excludes only direct re-entry into that
+bounded state family within the tested horizon; it is not a general
+non-universality result.
+\end{samepage}
 
 \end{document}

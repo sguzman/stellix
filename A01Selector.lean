@@ -827,6 +827,139 @@ theorem s_continuation_push_suffix_lo (a b payload : Tpl)
     simp [spineArgs]
   exact loSteps_lift_over_argument_suffix hstep (by omega) suffix
 
+/-- The positive dispatcher remains strict LO under any argument suffix. -/
+theorem tower_positive_s_dispatch_suffix_lo (k : Nat) (x y : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (app (app (tower (k + 1)) (app s x)) y) suffix)
+      (applyLOArguments
+        (app (app x (app (app (tower k) (app s x)) y))
+          (app y (app (app (tower k) (app s x)) y))) suffix) := by
+  let step := app s x
+  let predecessor := app (app (tower k) step) y
+  let middle := app (app (app s step) (app (tower k) step)) y
+  have hfirst :
+      LOStep
+        (app (app (app (app s s) (tower k)) step) y)
+        middle := by
+    apply LOStep.left y
+    · exact appended_term_not_root_redex (by simp [spineArgs])
+    · exact LOStep.root s (tower k) step
+  have hargs :
+      3 ≤ (spineArgs (app (app (tower (k + 1)) step) y)).length := by
+    simp [tower, spineArgs]
+  have hfirst' := loSteps_lift_over_argument_suffix hfirst hargs suffix
+  have hsecond := s_continuation_push_suffix_lo (app s x)
+    (app (tower k) step) y suffix
+  have hthird := s_continuation_push_suffix_lo x
+    y predecessor suffix
+  simpa [applyLOArguments, tower, B, step, predecessor, middle,
+    List.cons_append] using loSteps_trans hfirst'
+      (loSteps_trans hsecond hthird)
+
+/-- The five-step zero iterator trace remains strict LO under any argument
+suffix. -/
+theorem tower_zero_iterator_suffix_lo (step seed : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (app (tower 0) step) seed) suffix)
+      (applyLOArguments
+        (app (app seed (towerZeroIteratorTail step seed))
+          (app (app step seed) (towerZeroIteratorTail step seed))) suffix) := by
+  let b1 := app (app (app B step) (app B step)) seed
+  let b2 := app (app (app s (app B step)) (app step (app B step))) seed
+  let b3 := app (app (app B step) seed) (towerZeroIteratorTail step seed)
+  let b4 := app (app (app s seed) (app step seed))
+    (towerZeroIteratorTail step seed)
+  have h1 : LOStep (app (app (tower 0) step) seed) b1 := by
+    apply LOStep.left seed
+    · exact appended_term_not_root_redex (by simp [spineArgs, tower, A, B])
+    · exact LOStep.root B B step
+  have h1Args : 3 ≤ (spineArgs (app (app (tower 0) step) seed)).length := by
+    simp [spineArgs, tower, A, B]
+  have h1' := loSteps_lift_over_argument_suffix h1 h1Args suffix
+  have h2 : LOStep b1 b2 := by
+    apply LOStep.left seed
+    · exact appended_term_not_root_redex (by simp [spineArgs, B])
+    · exact LOStep.root s step (app B step)
+  have h2Args : 3 ≤ (spineArgs b1).length := by
+    simp [b1, spineArgs, B]
+  have h2' := loSteps_lift_over_argument_suffix h2 h2Args suffix
+  have h3 : LOStep b2 b3 :=
+    LOStep.root (app B step) (app step (app B step)) seed
+  have h3Args : 3 ≤ (spineArgs b2).length := by
+    simp [b2, spineArgs]
+  have h3' := loSteps_lift_over_argument_suffix h3 h3Args suffix
+  have h4 : LOStep b3 b4 := by
+    apply LOStep.left (towerZeroIteratorTail step seed)
+    · exact appended_term_not_root_redex (by simp [spineArgs, B])
+    · exact LOStep.root s step seed
+  have h4Args : 3 ≤ (spineArgs b3).length := by
+    simp [b3, spineArgs, B]
+  have h4' := loSteps_lift_over_argument_suffix h4 h4Args suffix
+  have h5 : LOStep b4
+      (app (app seed (towerZeroIteratorTail step seed))
+        (app (app step seed) (towerZeroIteratorTail step seed))) :=
+    LOStep.root seed (app step seed) (towerZeroIteratorTail step seed)
+  have h5Args : 3 ≤ (spineArgs b4).length := by
+    simp [b4, spineArgs]
+  have h5' := loSteps_lift_over_argument_suffix h5 h5Args suffix
+  simpa [applyLOArguments, b1, b2, b3, b4, towerZeroIteratorTail,
+    tower, A, B] using
+      loSteps_trans h1' (loSteps_trans h2' (loSteps_trans h3'
+        (loSteps_trans h4' h5')))
+
+/-- The two-step expansion of the three-S control. -/
+def SSS : Tpl := app (app s s) s
+
+theorem sss_three_argument_expand_lo (x y z : Tpl) :
+    LOSteps
+      (app (app (app SSS x) y) z)
+      (app (app (app x y) (app (app s x) y)) z) := by
+  let middle := app (app (app s x) (app s x)) y
+  have hfirst :
+      LOStep (app (app (app SSS x) y) z) (app middle z) := by
+    apply LOStep.left z
+    · exact appended_term_not_root_redex (by simp [SSS, spineArgs])
+    · apply LOStep.left y
+      · exact appended_term_not_root_redex (by simp [SSS, spineArgs])
+      · exact LOStep.root s s x
+  have hsecond :
+      LOStep (app middle z)
+        (app (app (app x y) (app (app s x) y)) z) := by
+    apply LOStep.left z
+    · exact appended_term_not_root_redex (by simp [middle, spineArgs])
+    · exact LOStep.root x (app s x) y
+  exact LOSteps.next hfirst (LOSteps.next hsecond (LOSteps.refl _))
+
+theorem sss_three_argument_expand_suffix_lo (x y z : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (app (app SSS x) y) z) suffix)
+      (applyLOArguments (app (app (app x y) (app (app s x) y)) z) suffix) := by
+  let middle := app (app (app s x) (app s x)) y
+  have hfirst :
+      LOStep (app (app (app SSS x) y) z) (app middle z) := by
+    apply LOStep.left z
+    · exact appended_term_not_root_redex (by simp [SSS, spineArgs])
+    · apply LOStep.left y
+      · exact appended_term_not_root_redex (by simp [SSS, spineArgs])
+      · exact LOStep.root s s x
+  have hfirstArgs : 3 ≤ (spineArgs (app (app (app SSS x) y) z)).length := by
+    simp [SSS, spineArgs]
+  have hfirst' := loSteps_lift_over_argument_suffix hfirst hfirstArgs suffix
+  have hsecond :
+      LOStep (app middle z)
+        (app (app (app x y) (app (app s x) y)) z) := by
+    apply LOStep.left z
+    · exact appended_term_not_root_redex (by simp [middle, spineArgs])
+    · exact LOStep.root x (app s x) y
+  have hsecondArgs : 3 ≤ (spineArgs (app middle z)).length := by
+    simp [middle, spineArgs]
+  have hsecond' := loSteps_lift_over_argument_suffix hsecond hsecondArgs suffix
+  simpa [applyLOArguments, middle] using loSteps_trans hfirst' hsecond'
+
 def towerSControlStep (a b : Tpl) : Tpl :=
   app s (app (app s a) b)
 
@@ -856,6 +989,70 @@ theorem tower_positive_s_control_push_lo (k : Nat) (a b c d : Tpl) :
     predecessor] using
       loSteps_trans hdispatch (LOSteps.next hpush (LOSteps.refl _))
 
+def sssPositiveActiveState (k : Nat) (b c d : Tpl) : Tpl :=
+  towerSPositivePushedResidual k SSS b c d
+
+def sssPositiveAccumulatedSuffix (k : Nat) (b c d : Tpl) : List Tpl :=
+  let step := towerSControlStep SSS b
+  let zero := app (app s c) d
+  let p := app (app (tower (k + 1)) step) zero
+  [app b p, app (app s p) (app b p), app zero p]
+
+def sssPositiveHistory : Nat → (b c d : Tpl) → List Tpl
+  | 0, _, _, _ => []
+  | k + 1, b, c, d =>
+      sssPositiveHistory k b c d ++ sssPositiveAccumulatedSuffix k b c d
+
+def sssZeroBoundarySuffix (b c d : Tpl) : List Tpl :=
+  let step := towerSControlStep SSS b
+  let zero := app (app s c) d
+  let p := app (app (tower 0) step) zero
+  [app b p, app (app s p) (app b p), app zero p]
+
+/-- With the three-S continuation, one active positive state dispatches its
+predecessor into the same continuation again. The previous branch material
+is retained as three appended arguments. This is not yet a zero/nonzero
+machine instruction. -/
+theorem sss_positive_active_decrement_lo (k : Nat) (b c d : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (sssPositiveActiveState (k + 1) b c d) suffix)
+      (applyLOArguments (sssPositiveActiveState k b c d)
+        (sssPositiveAccumulatedSuffix k b c d ++ suffix)) := by
+  let step := towerSControlStep SSS b
+  let zero := app (app s c) d
+  let p := app (app (tower (k + 1)) step) zero
+  let predecessor := app (app (tower k) step) zero
+  let generated := [app b p, app (app s p) (app b p), app zero p]
+  have hexpand := sss_three_argument_expand_suffix_lo p (app b p)
+    (app zero p) suffix
+  have hdispatch' := tower_positive_s_dispatch_suffix_lo k
+    (app (app s SSS) b) zero (generated ++ suffix)
+  have hpush := s_continuation_push_suffix_lo SSS b predecessor
+    (app zero predecessor :: generated ++ suffix)
+  simpa [sssPositiveActiveState, sssPositiveAccumulatedSuffix,
+    towerSPositivePushedResidual, towerSControlStep, applyLOArguments,
+    step, zero, p, predecessor, generated, List.cons_append,
+    List.append_assoc] using
+      loSteps_trans hexpand (loSteps_trans hdispatch' hpush)
+
+/-- Every positive tower counter reaches the zero-boundary active state after
+finitely many repeated six-step descents; all old branch terms remain in the
+ordered suffix. -/
+theorem sss_positive_active_descent_lo (n : Nat) (b c d : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (sssPositiveActiveState n b c d) suffix)
+      (applyLOArguments (sssPositiveActiveState 0 b c d)
+        (sssPositiveHistory n b c d ++ suffix)) := by
+  induction n generalizing suffix with
+  | zero => exact LOSteps.refl _
+  | succ n ih =>
+      have hstep := sss_positive_active_decrement_lo n b c d suffix
+      have htail := ih (sssPositiveAccumulatedSuffix n b c d ++ suffix)
+      simpa [sssPositiveHistory, List.append_assoc] using
+        loSteps_trans hstep htail
+
 theorem tower_zero_s_control_push_lo (a b c d : Tpl) :
     LOSteps
       (app (app (tower 0) (towerSControlStep a b)) (app (app s c) d))
@@ -867,6 +1064,56 @@ theorem tower_zero_s_control_push_lo (a b c d : Tpl) :
   have hpush := s_continuation_push_lo c d payload (app (app step zero) payload)
   simpa [towerSControlStep, towerSZeroPushedResidual, step, zero, payload] using
     loSteps_trans hdispatch (LOSteps.next hpush (LOSteps.refl _))
+
+/-- The zero-control transition also remains strict LO under an arbitrary
+archived argument suffix. -/
+theorem tower_zero_s_control_push_suffix_lo (a b c d : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (app (app (tower 0) (towerSControlStep a b)) (app (app s c) d))
+        suffix)
+      (applyLOArguments (towerSZeroPushedResidual a b c d) suffix) := by
+  let step := towerSControlStep a b
+  let zero := app (app s c) d
+  let payload := app (app step (app B step)) zero
+  let selected := app (app step zero) payload
+  have hiterator := tower_zero_iterator_suffix_lo step zero suffix
+  have hiterator' :
+      LOSteps
+        (applyLOArguments (app (app (tower 0) step) zero) suffix)
+        (applyLOArguments (app (app zero payload) selected) suffix) := by
+    simpa [payload, selected, towerZeroIteratorTail, applyLOArguments] using
+      hiterator
+  have hroot : LOStep (app zero payload)
+      (app (app c payload) (app d payload)) :=
+    LOStep.root c d payload
+  have hargs : 3 ≤ (spineArgs (app zero payload)).length := by
+    simp [spineArgs, zero]
+  have hdispatch := loSteps_lift_over_argument_suffix hroot hargs
+    (selected :: suffix)
+  simpa [towerSControlStep, towerSZeroPushedResidual, step, zero, payload,
+    selected, applyLOArguments] using loSteps_trans hiterator' hdispatch
+
+/-- At the zero boundary, the SSS continuation expands into three archived
+arguments; the zero iterator then dispatches to its exact zero residual. -/
+theorem sss_zero_boundary_transition_lo (b c d : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (sssPositiveActiveState 0 b c d) suffix)
+      (applyLOArguments (towerSZeroPushedResidual SSS b c d)
+        (sssZeroBoundarySuffix b c d ++ suffix)) := by
+  let step := towerSControlStep SSS b
+  let zero := app (app s c) d
+  let p := app (app (tower 0) step) zero
+  let generated := [app b p, app (app s p) (app b p), app zero p]
+  have hexpand := sss_three_argument_expand_suffix_lo p (app b p)
+    (app zero p) suffix
+  have hzero := tower_zero_s_control_push_suffix_lo SSS b c d
+    (generated ++ suffix)
+  simpa [sssPositiveActiveState, towerSPositivePushedResidual,
+    sssZeroBoundarySuffix, towerSControlStep, step, zero, p, generated,
+    applyLOArguments] using loSteps_trans hexpand hzero
 
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
@@ -1153,8 +1400,15 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_s_dispatch_marker_counts
 #print axioms s_continuation_push_lo
 #print axioms s_continuation_push_suffix_lo
+#print axioms tower_positive_s_dispatch_suffix_lo
+#print axioms tower_zero_iterator_suffix_lo
+#print axioms sss_three_argument_expand_lo
+#print axioms sss_positive_active_decrement_lo
+#print axioms sss_positive_active_descent_lo
 #print axioms tower_positive_s_control_push_lo
 #print axioms tower_zero_s_control_push_lo
+#print axioms tower_zero_s_control_push_suffix_lo
+#print axioms sss_zero_boundary_transition_lo
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo

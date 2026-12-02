@@ -2,9 +2,9 @@
 
 **Historical planning snapshot.** The owner resumed research on 2026-12-01. The expanded, authoritative scheduling and evidence contract is now `RESEARCH_PORTFOLIO.md` and `RESEARCH_CAMPAIGN_LEDGER.md`; its A01 contains an explicit schematic derivation of the selector, and the publication lane P14 tracks the standalone manuscript. The stop recorded below describes the earlier checkpoint, not the current authorization. No Frontier15 enumeration is authorized.
 
-Status: planning checkpoint, 2026-12-01. Frontier14 is complete at 183/183.
+Status: planning checkpoint, updated 2026-12-02. Frontier14 is complete at 183/183.
 The former stop after Frontier14 was fulfilled and superseded by the owner's
-replacement universality goal. Research is ACTIVE; A02 is the current package.
+replacement universality goal. Research is ACTIVE; A03 is the current package.
 
 ## Current evidence and limits
 
@@ -13,6 +13,12 @@ replacement universality goal. Research is ACTIVE; A02 is the current package.
   This is a safety classification, not a universality proof.
 - The Zachos tower recurrence has a Lean-checked counter-like countdown/reset
   macro and a persistent frame. Its encoding is not yet a register machine.
+- The active A03 `SSS` candidate now has a Lean-verified positive countdown
+  with arbitrary suffix preservation and a quantified zero-boundary residual
+  under the full archive. Rust matches 1,280 decrement, 1,280 full-descent,
+  and 256 zero-boundary traces. A reusable zero decoder, increment/back-edge,
+  second register, and halting observation remain open; see the current A03
+  entry in `RESEARCH_CAMPAIGN_LEDGER.md` for exact claims and command evidence.
 - The zero and positive one-step tower cases have different residual shapes;
   `ztower_zero_succ_outputs_ne` proves inequality by leaf count.
 - The one-leaf candidate `D = S` is now formalized for the complete tower
