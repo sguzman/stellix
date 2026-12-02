@@ -95,3 +95,21 @@ an encoded label remains inert under arbitrary substitution. In particular,
 `NoRedex` is a required premise for both stored fields. This result supplies
 the formal storage shell only; the next search must discover an update/dispatch
 term and verify that its fields satisfy the frame hypotheses on every branch.
+
+### Exact one-step limitation
+
+Lean also proves a decomposition theorem for every single strict-LO step
+starting at the nested frame. Under `NoRedex r` and `NoRedex label`, a step
+from `S r (S label body)` must be of the form
+`S r (S label body) -> S r (S label body')`, where `body -> body'` is itself
+one strict-LO step. The analogous one-field lemma is also proved. These
+decomposition theorems and the generic frame-lifting theorem have no axioms.
+The exact audit command above exited successfully and printed no `sorryAx`.
+
+This proves the two fields cannot be changed by an individual reduction that
+stays within this passive-frame shape. It rejects the idea that the frame by
+itself supplies mutable label/counter registers; it says nothing about terms
+that apply the partial frame to an extra argument and actively reconstruct a
+new state. That is the revised A03 target: synthesize an explicit transition
+whose output re-enters a decoded state representation, with branch-specific
+Lean traces and no unproved register-normality assumptions.

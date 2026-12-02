@@ -753,6 +753,49 @@ theorem passiveRegisterPair_lo_steps {register label a b : Tpl}
   exact passiveRegisterFrame_lo_steps hregister
     (passiveRegisterFrame_lo_steps hlabel h)
 
+theorem lo_step_is_step {a b : Tpl} (h : LOStep a b) : Step a b := by
+  induction h with
+  | root x y z => exact Step.root x y z
+  | left r _ hs ih => exact Step.left r ih
+  | right l _ _ hs ih => exact Step.right l ih
+
+theorem no_redex_no_lo_step {a b : Tpl} (h : NoRedex a) :
+    ¬ LOStep a b := by
+  intro hs
+  exact no_redex_no_step h (lo_step_is_step hs)
+
+theorem passiveRegisterFrame_lo_step_decompose {register body out : Tpl}
+    (hn : NoRedex register)
+    (h : LOStep (passiveRegisterFrame register body) out) :
+    ∃ body', LOStep body body' ∧ out = passiveRegisterFrame register body' := by
+  have hleft : NoRedex (app s register) := by
+    refine ⟨trivial, hn, ?_⟩
+    intro x y z h
+    cases h
+  cases h with
+  | left r hroot hs =>
+      exact False.elim (no_redex_no_lo_step hleft hs)
+  | right l hroot hl hs =>
+      exact ⟨_, hs, rfl⟩
+
+theorem passiveRegisterPair_lo_step_decompose
+    {register label body out : Tpl}
+    (hregister : NoRedex register) (hlabel : NoRedex label)
+    (h : LOStep (passiveRegisterPair register label body) out) :
+    ∃ body', LOStep body body' ∧
+      out = passiveRegisterPair register label body' := by
+  have hleft : NoRedex (app s register) := by
+    refine ⟨trivial, hregister, ?_⟩
+    intro x y z h
+    cases h
+  cases h with
+  | left r hroot hs =>
+      exact False.elim (no_redex_no_lo_step hleft hs)
+  | right l hroot hl hs =>
+      obtain ⟨body', hbody, hout⟩ :=
+        passiveRegisterFrame_lo_step_decompose hlabel hs
+      exact ⟨body', hbody, congrArg (passiveRegisterFrame register) hout⟩
+
 theorem passiveRegisterPair_injective :
     Function.Injective (fun p : (Tpl × Tpl) × Tpl =>
       passiveRegisterPair p.1.1 p.1.2 p.2) := by
@@ -782,6 +825,8 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms selector_positive_adapter_framed_lo_trace
 #print axioms selector_zero_adapter_framed_lo_trace
 #print axioms passiveRegisterPair_lo_steps
+#print axioms passiveRegisterFrame_lo_step_decompose
+#print axioms passiveRegisterPair_lo_step_decompose
 #print axioms passiveRegisterPair_injective
 #print axioms passiveTowerPair_lo_steps
 #print axioms head_steps_are_s_steps
