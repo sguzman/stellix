@@ -48,6 +48,19 @@ fn spine_args(term: &Term) -> usize {
     }
 }
 
+fn s_redex_args(term: &Term) -> Option<(&Term, &Term, &Term)> {
+    let Term::App(left, z) = term else {
+        return None;
+    };
+    let Term::App(left, y) = left.as_ref() else {
+        return None;
+    };
+    let Term::App(head, x) = left.as_ref() else {
+        return None;
+    };
+    (head.as_ref() == &Term::S).then_some((x, y, z))
+}
+
 fn active_state(k: usize, b: &Term, c: &Term, d: &Term) -> Term {
     let a = sss();
     let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
@@ -367,13 +380,26 @@ fn verify_zero_double_cycle() -> usize {
         if suffix_len == 0 {
             let mut orbit = actual;
             let mut path_depths = Vec::new();
+            let mut redex_fingerprints = Vec::new();
             let mut stop = "horizon";
-            for _ in 0..64 {
+            for _ in 0..256 {
                 let Some(path) = orbit.redexes(Order::LeftOuter).into_iter().next() else {
                     stop = "normal";
                     break;
                 };
+                assert!(path.iter().all(|side| *side == Side::L));
                 path_depths.push(path.len());
+                let (x, y, z) = s_redex_args(orbit.at(&path).expect("selected address exists"))
+                    .expect("selected leftmost redex has S arguments");
+                redex_fingerprints.push((
+                    path.len(),
+                    x.leaves().expect("bounded x leaves"),
+                    y.leaves().expect("bounded y leaves"),
+                    z.leaves().expect("bounded z leaves"),
+                    spine_args(x),
+                    spine_args(y),
+                    spine_args(z),
+                ));
                 match orbit.step(Order::LeftOuter, LEAF_CAP) {
                     Ok(Some(next)) => orbit = next,
                     Ok(None) => {
@@ -386,11 +412,43 @@ fn verify_zero_double_cycle() -> usize {
                     }
                 }
             }
+            let mut phase_periods = Vec::new();
+            for period in 1..=64.min(redex_fingerprints.len()) {
+                let same_spine_phases = (0..redex_fingerprints.len() - period).all(|i| {
+                    (
+                        redex_fingerprints[i].4,
+                        redex_fingerprints[i].5,
+                        redex_fingerprints[i].6,
+                    ) == (
+                        redex_fingerprints[i + period].4,
+                        redex_fingerprints[i + period].5,
+                        redex_fingerprints[i + period].6,
+                    )
+                });
+                if same_spine_phases {
+                    let depth_deltas: Vec<isize> = (0..path_depths.len() - period)
+                        .map(|i| path_depths[i + period] as isize - path_depths[i] as isize)
+                        .collect();
+                    let depth_delta_bounds = (
+                        *depth_deltas
+                            .iter()
+                            .min()
+                            .expect("nonempty period differences"),
+                        *depth_deltas
+                            .iter()
+                            .max()
+                            .expect("nonempty period differences"),
+                    );
+                    phase_periods.push((period, depth_delta_bounds));
+                }
+            }
             println!(
-                "post_third_peel_lo_probe steps={} stop={stop} first_path_depths={:?} last_path_depths={:?} leaves={} redexes={}",
+                "post_third_peel_lo_probe horizon=256 steps={} stop={stop} first_path_depths={:?} last_path_depths={:?} first_redex_fingerprints={:?} last_redex_fingerprints={:?} spine_phase_periods={phase_periods:?} leaves={} redexes={}",
                 path_depths.len(),
                 &path_depths[..path_depths.len().min(12)],
                 &path_depths[path_depths.len().saturating_sub(12)..],
+                &redex_fingerprints[..redex_fingerprints.len().min(8)],
+                &redex_fingerprints[redex_fingerprints.len().saturating_sub(8)..],
                 orbit.leaves().expect("bounded probe leaves"),
                 orbit.redexes(Order::LeftOuter).len()
             );

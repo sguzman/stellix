@@ -46,20 +46,26 @@ same peel lemma does not directly give a fourth transition. This is a shape
 obstruction to this exact schema, not a claim that the full LO orbit stalls:
 the extra argument may be consumed by subsequent reductions.
 
-The local evaluator then followed the exact post-third-peel residual for 64
-additional strict-LO steps, with the existing 2,000,000-leaf cap. It reached
-the horizon without normalizing or hitting the cap; the residual had 2,524
-leaves and 71 redexes. The selected redex path depth began
+The initial local evaluator followed the exact post-third-peel residual for 64
+steps, reaching 2,524 leaves and 71 redexes. The horizon was extended to 256
+because path depths kept rising. That run again reached its horizon without a
+normal form or the 2,000,000-leaf cap, at 13,444 leaves and 247 redexes. All
+256 selected redex addresses were left-only. The selected redex path depth began
 `11, 10, 12, 13, 12, 13, 14, 13, 14, 15, 14, 16` and ended
-`34, 36, 37, 36, 37, 38, 37, 39, 40, 39, 40, 41`. This suggests continued
-movement down a growing left frontier in this single instance, but does not
-prove unbounded growth or universality.
+`128, 129, 130, 129, 131, 132, 131, 132, 133, 132, 134, 135`.
 
-Next: derive and test a recurrence for the leftmost redex path and residual
-shape in this specific instance, then seek a Lean invariant for indefinite
-frontier growth or a reusable decoded state. If neither emerges, retain the
-bounded evidence and move to B02's alternative counter encodings without
-enlarging the same grammar blindly.
+The run also checked the finite phase signature
+`(spine_args(x), spine_args(y), spine_args(z))` of each selected redex
+`S x y z`. No exact period from 1 through 64 matched throughout the 256-step
+trace. This rejects only that small finite-period description of this sampled
+signature; it is not evidence against every recurrence, and it proves neither
+unbounded growth nor universality. The rising path depths remain a single
+instance observation.
+
+Next: use B02 to compare alternative counter representations against the
+verified SSS decrement and re-arming transitions. Retain this post-peel trace
+as a bounded diagnostic; do not enlarge its horizon again unless a concrete
+recurrence or decoder hypothesis predicts a discriminating test.
 
 ## Verified A02 boundary
 
