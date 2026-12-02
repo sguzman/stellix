@@ -644,6 +644,67 @@ inductive LOSteps : Tpl → Tpl → Prop where
   | refl (t : Tpl) : LOSteps t t
   | next {a b c : Tpl} : LOStep a b → LOSteps b c → LOSteps a c
 
+/-- A positive tower, applied to a step term and a seed, exposes one
+step-layer and the recursive predecessor in two strict leftmost-outermost
+contractions. -/
+theorem tower_positive_iterator_lo (k : Nat) (step seed : Tpl) :
+    LOSteps (app (app (tower (k + 1)) step) seed)
+      (app (app step seed) (app (app (tower k) step) seed)) := by
+  change LOSteps
+    (app (app (app (app s s) (tower k)) step) seed)
+    (app (app step seed) (app (app (tower k) step) seed))
+  let mid := app (app (app s step) (app (tower k) step)) seed
+  have hfirst :
+      LOStep (app (app (app (app s s) (tower k)) step) seed) mid := by
+    apply LOStep.left seed
+    · intro x y z h
+      simp at h
+    · exact LOStep.root s (tower k) step
+  have hsecond :
+      LOStep mid (app (app step seed) (app (app (tower k) step) seed)) := by
+    exact LOStep.root step (app (tower k) step) seed
+  exact LOSteps.next hfirst
+    (LOSteps.next hsecond (LOSteps.refl _))
+
+/-- The zero tower has a distinct five-step iterator result. -/
+def towerZeroIteratorTail (step seed : Tpl) : Tpl :=
+  app (app step (app B step)) seed
+
+theorem tower_zero_iterator_lo (step seed : Tpl) :
+    LOSteps (app (app (tower 0) step) seed)
+      (app (app seed (towerZeroIteratorTail step seed))
+        (app (app step seed) (towerZeroIteratorTail step seed))) := by
+  change LOSteps (app (app (app (app s B) B) step) seed) _
+  let b1 := app (app (app B step) (app B step)) seed
+  let b2 := app (app (app s (app B step)) (app step (app B step))) seed
+  let b3 := app (app (app B step) seed) (towerZeroIteratorTail step seed)
+  let b4 := app (app (app s seed) (app step seed)) (towerZeroIteratorTail step seed)
+  have h1 : LOStep (app (app (app (app s B) B) step) seed) b1 := by
+    apply LOStep.left seed
+    · intro x y z h
+      simp at h
+    · exact LOStep.root B B step
+  have h2 : LOStep b1 b2 := by
+    apply LOStep.left seed
+    · intro x y z h
+      simp [B] at h
+    · exact LOStep.root s step (app B step)
+  have h3 : LOStep b2 b3 := by
+    exact LOStep.root (app B step) (app step (app B step)) seed
+  have h4 : LOStep b3 b4 := by
+    apply LOStep.left (towerZeroIteratorTail step seed)
+    · intro x y z h
+      simp [B] at h
+    · exact LOStep.root s step seed
+  have h5 : LOStep b4
+      (app (app seed (towerZeroIteratorTail step seed))
+        (app (app step seed) (towerZeroIteratorTail step seed))) := by
+    exact LOStep.root seed (app step seed) (towerZeroIteratorTail step seed)
+  exact LOSteps.next h1
+    (LOSteps.next h2
+      (LOSteps.next h3
+        (LOSteps.next h4 (LOSteps.next h5 (LOSteps.refl _)))))
+
 theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
     LOStep a b := by
   induction h with
@@ -684,6 +745,26 @@ theorem passiveRegisterFrame_lo_steps {register a b : Tpl}
   induction h with
   | refl t => exact LOSteps.refl _
   | next hs ht ih => exact LOSteps.next (passiveRegisterFrame_lo_step hn hs) ih
+
+/-- The tower iterator recurrence remains a strict LO trace with an inert
+register stored in the outer frame. -/
+theorem tower_positive_iterator_framed_lo (register : Tpl)
+    (hn : NoRedex register) (k : Nat) (step seed : Tpl) :
+    LOSteps
+      (passiveRegisterFrame register (app (app (tower (k + 1)) step) seed))
+      (passiveRegisterFrame register
+        (app (app step seed) (app (app (tower k) step) seed))) :=
+  passiveRegisterFrame_lo_steps hn (tower_positive_iterator_lo k step seed)
+
+/-- The distinct zero-tower base trace also retains the passive outer field. -/
+theorem tower_zero_iterator_framed_lo (register : Tpl)
+    (hn : NoRedex register) (step seed : Tpl) :
+    LOSteps
+      (passiveRegisterFrame register (app (app (tower 0) step) seed))
+      (passiveRegisterFrame register
+        (app (app seed (towerZeroIteratorTail step seed))
+          (app (app step seed) (towerZeroIteratorTail step seed)))) :=
+  passiveRegisterFrame_lo_steps hn (tower_zero_iterator_lo step seed)
 
 theorem selector_positive_adapter_framed_lo_trace (register : Tpl)
     (hn : NoRedex register) (k : Nat) :
@@ -828,6 +909,10 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms passiveRegisterFrame_lo_step_decompose
 #print axioms passiveRegisterPair_lo_step_decompose
 #print axioms passiveRegisterPair_injective
+#print axioms tower_positive_iterator_lo
+#print axioms tower_zero_iterator_lo
+#print axioms tower_positive_iterator_framed_lo
+#print axioms tower_zero_iterator_framed_lo
 #print axioms passiveTowerPair_lo_steps
 #print axioms head_steps_are_s_steps
 #print axioms selector_zero_trace_substitutes

@@ -186,3 +186,38 @@ state; the first bounded attempt is recorded in
 `A03_INSTRUCTION_SYNTHESIS.md`. Increment, program labels, instruction
 composition and halting reflection remain open. Do not enlarge the closed-term
 leaf census.
+
+### A02-5 — recursive tower iterator as a candidate calling convention
+
+The tower family has a second exact interface, formalized in
+`A01Selector.lean`. For every `k`, `step`, and `seed`, strict leftmost-outermost
+reduction gives
+
+```text
+T_(k+1) step seed  ->LO^2  step seed (T_k step seed)
+T_0     step seed  ->LO^5  seed tail (step seed tail)
+tail = step (B step) seed
+```
+
+The first equation exposes one predecessor as an argument after exactly two
+contractions; the base equation has a separate continuation shape. New Lean
+theorems lift both paths through `passiveRegisterFrame register body` for any
+`NoRedex register`, so the outer register term is retained literally while
+the body follows the trace. All four iterator theorems report only `propext`
+in the axiom audit, with no `sorryAx`.
+
+The Rust regression in `search/examples/b02_tower_iterator.rs` checks all 16
+pairs of closed S trees through three leaves for the zero case and 80 pairs
+across positive levels 1 through 5. Its strict-LO tree evaluator reports the
+expected five and two contractions. The source note
+`paper/b02-tower-iterator.tex` compiles to a one-page PDF in
+`/tmp/lemora-b02-tower-iterator/`.
+
+This is a decrement-shaped iterator interface, not yet a counter instruction:
+we have not found `step` and `seed` encodings that turn `step seed predecessor`
+into a decoded next machine state while preserving additional data. The zero
+case also does not yet share that positive state shape. Continue A02 with a
+targeted synthesis for `step`/`seed` and an explicit decoder for both branches,
+tracking predecessor and archive/register occurrences. A hit must be proved as
+a uniform macro; a finite no-hit result must state its grammar and caps.
+Frontier14 enumeration remains closed.

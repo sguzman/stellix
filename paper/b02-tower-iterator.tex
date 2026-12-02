@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\title{A Two-Argument Iterator Exposed by Pure S}
+\author{Lemora research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We record an exact leftmost-outermost recurrence for the tower terms
+\(T_0=A\), \(T_{k+1}=BT_k\), where \(B=SS\) and \(A=SBB\). Applying a
+positive tower to a step term and a seed exposes one recursive predecessor in
+two S contractions. The zero tower has a distinct five-step result. Lean
+checks both traces for arbitrary arguments, and a Rust evaluator checks small
+closed instances. This is a counter/iterator primitive only; it is not a
+mutable counter instruction or a universality result.
+\end{abstract}
+
+Applications associate to the left. Let \(s,x\) be arbitrary terms and put
+\[
+  R_s(x) = (s(Bs))x.
+\]
+\begin{proposition}[Positive tower]
+For every \(k\ge 0\),
+\[
+  T_{k+1}\,s\,x \;\longrightarrow_{\mathrm{LO}}^2\;
+  s\,x\,(T_k\,s\,x).
+\]
+\end{proposition}
+\begin{proof}
+Expanding \(T_{k+1}=BT_k=(SS)T_k\), the first leftmost-outermost
+contraction is the redex \(SS T_k s\) in the left child of the outer
+application. It gives \(S s (T_k s) x\). Contracting that root redex gives
+\(s x ((T_k s)x)\), as claimed. The remainder \(T_k s x\) is retained as
+an argument; the proposition does not assert that it is evaluated or that
+\(s x\) is inert.
+\end{proof}
+
+\begin{proposition}[Zero tower]
+For every \(s,x\),
+\[
+\begin{aligned}
+  T_0\,s\,x
+  &\longrightarrow_{\mathrm{LO}}
+    B s (B s) x\\
+  &\longrightarrow_{\mathrm{LO}}
+    S(Bs)(s(Bs))x\\
+  &\longrightarrow_{\mathrm{LO}}
+    (Bs)x((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    Sx(sx)((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    x((s(Bs))x)((sx)((s(Bs))x)).
+\end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+These are five root contractions in the active left spine. At the first and
+second stages the term has an extra outer argument, so the leftmost redex is
+inside that spine. The fourth step contracts \(Bsx\), and the fifth contracts
+the resulting root.
+\end{proof}
+
+The Lean declarations in `A01Selector.lean` are:
+\par\noindent\texttt{tower\_positive\_iterator\_lo}
+\par\noindent\texttt{tower\_zero\_iterator\_lo}
+\par Each axiom report lists \texttt{propext}, with no \texttt{sorryAx}. The
+Rust check reports 16 zero instances and 80 positive instances, using all closed S trees through
+three leaves as both \(s\) and \(x\), and positive levels 1 through 5. Its
+tree evaluator selects the first leftmost-outermost redex at each step.
+
+The positive equation resembles an iterator: it exposes \(s x\) and leaves
+the predecessor computation \(T_k s x\) as data. The base equation depends
+on \(Bs\) and is not the positive recurrence at \(k=0\). A machine encoding
+would still need an effective state decoder, mutable control/register updates,
+data preservation, and a halting observation. None follows from these
+two traces.
+
+\end{document}
