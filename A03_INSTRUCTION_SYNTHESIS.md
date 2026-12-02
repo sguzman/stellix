@@ -73,12 +73,13 @@ use the symbolic/hash-consed engine, not rerun this tree grammar.
 
 ## Next concrete action
 
-Keep A03 active. Inspect the continuation trees' exact LO traces with the
-existing hash-consed symbolic engine and test a frame that carries the program
-label separately from the active tower counter. Seek one successor and one
-conditional-decrement macro with an explicit backward control edge. Preserve
-the present result as a cap-limited probe; it proves neither impossibility nor
-non-universality.
+Keep A03 active. The passive nested frame and direct small-control
+continuation grammar are now precisely limited. Search a different shape in
+which a partial frame is applied to an extra argument and the reduction
+actively reconstructs a new decoded state. Seek one successor and one
+conditional-decrement macro with an explicit backward control edge. Do not
+repeat the 64-control grammar at larger bounds without a new decoder or a
+specific reason to expect those caps contain a hit.
 
 ## Nested passive-frame scaffold (2026-12-01)
 
@@ -113,3 +114,41 @@ that apply the partial frame to an extra argument and actively reconstruct a
 new state. That is the revised A03 target: synthesize an explicit transition
 whose output re-enters a decoded state representation, with branch-specific
 Lean traces and no unproved register-normality assumptions.
+
+## Branch-specific continuation probe (2026-12-01)
+
+The common-continuation search above left open whether distinct zero and
+positive selector branches could produce the next dispatch. The follow-up
+`search/examples/a03_branch_continuations_dag.rs` varies three closed terms:
+the zero branch continuation, positive branch continuation, and a shared next
+argument. Each term ranges over all four closed S trees with at most three
+leaves, giving 64 ordered triples. For inputs `n=0..3`, the first subsequent
+top-level dispatch must be exactly `S T_0 a0 b0` at zero and
+`S T_(n-1) a+ b+` for positive inputs; each branch's continuation pair must
+be stable across its tested counters, and the two branch pairs must differ.
+
+The hash-consed evaluator applies strict leftmost-outermost reduction at the
+selected tree occurrence while sharing immutable subterms in its DAG. Its
+targeted differential test checks all 64 triples and inputs `0..3` for up to
+eight steps against a separate tree-reduction implementation; it passed. The
+pinned local command was:
+
+```sh
+nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example a03_branch_continuations_dag
+```
+
+The search was run with 8,192 LO steps, 4,194,304 unfolded leaves, and
+2,000,000 DAG nodes per candidate. Result: 0 hits, 12 resolved nonhits, 4
+unresolved leaf-cap candidates, and 48 unresolved node-cap candidates, out of
+64. No candidate hit the step cap. The pinned local command was:
+
+```sh
+nix develop .#search -c cargo run --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example a03_branch_continuations_dag
+```
+
+A first DAG run incorrectly shared one node cap across all candidates and was
+superseded by the per-candidate run; it is not evidence. The final search is
+still bounded-inconclusive because most candidates exhausted the node budget.
+Do not expand these same bounds again without a new mathematical filter.
+The concise cap/evidence/revisit record is
+`dead-ends/A03-branch-specific-small-controls.md`.
