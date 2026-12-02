@@ -85,6 +85,39 @@ fn check_reactivation(frames: &[usize], k: usize, l: usize, horizon: usize) {
     );
 }
 
+/// Compare frame arguments on the same canonical body. This searches for a
+/// continuation whose strict-LO orbit actually enters the encoded-body side.
+fn probe_frame_argument(name: &str, argument: Term, horizon: usize) {
+    let code = configuration(&[0], 0, 0);
+    let input = app(frame(0, code), argument);
+    let mut orbit = input
+        .step(Order::LeftOuter, 2_000_000)
+        .expect("bounded frame application")
+        .expect("frame application has a root redex");
+    let mut first_body_step = None;
+    let mut stop = "horizon";
+    let mut completed = 0;
+    for i in 0..horizon {
+        let Some(address) = orbit.redexes(Order::LeftOuter).into_iter().next() else {
+            stop = "normal";
+            break;
+        };
+        if address.first() == Some(&Side::R) {
+            first_body_step = Some((i, path(&address)));
+            break;
+        }
+        match orbit.step(Order::LeftOuter, 2_000_000) {
+            Ok(Some(next)) => { orbit = next; completed += 1; }
+            Ok(None) => { stop = "normal"; break; }
+            Err(_) => { stop = "leaf_cap"; break; }
+        }
+    }
+    println!(
+        "b02_argument_probe argument={name} horizon={horizon} completed={completed} first_body_step={first_body_step:?} stop={stop} leaves={}",
+        orbit.leaves().expect("finite term")
+    );
+}
+
 fn main() {
     let mut cases = 0;
     for k in 0..=2 {
@@ -95,12 +128,39 @@ fn main() {
         }
     }
     check_reactivation(&[0], 0, 0, 512);
+    let b = app(Term::S, Term::S);
+    probe_frame_argument("S", Term::S, 512);
+    probe_frame_argument("SS", b, 512);
+    probe_frame_argument("T0", tower(0), 512);
+    probe_frame_argument("T1", tower(1), 512);
     println!("b02_archive_reactivation_cases={cases} frame_depths=1..2 k_l=0..2");
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zero_tower_moves_applied_body_to_function_position_in_five_lo_steps() {
+        let b = app(Term::S, Term::S);
+        let arguments = [Term::S, b.clone(), tower(0), tower(1)];
+        let codes = [configuration(&[], 0, 0), configuration(&[0], 1, 2)];
+        let paths = [vec![Side::L], vec![Side::L], vec![], vec![Side::L], vec![]];
+        for code in codes {
+            for argument in &arguments {
+                let p = app(b.clone(), argument.clone());
+                let q = app(code.clone(), argument.clone());
+                let d = app(app(argument.clone(), p), q.clone());
+                let expected = app(app(q.clone(), d.clone()), app(app(argument.clone(), q), d));
+                let mut actual = app(app(tower(0), argument.clone()), app(code.clone(), argument.clone()));
+                for path in &paths {
+                    assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(path));
+                    actual = actual.contract(path, 2_000_000).expect("exact LO macro step");
+                }
+                assert_eq!(actual, expected);
+            }
+        }
+    }
 
     #[test]
     fn applying_a_frozen_frame_activates_both_saved_components() {

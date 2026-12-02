@@ -275,6 +275,37 @@ $34,36,37,36,37,38,37,39,40,39,40,41$. This suggests a growing active
 frontier in this instance, but proves no indefinite growth; a Lean recurrence
 remains open.
 
+\paragraph{Archive-frame activation.}
+\begin{proposition}[A zero-labelled frame moves its body to function position]
+Let $B=SS$, $A=SBB$, and let $c,a$ be arbitrary S-terms. Put
+\[
+  p=Ba,\qquad q=ca,\qquad d=(ap)q.
+\]
+Then there is an exact five-step reduction
+\[
+  (Aa)q \longrightarrow^5 qd\,((aq)d).
+\]
+In particular, the applied body $ca$ occurs as the function at the head of
+the residual, rather than only in the duplicated right branch.
+\end{proposition}
+\begin{proof}
+The successive contractions are at the subterms $Aa$, $(Ba)(Ba)$,
+$S(Ba)(a(Ba))q$, $(Ba)q$, and the resulting root. The final two arguments
+are both formed from the same $d=(a(Ba))(ca)$. Lean proves this exact
+unrestricted reduction as \texttt{zA\_frame\_reactivation\_steps}, with no
+axiom dependencies. A Rust regression checked the five leftmost-outermost
+addresses $L,L,\epsilon,L,\epsilon$ for eight combinations of normal
+arguments $S,SS,T_0,T_1$ and two encoded bodies. This finite strategy check
+supports, but does not replace, a general leftmost-outermost theorem.
+\end{proof}
+
+The observation changes the interpretation of the earlier 512-step
+no-right-branch trace: root contractions copy $ca$ into the active left
+function spine. The trace therefore did not leave the body inert; it was
+bounded evidence about where the selected redex lived, not evidence that the
+body was never evaluated. A full recursive archive-traversal invariant and
+any counter-machine semantics remain open.
+
 No counter semantics, program edge, second-register invariant, or halting
 reflection is established; universality remains open.
 \end{document}

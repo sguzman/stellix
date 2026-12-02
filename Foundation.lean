@@ -379,6 +379,27 @@ theorem zConfigCode_frame_application_exposes_two_steps
     · simpa [code, target] using Step.left (app code a) hu
     · simpa [code, target] using Step.right (app (zTower r) a) (Step.left a hv)
 
+/-- The zero tower does not merely expose the archived body in a right
+branch: after five steps the same applied body has moved into function
+position in the leftmost continuation. This exact macro is independent of
+the body and supplied argument. -/
+theorem zA_frame_reactivation_steps (code a : Term) :
+    let p := app zB a
+    let q := app code a
+    let d := app (app a p) q
+    Steps (app (app zA a) q) (app (app q d) (app (app a q) d)) := by
+  let p := app zB a
+  let q := app code a
+  let d := app (app a p) q
+  change Steps (app (app zA a) q) (app (app q d) (app (app a q) d))
+  refine Steps.next (Step.left q (Step.root zB zB a)) ?_
+  refine Steps.next (Step.left q (Step.root s a p)) ?_
+  refine Steps.next (Step.root p (app a p) q) ?_
+  refine Steps.next (Step.left d (Step.root s a q)) ?_
+  exact Steps.next (Step.root q (app a q) d) (Steps.refl _)
+
+#print axioms zA_frame_reactivation_steps
+
 #print axioms normal_args_root_unique
 #print axioms zconfig_step_closed
 #print axioms zconfig_has_step

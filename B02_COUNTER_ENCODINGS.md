@@ -81,9 +81,26 @@ without a selected address beginning with `R`, normalizing, or hitting the
 contractions were at the root, so the body was not necessarily unchanged. A
 focused case `frames=[0], k=l=0` was extended to 512 further steps: it again
 reached the horizon with no selected address beginning with `R` or leaf cap,
-at 7,603 leaves. This is bounded evidence that LO postpones contractions
-inside the body while frame computation proceeds, not an infinite-starvation
-theorem or a general obstruction to archive traversal.
+at 7,603 leaves. This records selected-address locations only; it does not
+show that the body remained inert or that its computation was starved.
+
+## Exact activation of a zero-labelled frame body
+
+For arbitrary terms `code` and `a`, write `p = zB a`, `q = code a`, and
+`d = (a p) q`. Lean proves the exact five-step reduction
+
+```text
+(zA a) q  ->^5  q d ((a q) d).
+```
+
+The theorem is `zA_frame_reactivation_steps` and has no axiom dependencies.
+It exposes `code a` as the function at the head of the residual. Thus the
+earlier absence of selected addresses beginning with `R` is compatible with
+the body being copied into the active left function spine by root steps. A
+pinned Rust regression independently matched the exact residual and the
+leftmost-outermost addresses `[L, L, root, L, root]` for eight combinations:
+four normal arguments (`S`, `SS`, `T_0`, `T_1`) and two encoded bodies. This
+proves neither an infinite traversal nor a machine instruction.
 
 ## Existing alternatives and their boundaries
 
@@ -111,9 +128,9 @@ two-register invariant.
 During a positive countdown, `T_l` is retained both as the right active
 tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
-the complete term, but the first attempted frame application activates both
-the saved tower and body, and bounded LO traces consistently select the saved
-tower first. Next prove or refute infinite LO starvation for the canonical
-`frames=[0], k=l=0` case by deriving an exact path/residual recurrence. If no
-recurrence emerges, test a different continuation that exposes the body or
-move to B03; do not enlarge the earlier continuation grammar blindly.
+the complete term. The zero-labelled frame now has an exact body-reactivation
+macro, but positive labels and recursive traversal under the generated
+suffix remain unresolved. Next derive and verify the positive-label LO macro,
+then compose it with the zero-labelled rule to test finite-archive traversal.
+Do not infer a counter machine until the decoded state and data-preservation
+invariant are proved.
