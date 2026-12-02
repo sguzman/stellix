@@ -35,6 +35,45 @@ fn lo_steps(mut term: Term, steps: usize) -> Term {
     term
 }
 
+fn apply_args(mut term: Term, arguments: &[Term]) -> Term {
+    for argument in arguments {
+        term = app(term, argument.clone());
+    }
+    term
+}
+
+fn suffix_cases() -> usize {
+    let controls = (1..=3).flat_map(trees).collect::<Vec<_>>();
+    let mut cases = 0;
+    for a in &controls {
+        for b in &controls {
+            for payload in &controls {
+                for suffix_len in 0..=8 {
+                    let suffix = (0..suffix_len)
+                        .map(|i| controls[(i * 3 + 1) % controls.len()].clone())
+                        .collect::<Vec<_>>();
+                    let source = app(
+                        app(app(Term::S, a.clone()), b.clone()),
+                        payload.clone(),
+                    );
+                    let target = app(
+                        app(a.clone(), payload.clone()),
+                        app(b.clone(), payload.clone()),
+                    );
+                    let source = apply_args(source, &suffix);
+                    let expected = apply_args(target, &suffix);
+                    assert_eq!(
+                        source.step(Order::LeftOuter, 1_000_000).unwrap(),
+                        Some(expected)
+                    );
+                    cases += 1;
+                }
+            }
+        }
+    }
+    cases
+}
+
 fn positive_case(k: usize, a: &Term, b: &Term, c: &Term, d: &Term) {
     let step = app(Term::S, app(app(Term::S, a.clone()), b.clone()));
     let zero = app(app(Term::S, c.clone()), d.clone());
@@ -89,8 +128,9 @@ fn all_cases() -> (usize, usize) {
 
 fn main() {
     let (positive, zero) = all_cases();
+    let suffixes = suffix_cases();
     println!(
-        "a03_garbage_frontier controls_per_slot=4 positive_cases={positive} positive_steps=4 zero_cases={zero} zero_steps=6"
+        "a03_garbage_frontier controls_per_slot=4 positive_cases={positive} positive_steps=4 zero_cases={zero} zero_steps=6 suffix_cases={suffixes} max_suffix=8"
     );
 }
 
@@ -101,5 +141,10 @@ mod tests {
     #[test]
     fn exact_frontier_paths_match_quantified_lean_formulas() {
         assert_eq!(all_cases(), (1_024, 256));
+    }
+
+    #[test]
+    fn continuation_push_stays_leftmost_under_reducible_suffixes() {
+        assert_eq!(suffix_cases(), 576);
     }
 }

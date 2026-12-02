@@ -244,3 +244,21 @@ has been established. The next experiment should search for continuation
 controls whose exact pushed residuals re-enter a decoded configuration while
 retaining the trailing term in an explicit garbage field, and test the same
 decoder on zero and positive branches.
+
+### Suffix-preservation lemma (2026-12-01)
+
+Lean now proves that the continuation-push contraction remains the strict-LO
+step after appending any finite left-associated argument suffix. The generic
+lemma `loSteps_lift_over_argument_suffix` lifts a guarded LO step through
+such a suffix when the source already has at least three spine arguments;
+`appended_term_not_root_redex` supplies the root-redex exclusion needed at
+each added argument. The specialization `s_continuation_push_suffix_lo`
+therefore covers arbitrary suffix terms, including reducible garbage. Its
+axiom audit reports only `propext` and `Quot.sound`, with no `sorryAx` or
+`trustCompiler`.
+
+The Rust example now checks 64 ordered control triples across suffix lengths
+0–8, for 576 exact one-step residual comparisons; its regression test passes.
+This certifies that suffix arguments do not preempt the selected continuation
+push. It does not prove the suffix is inert after that contraction, nor does
+it establish a decoded machine transition.

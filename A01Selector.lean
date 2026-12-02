@@ -779,6 +779,54 @@ theorem s_continuation_push_lo (a b payload trailing : Tpl) :
     simp at hroot
   · exact LOStep.root a b payload
 
+/-- Append a finite left-associated argument suffix. -/
+def applyLOArguments : Tpl → List Tpl → Tpl
+  | term, [] => term
+  | term, argument :: rest => applyLOArguments (app term argument) rest
+
+theorem appended_term_not_root_redex {term trailing : Tpl}
+    (hargs : 3 ≤ (spineArgs term).length) :
+    ∀ x y z, app term trailing ≠ app (app (app s x) y) z := by
+  intro x y z heq
+  have hlen := congrArg (fun t => (spineArgs t).length) heq
+  simp [spineArgs] at hlen
+  omega
+
+/-- A step in a saturated S-prefix stays leftmost when any further arguments
+are appended: the prefix then has at least four spine arguments, so the
+over-applied whole term is not itself a root redex. -/
+theorem loSteps_lift_over_argument_suffix {a b : Tpl}
+    (hstep : LOStep a b) (hargs : 3 ≤ (spineArgs a).length)
+    (suffix : List Tpl) :
+    LOSteps (applyLOArguments a suffix) (applyLOArguments b suffix) := by
+  induction suffix generalizing a b with
+  | nil => exact LOSteps.next hstep (LOSteps.refl _)
+  | cons argument rest ih =>
+      have hstep' : LOStep (app a argument) (app b argument) := by
+        apply LOStep.left argument
+        · exact appended_term_not_root_redex hargs
+        · exact hstep
+      have hargs' : 3 ≤ (spineArgs (app a argument)).length := by
+        simp [spineArgs]
+        omega
+      simpa [applyLOArguments] using ih hstep' hargs'
+
+/-- The selected continuation contraction is unaffected by an arbitrary
+finite suffix of additional arguments, including reducible garbage terms. -/
+theorem s_continuation_push_suffix_lo (a b payload : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (app (app s a) b) payload) suffix)
+      (applyLOArguments (app (app a payload) (app b payload)) suffix) := by
+  have hstep :
+      LOStep (app (app (app s a) b) payload)
+        (app (app a payload) (app b payload)) :=
+    LOStep.root a b payload
+  have hargs :
+      3 ≤ (spineArgs (app (app (app s a) b) payload)).length := by
+    simp [spineArgs]
+  exact loSteps_lift_over_argument_suffix hstep (by omega) suffix
+
 def towerSControlStep (a b : Tpl) : Tpl :=
   app s (app (app s a) b)
 
@@ -1104,6 +1152,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_s_dispatch_two_args
 #print axioms tower_s_dispatch_marker_counts
 #print axioms s_continuation_push_lo
+#print axioms s_continuation_push_suffix_lo
 #print axioms tower_positive_s_control_push_lo
 #print axioms tower_zero_s_control_push_lo
 #print axioms tower_positive_s_control_push_framed_lo
