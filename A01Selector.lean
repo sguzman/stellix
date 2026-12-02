@@ -740,6 +740,36 @@ theorem framed_adapter_config_injective :
   have hBranch := adapterBranchBody_injective hBody
   exact Prod.ext hLeft hBranch
 
+/-- Two passive fields, such as a program label and the untested counter,
+wrapped around the active selector body. -/
+def passiveRegisterPair (register label body : Tpl) : Tpl :=
+  passiveRegisterFrame register (passiveRegisterFrame label body)
+
+theorem passiveRegisterPair_lo_steps {register label a b : Tpl}
+    (hregister : NoRedex register) (hlabel : NoRedex label)
+    (h : LOSteps a b) :
+    LOSteps (passiveRegisterPair register label a)
+      (passiveRegisterPair register label b) := by
+  exact passiveRegisterFrame_lo_steps hregister
+    (passiveRegisterFrame_lo_steps hlabel h)
+
+theorem passiveRegisterPair_injective :
+    Function.Injective (fun p : (Tpl × Tpl) × Tpl =>
+      passiveRegisterPair p.1.1 p.1.2 p.2) := by
+  intro p q h
+  have hOuterRegister := congrArg (fun t => tplRight (tplLeft t)) h
+  have hInnerRegister := congrArg (fun t => tplRight (tplLeft (tplRight t))) h
+  have hBody := congrArg (fun t => tplRight (tplRight t)) h
+  simp [passiveRegisterPair, passiveRegisterFrame, tplLeft, tplRight]
+    at hOuterRegister hInnerRegister hBody
+  exact Prod.ext (Prod.ext hOuterRegister hInnerRegister) hBody
+
+theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
+    (h : LOSteps a b) :
+    LOSteps (passiveRegisterPair (tower m) (tower n) a)
+      (passiveRegisterPair (tower m) (tower n) b) :=
+  passiveRegisterPair_lo_steps (tower_no_redex m) (tower_no_redex n) h
+
 #print axioms selector_positive_trace
 #print axioms selector_zero_trace
 #print axioms selector_positive_safe_trace
@@ -751,6 +781,9 @@ theorem framed_adapter_config_injective :
 #print axioms selector_zero_adapter_lo_trace
 #print axioms selector_positive_adapter_framed_lo_trace
 #print axioms selector_zero_adapter_framed_lo_trace
+#print axioms passiveRegisterPair_lo_steps
+#print axioms passiveRegisterPair_injective
+#print axioms passiveTowerPair_lo_steps
 #print axioms head_steps_are_s_steps
 #print axioms selector_zero_trace_substitutes
 #print axioms selector_positive_trace_substitutes

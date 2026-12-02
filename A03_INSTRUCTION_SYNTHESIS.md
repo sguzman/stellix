@@ -79,3 +79,19 @@ label separately from the active tower counter. Seek one successor and one
 conditional-decrement macro with an explicit backward control edge. Preserve
 the present result as a cap-limited probe; it proves neither impossibility nor
 non-universality.
+
+## Nested passive-frame scaffold (2026-12-01)
+
+Lean now defines `passiveRegisterPair r label body` as
+`S r (S label body)`. For normal `r` and `label`, every strict
+leftmost-outermost trace of `body` lifts through both frames. The encoding of
+the ordered triple `(r, label, body)` is injective, so fields can be decoded
+uniquely at the syntax level. `passiveRegisterPair_lo_steps` is axiom-free;
+the injectivity theorem depends only on `propext`. The local pinned-Nix Lean
+command above exited successfully, and these declarations have no `sorryAx`.
+
+This does not yet give a transition that changes either field, nor prove that
+an encoded label remains inert under arbitrary substitution. In particular,
+`NoRedex` is a required premise for both stored fields. This result supplies
+the formal storage shell only; the next search must discover an update/dispatch
+term and verify that its fields satisfy the frame hypotheses on every branch.
