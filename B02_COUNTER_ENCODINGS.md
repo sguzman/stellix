@@ -1,0 +1,118 @@
+# B02 — counter-encoding comparison, first checkpoint
+
+Status: active, 2026-12-02. This is a scoped comparison of the currently
+verified encodings; it does not establish a universal counter architecture.
+
+## Raw Zachos tower pair
+
+The natural active-pair interpretation is `(T_k,T_l)`, represented by the
+term `T_k T_l`. Its verified root behavior is
+
+```text
+T_(k+1) T_l  ->  S T_l (T_k T_l)
+T_0     T_l  ->  T_(l+1) T_(l+1).
+```
+
+The first branch preserves the right tower in the active subterm and records
+it in a frozen frame. The zero reset changes the right coordinate from `T_l`
+to `T_(l+1)`. Lean now proves
+`ztower_reset_does_not_preserve_right_rail`: the reset result is not the
+putative state `(T_(l+1),T_l)`, for every `l`. Its proof uses the exact tower
+leaf formula and `omega`; the printed axiom dependencies are
+`propext, Quot.sound`. The pinned Nix Lean command successfully compiled the
+source prefix through this declaration and printed its axiom audit. A full
+`Foundation.lean` pass was stopped after 10 minutes while processing later
+audits; no whole-file completion is claimed. This rules out the direct
+interpretation of the two
+active towers as independent registers with the right register preserved by
+the zero branch. It does not rule out decoding the right value from the
+generated frame history or changing the pair representation.
+
+## Archive-aware configuration candidate
+
+To retain the information that the raw pair reset changes, `zConfigCode`
+encodes a finite list of frame labels followed by an active tower pair:
+
+```text
+zConfigCode([], k, l)       = (T_k T_l)
+zConfigCode(r :: rs, k, l) = S T_r (zConfigCode(rs, k, l)).
+```
+
+Lean proves `zConfigCode_injective`: both the archive labels and active
+indices are uniquely recoverable from the complete syntax. `ztower_ne_frame_head`
+uses parity of leaf counts to distinguish a tower from an archive-frame head;
+`ztower_injective` recovers each index. A companion theorem
+`ztower_counter_macro_has_injective_code` identifies the exact state reached
+by the existing countdown macro with
+`zConfigCode (List.replicate k l) (l+1) (l+1)`. The decoder theorem reports
+`propext, Quot.sound`; the macro-code identity reports `propext`. Both were
+compiled in a focused pinned-Nix Lean run through their declarations. The
+full `Foundation.lean` audit was not completed, as noted above.
+
+This closes the syntax-level encoding/injectivity obligation for the frozen
+archive family. It does not show that an encoded archive can be traversed or
+that a stored value can be reactivated as a counter while keeping the active
+registers isolated.
+
+The existing pinned Rust trace was run for eight steps from the canonical
+seed. It reports one redex per state and parses the archive and active pair
+through each transition. For the `l=2` cycle, the trace reaches
+`frames=[1,2,2], active=(0,2)` at step 5, resets to
+`frames=[1,2,2], active=(3,3)` at step 6, then starts a new countdown with
+`frames=[1,2,2,3], active=(2,3)` at step 7. This is an empirical trace of the
+archive decoder, consistent with the Lean injectivity theorem; it does not
+test traversal of a saved frame.
+
+## One-frame reactivation attempt
+
+Lean proves `zConfigCode_frame_application_exposes_two_steps` for every frame
+label, archive list, active pair, and supplied argument. After the root step
+that applies a frozen `S T_r _` frame, the saved tower side and encoded-body
+side each admit a contextual reduction. The theorem is axiom-free. It does
+not assert which step strict LO selects.
+
+The pinned Rust example `search/examples/b02_archive_reactivation.rs` checks
+18 configurations with frame depths 1–2 and indices `k,l=0..2`, supplying
+`S` as the frame argument. In all cases the immediate LO redexes include the
+saved-tower side and a redex under the encoded-body side; strict LO selects
+the saved-tower side first. All 18 traces then reached 32 further LO steps
+without selecting the right/body branch, normalizing, or hitting the
+2,000,000-leaf cap; final sizes ranged from 221 to 289 leaves. A focused case
+`frames=[0], k=l=0` was extended to 512 further steps: it again reached the
+horizon with no right-branch selection or leaf cap, at 7,603 leaves. This
+suggests the tested LO path may keep servicing the saved tower while starving
+the body. It is finite evidence, not an infinite-starvation theorem and not a
+general obstruction to archive traversal.
+
+## Existing alternatives and their boundaries
+
+- **Nested passive frames.** `S r (S label body)` is an injective syntactic
+  storage shell. Lean proves reductions lift through it when stored fields
+  are normal, and that any step remaining within this frame shape changes only
+  `body`. It protects data but does not itself update either stored field.
+- **Two-rail continuation frames.** The one-marker continuation grammar
+  covered 351 candidates and 123,201 ordered pairs, with counters 0, 1, and 2
+  under 64 head steps and 1,024 leaves. It found no fixed-arity,
+  `S (p r) (q r)`, equal-rail, or reversed-field decoder. This is bounded
+  evidence for that grammar only.
+- **Church-like tower iterators.** Lean proves the positive predecessor
+  iterator and the distinct zero residual for arbitrary indices and
+  continuations. With the tested S continuation, the positive branch dispatches
+  the predecessor to two continuation calls; the zero branch has a different
+  residual and the current results give no common decoded machine state.
+
+These routes establish exact primitives and limited data preservation, but
+none yet supplies increment, a reusable zero/nonzero dispatch, or a
+two-register invariant.
+
+## Next discriminating candidate
+
+During a positive countdown, `T_l` is retained both as the right active
+tower and in each newly frozen `S T_l _` frame; on reset the active pair is
+`(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
+the complete term, but the first attempted frame application activates both
+the saved tower and body, and bounded LO traces consistently select the saved
+tower first. Next prove or refute infinite LO starvation for the canonical
+`frames=[0], k=l=0` case by deriving an exact path/residual recurrence. If no
+recurrence emerges, test a different continuation that exposes the body or
+move to B03; do not enlarge the earlier continuation grammar blindly.

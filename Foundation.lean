@@ -237,6 +237,64 @@ def zFrameIter (r : Term) : ℕ → Term → Term
   | 0, t => t
   | n+1, t => zFrame r (zFrameIter r n t)
 
+theorem ztower_injective : ∀ {k l : ℕ}, zTower k = zTower l → k = l := by
+  intro k l h
+  have hsizes := congrArg leaves h
+  simp only [ztower_leaves] at hsizes
+  omega
+
+theorem ztower_ne_frame_head (k r : ℕ) :
+    zTower k ≠ app s (zTower r) := by
+  intro h
+  have hsizes := congrArg leaves h
+  simp only [leaves, ztower_leaves] at hsizes
+  omega
+
+def zConfigCode : List ℕ → ℕ → ℕ → Term
+  | [], k, l => app (zTower k) (zTower l)
+  | r :: rs, k, l => zFrame (zTower r) (zConfigCode rs k l)
+
+theorem ztower_applied_has_step (n : ℕ) (t : Term) :
+    ∃ u, Step (app (zTower n) t) u := by
+  cases n with
+  | zero => exact ⟨app (app zB t) (app zB t), Step.root zB zB t⟩
+  | succ n => exact ⟨app (app s t) (app (zTower n) t), ztower_countdown n t⟩
+
+/-- The complete archive plus active tower pair is an injective syntax-level
+configuration encoding. This does not establish that frames can be popped. -/
+theorem zConfigCode_injective {rs ss : List ℕ} {k l k' l' : ℕ}
+    (h : zConfigCode rs k l = zConfigCode ss k' l') :
+    rs = ss ∧ k = k' ∧ l = l' := by
+  induction rs generalizing ss k l k' l' with
+  | nil =>
+      cases ss with
+      | nil =>
+          simp only [zConfigCode] at h
+          injection h with hk hl
+          exact ⟨rfl, ztower_injective hk, ztower_injective hl⟩
+      | cons r ss =>
+          simp only [zConfigCode, zFrame] at h
+          injection h with hleft hright
+          exact False.elim (ztower_ne_frame_head k r hleft)
+  | cons r rs ih =>
+      cases ss with
+      | nil =>
+          simp only [zConfigCode, zFrame] at h
+          injection h with hleft hright
+          exact False.elim (ztower_ne_frame_head k' r hleft.symm)
+      | cons r' ss =>
+          simp only [zConfigCode, zFrame] at h
+          injection h with hleft hbody
+          injection hleft with _ hr
+          have hindex := ztower_injective hr
+          rcases ih hbody with ⟨hlist, hleftIndex, hrightIndex⟩
+          have hfront : r :: rs = r' :: ss := by simp [hindex, hlist]
+          exact ⟨hfront, ⟨hleftIndex, hrightIndex⟩⟩
+
+#print axioms ztower_injective
+#print axioms ztower_ne_frame_head
+#print axioms zConfigCode_injective
+
 #print axioms normal_leaf
 #print axioms normal_one
 #print axioms normal_two
@@ -288,9 +346,43 @@ theorem zconfig_has_step {t : Term} (hc : ZConfig t) : ∃ u, Step t u := by
     obtain ⟨u,hs⟩ := ih
     exact ⟨_, Step.right _ hs⟩
 
+theorem zConfigCode_is_zconfig (rs : List ℕ) (k l : ℕ) :
+    ZConfig (zConfigCode rs k l) := by
+  induction rs with
+  | nil => exact ZConfig.active k l
+  | cons r rs ih => exact ZConfig.wrap r ih
+
+theorem zConfigCode_has_step (rs : List ℕ) (k l : ℕ) :
+    ∃ u, Step (zConfigCode rs k l) u :=
+  zconfig_has_step (zConfigCode_is_zconfig rs k l)
+
+/-- Applying a frozen frame duplicates its argument into both the stored
+tower and the body. For an encoded body, each resulting component has a
+contextual S reduction. This `Step` statement does not specify which path LO
+selects. -/
+theorem zConfigCode_frame_application_exposes_two_steps
+    (r : ℕ) (rs : List ℕ) (k l : ℕ) (a : Term) :
+    ∃ u v,
+      let target := app (app (zTower r) a) (app (zConfigCode rs k l) a)
+      Step (app (zFrame (zTower r) (zConfigCode rs k l)) a) target ∧
+        Step target (app u (app (zConfigCode rs k l) a)) ∧
+        Step target (app (app (zTower r) a) (app v a)) := by
+  let code := zConfigCode rs k l
+  let target := app (app (zTower r) a) (app code a)
+  have hframe : Step (app (zFrame (zTower r) code) a) target := by
+    exact Step.root (zTower r) code a
+  obtain ⟨u, hu⟩ := ztower_applied_has_step r a
+  obtain ⟨v, hv⟩ := zConfigCode_has_step rs k l
+  refine ⟨u, v, ?_, ?_⟩
+  · simpa [code, target] using hframe
+  · constructor
+    · simpa [code, target] using Step.left (app code a) hu
+    · simpa [code, target] using Step.right (app (zTower r) a) (Step.left a hv)
+
 #print axioms normal_args_root_unique
 #print axioms zconfig_step_closed
 #print axioms zconfig_has_step
+#print axioms zConfigCode_frame_application_exposes_two_steps
 
 
 theorem steps_trans {a b c : Term} (h : Steps a b) (k : Steps b c) :
@@ -326,7 +418,16 @@ theorem ztower_counter_macro (k l : ℕ) :
         (Steps.next (ztower_countdown k (zTower l))
           (steps_right (app s (zTower l)) ih))
 
+theorem ztower_counter_macro_has_injective_code (k l : ℕ) :
+    zFrameIter (zTower l) k
+      (app (zTower (l+1)) (zTower (l+1))) =
+        zConfigCode (List.replicate k l) (l+1) (l+1) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [zFrameIter, zFrame, zConfigCode, List.replicate, ih]
+
 #print axioms ztower_counter_macro
+#print axioms ztower_counter_macro_has_injective_code
 
 /-- One countdown/reset step leaves different observable output shapes in the
     zero and positive cases. This is a branch signal, not yet a dispatcher. -/
@@ -338,8 +439,20 @@ theorem ztower_zero_succ_outputs_ne (k l : ℕ) :
   simp only [leaves, ztower_leaves] at hsizes
   omega
 
+/-! The raw active-pair interpretation `(left tower, right tower)` does not
+preserve the right coordinate at the zero reset. This rules out that direct
+two-register reading; an archive-aware or different decoder is still open. -/
+theorem ztower_reset_does_not_preserve_right_rail (l : ℕ) :
+    app (zTower (l+1)) (zTower (l+1)) ≠
+      app (zTower (l+1)) (zTower l) := by
+  intro h
+  have hsizes := congrArg leaves h
+  simp only [leaves, ztower_leaves] at hsizes
+  omega
+
 #print axioms ztower_leaves
 #print axioms ztower_zero_succ_outputs_ne
+#print axioms ztower_reset_does_not_preserve_right_rail
 
 theorem independent_pair {a b c d : Term} (ha : Steps a b) (hc : Steps c d) :
     Steps (app (app s a) c) (app (app s b) d) :=
