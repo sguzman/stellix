@@ -76,13 +76,14 @@ The pinned Rust example `search/examples/b02_archive_reactivation.rs` checks
 `S` as the frame argument. In all cases the immediate LO redexes include the
 saved-tower side and a redex under the encoded-body side; strict LO selects
 the saved-tower side first. All 18 traces then reached 32 further LO steps
-without selecting the right/body branch, normalizing, or hitting the
-2,000,000-leaf cap; final sizes ranged from 221 to 289 leaves. A focused case
-`frames=[0], k=l=0` was extended to 512 further steps: it again reached the
-horizon with no right-branch selection or leaf cap, at 7,603 leaves. This
-suggests the tested LO path may keep servicing the saved tower while starving
-the body. It is finite evidence, not an infinite-starvation theorem and not a
-general obstruction to archive traversal.
+without a selected address beginning with `R`, normalizing, or hitting the
+2,000,000-leaf cap; final sizes ranged from 221 to 289 leaves. Some
+contractions were at the root, so the body was not necessarily unchanged. A
+focused case `frames=[0], k=l=0` was extended to 512 further steps: it again
+reached the horizon with no selected address beginning with `R` or leaf cap,
+at 7,603 leaves. This is bounded evidence that LO postpones contractions
+inside the body while frame computation proceeds, not an infinite-starvation
+theorem or a general obstruction to archive traversal.
 
 ## Existing alternatives and their boundaries
 
