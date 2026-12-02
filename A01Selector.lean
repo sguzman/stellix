@@ -40,6 +40,38 @@ inductive HeadSteps : Tpl → Tpl → Prop where
   | refl (t : Tpl) : HeadSteps t t
   | next {a b c : Tpl} : HeadStep a b → HeadSteps b c → HeadSteps a c
 
+/-- A head-path step annotated with the root-priority side conditions needed
+to certify it as leftmost-outermost. -/
+inductive HeadStepSafe : Tpl → Tpl → Prop where
+  | root (x y z : Tpl) :
+      HeadStepSafe (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Tpl} (r : Tpl) :
+      (∀ x y z, app a r ≠ app (app (app s x) y) z) →
+      HeadStepSafe a b → HeadStepSafe (app a r) (app b r)
+
+inductive HeadStepsSafe : Tpl → Tpl → Prop where
+  | refl (t : Tpl) : HeadStepsSafe t t
+  | next {a b c : Tpl} : HeadStepSafe a b → HeadStepsSafe b c →
+      HeadStepsSafe a c
+
+theorem headStepSafe_to_headStep {a b : Tpl} (h : HeadStepSafe a b) :
+    HeadStep a b := by
+  induction h with
+  | root x y z => exact HeadStep.root x y z
+  | left r _ hs ih => exact HeadStep.left r ih
+
+theorem headStepsSafe_to_headSteps {a b : Tpl} (h : HeadStepsSafe a b) :
+    HeadSteps a b := by
+  induction h with
+  | refl t => exact HeadSteps.refl t
+  | next hs ht ih => exact HeadSteps.next (headStepSafe_to_headStep hs) ih
+
+theorem headStepsSafe_trans {a b c : Tpl} (h : HeadStepsSafe a b)
+    (k : HeadStepsSafe b c) : HeadStepsSafe a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact HeadStepsSafe.next hs (ih k)
+
 /-- Full contextual S rewriting over trees with inert hole constants. -/
 inductive Step : Tpl → Tpl → Prop where
   | root (x y z : Tpl) :
@@ -94,6 +126,25 @@ theorem selector_positive_trace (k : Nat) :
       (HeadStep.root (hole 1) (app (tower k) (hole 1)) U)
   exact HeadSteps.next h1 (HeadSteps.next h2 (HeadSteps.next h3 (HeadSteps.refl _)))
 
+theorem selector_positive_safe_trace (k : Nat) :
+    HeadStepsSafe (select (k + 1)) (positiveResidual k) := by
+  have h1 : HeadStepSafe (select (k + 1))
+      (app (app (tower (k + 1)) (hole 1)) U) := by
+    exact HeadStepSafe.root (tower (k + 1)) (hole 0) (hole 1)
+  have h2 : HeadStepSafe (app (app (tower (k + 1)) (hole 1)) U)
+      (app (app (app s (hole 1)) (app (tower k) (hole 1))) U) := by
+    apply HeadStepSafe.left U
+    · intro x y z h
+      simp [tower, B] at h
+    · exact HeadStepSafe.root s (tower k) (hole 1)
+  have h3 : HeadStepSafe
+      (app (app (app s (hole 1)) (app (tower k) (hole 1))) U)
+      (positiveResidual k) := by
+    simpa [positiveResidual] using
+      (HeadStepSafe.root (hole 1) (app (tower k) (hole 1)) U)
+  exact HeadStepsSafe.next h1 (HeadStepsSafe.next h2
+    (HeadStepsSafe.next h3 (HeadStepsSafe.refl _)))
+
 theorem selector_zero_trace : HeadSteps (select 0) zeroResidual := by
   let q1 := app (app A (hole 1)) U
   let q2 := app (app (app B (hole 1)) (app B (hole 1))) U
@@ -124,6 +175,46 @@ theorem selector_zero_trace : HeadSteps (select 0) zeroResidual := by
     exact HeadStep.root U (app (hole 1) U) Z
   exact HeadSteps.next h1 (HeadSteps.next h2 (HeadSteps.next h3
     (HeadSteps.next h4 (HeadSteps.next h5 (HeadSteps.next h6 (HeadSteps.refl _))))))
+
+theorem selector_zero_safe_trace : HeadStepsSafe (select 0) zeroResidual := by
+  let q1 := app (app A (hole 1)) U
+  let q2 := app (app (app B (hole 1)) (app B (hole 1))) U
+  let q3 := app (app (app s (app B (hole 1)))
+      (app (hole 1) (app B (hole 1)))) U
+  let q4 := app (app (app B (hole 1)) U) Z
+  let q5 := app (app (app s U) (app (hole 1) U)) Z
+  have h1 : HeadStepSafe (select 0) q1 := by
+    simpa [select, tower, A, B, U, q1] using
+      (HeadStepSafe.root A (hole 0) (hole 1))
+  have h2 : HeadStepSafe q1 q2 := by
+    apply HeadStepSafe.left U
+    · intro x y z h
+      dsimp [q1, A, B] at h
+      cases h
+    · exact HeadStepSafe.root B B (hole 1)
+  have h3 : HeadStepSafe q2 q3 := by
+    apply HeadStepSafe.left U
+    · intro x y z h
+      dsimp [q2, B] at h
+      cases h
+    · exact HeadStepSafe.root s (hole 1) (app B (hole 1))
+  have h4 : HeadStepSafe q3 q4 := by
+    dsimp [q3, q4]
+    simpa [Z, U, B] using
+      (HeadStepSafe.root (app B (hole 1))
+        (app (hole 1) (app B (hole 1))) U)
+  have h5 : HeadStepSafe q4 q5 := by
+    apply HeadStepSafe.left Z
+    · intro x y z h
+      dsimp [q4, B] at h
+      cases h
+    · exact HeadStepSafe.root s (hole 1) U
+  have h6 : HeadStepSafe q5 zeroResidual := by
+    dsimp [q5, zeroResidual]
+    exact HeadStepSafe.root U (app (hole 1) U) Z
+  exact HeadStepsSafe.next h1 (HeadStepsSafe.next h2 (HeadStepsSafe.next h3
+    (HeadStepsSafe.next h4 (HeadStepsSafe.next h5
+      (HeadStepsSafe.next h6 (HeadStepsSafe.refl _))))))
 
 theorem selector_zero_trace_substitutes (σ : Nat → Tpl) :
     HeadSteps (substitute σ (select 0)) (substitute σ zeroResidual) :=
@@ -170,6 +261,66 @@ def spineArgs : Tpl → List Tpl
   | .s => []
   | .hole _ => []
   | .app l r => spineArgs l ++ [r]
+
+def spineHead : Tpl → Tpl
+  | .app l _ => spineHead l
+  | t => t
+
+theorem spineHead_substitute_eq_s {t : Tpl} (σ : Nat → Tpl)
+    (h : spineHead t = s) : spineHead (substitute σ t) = s := by
+  induction t with
+  | s => rfl
+  | hole i => cases h
+  | app l r ih => exact ih (by simpa [spineHead] using h)
+
+theorem spineArgs_substitute_head_s {t : Tpl} (σ : Nat → Tpl)
+    (h : spineHead t = s) :
+    spineArgs (substitute σ t) = (spineArgs t).map (substitute σ) := by
+  induction t with
+  | s => rfl
+  | hole i => cases h
+  | app l r ih =>
+      simp [spineArgs, substitute, ih (by simpa [spineHead] using h)]
+
+theorem headStepSafe_spine_head {a b : Tpl} (h : HeadStepSafe a b) :
+    spineHead a = s := by
+  induction h with
+  | root x y z => rfl
+  | left r hroot hs ih => exact ih
+
+theorem headStepSafe_spine_arity {a b : Tpl} (h : HeadStepSafe a b) :
+    3 ≤ (spineArgs a).length := by
+  induction h with
+  | root x y z => simp [spineArgs]
+  | left r hroot hs ih => simp [spineArgs]; omega
+
+theorem headStepSafe_substitute {a b : Tpl} (h : HeadStepSafe a b)
+    (σ : Nat → Tpl) :
+    HeadStepSafe (substitute σ a) (substitute σ b) := by
+  induction h with
+  | root x y z => exact HeadStepSafe.root _ _ _
+  | left r hroot hs ih =>
+      rename_i aa bb
+      apply HeadStepSafe.left (substitute σ r)
+      · intro x y z heq
+        have hlen := congrArg (fun t => (spineArgs t).length) heq
+        have hhead : spineHead (app aa r) = s := by
+          simpa [spineHead] using headStepSafe_spine_head hs
+        change (spineArgs (substitute σ (app aa r))).length =
+          (spineArgs (app (app (app s x) y) z)).length at hlen
+        rw [spineArgs_substitute_head_s σ hhead] at hlen
+        simp [spineArgs, List.length_map] at hlen
+        have harity := headStepSafe_spine_arity hs
+        omega
+      · exact ih
+
+theorem headStepsSafe_substitute {a b : Tpl} (h : HeadStepsSafe a b)
+    (σ : Nat → Tpl) :
+    HeadStepsSafe (substitute σ a) (substitute σ b) := by
+  induction h with
+  | refl t => exact HeadStepsSafe.refl (substitute σ t)
+  | next hs ht ih =>
+      exact HeadStepsSafe.next (headStepSafe_substitute hs σ) ih
 
 theorem zero_call_signature :
     spineArgs zeroResidual =
@@ -351,6 +502,38 @@ theorem selector_positive_adapter_trace (k : Nat) :
       (HeadStep.root s adapterU (adapterV k))
   exact head_steps_trans h0 (HeadSteps.next h1 (HeadSteps.refl _))
 
+theorem selector_positive_adapter_safe_trace (k : Nat) :
+    HeadStepsSafe (substitute adapterSubstitution (select (k + 1)))
+      (positiveAdapterConfig k) := by
+  have h0 : HeadStepsSafe
+      (substitute adapterSubstitution (select (k + 1)))
+      (substitute adapterSubstitution (positiveResidual k)) :=
+    headStepsSafe_substitute (selector_positive_safe_trace k) adapterSubstitution
+  have h1 : HeadStepSafe (substitute adapterSubstitution (positiveResidual k))
+      (positiveAdapterConfig k) := by
+    simpa [substitute, adapterSubstitution, positiveResidual, B, U,
+      adapterU, adapterV, positiveAdapterConfig, tower_substitution_invariant] using
+      (HeadStepSafe.root s adapterU (adapterV k))
+  exact headStepsSafe_trans h0 (HeadStepsSafe.next h1 (HeadStepsSafe.refl _))
+
+theorem selector_zero_adapter_safe_trace :
+    HeadStepsSafe (substitute adapterSubstitution (select 0))
+      zeroAdapterConfig := by
+  have h0 : HeadStepsSafe (substitute adapterSubstitution (select 0))
+      (substitute adapterSubstitution zeroResidual) :=
+    headStepsSafe_substitute selector_zero_safe_trace adapterSubstitution
+  have h1 : HeadStepSafe (substitute adapterSubstitution zeroResidual)
+      (app (app B adapterW) (app adapterZ adapterW)) := by
+    simpa [substitute, adapterSubstitution, zeroResidual, B, U, Z,
+      adapterU, adapterZ, adapterW] using
+      (HeadStepSafe.root B adapterZ adapterW)
+  have h2 : HeadStepSafe
+      (app (app B adapterW) (app adapterZ adapterW)) zeroAdapterConfig := by
+    simpa [B, zeroAdapterConfig] using
+      (HeadStepSafe.root s adapterW (app adapterZ adapterW))
+  exact headStepsSafe_trans h0
+    (HeadStepsSafe.next h1 (HeadStepsSafe.next h2 (HeadStepsSafe.refl _)))
+
 theorem zero_adapter_arity : (spineArgs zeroAdapterConfig).length = 2 := by
   rfl
 
@@ -461,6 +644,27 @@ inductive LOSteps : Tpl → Tpl → Prop where
   | refl (t : Tpl) : LOSteps t t
   | next {a b c : Tpl} : LOStep a b → LOSteps b c → LOSteps a c
 
+theorem headStepSafe_to_loStep {a b : Tpl} (h : HeadStepSafe a b) :
+    LOStep a b := by
+  induction h with
+  | root x y z => exact LOStep.root x y z
+  | left r hroot hs ih => exact LOStep.left r hroot ih
+
+theorem headStepsSafe_to_loSteps {a b : Tpl} (h : HeadStepsSafe a b) :
+    LOSteps a b := by
+  induction h with
+  | refl t => exact LOSteps.refl t
+  | next hs ht ih => exact LOSteps.next (headStepSafe_to_loStep hs) ih
+
+theorem selector_positive_adapter_lo_trace (k : Nat) :
+    LOSteps (substitute adapterSubstitution (select (k + 1)))
+      (positiveAdapterConfig k) :=
+  headStepsSafe_to_loSteps (selector_positive_adapter_safe_trace k)
+
+theorem selector_zero_adapter_lo_trace :
+    LOSteps (substitute adapterSubstitution (select 0)) zeroAdapterConfig :=
+  headStepsSafe_to_loSteps selector_zero_adapter_safe_trace
+
 theorem passiveRegisterFrame_lo_step {register a b : Tpl}
     (hn : NoRedex register) (h : LOStep a b) :
     LOStep (passiveRegisterFrame register a) (passiveRegisterFrame register b) := by
@@ -480,6 +684,22 @@ theorem passiveRegisterFrame_lo_steps {register a b : Tpl}
   induction h with
   | refl t => exact LOSteps.refl _
   | next hs ht ih => exact LOSteps.next (passiveRegisterFrame_lo_step hn hs) ih
+
+theorem selector_positive_adapter_framed_lo_trace (register : Tpl)
+    (hn : NoRedex register) (k : Nat) :
+    LOSteps
+      (passiveRegisterFrame register
+        (substitute adapterSubstitution (select (k + 1))))
+      (passiveRegisterFrame register (positiveAdapterConfig k)) :=
+  passiveRegisterFrame_lo_steps hn (selector_positive_adapter_lo_trace k)
+
+theorem selector_zero_adapter_framed_lo_trace (register : Tpl)
+    (hn : NoRedex register) :
+    LOSteps
+      (passiveRegisterFrame register
+        (substitute adapterSubstitution (select 0)))
+      (passiveRegisterFrame register zeroAdapterConfig) :=
+  passiveRegisterFrame_lo_steps hn selector_zero_adapter_lo_trace
 
 theorem zero_adapter_no_register : occurrences 2 zeroAdapterConfig = 0 := by
   simp [zeroAdapterConfig, adapterZ, adapterW, adapterU, B, occurrences]
@@ -522,6 +742,15 @@ theorem framed_adapter_config_injective :
 
 #print axioms selector_positive_trace
 #print axioms selector_zero_trace
+#print axioms selector_positive_safe_trace
+#print axioms selector_zero_safe_trace
+#print axioms headStepSafe_substitute
+#print axioms selector_positive_adapter_safe_trace
+#print axioms selector_zero_adapter_safe_trace
+#print axioms selector_positive_adapter_lo_trace
+#print axioms selector_zero_adapter_lo_trace
+#print axioms selector_positive_adapter_framed_lo_trace
+#print axioms selector_zero_adapter_framed_lo_trace
 #print axioms head_steps_are_s_steps
 #print axioms selector_zero_trace_substitutes
 #print axioms selector_positive_trace_substitutes

@@ -74,16 +74,20 @@ retained the exact $T_m$ field, and reached $F_{T_m}(C_0)$ in eight steps for
 $n=0$ or $F_{T_m}(C_k)$ in four steps for positive $n$. The body leaf counts
 were $61$, $24$, and $28$ for $n=0,1,2$.
 
-The Lean file proves that each tower $T_m$ has no S redex and defines a strict
-leftmost-outermost step relation: a root redex blocks descent, and the right
-child is entered only after the left child is normal. It proves that any step
-in a body lifts through the outer frame when the register is normal. The
-existing selector traces have not yet been shown to satisfy this strict
-relation for arbitrary counters; the older head-path relation alone does not
-establish that priority. Thus the nine Rust executions are empirical
-leftmost-outermost evidence, while the formal result currently establishes
-contextual lifting only. Uniform instruction semantics, composition and
-halting reflection remain open.
+The Lean file defines a strict leftmost-outermost step relation: a root redex
+blocks descent, and the right child is entered only after the left child is
+normal. It proves that each selector head-path step carries the root-priority
+condition and that this condition survives the adapter substitution. The key
+invariant is that a reducible head path has head $S$ and at least three spine
+arguments; wrapping its left side adds an argument and cannot create a new
+root redex. Thus the zero and every positive adapter trace are formal
+leftmost-outermost traces, and they lift through $F_R$ for every normal
+register $R$. The generic frame-lifting lemmas are axiom-free; the framed
+selector traces depend on standard Lean axioms \texttt{propext} and
+\texttt{Quot.sound} through their current syntax proof dependencies, with no
+\texttt{sorryAx}. The nine Rust executions remain independent finite checks.
+Uniform instruction semantics, composition and halting reflection remain
+open.
 
 The framed decoder is an injective encoding on valid configurations. Its
 payload tag is either zero or positive $k$, represented by $C_0$ or $C_{k+1}$;

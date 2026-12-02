@@ -1,0 +1,81 @@
+# A03 — instruction synthesis, initial continuation probe
+
+Status: active, 2026-12-01. A02 is closed at its restricted macro-interface
+criterion; this note begins A03 and does not claim a Minsky instruction.
+
+## Verified A02 boundary
+
+`A01Selector.lean` now defines a strict root-priority `LOStep`. Its
+`HeadStepSafe` relation records the root guard needed at every left-spine
+descent. A head-`S`, at-least-three-spine-arguments invariant proves those
+guards survive arbitrary substitution. Lean proves both adapter traces after
+the `S` / `S S` continuation substitution as strict `LOSteps`, then lifts
+them through `F_r(t) = S r t` for every `r` with a `NoRedex` certificate.
+The trace returns the exact zero payload or the positive predecessor payload;
+the frame retains its literal register field. This is a quantified
+one-register conditional-decrement selector, not a full machine instruction.
+
+The generic frame-lifting lemmas are axiom-free. The final framed selector
+traces report `propext` and `Quot.sound` through the current proof
+dependencies; there is no `sorryAx`. The checked command was:
+
+```sh
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/A01Selector.lean'
+```
+
+## First A03 hypothesis: self-dispatch decrement
+
+Let the A02 macro be `S T_n S (S S)`. Append one common closed S-tree
+continuation `z`, obtaining `S T_n S (S S) z`. Search for a later dispatch
+state on the leftmost-outermost trace:
+
+```text
+zero:     S T_0     a0 b0
+positive: S T_(n-1) a+ b+
+```
+
+The pair `(a0,b0)` must be fixed on the zero input, `(a+,b+)` fixed for all
+positive inputs, and the two pairs must differ. A hit would be a small
+conditional-decrement self-loop with branch-specific control continuations.
+This tests one concrete A03 calling convention; it is not a complete program
+encoding or proof of instruction composition.
+
+The Rust example
+`search/examples/a03_decrement_continuation.rs` enumerates all 65 closed
+binary S-trees with one through six leaves as `z`. For each candidate it
+checks inputs `n=0..4`, scans strict leftmost-outermost steps for the next
+exact `S T_k a b` dispatch with the expected counter, and requires stable
+continuation pairs on each branch. Caps are 4,096 reductions and 65,536 leaves
+per trace. The pinned local `.#search` Nix shell compiled and ran it. Result:
+
+```text
+a03_self_dispatch_decrement_candidates=65 max_leaves=6 inputs=0..4
+expected_next_counter=0_or_n_minus_1 step_cap=4096 leaf_cap=65536
+exact_branch_pair_hits=0 resolved_nonhits=65 unresolved_step_cap=0
+unresolved_leaf_cap=0
+```
+
+The corrected observer stops at the first exact three-argument S-headed
+dispatch, regardless of its counter field, then compares that field literally
+with the required tower. It never skips a wrong counter in search of a later
+match. All 65 candidates were resolved as nonhits, with no step or leaf cap
+hit. Thus this bounded grammar has no common continuation producing the
+specified self-dispatch decrement on inputs 0..4; it is not a general
+impossibility result. For controls `z=S`, `z=S S`, and `z=T_0`, a next
+dispatch appeared after 8 steps at zero and 4 steps on inputs 1 and 2, but its
+counter field did not equal the required `T_0` / `T_(n-1)`.
+
+An earlier observer only recognized counters through `T_4` and continued past
+unrecognized dispatches; its all-cap output is superseded and must not be used
+as evidence. The committed code and this note preserve the corrected run; do
+not repeat the same bounds. The next probe should change the representation or
+use the symbolic/hash-consed engine, not rerun this tree grammar.
+
+## Next concrete action
+
+Keep A03 active. Inspect the continuation trees' exact LO traces with the
+existing hash-consed symbolic engine and test a frame that carries the program
+label separately from the active tower counter. Seek one successor and one
+conditional-decrement macro with an explicit backward control edge. Preserve
+the present result as a cap-limited probe; it proves neither impossibility nor
+non-universality.

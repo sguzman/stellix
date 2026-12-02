@@ -1,7 +1,9 @@
 # A02 — continuation call convention, initial audit
 
-Status: active, 2026-12-01. This is a first exact interface audit, not a
-completed Minsky instruction.
+Status: verified-restricted, 2026-12-01. A02 establishes a quantified
+one-register conditional-decrement selector with strict leftmost-outermost
+traces. It does not establish instruction composition or universality; those
+are A03/A04 obligations.
 
 ## Selector interface inherited from A01
 
@@ -158,15 +160,29 @@ control for all nine cases: eight steps for `n=0`, four for `n=1,2`; the outer
 frame remained `S T_m body` with spine arity 2 and the exact `T_m` term in the
 register field. This is the first concrete passive-register calling
 convention for the selector. The Lean theorem certifies a full contextual
-reduction path, while the current direct leftmost-outermost audit is finite;
-a general strategy correspondence and a uniform machine instruction remain
-open. The branch payloads are exactly `zeroAdapterConfig` or
+reduction path, while the earlier direct evaluator comparison covered only
+nine closed cases. The branch payloads are exactly `zeroAdapterConfig` or
 `positiveAdapterConfig k`, so the existing leaf discriminator and embedded
 `T_k` formula remain available to a decoder.
 
-### Next A02 question
+The formal strategy gap is now closed for this adapter macro. `LOStep` gives
+root redexes priority, descends left before right, and permits right descent
+only when the left subtree is normal. `HeadStepSafe` annotates each left-spine
+step with the root-priority guard. Its substitution theorem uses the invariant
+that every such source has head `S` and at least three spine arguments; a left
+frame adds another argument, so substitutions cannot turn that context into a
+new root redex. Lean proves both adapter traces (zero and every positive `k`)
+as `LOSteps`, and lifts them through `F_r` for every `r` with a `NoRedex`
+certificate. The generic frame lifting is axiom-free; the selector framed
+traces report `propext` and `Quot.sound` through the current syntax/leaf proof
+dependencies, with no `sorryAx`. In particular this applies to every tower
+register using `tower_no_redex`.
 
-Formalize that this macro's chosen head steps coincide with fixed
-leftmost-outermost reduction when the register field is a normal tower. Then
-use the injective frame decoder to carry the exact A02-1 traces into subsequent
-instruction synthesis; do not enlarge the closed-term leaf census.
+### A02 disposition and next campaign
+
+The exact macro and decoder are recorded. A03 now tests whether one common
+continuation routes zero and positive results to a self-dispatching decrement
+state; the first bounded attempt is recorded in
+`A03_INSTRUCTION_SYNTHESIS.md`. Increment, program labels, instruction
+composition and halting reflection remain open. Do not enlarge the closed-term
+leaf census.
