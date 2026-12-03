@@ -401,6 +401,110 @@ theorem archiveActive_positive_frame_nested_endpoint_shift_lo (level : Nat)
     loSteps_trans houter' (loSteps_trans hpayload'
       (loSteps_trans hactivate' hzero'))
 
+/-- Two ten-step shifts expose the B-predecessor of the original payload.
+All intermediate endpoint data are retained in order before the caller's
+suffix. -/
+theorem archiveActive_positive_frame_two_endpoint_shifts_lo (level : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app (tower (level + 2)) frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let intermediate := app (app (tower 0) payload) tail
+    let predecessor := app (app (tower (level + 1)) frame) tail
+    let firstArg := app B payload
+    let nestedSeed := app (tower 1) tail
+    let nestedTail := towerZeroIteratorTail tail nestedSeed
+    let nestedEvent := app (app tail nestedSeed) nestedTail
+    let nextSeed := app (tower 1) firstArg
+    let nextTail := towerZeroIteratorTail firstArg nextSeed
+    let nextEvent := app (app firstArg nextSeed) nextTail
+    let nextPredecessor := app (app (tower (level + 1)) frame) firstArg
+    LOSteps
+      (applyLOArguments (app (app seed tail) event) suffix)
+      (applyLOArguments (app (app nextSeed nextTail) nextEvent)
+        (nextPredecessor :: seed :: nestedTail ::
+          (app (app (tower 0) tail) nestedTail) :: nestedEvent ::
+          predecessor :: intermediate :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app (tower (level + 2)) frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let intermediate := app (app (tower 0) payload) tail
+  let predecessor := app (app (tower (level + 1)) frame) tail
+  let firstArg := app B payload
+  let nestedSeed := app (tower 1) tail
+  let nestedTail := towerZeroIteratorTail tail nestedSeed
+  let nestedEvent := app (app tail nestedSeed) nestedTail
+  let nextSeed := app (tower 1) firstArg
+  let nextTail := towerZeroIteratorTail firstArg nextSeed
+  let nextEvent := app (app firstArg nextSeed) nextTail
+  let nextPredecessor := app (app (tower (level + 1)) frame) firstArg
+  have hfirst := archiveActive_positive_frame_endpoint_shift_lo level suffix
+  have hsecond := archiveActive_positive_frame_nested_endpoint_shift_lo
+    level firstArg seed (predecessor :: intermediate :: event :: suffix)
+  simpa [frame, payload, seed, tail, event, intermediate, predecessor,
+    firstArg, nestedSeed, nestedTail, nestedEvent, nextSeed, nextTail,
+    nextEvent, nextPredecessor, archiveActive, towerZeroIteratorTail, B,
+    applyLOArguments, List.cons_append, List.append_assoc] using
+    loSteps_trans hfirst hsecond
+
+/-- Once the endpoint payload is `B payload`, four strict-LO contractions
+consume its two S layers. The original payload remains duplicated in the
+third argument, with every retained suffix untouched. -/
+theorem archiveActive_zero_endpoint_BP_four_lo (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let event := app (app q seed) tail
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    LOSteps
+      (applyLOArguments (app (app seed tail) event) suffix)
+      (applyLOArguments
+        (app (app (app tail middle) copiedMiddle) event) suffix) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let event := app (app q seed) tail
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  have hiterate := archiveTower_positive_iterator_suffix_lo 0 q tail
+    (event :: suffix)
+  have hfirst := s_continuation_push_suffix_lo s payload tail
+    (middle :: event :: suffix)
+  have hsecond := s_continuation_push_suffix_lo tail (app payload tail)
+    middle (event :: suffix)
+  have hiterate' :
+      LOSteps
+        (applyLOArguments (app (app seed tail) event) suffix)
+        (applyLOArguments (app (app q tail) middle) (event :: suffix)) := by
+    simpa [q, seed, event, middle, tower, B, applyLOArguments,
+      List.cons_append, List.append_assoc] using hiterate
+  have hfirst' :
+      LOSteps
+        (applyLOArguments (app (app q tail) middle) (event :: suffix))
+        (applyLOArguments
+          (app (app s tail) (app payload tail)) (middle :: event :: suffix)) := by
+    simpa [q, B, applyLOArguments, List.cons_append, List.append_assoc] using hfirst
+  have hsecond' :
+      LOSteps
+        (applyLOArguments
+          (app (app s tail) (app payload tail))
+          (middle :: event :: suffix))
+        (applyLOArguments
+          (app (app tail middle) (app (app payload tail) middle))
+          (event :: suffix)) := by
+    simpa [applyLOArguments, List.cons_append, List.append_assoc] using hsecond
+  simpa [q, seed, tail, event, middle, copiedMiddle, applyLOArguments,
+    List.cons_append, List.append_assoc] using
+      loSteps_trans hiterate' (loSteps_trans hfirst' hsecond')
+
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter
 pair is rebuilt, and three data-bearing arguments are appended to history. -/
@@ -959,6 +1063,8 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveActive_positive_frame_second_dispatch_spine_arity
 #print axioms archiveActive_positive_frame_endpoint_shift_lo
 #print axioms archiveActive_positive_frame_nested_endpoint_shift_lo
+#print axioms archiveActive_positive_frame_two_endpoint_shifts_lo
+#print axioms archiveActive_zero_endpoint_BP_four_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

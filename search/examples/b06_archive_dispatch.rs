@@ -100,6 +100,17 @@ fn spine_arity(term: &Expr) -> usize {
     arity
 }
 
+fn spine_argument_leaf_counts(term: &Expr) -> Vec<usize> {
+    let mut counts = Vec::new();
+    let mut cursor = term;
+    while let Expr::App(left, right) = cursor {
+        counts.push(leaves(right));
+        cursor = left;
+    }
+    counts.reverse();
+    counts
+}
+
 fn archive_invoke(n: usize, x: Expr) -> Expr {
     let frame = archive_frame(n);
     app(frame, app(Expr::S, x))
@@ -111,6 +122,14 @@ fn archive_frame(n: usize) -> Expr {
 
 fn archive_active(n: usize, payload: Expr) -> Expr {
     app(app(tower(n), payload.clone()), app(tower(n + 1), payload))
+}
+
+fn zero_endpoint_parts(payload: &Expr) -> (Expr, Expr, Expr, Expr) {
+    let seed = app(tower(1), payload.clone());
+    let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
+    let event = apply(payload.clone(), [seed.clone(), tail.clone()]);
+    let endpoint = app(app(seed.clone(), tail.clone()), event.clone());
+    (seed, tail, event, endpoint)
 }
 
 fn archive_payload(k: usize, frame_level: usize, seed: Expr) -> Expr {
@@ -573,5 +592,100 @@ fn main() {
     }
     println!(
         "archive_zero_endpoint_shift\tcases={endpoint_shifts}\tlo_steps=10\tnew_payload=prior_zero_tail\tretained_history_terms=3\tregister_occurrences=1"
+    );
+
+    let mut nested_endpoint_shifts = 0;
+    for level in 0..=3 {
+        let frame = archive_frame(0);
+        let payload = app(tower(level + 2), frame.clone());
+        let (seed1, tail1, event1, _) = zero_endpoint_parts(&payload);
+        let intermediate1 = apply(app(tower(0), payload.clone()), [tail1.clone()]);
+        let predecessor1 = apply(app(tower(level + 1), frame), [tail1.clone()]);
+        let first_history = [predecessor1, intermediate1, event1.clone()];
+
+        let first_arg = app(b(), payload.clone());
+        let (_, retained_tail, retained_event, _) = zero_endpoint_parts(&tail1);
+        let retained_intermediate = apply(app(tower(0), tail1.clone()), [retained_tail.clone()]);
+        let (_, _, _, endpoint2) = zero_endpoint_parts(&first_arg);
+        let predecessor2 = apply(app(tower(level + 1), archive_frame(0)), [first_arg.clone()]);
+        let expected_history = [
+            predecessor2,
+            seed1,
+            retained_tail,
+            retained_intermediate,
+            retained_event,
+            first_history[0].clone(),
+            first_history[1].clone(),
+            first_history[2].clone(),
+            passive_register.clone(),
+        ];
+        let start = apply(zero_endpoint_parts(&payload).3, [passive_register.clone()]);
+        let expected_first = apply(
+            zero_endpoint_parts(&tail1).3,
+            first_history
+                .iter()
+                .cloned()
+                .chain([passive_register.clone()]),
+        );
+        let actual_first = reduce_exactly(start.clone(), 10);
+        assert_eq!(
+            actual_first, expected_first,
+            "first endpoint shift level={level}"
+        );
+
+        let expected = apply(endpoint2, expected_history.clone());
+        let actual = reduce_exactly(actual_first, 10);
+        if actual != expected {
+            panic!(
+                "nested endpoint mismatch level={level} actual_leaves={} expected_leaves={} actual_spine={:?} expected_spine={:?} actual_register={} expected_register={}",
+                leaves(&actual), leaves(&expected),
+                spine_argument_leaf_counts(&actual),
+                spine_argument_leaf_counts(&expected),
+                occurrences(&actual, 1), occurrences(&expected, 1),
+            );
+        }
+        assert_eq!(
+            reduce_exactly(start, 20),
+            expected,
+            "20-step shift level={level}"
+        );
+        assert_eq!(occurrences(&actual, 1), 1);
+
+        let (_, tail_q, event_q, _) = zero_endpoint_parts(&first_arg);
+        let middle_q = apply(app(tower(0), first_arg.clone()), [tail_q.clone()]);
+        let copied_middle = app(app(payload.clone(), tail_q.clone()), middle_q.clone());
+        let core_four = apply(tail_q, [middle_q, copied_middle, event_q]);
+        let expected_four = apply(core_four, expected_history.clone());
+        let after_four = reduce_exactly(actual, 4);
+        assert_eq!(
+            after_four, expected_four,
+            "four-step BP endpoint level={level}"
+        );
+        println!(
+            "archive_endpoint_to_BP\tlevel={level}\tpost_20_steps_leaves={}\tpost_24_steps_leaves={}\tpost_24_spine={}\tregister_occurrences={}",
+            leaves(&expected),
+            leaves(&after_four),
+            spine_arity(&after_four),
+            occurrences(&after_four, 1),
+        );
+        if level == 0 {
+            let mut probe = after_four;
+            for offset in 0..=12 {
+                let node_count = leaves(&probe);
+                println!(
+                    "archive_BP_followup\tstep={offset}\tleaves={node_count}\tspine={}\tregister_occurrences={}",
+                    spine_arity(&probe),
+                    occurrences(&probe, 1),
+                );
+                if offset == 12 || node_count > 250_000 {
+                    break;
+                }
+                probe = lo_step(&probe).expect("expected follow-up LO contraction");
+            }
+        }
+        nested_endpoint_shifts += 1;
+    }
+    println!(
+        "archive_nested_endpoint_shift\tcases={nested_endpoint_shifts}\tcomposed_lo_steps=20\tnew_payload=B_P\tregister_occurrences=1"
     );
 }

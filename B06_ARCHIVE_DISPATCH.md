@@ -174,11 +174,24 @@ generated history terms. Both path audits are `[propext, Quot.sound]`.
 Rust matched nine instances for levels 1–9, preserving the passive marker
 exactly once.
 
-This extends the endpoint grammar for one selected transition. In the direct
-case the next payload is the tower-zero iterator tail `B P`, which is not of
-the current positive archived-frame payload form. The nested theorem applies
-when the payload already has two stored arguments, but no closed machine
-grammar, history decoder, or arbitrary-reduction safety follows.
+For this `P`, the direct tail is
+`U = P (B P) (T_1 P)`. It has the exact nested shape required by the second
+theorem, with first argument `B P` and second argument `T_1 P`. Composing the
+two Lean results gives a 20-step theorem from `Z(P)` to `Z(B P)`, retaining
+the three first-shift history terms and the five nested-shift terms, all
+before an arbitrary external suffix. The composition
+`archiveActive_positive_frame_two_endpoint_shifts_lo` audits to
+`[propext, Quot.sound]`; Rust matches it for four frame levels.
+
+The `B P` endpoint then has a generic four-step LO path. With
+`Q=B P`, `R` its zero-iterator tail, `M=T_0 Q R`, and `E=Q (T_1 Q) R`, the
+core becomes `R M ((P R) M) E`, preserving any suffix. Lean proves
+`archiveActive_zero_endpoint_BP_four_lo` for arbitrary `P`, with the same
+axiom set. Rust matches this 24-step composite for four frame levels. A
+separate 12-step strict-LO continuation from the level-zero instance grows
+from 1,876 to 2,412 leaves and spine arity 16 to 21; the passive marker stays
+once. This bounded tail exposes no closed recurrence, decoder, or machine
+grammar, and says nothing about other reduction paths.
 
 ## Boundary and next test
 
@@ -190,8 +203,8 @@ selected dispatch and its failure to return immediately to an archive frame.
 It is not yet an instruction set: repeated transitions and their decoder are
 not shown to form a closed configuration grammar, and retained history may
 activate under other reductions. Next test a wider candidate grammar for the
-zero-iterator endpoint, especially the `B P` payload, and whether its history supports another exact
-transition. Separately probe arbitrary-reduction divergences and spurious
+state after the 24-step residual and whether its active copies support a stable
+decoder. Separately probe arbitrary-reduction divergences and spurious
 observations. No universality claim follows yet.
 
 ## Reproduction
@@ -205,17 +218,18 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; the handoff, relay, and twelve- and
-seventeen-step cycle theorems audit to `[propext, Quot.sound]`. The second-
-dispatch path has the same audit; its arity and non-frame results audit to
-`[propext]`. The Rust example matches 12 positive payload decrements in six
-contractions, four zero-boundary decrements in eleven contractions, 64
-eight-step frame handoffs, all 64 immediate follow-ups (16 nine-step zero
-relays, 48 four-step positive relays), and nine second-dispatch paths for
-levels 1--9. The passive register marker remains exactly once in every case.
-Both Rust examples passed, and targeted `rustfmt --check` passes for the
-modified dispatch example. The updated LaTeX note builds as one page without
-overfull or underfull warnings and was visually inspected. A package-wide
+The local Lean build emitted no `sorryAx`; both new endpoint-composition
+theorems audit to `[propext, Quot.sound]`. The handoff, relay, and twelve- and
+seventeen-step cycle theorems have the same audit; the second-dispatch path
+also has it, while its arity and non-frame results audit to `[propext]`. Rust
+matches 12 positive payload decrements, four zero-boundary decrements, 64
+frame handoffs and follow-ups, nine second dispatches, nine first endpoint
+shifts, and the exact 20- and 24-step composites for four frame levels. The
+additional 12-step trace at level zero remains under the explicit 250,000-leaf
+cap; its marker stays once. Both Rust examples pass, and targeted
+`rustfmt --check` passes for the modified dispatch example. The updated LaTeX
+note builds as one page without overfull or underfull warnings and was
+visually inspected. A package-wide
 `cargo fmt --check` reports formatting differences in unrelated legacy
 examples, so it is not used as the B06 formatting gate. Existing unrelated
 compiler warnings in `search/src/symbolic.rs` remain.
