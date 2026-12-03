@@ -26,13 +26,26 @@ path, or a non-normalizing readout. Do not merely raise the caps. Reopen this
 route only with a structural constraint from a concrete compiler interface,
 or a proof-derived reduction of the target family.
 
-## External context and next step
+## Native copying interface formalized
 
-The literature watch records current claims by Forage409 and cstrawberry.
-Their reported native-S construction uses data-bearing duplication in a
-controller-selected cyclic-tag simulation; it does not assert that a closed
-`G` normalizes `G f x` to the bare `f x x`. Thus this finite search neither
-reproduces nor contradicts those claims. Next work should analyze the exact
-data-copying redex interface in the pinned external theorem/source audit and
-compare it with native S contractions, without treating the controller's
-read/write work as an intrinsic S computation.
+The pinned cstrawberry source describes a live-cell term `S X (v_i X)` applied
+to a tail. The standalone module `B06NativeCopy.lean` kernel-checks the exact
+instance
+
+```text
+S X (V X) tail  ->  X tail ((V X) tail)
+```
+
+and proves both tail-bearing components can follow independent reduction
+paths. It also proves the exact leaf balance
+`leaves(output) + 1 = leaves(input) + leaves(tail)`. The two path lemmas have
+empty axiom sets; the arithmetic leaf lemma audits `[propext, Quot.sound]`.
+This is a local proof of the elementary S interface, not a replay of the
+external compiler or a claim that its controller work is intrinsic.
+
+The direct `W` search therefore remains bounded inconclusive and is narrower
+than this copying interface. Next choose small `X,V` encodings and test whether
+the pair `X tail`, `(V X) tail` can represent a valid one-instruction update
+with an explicit retained-history invariant under unrestricted S reduction.
+The result must rule out spurious observations from evolving either copy;
+do not assume the external controller's redex selection.
