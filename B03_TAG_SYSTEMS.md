@@ -105,8 +105,16 @@ this concrete two-cell queue each of the three retained terms contains the
 sentinel (`#print axioms`: `[propext, Classical.choice, Quot.sound]`). This
 rules out the direct decoder that reads the suffix entries as literal `T0` or
 `T1` symbols. The Rust trace exactly checks the second-cell path and final
-residual; it is not a theorem that no other decoder exists. Because the
-appendant candidates are continuations parameterized by the old tail, the next
-test is whether a relative decoder can interpret them as actions while keeping
-the next queue state independent of the consumed tail. If it cannot, this
-adapter should be parked and B03 should switch to a distinct representation.
+residual; it is not a theorem that no other decoder exists.
+
+There is a positive lead for a relative decoder. Let `Y := tail step`,
+`P := T0 step Y`, `U := Y P`, `V := P U`, and `W := U (B U) V`. The suffix
+is exactly the fixed three-context word `[U, W, U V W]` instantiated at `Y`.
+The Rust structural abstraction replaces each exact occurrence of `Y` by one
+fresh marker. It obtains identical three context trees for four tails:
+`Cell(T0,End)`, `Cell(T1,End)`, `Cell(T0,Cell(T1,End))`, and `End`. This agrees
+with the arbitrary-tail Lean macro, but it does not prove these contexts
+represent queue symbols or production actions. The next test is to run each
+context through the queue-cell interface and determine whether its action is
+independent of the consumed tail. If not, park this adapter and choose a
+different appendant representation.

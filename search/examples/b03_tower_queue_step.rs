@@ -113,6 +113,30 @@ fn variable_occurrences(term: &Expr, needle: u8) -> usize {
     }
 }
 
+/// The three terms left in the positive branch, parameterized by the old tail.
+fn positive_suffix(tail: Expr, step: &Expr) -> Vec<Expr> {
+    let y = app(tail, step.clone());
+    let p = apply(tower(0), [step.clone(), y.clone()]);
+    let yp = app(y.clone(), p.clone());
+    let seed = app(p, yp.clone());
+    let q = apply(yp.clone(), [app(b(), yp.clone()), seed.clone()]);
+    vec![yp.clone(), q.clone(), apply(yp, [seed, q])]
+}
+
+/// Replace every exact occurrence of `needle` by a fresh symbolic marker.
+fn abstract_subterm(term: &Expr, needle: &Expr, marker: u8) -> Expr {
+    if term == needle {
+        return Expr::Var(marker);
+    }
+    match term {
+        Expr::S | Expr::Var(_) => term.clone(),
+        Expr::App(left, right) => app(
+            abstract_subterm(left, needle, marker),
+            abstract_subterm(right, needle, marker),
+        ),
+    }
+}
+
 fn trace_n(mut term: Expr, steps: usize, label: &str) -> Expr {
     println!(
         "{label}: start leaves={} spine_args={}",
@@ -179,6 +203,31 @@ fn main() {
     assert_eq!(after_zero, after_zero_expected);
 
     let p_suffix = vec![app(y.clone(), p.clone()), tail0, step0_seed_tail];
+    assert_eq!(p_suffix, positive_suffix(tail.clone(), &step));
+    let reference_contexts = p_suffix
+        .iter()
+        .map(|term| abstract_subterm(term, &y, 10))
+        .collect::<Vec<_>>();
+    let alternate_tails = [
+        apply(Expr::S, [tower(1), end.clone()]),
+        apply(Expr::S, [tower(0), apply(Expr::S, [tower(1), end.clone()])]),
+        end.clone(),
+    ];
+    for alternate_tail in alternate_tails {
+        let alternate_y = app(alternate_tail.clone(), step.clone());
+        let alternate_suffix = positive_suffix(alternate_tail, &step);
+        let contexts = alternate_suffix
+            .iter()
+            .map(|term| abstract_subterm(term, &alternate_y, 10))
+            .collect::<Vec<_>>();
+        assert_eq!(contexts, reference_contexts);
+        assert!(contexts
+            .iter()
+            .all(|term| variable_occurrences(term, 9) == 0));
+    }
+    println!(
+        "relative-context: positive suffix factors through the active tail in all 4 tested tails"
+    );
     let archive_counts = p_suffix
         .iter()
         .map(|term| variable_occurrences(term, 9))
