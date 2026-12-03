@@ -1,0 +1,40 @@
+# B04 — active-cursor queue consumption
+
+## Local result — 2026-12-03
+
+Let `Cell(t,u) := S t u`, let `T0=A`, `T1=(S S)A`, and use the fixed step
+`q := S (S T0)`. A finite word `w : List Bool` is represented by nested cells,
+with `false` selecting T0 and `true` selecting T1. Lean theorem
+`b03_queue_word_advance_suffix_lo` proves that for every word, arbitrary
+terminal tail, and arbitrary initial argument suffix, strict LO carries the
+active head from the first cell to `tail q`. Every generated argument is kept
+in order. Each T0 cell contributes two archive arguments; each T1 cell
+contributes five, including the three additional positive-branch terms.
+Later cursor advances prepend their generated arguments before the previously
+carried suffix.
+
+The theorem composes the exact one-cell LO macros in
+`A01Selector.lean`. Both new declarations,
+`b03_queue_tag_advance_suffix_lo` and
+`b03_queue_word_advance_suffix_lo`, compile in the pinned Lean 4.33.1
+environment and audit to `[propext, Classical.choice, Quot.sound]`; no
+`sorryAx` or `trustCompiler` appears in their audit.
+
+The Rust exact-syntax trace checks every two-symbol word. Words `00`, `01`,
+`10`, `11` reach the terminal marker after respectively 12, 21, 21, and 30 LO
+steps; the final retained suffix lengths are 4, 7, 7, and 10, and final term
+sizes are 152, 474, 594, and 958 leaves. The executable check is in
+`search/examples/b03_tower_queue_step.rs`.
+
+The standalone note `paper/b04-active-cursor.tex` builds to two A4 pages in the
+pinned paper shell without overfull/underfull boxes or TeX warnings.
+
+## Limit and next step
+
+This proves finite deletion by advancing an active cursor while preserving
+garbage. It does not implement an append operation, a cyclic phase, or a tag
+production rule, so it is not a cyclic tag system or a universal machine. The
+next experiment is to construct one exact append operation at the active tail
+and test whether repeated append/advance has a closed state invariant. Preserve
+the archive suffix explicitly; do not treat it as new queue data without a
+proved decoder.

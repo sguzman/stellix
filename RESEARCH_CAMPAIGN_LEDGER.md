@@ -1,6 +1,6 @@
 # Research campaign ledger — initialized 2026-12-01
 
-Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980042cb5196c04db71d8. Owner authorized the replacement universality goal after Frontier14. Execution status: ACTIVE, B03 (intrinsic cyclic-tag discriminator and queue step). A00–A02 are verified-restricted at the evidence levels stated below; A03's exact tower-counter re-entry route and the fixed-body `A A` B02 dispatcher are parked after scoped obstructions. Alternate B02 encodings remain available. The earlier Frontier14 pause is superseded. One active mathematical campaign at a time; P14 is independent. There are 21 mathematical packages (5 A, 11 B, 5 C), plus four P14 stages. Update this table rather than reporting progress only in chat.
+Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980042cb5196c04db71d8. Owner authorized the replacement universality goal after Frontier14. Execution status: ACTIVE, B04 (finite active-cursor queue consumption and production). A00–A02 are verified-restricted at the evidence levels stated below; A03's exact tower-counter re-entry route, the fixed-body `A A` B02 dispatcher, and the bounded B03 direct-appender adapter are parked after scoped obstructions. Alternate B02 encodings remain available. The earlier Frontier14 pause is superseded. One active mathematical campaign at a time; P14 is independent. There are 21 mathematical packages (5 A, 11 B, 5 C), plus four P14 stages. Update this table rather than reporting progress only in chat.
 
 | ID | State | Evidence / dependency | Next concrete action / reopen trigger |
 |---|---|---|---|
@@ -11,8 +11,8 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | A04 | queued | A03 | Uniform Minsky simulation, no false halts; owner checkpoint for credible full solution |
 | B01 | parked (bounded grammars) | `dead-ends/B01-small-marker-adapters.md`; 527 multi-marker continuations / 277,729 ordered pairs through 5 leaves; narrower one-marker grammar through 6 leaves. Local Rust reports no common decoded frame under the listed predicates. | Reopen with a new decoder/state representation or CEGIS refinement; do not enlarge the same grammar blindly. |
 | B02 | parked (fixed-body `A A` route obstructed by QQQ) | `B02_COUNTER_ENCODINGS.md`; exact 14-step active core is Lean-proved syntactically QQQ; Waldmann's QQQ theorem gives infinite head reduction, so this body never consumes the saved suffix. Rust confirms all 53 active cores at steps 12–64 for levels 0–8 are QQQ and syntactically identical across levels. This blocks the fixed-body `A A` dispatcher only; alternate B02 encodings remain available. | Reopen only with a distinct active body or a new queue/counter decoder outside the QQQ route; do not extend the same 64-step trace. |
-| B03 | active; direct relative-context adapter parked | `B03_TAG_SYSTEMS.md`; bounded S/SS discriminator screen had zero hits. Lean proves `Cell(T0,tail)` advances in 6 strict-LO steps and `Cell(T1,tail)` in 15, with arbitrary suffixes. Exact Rust trace through `Cell(T1,Cell(T0,End))` retains the positive three-term suffix; the terms contain 2/7/12 sentinel copies and are not literal `T0`/`T1`. Lean proves sentinel dependence. Rust factors the suffix into the same three relative context trees across four tails. The three contexts are each `applyLOArguments Y pref`; a general Lean theorem and Rust traces for both old tags show their use as new queue tags replays `oldTag step (oldTail step)` before new-tail data. | The direct relative-context adapter is obstructed, not B03/CTS in general. Next synthesize a distinct tag/selector under the actual queue-cell contract; resume a cycle only with a non-replaying action. Exact Lean/Rust evidence is in the B03 dossier and current STATE entry. |
-| B04 | queued | B03 or independent gate | Queue consumption by active-cursor advancement |
+| B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
+| B04 | active | `B04_ACTIVE_CURSOR.md`; Lean theorem `b03_queue_word_advance_suffix_lo` proves for every finite T0/T1 word and arbitrary tail/archive suffix that strict LO advances the head to the terminal tail while preserving all generated terms. Axioms `[propext, Classical.choice, Quot.sound]`; Rust matches all four two-cell words at 12/21/21/30 steps. | Find and verify one native append operation at the active tail, then test an append/advance phase recurrence. Do not treat the retained suffix as new symbols without a decoder. |
 | B05 | queued | none | Eight native reduction gate cases; contrast quotient-only gate |
 | B06 | queued | none | Non-erasing compiler with explicit garbage |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
@@ -217,6 +217,27 @@ appendant. A structural decoder, another queue representation, other
 selector/tag terms, and universality remain open. This adapter is parked; next
 run selector/queue synthesis constrained by the actual cell contract. No CI or
 Frontier15 was run.
+
+## B04 active-cursor finite-word result — 2026-12-03
+
+Advanced from the bounded B03 direct-appender screen to B04. Lean defines a
+nested queue word over `T0/T1` and proves `b03_queue_word_advance_suffix_lo`:
+for every finite word, terminal tail and arbitrary carried suffix, strict LO
+reaches the terminal tail applied to the fixed step, while preserving the
+generated argument list. A zero cell adds two terms; a positive cell adds
+five. Later cell outputs precede earlier archive terms. The one-cell and
+finite-word theorem audits are both `[propext, Classical.choice, Quot.sound]`
+with no `sorryAx`/`trustCompiler`; the full A01 module compiles in pinned Lean.
+Rust matches all length-two words: 00/01/10/11 take 12/21/21/30 contractions
+and retain 4/7/7/10 suffix terms (final sizes 152/474/594/958 leaves).
+
+This establishes finite deletion by active-cursor advancement, not append,
+phase rotation, or CTS production. Next construct one native append action and
+prove an append/advance recurrence. See `B04_ACTIVE_CURSOR.md` and
+`paper/b04-active-cursor.tex`; the bounded B03 search and its reopen limits are
+in `B03_STEP_SYNTHESIS.json` and `dead-ends/B03-small-step-appender.md`.
+The B04 note compiled to two pages in the pinned paper shell without layout
+warnings.
 
 ## Existing method-obstruction references (not new results)
 

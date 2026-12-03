@@ -1,0 +1,44 @@
+{
+  "campaign": "B03",
+  "date": "2026-12-03",
+  "status": "bounded_screen_no_complete_direct_appender",
+  "queue_cell": "S tag tail",
+  "tags": {
+    "T0": "A = S (S S) (S S)",
+    "T1": "(S S) A"
+  },
+  "step_language": {
+    "grammar": "all ordered full binary pure-S trees",
+    "leaf_bounds": [1, 9],
+    "distinct_terms": 2056
+  },
+  "queue_advance_screen": {
+    "lo_step_cap": 64,
+    "term_leaf_cap": 20000,
+    "both_tags_reached_active_tail_with_step_first": 1842,
+    "nonempty_distinct_tail_relative_suffixes": 1842
+  },
+  "emitted_suffix_as_tag_probe": {
+    "inner_lo_step_cap": 16,
+    "term_leaf_cap": 50000,
+    "contexts_tested": 11221,
+    "reached_new_tail_as_head_with_step_first": 101,
+    "replayed_old_tag_as_head": 9370,
+    "reached_old_tail_as_head": 0,
+    "inconclusive": 1750,
+    "step_candidates_with_all_suffix_contexts_reaching_new_tail": 0
+  },
+  "smallest_hit": {
+    "step": "((S S) S)",
+    "tag_paths_lo_steps": [6, 5],
+    "suffix_term_counts": [2, 2],
+    "all_four_suffix_contexts_replayed_old_tag_within_inner_cap": true
+  },
+  "scope": [
+    "This rejects only direct emitted-suffix-as-appendant behavior under this cell interface, tag pair, grammar, and bounds.",
+    "The 1750 inconclusive context probes prevent a broader negative conclusion.",
+    "Alternative decoders, tag families, larger step grammars, and queue representations remain open.",
+    "No Frontier15 enumeration was performed."
+  ],
+  "source": "search/examples/b03_tower_queue_step.rs"
+}

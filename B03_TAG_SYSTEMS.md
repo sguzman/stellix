@@ -148,3 +148,31 @@ contract, seeking a genuinely distinct tag representation whose first
 internal step does not replay the consumed cell. The short LaTeX note
 `paper/b03-relative-context-replay.tex` builds to two pages in the pinned paper
 shell without layout warnings.
+
+## Bounded queue-step synthesis — 2026-12-03
+
+I varied the closed pure-S queue step while keeping `Cell(tag,tail) = S tag
+tail` and the tags `T0=A`, `T1=(S S)A` fixed. The search covered all 2,056
+ordered pure-S trees with one through nine leaves. A first-pass hit required
+both tags to reach the active tail within 64 LO contractions and a 20,000-leaf
+cap, preserve the step as the first argument, and produce different nonempty
+tail-relative suffix signatures. There were 1,842 such hits.
+
+I then tested every emitted suffix term as the tag of a fresh queue cell,
+embedding the old tail as `Cell(oldTag,oldTail)`. The probe gave each context
+16 further LO contractions and a 50,000-leaf cap; the success condition was
+that it reach the *new* tail as head with the same step argument. Across
+11,221 contexts, 101 reached the new tail, 9,370 exposed the old tag, and
+1,750 hit a budget or otherwise remained inconclusive. No step candidate had
+all suffix terms in both branches pass the new-tail condition. In particular,
+the smallest hit `step = ((S S) S)` produced two different two-term suffixes,
+but all four terms replayed the embedded old tag in 2--6 internal steps despite
+not having the old active term as their syntactic left-spine head.
+
+This is a bounded rejection of the direct emitted-suffix-as-appendant adapter
+for this tag pair and queue-cell interface. It is not a proof that another
+decoder, tag family, step grammar beyond nine leaves, or queue representation
+cannot work. Exact bounds and aggregate counts are preserved in
+`B03_STEP_SYNTHESIS.json`; the executable search is in
+`search/examples/b03_tower_queue_step.rs`. The small-step direct appender
+screen is parked. B04 now formalizes active-cursor consumption separately.
