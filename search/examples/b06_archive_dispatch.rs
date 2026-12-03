@@ -113,6 +113,13 @@ fn archive_active(n: usize, payload: Expr) -> Expr {
     app(app(tower(n), payload.clone()), app(tower(n + 1), payload))
 }
 
+fn archive_payload(k: usize, frame_level: usize, seed: Expr) -> Expr {
+    app(
+        app(tower(k), app(Expr::S, archive_frame(frame_level))),
+        seed,
+    )
+}
+
 fn expected_zero(x: Expr) -> Expr {
     let step = app(Expr::S, x);
     let seed = app(tower(1), step.clone());
@@ -213,6 +220,7 @@ fn main() {
     }
 
     let mut positive_relays = 0;
+    let mut positive_followups = 0;
     for outer in 1..=MAX_LEVEL {
         for next in 0..=3 {
             let continuation = archive_frame(next);
@@ -228,16 +236,48 @@ fn main() {
                 5,
             );
             let expected = apply(
-                archive_active(next, payload),
-                [recursive_arg, passive_register.clone()],
+                archive_active(next, payload.clone()),
+                [recursive_arg.clone(), passive_register.clone()],
             );
             assert_eq!(actual, expected, "positive relay outer={outer} next={next}");
             assert_eq!(occurrences(&actual, 1), 1);
+            let next_result;
+            let next_steps;
+            if next == 0 {
+                let second_seed = app(tower(1), payload.clone());
+                let second_tail = apply(
+                    payload.clone(),
+                    [app(b(), payload.clone()), second_seed.clone()],
+                );
+                next_result = app(
+                    app(second_seed.clone(), second_tail.clone()),
+                    app(app(payload.clone(), second_seed), second_tail),
+                );
+                next_steps = 5;
+            } else {
+                let second_seed = app(tower(next + 1), payload.clone());
+                let second_predecessor =
+                    app(app(tower(next - 1), payload.clone()), second_seed.clone());
+                next_result = app(app(payload.clone(), second_seed), second_predecessor);
+                next_steps = 2;
+            }
+            let expected_followup = apply(
+                next_result,
+                [recursive_arg.clone(), passive_register.clone()],
+            );
+            let actual_followup = reduce_exactly(actual.clone(), next_steps);
+            assert_eq!(
+                actual_followup, expected_followup,
+                "positive relay follow-up outer={outer} next={next}"
+            );
+            assert_eq!(occurrences(&actual_followup, 1), 1);
             positive_relays += 1;
+            positive_followups += 1;
         }
     }
 
     let mut zero_relays = 0;
+    let mut zero_followups = 0;
     for next in 0..=3 {
         let continuation = archive_frame(next);
         let step = app(Expr::S, continuation.clone());
@@ -251,14 +291,123 @@ fn main() {
             10,
         );
         let expected = apply(
-            archive_active(next, payload),
-            [recursive_arg, copied_tail, passive_register.clone()],
+            archive_active(next, payload.clone()),
+            [
+                recursive_arg.clone(),
+                copied_tail.clone(),
+                passive_register.clone(),
+            ],
         );
         assert_eq!(actual, expected, "zero relay next={next}");
         assert_eq!(occurrences(&actual, 1), 1);
+        let second_result;
+        let second_steps;
+        if next == 0 {
+            let second_seed = app(tower(1), payload.clone());
+            let second_tail = apply(
+                payload.clone(),
+                [app(b(), payload.clone()), second_seed.clone()],
+            );
+            second_result = app(
+                app(second_seed.clone(), second_tail.clone()),
+                app(app(payload.clone(), second_seed), second_tail),
+            );
+            second_steps = 5;
+        } else {
+            let second_seed = app(tower(next + 1), payload.clone());
+            let second_predecessor =
+                app(app(tower(next - 1), payload.clone()), second_seed.clone());
+            second_result = app(app(payload.clone(), second_seed), second_predecessor);
+            second_steps = 2;
+        }
+        let expected_followup = apply(
+            second_result,
+            [
+                recursive_arg.clone(),
+                copied_tail.clone(),
+                passive_register.clone(),
+            ],
+        );
+        let actual_followup = reduce_exactly(actual.clone(), second_steps);
+        assert_eq!(
+            actual_followup, expected_followup,
+            "zero relay follow-up next={next}"
+        );
+        assert_eq!(occurrences(&actual_followup, 1), 1);
         zero_relays += 1;
+        zero_followups += 1;
     }
     println!(
-        "archive_continuation_relays\tpositive={positive_relays}\tzero={zero_relays}\tregister_occurrences=1"
+        "archive_continuation_relays\tpositive={positive_relays}\tzero={zero_relays}\tpositive_followup={positive_followups}\tzero_followup={zero_followups}\tregister_occurrences=1"
+    );
+
+    let mut positive_decrements = 0;
+    for frame_level in 1..=4 {
+        for k in 1..=3 {
+            let seed = Expr::Var(2);
+            let current = archive_payload(k + 1, frame_level, seed.clone());
+            let predecessor = archive_payload(k, frame_level, seed.clone());
+            let outer_seed = app(tower(frame_level + 1), current.clone());
+            let outer_predecessor = app(
+                app(tower(frame_level - 1), current.clone()),
+                outer_seed.clone(),
+            );
+            let history = [
+                app(seed, predecessor.clone()),
+                outer_seed,
+                outer_predecessor,
+            ];
+            let expected = apply(
+                archive_active(frame_level, predecessor),
+                history.into_iter().chain([passive_register.clone()]),
+            );
+            let actual = reduce_exactly(
+                apply(
+                    archive_active(frame_level, current),
+                    [passive_register.clone()],
+                ),
+                6,
+            );
+            assert_eq!(
+                actual, expected,
+                "positive payload decrement q={frame_level} k={k}"
+            );
+            assert_eq!(occurrences(&actual, 1), 1);
+            positive_decrements += 1;
+        }
+    }
+
+    let mut zero_decrements = 0;
+    for k in 1..=4 {
+        let seed = Expr::Var(2);
+        let current = archive_payload(k + 1, 0, seed.clone());
+        let predecessor = archive_payload(k, 0, seed.clone());
+        let outer_seed = app(tower(1), current.clone());
+        let tail = app(
+            app(current.clone(), app(b(), current.clone())),
+            outer_seed.clone(),
+        );
+        let outer_predecessor = app(app(tower(0), current.clone()), tail.clone());
+        let selected = app(app(current.clone(), outer_seed), tail.clone());
+        let history = [
+            app(seed, predecessor.clone()),
+            tail,
+            outer_predecessor,
+            selected,
+        ];
+        let expected = apply(
+            archive_active(0, predecessor),
+            history.into_iter().chain([passive_register.clone()]),
+        );
+        let actual = reduce_exactly(
+            apply(archive_active(0, current), [passive_register.clone()]),
+            11,
+        );
+        assert_eq!(actual, expected, "zero payload decrement k={k}");
+        assert_eq!(occurrences(&actual, 1), 1);
+        zero_decrements += 1;
+    }
+    println!(
+        "archive_payload_decrements\tpositive={positive_decrements}\tpositive_lo_steps=6\tzero={zero_decrements}\tzero_lo_steps=11\tregister_occurrences=1"
     );
 }

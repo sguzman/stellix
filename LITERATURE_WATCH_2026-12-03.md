@@ -1,5 +1,23 @@
 # Literature watch — 2026-12-03
 
+## Checkpoint refresh — 2026-12-03
+
+A fresh search of the public S-combinator challenge and the two active
+construction threads found no third independent construction and no public
+challenge adjudication. It also surfaced a newly indexed cstrawberry overview
+article, which presents the same fixed root-restarted controller result in a
+broader Predictive Universe context. The article describes the controller's
+per-step finite tree walk and fixed detector, but explicitly says its full
+universal seed has not been materialized in an end-to-end execution; it
+reports a lower bound of `2^57,207` literal seed bits for its padded encoding.
+Those are the authors' statements, not an independent proof audit. This is
+not a third construction; the result and controller-boundary question are
+already recorded below. It does not change B06's intrinsic research target.
+
+Sources checked: [cstrawberry overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html),
+[Forage409 v2 thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682),
+and [official challenge page](https://www.combinatorprize.org/).
+
 ## Focused follow-up — public comparison of the two CTS constructions
 
 A follow-up search and source read of the Wolfram Community discussion found

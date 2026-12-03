@@ -81,17 +81,45 @@ one selected step. It does not show that the resulting payload is a valid
 continuation for another zero/nonzero dispatcher, that the configuration
 grammar closes, or that arbitrary reductions preserve the intended readings.
 
+## Payload countdown with retained history
+
+Define `P_(k,q) = T_k (S F_q) seed`, where `F_q` is a fixed archive frame.
+For any positive payload index `k+1`, the active positive dispatcher rebuilds
+the same active pair with payload `P_(k,q)` and appends three history terms.
+The exact selected trace takes six LO contractions: two for the outer tower
+iterator, three for the payload's positive S dispatch, and one to reactivate
+the archive frame. At the zero outer boundary, the payload index still
+decreases and the pair is rebuilt, but the iterator retains an extra term;
+the exact trace takes eleven contractions and appends four history terms.
+
+Lean proves both arbitrary-suffix path theorems. They audit to
+`[propext, Classical.choice, Quot.sound]`, with no `sorryAx` or
+`trustCompiler`. Rust independently matches 12 positive cases (frame level
+1--4, payload index 1--3) and four zero cases (payload index 1--4); in every
+case a separate passive-register marker remains exactly once. These finite
+checks corroborate the exact formulas, not universal machine closure.
+
+The counterexample boundary is now sharper: this is a selected-path countdown
+for positive payload indices. The payload-zero case, a state update that
+changes the fixed frame level, and a closed grammar/readout across repeated
+steps remain unresolved. The zero branch's accumulated history may also
+activate under other reductions. The decrement lemma does not establish
+arbitrary-reduction safety or universality.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
 signal, a decoder for the two exact callback families, passive-suffix
-preservation, and one continuation relay that opens a second archived tower
-pair. It is not yet an instruction set: the new payloads are not shown to
-form a closed configuration grammar, and the zero suffix may activate on
-later reductions. Next analyze the payload after the relay and test whether
-another dispatch preserves the decoder and register invariant; separately
-probe arbitrary-reduction divergences and spurious observations. No
-universality claim follows yet.
+preservation, one continuation relay, and a positive-index countdown that
+rebuilds the active pair while appending history. It is not yet an instruction
+set: the payload-zero case and any state update that changes the fixed frame
+level are unresolved, the new payloads are not shown to form a closed
+configuration grammar, and the zero suffix may activate on later reductions.
+Next analyze the payload after the relay, test another dispatch including the
+payload-zero boundary, and determine whether a dispatch can update the frame
+level while preserving the decoder and register invariant. Separately probe
+arbitrary-reduction divergences and spurious observations. No universality
+claim follows yet.
 
 ## Reproduction
 
@@ -104,8 +132,12 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; both Rust examples passed, and
-targeted `rustfmt --check` passes for the modified dispatch example. A
+The local Lean build emitted no `sorryAx`; the dispatch example matches 12
+positive payload decrements in six contractions and four zero-boundary
+decrements in eleven contractions, preserving the passive marker exactly
+once. Both Rust examples passed, and targeted `rustfmt --check` passes for
+the modified dispatch example. The updated LaTeX note builds as one page and
+was visually inspected. A
 package-wide `cargo fmt --check` reports formatting differences in unrelated
 legacy examples, so it is not used as the B06 formatting gate. Existing
 unrelated compiler warnings in `search/src/symbolic.rs` remain.

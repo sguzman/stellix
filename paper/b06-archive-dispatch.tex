@@ -1,12 +1,13 @@
-\documentclass[10pt]{article}
-\usepackage[margin=0.65in]{geometry}
+\documentclass[9pt]{article}
+\usepackage[margin=0.5in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
-\linespread{0.94}
+\linespread{0.9}
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
 \date{3 December 2026}
 \begin{document}
+\fontsize{9}{9.7}\selectfont
 \maketitle
 
 \begin{abstract}
@@ -23,9 +24,8 @@ Write $B=SS$, $T_0=SBB$, and $T_{n+1}=BT_n$. A direct root contraction gives
   SSBT_n \;\longrightarrow_S\; (ST_n)(BT_n)=ST_nT_{n+1}.
 \]
 The output has left-spine arity two. Since $T_n$ and $T_{n+1}$ are normal,
-this frame is a normal form. The Lean theorem
-\texttt{archive\_increment\_result\_normal} proves normality for every $n$;
-the independent Rust example checks the exact trees for $0\le n\le32$.
+this frame is a normal form. Lean proves this for every $n$; the independent
+Rust example checks the exact trees for $0\le n\le32$.
 
 Apply the frame to $Sx$ and let $Y_j=T_j(Sx)$. Its first contraction is
 \[
@@ -76,14 +76,35 @@ present exactly once. This theorem covers only these selected finite paths;
 it does not establish protection under arbitrary reductions or repeated
 machine transitions.
 
+There is also a restricted countdown composition. Fix an archive frame $F_q$
+and seed $a$, and write $P_{k,q}=T_k(SF_q)a$. For $k>0$, applying the active
+positive dispatcher to $P_{k+1,q}$ at a positive outer frame rebuilds that
+same outer active pair with $P_{k,q}$ and appends three retained history terms.
+The strict-LO trace has six contractions: two from the outer iterator, three
+from the payload dispatcher, and one frame activation. At outer level zero,
+the payload still decreases and the active pair is rebuilt, but the zero
+iterator leaves one additional history term. That trace has eleven
+contractions and appends four terms. Both Lean theorems allow an arbitrary
+argument suffix; their axiom audit is
+\texttt{[propext, Classical.choice, Quot.sound]}. Rust matches 12 positive
+and four zero cases with a separate passive register marker preserved exactly
+once. This is a bounded cross-check of the stated traces, not an arbitrary
+reduction or machine-simulation result.
+
+The countdown is only proved for positive payload indices. The zero payload
+case, a changing frame level, a closed repeated-step grammar, and safety of
+the appended history under other reductions remain open.
+
 The candidate has useful features: the counter increment and archive frame
 are native reductions, the frame is inert until supplied a continuation, and
 both paths preserve positive occurrences of $x$. The control behavior is
 still only selected-path evidence. We have not shown that the payload opened
 by the relay belongs to a closed configuration grammar, that another
 dispatch preserves the decoder and register invariant, or that later
-reductions of the zero suffix cannot create spurious observations. Those are
-the next obligations; this note makes no universality or novelty claim.
+reductions of the zero suffix cannot create spurious observations. The
+payload-zero case and a dispatch that changes the fixed frame level are also
+open. Those are the next obligations; this note makes no universality or
+novelty claim.
 
 The formal files are \texttt{B06NativeCopy.lean} and
 \texttt{B06ArchiveDispatch.lean}; Rust cross-checks are in the two B06
@@ -91,7 +112,9 @@ archive examples. The pinned Lean build has no \texttt{sorryAx}. Fixed-path
 theorems audit to \texttt{propext}; suffix-preservation uses
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the
 relative-spine decoder audits to \texttt{propext}; one-step relay theorems
-use \texttt{propext} and \texttt{Quot.sound}. Reproduction commands are in
+use \texttt{propext} and \texttt{Quot.sound}; both payload-decrement
+theorems use \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. Reproduction commands are in
 \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
 \end{document}
