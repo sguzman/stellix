@@ -1,5 +1,29 @@
 # Literature watch — 2026-12-03
 
+## Fresh public search — 2026-12-03
+
+A fresh search surfaced the November 26 Wolfram Community announcement and
+its v2 update from the already tracked Forage409 project. I found no separate
+new author or independent construction in this pass. The post adds a claimed
+four-state finite S-algebra in which an 11-leaf polynomial represents Rule 110,
+alongside the already tracked fixed-selector CTS construction. The post says
+the polynomial evolves inside Spine-1 normal forms in zero S-reduction steps.
+That is a finite-algebra interpretation result; it does not by itself provide
+a native reduction simulation or a controller-free universal S term. The
+claimed program-free CTS route still uses its selector/tree-transducer to
+choose redexes, so its relevance to intrinsic or unrestricted S universality
+remains exactly the controller-boundary question recorded below.
+
+This gives us a useful comparison target for the finite-state-gate track:
+separate (i) an S-compatible finite algebra, (ii) a term interpreted as a
+gate in that algebra, and (iii) a reduction-level macro with a fixed
+operational decoder. Only (iii), with the required execution and readout
+quantifiers, would directly advance a native reduction simulation. The
+announcement is an author claim and has not been independently replayed in
+this pass.
+
+Sources: [November 26 announcement and v2 update](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [source repository](https://github.com/Forage409/pure-s-combinator-universality-lean4).
+
 ## Newly surfaced repository — Aky-lab compact controller (2026-12-03)
 
 A focused search surfaced the public

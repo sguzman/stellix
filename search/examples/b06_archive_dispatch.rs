@@ -541,4 +541,37 @@ fn main() {
     println!(
         "archive_positive_frame_second_dispatch\tcases={second_dispatches}\tlo_steps=8\tcore_endpoint_spine_arity=5\twith_predecessor_and_marker_spine_arity=7\tframe_spine_arity=2\tregister_occurrences=1"
     );
+
+    let mut endpoint_shifts = 0;
+    for level in 0..=8 {
+        let frame = archive_frame(0);
+        let payload = app(tower(level + 2), frame.clone());
+        let seed = app(tower(1), payload.clone());
+        let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
+        let event = apply(payload.clone(), [seed.clone(), tail.clone()]);
+        let intermediate = apply(app(tower(0), payload.clone()), [tail.clone()]);
+        let next_predecessor = apply(app(tower(level + 1), frame), [tail.clone()]);
+        let next_seed = app(tower(1), tail.clone());
+        let next_tail = apply(tail.clone(), [app(b(), tail.clone()), next_seed.clone()]);
+        let next_event = apply(tail.clone(), [next_seed.clone(), next_tail.clone()]);
+        let expected = apply(
+            app(app(next_seed, next_tail), next_event),
+            [
+                next_predecessor,
+                intermediate,
+                event.clone(),
+                passive_register.clone(),
+            ],
+        );
+        let actual = reduce_exactly(
+            apply(app(app(seed, tail), event), [passive_register.clone()]),
+            10,
+        );
+        assert_eq!(actual, expected, "endpoint shift level={}", level + 1);
+        assert_eq!(occurrences(&actual, 1), 1);
+        endpoint_shifts += 1;
+    }
+    println!(
+        "archive_zero_endpoint_shift\tcases={endpoint_shifts}\tlo_steps=10\tnew_payload=prior_zero_tail\tretained_history_terms=3\tregister_occurrences=1"
+    );
 }

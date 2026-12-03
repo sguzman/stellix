@@ -250,6 +250,157 @@ theorem archiveActive_positive_frame_second_dispatch_spine_arity
     (spineArgs (app (app zeroSeed zeroTail) event)).length = 5 := by
   simp [spineArgs, tower, B]
 
+/-- The five-spine endpoint itself has a selected ten-step shift. Its
+zero-iterator tail becomes the next endpoint payload; the two iterator
+predecessors and the prior event accumulate in an explicit suffix. -/
+theorem archiveActive_positive_frame_endpoint_shift_lo (level : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app (tower (level + 2)) frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let intermediate := app (app (tower 0) payload) tail
+    let nextPredecessor := app (app (tower (level + 1)) frame) tail
+    let nextSeed := app (tower 1) tail
+    let nextTail := towerZeroIteratorTail tail nextSeed
+    let nextEvent := app (app tail nextSeed) nextTail
+    LOSteps
+      (applyLOArguments (app (app seed tail) event) suffix)
+      (applyLOArguments (app (app nextSeed nextTail) nextEvent)
+        (nextPredecessor :: intermediate :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app (tower (level + 2)) frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let intermediate := app (app (tower 0) payload) tail
+  let nextPredecessor := app (app (tower (level + 1)) frame) tail
+  let nextSeed := app (tower 1) tail
+  let nextTail := towerZeroIteratorTail tail nextSeed
+  let nextEvent := app (app tail nextSeed) nextTail
+  have houter := archiveTower_positive_iterator_suffix_lo 0 payload tail
+    (event :: suffix)
+  have hpayload := archiveTower_positive_iterator_suffix_lo (level + 1)
+    frame tail (intermediate :: event :: suffix)
+  have hactivate := archiveFrame_activate_suffix_lo 0 tail nextPredecessor
+    (intermediate :: event :: suffix)
+  have hzero := archiveActive_zero_iterator_suffix_lo tail
+    (nextPredecessor :: intermediate :: event :: suffix)
+  have houter' :
+      LOSteps
+        (applyLOArguments (app (app seed tail) event) suffix)
+        (applyLOArguments (app (app payload tail) intermediate)
+          (event :: suffix)) := by
+    simpa [seed, intermediate, archiveActive, applyLOArguments,
+      List.cons_append, List.append_assoc, tower, B] using houter
+  have hpayload' :
+      LOSteps
+        (applyLOArguments (app (app payload tail) intermediate)
+          (event :: suffix))
+        (applyLOArguments
+          (app (app frame tail) nextPredecessor)
+          (intermediate :: event :: suffix)) := by
+    simpa [payload, nextPredecessor, applyLOArguments, List.cons_append,
+      List.append_assoc] using hpayload
+  have hactivate' :
+      LOSteps
+        (applyLOArguments
+          (app (app frame tail) nextPredecessor)
+          (intermediate :: event :: suffix))
+        (applyLOArguments (archiveActive 0 tail)
+          (nextPredecessor :: intermediate :: event :: suffix)) := by
+    simpa [frame, archiveActive, applyLOArguments, List.cons_append,
+      List.append_assoc] using hactivate
+  have hzero' :
+      LOSteps
+        (applyLOArguments (archiveActive 0 tail)
+          (nextPredecessor :: intermediate :: event :: suffix))
+        (applyLOArguments (app (app nextSeed nextTail) nextEvent)
+          (nextPredecessor :: intermediate :: event :: suffix)) := by
+    simpa [tail, nextSeed, nextTail, nextEvent, applyLOArguments] using hzero
+  simpa [frame, payload, seed, tail, event, intermediate,
+    nextPredecessor, nextSeed, nextTail, nextEvent, applyLOArguments,
+    List.cons_append, List.append_assoc] using
+    loSteps_trans houter' (loSteps_trans hpayload'
+      (loSteps_trans hactivate' hzero'))
+
+/-- If a zero-endpoint payload is a positive archived-frame tower with two
+stored arguments, its next ten-step shift exposes the first stored argument
+as the new endpoint payload. The second argument and generated history are
+retained in order. -/
+theorem archiveActive_positive_frame_nested_endpoint_shift_lo (level : Nat)
+    (firstArg secondArg : Tpl) (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app (app (app (tower (level + 2)) frame) firstArg) secondArg
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let intermediate := app (app (tower 0) payload) tail
+    let predecessor := app (app (tower (level + 1)) frame) firstArg
+    let nextSeed := app (tower 1) firstArg
+    let nextTail := towerZeroIteratorTail firstArg nextSeed
+    let nextEvent := app (app firstArg nextSeed) nextTail
+    LOSteps
+      (applyLOArguments (app (app seed tail) event) suffix)
+      (applyLOArguments (app (app nextSeed nextTail) nextEvent)
+        (predecessor :: secondArg :: tail :: intermediate :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app (app (app (tower (level + 2)) frame) firstArg) secondArg
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let intermediate := app (app (tower 0) payload) tail
+  let predecessor := app (app (tower (level + 1)) frame) firstArg
+  let nextSeed := app (tower 1) firstArg
+  let nextTail := towerZeroIteratorTail firstArg nextSeed
+  let nextEvent := app (app firstArg nextSeed) nextTail
+  have houter := archiveTower_positive_iterator_suffix_lo 0 payload tail
+    (event :: suffix)
+  have hpayload := archiveTower_positive_iterator_suffix_lo (level + 1)
+    frame firstArg (secondArg :: tail :: intermediate :: event :: suffix)
+  have hactivate := archiveFrame_activate_suffix_lo 0 firstArg predecessor
+    (secondArg :: tail :: intermediate :: event :: suffix)
+  have hzero := archiveActive_zero_iterator_suffix_lo firstArg
+    (predecessor :: secondArg :: tail :: intermediate :: event :: suffix)
+  have houter' :
+      LOSteps
+        (applyLOArguments (app (app seed tail) event) suffix)
+        (applyLOArguments (app (app payload tail) intermediate)
+          (event :: suffix)) := by
+    simpa [seed, intermediate, applyLOArguments, List.cons_append,
+      List.append_assoc] using houter
+  have hpayload' :
+      LOSteps
+        (applyLOArguments (app (app payload tail) intermediate)
+          (event :: suffix))
+        (applyLOArguments (app (app frame firstArg) predecessor)
+          (secondArg :: tail :: intermediate :: event :: suffix)) := by
+    simpa [payload, predecessor, applyLOArguments, List.cons_append,
+      List.append_assoc] using hpayload
+  have hactivate' :
+      LOSteps
+        (applyLOArguments (app (app frame firstArg) predecessor)
+          (secondArg :: tail :: intermediate :: event :: suffix))
+        (applyLOArguments (archiveActive 0 firstArg)
+          (predecessor :: secondArg :: tail :: intermediate :: event :: suffix)) := by
+    simpa [frame, archiveActive, applyLOArguments, List.cons_append,
+      List.append_assoc] using hactivate
+  have hzero' :
+      LOSteps
+        (applyLOArguments (archiveActive 0 firstArg)
+          (predecessor :: secondArg :: tail :: intermediate :: event :: suffix))
+        (applyLOArguments (app (app nextSeed nextTail) nextEvent)
+          (predecessor :: secondArg :: tail :: intermediate :: event :: suffix)) := by
+    simpa [nextSeed, nextTail, nextEvent, applyLOArguments] using hzero
+  simpa [frame, payload, seed, tail, event, intermediate, predecessor,
+    nextSeed, nextTail, nextEvent, archiveActive, applyLOArguments,
+    List.cons_append, List.append_assoc] using
+    loSteps_trans houter' (loSteps_trans hpayload'
+      (loSteps_trans hactivate' hzero'))
+
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter
 pair is rebuilt, and three data-bearing arguments are appended to history. -/
@@ -806,6 +957,8 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveActive_positive_frame_second_dispatch_lo
 #print axioms archiveActive_positive_frame_second_dispatch_not_frame
 #print axioms archiveActive_positive_frame_second_dispatch_spine_arity
+#print axioms archiveActive_positive_frame_endpoint_shift_lo
+#print axioms archiveActive_positive_frame_nested_endpoint_shift_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

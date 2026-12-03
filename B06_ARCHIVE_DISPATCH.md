@@ -159,6 +159,27 @@ re-entry through the existing archive-frame grammar. It does not exclude a
 different decoder, a later path back into the frame family, or a machine
 encoding using another configuration grammar.
 
+## Repeated zero-endpoint shifts
+
+The five-spine zero endpoint has another exact ten-step selected-LO path.
+For `P = T_(level+2) F_0`, let `Z(P)` denote the zero endpoint with seed
+`T_1 P`, its zero-iterator tail, and event `P seed tail`. The path from `Z(P)`
+reaches `Z(tail(P))`, retaining the next predecessor, the intermediate
+iterator result, and the prior event before any arbitrary suffix. The Lean
+theorem `archiveActive_positive_frame_endpoint_shift_lo` proves this for all
+levels and suffixes. Its nested variant
+`archiveActive_positive_frame_nested_endpoint_shift_lo` starts with payload
+`P a b` and shifts to `a`, retaining the predecessor, `b`, and the three
+generated history terms. Both path audits are `[propext, Quot.sound]`.
+Rust matched nine instances for levels 1–9, preserving the passive marker
+exactly once.
+
+This extends the endpoint grammar for one selected transition. In the direct
+case the next payload is the tower-zero iterator tail `B P`, which is not of
+the current positive archived-frame payload form. The nested theorem applies
+when the payload already has two stored arguments, but no closed machine
+grammar, history decoder, or arbitrary-reduction safety follows.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
@@ -169,7 +190,7 @@ selected dispatch and its failure to return immediately to an archive frame.
 It is not yet an instruction set: repeated transitions and their decoder are
 not shown to form a closed configuration grammar, and retained history may
 activate under other reductions. Next test a wider candidate grammar for the
-zero-iterator endpoint and whether its history supports another exact
+zero-iterator endpoint, especially the `B P` payload, and whether its history supports another exact
 transition. Separately probe arbitrary-reduction divergences and spurious
 observations. No universality claim follows yet.
 

@@ -1,7 +1,7 @@
 \documentclass[9pt]{extarticle}
-\usepackage[margin=0.5in]{geometry}
+\usepackage[margin=0.4in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
-\linespread{0.9}
+\linespread{0.8}
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
@@ -121,22 +121,22 @@ proves it cannot immediately re-enter that frame family. Rust matches levels
 1--9 with the passive marker retained. This only blocks the present frame
 decoder, not alternative encodings or later returns.
 
+The five-spine endpoint has a further ten-step selected path. From the zero
+endpoint with payload $P=T_{q+1}F_0$, Lean proves a shift to the same endpoint
+shape with payload equal to its zero-iterator tail, retaining three generated
+history terms before any supplied suffix. A nested theorem handles payload
+$Pab$ and exposes $a$ as the next payload, retaining the predecessor, $b$,
+and the generated history. Both path theorems audit to
+\texttt{[propext, Quot.sound]}; Rust matches the direct shift for levels
+1--9. The direct next payload is $BP$, outside the present positive
+archived-frame payload grammar. This one-step extension therefore does not
+establish a closed dispatcher or a machine simulation.
+
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.
 
-The formal files are \texttt{B06NativeCopy.lean} and
-\texttt{B06ArchiveDispatch.lean}; Rust cross-checks are in the two B06
-archive examples. The pinned Lean build has no \texttt{sorryAx}. Fixed-path
-theorems audit to \texttt{propext}; suffix-preservation uses
-\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the
-relative-spine decoder audits to \texttt{propext}; one-step relay theorems
-use \texttt{propext} and \texttt{Quot.sound}; both payload-decrement
-theorems use \texttt{propext}, \texttt{Classical.choice}, and
-\texttt{Quot.sound}; payload-zero unfold, frame handoff, both handoff-tail
-relays, and both two-frame cycle theorems have the same axiom set. The
-second-dispatch path uses the same pair; its arity and non-frame lemmas use
-\texttt{propext}. Reproduction commands are in
-\texttt{B06\_ARCHIVE\_DISPATCH.md}.
+The Lean source, full axiom audit, Rust cross-checks, and reproduction
+commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
 \end{document}
