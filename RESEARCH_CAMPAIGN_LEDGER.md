@@ -12,7 +12,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B01 | parked (bounded grammars) | `dead-ends/B01-small-marker-adapters.md`; 527 multi-marker continuations / 277,729 ordered pairs through 5 leaves; narrower one-marker grammar through 6 leaves. Local Rust reports no common decoded frame under the listed predicates. | Reopen with a new decoder/state representation or CEGIS refinement; do not enlarge the same grammar blindly. |
 | B02 | parked (fixed-body `A A` route obstructed by QQQ) | `B02_COUNTER_ENCODINGS.md`; exact 14-step active core is Lean-proved syntactically QQQ; Waldmann's QQQ theorem gives infinite head reduction, so this body never consumes the saved suffix. Rust confirms all 53 active cores at steps 12–64 for levels 0–8 are QQQ and syntactically identical across levels. This blocks the fixed-body `A A` dispatcher only; alternate B02 encodings remain available. | Reopen only with a distinct active body or a new queue/counter decoder outside the QQQ route; do not extend the same 64-step trace. |
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
-| B04 | active | `B04_ACTIVE_CURSOR.md`; Lean theorem `b03_queue_word_advance_suffix_lo` proves for every finite T0/T1 word and arbitrary tail/archive suffix that strict LO advances the head to the terminal tail while preserving all generated terms. Axioms `[propext, Classical.choice, Quot.sound]`; Rust matches all four two-cell words at 12/21/21/30 steps. | Find and verify one native append operation at the active tail, then test an append/advance phase recurrence. Do not treat the retained suffix as new symbols without a decoder. |
+| B04 | active | `B04_ACTIVE_CURSOR.md`; Lean theorem `b03_queue_word_advance_suffix_lo` proves for every finite T0/T1 word and arbitrary tail/archive suffix that strict LO advances the head to the terminal tail while preserving all generated terms. Axioms `[propext, Classical.choice, Quot.sound]`; Rust matches all four two-cell words at 12/21/21/30 steps. A 2,056-handler no-data terminal screen found no append target; 3,184 traces stopped at head-normal forms, 928 were step-capped. | Next test a terminal handler with one carried program/tag argument, then require an appended cell to return to the same end handler. No conclusion from the no-data screen extends beyond its fixed interface or bounds. |
 | B05 | queued | none | Eight native reduction gate cases; contrast quotient-only gate |
 | B06 | queued | none | Non-erasing compiler with explicit garbage |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
@@ -238,6 +238,17 @@ prove an append/advance recurrence. See `B04_ACTIVE_CURSOR.md` and
 in `B03_STEP_SYNTHESIS.json` and `dead-ends/B03-small-step-appender.md`.
 The B04 note compiled to two pages in the pinned paper shell without layout
 warnings.
+
+The immediate append attempt screened all 2,056 pure-S handlers `E` through
+nine leaves for terminal tails `E r`. After adding the exact T0/T1 generated
+suffix and q, no branch reached the active target cell `S T_i (E r) q` within
+64 LO steps or 50,000 leaves. Of 4,112 branch traces, 3,184 stopped at a
+head-normal form and 928 reached the step cap; none hit the leaf cap. This
+parks only the no-data terminal-handler family. Exact counts and source are in
+`B04_END_HANDLER_SCREEN.json` and
+`search/examples/b04_end_append_synthesis.rs`. Next add a carried program/tag
+argument to the end handler and repeat the one-append test; do not infer a
+general append obstruction from this bounded screen.
 
 ## Existing method-obstruction references (not new results)
 

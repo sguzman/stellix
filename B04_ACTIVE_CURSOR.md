@@ -29,6 +29,23 @@ sizes are 152, 474, 594, and 958 leaves. The executable check is in
 The standalone note `paper/b04-active-cursor.tex` builds to two A4 pages in the
 pinned paper shell without overfull/underfull boxes or TeX warnings.
 
+## Simple terminal-handler append screen — 2026-12-03
+
+To try the next primitive, I searched for a no-data terminal handler `E r`
+that receives `q` and the suffix emitted by a consumed T0/T1 cell, then
+produces an active cell `S T_i (E r) q`. The Rust search covers all 2,056
+closed pure-S handlers through nine leaves. Both branch outputs were checked
+for 64 strict-LO contractions under a 50,000-leaf cap. No handler produced
+the target in both branches; among 4,112 traces, 3,184 stopped at a state with
+no head redex and 928 reached the step limit. No trace hit the leaf cap.
+
+This parks only the homogeneous no-data handler family. The 928 step-capped
+traces are inconclusive, and this is not an impossibility theorem. The search
+source is `search/examples/b04_end_append_synthesis.rs`; exact bounds and
+counts are cached in `B04_END_HANDLER_SCREEN.json`. Next test an end handler
+with a carried program/tag argument, which can distinguish the update state,
+then check whether one appended cell closes back to the same end handler.
+
 ## Limit and next step
 
 This proves finite deletion by advancing an active cursor while preserving

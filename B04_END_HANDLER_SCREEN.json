@@ -1,0 +1,33 @@
+{
+  "campaign": "B04",
+  "date": "2026-12-03",
+  "status": "bounded_no_hit_simple_end_handler",
+  "queue_cell": "S tag tail",
+  "queue_step": "S (S T0)",
+  "input_tags": ["T0=A", "T1=(S S)A"],
+  "terminal_tail_family": "E r, where E is a closed pure-S tree and r is an inert marker",
+  "terminal_handler_language": {
+    "grammar": "all ordered full binary pure-S trees",
+    "leaf_bounds": [1, 9],
+    "distinct_handlers": 2056
+  },
+  "append_target": "LO head has shape S T_i (E r) q for i in {0,1}, after the emitted suffix is supplied",
+  "reduction_caps": {
+    "strict_leftmost_outermost_steps": 64,
+    "term_leaves": 50000
+  },
+  "results": {
+    "handler_both_branches_reached_append_target": 0,
+    "branch_traces": 4112,
+    "stopped_at_no_head_redex": 3184,
+    "stopped_at_step_cap": 928,
+    "stopped_at_leaf_cap": 0
+  },
+  "scope": [
+    "This tests only a no-data terminal handler E r with the fixed A02 tag pair, cell interface, step, and emitted suffix macros.",
+    "The 928 step-capped branches are inconclusive; no general append obstruction follows.",
+    "Handlers with carried program data, different suffix decoders, tag families, or queue encodings remain open.",
+    "No Frontier15 enumeration was performed."
+  ],
+  "source": "search/examples/b04_end_append_synthesis.rs"
+}
