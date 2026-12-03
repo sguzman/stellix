@@ -1,5 +1,24 @@
 # Literature watch — 2026-12-03
 
+## Follow-up check — 2026-12-03
+
+A focused web search of the challenge, the Forage409 report, and the
+cstrawberry project found no third independent construction or public
+adjudication beyond the two candidates already recorded below. The current
+cstrawberry project overview now gives useful implementation limits to track:
+its described compiler has not been materialized end-to-end, its particular
+encoding is reported to require at least `2^57207` seed bits, and its claimed
+result is explicitly for a fixed root-restarted controller and detector. These
+are the authors' reported bounds and scope, not independently checked here.
+The official challenge page still invites submissions and states that a
+solution must be a technical research paper; that page does not settle the
+status of any private submission. This refresh therefore adds no new
+universality result and does not change the owner-review checkpoint.
+
+Sources rechecked: the [official challenge page](https://www.combinatorprize.org/),
+the [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682),
+and the [cstrawberry project overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## New public version and claim
 
 On 2026-11-26, Guanquan Wen announced a pure-S research package and Lean
