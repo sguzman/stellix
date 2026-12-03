@@ -269,6 +269,22 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
         zero_paths.len(),
         current == zero_expected
     );
+    let mut postzero_paths = Vec::new();
+    for _ in 0..16 {
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        postzero_paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    println!(
+        "b02_postzero_active_trace frames={frames:?} starting_n={n} steps={} paths={postzero_paths:?} leaves={}",
+        postzero_paths.len(),
+        current.leaves().expect("bounded finite term")
+    );
 }
 
 fn main() {

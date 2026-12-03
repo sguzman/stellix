@@ -473,4 +473,17 @@ characterizes one finite LO subtrace and preserves the selected right branch.
 It proves neither traversal of the retained history nor a counter instruction,
 halting test, or universality claim. The zero-labelled outer archive and a
 reusable state/data invariant remain open.
+
+For fixed initial code, active argument, and retained list, the endpoint
+residual has a simple syntactic decoder. The Lean lemmas
+\texttt{zZeroActiveResidual\_spine} and
+\texttt{zZeroActiveResidualIndex\_correct} show that the spine length
+determines the iterator level; \texttt{zZeroActiveResidual\_injective}
+therefore separates distinct finite levels in this family. The proof also
+connects the all-index strict-LO descent to the named endpoint residual.
+Rust followed four zero-activation instances for 16 additional strict-LO
+steps. Every selected path began $LR$ and then stayed left-only. This is a
+bounded path sample: it does not show the endpoint decoder applies to later
+states, nor that the retained history can be traversed. No counter semantics
+or universality result follows.
 \end{document}

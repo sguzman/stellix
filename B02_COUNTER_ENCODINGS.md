@@ -1,5 +1,25 @@
 # B02 — counter-encoding comparison, first checkpoint
 
+## Finite zero-endpoint residual decoder (2026-12-03)
+
+The all-index active-iterator descent now has a named endpoint family
+`zZeroActiveResidual`. For fixed `code`, `argument`, and original retained
+arguments `args`, Lean proves its spine length is an affine function of the
+iterator index. `zZeroActiveResidualIndex_correct` recovers that index by
+subtracting the fixed base spine and list contribution, and
+`zZeroActiveResidual_injective` proves different finite levels give different
+endpoint trees. The LO descent theorem is connected to this residual family.
+
+This decoder applies at the endpoint of the finite macro only. It does not
+decode arbitrary later orbit states or establish that the retained history is
+traversable. Rust followed four instances for 16 additional strict-LO steps;
+all selected paths remained in the left side after an initial `LR`. This is
+bounded location evidence and does not extend the decoder to those later
+states. The focused pinned-Nix Lean prefix check completed; new theorem audits
+contain no `sorryAx` or `trustCompiler`. The next test is whether the fixed
+initial-parameter decoder survives actual strict-LO evolution; failure should
+be recorded as an encoding obstruction, not generalized to all S programs.
+
 Status: active, 2026-12-02. This is a scoped comparison of the currently
 verified encodings; it does not establish a universal counter architecture.
 

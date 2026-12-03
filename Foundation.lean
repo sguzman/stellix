@@ -1056,6 +1056,75 @@ def zPositiveActiveHistory : ℕ → Term → Term → List Term → List Term
       zPositiveActiveHistory n code argument
         (app (app q lower) argument :: args)
 
+theorem zApplyArgs_spine (t : Term) (args : List Term) :
+    spine (zApplyArgs t args) = spine t + args.length := by
+  induction args generalizing t with
+  | nil => simp [zApplyArgs]
+  | cons arg args ih =>
+      change spine (zApplyArgs (app t arg) args) =
+        spine t + (arg :: args).length
+      rw [ih (app t arg)]
+      simp only [List.length_cons, spine]
+      omega
+
+#print axioms zApplyArgs_spine
+
+theorem zPositiveActiveHistory_length
+    (n : ℕ) (code argument : Term) (args : List Term) :
+    (zPositiveActiveHistory n code argument args).length = n + args.length := by
+  induction n generalizing args with
+  | zero => simp [zPositiveActiveHistory]
+  | succ n ih =>
+      simp [zPositiveActiveHistory, ih, Nat.add_comm, Nat.add_left_comm]
+
+#print axioms zPositiveActiveHistory_length
+
+/-- Active head exposed by the five-step zero macro. -/
+def zZeroActiveBase (code : Term) : Term :=
+  let q := app code zB
+  let p := app zB zB
+  let d := app (app zB p) q
+  app (app q d) (app (app zB q) d)
+
+/-- The active left term after the positive iterator history reaches zero. -/
+def zZeroActiveResidual (code argument : Term) (n : ℕ) (args : List Term) : Term :=
+  zApplyArgs (zZeroActiveBase code)
+    (argument :: zPositiveActiveHistory n code argument args)
+
+theorem zZeroActiveResidual_spine
+    (n : ℕ) (code argument : Term) (args : List Term) :
+    spine (zZeroActiveResidual code argument n args) =
+      spine (zZeroActiveBase code) + n + args.length + 1 := by
+  simp [zZeroActiveResidual, zApplyArgs_spine, zPositiveActiveHistory_length]
+  omega
+
+#print axioms zZeroActiveResidual_spine
+
+/-- Decode the starting tower index from a zero-endpoint residual, with its
+code and original retained-argument list fixed. -/
+def zZeroActiveResidualIndex
+    (code : Term) (args : List Term) (candidate : Term) : ℕ :=
+  spine candidate - spine (zZeroActiveBase code) - args.length - 1
+
+theorem zZeroActiveResidualIndex_correct
+    (n : ℕ) (code argument : Term) (args : List Term) :
+    zZeroActiveResidualIndex code args
+      (zZeroActiveResidual code argument n args) = n := by
+  rw [zZeroActiveResidualIndex, zZeroActiveResidual_spine]
+  omega
+
+#print axioms zZeroActiveResidualIndex_correct
+
+theorem zZeroActiveResidual_injective
+    (code argument : Term) (args : List Term) {m n : ℕ}
+    (h : zZeroActiveResidual code argument m args =
+      zZeroActiveResidual code argument n args) : m = n := by
+  have hs := congrArg spine h
+  rw [zZeroActiveResidual_spine, zZeroActiveResidual_spine] at hs
+  omega
+
+#print axioms zZeroActiveResidual_injective
+
 /-- Every positive tower iterator descends by strict LO to its zero iterator,
 while each generated continuation is retained as a new leftmost argument. -/
 theorem zPositive_active_iterator_descends_to_zero_lo
@@ -1121,6 +1190,21 @@ theorem zPositive_active_iterator_to_zero_activation_lo
   exact loSteps_trans hdescent hzero
 
 #print axioms zPositive_active_iterator_to_zero_activation_lo
+
+/-- The composed strict-LO path lands in the named zero-residual family whose
+left-spine length decodes the starting iterator index. -/
+theorem zPositive_active_iterator_to_zero_residual_lo
+    (n : ℕ) (code argument : Term) (args : List Term) (continuation : Term) :
+    let q := app code zB
+    let iterator := app (app (zTower n) zB) q
+    LOSteps
+      (app (app s (zApplyArgs (app iterator argument) args)) continuation)
+      (app (app s (zZeroActiveResidual code argument n args)) continuation) := by
+  simpa [zZeroActiveResidual, zZeroActiveBase] using
+    zPositive_active_iterator_to_zero_activation_lo
+      n code argument args continuation
+
+#print axioms zPositive_active_iterator_to_zero_residual_lo
 
 /-- One positive tower layer peels from the left continuation, while the
 previous wait residual is wrapped under S and the older body application is
