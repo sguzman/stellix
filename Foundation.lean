@@ -471,6 +471,61 @@ theorem zPositive_frame_full_reactivation_lo (n : ℕ) (code a : Term) :
 
 #print axioms zPositive_frame_full_reactivation_lo
 
+/-- With the two-S continuation, the next LO contraction after positive
+reactivation still lies in the saved zero iterator. Its right argument,
+containing the activated body, is postponed at this step. -/
+theorem zPositive_SS_continuation_prefers_iterator (code : Term) :
+    let q := app code zB
+    let h := app (app zA zB) q
+    let h' := app (app (app zB zB) (app zB zB)) q
+    LOStep (app (app s h) (app q h)) (app (app s h') (app q h)) := by
+  let q := app code zB
+  let h := app (app zA zB) q
+  let h' := app (app (app zB zB) (app zB zB)) q
+  change LOStep (app (app s h) (app q h)) (app (app s h') (app q h))
+  have houter : ∀ x y z, app (app s h) (app q h) ≠
+      app (app (app s x) y) z := by
+    intro x y z he
+    have hs := congrArg spine he
+    simp [spine] at hs
+  have hmiddle : ∀ x y z, app s h ≠ app (app (app s x) y) z := by
+    intro x y z he
+    have hs := congrArg spine he
+    simp [spine] at hs
+  have hinner : ∀ x y z, app (app zA zB) q ≠
+      app (app (app s x) y) z := by
+    intro x y z he
+    have hs := congrArg spine he
+    simp [spine, zA, zB] at hs
+  refine LOStep.left (app q h) houter ?_
+  apply LOStep.right s hmiddle normal_leaf
+  apply LOStep.left q hinner
+  exact LOStep.root zB zB zB
+
+#print axioms zPositive_SS_continuation_prefers_iterator
+
+/-- For every remaining iterator index, `SS` sends the body into a right
+continuation while leaving a reducible `S h` in the left child. Therefore
+strict LO cannot yet enter that right continuation. -/
+theorem zPositive_SS_body_postponement (n : ℕ) (code : Term) :
+    let q := app code zB
+    let h := app (app (zTower n) zB) q
+    LOSteps (app (zFrame (zTower (n + 1)) code) zB)
+      (app (app s h) (app q h)) ∧ ¬ Normal (app s h) := by
+  let q := app code zB
+  let h := app (app (zTower n) zB) q
+  constructor
+  · have hmacro := zPositive_frame_full_reactivation_lo n code zB
+    change LOSteps (app (zFrame (zTower (n + 1)) code) zB)
+      (app (app s h) (app q h))
+    exact loSteps_trans hmacro
+      (LOSteps.next (LOStep.root s q h) (LOSteps.refl _))
+  · intro hnormal
+    obtain ⟨v, hv⟩ := ztower_applied_has_step n zB
+    exact hnormal (app s (app v q)) (Step.right s (Step.left q hv))
+
+#print axioms zPositive_SS_body_postponement
+
 #print axioms normal_args_root_unique
 #print axioms zconfig_step_closed
 #print axioms zconfig_has_step

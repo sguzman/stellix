@@ -197,6 +197,39 @@ mod tests {
     }
 
     #[test]
+    fn positive_one_frame_with_ss_argument_selects_the_iterator_before_body() {
+        let b = app(Term::S, Term::S);
+        for n in 0..=2 {
+            let code = configuration(&[0], 0, 0);
+            let q = app(code.clone(), b.clone());
+            let h = app(app(tower(n), b.clone()), q.clone());
+            let iter_layer = if n == 0 {
+                app(app(b.clone(), b.clone()), app(b.clone(), b.clone()))
+            } else {
+                app(
+                    app(Term::S, b.clone()),
+                    app(tower(n - 1), b.clone()),
+                )
+            };
+            let h_next = app(iter_layer, q.clone());
+            let expected = app(app(Term::S, h_next), app(q.clone(), h));
+            let mut actual = app(frame(n + 1, code), b.clone());
+            let paths = [
+                vec![],
+                vec![Side::L],
+                vec![],
+                vec![],
+                vec![Side::L, Side::R, Side::L],
+            ];
+            for path in paths {
+                assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(&path));
+                actual = actual.contract(&path, 2_000_000).expect("expected LO step");
+            }
+            assert_eq!(actual, expected);
+        }
+    }
+
+    #[test]
     fn applying_a_frozen_frame_activates_both_saved_components() {
         for k in 0..=2 {
             for l in 0..=2 {

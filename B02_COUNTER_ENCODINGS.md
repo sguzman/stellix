@@ -132,6 +132,18 @@ archive traversability. The next useful obligation is to follow and decode
 those copies under the continuation, rather than treating a direct-right
 path test as an origin invariant.
 
+The continuation `SS` gives a sharper explanation of the selected path.
+For every `n`, the four-step full-frame prefix reaches
+`(S h)(q h)`, where `q=code SS` and `h=(T_n SS)q`. Lean theorem
+`zPositive_SS_body_postponement` also proves `S h` is not normal for every
+`n`, since the saved iterator `h` itself has an S-step. Under the strict-LO
+definition, reduction cannot descend into the right child `q h` while the
+left child `S h` remains reducible. For labels 1--3 Rust verifies the next
+selected address is exactly `LRL`, inside `h`. This is a quantified
+postponement fact for this continuation, not a global starvation or
+non-universality result; the iterator may later change shape and enable body
+evaluation.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic
@@ -159,8 +171,10 @@ During a positive countdown, `T_l` is retained both as the right active
 tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
 the complete term. Both zero and positive labels now have exact
-body-reactivation reductions, but recursive traversal under the generated
-suffix remains unresolved. Next follow and decode the duplicated body copies
-under the positive continuation, then compose with the zero-labelled rule to
-test finite-archive traversal. Do not infer a counter machine until the
-decoded-state and data-preservation invariant is proved.
+body-reactivation reductions. The `SS` positive continuation is blocked from
+entering its body at the first post-reactivation choice by a reducible saved
+iterator; its later behavior is open. Next derive the recurrence of that
+iterator/continuation pair and determine whether it eventually exposes the
+body or regenerates postponement, then test finite-archive traversal. Do not
+infer a counter machine until decoded-state and data-preservation invariants
+are proved.

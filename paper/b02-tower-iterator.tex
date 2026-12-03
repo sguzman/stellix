@@ -323,6 +323,14 @@ selecting a redex directly in the original right-body field. This bounded
 path-location evidence does not track duplicated body copies and proves no
 starvation or general traversal result.
 
+For the specific continuation $SS$, write $q=c,SS$ and
+$h=(T_n,SS)q$. The four-step positive-frame prefix reaches
+$(S h)(q h)$. Lean proves for every $n$ that $h$ has a redex, so the left
+child $S h$ is not normal; the LO rule therefore cannot descend into the
+right child $q h$ at this point. Rust checks the next selected address
+$LRL$ for labels 1--3. This explains a local postponement mechanism, but not
+its infinite repetition: later contractions may change the shape of $h$.
+
 The observation changes the interpretation of the earlier 512-step
 no-right-branch trace: root contractions copy $ca$ into the active left
 function spine. The trace therefore did not leave the body inert; it was
