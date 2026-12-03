@@ -1,5 +1,30 @@
 # Literature watch — 2026-12-03
 
+## Newly surfaced repository — Aky-lab compact controller (2026-12-03)
+
+A focused search surfaced the public
+[`Aky-lab/s-combinator-universality`](https://github.com/Aky-lab/s-combinator-universality)
+repository (17 commits, no stars shown in the retrieved GitHub view). Its
+README claims a Turing-machine-to-pure-S construction with a fixed
+root-resetting controller, native S contractions, a first-preorder structural
+reader, and halting/event equivalence. It reports a compact 38-phase cyclic
+tag route, a 67-module fresh Lean kernel replay, and small recorded examples.
+The README says the generic S protocol was reused from cinematicstrawberry
+with attribution, while this project supplies a more compact route and
+explicit encoder/event/output composition. The rendered page is a mutable
+`main` view and did not expose the latest commit hash; none of these claims has
+been source-pinned or independently replayed by Lemora. Treat this as a newly
+surfaced construction and audit lead, not a verified result or public
+adjudication.
+
+Potential relevance to B06: it offers a concrete comparison for how a fixed
+controller and structural reader handle source transitions and accepted
+events. That architecture still includes an external controller and does not
+settle the sponsor's caveat about auxiliary computation or unrestricted
+intrinsic S reduction. Follow-up: identify an immutable repository commit,
+inspect the exact halting theorem and controller interface, then compare its
+configuration/history invariants with B06 before reusing any idea.
+
 ## Checkpoint refresh — 2026-12-03
 
 A fresh search of the public S-combinator challenge and the two active

@@ -124,15 +124,19 @@ and both layers of iterator history. Lean proves this four-step relay, also
 with arbitrary suffixes and the same axiom audit. Composing the handoff and
 positive-level return gives a twelve-step theorem from a zero payload seeded
 with `F_(r+1)` to `archiveActive frameLevel F_(r+1)`, retaining every generated
-history term; its audit is `[propext, Quot.sound]`. Rust matches 64 handoffs
-(outer level 1--4, both frame levels 0--3), then matches all 64 follow-ups:
-16 zero-level five-step iterators and 48 positive-level four-step relays.
-The passive register remains exactly once throughout.
+history term. For `r=0`, a separate nine-step zero handoff-tail relay returns
+to `archiveActive frameLevel F_0`, retaining its copied tail, iterator tail,
+predecessor and event. Composing it with the initial handoff gives a
+seventeen-step zero-level cycle. These theorems audit to
+`[propext, Quot.sound]`. Rust matches 64 handoffs (outer level 1--4, both
+frame levels 0--3), then matches all 64 follow-ups: 16 zero-level nine-step
+relays and 48 positive-level four-step relays. The passive register remains
+exactly once throughout.
 
 This is a two-frame selected-path transition, not yet a universal instruction
-set. The next payload is `archiveFrame nextLevel` only after the positive
-relay; zero-level follow-up instead emits another iterator residual. We have
-not proved a closed grammar for these two cases, a repeated transition
+set. For both positive and zero `nextLevel`, a selected follow-up returns the
+active frame to `frameLevel`; the zero case carries a longer history suffix.
+We have not proved a closed grammar for these cases, a repeated transition
 invariant, or sound/reflection properties for a machine decoder. Arbitrary
 reductions can also select other redexes in retained history.
 
@@ -141,11 +145,11 @@ reductions can also select other redexes in retained history.
 This supplies an archived increment macro, a zero/nonzero selected-path
 signal, a decoder for the two exact callback families, passive-suffix
 preservation, a positive-index countdown, a zero-payload frame-level handoff,
-and a two-frame relay. It is not yet an instruction set: repeated transitions
-and their decoder are not shown to form a closed configuration grammar, and
-retained history may activate under other reductions. Next characterize the
-zero-level follow-up residual and prove or refute a repeated transition
-invariant for the two-frame family. Separately probe arbitrary-reduction
+and two-frame relays for both zero and positive payload frames. It is not yet
+an instruction set: repeated transitions and their decoder are not shown to
+form a closed configuration grammar, and retained history may activate under
+other reductions. Next test whether the changing history suffix admits a
+uniform repeated-transition invariant. Separately probe arbitrary-reduction
 divergences and spurious observations. No universality claim follows yet.
 
 ## Reproduction
@@ -160,11 +164,12 @@ nix develop .#search -c cargo run --release --example b06_archive_dispatch --man
 ```
 
 The local Lean build emitted no `sorryAx`; the new handoff, relay, and
-twelve-step cycle theorems audit to `[propext, Quot.sound]`. The dispatch
+twelve- and seventeen-step cycle theorems audit to `[propext, Quot.sound]`. The dispatch
 example matches 12 positive payload decrements in six contractions, four
 zero-boundary decrements in eleven contractions, 64 eight-step frame
-handoffs, and all 64 immediate follow-ups (16 zero iterators, 48 positive
-relays). The passive register marker remains exactly once in every case.
+handoffs, and all 64 immediate follow-ups (16 nine-step zero relays, 48
+four-step positive relays). The passive register marker remains exactly once
+in every case.
 Both Rust examples passed, and targeted `rustfmt --check` passes for the
 modified dispatch example. The updated LaTeX note builds as one page without
 overfull or underfull warnings and was visually inspected. A package-wide

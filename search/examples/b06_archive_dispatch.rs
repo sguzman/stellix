@@ -412,7 +412,7 @@ fn main() {
     );
 
     let mut zero_frame_handoffs = 0;
-    let mut zero_level_followups = 0;
+    let mut zero_level_tail_relays = 0;
     let mut positive_level_relays = 0;
     for outer_level in 1..=4 {
         for frame_level in 0..=3 {
@@ -455,9 +455,16 @@ fn main() {
                     let second_seed = app(tower(1), tail.clone());
                     let second_tail =
                         apply(tail.clone(), [app(b(), tail.clone()), second_seed.clone()]);
-                    let second_result = app(
-                        app(second_seed.clone(), second_tail.clone()),
-                        app(app(tail.clone(), second_seed), second_tail),
+                    let second_event =
+                        apply(tail.clone(), [second_seed.clone(), second_tail.clone()]);
+                    let second_predecessor = apply(tower(0), [tail.clone(), second_tail.clone()]);
+                    let copied_tail = app(
+                        app(b(), app(Expr::S, archive_frame(frame_level))),
+                        archive_frame(0),
+                    );
+                    let second_result = apply(
+                        archive_active(frame_level, archive_frame(0)),
+                        [copied_tail, second_tail, second_predecessor, second_event],
                     );
                     followup_expected = apply(
                         second_result,
@@ -468,8 +475,8 @@ fn main() {
                             passive_register.clone(),
                         ],
                     );
-                    followup_steps = 5;
-                    zero_level_followups += 1;
+                    followup_steps = 9;
+                    zero_level_tail_relays += 1;
                 } else {
                     let step = app(Expr::S, archive_frame(frame_level));
                     let copied_tail = app(app(b(), step), archive_frame(next_level));
@@ -504,6 +511,6 @@ fn main() {
         }
     }
     println!(
-        "archive_zero_frame_handoff\tcases={zero_frame_handoffs}\tlo_steps=8\tzero_level_followups={zero_level_followups}\tpositive_level_relays={positive_level_relays}\tregister_occurrences=1"
+        "archive_zero_frame_handoff\tcases={zero_frame_handoffs}\tlo_steps=8\tzero_level_tail_relays={zero_level_tail_relays}\tzero_relay_lo_steps=9\tpositive_level_relays={positive_level_relays}\tpositive_relay_lo_steps=4\tregister_occurrences=1"
     );
 }
