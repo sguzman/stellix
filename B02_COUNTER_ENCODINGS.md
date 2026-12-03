@@ -13,11 +13,11 @@ endpoint trees. The LO descent theorem is connected to this residual family.
 This decoder applies at the endpoint of the finite macro only. It does not
 decode arbitrary later orbit states or establish that the retained history is
 traversable. Rust followed four instances for 16 additional strict-LO steps;
-all selected paths remained in the left side after an initial `LR`. This is
-bounded location evidence and does not extend the decoder to those later
-states. The focused pinned-Nix Lean prefix check completed; new theorem audits
-contain no `sorryAx` or `trustCompiler`. The next test is whether the fixed
-initial-parameter decoder survives actual strict-LO evolution.
+those archive traces use code `(A A)B`, whereas the Lean exact phase below is
+for code `A A`. This is bounded location evidence and does not extend the
+decoder to those later states. The focused pinned-Nix Lean prefix check
+completed; new theorem audits contain no `sorryAx` or `trustCompiler`. The
+direct `A A` scan below now tests the exact Lean input family.
 
 ## Twelve-step fixed-body phase (2026-12-03)
 
@@ -29,20 +29,40 @@ every initial iterator index, argument, and suffix. The path theorem audits to
 `propext, Quot.sound`; the arithmetic corollary adds only `Classical.choice`.
 Neither uses `sorryAx` or `trustCompiler`.
 
-The Rust continuation now asserts the step-12 reading for starting levels
-0--3; the 16-step trace's redex-argument spine profile repeats the same local
-shape at offsets 0 and 12. This is still a fixed-body, finite-phase result.
-It supplies no inductive orbit invariant, dispatcher, or machine transition;
-the next target is a uniform recurrence for the later five-step phases, with
-all carried arguments explicit.
+The direct Rust checker constructs this exact code `A A` residual with
+argument `B` and empty original suffix, then matches the explicitly
+transcribed 12-step endpoint and decoder for levels 0--8. A separate archive
+trace starts its zero residual at code `(A A) B`; that is a distinct input
+family and is not used as verification of this theorem. The theorem remains
+a finite fixed-body phase: it supplies no inductive orbit invariant,
+dispatcher, or machine transition. The next target is a uniform recurrence
+for later phases, with all carried arguments explicit.
+
+## Thirteen-step continuation (2026-12-03)
+
+From the exact 12-step endpoint, LO contracts the leftmost occurrence of
+`A (B A)` inside `u = (A (B A)) B`. Writing
+`u1 = ((B (B A)) (B (B A))) B`, the next active head is
+`(u1 w) ((B u) w)` with the same suffix `[d,r,e,argument] ++ history`.
+Lean proves the 13-step path for every iterator level, argument, and retained
+suffix; its spine index remains `n+3`. The path audits to
+`propext, Quot.sound`, and the index corollary additionally uses
+`Classical.choice`, with no `sorryAx` or `trustCompiler`.
+
+The direct Rust run from `zZeroActiveResidual (A A) B n []` independently
+matches the transcribed 12- and 13-step endpoints for levels 0--8. This adds
+one transition after the seven-step phase result; it does not yet give a
+repeatable phase recurrence.
 
 ## Sixty-four-step spine scan (2026-12-03)
 
-The Rust continuation was extended to 64 strict-LO contractions and starting
-iterator levels 0--8. For each level 2--8, the active-subterm spine decoder
-remains defined at all 65 observations and has the same normalized sequence
-`index - n`; levels 0 and 1 also return to the decoded range by step 7. For
-example, the common offsets at steps 12--64 are
+The direct Rust run starts from `zZeroActiveResidual (A A) B n []`, matching
+the Lean theorem's code and varying `n` from 0 through 8. It independently
+matches the explicit step-12 residual for every tested level and continues
+for 64 strict-LO contractions. For each level 2--8, the active-subterm spine
+decoder remains defined at all 65 observations and has the same normalized
+sequence `index - n`; levels 0 and 1 also return to the decoded range by step
+7. The common offsets at steps 12--64 are
 
 ```text
 3,3,2,3,2,2,1,4,3,3,2,5,5,4,5,4,7,6,7,6,6,5,8,7,7,6,9,9,8,9,8,11,11,10,11,10,10,9,12,11,11,10,13,12,12,11,14,14,13,14,13,16,15
@@ -69,15 +89,18 @@ These are actual strict-LO paths with the full suffix retained.
 This is a promising local counter/phase primitive, but not yet a counter
 instruction: the output head is not proved to re-enter the original residual
 family, and no zero/nonzero branch distinction, data-preservation invariant,
-or repeatable machine transition follows. Rust independently matched the
-exact endpoint and sampled 16 follow-on steps for levels 0--3 with the `A A`
-body, asserting the first-two-step drop and the seven-step `n+1` index. At
-level 0 the checked natural decoder underflows after two steps, while Lean's
-natural subtraction convention yields zero; this is an endpoint boundary,
-not a zero-test theorem. The adjacent archived body `S A (A A)` does not obey
+or repeatable machine transition follows. The direct Rust checker now
+constructs the exact `A A` zero residual and matches its 12-step endpoint for
+levels 0--8; it also follows 64 additional steps. A separate archive-macro
+trace uses code `(A A)B`, so its 16-step sample does not independently check
+the `A A` Lean theorems. At level 0 the checked natural decoder underflows
+after two steps, while Lean's natural subtraction convention yields zero; this
+is an endpoint boundary, not a zero-test theorem. The adjacent archived body
+`S A (A A)` does not obey
 the same local spine pattern, so do not generalize this phase beyond the
-fixed `A A` body. Next determine whether the seven-step output admits a
-continuation invariant that closes under further strict-LO reductions.
+fixed `A A` body. The archive-macro trace uses code `(A A)B` and remains a
+separate check. Next determine whether the fixed-body phase admits a uniform
+continuation invariant under further strict-LO reductions.
 
 Status: active, 2026-12-02. This is a scoped comparison of the currently
 verified encodings; it does not establish a universal counter architecture.

@@ -197,7 +197,7 @@ fn check_zero_wait_positive_archive(frames: &[usize], n: usize) {
     );
 }
 
-fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) -> Vec<Option<isize>> {
+fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
     let ss = app(Term::S, Term::S);
     let body = configuration(frames, 0, 0);
     let code = frame(n + 1, body.clone());
@@ -301,7 +301,7 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) -> Vec<Opti
     let fixed_offset = spine_arity(&base) + 3;
     let mut spine_decodes = Vec::new();
     let mut postzero_paths = Vec::new();
-    for step in 0..=64 {
+    for step in 0..=16 {
         if let Some(active) = current.at(&[Side::L, Side::R]) {
             let active_spine = spine_arity(active);
             let decoded = active_spine.checked_sub(fixed_offset);
@@ -317,7 +317,7 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) -> Vec<Opti
                 .map(|(x, y, z)| (spine_arity(x), spine_arity(y), spine_arity(z)));
             spine_decodes.push((step, active_spine, decoded, next_redex, profile));
         }
-        if step == 64 {
+        if step == 16 {
             break;
         }
         let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
@@ -329,16 +329,12 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) -> Vec<Opti
         };
         current = next;
     }
-    let offsets = spine_decodes
-        .iter()
-        .map(|entry| entry.2.map(|i| i as isize - n as isize))
-        .collect::<Vec<_>>();
     println!(
-        "b02_postzero_active_trace frames={frames:?} starting_n={n} steps={} offsets={offsets:?} paths={postzero_paths:?} active_spine_and_fixed_endpoint_decode={spine_decodes:?} leaves={}",
+        "b02_archive_postzero_trace frames={frames:?} code=q_body starting_n={n} steps={} paths={postzero_paths:?} active_spine_and_fixed_endpoint_decode={spine_decodes:?} leaves={}",
         postzero_paths.len(),
         current.leaves().expect("bounded finite term")
     );
-    assert_eq!(postzero_paths.len(), 64);
+    assert_eq!(postzero_paths.len(), 16);
     assert_eq!(spine_decodes.first().and_then(|entry| entry.2), Some(n));
     let after_two = spine_decodes.get(2).and_then(|entry| entry.2);
     if frames.is_empty() {
@@ -350,10 +346,114 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) -> Vec<Opti
         );
         assert_eq!(spine_decodes.get(3).and_then(|entry| entry.2), Some(n));
         assert_eq!(spine_decodes.get(7).and_then(|entry| entry.2), Some(n + 1));
-        assert_eq!(spine_decodes.get(12).and_then(|entry| entry.2), Some(n + 3));
     } else {
         assert_ne!(after_two, Some(n));
     }
+}
+
+fn apply_args(mut term: Term, args: &[Term]) -> Term {
+    for arg in args {
+        term = app(term, arg.clone());
+    }
+    term
+}
+
+fn direct_zero_active_residual(n: usize, argument: &Term) -> (Term, Term, Vec<Term>) {
+    let b = app(Term::S, Term::S);
+    let a = app(app(Term::S, b.clone()), b.clone());
+    let code = app(a.clone(), a);
+    let q = app(code, b.clone());
+    let p = app(b.clone(), b.clone());
+    let d = app(app(b.clone(), p), q.clone());
+    let base = app(
+        app(q.clone(), d.clone()),
+        app(app(b.clone(), q.clone()), d.clone()),
+    );
+    let mut history = Vec::with_capacity(n);
+    for level in 0..n {
+        let lower = app(app(tower(level), b.clone()), q.clone());
+        history.push(app(app(q.clone(), lower), argument.clone()));
+    }
+    let residual = apply_args(
+        base.clone(),
+        &[vec![argument.clone()], history.clone()].concat(),
+    );
+    (residual, base, history)
+}
+
+fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
+    let b = app(Term::S, Term::S);
+    let argument = b.clone();
+    let (mut current, base, history) = direct_zero_active_residual(n, &argument);
+    let code = {
+        let a = app(app(Term::S, b.clone()), b.clone());
+        app(a.clone(), a)
+    };
+    let q = app(code, b.clone());
+    let p = app(b.clone(), b.clone());
+    let d = app(app(b.clone(), p.clone()), q.clone());
+    let e = app(app(b.clone(), q.clone()), d.clone());
+    let ba = app(b.clone(), {
+        let a = app(app(Term::S, b.clone()), b.clone());
+        a
+    });
+    let a = app(app(Term::S, b.clone()), b.clone());
+    let u = app(app(a.clone(), ba.clone()), b.clone());
+    let v = app(app(a, b.clone()), u.clone());
+    let r = app(app(u.clone(), v), d.clone());
+    let w = app(app(b.clone(), p), u.clone());
+    let u1 = app(
+        app(app(b.clone(), ba.clone()), app(b.clone(), ba.clone())),
+        b.clone(),
+    );
+    let q6 = app(
+        app(u1, w.clone()),
+        app(app(b.clone(), u.clone()), w.clone()),
+    );
+    let endpoint = apply_args(
+        app(app(u.clone(), w.clone()), app(app(b, u), w)),
+        &[
+            vec![d.clone(), r.clone(), e.clone(), argument.clone()],
+            history.clone(),
+        ]
+        .concat(),
+    );
+    let endpoint13 = apply_args(q6, &[vec![d, r, e, argument], history].concat());
+    let fixed_offset = spine_arity(&base) + 1;
+    let mut offsets = Vec::with_capacity(65);
+    let mut paths = Vec::with_capacity(64);
+    for step in 0..=64 {
+        let index = spine_arity(&current)
+            .checked_sub(fixed_offset)
+            .map(|value| value as isize - n as isize);
+        offsets.push(index);
+        if step == 12 {
+            assert_eq!(current, endpoint, "Lean's exact twelve-step residual");
+            assert_eq!(index, Some(3));
+        }
+        if step == 13 {
+            assert_eq!(current, endpoint13, "Lean's exact thirteen-step residual");
+            assert_eq!(index, Some(3));
+        }
+        if step == 64 {
+            break;
+        }
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    assert_eq!(paths.len(), 64);
+    assert!(offsets.iter().skip(7).all(Option::is_some));
+    println!(
+        "b02_direct_AA_zero_residual n={n} steps={} offsets={offsets:?} paths={paths:?} leaves={}",
+        paths.len(),
+        current.leaves().expect("bounded finite term")
+    );
     offsets
 }
 
@@ -368,9 +468,13 @@ fn main() {
     check_positive_frame_with_suffix(&[0], 1);
     check_zero_wait_positive_archive(&[], 0);
     check_zero_wait_positive_archive(&[0], 1);
+    for n in 0..=3 {
+        check_zero_wait_positive_archive_push(&[], n);
+    }
+    check_zero_wait_positive_archive_push(&[0], 1);
     let mut reference_offsets = None;
     for n in 0..=8 {
-        let offsets = check_zero_wait_positive_archive_push(&[], n);
+        let offsets = scan_direct_aa_zero_residual(n);
         if n == 2 {
             reference_offsets = Some(offsets);
         } else if n > 2 {
@@ -380,5 +484,4 @@ fn main() {
             );
         }
     }
-    check_zero_wait_positive_archive_push(&[0], 1);
 }

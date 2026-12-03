@@ -1431,6 +1431,89 @@ theorem zZeroActiveResidual_twelve_lo_steps_index
   simp [zZeroActiveBase, zPositiveActiveHistory_length, zA, zB, spine]
   omega
 
+/-- The first strict-LO step after the twelve-step endpoint contracts the
+leftmost occurrence of `A (B A) B` and preserves the spine decoder. -/
+theorem zZeroActiveResidual_thirteen_lo_steps
+    (n : ℕ) (argument : Term) (args : List Term) :
+    let code := app zA zA
+    let q := app code zB
+    let p := app zB zB
+    let d := app (app zB p) q
+    let e := app (app zB q) d
+    let ba := app zB zA
+    let u := app (app zA ba) zB
+    let v := app (app zA zB) u
+    let r := app (app u v) d
+    let w := app (app zB p) u
+    let u1 := app (app (app zB ba) (app zB ba)) zB
+    let q6 := app (app u1 w) (app (app zB u) w)
+    LOSteps (zZeroActiveResidual code argument n args)
+      (zApplyArgs q6
+        (d :: r :: e :: argument :: zPositiveActiveHistory n code argument args)) := by
+  let code := app zA zA
+  let q := app code zB
+  let p := app zB zB
+  let d := app (app zB p) q
+  let e := app (app zB q) d
+  let ba := app zB zA
+  let u := app (app zA ba) zB
+  let v := app (app zA zB) u
+  let r := app (app u v) d
+  let w := app (app zB p) u
+  let q5 := app (app u w) (app (app zB u) w)
+  let u1 := app (app (app zB ba) (app zB ba)) zB
+  let q6 := app (app u1 w) (app (app zB u) w)
+  let suffix := d :: r :: e :: argument :: zPositiveActiveHistory n code argument args
+  have noRootOfSpineNotThree {t : Term} (ht : spine t ≠ 3) :
+      ∀ x y z, t ≠ app (app (app s x) y) z := by
+    intro x y z he
+    have hsp := congrArg spine he
+    simp [spine] at hsp
+    exact ht hsp
+  have hu : LOStep u u1 := by
+    apply LOStep.left zB
+    · exact noRootOfSpineNotThree (by simp [zA, zB, spine])
+    · exact LOStep.root zB zB ba
+  have hq : LOStep q5 q6 := by
+    apply LOStep.left (app (app zB u) w)
+    · exact noRootOfSpineNotThree (by simp [u, zA, zB, spine])
+    · apply LOStep.left w
+      · exact noRootOfSpineNotThree (by simp [u, zA, zB, spine])
+      · exact hu
+  have h12 : LOSteps (zZeroActiveResidual code argument n args)
+      (zApplyArgs q5 suffix) := by
+    simpa [q5, suffix] using
+      zZeroActiveResidual_twelve_lo_steps n argument args
+  have h13 : LOSteps (zApplyArgs q5 suffix) (zApplyArgs q6 suffix) :=
+    loStep_under_apply_args suffix (by simp [q5, u, zA, zB, spine]) hq
+  change LOSteps (zZeroActiveResidual code argument n args)
+    (zApplyArgs q6 suffix)
+  exact loSteps_trans h12 h13
+
+theorem zZeroActiveResidual_thirteen_lo_steps_index
+    (n : ℕ) (argument : Term) (args : List Term) :
+    zZeroActiveResidualIndex (app zA zA) args
+      (zApplyArgs
+        (let p := app zB zB
+         let ba := app zB zA
+         let u := app (app zA ba) zB
+         let w := app (app zB p) u
+         let u1 := app (app (app zB ba) (app zB ba)) zB
+         app (app u1 w) (app (app zB u) w))
+        (let code := app zA zA
+         let q := app code zB
+         let p := app zB zB
+         let d := app (app zB p) q
+         let e := app (app zB q) d
+         let ba := app zB zA
+         let u := app (app zA ba) zB
+         let v := app (app zA zB) u
+         let r := app (app u v) d
+         d :: r :: e :: argument :: zPositiveActiveHistory n code argument args)) = n + 3 := by
+  simp only [zZeroActiveResidualIndex, zApplyArgs_spine]
+  simp [zZeroActiveBase, zPositiveActiveHistory_length, zA, zB, spine]
+  omega
+
 #print axioms zZeroActiveResidual_two_lo_steps
 #print axioms zZeroActiveResidual_two_lo_steps_spine_drop
 #print axioms zZeroActiveResidual_two_lo_steps_index
@@ -1440,6 +1523,8 @@ theorem zZeroActiveResidual_twelve_lo_steps_index
 #print axioms zZeroActiveResidual_seven_lo_steps_index
 #print axioms zZeroActiveResidual_twelve_lo_steps
 #print axioms zZeroActiveResidual_twelve_lo_steps_index
+#print axioms zZeroActiveResidual_thirteen_lo_steps
+#print axioms zZeroActiveResidual_thirteen_lo_steps_index
 
 theorem zZeroActiveResidual_injective
     (code argument : Term) (args : List Term) {m n : ℕ}
