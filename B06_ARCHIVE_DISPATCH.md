@@ -188,10 +188,16 @@ The `B P` endpoint then has a generic four-step LO path. With
 core becomes `R M ((P R) M) E`, preserving any suffix. Lean proves
 `archiveActive_zero_endpoint_BP_four_lo` for arbitrary `P`, with the same
 axiom set. Rust matches this 24-step composite for four frame levels. A
-separate 12-step strict-LO continuation from the level-zero instance grows
-from 1,876 to 2,412 leaves and spine arity 16 to 21; the passive marker stays
-once. This bounded tail exposes no closed recurrence, decoder, or machine
-grammar, and says nothing about other reduction paths.
+separate 128-step strict-LO continuation from the level-zero instance grows
+from 1,876 to 9,518 leaves and spine arity 16 to 66; the passive marker stays
+once. All 128 selected redexes are on the left spine, with maximum address
+depth 61. Exact tree equality finds no repeated whole term among the 129
+sampled states, and the 250,000-leaf cap is not reached. Redex-argument
+leaf-count triples at offsets 8--11 are `(1,7,13), (13,20,26), (5,7,26),
+(2,2,26)`; at offsets 36--39 they are `(1,7,13), (13,20,28), (5,7,28),
+(2,2,28)`. This numerical resemblance does not establish the same
+tree-level macro or a recurrence, decoder, or machine grammar, and says
+nothing about other reduction paths.
 
 ## Boundary and next test
 
@@ -202,10 +208,11 @@ and two-frame relays for both zero and positive payload frames, plus the next
 selected dispatch and its failure to return immediately to an archive frame.
 It is not yet an instruction set: repeated transitions and their decoder are
 not shown to form a closed configuration grammar, and retained history may
-activate under other reductions. Next test a wider candidate grammar for the
-state after the 24-step residual and whether its active copies support a stable
-decoder. Separately probe arbitrary-reduction divergences and spurious
-observations. No universality claim follows yet.
+activate under other reductions. Next derive the symbolic four-contraction
+macro suggested by the bounded trace, test whether its operands support a
+stable decoder, and probe alternate reductions of retained history.
+Separately probe arbitrary-reduction divergences and spurious observations.
+No universality claim follows yet.
 
 ## Reproduction
 

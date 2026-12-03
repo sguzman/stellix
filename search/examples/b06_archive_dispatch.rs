@@ -64,6 +64,20 @@ fn lo_step(term: &Expr) -> Option<Expr> {
     lo_step(right).map(|next_right| app((**left).clone(), next_right))
 }
 
+fn lo_step_with_address(term: &Expr) -> Option<(Expr, String)> {
+    if let Some(next) = root_contract(term) {
+        return Some((next, String::new()));
+    }
+    let Expr::App(left, right) = term else {
+        return None;
+    };
+    if let Some((next_left, address)) = lo_step_with_address(left) {
+        return Some((app(next_left, (**right).clone()), format!("L{address}")));
+    }
+    lo_step_with_address(right)
+        .map(|(next_right, address)| (app((**left).clone(), next_right), format!("R{address}")))
+}
+
 fn leaves(term: &Expr) -> usize {
     match term {
         Expr::S | Expr::Var(_) => 1,
@@ -109,6 +123,63 @@ fn spine_argument_leaf_counts(term: &Expr) -> Vec<usize> {
     }
     counts.reverse();
     counts
+}
+
+fn spine_arguments(term: &Expr) -> Vec<&Expr> {
+    let mut arguments = Vec::new();
+    let mut cursor = term;
+    while let Expr::App(left, right) = cursor {
+        arguments.push(right.as_ref());
+        cursor = left;
+    }
+    arguments.reverse();
+    arguments
+}
+
+fn at_address<'a>(mut term: &'a Expr, address: &str) -> &'a Expr {
+    for side in address.chars() {
+        let Expr::App(left, right) = term else {
+            panic!("invalid LO address {address}");
+        };
+        term = match side {
+            'L' => left,
+            'R' => right,
+            _ => panic!("invalid LO address {address}"),
+        };
+    }
+    term
+}
+
+fn root_redex_argument_leaf_counts(term: &Expr) -> Option<(usize, usize, usize)> {
+    let Expr::App(left, z) = term else {
+        return None;
+    };
+    let Expr::App(left_left, y) = left.as_ref() else {
+        return None;
+    };
+    let Expr::App(head, x) = left_left.as_ref() else {
+        return None;
+    };
+    if **head != Expr::S {
+        return None;
+    }
+    Some((leaves(x), leaves(y), leaves(z)))
+}
+
+fn pretty_labeled(term: &Expr, labels: &[(&str, &Expr)], depth: usize) -> String {
+    if let Some((name, _)) = labels.iter().find(|(_, value)| *value == term) {
+        return (*name).to_string();
+    }
+    match term {
+        Expr::S => "S".to_string(),
+        Expr::Var(value) => format!("v{value}"),
+        Expr::App(left, right) if depth > 0 => format!(
+            "({} {})",
+            pretty_labeled(left, labels, depth - 1),
+            pretty_labeled(right, labels, depth - 1)
+        ),
+        Expr::App(_, _) => "…".to_string(),
+    }
 }
 
 fn archive_invoke(n: usize, x: Expr) -> Expr {
@@ -654,7 +725,10 @@ fn main() {
         let (_, tail_q, event_q, _) = zero_endpoint_parts(&first_arg);
         let middle_q = apply(app(tower(0), first_arg.clone()), [tail_q.clone()]);
         let copied_middle = app(app(payload.clone(), tail_q.clone()), middle_q.clone());
-        let core_four = apply(tail_q, [middle_q, copied_middle, event_q]);
+        let core_four = apply(
+            tail_q.clone(),
+            [middle_q.clone(), copied_middle.clone(), event_q.clone()],
+        );
         let expected_four = apply(core_four, expected_history.clone());
         let after_four = reduce_exactly(actual, 4);
         assert_eq!(
@@ -670,17 +744,81 @@ fn main() {
         );
         if level == 0 {
             let mut probe = after_four;
-            for offset in 0..=12 {
+            let mut prior_states = Vec::new();
+            let mut first_exact_repeat = None;
+            let mut all_redexes_on_left_spine = true;
+            let mut maximum_redex_depth = 0usize;
+            let mut labels: Vec<(&str, &Expr)> = vec![
+                ("P", &payload),
+                ("Q", &first_arg),
+                ("R", &tail_q),
+                ("M", &middle_q),
+                ("C", &copied_middle),
+                ("E", &event_q),
+            ];
+            labels.extend(expected_history.iter().enumerate().map(|(i, term)| {
+                (
+                    match i {
+                        0 => "h0",
+                        1 => "h1",
+                        2 => "h2",
+                        3 => "h3",
+                        4 => "h4",
+                        5 => "h5",
+                        6 => "h6",
+                        7 => "h7",
+                        _ => "h8",
+                    },
+                    term,
+                )
+            }));
+            for offset in 0..=128 {
                 let node_count = leaves(&probe);
+                if let Some(first) = prior_states.iter().position(|old| old == &probe) {
+                    first_exact_repeat.get_or_insert((first, offset));
+                }
                 println!(
                     "archive_BP_followup\tstep={offset}\tleaves={node_count}\tspine={}\tregister_occurrences={}",
                     spine_arity(&probe),
                     occurrences(&probe, 1),
                 );
-                if offset == 12 || node_count > 250_000 {
+                if offset == 128 || node_count > 250_000 {
+                    println!(
+                        "archive_BP_orbit_summary\tsteps={offset}\tsampled_states={}\tfirst_exact_state_repeat={first_exact_repeat:?}\tall_redexes_on_left_spine={all_redexes_on_left_spine}\tmaximum_redex_depth={maximum_redex_depth}\tleaf_cap_hit={}",
+                        prior_states.len() + 1,
+                        node_count > 250_000,
+                    );
+                    if offset == 12 || offset == 128 {
+                        println!(
+                            "archive_BP_after{offset}\tspine_args={:?}\tterm={}",
+                            spine_argument_leaf_counts(&probe),
+                            pretty_labeled(&probe, &labels, 18),
+                        );
+                        for (index, argument) in spine_arguments(&probe).iter().enumerate() {
+                            println!(
+                                "archive_BP_after{offset}_arg\tindex={index}\tleaves={}\tshape={}",
+                                leaves(argument),
+                                pretty_labeled(argument, &labels, 5),
+                            );
+                        }
+                    }
                     break;
                 }
-                probe = lo_step(&probe).expect("expected follow-up LO contraction");
+                prior_states.push(probe.clone());
+                let (next, address) =
+                    lo_step_with_address(&probe).expect("expected follow-up LO contraction");
+                let redex_args = root_redex_argument_leaf_counts(at_address(&probe, &address))
+                    .expect("selected address points to an S redex");
+                println!(
+                    "archive_BP_address\tstep={offset}\taddress={address}\tredex_arg_leaves={},{},{}\tspine_args={:?}",
+                    redex_args.0,
+                    redex_args.1,
+                    redex_args.2,
+                    spine_argument_leaf_counts(&probe),
+                );
+                all_redexes_on_left_spine &= address.chars().all(|side| side == 'L');
+                maximum_redex_depth = maximum_redex_depth.max(address.len());
+                probe = next;
             }
         }
         nested_endpoint_shifts += 1;

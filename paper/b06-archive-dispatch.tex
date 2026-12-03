@@ -101,9 +101,13 @@ level and suffix, audited to \texttt{[propext, Quot.sound]}; Rust matches four
 levels. The $Z(BP)$ endpoint then has a generic four-step path to
 $R M ((P R)M)E$, where $R$ is its zero tail, $M=T_0(BP)R$, and
 $E=(BP)(T_1(BP))R$. Lean proves this for arbitrary $P$ and suffix with the
-same audit; Rust matches the full 24-step trace for four levels. Twelve more
-LO steps at level zero grow the tree from 1,876 to 2,412 leaves and spine
-arity from 16 to 21, with the marker once. No closed recurrence is identified.
+same audit; Rust matches the full 24-step trace for four levels. A bounded
+128-step LO continuation at level zero grows the tree from 1,876 to 9,518
+leaves and spine arity from 16 to 66, with the marker once. All selected
+redexes lie on the left spine (maximum depth 61); no exact whole term repeats
+among the 129 sampled states, and the 250,000-leaf cap is not reached. A
+four-contraction size pattern reappears with changing operand sizes, so no
+symbolic recurrence is identified.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
