@@ -4,7 +4,7 @@
 \newtheorem{proposition}{Proposition}
 \title{A Two-Argument Iterator Exposed by Pure S}
 \author{Lemora research note}
-\date{December 2, 2026}
+\date{December 3, 2026}
 \begin{document}
 \maketitle
 
@@ -353,6 +353,37 @@ function spine. The trace therefore did not leave the body inert; it was
 bounded evidence about where the selected redex lived, not evidence that the
 body was never evaluated. A full recursive archive-traversal invariant and
 any counter-machine semantics remain open.
+
+\paragraph{The zero endpoint of the $SS$ wait recurrence.}
+At the terminal iterator level, let $q=c\,SS$, $h=(A\,SS)q$, and
+$W_0=(S h)(q h)$. Put $p=B\,SS$ and $d=(SS\,p)q$. The zero-frame
+activation theorem lifts beneath the outer $S$ and its retained right
+continuation:
+\[
+ W_0 \longrightarrow_{\rm LO}^{5}
+ S\bigl(qd\,((SS\,q)d)\bigr)(q h).
+\]
+Lean proves this uniformly in $c$ (theorem
+\texttt{zZero\_wait\_boundary\_lo}). Its audited dependencies are
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; it
+uses no \texttt{sorryAx}.
+
+The general zero-frame theorem \texttt{zA\_frame\_reactivation\_lo} also
+proves a strict-LO path and has audit \texttt{propext}. A Rust cross-check
+for the archive codes
+$c=T_0T_0$ and $c=S T_0T_0$ matched the exact five-step residual and paths
+$LRL,LRL,LR,LRL,LR$ in both cases.
+
+The same Rust evaluator continued each zero-wait state for 512 additional
+strict-LO contractions with a 2,000,000-leaf cap. Both reached the horizon
+without normalizing or hitting the cap. Every one of the 512 selected-redex
+addresses had the form $LRL^*$: zero violations in the probe. Maximum
+selected-address depths were 134 and 135; final term sizes were 10,180 and
+10,116 leaves, with 580 and 583 redexes, respectively. This confirms that the
+left iterator branch remains the selected region for this bounded trace, but
+it does not establish infinite descent, non-normalization, or that duplicated
+body copies are not evaluated. The exact code-dependent state decoder after
+the zero macro remains the next proof obligation.
 
 No counter semantics, program edge, second-register invariant, or halting
 reflection is established; universality remains open.

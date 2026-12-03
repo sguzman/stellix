@@ -463,6 +463,49 @@ theorem zA_frame_reactivation_steps (code a : Term) :
 
 #print axioms zA_frame_reactivation_steps
 
+/-- The exact zero-frame activation macro is also the strict leftmost-outermost
+path. Competing redexes in `code` and `a` do not interfere: each contraction
+is selected in the left spine before those arguments are visited. -/
+theorem zA_frame_reactivation_lo (code a : Term) :
+    let p := app zB a
+    let q := app code a
+    let d := app (app a p) q
+    LOSteps (app (app zA a) q) (app (app q d) (app (app a q) d)) := by
+  let p := app zB a
+  let q := app code a
+  let d := app (app a p) q
+  change LOSteps (app (app zA a) q) (app (app q d) (app (app a q) d))
+  have noRootOfSpineFour {t : Term} (ht : spine t = 4) :
+      ∀ x y z, t ≠ app (app (app s x) y) z := by
+    intro x y z he
+    have hs := congrArg spine he
+    rw [ht] at hs
+    norm_num [spine] at hs
+  have h1 : LOStep (app (app zA a) q) (app (app p p) q) := by
+    apply LOStep.left q
+    · exact noRootOfSpineFour (by simp [spine, zA, zB])
+    · exact LOStep.root zB zB a
+  have h2 : LOStep (app (app p p) q)
+      (app (app (app s p) (app a p)) q) := by
+    apply LOStep.left q
+    · exact noRootOfSpineFour (by simp [spine, p, zB])
+    · exact LOStep.root s a p
+  have h3 : LOStep (app (app (app s p) (app a p)) q)
+      (app (app p q) d) := by
+    exact LOStep.root p (app a p) q
+  have h4 : LOStep (app (app p q) d)
+      (app (app (app s q) (app a q)) d) := by
+    apply LOStep.left d
+    · exact noRootOfSpineFour (by simp [spine, p, zB])
+    · exact LOStep.root s a q
+  have h5 : LOStep (app (app (app s q) (app a q)) d)
+      (app (app q d) (app (app a q) d)) := by
+    exact LOStep.root q (app a q) d
+  exact LOSteps.next h1 (LOSteps.next h2 (LOSteps.next h3
+    (LOSteps.next h4 (LOSteps.next h5 (LOSteps.refl _)))))
+
+#print axioms zA_frame_reactivation_lo
+
 /-- A positive-labelled frame first consumes its iterator layer, then passes
 the applied body to the frame argument as an active application. -/
 theorem zPositive_frame_reactivation_steps (n : ℕ) (code a : Term) :
@@ -572,6 +615,27 @@ def zPositiveWait (n : ℕ) (code : Term) : Term :=
   let q := app code zB
   let h := app (app (zTower n) zB) q
   app (app s h) (app q h)
+
+/-- At the zero endpoint, the wait state's left iterator performs the exact
+five-step zero-frame activation while strict LO keeps the saved right
+continuation untouched. This identifies the first zero-boundary macro but
+does not yet decode the subsequent orbit. -/
+theorem zZero_wait_boundary_lo (code : Term) :
+    let q := app code zB
+    let h := app (app zA zB) q
+    let p := app zB zB
+    let d := app (app zB p) q
+    LOSteps (zPositiveWait 0 code)
+      (app (app s (app (app q d) (app (app zB q) d))) (app q h)) := by
+  let q := app code zB
+  let h := app (app zA zB) q
+  let p := app zB zB
+  let d := app (app zB p) q
+  change LOSteps (app (app s h) (app q h))
+    (app (app s (app (app q d) (app (app zB q) d))) (app q h))
+  exact loSteps_under_s_with_suffix (zA_frame_reactivation_lo code zB)
+
+#print axioms zZero_wait_boundary_lo
 
 /-- One positive tower layer peels from the left continuation, while the
 previous wait residual is wrapped under S and the older body application is

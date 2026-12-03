@@ -438,6 +438,29 @@ positive countdown and determine whether its changed payload/control pair
 admits a reusable counter interpretation while preserving the expanded
 archive.
 
+### Exact re-entry obstruction for the tower-counter family (2026-12-02)
+
+After re-arm, one further three-step zero-cycle has core state
+`SSS (b q) (d (b q)) ((S q) (b q))`, where `q = S SSS d`. For every
+`k,b,d,c,e`, this core is not `sssPositiveActiveState k d c e`: after
+injecting the common outer applications, the final branch on the cycle side
+has two S-spine arguments, while the positive tower-counter state has three.
+Lean proves `sss_zero_cycle_state_ne_positive_active` with axiom audit
+`propext` only. Companion payload lemmas show the immediate re-arm payload
+has spine arity two, and the next payload `b q` cannot equal a tower-counter
+payload when `b` has at most two spine arguments. Their audits are
+`propext, Quot.sound` and `propext, Classical.choice, Quot.sound`; none use
+`sorryAx`.
+
+This rules out direct re-entry into this exact SSS/tower-countdown family
+after the tested zero-cycle macro. It does not rule out another state decoder,
+an adapter around the branch, or later orbit re-entry. The separated-seed
+generalization attempt exposed the obstruction: the positive SSS dispatch
+feeds the tower seed into the next branch slot, so that proof cannot make the
+branch and seed independent. That failed proof was removed; it is not a
+verified theorem. Park this exact re-entry route and continue B02 at the
+independent archive-aware zero-endpoint question.
+
 ### Reproduction commands
 
 The local Nix/Lean check printed the theorem-specific audits stated above:

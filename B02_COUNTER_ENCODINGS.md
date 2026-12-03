@@ -168,6 +168,38 @@ the residual at zero and the subsequent evaluation of the accumulated body
 copies remain open. Rust independently checked each three-step recurrence
 for `n=0..3`.
 
+### Strict-LO zero endpoint of the SS wait state (2026-12-03)
+
+The positive-level wait recurrence ends at
+`W_0 = (S h)(q h)`, where `q = code SS` and `h = (T_0 SS)q = (A SS)q`.
+Lean now proves the zero frame's five-step activation is itself strict LO,
+`zA_frame_reactivation_lo`. Lifting it beneath the outer `S` and retained
+right continuation gives `zZero_wait_boundary_lo`:
+
+```text
+W_0 ->LO^5 S (q d ((SS q) d)) (q h)
+p = SS SS, d = (SS p) q
+```
+
+The general frame theorem audits to `propext`; the wait-state theorem audits
+to `propext, Classical.choice, Quot.sound`. Neither uses `sorryAx`. The local
+Lean source-prefix compiled both declarations.
+
+Rust independently matched the five-step residual and selected addresses
+`[LRL, LRL, LR, LRL, LR]` for `code = T_0 T_0` and for
+`code = S T_0 T_0`. It then ran each initial wait state for 512 more
+leftmost-outermost steps, with a 2,000,000-leaf cap. Both traces reached the
+horizon without normalizing or hitting the cap. For all 512 selected
+addresses in each trace, the address began `LR` and contained only `L`
+thereafter (zero violations). Maximum selected depths were 134 and 135;
+final sizes were 10,180 and 10,116 leaves, with 580 and 583 redexes.
+
+This is bounded path evidence: it shows the tested orbit continues selecting
+inside the left iterator branch after the exact zero macro. It does not prove
+infinite descent, non-normalization, or that the duplicated code copies are
+never evaluated. The next obligation is to derive a code-dependent state
+decoder for the residual `S (q d ((SS q) d)) (q h)` and follow those copies.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic

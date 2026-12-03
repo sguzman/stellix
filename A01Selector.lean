@@ -1207,6 +1207,48 @@ theorem sss_zero_rearm_lo (b d : Tpl) (suffix : List Tpl) :
     List.append_assoc] using
       loSteps_trans hboundary (loSteps_trans hexpand' hunfold)
 
+/-- The re-armed zero payload is not a payload in the original tower-counter
+encoding: that encoding always has four arguments on its S spine, while the
+new zero payload has only two. This rules out direct reuse of that counter
+decoder after re-arming; it says nothing about a different decoder. -/
+theorem sss_zero_rearm_payload_ne_tower_counter
+    (k : Nat) (step seed d : Tpl) :
+    app (app s SSS) d ≠ app (app (tower k) step) seed := by
+  intro h
+  have hlength := congrArg (fun t => (spineArgs t).length) h
+  have htower (n : Nat) : (spineArgs (tower n)).length = 2 := by
+    induction n with
+    | zero => simp [tower, A, B, spineArgs]
+    | succ n ih => simp [tower, B, spineArgs]
+  have hleft : (spineArgs (app (app s SSS) d)).length = 2 := by
+    simp [spineArgs]
+  have hright : (spineArgs (app (app (tower k) step) seed)).length = 4 := by
+    simp [spineArgs, htower]
+  rw [hleft, hright] at hlength
+  omega
+
+/-- After one further zero-cycle peel, the payload is `b` applied to the
+re-armed zero payload. If `b` has at most two spine arguments, this still
+cannot be decoded by the original tower-counter representation, whose spine
+has exactly four arguments. -/
+theorem sss_zero_cycle_payload_ne_tower_counter
+    (b d : Tpl) (hb : (spineArgs b).length ≤ 2)
+    (k : Nat) (step seed : Tpl) :
+    app b (app (app s SSS) d) ≠ app (app (tower k) step) seed := by
+  intro h
+  have hlength := congrArg (fun t => (spineArgs t).length) h
+  have htower (n : Nat) : (spineArgs (tower n)).length = 2 := by
+    induction n with
+    | zero => simp [tower, A, B, spineArgs]
+    | succ n ih => simp [tower, B, spineArgs]
+  have hleft : (spineArgs (app b (app (app s SSS) d))).length ≤ 3 := by
+    simp [spineArgs, List.length_append]
+    omega
+  have hright : (spineArgs (app (app (tower k) step) seed)).length = 4 := by
+    simp [spineArgs, htower]
+  rw [hright] at hlength
+  omega
+
 /-- The re-armed zero payload exposes a second SSS control state after three
 more contractions, with the remaining branches appended to the archive. -/
 theorem sss_zero_cycle_lo (b d : Tpl) (suffix : List Tpl) :
@@ -1233,6 +1275,25 @@ theorem sss_zero_cycle_lo (b d : Tpl) (suffix : List Tpl) :
     sssZeroBoundarySuffix, towerSControlStep, step, zero, payload, selected,
     currentSuffix, newTail, applyLOArguments, List.cons_append,
     List.append_assoc] using loSteps_trans hexpand hpush
+
+def rightmostArg : Tpl → Tpl
+  | .app _ r => r
+  | t => t
+
+/-- After the first zero-cycle peel, the active SSS skeleton cannot be an
+original tower-counter state: its final branch has only two spine arguments,
+whereas every state in `sssPositiveActiveState` has three. This rules out
+direct re-entry to that exact countdown family, but not a different decoder. -/
+theorem sss_zero_cycle_state_ne_positive_active
+    (k : Nat) (b d c e : Tpl) :
+    sssControlState (app b (app (app s SSS) d)) d
+      (app s (app (app s SSS) d)) ≠
+    sssPositiveActiveState k d c e := by
+  intro h
+  have hbranch := congrArg rightmostArg h
+  have hlength := congrArg (fun t => (spineArgs t).length) hbranch
+  simp [rightmostArg, sssControlState, sssPositiveActiveState,
+    towerSPositivePushedResidual, towerSControlStep, spineArgs] at hlength
 
 /-- With the four-leaf continuation `S SSS` on both zero-control fields, the
 re-armed state admits a second exact peel while preserving the archive. -/
@@ -1609,6 +1670,9 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms sss_zero_triple_cycle_lo
 #print axioms sss_zero_triple_payload_spine_arity
 #print axioms sss_zero_triple_payload_ne_two_argument
+#print axioms sss_zero_rearm_payload_ne_tower_counter
+#print axioms sss_zero_cycle_payload_ne_tower_counter
+#print axioms sss_zero_cycle_state_ne_positive_active
 #print axioms tower_positive_s_control_push_framed_lo
 #print axioms tower_zero_s_control_push_framed_lo
 #print axioms tower_positive_iterator_framed_lo

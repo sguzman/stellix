@@ -47,3 +47,28 @@ zero/all-positive tower traces, while keeping branch shape separate from a
 callable two-counter instruction. If a later result depends on stronger
 multiway or all-path behavior, revisit the relevant pinned source statements
 and their full hypotheses before claiming overlap or novelty.
+
+## Author clarification in the public v2 discussion — checked 2026-12-03
+
+The November 28 reply thread on the Forage409 v2 post adds a material model
+comparison (public thread:
+https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).
+Forage409 reports a fixed root-restarted selector for its selected-path
+construction, a separate two-pass pocket tree transducer for its program-free
+cyclic-tag construction, and an unrestricted-reduction set-valued result.
+In the reply, cstrawberry's author says their Theorem 1R is selected-path
+universality under a fixed root-reset finite controller, while their Theorem
+5 is a distinct set-valued result over unrestricted reductions. They also
+scope their negative regular-detector result to the specified outer-clock
+architecture, not to every possible encoding. Forage409's author accepts
+that its two-pass pocket transducer is stronger than the cited tree-walking
+model and that its Section 4 construction is not a realization in that
+tree-walking class; the two-pass leaf-splitting comparison is likewise
+distinct from native S-reduction.
+
+These are the authors' descriptions and corrections, not an independent
+replay of their Lean developments. They reinforce the U1/U2/U3 separation:
+selected-path universality, unrestricted-reduction reachability, and
+external-controller universality must not be merged into one claim. This
+exchange does not change the immediate B02 theorem target or the pinned
+source identities recorded above.
