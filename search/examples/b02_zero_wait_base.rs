@@ -113,6 +113,70 @@ fn trace_zero_wait(frames: &[usize], horizon: usize) {
     );
 }
 
+fn check_positive_frame_with_suffix(frames: &[usize], n: usize) {
+    let ss = app(Term::S, Term::S);
+    let body = configuration(frames, 0, 0);
+    let q = app(body.clone(), ss.clone());
+    let p = app(ss.clone(), ss.clone());
+    let d = app(app(ss.clone(), p), q.clone());
+    let continuation = app(app(ss.clone(), q.clone()), d.clone());
+    let mut current = app(
+        app(app(frame(n + 1, body), ss.clone()), d.clone()),
+        continuation.clone(),
+    );
+    let iterator_tail = app(app(tower(n), ss.clone()), q.clone());
+    let expected = app(app(app(app(ss, q), iterator_tail), d), continuation);
+    let mut paths = Vec::new();
+    for _ in 0..3 {
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    println!(
+        "b02_positive_frame_suffix frames={frames:?} n={n} steps={} exact_residual={} paths={paths:?}",
+        paths.len(),
+        current == expected
+    );
+}
+
+fn check_zero_wait_positive_archive(frames: &[usize], n: usize) {
+    let ss = app(Term::S, Term::S);
+    let body = configuration(frames, 0, 0);
+    let code = frame(n + 1, body.clone());
+    let q = app(code, ss.clone());
+    let h = app(app(tower(0), ss.clone()), q.clone());
+    let p = app(ss.clone(), ss.clone());
+    let d = app(app(ss.clone(), p), q.clone());
+    let r = app(app(ss.clone(), q.clone()), d.clone());
+    let mut current = app(app(Term::S, h.clone()), app(q.clone(), h.clone()));
+    let body_applied = app(body, ss.clone());
+    let lower_iterator = app(app(tower(n), ss.clone()), body_applied.clone());
+    let copied_body = app(app(ss.clone(), body_applied), lower_iterator);
+    let left = app(app(copied_body, d), r);
+    let expected = app(app(Term::S, left), app(q, h));
+    let mut paths = Vec::new();
+    for _ in 0..8 {
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    println!(
+        "b02_zero_wait_positive_archive frames={frames:?} n={n} steps={} exact_residual={} paths={paths:?}",
+        paths.len(),
+        current == expected
+    );
+}
+
 fn main() {
     let horizon = std::env::args()
         .nth(1)
@@ -120,4 +184,8 @@ fn main() {
         .unwrap_or(64);
     trace_zero_wait(&[], horizon);
     trace_zero_wait(&[0], horizon);
+    check_positive_frame_with_suffix(&[], 0);
+    check_positive_frame_with_suffix(&[0], 1);
+    check_zero_wait_positive_archive(&[], 0);
+    check_zero_wait_positive_archive(&[0], 1);
 }

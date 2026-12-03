@@ -637,6 +637,101 @@ theorem zZero_wait_boundary_lo (code : Term) :
 
 #print axioms zZero_wait_boundary_lo
 
+/-- After applying a positive archive frame to the SS continuation, the
+iterator activation remains strict LO even with an additional saved
+continuation on the right. This is the first decoder-relevant step for the
+zero-wait residual when its code begins with a positive frame. -/
+theorem zPositive_frame_application_with_suffix_lo
+    (n : ℕ) (code argument suffix : Term) :
+    let q := app code zB
+    LOSteps
+      (app (app (app (zFrame (zTower (n + 1)) code) zB) argument) suffix)
+      (app (app (app (app zB q) (app (app (zTower n) zB) q)) argument) suffix) := by
+  let q := app code zB
+  change LOSteps
+    (app (app (app (zFrame (zTower (n + 1)) code) zB) argument) suffix)
+    (app (app (app (app zB q) (app (app (zTower n) zB) q)) argument) suffix)
+  have noRoot {t : Term} (ht : spine t ≠ 3) :
+      ∀ x y z, t ≠ app (app (app s x) y) z := by
+    intro x y z he
+    apply ht
+    rw [he]
+    simp [spine]
+  have hfirst : LOStep
+      (app (app (app (zFrame (zTower (n + 1)) code) zB) argument) suffix)
+      (app (app (app (app (zTower (n + 1)) zB) q) argument) suffix) := by
+    apply LOStep.left suffix (noRoot (by simp [spine, zFrame]))
+    apply LOStep.left argument (noRoot (by simp [spine, zFrame]))
+    exact LOStep.root (zTower (n + 1)) code zB
+  have hsecond : LOStep
+      (app (app (app (app (zTower (n + 1)) zB) q) argument) suffix)
+      (app (app (app (app (app s zB) (app (zTower n) zB)) q) argument) suffix) := by
+    apply LOStep.left suffix (noRoot (by simp [spine, zTower, zB]))
+    apply LOStep.left argument (noRoot (by simp [spine, zTower, zB]))
+    apply LOStep.left q (noRoot (by simp [spine, zTower, zB]))
+    exact LOStep.root s (zTower n) zB
+  have hthird : LOStep
+      (app (app (app (app (app s zB) (app (zTower n) zB)) q) argument) suffix)
+      (app (app (app (app zB q) (app (app (zTower n) zB) q)) argument) suffix) := by
+    apply LOStep.left suffix (noRoot (by simp [spine]))
+    apply LOStep.left argument (noRoot (by simp [spine]))
+    exact LOStep.root zB (app (zTower n) zB) q
+  exact LOSteps.next hfirst (LOSteps.next hsecond
+    (LOSteps.next hthird (LOSteps.refl _)))
+
+#print axioms zPositive_frame_application_with_suffix_lo
+
+/-- At the zero endpoint, a positive outer archive frame has a quantified
+eight-step LO macro: after the five-step zero boundary, its body and the
+decremented frame iterator are both exposed in the active left continuation,
+while the two generated suffixes are retained. This is a local archive
+transition, not yet a decoded machine instruction. -/
+theorem zZero_wait_positive_archive_unfold_lo (n : ℕ) (body : Term) :
+    let code := zFrame (zTower (n + 1)) body
+    let q := app code zB
+    let qBody := app body zB
+    let h := app (app zA zB) q
+    let p := app zB zB
+    let d := app (app zB p) q
+    let r := app (app zB q) d
+    LOSteps (zPositiveWait 0 code)
+      (app (app s
+        (app (app (app (app zB qBody)
+          (app (app (zTower n) zB) qBody)) d) r))
+        (app q h)) := by
+  let code := zFrame (zTower (n + 1)) body
+  let q := app code zB
+  let qBody := app body zB
+  let h := app (app zA zB) q
+  let p := app zB zB
+  let d := app (app zB p) q
+  let r := app (app zB q) d
+  have hboundary := zZero_wait_boundary_lo code
+  have hunfold := zPositive_frame_application_with_suffix_lo n body d r
+  have hunfold' : LOSteps (app (app q d) r)
+      (app (app (app (app zB qBody)
+        (app (app (zTower n) zB) qBody)) d) r) := by
+    change LOSteps
+      (app (app (app (zFrame (zTower (n + 1)) body) zB) d) r)
+      (app (app (app (app zB (app body zB))
+        (app (app (zTower n) zB) (app body zB))) d) r)
+    exact hunfold
+  change LOSteps (zPositiveWait 0 code)
+    (app (app s
+      (app (app (app (app zB qBody)
+        (app (app (zTower n) zB) qBody)) d) r))
+      (app q h))
+  apply loSteps_trans hboundary
+  change LOSteps
+    (app (app s (app (app q d) r)) (app q h))
+    (app (app s
+      (app (app (app (app zB qBody)
+        (app (app (zTower n) zB) qBody)) d) r))
+      (app q h))
+  exact loSteps_under_s_with_suffix hunfold'
+
+#print axioms zZero_wait_positive_archive_unfold_lo
+
 /-- One positive tower layer peels from the left continuation, while the
 previous wait residual is wrapped under S and the older body application is
 retained as a trailing argument. This is an exact strict-LO recurrence. -/

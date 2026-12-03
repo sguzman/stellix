@@ -186,8 +186,8 @@ to `propext, Classical.choice, Quot.sound`. Neither uses `sorryAx`. The local
 Lean source-prefix compiled both declarations.
 
 Rust independently matched the five-step residual and selected addresses
-`[LRL, LRL, LR, LRL, LR]` for `code = T_0 T_0` and for
-`code = S T_0 T_0`. Starting afresh from each `W_0`, it also ran a 512-step
+`[LRL, LRL, LR, LRL, LR]` for `code = zConfigCode [] 0 0` and for
+`code = zConfigCode [0] 0 0`. Starting afresh from each `W_0`, it also ran a 512-step
 leftmost-outermost trace (including the five-step prefix), with a
 2,000,000-leaf cap. Both traces reached the horizon without normalizing or
 hitting the cap. For all 512 selected
@@ -200,6 +200,41 @@ inside the left iterator branch after the exact zero macro. It does not prove
 infinite descent, non-normalization, or that the duplicated code copies are
 never evaluated. The next obligation is to derive a code-dependent state
 decoder for the residual `S (q d ((SS q) d)) (q h)` and follow those copies.
+
+### Positive outer archive frame after the zero boundary
+
+The first three strict-LO steps after the zero macro can now be characterized
+when the stored code begins with a positive frame. Let
+`code = S T_(n+1) body`, `q = code SS`, and `q_body = body SS`. With
+`h=(A SS)q`, `p=(SS)(SS)`, `d=(SS p)q`, and `r=(SS q)d`, Lean proves the
+composed eight-step path
+
+```text
+W_0(code) ->LO^8 S ((((SS q_body) (T_n SS q_body)) d) r) (q h).
+```
+
+The first five steps are the zero-boundary macro. The next three are the
+positive-frame application under both generated continuations. The residual
+retains `q` in the right branch and separately exposes `q_body` and its
+decremented iterator in the active left branch. This distinguishes the stored
+frame code from its applied body copy; it is not yet a pop operation or a
+machine-state decoder. `zPositive_frame_application_with_suffix_lo` handles
+both suffixes parametrically, while
+`zZero_wait_positive_archive_unfold_lo` composes the case into `W_0`. The
+focused Lean source-prefix check reports `propext` for the local three-step
+lemma and `propext, Classical.choice, Quot.sound` for the composed theorem;
+neither reports `sorryAx`.
+
+The Rust example independently matched the full eight-step residual for
+outer labels 1 and 2, with archive bodies `zConfigCode [] 0 0` and
+`zConfigCode [0] 0 0`. Both
+selected-address traces were
+`[LRL, LRL, LR, LRL, LR, LRLL, LRLLL, LRLL]`. This verifies those concrete
+instances and the exact residual shape; the quantified Lean theorem supplies
+the arbitrary `n` and body result. Next derive a decoder or recurrence for the
+new nested active term and track both the applied body copy and retained `q`.
+The zero-labelled outer-frame case and a reusable counter invariant remain
+open.
 
 ## Existing alternatives and their boundaries
 
@@ -227,10 +262,9 @@ two-register invariant.
 During a positive countdown, `T_l` is retained both as the right active
 tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
-the complete term. Both zero and positive labels now have exact
-body-reactivation reductions. The `SS` continuation has a formal finite
-positive-level unwind into an injectively sized nested S-history; behavior
-after reaching the zero iterator remains open. Next characterize the zero
-endpoint and follow the accumulated body copies there, then test whether the
-history supports a decoded state/data-preservation invariant. Do not infer a
+the complete term. Positive frames now have exact activation and suffix
+macros, including the positive outer-frame case after the zero boundary.
+Next derive a decoder or recurrence for that new nested active term and track
+the applied body copy against the retained code; characterize the zero-labelled
+outer-frame case and test for a reusable state/data invariant. Do not infer a
 counter machine until those invariants are proved.

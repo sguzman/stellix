@@ -371,7 +371,8 @@ uses no \texttt{sorryAx}.
 The general zero-frame theorem \texttt{zA\_frame\_reactivation\_lo} also
 proves a strict-LO path and has audit \texttt{propext}. A Rust cross-check
 for the archive codes
-$c=T_0T_0$ and $c=S T_0T_0$ matched the exact five-step residual and paths
+$c=\operatorname{zConfigCode}([],0,0)$ and
+$c=\operatorname{zConfigCode}([0],0,0)$ matched the exact five-step residual and paths
 $LRL,LRL,LR,LRL,LR$ in both cases.
 
 Starting afresh from each $W_0$, the Rust evaluator also ran a 512-step
@@ -385,6 +386,32 @@ left iterator branch remains the selected region for this bounded trace, but
 it does not establish infinite descent, non-normalization, or that duplicated
 body copies are not evaluated. The exact code-dependent state decoder after
 the zero macro remains the next proof obligation.
+
+If the stored code begins with a positive frame, its first three
+post-boundary steps can be made exact as well. Let
+$c=S T_{n+1}\,b$, $q=c\,B$, and $q_b=b\,B$. With
+$h=(A B)q$, $p=BB$, $d=(B p)q$, and $r=(Bq)d$, Lean proves
+
+\[
+ W_0(c)\longrightarrow_{\rm LO}^{8}
+ S\bigl(((Bq_b)(T_n B q_b))d\,r\bigr)(q h).
+\]
+
+The five-step zero macro is followed by three positive-frame contractions
+under the two generated continuations. The residual keeps the complete frame
+code $q$ in the right branch while the active left branch contains its
+applied body copy $q_b$ and the decremented iterator. The arbitrary-suffix
+lemma \texttt{zPositive\_\allowbreak{}frame\_\allowbreak{}application\_\allowbreak{}with\_\allowbreak{}suffix\_\allowbreak{}lo} isolates
+these three steps; \texttt{zZero\_\allowbreak{}wait\_\allowbreak{}positive\_\allowbreak{}archive\_\allowbreak{}unfold\_\allowbreak{}lo}
+composes them with the zero boundary. The first audit reports
+\texttt{propext}; the composed proof reports \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. Neither uses
+\texttt{sorryAx}. Rust matched the eight-step residual and addresses
+\texttt{LRL}, \texttt{LRL}, \texttt{LR}, \texttt{LRL}, \texttt{LR},
+\texttt{LRLL}, \texttt{LRLLL}, and \texttt{LRLL} for outer labels 1 and 2
+with bodies $\operatorname{zConfigCode}([],0,0)$ and
+$\operatorname{zConfigCode}([0],0,0)$. This is not an archive pop or a machine-state
+decoder; the zero-labelled frame and a reusable invariant remain open.
 
 No counter semantics, program edge, second-register invariant, or halting
 reflection is established; universality remains open.
