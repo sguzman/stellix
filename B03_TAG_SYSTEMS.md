@@ -86,8 +86,27 @@ old tail active; the branch distinction survives only in the positive route's
 three extra terms. I have not proved those terms decode as an appendant, that
 they can be consumed as new queue cells, that a program phase rotates, or that
 archive generations remain isolated. The next experiment is to define a
-candidate decoder for this exact positive suffix and test whether one of its
-terms can be placed at the active queue end without disturbing the next-cell
-trace. If no uniform decoder is available, retain the proved tail-advance
-macro and move to a genuinely different appendant representation rather than
-calling these terms a production.
+candidate decoder for this exact positive suffix and test whether it can be
+placed at the active queue end without disturbing the next-cell trace. The
+two-cell check below rejects the direct literal-tag decoder; a relative decoder
+remains open.
+
+## Two-cell tail and direct suffix-decoder check — 2026-12-03
+
+Extended the exact Rust trace to `Cell(T1, Cell(T0, End))`. After the 15-step
+positive macro, one contraction of the old `T0` tail cell and the 5-step zero
+macro reach an active `End` head. All three terms produced by the positive
+branch are still attached in the ordered suffix at that point. For the tested
+open sentinel `End = hole 9`, they contain respectively 2, 7 and 12 copies of
+that sentinel and are not literally either closed tower tag `T0` or `T1`.
+
+Lean theorem `b03_positive_suffix_terms_contain_end` proves uniformly that for
+this concrete two-cell queue each of the three retained terms contains the
+sentinel (`#print axioms`: `[propext, Classical.choice, Quot.sound]`). This
+rules out the direct decoder that reads the suffix entries as literal `T0` or
+`T1` symbols. The Rust trace exactly checks the second-cell path and final
+residual; it is not a theorem that no other decoder exists. Because the
+appendant candidates are continuations parameterized by the old tail, the next
+test is whether a relative decoder can interpret them as actions while keeping
+the next queue state independent of the consumed tail. If it cannot, this
+adapter should be parked and B03 should switch to a distinct representation.

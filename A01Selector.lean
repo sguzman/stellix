@@ -1014,6 +1014,25 @@ theorem b03_positive_tower_queue_advance_suffix_lo (tail : Tpl)
     (loSteps_trans hpush (loSteps_trans houter
       (by rw [houter_eq]; exact hinner))))
 
+/-- The three arguments retained by the positive queue macro, in order. -/
+def b03PositiveSuffixTerms (tail : Tpl) : List Tpl :=
+  let step := b03QueueStep
+  let y := app tail step
+  let p := app (app (tower 0) step) y
+  let yp := app y p
+  let seed := app p yp
+  let q := towerZeroIteratorTail yp seed
+  [yp, q, app (app yp seed) q]
+
+/-- For the concrete queue `Cell(T0, End)`, every retained positive-branch
+suffix term contains `End`. Thus none is literally a closed tower tag; this
+rules out only the direct-list decoder that treats these three terms as tags. -/
+theorem b03_positive_suffix_terms_contain_end :
+    List.Forall (fun t => 0 < occurrences 2 t)
+      (b03PositiveSuffixTerms (b03QueueCell (tower 0) (hole 2))) := by
+  simp [b03PositiveSuffixTerms, b03QueueStep, b03QueueCell,
+    towerZeroIteratorTail, occurrences, tower, A, B]
+
 /-- The two-step expansion of the three-S control. -/
 def SSS : Tpl := app (app s s) s
 
@@ -1762,6 +1781,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms b03_queue_cell_step_suffix_lo
 #print axioms b03_zero_tower_queue_advance_suffix_lo
 #print axioms b03_positive_tower_queue_advance_suffix_lo
+#print axioms b03_positive_suffix_terms_contain_end
 #print axioms sss_three_argument_expand_lo
 #print axioms sss_control_peel_s_payload_suffix_lo
 #print axioms sss_positive_active_decrement_lo

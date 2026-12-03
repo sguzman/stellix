@@ -78,6 +78,13 @@ fn spine_head(term: &Expr) -> &Expr {
     current
 }
 
+fn head_variable(term: &Expr) -> Option<u8> {
+    match spine_head(term) {
+        Expr::Var(variable) => Some(*variable),
+        _ => None,
+    }
+}
+
 fn spine_args(term: &Expr) -> Vec<&Expr> {
     let mut current = term;
     let mut args = Vec::new();
@@ -93,6 +100,16 @@ fn leaves(term: &Expr) -> usize {
     match term {
         Expr::S | Expr::Var(_) => 1,
         Expr::App(left, right) => leaves(left) + leaves(right),
+    }
+}
+
+fn variable_occurrences(term: &Expr, needle: u8) -> usize {
+    match term {
+        Expr::S => 0,
+        Expr::Var(variable) => usize::from(*variable == needle),
+        Expr::App(left, right) => {
+            variable_occurrences(left, needle) + variable_occurrences(right, needle)
+        }
     }
 }
 
@@ -162,6 +179,15 @@ fn main() {
     assert_eq!(after_zero, after_zero_expected);
 
     let p_suffix = vec![app(y.clone(), p.clone()), tail0, step0_seed_tail];
+    let archive_counts = p_suffix
+        .iter()
+        .map(|term| variable_occurrences(term, 9))
+        .collect::<Vec<_>>();
+    assert!(archive_counts.iter().all(|count| *count > 0));
+    assert!(p_suffix
+        .iter()
+        .all(|term| term != &tower(0) && term != &tower(1)));
+    println!("positive-suffix: terminal-marker occurrences={archive_counts:?}; no term is literally T0 or T1");
     let mut nested = apply(p, p_suffix.clone());
     let nested_start = nested.clone();
     println!(
@@ -198,12 +224,35 @@ fn main() {
     let nested_tail = apply(step.clone(), [app(b(), step.clone()), y.clone()]);
     let nested_suffix = apply(step.clone(), [y.clone(), nested_tail.clone()]);
     let expected_next = apply(
-        end_tag,
-        [nested_tail, nested_suffix]
+        end_tag.clone(),
+        [nested_tail.clone(), nested_suffix.clone()]
             .into_iter()
             .chain(p_suffix.clone()),
     );
     assert_eq!(next, expected_next);
     println!("next-cell: contracted the old tail cell; next tag is T0 and generated suffix remains attached");
+
+    // Process that T0 cell with the sentinel as its tail. The active head
+    // reaches End, while all three positive-route terms are still suffix data.
+    let carried_suffix = [nested_tail, nested_suffix]
+        .into_iter()
+        .chain(p_suffix.clone())
+        .collect::<Vec<_>>();
+    let terminal = trace_n(next.clone(), 5, "second-cell-zero");
+    let terminal_seed = app(end.clone(), step.clone());
+    let terminal_tail = apply(
+        step.clone(),
+        [app(b(), step.clone()), terminal_seed.clone()],
+    );
+    let terminal_second = apply(step.clone(), [terminal_seed.clone(), terminal_tail.clone()]);
+    let expected_terminal = apply(
+        terminal_seed,
+        [terminal_tail, terminal_second]
+            .into_iter()
+            .chain(carried_suffix),
+    );
+    assert_eq!(terminal, expected_terminal);
+    assert_eq!(head_variable(&terminal), Some(9));
+    println!("sentinel: active head is End; positive-route suffix is retained but not consumed");
     println!("b03_tower_queue_step: exact candidate trace passed (not a full CTS step)");
 }
