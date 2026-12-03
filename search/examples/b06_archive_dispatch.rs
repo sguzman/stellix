@@ -101,8 +101,16 @@ fn spine_arity(term: &Expr) -> usize {
 }
 
 fn archive_invoke(n: usize, x: Expr) -> Expr {
-    let frame = apply(Expr::S, [tower(n), tower(n + 1)]);
+    let frame = archive_frame(n);
     app(frame, app(Expr::S, x))
+}
+
+fn archive_frame(n: usize) -> Expr {
+    apply(Expr::S, [tower(n), tower(n + 1)])
+}
+
+fn archive_active(n: usize, payload: Expr) -> Expr {
+    app(app(tower(n), payload.clone()), app(tower(n + 1), payload))
 }
 
 fn expected_zero(x: Expr) -> Expr {
@@ -203,4 +211,54 @@ fn main() {
             leaves(&actual)
         );
     }
+
+    let mut positive_relays = 0;
+    for outer in 1..=MAX_LEVEL {
+        for next in 0..=3 {
+            let continuation = archive_frame(next);
+            let step = app(Expr::S, continuation.clone());
+            let seed = app(tower(outer + 1), step.clone());
+            let payload = app(app(tower(outer - 1), step), seed.clone());
+            let recursive_arg = app(seed, payload.clone());
+            let actual = reduce_exactly(
+                app(
+                    archive_invoke(outer, continuation),
+                    passive_register.clone(),
+                ),
+                5,
+            );
+            let expected = apply(
+                archive_active(next, payload),
+                [recursive_arg, passive_register.clone()],
+            );
+            assert_eq!(actual, expected, "positive relay outer={outer} next={next}");
+            assert_eq!(occurrences(&actual, 1), 1);
+            positive_relays += 1;
+        }
+    }
+
+    let mut zero_relays = 0;
+    for next in 0..=3 {
+        let continuation = archive_frame(next);
+        let step = app(Expr::S, continuation.clone());
+        let seed = app(tower(1), step.clone());
+        let tail = apply(step.clone(), [app(b(), step.clone()), seed.clone()]);
+        let payload = app(app(tower(0), step.clone()), tail.clone());
+        let recursive_arg = app(tail.clone(), payload.clone());
+        let copied_tail = app(app(step, seed), tail);
+        let actual = reduce_exactly(
+            app(archive_invoke(0, continuation), passive_register.clone()),
+            10,
+        );
+        let expected = apply(
+            archive_active(next, payload),
+            [recursive_arg, copied_tail, passive_register.clone()],
+        );
+        assert_eq!(actual, expected, "zero relay next={next}");
+        assert_eq!(occurrences(&actual, 1), 1);
+        zero_relays += 1;
+    }
+    println!(
+        "archive_continuation_relays\tpositive={positive_relays}\tzero={zero_relays}\tregister_occurrences=1"
+    );
 }

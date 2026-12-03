@@ -9,6 +9,10 @@ open Tpl
 def archiveFrame (n : Nat) : Tpl :=
   app (app s (tower n)) (tower (n + 1))
 
+/-- The active tower pair opened when an archive frame is given its payload. -/
+def archiveActive (n : Nat) (payload : Tpl) : Tpl :=
+  app (app (tower n) payload) (app (tower (n + 1)) payload)
+
 /-- Feed a continuation into the retained pair of adjacent tower levels. -/
 def archiveInvoke (n : Nat) (x : Tpl) : Tpl :=
   app (archiveFrame n) (app s x)
@@ -54,6 +58,44 @@ theorem archiveInvoke_frame_suffix_lo (n : Nat) (x : Tpl)
   exact loSteps_lift_over_argument_suffix
     (archiveInvoke_frame_lo n x) hargs suffix
 
+/-- Supplying a payload and its next argument to a continuation archive frame
+opens the next active tower pair and retains every later argument. -/
+theorem archiveFrame_activate_lo (n : Nat) (payload nextArg : Tpl) :
+    LOStep
+      (applyLOArguments (archiveFrame n) [payload, nextArg])
+      (applyLOArguments (archiveActive n payload) [nextArg]) := by
+  simp only [applyLOArguments, archiveFrame, archiveActive]
+  apply LOStep.left nextArg
+  · exact appended_term_not_root_redex (by simp [spineArgs])
+  · exact LOStep.root (tower n) (tower (n + 1)) payload
+
+theorem archiveFrame_activate_suffix_lo (n : Nat) (payload nextArg : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveFrame n) (payload :: nextArg :: suffix))
+      (applyLOArguments (archiveActive n payload) (nextArg :: suffix)) := by
+  have hstep := archiveFrame_activate_lo n payload nextArg
+  have hargs :
+      3 ≤ (spineArgs (applyLOArguments (archiveFrame n)
+        [payload, nextArg])).length := by
+    simp [applyLOArguments, archiveFrame, spineArgs]
+  have hlift := loSteps_lift_over_argument_suffix hstep hargs suffix
+  simpa [applyLOArguments_append] using hlift
+
+/-- The same continuation contraction remains leftmost with one retained
+argument after its two active inputs. -/
+theorem archiveFrame_activate_one_trailing_lo (n : Nat)
+    (payload nextArg trailing : Tpl) :
+    LOStep
+      (applyLOArguments (archiveFrame n) [payload, nextArg, trailing])
+      (applyLOArguments (archiveActive n payload) [nextArg, trailing]) := by
+  simp only [applyLOArguments, archiveFrame, archiveActive]
+  apply LOStep.left trailing
+  · exact appended_term_not_root_redex (by simp [spineArgs])
+  · apply LOStep.left nextArg
+    · exact appended_term_not_root_redex (by simp [spineArgs])
+    · exact LOStep.root (tower n) (tower (n + 1)) payload
+
 /-- The retained zero tower dispatches to its archived successor seed. -/
 theorem archiveInvoke_zero_lo (x : Tpl) :
     LOSteps (archiveInvoke 0 x) (archiveZeroResidual x) := by
@@ -81,6 +123,61 @@ theorem archiveInvoke_positive_suffix_lo (k : Nat) (x : Tpl)
     (archiveSeed (k + 1) x) suffix
   simpa [archiveInvoke, archiveFrame, archivePositiveResidual, archiveSeed,
     applyLOArguments, tower, A, B] using loSteps_trans hframe hpositive
+
+/-- An archive-frame continuation consumes the positive callback in one
+additional native S contraction, opening another active tower pair. -/
+theorem archivePositive_continuation_activate_lo (k n : Nat) :
+    LOStep
+      (archivePositiveResidual k (archiveFrame n))
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))))
+        [app (archiveSeed (k + 1) (archiveFrame n))
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n)))]) := by
+  let payload :=
+    app (app (tower k) (app s (archiveFrame n)))
+      (archiveSeed (k + 1) (archiveFrame n))
+  have h := archiveFrame_activate_lo n payload
+    (app (archiveSeed (k + 1) (archiveFrame n)) payload)
+  simpa [archivePositiveResidual, archiveFrame, archiveSeed, archiveActive,
+    applyLOArguments, payload, tower, A, B] using h
+
+/-- The zero callback also invokes an archive-frame continuation. Its
+recursive argument and both retained suffix components remain after the new
+active tower pair is opened. -/
+theorem archiveZeroCallback_continuation_activate_lo (n : Nat) :
+    LOStep
+      (archiveZeroCallbackResidual (archiveFrame n))
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))))
+        [app (towerZeroIteratorTail (app s (archiveFrame n))
+            (archiveSeed 0 (archiveFrame n)))
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))),
+          app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))] ) := by
+  let payload :=
+    app (app (tower 0) (app s (archiveFrame n)))
+      (towerZeroIteratorTail (app s (archiveFrame n))
+        (archiveSeed 0 (archiveFrame n)))
+  let recursiveArg :=
+    app (towerZeroIteratorTail (app s (archiveFrame n))
+      (archiveSeed 0 (archiveFrame n))) payload
+  let copiedTail :=
+    app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+      (towerZeroIteratorTail (app s (archiveFrame n))
+        (archiveSeed 0 (archiveFrame n)))
+  have h := archiveFrame_activate_one_trailing_lo n payload recursiveArg copiedTail
+  simpa [archiveZeroCallbackResidual, archiveFrame, archiveSeed, archiveActive,
+    towerZeroIteratorTail, applyLOArguments, payload, recursiveArg, copiedTail,
+    tower, A, B] using h
 
 /-- The zero residual re-enters the positive selector through its archived
 successor tower and reaches the same continuation marker, retaining the
@@ -182,11 +279,16 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 
 #print axioms archiveInvoke_frame_lo
 #print axioms archiveInvoke_frame_suffix_lo
+#print axioms archiveFrame_activate_lo
+#print axioms archiveFrame_activate_suffix_lo
+#print axioms archiveFrame_activate_one_trailing_lo
 #print axioms archiveInvoke_zero_lo
 #print axioms archiveInvoke_positive_lo
 #print axioms archiveInvoke_positive_suffix_lo
+#print axioms archivePositive_continuation_activate_lo
 #print axioms archiveInvoke_zero_callback_lo
 #print axioms archiveInvoke_zero_callback_suffix_lo
+#print axioms archiveZeroCallback_continuation_activate_lo
 #print axioms archiveInvoke_head_signal
 #print axioms archiveInvoke_retains_marker
 #print axioms archivePositive_residual_spineArgs

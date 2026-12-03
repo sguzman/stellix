@@ -1,7 +1,7 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.75in]{geometry}
+\usepackage[margin=0.65in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
-\linespread{0.96}
+\linespread{0.94}
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
@@ -54,6 +54,12 @@ differ, and the zero path retains the suffix $w$. Lean formalizes these paths
 for arbitrary $x$ and all positive tower levels. Rust independently matches
 the exact residuals for levels zero through eight.
 
+If the continuation is another archive frame $F_m=ST_mT_{m+1}$, one further
+native contraction opens a second active tower pair. The positive relay keeps
+its recursive argument; the zero relay keeps both $q p_0$ and the extra
+suffix $w$. Lean proves both one-step relays, and Rust checks 32 positive and
+four zero cases with a distinct passive register still present exactly once.
+
 For a fixed continuation, the two callback families have a structural
 separator. The positive residual has left-spine argument list
 \texttt{spineArgs(x) ++ [p, Y p]}, while the zero callback has
@@ -73,18 +79,19 @@ machine transitions.
 The candidate has useful features: the counter increment and archive frame
 are native reductions, the frame is inert until supplied a continuation, and
 both paths preserve positive occurrences of $x$. The control behavior is
-still only selected-path evidence. We have not shown that the two residual
-families form a closed configuration grammar, that a second register remains
-protected through another transition, or that later reductions of the zero
-suffix cannot create spurious observations. Those are the next obligations;
-this note makes no universality or novelty claim.
+still only selected-path evidence. We have not shown that the payload opened
+by the relay belongs to a closed configuration grammar, that another
+dispatch preserves the decoder and register invariant, or that later
+reductions of the zero suffix cannot create spurious observations. Those are
+the next obligations; this note makes no universality or novelty claim.
 
 The formal files are \texttt{B06NativeCopy.lean} and
 \texttt{B06ArchiveDispatch.lean}; Rust cross-checks are in the two B06
 archive examples. The pinned Lean build has no \texttt{sorryAx}. Fixed-path
 theorems audit to \texttt{propext}; suffix-preservation uses
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the
-relative-spine decoder audits to \texttt{propext}. Reproduction commands are
-in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
+relative-spine decoder audits to \texttt{propext}; one-step relay theorems
+use \texttt{propext} and \texttt{Quot.sound}. Reproduction commands are in
+\texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
 \end{document}

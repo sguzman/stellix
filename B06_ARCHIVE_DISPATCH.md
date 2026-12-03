@@ -64,16 +64,34 @@ relative spine arities match. This is selected leftmost-outermost preservation
 along the specified finite path; it does not prove protection under arbitrary
 reductions or through repeated machine transitions.
 
+## One continuation relay
+
+Take the common continuation itself to be another archive frame
+`F_m = S T_m T_(m+1)`. One more native contraction consumes the positive
+callback's two active arguments and opens `T_m p (T_(m+1) p)`, retaining the
+recursive argument and passive suffix. On the zero callback it opens the
+same-shaped pair with payload `p0`, while retaining both `q p0` and the
+zero-case suffix `w` as trailing arguments. Lean proves both one-step relay
+theorems for every tower level. Rust matches 32 positive relays (outer level
+1–8, next-frame level 0–3) and four zero relays (next-frame level 0–3); the
+separate register marker remains exactly once in every case.
+
+This establishes that the callback can open a second archived tower pair in
+one selected step. It does not show that the resulting payload is a valid
+continuation for another zero/nonzero dispatcher, that the configuration
+grammar closes, or that arbitrary reductions preserve the intended readings.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
-signal, a decoder for the two exact callback families, and selected-path
-preservation of a passive suffix. It is not yet an instruction set: the
-callback payloads are not shown to belong to one closed configuration
-grammar, and the extra zero suffix may activate on later reductions. Next
-compose a second dispatch and test whether the decoder and register invariant
-survive; separately probe arbitrary-reduction divergences and spurious
-observations. No universality claim follows yet.
+signal, a decoder for the two exact callback families, passive-suffix
+preservation, and one continuation relay that opens a second archived tower
+pair. It is not yet an instruction set: the new payloads are not shown to
+form a closed configuration grammar, and the zero suffix may activate on
+later reductions. Next analyze the payload after the relay and test whether
+another dispatch preserves the decoder and register invariant; separately
+probe arbitrary-reduction divergences and spurious observations. No
+universality claim follows yet.
 
 ## Reproduction
 
