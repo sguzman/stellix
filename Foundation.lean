@@ -189,6 +189,28 @@ theorem steps_spine_under_three {a b : Term} (h : Steps a b)
 
 def Normal (t : Term) : Prop := ∀ u, ¬ Step t u
 
+/-- Strict leftmost-outermost reduction: contract a root redex first, otherwise
+search the left child before entering a right child, which must be normal. -/
+inductive LOStep : Term → Term → Prop where
+  | root (x y z : Term) :
+      LOStep (app (app (app s x) y) z) (app (app x z) (app y z))
+  | left {a b : Term} (r : Term) :
+      (∀ x y z, app a r ≠ app (app (app s x) y) z) →
+      LOStep a b → LOStep (app a r) (app b r)
+  | right (l : Term) {a b : Term} :
+      (∀ x y z, app l a ≠ app (app (app s x) y) z) →
+      Normal l → LOStep a b → LOStep (app l a) (app l b)
+
+inductive LOSteps : Term → Term → Prop where
+  | refl (t : Term) : LOSteps t t
+  | next {a b c : Term} : LOStep a b → LOSteps b c → LOSteps a c
+
+theorem loSteps_trans {a b c : Term} (h : LOSteps a b) (k : LOSteps b c) :
+    LOSteps a c := by
+  induction h with
+  | refl _ => exact k
+  | next hs ht ih => exact LOSteps.next hs (ih k)
+
 theorem normal_leaf : Normal s := by
   intro u h
   cases h
@@ -399,6 +421,55 @@ theorem zA_frame_reactivation_steps (code a : Term) :
   exact Steps.next (Step.root q (app a q) d) (Steps.refl _)
 
 #print axioms zA_frame_reactivation_steps
+
+/-- A positive-labelled frame first consumes its iterator layer, then passes
+the applied body to the frame argument as an active application. -/
+theorem zPositive_frame_reactivation_steps (n : ℕ) (code a : Term) :
+    let q := app code a
+    Steps (app (app (zTower (n + 1)) a) q)
+      (app (app a q) (app (app (zTower n) a) q)) := by
+  let q := app code a
+  change Steps (app (app (zTower (n + 1)) a) q)
+    (app (app a q) (app (app (zTower n) a) q))
+  refine Steps.next (Step.left q (ztower_countdown n a)) ?_
+  exact Steps.next (Step.root a (app (zTower n) a) q) (Steps.refl _)
+
+#print axioms zPositive_frame_reactivation_steps
+
+/-- The positive-label macro follows strict leftmost-outermost reduction for
+all bodies and arguments: first unfold the iterator layer under its trailing
+argument, then contract the resulting root S redex. -/
+theorem zPositive_frame_reactivation_lo (n : ℕ) (code a : Term) :
+    let q := app code a
+    LOSteps (app (app (zTower (n + 1)) a) q)
+      (app (app a q) (app (app (zTower n) a) q)) := by
+  let q := app code a
+  change LOSteps
+    (app (app (app (app s s) (zTower n)) a) q)
+    (app (app a q) (app (app (zTower n) a) q))
+  refine LOSteps.next ?_ (LOSteps.next (LOStep.root a (app (zTower n) a) q)
+    (LOSteps.refl _))
+  apply LOStep.left q
+  · intro x y z h
+    have hs := congrArg spine h
+    simp [spine] at hs
+  · exact LOStep.root s (zTower n) a
+
+#print axioms zPositive_frame_reactivation_lo
+
+/-- A positive archive frame includes one outer S contraction before the
+two-step leftmost-outermost iterator macro. -/
+theorem zPositive_frame_full_reactivation_lo (n : ℕ) (code a : Term) :
+    let q := app code a
+    LOSteps (app (zFrame (zTower (n + 1)) code) a)
+      (app (app a q) (app (app (zTower n) a) q)) := by
+  let q := app code a
+  change LOSteps (app (app (app s (zTower (n + 1))) code) a)
+    (app (app a q) (app (app (zTower n) a) q))
+  exact LOSteps.next (LOStep.root (zTower (n + 1)) code a)
+    (zPositive_frame_reactivation_lo n code a)
+
+#print axioms zPositive_frame_full_reactivation_lo
 
 #print axioms normal_args_root_unique
 #print axioms zconfig_step_closed

@@ -87,9 +87,9 @@ fn check_reactivation(frames: &[usize], k: usize, l: usize, horizon: usize) {
 
 /// Compare frame arguments on the same canonical body. This searches for a
 /// continuation whose strict-LO orbit actually enters the encoded-body side.
-fn probe_frame_argument(name: &str, argument: Term, horizon: usize) {
+fn probe_frame_argument(label: usize, name: &str, argument: Term, horizon: usize) {
     let code = configuration(&[0], 0, 0);
-    let input = app(frame(0, code), argument);
+    let input = app(frame(label, code), argument);
     let mut orbit = input
         .step(Order::LeftOuter, 2_000_000)
         .expect("bounded frame application")
@@ -97,6 +97,7 @@ fn probe_frame_argument(name: &str, argument: Term, horizon: usize) {
     let mut first_body_step = None;
     let mut stop = "horizon";
     let mut completed = 0;
+    let mut selected_paths = Vec::new();
     for i in 0..horizon {
         let Some(address) = orbit.redexes(Order::LeftOuter).into_iter().next() else {
             stop = "normal";
@@ -106,6 +107,7 @@ fn probe_frame_argument(name: &str, argument: Term, horizon: usize) {
             first_body_step = Some((i, path(&address)));
             break;
         }
+        if selected_paths.len() < 16 { selected_paths.push(path(&address)); }
         match orbit.step(Order::LeftOuter, 2_000_000) {
             Ok(Some(next)) => { orbit = next; completed += 1; }
             Ok(None) => { stop = "normal"; break; }
@@ -113,7 +115,7 @@ fn probe_frame_argument(name: &str, argument: Term, horizon: usize) {
         }
     }
     println!(
-        "b02_argument_probe argument={name} horizon={horizon} completed={completed} first_body_step={first_body_step:?} stop={stop} leaves={}",
+        "b02_argument_probe label={label} argument={name} horizon={horizon} completed={completed} first_body_step={first_body_step:?} first_paths={selected_paths:?} stop={stop} leaves={}",
         orbit.leaves().expect("finite term")
     );
 }
@@ -129,10 +131,15 @@ fn main() {
     }
     check_reactivation(&[0], 0, 0, 512);
     let b = app(Term::S, Term::S);
-    probe_frame_argument("S", Term::S, 512);
-    probe_frame_argument("SS", b, 512);
-    probe_frame_argument("T0", tower(0), 512);
-    probe_frame_argument("T1", tower(1), 512);
+    let sss = app(b.clone(), Term::S);
+    for label in 0..=2 {
+        probe_frame_argument(label, "S", Term::S, 512);
+        probe_frame_argument(label, "SS", b.clone(), 512);
+        probe_frame_argument(label, "SSS", sss.clone(), 512);
+        probe_frame_argument(label, "T0", tower(0), 512);
+        probe_frame_argument(label, "T1", tower(1), 512);
+        probe_frame_argument(label, "T2", tower(2), 512);
+    }
     println!("b02_archive_reactivation_cases={cases} frame_depths=1..2 k_l=0..2");
 }
 
@@ -158,6 +165,33 @@ mod tests {
                     actual = actual.contract(path, 2_000_000).expect("exact LO macro step");
                 }
                 assert_eq!(actual, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn positive_tower_moves_applied_body_into_the_continuation() {
+        let b = app(Term::S, Term::S);
+        let arguments = [Term::S, b.clone(), tower(0), tower(1)];
+        let codes = [configuration(&[], 0, 0), configuration(&[0], 1, 2)];
+        for code in codes {
+            for argument in &arguments {
+                let q = app(code.clone(), argument.clone());
+                for n in 0..=2 {
+                    let expected = app(
+                        app(argument.clone(), q.clone()),
+                        app(app(tower(n), argument.clone()), q.clone()),
+                    );
+                    let mut actual = app(frame(n + 1, code.clone()), argument.clone());
+                    assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(&vec![]));
+                    actual = actual.contract(&[], 2_000_000).expect("apply frame");
+                    assert_eq!(actual, app(app(tower(n + 1), argument.clone()), q.clone()));
+                    assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(&vec![Side::L]));
+                    actual = actual.contract(&[Side::L], 2_000_000).expect("positive layer");
+                    assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(&vec![]));
+                    actual = actual.contract(&[], 2_000_000).expect("continuation application");
+                    assert_eq!(actual, expected);
+                }
             }
         }
     }

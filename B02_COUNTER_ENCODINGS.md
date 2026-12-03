@@ -102,6 +102,36 @@ leftmost-outermost addresses `[L, L, root, L, root]` for eight combinations:
 four normal arguments (`S`, `SS`, `T_0`, `T_1`) and two encoded bodies. This
 proves neither an infinite traversal nor a machine instruction.
 
+## Positive-label frame activation
+
+For every `n`, body `code`, and argument `a`, put `q = code a`. The positive
+frame has the exact strict-leftmost-outermost macro
+
+```text
+(T_(n+1) a) q  ->LO^2  (a q) ((T_n a) q).
+```
+
+Including application of the outer frozen frame gives
+`(S T_(n+1) code) a ->LO^3 (a q) ((T_n a) q)`. The Lean theorem
+`zPositive_frame_reactivation_lo` proves the two-step macro for arbitrary
+terms, and `zPositive_frame_full_reactivation_lo` proves the framed
+three-step path. Both audit to `propext` through the existing spine
+infrastructure; neither uses `sorryAx`. Rust checked the exact residual and
+selected paths for `n=0..2`, four normal arguments (`S`, `SS`, `T_0`, `T_1`),
+and two encoded bodies: 24 cases.
+
+This is a precise activation rule, but it is not a pop operation. The
+continuation receives `q` and the decremented iterator `(T_n a)q`; that
+iterator can keep LO reduction in the left component. In 18 bounded probes
+(frame labels 0, 1, 2 crossed with arguments `S`, `SS`, `SSS`, `T_0`, `T_1`,
+`T_2`), strict LO reached 512 steps without selecting a redex directly in
+the original right body field, normalizing, or hitting the 2,000,000-leaf
+cap. Leaf counts ranged from 7,565 to 16,265. This path-location test does
+not track duplicated copies of the body and proves neither starvation nor
+archive traversability. The next useful obligation is to follow and decode
+those copies under the continuation, rather than treating a direct-right
+path test as an origin invariant.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic
@@ -128,9 +158,9 @@ two-register invariant.
 During a positive countdown, `T_l` is retained both as the right active
 tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
-the complete term. The zero-labelled frame now has an exact body-reactivation
-macro, but positive labels and recursive traversal under the generated
-suffix remain unresolved. Next derive and verify the positive-label LO macro,
-then compose it with the zero-labelled rule to test finite-archive traversal.
-Do not infer a counter machine until the decoded state and data-preservation
-invariant are proved.
+the complete term. Both zero and positive labels now have exact
+body-reactivation reductions, but recursive traversal under the generated
+suffix remains unresolved. Next follow and decode the duplicated body copies
+under the positive continuation, then compose with the zero-labelled rule to
+test finite-archive traversal. Do not infer a counter machine until the
+decoded-state and data-preservation invariant is proved.

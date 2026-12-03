@@ -299,6 +299,30 @@ arguments $S,SS,T_0,T_1$ and two encoded bodies. This finite strategy check
 supports, but does not replace, a general leftmost-outermost theorem.
 \end{proof}
 
+For a positive frame label, put $q=ca$. For all $n\geq 0$ the full frame has
+the uniform strict-leftmost-outermost transition
+\[
+ (S T_{n+1}\ c)\ a
+   \longrightarrow_{\rm LO}^{3}
+ (a q)\bigl((T_n a)q\bigr).
+\]
+The two-step residual after the frame application is
+$(T_{n+1}a)q\longrightarrow_{\rm LO}^{2}(a q)((T_n a)q)$. Lean proves both
+paths for arbitrary terms using a left-spine measure to certify the first
+leftmost choice; the declarations
+\texttt{zPositive\_frame\_reactivation\_lo} and
+\texttt{zPositive\_frame\_full\_reactivation\_lo} audit to
+\texttt{propext}. Rust matches the full path in 24 cases across three
+positive labels, four normal arguments and two archive bodies.
+
+This positive rule exposes the applied body in a continuation together with
+the decremented iterator. It does not pop the archive: strict LO can continue
+inside that iterator before reducing the body. In 18 traces with labels 0--2
+and arguments $S,SS,SSS,T_0,T_1,T_2$, the run reached 512 steps without
+selecting a redex directly in the original right-body field. This bounded
+path-location evidence does not track duplicated body copies and proves no
+starvation or general traversal result.
+
 The observation changes the interpretation of the earlier 512-step
 no-right-branch trace: root contractions copy $ca$ into the active left
 function spine. The trace therefore did not leave the body inert; it was

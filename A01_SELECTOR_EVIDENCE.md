@@ -62,3 +62,12 @@ The result is not a full dispatch instruction. The two branches return
 different numbers and shapes of arguments, and a machine encoding must still
 show how continuations use those arguments while retaining an unused counter
 and preventing archived frames from becoming active.
+
+## Reverification — 2026-12-02
+
+The complete `A01Selector.lean` module was recompiled locally through the
+pinned Nix/Mathlib environment. Its existing `#print axioms` output was
+reproduced: the selector traces and substitution paths remain free of
+nonstandard axioms, while the stated `propext`, `Quot.sound`, and
+`Classical.choice` dependencies remain confined to the same later lemmas.
+This is a source recheck, not a new A01 theorem.

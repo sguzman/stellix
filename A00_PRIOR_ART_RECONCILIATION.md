@@ -1,9 +1,10 @@
 # A00 — prior-art and model reconciliation
 
 Checked 2026-12-01 against the local dossiers and the current public source
-reports. This closes the lightweight A00 comparison needed before A01; it is
-not an independent replay of the competing Lean developments or sponsor
-adjudication.
+reports; rechecked 2026-12-02 that both pinned source repositories still have
+the exact recorded `HEAD` commits. This closes the lightweight A00 comparison
+needed before A01; it is not an independent replay of the competing Lean
+developments or sponsor adjudication.
 
 ## Pinned sources
 
