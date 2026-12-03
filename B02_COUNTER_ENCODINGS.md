@@ -17,8 +17,30 @@ all selected paths remained in the left side after an initial `LR`. This is
 bounded location evidence and does not extend the decoder to those later
 states. The focused pinned-Nix Lean prefix check completed; new theorem audits
 contain no `sorryAx` or `trustCompiler`. The next test is whether the fixed
-initial-parameter decoder survives actual strict-LO evolution; failure should
-be recorded as an encoding obstruction, not generalized to all S programs.
+initial-parameter decoder survives actual strict-LO evolution.
+
+## Post-endpoint head phase for the `A A` body (2026-12-03)
+
+The strict-LO follow-on did not simply destroy the spine signal. For
+`A = S (S S) (S S)` and fixed body code `A A`, Lean proves exact paths from
+`zZeroActiveResidual (A A) argument n args` for arbitrary `n`, active
+argument, and retained suffix. In the first two steps the spine-based index
+drops from `n` to `n-1` when `n>0`; the third step restores it to `n`. A
+further four steps give a seven-step path whose decoded spine index is `n+1`.
+These are actual strict-LO paths with the full suffix retained.
+
+This is a promising local counter/phase primitive, but not yet a counter
+instruction: the output head is not proved to re-enter the original residual
+family, and no zero/nonzero branch distinction, data-preservation invariant,
+or repeatable machine transition follows. Rust independently matched the
+exact endpoint and sampled 16 follow-on steps for levels 0--3 with the `A A`
+body, asserting the first-two-step drop and the seven-step `n+1` index. At
+level 0 the checked natural decoder underflows after two steps, while Lean's
+natural subtraction convention yields zero; this is an endpoint boundary,
+not a zero-test theorem. The adjacent archived body `S A (A A)` does not obey
+the same local spine pattern, so do not generalize this phase beyond the
+fixed `A A` body. Next determine whether the seven-step output admits a
+continuation invariant that closes under further strict-LO reductions.
 
 Status: active, 2026-12-02. This is a scoped comparison of the currently
 verified encodings; it does not establish a universal counter architecture.

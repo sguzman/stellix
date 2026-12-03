@@ -486,4 +486,32 @@ steps. Every selected path began $LR$ and then stayed left-only. This is a
 bounded path sample: it does not show the endpoint decoder applies to later
 states, nor that the retained history can be traversed. No counter semantics
 or universality result follows.
+
+\paragraph{A fixed-body head phase.}
+The later strict-LO path has an exact short phase when the fixed body code is
+$A A$, where $B=S S$ and $A=S B B$. Write $R_n$ for the active zero-endpoint
+residual with code $A A$, argument $a$, and retained list $G$; its spine
+decoder is
+\[
+  I(t)=\operatorname{spine}(t)-\operatorname{spine}
+       (\operatorname{zZeroActiveBase}(A A))-|G|-1.
+\]
+Lean proves that two later contractions give $I=n-1$ for $n>0$, a third
+returns $I$ to $n$, and a seven-contraction path ends at index $n+1$. The
+seven-step endpoint has the explicit form
+\[
+  \operatorname{appArgs}\bigl(v\,d\,((u\,v)\,d),
+          [e,a]\mathbin{++}G_n\bigr),
+\]
+where $q=(A A)B$, $d=(B(BB))q$, $e=(Bq)d$, $u=(A(BA))B$,
+$v=(AB)u$, and $G_n$ is the retained history at the endpoint. The suffix is
+preserved as an ordered list. Rust matched the exact paths and spine readings
+for $n=0,1,2,3$ and followed 16 further steps in each case.
+
+This is a local phase result. The seven-step output is not proved to return to
+the original residual family, and the $n=0$ checked-subtraction decoder falls
+below its baseline after two steps. There is no zero/nonzero branch theorem,
+repeatable counter instruction, data-preservation invariant, or machine
+simulation yet. In particular, this phase must not be generalized to other
+body codes without a separate proof.
 \end{document}

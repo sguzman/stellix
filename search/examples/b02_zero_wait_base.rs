@@ -30,6 +30,13 @@ fn path(path: &[Side]) -> String {
         .collect()
 }
 
+fn spine_arity(term: &Term) -> usize {
+    match term {
+        Term::S => 0,
+        Term::App(left, _) => 1 + spine_arity(left),
+    }
+}
+
 fn trace_zero_wait(frames: &[usize], horizon: usize) {
     let ss = app(Term::S, Term::S);
     let code = configuration(frames, 0, 0);
@@ -240,13 +247,14 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
             drain_paths.len(),
             current == expected
         );
+        assert_eq!(current, expected);
         retained.insert(0, generated);
     }
 
     let active_d = app(app(ss.clone(), p), q_body.clone());
     let activated = app(
         app(q_body.clone(), active_d.clone()),
-        app(app(ss.clone(), q_body), active_d),
+        app(app(ss.clone(), q_body.clone()), active_d),
     );
     let mut active = app(activated, d.clone());
     for suffix in &retained {
@@ -269,8 +277,30 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
         zero_paths.len(),
         current == zero_expected
     );
+    assert_eq!(zero_paths.len(), 5);
+    assert_eq!(current, zero_expected);
+    let base_p = app(ss.clone(), ss.clone());
+    let base_d = app(app(ss.clone(), base_p), q_body.clone());
+    let base = app(
+        app(q_body.clone(), base_d.clone()),
+        app(app(ss.clone(), q_body.clone()), base_d),
+    );
+    let fixed_offset = spine_arity(&base) + 3;
+    let mut spine_decodes = Vec::new();
     let mut postzero_paths = Vec::new();
-    for _ in 0..16 {
+    for step in 0..=16 {
+        if let Some(active) = current.at(&[Side::L, Side::R]) {
+            let active_spine = spine_arity(active);
+            let decoded = active_spine.checked_sub(fixed_offset);
+            let next_redex = active
+                .redexes(Order::LeftOuter)
+                .first()
+                .map(|address| path(address));
+            spine_decodes.push((step, active_spine, decoded, next_redex));
+        }
+        if step == 16 {
+            break;
+        }
         let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
             break;
         };
@@ -281,10 +311,24 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
         current = next;
     }
     println!(
-        "b02_postzero_active_trace frames={frames:?} starting_n={n} steps={} paths={postzero_paths:?} leaves={}",
+        "b02_postzero_active_trace frames={frames:?} starting_n={n} steps={} paths={postzero_paths:?} active_spine_and_fixed_endpoint_decode={spine_decodes:?} leaves={}",
         postzero_paths.len(),
         current.leaves().expect("bounded finite term")
     );
+    assert_eq!(postzero_paths.len(), 16);
+    assert_eq!(spine_decodes.first().and_then(|entry| entry.2), Some(n));
+    let after_two = spine_decodes.get(2).and_then(|entry| entry.2);
+    if frames.is_empty() {
+        let expected = n.checked_sub(1);
+        assert_eq!(
+            after_two, expected,
+            "A A body should lower the spine index by one"
+        );
+        assert_eq!(spine_decodes.get(3).and_then(|entry| entry.2), Some(n));
+        assert_eq!(spine_decodes.get(7).and_then(|entry| entry.2), Some(n + 1));
+    } else {
+        assert_ne!(after_two, Some(n));
+    }
 }
 
 fn main() {
@@ -299,6 +343,7 @@ fn main() {
     check_zero_wait_positive_archive(&[], 0);
     check_zero_wait_positive_archive(&[0], 1);
     check_zero_wait_positive_archive_push(&[], 0);
+    check_zero_wait_positive_archive_push(&[], 1);
     check_zero_wait_positive_archive_push(&[0], 1);
     check_zero_wait_positive_archive_push(&[], 2);
     check_zero_wait_positive_archive_push(&[], 3);
