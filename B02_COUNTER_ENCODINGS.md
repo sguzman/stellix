@@ -36,6 +36,26 @@ It supplies no inductive orbit invariant, dispatcher, or machine transition;
 the next target is a uniform recurrence for the later five-step phases, with
 all carried arguments explicit.
 
+## Sixty-four-step spine scan (2026-12-03)
+
+The Rust continuation was extended to 64 strict-LO contractions and starting
+iterator levels 0--8. For each level 2--8, the active-subterm spine decoder
+remains defined at all 65 observations and has the same normalized sequence
+`index - n`; levels 0 and 1 also return to the decoded range by step 7. For
+example, the common offsets at steps 12--64 are
+
+```text
+3,3,2,3,2,2,1,4,3,3,2,5,5,4,5,4,7,6,7,6,6,5,8,7,7,6,9,9,8,9,8,11,11,10,11,10,10,9,12,11,11,10,13,12,12,11,14,14,13,14,13,16,15
+```
+
+The offset is not monotone: it drops immediately after several peaks. The
+observed rising envelope suggests an unbounded spine-growth candidate, but a
+64-step trace cannot prove unboundedness or a recurrence. This also shows that
+the spine scalar alone follows the same sampled trajectory for levels 2--8;
+it does not yet provide a zero/nonzero branch. The next target is a symbolic
+phase-state recurrence proving or refuting translation invariance, then testing
+whether additional structural data separates zero from positive levels.
+
 ## Post-endpoint head phase for the `A A` body (2026-12-03)
 
 The strict-LO follow-on did not simply destroy the spine signal. For

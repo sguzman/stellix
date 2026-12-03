@@ -522,6 +522,16 @@ The redex-argument spine profiles at offsets zero and twelve coincide in
 those bounded traces, suggesting a repeated local phase shape; this is not
 an induction theorem or an invariant on the whole orbit.
 
+The Rust trace was extended to 64 strict-LO steps for starting levels
+$0,\ldots,8$. At every sampled time, levels $2,\ldots,8$ have the same
+active-subterm spine offset from their starting level. The offset is
+nonmonotone but reaches $16$ at step 63 before dropping to $15$ at step 64.
+Levels 0 and 1 fall below the natural-number decoder baseline early, then
+return to its range by step 7. This finite trace motivates a symbolic
+translation-invariance question; it proves neither unbounded growth nor a
+zero/nonzero test. The complete sampled offset sequence is preserved in the
+B02 research dossier.
+
 This is a local phase result. The seven-step output is not proved to return to
 the original residual family, and the $n=0$ checked-subtraction decoder falls
 below its baseline after two steps. There is no zero/nonzero branch theorem,
