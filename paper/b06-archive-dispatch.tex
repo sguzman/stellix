@@ -1,6 +1,7 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.85in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
+\linespread{0.96}
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
@@ -53,23 +54,37 @@ differ, and the zero path retains the suffix $w$. Lean formalizes these paths
 for arbitrary $x$ and all positive tower levels. Rust independently matches
 the exact residuals for levels zero through eight.
 
+For a fixed continuation, the two callback families have a structural
+separator. The positive residual has left-spine argument list
+\texttt{spineArgs(x) ++ [p, Y p]}, while the zero callback has
+\texttt{spineArgs(x) ++ [p0, q p0, w]}. Their relative spine arities are
+therefore two and three, even if $x$ is itself applied. Lean proves these
+exact list identities and syntactic disjointness. It does not classify
+arbitrary reachable terms.
+
+The strict-LO traces also preserve an arbitrary finite suffix of arguments
+outside the active prefix. A passive second register can therefore be carried
+unchanged through either dispatch and the full zero callback. A distinct
+register marker is checked in Rust for levels zero through eight and remains
+present exactly once. This theorem covers only these selected finite paths;
+it does not establish protection under arbitrary reductions or repeated
+machine transitions.
+
 The candidate has useful features: the counter increment and archive frame
 are native reductions, the frame is inert until supplied a continuation, and
 both paths preserve positive occurrences of $x$. The control behavior is
 still only selected-path evidence. We have not shown that the two residual
 families form a closed configuration grammar, that a second register remains
-protected under the next transition, or that later reductions of the zero
+protected through another transition, or that later reductions of the zero
 suffix cannot create spurious observations. Those are the next obligations;
 this note makes no universality or novelty claim.
 
-The formal source is \texttt{B06NativeCopy.lean} and
-\texttt{B06ArchiveDispatch.lean}; Rust probes are
-\texttt{search/examples/b06\_archive\_increment.rs} and
-\texttt{search/examples/b06\_archive\_dispatch.rs}. The pinned Lean module
-compiled locally with no \texttt{sorryAx}; path theorems use only
-\texttt{propext}, with the zero callback also depending on
-\texttt{Classical.choice} and \texttt{Quot.sound} through the existing
-suffix-lifting lemma. Reproduction commands are in
-\texttt{B06\_ARCHIVE\_DISPATCH.md}.
+The formal files are \texttt{B06NativeCopy.lean} and
+\texttt{B06ArchiveDispatch.lean}; Rust cross-checks are in the two B06
+archive examples. The pinned Lean build has no \texttt{sorryAx}. Fixed-path
+theorems audit to \texttt{propext}; suffix-preservation uses
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the
+relative-spine decoder audits to \texttt{propext}. Reproduction commands are
+in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
 \end{document}

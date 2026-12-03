@@ -90,6 +90,16 @@ fn head_var(term: &Expr) -> Option<u8> {
     }
 }
 
+fn spine_arity(term: &Expr) -> usize {
+    let mut arity = 0;
+    let mut cursor = term;
+    while let Expr::App(left, _) = cursor {
+        arity += 1;
+        cursor = left;
+    }
+    arity
+}
+
 fn archive_invoke(n: usize, x: Expr) -> Expr {
     let frame = apply(Expr::S, [tower(n), tower(n + 1)]);
     app(frame, app(Expr::S, x))
@@ -131,6 +141,7 @@ fn reduce_exactly(mut term: Expr, steps: usize) -> Expr {
 fn main() {
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
+    let passive_register = Expr::Var(1);
 
     for n in 0..=MAX_LEVEL {
         if n == 0 {
@@ -138,10 +149,23 @@ fn main() {
             assert_eq!(callback, expected_zero_callback(x.clone()));
             assert_eq!(head_var(&callback), Some(0));
             assert!(occurrences(&callback, 0) > 0);
+
+            let callback_with_register = reduce_exactly(
+                app(archive_invoke(n, x.clone()), passive_register.clone()),
+                9,
+            );
+            assert_eq!(
+                callback_with_register,
+                app(expected_zero_callback(x.clone()), passive_register.clone())
+            );
+            assert_eq!(occurrences(&callback_with_register, 1), 1);
+            assert_eq!(spine_arity(&callback), 3);
             println!(
-                "archive_zero_callback\tlo_steps=9\tselected_head_var={:?}\tmarker_occurrences={}\tleaves={}",
+                "archive_zero_callback\tlo_steps=9\tselected_head_var={:?}\tmarker_occurrences={}\tregister_occurrences={}\tspine_arity={}\tleaves={}",
                 head_var(&callback),
                 occurrences(&callback, 0),
+                occurrences(&callback_with_register, 1),
+                spine_arity(&callback),
                 leaves(&callback)
             );
         }
@@ -159,10 +183,23 @@ fn main() {
             assert_eq!(head_var(&actual), Some(0));
         }
         assert!(occurrences(&actual, 0) > 0, "continuation erased at n={n}");
+        let actual_with_register = reduce_exactly(
+            app(archive_invoke(n, x.clone()), passive_register.clone()),
+            steps,
+        );
+        assert_eq!(
+            actual_with_register,
+            app(expected.clone(), passive_register.clone()),
+            "register suffix changed at n={n}"
+        );
+        assert_eq!(occurrences(&actual_with_register, 1), 1);
+        assert_eq!(spine_arity(&actual), if n == 0 { 5 } else { 2 });
         println!(
-            "archive_dispatch_n={n}\tlo_steps={steps}\tselected_head_var={:?}\tmarker_occurrences={}\tleaves={}",
+            "archive_dispatch_n={n}\tlo_steps={steps}\tselected_head_var={:?}\tmarker_occurrences={}\tregister_occurrences={}\tspine_arity={}\tleaves={}",
             head_var(&actual),
             occurrences(&actual, 0),
+            occurrences(&actual_with_register, 1),
+            spine_arity(&actual),
             leaves(&actual)
         );
     }

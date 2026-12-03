@@ -41,6 +41,19 @@ theorem archiveInvoke_frame_lo (n : Nat) (x : Tpl) :
       (app (app (tower n) (app s x)) (archiveSeed n x)) := by
   exact LOStep.root (tower n) (tower (n + 1)) (app s x)
 
+/-- The archive-opening contraction remains leftmost when a register or any
+other finite argument suffix is carried outside the active prefix. -/
+theorem archiveInvoke_frame_suffix_lo (n : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke n x) suffix)
+      (applyLOArguments
+        (app (app (tower n) (app s x)) (archiveSeed n x)) suffix) := by
+  have hargs : 3 ≤ (spineArgs (archiveInvoke n x)).length := by
+    simp [archiveInvoke, archiveFrame, spineArgs]
+  exact loSteps_lift_over_argument_suffix
+    (archiveInvoke_frame_lo n x) hargs suffix
+
 /-- The retained zero tower dispatches to its archived successor seed. -/
 theorem archiveInvoke_zero_lo (x : Tpl) :
     LOSteps (archiveInvoke 0 x) (archiveZeroResidual x) := by
@@ -55,6 +68,19 @@ theorem archiveInvoke_positive_lo (k : Nat) (x : Tpl) :
   have hframe := archiveInvoke_frame_lo (k + 1) x
   have hpositive := tower_positive_s_dispatch_lo k x (archiveSeed (k + 1) x)
   exact loSteps_trans (LOSteps.next hframe (LOSteps.refl _)) hpositive
+
+/-- A positive archived dispatch preserves an arbitrary passive suffix,
+including a second register, along the same selected LO trace. -/
+theorem archiveInvoke_positive_suffix_lo (k : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke (k + 1) x) suffix)
+      (applyLOArguments (archivePositiveResidual k x) suffix) := by
+  have hframe := archiveInvoke_frame_suffix_lo (k + 1) x suffix
+  have hpositive := tower_positive_s_dispatch_suffix_lo k x
+    (archiveSeed (k + 1) x) suffix
+  simpa [archiveInvoke, archiveFrame, archivePositiveResidual, archiveSeed,
+    applyLOArguments, tower, A, B] using loSteps_trans hframe hpositive
 
 /-- The zero residual re-enters the positive selector through its archived
 successor tower and reaches the same continuation marker, retaining the
@@ -72,6 +98,37 @@ theorem archiveInvoke_zero_callback_lo (x : Tpl) :
           (towerZeroIteratorTail (app s x) (archiveSeed 0 x))]
   exact loSteps_trans hzero hcallback
 
+/-- The zero dispatch and its positive-selector callback preserve any finite
+suffix throughout the selected path. In particular, an independently
+encoded second register can be carried outside the active counter prefix. -/
+theorem archiveInvoke_zero_callback_suffix_lo (x : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke 0 x) suffix)
+      (applyLOArguments (archiveZeroCallbackResidual x) suffix) := by
+  have hframe := archiveInvoke_frame_suffix_lo 0 x suffix
+  have hzero :
+      LOSteps
+        (applyLOArguments
+          (app (app (tower 0) (app s x)) (archiveSeed 0 x)) suffix)
+        (applyLOArguments (archiveZeroResidual x) suffix) := by
+    simpa [archiveZeroResidual, archiveSeed, towerZeroIteratorTail,
+      applyLOArguments, tower, A, B] using
+      tower_zero_iterator_suffix_lo (app s x) (archiveSeed 0 x) suffix
+  have hcallback :
+      LOSteps (applyLOArguments (archiveZeroResidual x) suffix)
+        (applyLOArguments (archiveZeroCallbackResidual x) suffix) := by
+    let step := app s x
+    let seed := archiveSeed 0 x
+    let tail := towerZeroIteratorTail step seed
+    let copiedTail := app (app step seed) tail
+    have hdispatch := tower_positive_s_dispatch_suffix_lo 0 x tail
+      (copiedTail :: suffix)
+    simpa [archiveZeroResidual, archiveZeroCallbackResidual, archiveSeed,
+      towerZeroIteratorTail, applyLOArguments_append, applyLOArguments,
+      tower, A, B, step, seed, tail, copiedTail] using hdispatch
+  exact loSteps_trans hframe (loSteps_trans hzero hcallback)
+
 /-- The first selected residual distinguishes zero from positive by its head:
 positive exposes the supplied marker, zero exposes a closed tower head. -/
 theorem archiveInvoke_head_signal (k : Nat) :
@@ -88,11 +145,52 @@ theorem archiveInvoke_retains_marker (k : Nat) :
   constructor <;> simp [archivePositiveResidual, archiveZeroResidual,
     archiveSeed, towerZeroIteratorTail, occurrences, tower_has_no_holes]
 
+/-- The positive callback adds exactly two applications above the supplied
+continuation's left spine. -/
+theorem archivePositive_residual_spineArgs (k : Nat) (x : Tpl) :
+    spineArgs (archivePositiveResidual k x) =
+      spineArgs x ++
+        [app (app (tower k) (app s x)) (archiveSeed (k + 1) x),
+          app (archiveSeed (k + 1) x)
+            (app (app (tower k) (app s x)) (archiveSeed (k + 1) x))] := by
+  simp [archivePositiveResidual, spineArgs, List.append_assoc]
+
+/-- The zero callback adds three applications above the same continuation:
+the predecessor, its recursive argument, and the retained suffix. -/
+theorem archiveZeroCallback_residual_spineArgs (x : Tpl) :
+    spineArgs (archiveZeroCallbackResidual x) =
+      spineArgs x ++
+        [app (app (tower 0) (app s x))
+            (towerZeroIteratorTail (app s x) (archiveSeed 0 x)),
+          app (towerZeroIteratorTail (app s x) (archiveSeed 0 x))
+            (app (app (tower 0) (app s x))
+              (towerZeroIteratorTail (app s x) (archiveSeed 0 x))),
+          app (app (app s x) (archiveSeed 0 x))
+            (towerZeroIteratorTail (app s x) (archiveSeed 0 x))] := by
+  simp [archiveZeroCallbackResidual, archiveSeed, spineArgs, List.append_assoc]
+
+/-- Relative spine arity structurally separates the positive callback from
+the zero callback for the same continuation, even when that continuation is
+itself an applied term. This is a decoder for these two residual families,
+not a decoder for arbitrary reachable configurations. -/
+theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
+    archivePositiveResidual k x ≠ archiveZeroCallbackResidual x := by
+  intro h
+  have hlen := congrArg (fun t => (spineArgs t).length) h
+  rw [archivePositive_residual_spineArgs, archiveZeroCallback_residual_spineArgs] at hlen
+  simp at hlen
+
 #print axioms archiveInvoke_frame_lo
+#print axioms archiveInvoke_frame_suffix_lo
 #print axioms archiveInvoke_zero_lo
 #print axioms archiveInvoke_positive_lo
+#print axioms archiveInvoke_positive_suffix_lo
 #print axioms archiveInvoke_zero_callback_lo
+#print axioms archiveInvoke_zero_callback_suffix_lo
 #print axioms archiveInvoke_head_signal
 #print axioms archiveInvoke_retains_marker
+#print axioms archivePositive_residual_spineArgs
+#print axioms archiveZeroCallback_residual_spineArgs
+#print axioms archivePositive_ne_zeroCallback
 
 end Lemora.PureS.B06ArchiveDispatch

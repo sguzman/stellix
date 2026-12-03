@@ -43,14 +43,37 @@ The Rust replay matched exact residual trees for zero through level eight; at
 the zero callback, the marker occurs 17 times, and at positive checkpoints it
 occurs six times.
 
+## Residual decoder and passive suffix
+
+The two post-dispatch forms admit a structural discriminator when they share
+the same continuation `x`. `spineArgs` records arguments along the left
+spine. The positive residual has
+`spineArgs(x) ++ [p, Y p]`; the zero callback has
+`spineArgs(x) ++ [p0, q p0, w]`. Thus their relative spine arities are two
+and three, even when `x` is itself an applied term. Lean proves the exact
+lists and syntactic inequality. This separates these two families only; it
+is not a decoder for arbitrary reachable terms.
+
+Lean also carries an arbitrary finite argument suffix unchanged through the
+positive dispatch and the full zero callback. This includes a passive second
+register outside the active counter prefix. The theorems audit to
+`[propext, Classical.choice, Quot.sound]`, inherited from generic strict-LO
+suffix lemmas. Rust independently checks a distinct register marker: it
+remains present exactly once through levels zero through eight, and the
+relative spine arities match. This is selected leftmost-outermost preservation
+along the specified finite path; it does not prove protection under arbitrary
+reductions or through repeated machine transitions.
+
 ## Boundary and next test
 
-This supplies an archived increment macro and a zero/nonzero selected-path
-signal. It is not yet an instruction set: the callback payloads are not shown
-to belong to one closed configuration grammar, and the extra zero suffix may
-activate on later reductions. Next define a structural decoder for
-`x p (q p) w` versus `x p (Y p)` and test whether a second register can remain
-frozen through the next dispatch. No universality claim follows yet.
+This supplies an archived increment macro, a zero/nonzero selected-path
+signal, a decoder for the two exact callback families, and selected-path
+preservation of a passive suffix. It is not yet an instruction set: the
+callback payloads are not shown to belong to one closed configuration
+grammar, and the extra zero suffix may activate on later reductions. Next
+compose a second dispatch and test whether the decoder and register invariant
+survive; separately probe arbitrary-reduction divergences and spurious
+observations. No universality claim follows yet.
 
 ## Reproduction
 
@@ -63,5 +86,8 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; both Rust examples passed. Existing
-unrelated warnings in `search/src/symbolic.rs` remain.
+The local Lean build emitted no `sorryAx`; both Rust examples passed, and
+targeted `rustfmt --check` passes for the modified dispatch example. A
+package-wide `cargo fmt --check` reports formatting differences in unrelated
+legacy examples, so it is not used as the B06 formatting gate. Existing
+unrelated compiler warnings in `search/src/symbolic.rs` remain.
