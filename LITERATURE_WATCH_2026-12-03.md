@@ -9,20 +9,27 @@ system simulator. The stated construction uses a fixed root-restarted finite
 tree-walking selector / two-pass tree transducer; the post describes native S
 contractions implementing queue consumption, dispatch, and append operations.
 The post also reports a 10-leaf seed and a polynomial-size Turing-machine
-construction. These are author-reported results; Lemora has not replayed the
-v2 proof or independently checked the current repository head.
+construction. Lemora has now compiled the complete program-free CTS Lean
+module and its imports from the public pinned repository head; exact evidence
+and limits are in `FORAGE409_V2_LOCAL_REPLAY.md`.
 
-The report is materially relevant to B03/B04: its live-cell operation is
-described as `L_i(X) -> S X (v_i X)`, with further contractions for dispatcher
-forking and appendant construction. This gives a concrete architecture to
-audit against the current active-cursor model. It also sharpens the central
-boundary: the term carries queue/dispatcher data, while a fixed external
-controller selects contraction addresses. Wolfram's challenge announcement
-explicitly discusses selected-path evaluation, so the existence of a finite
-selector does not by itself settle eligibility or settle whether S alone is
-universal under the intended interpretation. The cited v2 discussion itself
-distinguishes selected paths from unrestricted multiway behavior and reports
-shortcuts that break the intended halt detector on unrestricted paths.
+The source-level audit corrects an attribution made in the initial watch:
+`L_i(X) -> S X (v_i X)` is described by Alexander/cinematicstrawberry for
+their separate construction, not by Forage409's v2 program-free CTS code.
+Forage409 instead stores phase records, queue bits, and appendant templates in
+version-coded trees. Its `pfSelect` scans and decodes those records, computes a
+`PFDecision`, selects a record address, and performs a native S opening or
+write. This source has now been replayed with Lean 4.33.1; the precise theorem
+and controller boundary are documented in the replay note.
+
+The result is a credible universality candidate for the sponsor's weaker
+selected-path notion: a fixed, term-aware selector drives a sequence of
+sound S contractions and the checked theorem gives exact CTS halting
+equivalence. The official announcement also warns that auxiliary computation
+must not itself supply universality. Forage409's own trivial-rule separation
+result shows that this broad selector model also supports computation when
+the rewrite rule is unary leaf splitting. This leaves a genuine sponsor-scope
+question; local proof replay does not establish committee acceptance.
 
 Alexander/cinematicstrawberry's reply in the same thread says their distinct
 fixed-controller construction was submitted to the challenge on 2026-09-14.
@@ -32,16 +39,16 @@ submission is pending.
 
 ## Effect on our work
 
-1. Keep the result in the prior-art ledger as a serious competing construction;
-   do not characterize it as accepted, rejected, or independently verified.
+1. Keep the result in the prior-art ledger as a source-pinned, locally
+   kernel-checked candidate; do not characterize it as accepted or rejected.
 2. Preserve the distinction among a chosen reduction path, a fixed computable
    evaluator, an externally universal controller, and unrestricted/multiway
    S reduction. Audit exact quantifiers and detector assumptions before using
    any claim to narrow the conjecture.
-3. Continue B04's exact native-step tests, but use the reported active-cell /
-   append interface as the next comparison target. The current bounded
-   one-argument handler screen below did not find a match; it does not test the
-   published controller or its term encoding.
+3. The exact comparison is complete: B04's strict-LO queue suffix screens do
+   not test the published data-aware selector or its version-record encoding.
+   The scope question now requires owner review under the repository's
+   breakthrough checkpoint.
 4. Do not copy code or prose. Any future reuse requires source-level review,
    attribution, and independent verification.
 
@@ -68,5 +75,5 @@ submission is pending.
 ## Recheck trigger
 
 Check the public thread, repository release/head, and challenge page at the next
-substantive B milestone or before any novelty/eligibility assessment. Avoid
+relevant milestone or before any novelty/eligibility assessment. Avoid
 repeating broad searches between milestones unless a source or claim changes.

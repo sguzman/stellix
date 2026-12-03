@@ -1,5 +1,44 @@
 # W0 — Controller separation and exact simulation notions
 
+## 2026-12-03 — pinned Forage409 CTS proof locally replayed
+
+The public `main` ref still resolves to
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`. At that exact revision, the full
+`formal_program_free/program_free_cts.lean` module and imports
+`phase_layout.lean` and `protected_opening.lean` compile in the local pinned
+Lean 4.33.1 environment (exit status 0). The key audits are
+`pfSelect_step_sound : [propext]`,
+`cts_step_simulated_by_pfTrace : [propext, Quot.sound]`, and
+`program_free_cts_halting_iff : [propext, Quot.sound]`; no
+`sorryAx`/`trustCompiler`/`Classical.choice` appears in the build output.
+Exact source digests and the command are in
+`FORAGE409_V2_LOCAL_REPLAY.md`; the source and build log remain in the ignored
+`.workspace/forage409-source-audit/` checkout.
+
+The verified theorem is an exact CTS-to-selected-trace halting equivalence.
+The selector is a fixed function of the bare term, but it performs a recursive
+state scan (`pfReadState`), a data-dependent action calculation
+(`pfDecideAction`), and redex-address selection (`pfSelectAddress`) before
+each native S contraction. It is therefore not the fixed LO evaluator used by
+B04. Program/input data are encoded in the tree, despite the selector having no
+explicit CTS program or input parameters. Its term transitions are sound S
+steps and the theorem is kernel-checked; the admissibility of this external
+term-aware selector under the sponsor's auxiliary-computation caveat remains a
+separate scope question. The same repository's trivial-rule separation result
+is directly relevant to that caveat.
+
+Attribution correction: the `L_i(X) -> S X (v_i X)` live-cell operation
+quoted in the November 28 forum exchange is described by
+Alexander/cinematicstrawberry for their distinct construction, not by
+Forage409's `program_free_cts.lean`. Forage409 uses version-coded queue and
+template records plus selected six/seven-contraction generator openings.
+Do not conflate these two prior-art constructions.
+
+This is a credible complete-solution candidate under the sponsor's weaker
+selected-path interpretation, not evidence of committee acceptance. The
+research breakthrough checkpoint now requires owner review of the controller
+scope before the campaign resumes or any public claim/submission.
+
 2026-11-28 UTC. Source audit at Forage409/pure-s-combinator-universality-lean4 commit fd31dfb0f018e41fef08f6d5ddef6344a10d29b1; no independent kernel replay or committee adjudication. Distinguish what the source actually proves as stated from the independent elementary deductions below. No external code copied.
 
 ## 1. Sponsor and source boundaries
@@ -22,7 +61,7 @@ Let T be finite closed pure-S trees, R the full contextual rewrite relation, E a
 | Notion | Exact halting property | Status / boundary |
 |---|---|---|
 | Normal form | Stops(i) iff exists reachable irreducible term | Impossible for effective encoders by Waldmann's decidable normalizability (classical result); does not address events. |
-| Controlled selected trace | Stops(i) iff exists k with H(f^k(E(i))) | Competing work states such equivalence for its own fixed controllers. Independent replay and sponsor criterion audit outstanding. |
+| Controlled selected trace | Stops(i) iff exists k with H(f^k(E(i))) | Forage409's program-free CTS theorem is now locally kernel-replayed from its pinned source; cstrawberry and the Forage TM theorem have not been replayed. Sponsor auxiliary-computation criterion remains unresolved. |
 | Predetermined ordinary strategy | Same equivalence, but f is fixed by a program-independent ordering of redex addresses (e.g. leftmost outermost), not a data-aware simulated instruction | No general proof/disproof located in this audit. |
 | Unrestricted existential event | Stops(i) iff exists t with E(i) R* t and H(t) | Forward implication follows from sound selected steps; converse does not. Competing work identifies shortcuts for particular encodings. |
 | Strategy-robust event | Halting source implies appropriate event/readback on every specified fair or admissible trace; nonhalting source implies no such event | Stronger than selected equivalence; fairness and trace termination must be defined. Not established. |
@@ -45,9 +84,9 @@ Consequently no effective encoder and regular detector can make unrestricted exi
 
 For pure S contraction ((S x)y)z -> (xz)(yz), the number of S leaves changes by |z|-1>=0, including in a context. Thus exact reachability to any fixed finite target t is decidable: if input size exceeds |t| reject, otherwise explore the finite graph of all closed S trees with at most |t| leaves, retaining contextual steps within that bound. Every path to t stays within the bound. Termination of this search follows from finiteness; it does not rely on absence of cycles. The same applies to any detector with an effectively bounded accepted leaf count, even under any computable fixed selector. A finite-state detector in general can accept infinitely many unbounded trees; its number of states alone does not bound accepted size. This observation therefore does NOT settle regular-event reachability for S.
 
-## 5. Next concrete research
+## 5. Historical W0 next research (superseded by the 2026-12-03 checkpoint)
 
-W0 identifies a genuine unresolved distinction: regular-event reachability for unrestricted pure S and regular-event reachability for standard fixed-order dynamics, without data-aware external controllers. Read Waldmann's full theorem/grammar and the competing monograph's fixed-order sections before any novelty claim. In W1 build an independent bounded exact rewrite engine and Lean syntax/step/leaf monotonicity; implement exact finite-target reachability and regular-event leaf-split decision as reference controls. W2 investigate whether a regular-event reachability decision algorithm extends from leaf splitting to some substantive class of S detectors or all detectors, or find an explicit fixed-order compiler. No full prize solution, no claimed official adjudication, no independent build of competing source. Continue one active target, preserving provenance.
+At the initial W0 audit, the unresolved distinction was regular-event reachability for unrestricted pure S versus standard fixed-order dynamics. This program later advanced through local exact rewrite work to B04. The 2026-12-03 Forage409 source replay creates a candidate-solution scope checkpoint; the campaign is stopped for owner review as recorded in `STATE.md`, `RESEARCH_CAMPAIGN_LEDGER.md`, and `FORAGE409_V2_LOCAL_REPLAY.md`.
 
 
 ## 6. 2026-11-29 update — user-provided related projects

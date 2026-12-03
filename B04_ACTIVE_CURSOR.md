@@ -69,8 +69,10 @@ scope distinctions, and review limits.
 This proves finite deletion by advancing an active cursor while preserving
 garbage. It does not implement an append operation, a cyclic phase, or a tag
 production rule, so it is not a cyclic tag system or a universal machine. The
-next experiment is to compare the published active-cell/append interface with
-our exact suffix macros, extract its interface-level obligations without
-copying its code, and test a minimal native-step analogue. Preserve
-the archive suffix explicitly; do not treat it as new queue data without a
-proved decoder.
+published Forage409 source has now been locally compiled and its CTS simulation
+theorem replayed from a pinned checkout; the exact architecture comparison and
+distinction from the cstrawberry live-cell macro are in
+`FORAGE409_V2_LOCAL_REPLAY.md`. Whether its data-aware selector meets the
+sponsor's auxiliary-computation caveat is at the owner-review checkpoint. If
+research resumes, preserve the archive suffix explicitly; do not treat it as
+new queue data without a proved decoder.

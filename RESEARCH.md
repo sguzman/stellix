@@ -1,14 +1,16 @@
 # Campaign 4 — Wolfram S-combinator: scope and new frontier audit
 
 Current sustained-research plan: [21-package universality portfolio](RESEARCH_PORTFOLIO.md)
-and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). B04 is active; see
+and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). The campaign is at an
+owner-review checkpoint; B04 evidence is in
 [B04_ACTIVE_CURSOR.md](B04_ACTIVE_CURSOR.md). A00 source reconciliation is in
 [A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md), and A01/A02
 formal evidence remains recorded in [A01Selector.lean](A01Selector.lean),
 [A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md), and
 [A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md). The latest external
 research scan and its effect on the active architecture are recorded in
-[LITERATURE_WATCH_2026-12-03.md](LITERATURE_WATCH_2026-12-03.md).
+[LITERATURE_WATCH_2026-12-03.md](LITERATURE_WATCH_2026-12-03.md) and the
+[pinned prior-art replay](FORAGE409_V2_LOCAL_REPLAY.md).
 [LaTeX draft](paper/a01-tower-selector.tex); the local Nix paper build is
 pending daemon availability, so no PDF has been produced or visually reviewed.
 
@@ -22,7 +24,7 @@ Known result: Johannes Waldmann, The Combinator S, Information and Computation 1
 
 ## Crucial new competing work
 
-Public community announcement indexed Nov 26 2026 (relative search timestamp, direct community page retrieval failed): https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682 . Direct GitHub API verified public repository https://github.com/Forage409/pure-s-combinator-universality-lean4 at main commit fd31dfb0f018e41fef08f6d5ddef6344a10d29b1, committed 2026-11-27T16:30:39Z. Inspected README.md, TRUST_ZERO_SPEC_CHECK.lean, and exact statement/proof excerpts from s_challenge_master_headline.lean at that commit. README reports 82-page monograph, 202 transitive Lean 4.33.1 modules, Wolfram Language package and independent verification scripts. These are author claims; no independent build/kernel replay performed by Lemora.
+Public community announcement posted Nov 26, 2026: https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682 . Public repository `main` was confirmed at `fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`, committed 2026-11-27T16:30:39Z. The README reports an 82-page monograph, 202 transitive Lean 4.33.1 modules, and a Wolfram Language package. Initial prior-art review had not replayed the proof; as of 2026-12-03, Lemora compiled the complete program-free CTS module and imports from this pinned commit. See `FORAGE409_V2_LOCAL_REPLAY.md` for source hashes, command, exact theorem scope and limitations. The theorem claims have now been locally kernel-checked; resolution under the sponsor's auxiliary-computation caveat remains open.
 
 Important exact theorem boundaries, from source inspection:
 - grand_pure_s_tm_universality_and_readback: for arbitrary SourceTM and binary input, pure-S encoding, polynomial size bound, selected InvokeTrace iff source halts with tree automaton acceptance, sound reductions and readback, bounded microticks per selector invocation.
@@ -40,7 +42,7 @@ W1 — Independent minimal exact rewriting model: Rust and Lean syntax/contextua
 
 W2 — Meaningful unresolved frontier: intrinsic fixed evaluation order or faithful multiway simulation without external universal control. Seek a concrete positive compiler or negative invariant matched to a precise notion, with separate encoder/detector/decoder conditions. Read sponsor scope before elevating results. Do not merely restate decidable termination or absence of K.
 
-W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new substantive results. Stop for owner review on credible full prize solution. No official submission or prize contact without separate approval; no paid compute. Current next task is B04's comparison of the reported active-cell/append interface with our exact native-step suffix macros. No research solution claimed.
+W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new substantive results. Stop for owner review on credible full prize solution. No official submission or prize contact without separate approval; no paid compute. The Forage409 program-free CTS theorem is now compiled locally from its pinned source and recorded as a credible selected-path solution candidate. Owner scope review is required on the controller's role under the official auxiliary-computation caveat before further campaign work. No committee acceptance or prize result is claimed.
 
 ## W0 controller audit
 
