@@ -22,6 +22,10 @@ fn apply(mut head: Expr, args: impl IntoIterator<Item = Expr>) -> Expr {
     head
 }
 
+fn queue_cell(tag: Expr, tail: Expr) -> Expr {
+    apply(Expr::S, [tag, tail])
+}
+
 fn b() -> Expr {
     app(Expr::S, Expr::S)
 }
@@ -228,6 +232,70 @@ fn main() {
     println!(
         "relative-context: positive suffix factors through the active tail in all 4 tested tails"
     );
+
+    // Put each relative context back into the same queue-cell interface.
+    // Its first two LO contractions should expose the old queue's head tag,
+    // demonstrating that the context initially replays the consumed tail.
+    let new_tail = queue_cell(tower(0), end.clone());
+    for old_tag in [tower(0), tower(1)] {
+        let old_tail = queue_cell(old_tag.clone(), end.clone());
+        let old_y = app(old_tail.clone(), step.clone());
+        let old_p = apply(tower(0), [step.clone(), old_y.clone()]);
+        let old_u = app(old_y.clone(), old_p.clone());
+        let old_v = app(old_p.clone(), old_u.clone());
+        let old_w = apply(old_u.clone(), [app(b(), old_u.clone()), old_v.clone()]);
+        let contexts = positive_suffix(old_tail.clone(), &step);
+        assert_eq!(
+            contexts,
+            vec![
+                old_u.clone(),
+                old_w.clone(),
+                apply(old_u.clone(), [old_v.clone(), old_w.clone()])
+            ]
+        );
+        let old_end_step = app(end.clone(), step.clone());
+        let new_tail_step = app(new_tail.clone(), step.clone());
+        for (i, context) in contexts.into_iter().enumerate() {
+            let start = app(queue_cell(context.clone(), new_tail.clone()), step.clone());
+            let after_new_cell = head_step(&start).expect("new queue cell should contract");
+            assert_eq!(
+                after_new_cell,
+                apply(context, [step.clone(), new_tail_step.clone()])
+            );
+            let after_old_cell =
+                head_step(&after_new_cell).expect("relative context should replay old cell");
+            let extra = match i {
+                0 => vec![old_p.clone(), step.clone(), new_tail_step.clone()],
+                1 => vec![
+                    old_p.clone(),
+                    app(b(), old_u.clone()),
+                    old_v.clone(),
+                    step.clone(),
+                    new_tail_step.clone(),
+                ],
+                2 => vec![
+                    old_p.clone(),
+                    old_v.clone(),
+                    old_w.clone(),
+                    step.clone(),
+                    new_tail_step.clone(),
+                ],
+                _ => unreachable!(),
+            };
+            let expected = apply(
+                old_tag.clone(),
+                [step.clone(), old_end_step.clone()]
+                    .into_iter()
+                    .chain(extra),
+            );
+            assert_eq!(
+                after_old_cell, expected,
+                "relative context {i} did not expose the old tag"
+            );
+        }
+    }
+    println!("relative-context replay: all 3 contexts expose the old T0/T1 head tag in their first internal contraction");
+
     let archive_counts = p_suffix
         .iter()
         .map(|term| variable_occurrences(term, 9))

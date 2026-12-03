@@ -118,3 +118,33 @@ represent queue symbols or production actions. The next test is to run each
 context through the queue-cell interface and determine whether its action is
 independent of the consumed tail. If not, park this adapter and choose a
 different appendant representation.
+
+## Relative-context replay obstruction — 2026-12-03
+
+The relative-context test now applies each of the three positive suffix terms
+as the tag of a fresh queue cell. For the same `Y := Cell(oldTag, oldTail)
+step`, the contexts have the forms `Y p`, `Y p (B (Y p)) seed`, and
+`Y p seed q`; that is, each is `applyLOArguments Y pref` for a finite argument
+list `pref`. The Rust example checks both old tags `T0` and `T1` and verifies
+that, after the new cell's root contraction, the first internal contraction
+exposes `oldTag step (oldTail step)` ahead of the new tail data.
+
+Lean theorem `b03_relative_queue_context_replays_old_head` proves the general
+statement for arbitrary old tag, old tail, new tail, step, prefix, and
+continuation suffix. The proof composes two queue-cell LO steps and audits to
+`[propext, Quot.sound]`; the complete `A01Selector.lean` module compiled in the
+pinned Lean environment. The Rust trace passed its exact syntax assertions.
+The focused pinned `rustfmt --check` for this B03 example passes. A separate
+crate-wide `cargo fmt --check` found pre-existing formatting differences in
+unrelated examples.
+
+This obstructs the direct relative-context-as-next-tag adapter: it replays
+the consumed old cell's tag, so these contexts do not act as tail-independent
+cyclic-tag appendants under this queue interface. It does not rule out a
+decoder that interprets their structure differently, another queue
+representation, or pure-S universality. Park this adapter. The next concrete
+step is a selector/queue synthesis pass constrained by the actual cell
+contract, seeking a genuinely distinct tag representation whose first
+internal step does not replay the consumed cell. The short LaTeX note
+`paper/b03-relative-context-replay.tex` builds to two pages in the pinned paper
+shell without layout warnings.

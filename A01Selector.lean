@@ -784,6 +784,14 @@ def applyLOArguments : Tpl → List Tpl → Tpl
   | term, [] => term
   | term, argument :: rest => applyLOArguments (app term argument) rest
 
+theorem applyLOArguments_append (term : Tpl) (pref suffix : List Tpl) :
+    applyLOArguments (applyLOArguments term pref) suffix =
+      applyLOArguments term (pref ++ suffix) := by
+  induction pref generalizing term with
+  | nil => rfl
+  | cons argument rest ih =>
+      simp [applyLOArguments, ih]
+
 theorem appended_term_not_root_redex {term trailing : Tpl}
     (hargs : 3 ≤ (spineArgs term).length) :
     ∀ x y z, app term trailing ≠ app (app (app s x) y) z := by
@@ -929,6 +937,37 @@ theorem b03_queue_cell_step_suffix_lo (tag tail step : Tpl)
   have hargs : 3 ≤ (spineArgs (app (b03QueueCell tag tail) step)).length := by
     simp [b03QueueCell, spineArgs]
   exact loSteps_lift_over_argument_suffix hroot hargs suffix
+
+/-- If a relative tag is the old active queue cell applied to its step, then
+running it as a new queue tag first contracts that old cell. The result exposes
+the old tag before any new-tail data, for every added prefix and suffix. -/
+theorem b03_relative_queue_context_replays_old_head
+    (oldTag oldTail newTail step : Tpl) (pref suffix : List Tpl) :
+    let y := app (b03QueueCell oldTag oldTail) step
+    LOSteps
+      (applyLOArguments
+        (app (b03QueueCell (applyLOArguments y pref) newTail) step) suffix)
+      (applyLOArguments
+        (app (app oldTag step) (app oldTail step))
+        (pref ++ step :: app newTail step :: suffix)) := by
+  dsimp only
+  let y := app (b03QueueCell oldTag oldTail) step
+  let replaySuffix := pref ++ step :: app newTail step :: suffix
+  have hnew := b03_queue_cell_step_suffix_lo
+    (applyLOArguments y pref) newTail step suffix
+  have hold := b03_queue_cell_step_suffix_lo
+    oldTag oldTail step replaySuffix
+  have hbridge :
+      applyLOArguments
+        (app (app (applyLOArguments y pref) step) (app newTail step)) suffix =
+      applyLOArguments (app (b03QueueCell oldTag oldTail) step) replaySuffix := by
+    change applyLOArguments
+        (applyLOArguments (applyLOArguments y pref) [step, app newTail step])
+        suffix = applyLOArguments y replaySuffix
+    rw [applyLOArguments_append, applyLOArguments_append]
+    simp [replaySuffix]
+  rw [hbridge] at hnew
+  exact loSteps_trans hnew hold
 
 /-- The zero A02 tower tag also advances to the queue tail, retaining its
 five-step iterator payload in the ordered argument suffix. -/
@@ -1779,6 +1818,7 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms tower_positive_s_dispatch_suffix_lo
 #print axioms tower_zero_iterator_suffix_lo
 #print axioms b03_queue_cell_step_suffix_lo
+#print axioms b03_relative_queue_context_replays_old_head
 #print axioms b03_zero_tower_queue_advance_suffix_lo
 #print axioms b03_positive_tower_queue_advance_suffix_lo
 #print axioms b03_positive_suffix_terms_contain_end

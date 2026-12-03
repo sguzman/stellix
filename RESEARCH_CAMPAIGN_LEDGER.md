@@ -11,7 +11,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | A04 | queued | A03 | Uniform Minsky simulation, no false halts; owner checkpoint for credible full solution |
 | B01 | parked (bounded grammars) | `dead-ends/B01-small-marker-adapters.md`; 527 multi-marker continuations / 277,729 ordered pairs through 5 leaves; narrower one-marker grammar through 6 leaves. Local Rust reports no common decoded frame under the listed predicates. | Reopen with a new decoder/state representation or CEGIS refinement; do not enlarge the same grammar blindly. |
 | B02 | parked (fixed-body `A A` route obstructed by QQQ) | `B02_COUNTER_ENCODINGS.md`; exact 14-step active core is Lean-proved syntactically QQQ; Waldmann's QQQ theorem gives infinite head reduction, so this body never consumes the saved suffix. Rust confirms all 53 active cores at steps 12–64 for levels 0–8 are QQQ and syntactically identical across levels. This blocks the fixed-body `A A` dispatcher only; alternate B02 encodings remain available. | Reopen only with a distinct active body or a new queue/counter decoder outside the QQQ route; do not extend the same 64-step trace. |
-| B03 | active | `B03_TAG_SYSTEMS.md`; bounded S/SS discriminator screen had zero hits. Lean proves `Cell(T0,tail)` advances in 6 strict-LO steps and `Cell(T1,tail)` in 15, with arbitrary suffixes. The exact Rust trace through `Cell(T1,Cell(T0,End))` reaches the sentinel after the zero tag while retaining the positive three-term suffix. Those terms contain 2/7/12 sentinel copies and are not literal `T0`/`T1`; Lean proves sentinel dependence. Rust also factors the suffix into the same three relative context trees across four tails. | Run the three relative contexts through the queue-cell interface; check whether they emit a tail-independent tag/action or replay the consumed queue. If no stable action decoder exists, park this adapter and choose a distinct appendant representation. |
+| B03 | active; direct relative-context adapter parked | `B03_TAG_SYSTEMS.md`; bounded S/SS discriminator screen had zero hits. Lean proves `Cell(T0,tail)` advances in 6 strict-LO steps and `Cell(T1,tail)` in 15, with arbitrary suffixes. Exact Rust trace through `Cell(T1,Cell(T0,End))` retains the positive three-term suffix; the terms contain 2/7/12 sentinel copies and are not literal `T0`/`T1`. Lean proves sentinel dependence. Rust factors the suffix into the same three relative context trees across four tails. The three contexts are each `applyLOArguments Y pref`; a general Lean theorem and Rust traces for both old tags show their use as new queue tags replays `oldTag step (oldTail step)` before new-tail data. | The direct relative-context adapter is obstructed, not B03/CTS in general. Next synthesize a distinct tag/selector under the actual queue-cell contract; resume a cycle only with a non-replaying action. Exact Lean/Rust evidence is in the B03 dossier and current STATE entry. |
 | B04 | queued | B03 or independent gate | Queue consumption by active-cursor advancement |
 | B05 | queued | none | Eight native reduction gate cases; contrast quotient-only gate |
 | B06 | queued | none | Non-erasing compiler with explicit garbage |
@@ -195,6 +195,28 @@ candidate complete solutions, not verified or accepted results. Per the
 breakthrough review rule, the campaign is paused for owner review before any
 public solution submission. See STATE.md and A00 for source links, exact scope
 and uncertainties.
+
+## B03 relative-context replay result — 2026-12-03
+
+Added `b03_relative_queue_context_replays_old_head` to `A01Selector.lean`.
+For `Y = Cell(oldTag, oldTail) step`, any relative context `Y` with a finite
+left-associated argument prefix, used as the tag of `Cell(context,newTail)`
+and applied to `step`, takes two strict-LO queue-cell contractions to expose
+`oldTag step (oldTail step)` before the new-tail arguments. The complete A01
+module compiled through pinned Lean 4.33.1; the new theorem audits to
+`[propext, Quot.sound]`, with no `sorryAx` or `trustCompiler` in its output.
+The Rust example passed exact syntax assertions for all three contexts and
+both old tags T0/T1. Focused pinned `rustfmt --check` passed. A crate-wide
+format check still encounters existing formatting differences in unrelated
+examples. A two-page LaTeX note, `paper/b03-relative-context-replay.tex`, built
+in the pinned paper shell without layout warnings.
+
+Conclusion is limited to the direct context-as-next-tag adapter: it replays
+the consumed queue head and therefore does not supply an independent CTS
+appendant. A structural decoder, another queue representation, other
+selector/tag terms, and universality remain open. This adapter is parked; next
+run selector/queue synthesis constrained by the actual cell contract. No CI or
+Frontier15 was run.
 
 ## Existing method-obstruction references (not new results)
 
