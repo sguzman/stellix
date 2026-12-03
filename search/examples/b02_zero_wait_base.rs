@@ -410,6 +410,12 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
         app(u1, w.clone()),
         app(app(b.clone(), u.clone()), w.clone()),
     );
+    let x = app(b.clone(), ba.clone());
+    let u2 = app(app(app(Term::S, x.clone()), app(ba, x)), b.clone());
+    let q7 = app(
+        app(u2, w.clone()),
+        app(app(b.clone(), u.clone()), w.clone()),
+    );
     let endpoint = apply_args(
         app(app(u.clone(), w.clone()), app(app(b, u), w)),
         &[
@@ -418,7 +424,9 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
         ]
         .concat(),
     );
-    let endpoint13 = apply_args(q6, &[vec![d, r, e, argument], history].concat());
+    let suffix = &[vec![d, r, e, argument], history].concat();
+    let endpoint13 = apply_args(q6, suffix);
+    let endpoint14 = apply_args(q7, suffix);
     let fixed_offset = spine_arity(&base) + 1;
     let mut offsets = Vec::with_capacity(65);
     let mut paths = Vec::with_capacity(64);
@@ -434,6 +442,10 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
         if step == 13 {
             assert_eq!(current, endpoint13, "Lean's exact thirteen-step residual");
             assert_eq!(index, Some(3));
+        }
+        if step == 14 {
+            assert_eq!(current, endpoint14, "Lean's exact fourteen-step residual");
+            assert_eq!(index, Some(2));
         }
         if step == 64 {
             break;

@@ -72,3 +72,19 @@ selected-path universality, unrestricted-reduction reachability, and
 external-controller universality must not be merged into one claim. This
 exchange does not change the immediate B02 theorem target or the pinned
 source identities recorded above.
+
+## Periodic literature monitor — 2026-12-03
+
+A fresh online check found no accepted solution announcement: the official
+challenge page still invites a full technical-paper solution. The Forage409
+v2 thread continues to report 202 Lean modules and a two-pass contextual
+pocket-tree transducer for its program-free cyclic-tag route. The
+cstrawberry project page now describes a companion verification record with
+1,239 formal modules and again explicitly scopes its universality theorem to
+a fixed root-restarted controller and selected path. These are author claims;
+the cstrawberry GitHub subdirectory could not be opened through the browser
+reader in this check, and neither suite was independently rebuilt. The new
+page adds no U1 fixed-LO construction or intrinsic redex-selection result to
+our current evidence. It reinforces the existing model boundary rather than
+changing B02's next test. Recheck these source identities and theorem scopes
+at later substantive milestones; do not repeatedly audit unchanged files.

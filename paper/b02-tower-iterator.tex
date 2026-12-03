@@ -534,6 +534,17 @@ remains $n+3$. The path uses only `propext, Quot.sound`; the index audit also
 uses `Classical.choice`. Rust matches the transcribed endpoint for the
 concrete argument and levels $0,\ldots,8$.
 
+The fourteenth contraction is another strict-LO step inside the active head.
+Writing $X=B(BA)$, it contracts $S S (BA)X$ to $S X ((BA)X)$ and replaces
+$u_1$ by $u_2=(S X ((BA)X))B$. The full argument suffix is unchanged, while
+the fixed-base spine decoder drops from $n+3$ to $n+2$. Lean composes the
+previously proved 13-step path with this final contraction for arbitrary
+$n$, argument, and suffix; the path audit reports
+\texttt{propext, Classical.choice, Quot.sound}, and the index theorem reports
+\texttt{propext, Quot.sound}. Rust matches the exact endpoint for levels
+$0,\ldots,8$. This adds one edge to the finite trace and supplies no phase
+recurrence.
+
 \clearpage
 The direct residual trace continues for 64 strict-LO steps at starting levels
 $0,\ldots,8$. At every sampled time, levels $2,\ldots,8$ have the same

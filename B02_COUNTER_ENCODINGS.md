@@ -54,6 +54,24 @@ matches the transcribed 12- and 13-step endpoints for levels 0--8. This adds
 one transition after the seven-step phase result; it does not yet give a
 repeatable phase recurrence.
 
+## Fourteenth strict-LO step (2026-12-03)
+
+After the 13-step endpoint, LO contracts the leftmost redex
+`S S (B A) X`, where `X=B(BA)`, inside `u1`. Its result is
+`S X ((BA)X)`, and the active head becomes
+`(u2 w)((B u)w)`, with `u2=(S X ((BA)X))B`; the full suffix
+`[d,r,e,argument] ++ history` is preserved. Lean composes the previously
+proved 13-step path with this final contraction, for every iterator level,
+argument, and initial suffix; the fixed spine decoder is `n+2`. The path theorem audits to
+`propext, Classical.choice, Quot.sound`; the decoder theorem uses
+`propext, Quot.sound`. Neither has `sorryAx` or `trustCompiler`.
+
+The pinned Rust example now independently matches the exact step-14 tree and
+decoder for levels 0--8 while also checking the previous 12- and 13-step
+endpoints. This cumulative result extends the named path by one edge but is
+still a finite phase observation: no repeatable phase-state recurrence, unboundedness
+proof, zero/nonzero test, or machine instruction follows.
+
 ## Sixty-four-step spine scan (2026-12-03)
 
 The direct Rust run starts from `zZeroActiveResidual (A A) B n []`, matching
