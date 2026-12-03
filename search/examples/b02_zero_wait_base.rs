@@ -37,6 +37,25 @@ fn spine_arity(term: &Term) -> usize {
     }
 }
 
+fn automaton_state(term: &Term, automaton: &lemora_pure_s::Automaton) -> usize {
+    match term {
+        Term::S => automaton.leaf,
+        Term::App(left, right) => {
+            automaton.delta[automaton_state(left, automaton)][automaton_state(right, automaton)]
+        }
+    }
+}
+
+fn strip_right_args(mut term: &Term, count: usize) -> &Term {
+    for _ in 0..count {
+        let Term::App(left, _) = term else {
+            panic!("active-core projection exceeds the term spine")
+        };
+        term = left;
+    }
+    term
+}
+
 fn root_args(term: &Term) -> Option<(&Term, &Term, &Term)> {
     let Term::App(left, z) = term else {
         return None;
@@ -381,7 +400,8 @@ fn direct_zero_active_residual(n: usize, argument: &Term) -> (Term, Term, Vec<Te
     (residual, base, history)
 }
 
-fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
+fn scan_direct_aa_zero_residual(n: usize) -> (Vec<Option<isize>>, Vec<Term>) {
+    let head_kernel = lemora_pure_s::symbolic::head_shield_algebra().unwrap();
     let b = app(Term::S, Term::S);
     let argument = b.clone();
     let (mut current, base, history) = direct_zero_active_residual(n, &argument);
@@ -430,6 +450,9 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
     let fixed_offset = spine_arity(&base) + 1;
     let mut offsets = Vec::with_capacity(65);
     let mut paths = Vec::with_capacity(64);
+    let mut active_cores = Vec::with_capacity(53);
+    let mut head_kernel_acceptances = Vec::with_capacity(53);
+    let mut qqq_membership = Vec::with_capacity(53);
     for step in 0..=64 {
         let index = spine_arity(&current)
             .checked_sub(fixed_offset)
@@ -446,6 +469,17 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
         if step == 14 {
             assert_eq!(current, endpoint14, "Lean's exact fourteen-step residual");
             assert_eq!(index, Some(2));
+        }
+        if (12..=64).contains(&step) {
+            let active = strip_right_args(&current, n + 4).clone();
+            assert!(
+                !lemora_pure_s::symbolic::normalizes(&active),
+                "the pinned Waldmann automaton unexpectedly accepts active core at step {step}"
+            );
+            head_kernel_acceptances
+                .push(head_kernel.accept[automaton_state(&active, &head_kernel)]);
+            qqq_membership.push(lemora_pure_s::symbolic::qqq(&active));
+            active_cores.push(active);
         }
         if step == 64 {
             break;
@@ -466,7 +500,18 @@ fn scan_direct_aa_zero_residual(n: usize) -> Vec<Option<isize>> {
         paths.len(),
         current.leaves().expect("bounded finite term")
     );
-    offsets
+    println!(
+        "b02_AA_head_kernel n={n} accepted={}/{} qqq={}/{}",
+        head_kernel_acceptances.iter().filter(|&&a| a).count(),
+        head_kernel_acceptances.len(),
+        qqq_membership.iter().filter(|&&q| q).count(),
+        qqq_membership.len()
+    );
+    assert!(
+        qqq_membership.iter().all(|&is_qqq| is_qqq),
+        "every sampled active core should satisfy the QQQ criterion"
+    );
+    (offsets, active_cores)
 }
 
 fn main() {
@@ -485,15 +530,27 @@ fn main() {
     }
     check_zero_wait_positive_archive_push(&[0], 1);
     let mut reference_offsets = None;
+    let mut reference_cores = None;
     for n in 0..=8 {
-        let offsets = scan_direct_aa_zero_residual(n);
-        if n == 2 {
-            reference_offsets = Some(offsets);
-        } else if n > 2 {
+        let (offsets, cores) = scan_direct_aa_zero_residual(n);
+        if n == 0 {
+            reference_cores = Some(cores);
+        } else {
+            if n == 2 {
+                reference_offsets = Some(offsets.clone());
+            }
+            if n > 2 {
+                assert_eq!(
+                    offsets.as_slice(),
+                    reference_offsets.as_ref().unwrap().as_slice()
+                );
+            }
             assert_eq!(
-                offsets.as_slice(),
-                reference_offsets.as_ref().unwrap().as_slice()
+                cores.as_slice(),
+                reference_cores.as_ref().unwrap().as_slice(),
+                "complete active term should be independent of n from steps 12 to 64"
             );
         }
     }
+    println!("b02_AA_active_core levels=0..8 observations=12..64 exact_equal=true non_normalizing_by_pinned_automaton=53/53");
 }

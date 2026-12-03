@@ -461,3 +461,34 @@ injective state/data decoder compatible with later strict-LO steps, including
 the zero-labelled outer archive case. A failure of that proposed decoder must
 be recorded as an encoding obstruction only; do not infer impossibility of
 other counter representations or a general non-universality result.
+
+## Fixed-body `A A` endpoint enters QQQ — 2026-12-03
+
+The exact active core after the Lean-proved 14-step strict-LO prefix is
+`(u2 w)((B u)w)`, with `B=SS`, `A=SBB`, `BA=B A`,
+`u=(A(BA))B`, `p=BB`, `w=(B p)u`, `x=B(BA)`, and
+`u2=(S x ((BA)x))B`. `zZeroActiveResidual_fourteen_core_qqq` proves its
+syntactic membership in QQQ: each of the three left-associated factors
+contains a `Q` subterm, a pre-redex subterm `(S a b)`. An isolated Lean file
+containing an exact copy of the declaration and its term definitions passed
+the pinned Lean 4.33.1 kernel and its axiom print was empty. The broader source
+prefix did not reach this declaration before it was stopped after about ten
+minutes.
+
+Waldmann's QQQ criterion, recalled as Theorem 4 in *Dance of the Starlings*,
+says every QQQ term has an infinite head-reduction sequence. Thus this exact
+active core cannot reach a head normal form. With the saved suffix attached
+outside the core, strict leftmost-outermost reduction remains inside the
+active core and never consumes the suffix. The Rust trace independently
+checked observations 12–64 for levels 0–8: all 53 active cores at each level
+were QQQ under the pinned recognizer, all were classified non-normalizing,
+and their complete syntax was identical across levels. The example passed in
+the pinned local Rust shell.
+
+This is a structural obstruction to the fixed-body `A A` dispatcher/calling
+convention: its saved suffix cannot become an active counter or instruction
+stream after this endpoint. It is not an impossibility result for other B02
+encodings or for pure-S universality. The newly found external universality
+claims are recorded in `A00_PRIOR_ART_RECONCILIATION.md`; they trigger the
+portfolio's owner-review stop before further campaign work or public solution
+submission.

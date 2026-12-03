@@ -1605,6 +1605,42 @@ theorem zZeroActiveResidual_fourteen_lo_steps_index
   simp [zZeroActiveBase, zPositiveActiveHistory_length, zA, zB, spine]
   omega
 
+/-- Waldmann's Q class: a term with some application node whose left child
+is itself an application (equivalently, a subterm with at least two S-spine
+arguments). -/
+inductive zQ : Term → Prop where
+  | preRedex (a b c : Term) : zQ (app (app a b) c)
+  | left {a b : Term} : zQ a → zQ (app a b)
+  | right {a b : Term} : zQ b → zQ (app a b)
+
+def zQQQ (t : Term) : Prop :=
+  ∃ a b c, t = app (app a b) c ∧ zQ a ∧ zQ b ∧ zQ c
+
+/-- The exact active core at the 14-step `A A` endpoint is in the QQQ
+criterion: each of its three left-associated factors contains a pre-redex. -/
+theorem zZeroActiveResidual_fourteen_core_qqq :
+    let ba := app zB zA
+    let u := app (app zA ba) zB
+    let p := app zB zB
+    let w := app (app zB p) u
+    let x := app zB ba
+    let u2 := app (app (app s x) (app ba x)) zB
+    zQQQ (app (app u2 w) (app (app zB u) w)) := by
+  let ba := app zB zA
+  let u := app (app zA ba) zB
+  let p := app zB zB
+  let w := app (app zB p) u
+  let x := app zB ba
+  let u2 := app (app (app s x) (app ba x)) zB
+  change zQQQ (app (app u2 w) (app (app zB u) w))
+  refine ⟨u2, w, app (app zB u) w, rfl, ?_, ?_, ?_⟩
+  · apply zQ.left
+    exact zQ.preRedex s x (app ba x)
+  · apply zQ.left
+    exact zQ.preRedex s s p
+  · apply zQ.left
+    exact zQ.preRedex s s u
+
 #print axioms zZeroActiveResidual_two_lo_steps
 #print axioms zZeroActiveResidual_two_lo_steps_spine_drop
 #print axioms zZeroActiveResidual_two_lo_steps_index

@@ -88,3 +88,29 @@ page adds no U1 fixed-LO construction or intrinsic redex-selection result to
 our current evidence. It reinforces the existing model boundary rather than
 changing B02's next test. Recheck these source identities and theorem scopes
 at later substantive milestones; do not repeatedly audit unchanged files.
+
+## New complete-solution claims — 2026-12-03
+
+A fresh search found two explicit pure-S universality claims that merit the
+owner-review checkpoint. On November 26, Wen posted a Forage409 repository,
+82-page monograph and 202-module Lean development, claiming a compiler for
+arbitrary Turing machines and a program-free cyclic-tag simulator under a
+fixed, root-restarted finite selector. The November 28 update reports a
+two-pass contextual pocket-tree transducer. A second project page by
+cstrawberry says a related fixed-controller construction was submitted to the
+Wolfram challenge on September 14, 2026, and claims a 1,239-module formal
+verification package. These are author reports, not independent verification
+or committee acceptance. The official challenge page, checked in the same
+search, still says submissions are open and does not announce a winner.
+
+Primary sources: [Forage409 project and author update](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 public repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry project account](https://cinematicstrawberry.com/00110000/articles/scombinator.html), and [official challenge page](https://www.combinatorprize.org/).
+
+The model descriptions appear to address selected-path universality with a
+fixed controller and finite readout, so they are potentially full solutions
+under the challenge's computation model. Neither proof was independently
+rebuilt or checked in this pass, and the full exact theorem statements,
+assumptions, compiler, and detector correctness remain to be audited. Treat
+this as a credible complete-solution candidate and pause the active campaign
+for owner review before any public solution submission. Lemora's local B02
+work remains a distinct strict-leftmost-outermost route and must not be
+presented as a confirmation or refutation of these claims.

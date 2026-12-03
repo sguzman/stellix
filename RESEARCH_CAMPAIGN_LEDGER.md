@@ -182,6 +182,20 @@ Owner clarification 2026-12-01: replace the previous paused goal with the full u
 
 Read AGENTS.md, STATE.md, research/RESEARCH_POLICY.md, RESEARCH_PORTFOLIO.md, this ledger and the existing dossier. Follow the current Rust branch, use pinned Nix and Lean, do not overwrite concurrent work. The next session may autonomously execute the approved work packages, resuming A02 calling-convention work, and independently completing P14 review as appropriate. When a package is refuted, obstructed, resource-blocked or genuinely exhausted, write a concise dead-ends/<ID>-<topic>.md note following the portfolio's evidence format, update this ledger and select the highest-value actionable package. Keep exact bounds and distinguish inconclusive search from proof. Continue within the Wolfram-S scope until a credible full solution, owner decision, genuine exhaustion or explicit stop. No new leaf frontier, no external submission, no paid compute. Commit/push and verify remote SHA at each verified milestone. Escalate conceptual problems with a precise question, not a request to approve routine package transitions.
 
+## Owner-review checkpoint — recent complete-solution claims (2026-12-03)
+
+A00's periodic online search found two credible claims of pure-S universality
+under a fixed root-restarted finite controller. Forage409 reports Turing
+machine compilation, a program-free cyclic-tag simulation, an 82-page
+monograph and 202 Lean modules; cstrawberry reports a related September 14,
+2026 challenge submission and a 1,239-module verification package. The
+official challenge page remains open and does not announce acceptance. Neither
+claim has been independently rebuilt or fully audited by Lemora. These are
+candidate complete solutions, not verified or accepted results. Per the
+breakthrough review rule, the campaign is paused for owner review before any
+public solution submission. See STATE.md and A00 for source links, exact scope
+and uncertainties.
+
 ## Existing method-obstruction references (not new results)
 
 - regular-separators.tex documents a protected recurrence outside the earlier unbounded predecessor-language candidate: incompleteness of that recognizer, not of permanent-protection decision procedures generally.
