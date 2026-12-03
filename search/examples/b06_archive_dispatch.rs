@@ -410,4 +410,100 @@ fn main() {
     println!(
         "archive_payload_decrements\tpositive={positive_decrements}\tpositive_lo_steps=6\tzero={zero_decrements}\tzero_lo_steps=11\tregister_occurrences=1"
     );
+
+    let mut zero_frame_handoffs = 0;
+    let mut zero_level_followups = 0;
+    let mut positive_level_relays = 0;
+    for outer_level in 1..=4 {
+        for frame_level in 0..=3 {
+            for next_level in 0..=3 {
+                let seed = archive_frame(next_level);
+                let payload = archive_payload(0, frame_level, seed.clone());
+                let outer_seed = app(tower(outer_level + 1), payload.clone());
+                let outer_predecessor = app(
+                    app(tower(outer_level - 1), payload.clone()),
+                    outer_seed.clone(),
+                );
+                let step = app(Expr::S, archive_frame(frame_level));
+                let tail = apply(step.clone(), [app(b(), step.clone()), seed]);
+                let pending = apply(step, [archive_frame(next_level), tail.clone()]);
+                let expected = apply(
+                    archive_active(next_level, tail.clone()),
+                    [
+                        pending.clone(),
+                        outer_seed.clone(),
+                        outer_predecessor.clone(),
+                        passive_register.clone(),
+                    ],
+                );
+                let actual = reduce_exactly(
+                    apply(
+                        archive_active(outer_level, payload),
+                        [passive_register.clone()],
+                    ),
+                    8,
+                );
+                assert_eq!(
+                    actual, expected,
+                    "zero frame handoff outer={outer_level} inner={frame_level} next={next_level}"
+                );
+                assert_eq!(occurrences(&actual, 1), 1);
+
+                let followup_expected;
+                let followup_steps;
+                if next_level == 0 {
+                    let second_seed = app(tower(1), tail.clone());
+                    let second_tail =
+                        apply(tail.clone(), [app(b(), tail.clone()), second_seed.clone()]);
+                    let second_result = app(
+                        app(second_seed.clone(), second_tail.clone()),
+                        app(app(tail.clone(), second_seed), second_tail),
+                    );
+                    followup_expected = apply(
+                        second_result,
+                        [
+                            pending,
+                            outer_seed,
+                            outer_predecessor,
+                            passive_register.clone(),
+                        ],
+                    );
+                    followup_steps = 5;
+                    zero_level_followups += 1;
+                } else {
+                    let step = app(Expr::S, archive_frame(frame_level));
+                    let copied_tail = app(app(b(), step), archive_frame(next_level));
+                    let next_outer_seed = app(tower(next_level + 1), tail.clone());
+                    let next_outer_predecessor = app(
+                        app(tower(next_level - 1), tail.clone()),
+                        next_outer_seed.clone(),
+                    );
+                    followup_expected = apply(
+                        archive_active(frame_level, archive_frame(next_level)),
+                        [
+                            copied_tail,
+                            next_outer_seed,
+                            next_outer_predecessor,
+                            pending,
+                            outer_seed,
+                            outer_predecessor,
+                            passive_register.clone(),
+                        ],
+                    );
+                    followup_steps = 4;
+                    positive_level_relays += 1;
+                }
+                let followup = reduce_exactly(actual.clone(), followup_steps);
+                assert_eq!(
+                    followup, followup_expected,
+                    "handoff tail follow-up outer={outer_level} inner={frame_level} next={next_level}"
+                );
+                assert_eq!(occurrences(&followup, 1), 1);
+                zero_frame_handoffs += 1;
+            }
+        }
+    }
+    println!(
+        "archive_zero_frame_handoff\tcases={zero_frame_handoffs}\tlo_steps=8\tzero_level_followups={zero_level_followups}\tpositive_level_relays={positive_level_relays}\tregister_occurrences=1"
+    );
 }

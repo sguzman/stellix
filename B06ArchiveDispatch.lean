@@ -222,6 +222,172 @@ theorem archiveActive_positive_payload_decrement_lo (m k : Nat)
     applyLOArguments, List.append_assoc] using
     loSteps_trans hiterate (loSteps_trans hdispatch hresult)
 
+/-- At the payload-zero boundary, the nested zero iterator hands control to
+the original seed with its tail and the pending frame callback as arguments.
+The outer positive iterator contributes two further retained arguments. This
+is an exact selected-path residual, not yet a closed state transition. -/
+theorem archiveActive_positive_zero_payload_unfold_lo (m frameLevel : Nat)
+    (seed : Tpl) (suffix : List Tpl) :
+    let payload := archivePayload 0 frameLevel seed
+    let outerSeed := app (tower (m + 2)) payload
+    let outerPredecessor := app (app (tower m) payload) outerSeed
+    let step := app s (archiveFrame frameLevel)
+    let tail := towerZeroIteratorTail step seed
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments
+        (app (app seed tail) (app (app step seed) tail))
+        ([outerSeed, outerPredecessor] ++ suffix)) := by
+  dsimp only
+  let payload := archivePayload 0 frameLevel seed
+  let outerSeed := app (tower (m + 2)) payload
+  let outerPredecessor := app (app (tower m) payload) outerSeed
+  let step := app s (archiveFrame frameLevel)
+  let tail := towerZeroIteratorTail step seed
+  have houter := archiveActive_positive_iterator_suffix_lo m payload suffix
+  have hzero := tower_zero_iterator_suffix_lo step seed
+    (outerSeed :: outerPredecessor :: suffix)
+  have hzero' :
+      LOSteps
+        (applyLOArguments
+          (app (app payload outerSeed) outerPredecessor) suffix)
+        (applyLOArguments
+          (app (app seed tail) (app (app step seed) tail))
+          ([outerSeed, outerPredecessor] ++ suffix)) := by
+    simpa [archivePayload, payload, step, tail, applyLOArguments_append,
+      applyLOArguments, tower, B, List.cons_append, List.append_assoc] using hzero
+  simpa [archiveActive, payload, outerSeed, outerPredecessor,
+    applyLOArguments, List.append_assoc] using loSteps_trans houter hzero'
+
+/-- If the zero payload's seed is an archived frame, the handed-off tail
+becomes the next active payload and that frame's level becomes the new active
+level. The pending callback and outer history remain as arguments. -/
+theorem archiveActive_positive_zero_frame_handoff_lo
+    (m frameLevel nextLevel : Nat) (suffix : List Tpl) :
+    let seed := archiveFrame nextLevel
+    let payload := archivePayload 0 frameLevel seed
+    let outerSeed := app (tower (m + 2)) payload
+    let outerPredecessor := app (app (tower m) payload) outerSeed
+    let step := app s (archiveFrame frameLevel)
+    let tail := towerZeroIteratorTail step seed
+    let pending := app (app step seed) tail
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments (archiveActive nextLevel tail)
+        (pending :: outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let seed := archiveFrame nextLevel
+  let payload := archivePayload 0 frameLevel seed
+  let outerSeed := app (tower (m + 2)) payload
+  let outerPredecessor := app (app (tower m) payload) outerSeed
+  let step := app s (archiveFrame frameLevel)
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo
+    m frameLevel seed suffix
+  have hactivate := archiveFrame_activate_suffix_lo nextLevel tail pending
+    (outerSeed :: outerPredecessor :: suffix)
+  have hunfold' :
+      LOSteps
+        (applyLOArguments (archiveActive (m + 1) payload) suffix)
+        (applyLOArguments (app (app seed tail) pending)
+          ([outerSeed, outerPredecessor] ++ suffix)) := by
+    simpa [payload, seed, outerSeed, outerPredecessor, step, tail,
+      applyLOArguments, List.append_assoc] using hunfold
+  simpa [seed, pending, outerSeed, outerPredecessor, applyLOArguments,
+    List.append_assoc] using loSteps_trans hunfold' hactivate
+
+/-- A zero-handoff tail re-enters the frame level stored in its left copy.
+For a positive active level, one iterator and two native contractions route
+`archiveActive (m+1) tail` to `archiveActive frameLevel (archiveFrame nextLevel)`;
+the duplicated tail and iterator history remain in the suffix. -/
+theorem archiveActive_handoff_tail_relay_lo
+    (m frameLevel nextLevel : Nat) (suffix : List Tpl) :
+    let step := app s (archiveFrame frameLevel)
+    let tail := app (app step (app B step)) (archiveFrame nextLevel)
+    let outerSeed := app (tower (m + 2)) tail
+    let outerPredecessor := app (app (tower m) tail) outerSeed
+    let copiedTail := app (app B step) (archiveFrame nextLevel)
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) tail) suffix)
+      (applyLOArguments
+        (archiveActive frameLevel (archiveFrame nextLevel))
+        (copiedTail :: outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let step := app s (archiveFrame frameLevel)
+  let tail := app (app step (app B step)) (archiveFrame nextLevel)
+  let outerSeed := app (tower (m + 2)) tail
+  let outerPredecessor := app (app (tower m) tail) outerSeed
+  let copiedTail := app (app B step) (archiveFrame nextLevel)
+  let retained := [outerSeed, outerPredecessor] ++ suffix
+  have hiterate := archiveActive_positive_iterator_suffix_lo m tail suffix
+  have hcopy := s_continuation_push_suffix_lo
+    (archiveFrame frameLevel) (app B step) (archiveFrame nextLevel) retained
+  have hframe := s_continuation_push_suffix_lo
+    (tower frameLevel) (tower (frameLevel + 1)) (archiveFrame nextLevel)
+    (copiedTail :: retained)
+  simpa [archiveActive, archiveFrame, step, tail, outerSeed,
+    outerPredecessor, copiedTail, retained, applyLOArguments_append,
+    applyLOArguments, List.cons_append, List.append_assoc] using
+    loSteps_trans hiterate (loSteps_trans hcopy hframe)
+
+/-- A positive two-frame configuration completes one zero-payload handoff and
+one return relay in twelve selected LO contractions, ending at the previous
+frame level with the next frame as active payload. All generated history is
+retained in the explicit suffix. -/
+theorem archiveActive_positive_zero_two_frame_cycle_lo
+    (m frameLevel nextLevel : Nat) (suffix : List Tpl) :
+    let seed := archiveFrame (nextLevel + 1)
+    let payload := archivePayload 0 frameLevel seed
+    let outerSeed := app (tower (m + 2)) payload
+    let outerPredecessor := app (app (tower m) payload) outerSeed
+    let step := app s (archiveFrame frameLevel)
+    let tail := towerZeroIteratorTail step seed
+    let pending := app (app step seed) tail
+    let copiedTail := app (app B step) seed
+    let returnSeed := app (tower (nextLevel + 2)) tail
+    let returnPredecessor := app (app (tower nextLevel) tail) returnSeed
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments
+        (archiveActive frameLevel seed)
+        (copiedTail :: returnSeed :: returnPredecessor :: pending ::
+          outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let seed := archiveFrame (nextLevel + 1)
+  let payload := archivePayload 0 frameLevel seed
+  let outerSeed := app (tower (m + 2)) payload
+  let outerPredecessor := app (app (tower m) payload) outerSeed
+  let step := app s (archiveFrame frameLevel)
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let copiedTail := app (app B step) seed
+  let returnSeed := app (tower (nextLevel + 2)) tail
+  let returnPredecessor :=
+    app (app (tower nextLevel) tail) returnSeed
+  have hhandoff := archiveActive_positive_zero_frame_handoff_lo
+    m frameLevel (nextLevel + 1) suffix
+  have hrelay := archiveActive_handoff_tail_relay_lo nextLevel frameLevel
+    (nextLevel + 1) (pending :: outerSeed :: outerPredecessor :: suffix)
+  have hhandoff' :
+      LOSteps
+        (applyLOArguments (archiveActive (m + 1) payload) suffix)
+        (applyLOArguments (archiveActive (nextLevel + 1) tail)
+          (pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [seed, payload, outerSeed, outerPredecessor, step, tail, pending] using
+      hhandoff
+  have hrelay' :
+      LOSteps
+        (applyLOArguments (archiveActive (nextLevel + 1) tail)
+          (pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive frameLevel seed)
+          (copiedTail :: returnSeed :: returnPredecessor :: pending ::
+            outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [seed, step, tail, towerZeroIteratorTail, copiedTail,
+      returnSeed, returnPredecessor] using
+      hrelay
+  exact loSteps_trans hhandoff' hrelay'
+
 /-- The zero active-pair branch also decreases a positive payload counter.
 Its iterator creates an additional retained argument, so this boundary
 transition appends four data-bearing history entries. -/
@@ -468,6 +634,10 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveActive_positive_iterator_suffix_lo
 #print axioms archiveActive_zero_iterator_suffix_lo
 #print axioms archiveActive_positive_payload_decrement_lo
+#print axioms archiveActive_positive_zero_payload_unfold_lo
+#print axioms archiveActive_positive_zero_frame_handoff_lo
+#print axioms archiveActive_handoff_tail_relay_lo
+#print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo
 #print axioms archiveInvoke_positive_lo

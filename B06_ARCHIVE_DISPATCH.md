@@ -99,27 +99,54 @@ Lean proves both arbitrary-suffix path theorems. They audit to
 case a separate passive-register marker remains exactly once. These finite
 checks corroborate the exact formulas, not universal machine closure.
 
-The counterexample boundary is now sharper: this is a selected-path countdown
-for positive payload indices. The payload-zero case, a state update that
-changes the fixed frame level, and a closed grammar/readout across repeated
-steps remain unresolved. The zero branch's accumulated history may also
+The countdown is proved for positive payload indices. The positive-outer
+payload-zero case has a frame-valued-seed handoff below; the outer-zero
+boundary, a closed grammar/readout across repeated steps, and the behavior for
+other seeds remain unresolved. The zero branch's accumulated history may also
 activate under other reductions. The decrement lemma does not establish
 arbitrary-reduction safety or universality.
+
+## Zero-payload frame handoff and relay
+
+For a positive outer counter, choose the zero payload seed to be another
+archive frame `F_r`. After the outer iterator and the payload's zero iterator,
+the seed is applied to the zero tail, pending callback, and outer history. Its
+native frame contraction opens `archiveActive r tail`, so this selected path
+changes the active level to the level stored in the seed. Lean proves the
+eight-step handoff for every pair of tower levels and arbitrary passive
+suffixes; it audits to `[propext, Quot.sound]`.
+
+The handoff tail is itself a saturated S redex containing the previous frame
+and the frame encoded in the seed. At any positive new active level, two
+outer-iterator contractions followed by its two native contractions route to
+`archiveActive frameLevel (archiveFrame nextLevel)`, retaining the copied tail
+and both layers of iterator history. Lean proves this four-step relay, also
+with arbitrary suffixes and the same axiom audit. Composing the handoff and
+positive-level return gives a twelve-step theorem from a zero payload seeded
+with `F_(r+1)` to `archiveActive frameLevel F_(r+1)`, retaining every generated
+history term; its audit is `[propext, Quot.sound]`. Rust matches 64 handoffs
+(outer level 1--4, both frame levels 0--3), then matches all 64 follow-ups:
+16 zero-level five-step iterators and 48 positive-level four-step relays.
+The passive register remains exactly once throughout.
+
+This is a two-frame selected-path transition, not yet a universal instruction
+set. The next payload is `archiveFrame nextLevel` only after the positive
+relay; zero-level follow-up instead emits another iterator residual. We have
+not proved a closed grammar for these two cases, a repeated transition
+invariant, or sound/reflection properties for a machine decoder. Arbitrary
+reductions can also select other redexes in retained history.
 
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
 signal, a decoder for the two exact callback families, passive-suffix
-preservation, one continuation relay, and a positive-index countdown that
-rebuilds the active pair while appending history. It is not yet an instruction
-set: the payload-zero case and any state update that changes the fixed frame
-level are unresolved, the new payloads are not shown to form a closed
-configuration grammar, and the zero suffix may activate on later reductions.
-Next analyze the payload after the relay, test another dispatch including the
-payload-zero boundary, and determine whether a dispatch can update the frame
-level while preserving the decoder and register invariant. Separately probe
-arbitrary-reduction divergences and spurious observations. No universality
-claim follows yet.
+preservation, a positive-index countdown, a zero-payload frame-level handoff,
+and a two-frame relay. It is not yet an instruction set: repeated transitions
+and their decoder are not shown to form a closed configuration grammar, and
+retained history may activate under other reductions. Next characterize the
+zero-level follow-up residual and prove or refute a repeated transition
+invariant for the two-frame family. Separately probe arbitrary-reduction
+divergences and spurious observations. No universality claim follows yet.
 
 ## Reproduction
 
@@ -132,12 +159,15 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; the dispatch example matches 12
-positive payload decrements in six contractions and four zero-boundary
-decrements in eleven contractions, preserving the passive marker exactly
-once. Both Rust examples passed, and targeted `rustfmt --check` passes for
-the modified dispatch example. The updated LaTeX note builds as one page and
-was visually inspected. A
-package-wide `cargo fmt --check` reports formatting differences in unrelated
-legacy examples, so it is not used as the B06 formatting gate. Existing
-unrelated compiler warnings in `search/src/symbolic.rs` remain.
+The local Lean build emitted no `sorryAx`; the new handoff, relay, and
+twelve-step cycle theorems audit to `[propext, Quot.sound]`. The dispatch
+example matches 12 positive payload decrements in six contractions, four
+zero-boundary decrements in eleven contractions, 64 eight-step frame
+handoffs, and all 64 immediate follow-ups (16 zero iterators, 48 positive
+relays). The passive register marker remains exactly once in every case.
+Both Rust examples passed, and targeted `rustfmt --check` passes for the
+modified dispatch example. The updated LaTeX note builds as one page without
+overfull or underfull warnings and was visually inspected. A package-wide
+`cargo fmt --check` reports formatting differences in unrelated legacy
+examples, so it is not used as the B06 formatting gate. Existing unrelated
+compiler warnings in `search/src/symbolic.rs` remain.

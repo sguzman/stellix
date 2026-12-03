@@ -95,14 +95,27 @@ The countdown is only proved for positive payload indices. The zero payload
 case, a changing frame level, a closed repeated-step grammar, and safety of
 the appended history under other reductions remain open.
 
+The positive-outer payload-zero case also gives a frame-level handoff. If the
+zero payload uses frame $F_q$ and its seed is $F_r$, the seven-step unfold
+followed by one frame contraction opens $\mathrm{archiveActive}(r,\mathit{tail})$
+and retains the pending callback and outer history. Lean proves this eight-step
+path for all levels and suffixes. When $r>0$, the tail is a saturated S redex
+containing both frames: two outer iterator steps and two further contractions
+route it to $\mathrm{archiveActive}(q,F_r)$, retaining another copied tail and
+iterator history. Lean proves the four-step relay and its twelve-step
+composition with the handoff. Rust matches 64 handoffs and all 64 immediate
+follow-ups (16 zero-level iterators, 48 positive-level relays), preserving a
+passive register marker exactly once. This two-frame transition is still only
+a selected path; a closed repeated machine grammar and arbitrary-reduction
+safety remain open.
+
 The candidate has useful features: the counter increment and archive frame
 are native reductions, the frame is inert until supplied a continuation, and
 both paths preserve positive occurrences of $x$. The control behavior is
-still only selected-path evidence. We have not shown that the payload opened
-by the relay belongs to a closed configuration grammar, that another
-dispatch preserves the decoder and register invariant, or that later
-reductions of the zero suffix cannot create spurious observations. The
-payload-zero case and a dispatch that changes the fixed frame level are also
+still only selected-path evidence. We have not shown that these handoffs form
+a closed configuration grammar, that a decoder remains valid over repeated
+transitions, or that other reductions cannot create spurious observations.
+The outer-zero payload boundary and behavior for other seeds also remain
 open. Those are the next obligations; this note makes no universality or
 novelty claim.
 
@@ -114,6 +127,8 @@ theorems audit to \texttt{propext}; suffix-preservation uses
 relative-spine decoder audits to \texttt{propext}; one-step relay theorems
 use \texttt{propext} and \texttt{Quot.sound}; both payload-decrement
 theorems use \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}; payload-zero unfold, frame handoff and handoff-tail
+relay, and the composed two-frame cycle use \texttt{propext} and
 \texttt{Quot.sound}. Reproduction commands are in
 \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 

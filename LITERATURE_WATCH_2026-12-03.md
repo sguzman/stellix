@@ -18,6 +18,24 @@ Sources checked: [cstrawberry overview](https://cinematicstrawberry.com/00110000
 [Forage409 v2 thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682),
 and [official challenge page](https://www.combinatorprize.org/).
 
+## Milestone recheck — 2026-12-03
+
+At the B06 two-frame milestone, I rechecked the challenge page, Forage409's
+public repository page, and the cstrawberry overview. No new independent
+construction or public adjudication appeared. The challenge page still says
+submissions are accepted until a satisfactory solution is achieved. The
+cstrawberry overview repeats the fixed-controller claim and its own reported
+large, unmaterialized compiler seed; this remains the same prior-art item, not
+a separate construction. GitHub's rendered repository page showed the main
+branch and 11 commits but did not expose a latest commit hash/date in the
+retrieved view, so this check does not establish that the pinned source head
+is unchanged. The sponsor's scope question and B06's intrinsic target are
+unchanged.
+
+Sources rechecked: [official challenge](https://www.combinatorprize.org/),
+[Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4),
+and the [cstrawberry overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## Focused follow-up — public comparison of the two CTS constructions
 
 A follow-up search and source read of the Wolfram Community discussion found
