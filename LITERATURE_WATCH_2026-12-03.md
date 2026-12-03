@@ -1,5 +1,30 @@
 # Literature watch — 2026-12-03
 
+## Focused follow-up — public comparison of the two CTS constructions
+
+A follow-up search and source read of the Wolfram Community discussion found
+a detailed November 28 reply by Alexander/cinematicstrawberry to Wen's v2
+announcement. The reply reports that its own selected-path CTS construction
+was submitted on 2026-09-14, distinguishes that result from its separate
+unrestricted-reduction history theorem, and compares the two controller
+models. It states that Forage409's two-pass tree transducer is stronger than
+the single-head tree walker used in the other construction. It also describes
+Forage409's simulation as a term-aware controller that scans encoded records,
+computes a write action, and selects the redex address; the discussion says
+its unrestricted-reduction shortcut results do not contradict the selected
+path theorem. These are author statements in a public discussion, not
+independent verification or evidence of challenge acceptance.
+
+For B06, the useful point is architectural: the reply identifies
+data-bearing subterm duplication in native S contractions as distinct from
+leaf-splitting storage updates, and gives a live-cell macro as an example.
+This supports auditing B06's `S X (V X) tail` copy interface for retained
+history and arbitrary-reduction behavior. It does not provide the missing
+structural decoder, a closed B06 configuration grammar, or an unrestricted
+simulation. No code or prose was reused.
+
+Source: [Wen's v2 post and the November 28 discussion/reply](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), especially paragraphs 37–89. Search results also surfaced the v2 Zenodo record, DOI 10.5281/zenodo.24614476. Forage409 and cstrawberry claims remain unadjudicated in the public material checked here.
+
 ## Follow-up check — 2026-12-03
 
 A focused web search of the challenge, the Forage409 report, and the

@@ -78,9 +78,87 @@ theorem sss_copies_evolve_independently {tail left right : Term}
       (steps_right (app s left) hright)
   exact Steps.next (Step.root s s tail) hpair
 
+def zB : Term := app s s
+
+def zTower : Nat → Term
+  | 0 => app (app s zB) zB
+  | n + 1 => app zB (zTower n)
+
+def spine : Term → Nat
+  | .s => 0
+  | .app l _ => spine l + 1
+
+def Normal (t : Term) : Prop := ∀ u, ¬ Step t u
+
+theorem normal_s : Normal s := by
+  intro u h
+  cases h
+
+theorem normal_app {a b : Term} (ha : Normal a) (hb : Normal b)
+    (hsp : spine (app a b) < 3) : Normal (app a b) := by
+  intro u h
+  cases h with
+  | root x y z => simp [spine] at hsp
+  | left _ hleft => exact ha _ hleft
+  | right _ hright => exact hb _ hright
+
+theorem zB_normal : Normal zB := by
+  exact normal_app normal_s normal_s (by decide)
+
+theorem zTower_spine (n : Nat) : spine (zTower n) = 2 := by
+  induction n with
+  | zero => rfl
+  | succ _ => simp [zTower, zB, spine]
+
+theorem zTower_leaves (n : Nat) : leaves (zTower n) = 5 + 2 * n := by
+  induction n with
+  | zero => simp [zTower, zB, leaves]
+  | succ n ih => simp [zTower, zB, leaves, ih]; omega
+
+theorem zTower_ne_succ (n : Nat) : zTower n ≠ zTower (n + 1) := by
+  intro h
+  have hsize := congrArg leaves h
+  rw [zTower_leaves, zTower_leaves] at hsize
+  omega
+
+theorem zTower_normal (n : Nat) : Normal (zTower n) := by
+  induction n with
+  | zero =>
+      have hleft : Normal (app s zB) :=
+        normal_app normal_s zB_normal (by decide)
+      exact normal_app hleft zB_normal (by decide)
+  | succ n ih =>
+      apply normal_app zB_normal ih
+      simp [spine, zB]
+
+/-- One native S contraction increments a Zachos tower while retaining the
+old and new towers in an under-applied S frame. -/
+theorem archive_increment_step (n : Nat) :
+    Step (app (app (app s s) zB) (zTower n))
+      (app (app s (zTower n)) (zTower (n + 1))) := by
+  simpa [zB, zTower] using Step.root s zB (zTower n)
+
+theorem archive_increment_result_normal (n : Nat) :
+    Normal (app (app s (zTower n)) (zTower (n + 1))) := by
+  have hleftSpine : spine (app s (zTower n)) < 3 := by
+    change 1 < 3
+    decide
+  have hleft := normal_app normal_s (zTower_normal n) hleftSpine
+  have hframeSpine : spine (app (app s (zTower n)) (zTower (n + 1))) < 3 := by
+    change 2 < 3
+    decide
+  exact normal_app hleft (zTower_normal (n + 1)) hframeSpine
+
 #print axioms queue_cell_copies_tail
 #print axioms queue_cell_leaf_delta
 #print axioms queue_cell_components_independent
 #print axioms sss_copies_evolve_independently
+#print axioms normal_app
+#print axioms zTower_normal
+#print axioms zTower_spine
+#print axioms zTower_leaves
+#print axioms zTower_ne_succ
+#print axioms archive_increment_step
+#print axioms archive_increment_result_normal
 
 end Lemora.PureS.B06NativeCopy

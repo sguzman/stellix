@@ -1,0 +1,75 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
+\author{Lemora research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize a one-step pure-$S$ operation that increments a unary tower
+counter while retaining both the old and new values in a normal $S$ frame.
+Composing that frame with an existing tower discriminator yields a
+zero/nonzero selected-path signal that reaches a shared continuation on both
+branches. The result is a scoped macro, not a machine simulation or a solution
+of the Wolfram universality problem.
+\end{abstract}
+
+Write $B=SS$, $T_0=SBB$, and $T_{n+1}=BT_n$. A direct root contraction gives
+\[
+  SSBT_n \;\longrightarrow_S\; (ST_n)(BT_n)=ST_nT_{n+1}.
+\]
+The output has left-spine arity two. Since $T_n$ and $T_{n+1}$ are normal,
+this frame is a normal form. The Lean theorem
+\texttt{archive\_increment\_result\_normal} proves normality for every $n$;
+the independent Rust example checks the exact trees for $0\le n\le32$.
+
+Apply the frame to $Sx$ and let $Y_j=T_j(Sx)$. Its first contraction is
+\[
+  (ST_nT_{n+1})(Sx)\longrightarrow_S T_n(Sx)Y_{n+1}.
+\]
+The A02 discriminator supplies the remaining trace. For $n=k+1>0$, set
+$p=T_k(Sx)Y_{k+2}$. Four leftmost-outermost contractions yield
+\[
+  (ST_{k+1}T_{k+2})(Sx)\longrightarrow_{\mathrm{LO}}^4
+  x\,p\,(Y_{k+2}p).
+\]
+For $n=0$, put $q=(Sx)(B(Sx))Y_1$. Six contractions yield
+\[
+  (ST_0T_1)(Sx)\longrightarrow_{\mathrm{LO}}^6
+  Y_1\,q\,((Sx)Y_1q).
+\]
+The zero residual is itself a positive-dispatch input with an explicit
+trailing suffix. Three additional contractions give
+\[
+  Y_1q((Sx)Y_1q)\longrightarrow_{\mathrm{LO}}^3
+  x\,p_0\,(q p_0)\,w,
+\qquad p_0=T_0(Sx)q,\quad w=(Sx)Y_1q.
+\]
+Thus both branches expose the same supplied continuation $x$; their payloads
+differ, and the zero path retains the suffix $w$. Lean formalizes these paths
+for arbitrary $x$ and all positive tower levels. Rust independently matches
+the exact residuals for levels zero through eight.
+
+The candidate has useful features: the counter increment and archive frame
+are native reductions, the frame is inert until supplied a continuation, and
+both paths preserve positive occurrences of $x$. The control behavior is
+still only selected-path evidence. We have not shown that the two residual
+families form a closed configuration grammar, that a second register remains
+protected under the next transition, or that later reductions of the zero
+suffix cannot create spurious observations. Those are the next obligations;
+this note makes no universality or novelty claim.
+
+The formal source is \texttt{B06NativeCopy.lean} and
+\texttt{B06ArchiveDispatch.lean}; Rust probes are
+\texttt{search/examples/b06\_archive\_increment.rs} and
+\texttt{search/examples/b06\_archive\_dispatch.rs}. The pinned Lean module
+compiled locally with no \texttt{sorryAx}; path theorems use only
+\texttt{propext}, with the zero callback also depending on
+\texttt{Classical.choice} and \texttt{Quot.sound} through the existing
+suffix-lifting lemma. Reproduction commands are in
+\texttt{B06\_ARCHIVE\_DISPATCH.md}.
+
+\end{document}
