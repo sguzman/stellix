@@ -105,12 +105,19 @@ search, still says submissions are open and does not announce a winner.
 
 Primary sources: [Forage409 project and author update](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 public repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry project account](https://cinematicstrawberry.com/00110000/articles/scombinator.html), and [official challenge page](https://www.combinatorprize.org/).
 
+For reproducibility, `git ls-remote` rechecked both source branches during this
+continuation: Forage409 remains at `fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`
+and cstrawberry remains at `47edfaa400209dee85837e032dec0620915004e5`. The
+Forage v2 public report is an update to the already audited Forage source
+identity, not evidence of a new repository commit.
+
 The model descriptions appear to address selected-path universality with a
 fixed controller and finite readout, so they are potentially full solutions
 under the challenge's computation model. Neither proof was independently
-rebuilt or checked in this pass, and the full exact theorem statements,
-assumptions, compiler, and detector correctness remain to be audited. Treat
-this as a credible complete-solution candidate and pause the active campaign
-for owner review before any public solution submission. Lemora's local B02
-work remains a distinct strict-leftmost-outermost route and must not be
+rebuilt or checked in the initial report, and the full exact theorem
+statements, assumptions, compiler, and detector correctness remain audit
+obligations. The user has continued the Lemora research objective; proceed with
+local work while keeping the external claims explicitly unaudited. No public
+solution submission or prize claim follows from this evidence. Lemora's local
+B02 work remains a distinct strict-leftmost-outermost route and must not be
 presented as a confirmation or refutation of these claims.
