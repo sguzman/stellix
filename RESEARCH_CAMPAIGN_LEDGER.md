@@ -105,6 +105,9 @@ strict-LO macro family only; it does not prove history traversal, a decoded
 counter, or computation. `paper/b02-tower-iterator.tex` records the result and
 its boundaries. Next investigate an injective history decoder under later
 strict-LO evolution, especially the zero-labelled outer archive case.
+The source, dossier, state, and paper checkpoint was pushed as
+`51fd4fd0360300a0aa824d841b4f3ca5c397f2cd`; `git ls-remote` confirmed the
+branch ref matches that SHA.
 
 ## Starting instructions for Codex
 
