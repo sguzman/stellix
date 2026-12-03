@@ -76,7 +76,9 @@ both new audits are `propext, Classical.choice, Quot.sound`, with no
 `zConfigCode [] 0 0` and `zConfigCode [0] 0 0`; both address sequences were
 `[LRL, LRL, LR, LRL, LR, LRLL, LRLLL, LRLL, LRLL, LRL]`. Next characterize
 `v d` for all `n`, including zero, while tracking all retained arguments.
-No counter semantics or archive traversal invariant follows yet.
+No counter semantics or archive traversal invariant follows yet. Evidence is
+in pushed commit `eb3f6765456640e2135b71388214e4b684ad7262` on
+`research/frontier14-proof-resume`.
 
 ## Starting instructions for Codex
 
