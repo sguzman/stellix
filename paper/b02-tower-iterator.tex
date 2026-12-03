@@ -374,9 +374,10 @@ for the archive codes
 $c=T_0T_0$ and $c=S T_0T_0$ matched the exact five-step residual and paths
 $LRL,LRL,LR,LRL,LR$ in both cases.
 
-The same Rust evaluator continued each zero-wait state for 512 additional
-strict-LO contractions with a 2,000,000-leaf cap. Both reached the horizon
-without normalizing or hitting the cap. Every one of the 512 selected-redex
+Starting afresh from each $W_0$, the Rust evaluator also ran a 512-step
+strict-LO trace (including the five-step prefix), with a 2,000,000-leaf cap.
+Both reached the horizon without normalizing or hitting the cap. Every one of
+the 512 selected-redex
 addresses had the form $LRL^*$: zero violations in the probe. Maximum
 selected-address depths were 134 and 135; final term sizes were 10,180 and
 10,116 leaves, with 580 and 583 redexes, respectively. This confirms that the

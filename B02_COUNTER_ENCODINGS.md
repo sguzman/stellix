@@ -187,9 +187,10 @@ Lean source-prefix compiled both declarations.
 
 Rust independently matched the five-step residual and selected addresses
 `[LRL, LRL, LR, LRL, LR]` for `code = T_0 T_0` and for
-`code = S T_0 T_0`. It then ran each initial wait state for 512 more
-leftmost-outermost steps, with a 2,000,000-leaf cap. Both traces reached the
-horizon without normalizing or hitting the cap. For all 512 selected
+`code = S T_0 T_0`. Starting afresh from each `W_0`, it also ran a 512-step
+leftmost-outermost trace (including the five-step prefix), with a
+2,000,000-leaf cap. Both traces reached the horizon without normalizing or
+hitting the cap. For all 512 selected
 addresses in each trace, the address began `LR` and contained only `L`
 thereafter (zero violations). Maximum selected depths were 134 and 135;
 final sizes were 10,180 and 10,116 leaves, with 580 and 583 redexes.
