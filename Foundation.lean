@@ -732,6 +732,88 @@ theorem zZero_wait_positive_archive_unfold_lo (n : ℕ) (body : Term) :
 
 #print axioms zZero_wait_positive_archive_unfold_lo
 
+/-- The next two strict-LO contractions after positive-frame unfolding expose
+the decremented iterator as the active function. Both the applied body copy
+and the existing continuations remain in the residual. -/
+theorem zPositive_wait_active_push_lo
+    (bodyArg iterator argument suffix continuation : Term) :
+    let seed := app (app zB bodyArg) iterator
+    let pushed := app (app iterator argument) (app (app bodyArg iterator) argument)
+    LOSteps (app (app s (app (app seed argument) suffix)) continuation)
+      (app (app s (app pushed suffix)) continuation) := by
+  have liftRight {a b r : Term} (ha : 3 ≤ spine a) (hs : LOStep a b) :
+      LOStep (app a r) (app b r) := by
+    apply LOStep.left r
+    · intro x y z he
+      have hsp := congrArg spine he
+      simp [spine] at hsp
+      omega
+    · exact hs
+  let seed := app (app zB bodyArg) iterator
+  let next := app (app s iterator) (app bodyArg iterator)
+  let pushed := app (app iterator argument) (app (app bodyArg iterator) argument)
+  have hfirstRoot : LOStep seed next :=
+    LOStep.root s bodyArg iterator
+  have hfirstArg : LOStep (app seed argument) (app next argument) :=
+    liftRight (by simp [seed, spine, zB]) hfirstRoot
+  have hfirstSuffix : LOStep (app (app seed argument) suffix)
+      (app (app next argument) suffix) :=
+    liftRight (by simp [seed, spine, zB]) hfirstArg
+  have hfirst : LOStep
+      (app (app s (app (app seed argument) suffix)) continuation)
+      (app (app s (app (app next argument) suffix)) continuation) :=
+    loStep_under_s_with_suffix hfirstSuffix
+  have hsecondRoot : LOStep (app next argument) pushed :=
+    LOStep.root iterator (app bodyArg iterator) argument
+  have hsecondSuffix : LOStep (app (app next argument) suffix)
+      (app pushed suffix) :=
+    liftRight (by simp [next, spine]) hsecondRoot
+  have hsecond : LOStep
+      (app (app s (app (app next argument) suffix)) continuation)
+      (app (app s (app pushed suffix)) continuation) :=
+    loStep_under_s_with_suffix hsecondSuffix
+  change LOSteps (app (app s (app (app seed argument) suffix)) continuation)
+    (app (app s (app pushed suffix)) continuation)
+  exact LOSteps.next hfirst (LOSteps.next hsecond (LOSteps.refl _))
+
+#print axioms zPositive_wait_active_push_lo
+
+/-- The positive outer archive's zero-endpoint residual next exposes its
+decremented iterator as the active function, while retaining the applied
+body, the generated suffixes, and the original code continuation. -/
+theorem zZero_wait_positive_archive_push_lo (n : ℕ) (body : Term) :
+    let code := zFrame (zTower (n + 1)) body
+    let q := app code zB
+    let qBody := app body zB
+    let h := app (app zA zB) q
+    let p := app zB zB
+    let d := app (app zB p) q
+    let r := app (app zB q) d
+    let iterator := app (app (zTower n) zB) qBody
+    let pushed := app (app iterator d) (app (app qBody iterator) d)
+    LOSteps (zPositiveWait 0 code)
+      (app (app s (app pushed r)) (app q h)) := by
+  let code := zFrame (zTower (n + 1)) body
+  let q := app code zB
+  let qBody := app body zB
+  let h := app (app zA zB) q
+  let p := app zB zB
+  let d := app (app zB p) q
+  let r := app (app zB q) d
+  let iterator := app (app (zTower n) zB) qBody
+  let pushed := app (app iterator d) (app (app qBody iterator) d)
+  have hunfold := zZero_wait_positive_archive_unfold_lo n body
+  have hpush := zPositive_wait_active_push_lo qBody iterator d r (app q h)
+  change LOSteps (zPositiveWait 0 code)
+    (app (app s (app pushed r)) (app q h))
+  apply loSteps_trans hunfold
+  change LOSteps
+    (app (app s (app (app (app (app zB qBody) iterator) d) r)) (app q h))
+    (app (app s (app pushed r)) (app q h))
+  exact hpush
+
+#print axioms zZero_wait_positive_archive_push_lo
+
 /-- One positive tower layer peels from the left continuation, while the
 previous wait residual is wrapped under S and the older body application is
 retained as a trailing argument. This is an exact strict-LO recurrence. -/

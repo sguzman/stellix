@@ -236,6 +236,28 @@ new nested active term and track both the applied body copy and retained `q`.
 The zero-labelled outer-frame case and a reusable counter invariant remain
 open.
 
+Two more strict-LO contractions of that residual are now exact. Put
+`v=(T_n SS) q_body`. Lean theorem
+`zPositive_wait_active_push_lo` proves the general two-step rule
+
+```text
+S ((((SS q_body) v) d) r) right
+  ->LO^2 S (((v d) ((q_body v) d)) r) right.
+```
+
+Composing it with the eight-step archive theorem gives
+`zZero_wait_positive_archive_push_lo`, a ten-step path from `W_0` to
+`S (((v d) ((q_body v) d)) r) (q h)`. The active left function is now the
+decremented iterator applied to `d`; the instantiated body and both
+continuations are retained as arguments. Lean audits for the generic and
+composed results are `propext, Classical.choice, Quot.sound`, with no
+`sorryAx`. Rust matched the ten-step residual for outer labels 1 and 2 with
+the same two archive bodies; the address sequences were
+`[LRL, LRL, LR, LRL, LR, LRLL, LRLLL, LRLL, LRLL, LRL]`. This gives a more
+precise next target: characterize `v d` uniformly down to `n=0`, while
+tracking the retained `q_body`, `d`, `r`, and `q h`. It still proves no
+counter interpretation or archive traversal invariant.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic
@@ -265,6 +287,8 @@ tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 the complete term. Positive frames now have exact activation and suffix
 macros, including the positive outer-frame case after the zero boundary.
 Next derive a decoder or recurrence for that new nested active term and track
-the applied body copy against the retained code; characterize the zero-labelled
-outer-frame case and test for a reusable state/data invariant. Do not infer a
-counter machine until those invariants are proved.
+the applied body copy against the retained code. The latest exact residual
+reduces to `S (((v d) ((q_body v) d)) r) (q h)` with `v=(T_n SS)q_body`;
+characterize `v d` uniformly through `n=0`, including the zero-labelled frame
+case, and test for a reusable state/data invariant. Do not infer a counter
+machine until those invariants are proved.

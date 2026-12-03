@@ -177,6 +177,41 @@ fn check_zero_wait_positive_archive(frames: &[usize], n: usize) {
     );
 }
 
+fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
+    let ss = app(Term::S, Term::S);
+    let body = configuration(frames, 0, 0);
+    let code = frame(n + 1, body.clone());
+    let q = app(code, ss.clone());
+    let q_body = app(body, ss.clone());
+    let h = app(app(tower(0), ss.clone()), q.clone());
+    let p = app(ss.clone(), ss.clone());
+    let d = app(app(ss.clone(), p), q.clone());
+    let r = app(app(ss.clone(), q.clone()), d.clone());
+    let iterator = app(app(tower(n), ss.clone()), q_body.clone());
+    let pushed = app(
+        app(iterator.clone(), d.clone()),
+        app(app(q_body, iterator), d.clone()),
+    );
+    let expected = app(app(Term::S, app(pushed, r)), app(q.clone(), h.clone()));
+    let mut current = app(app(Term::S, h.clone()), app(q, h));
+    let mut paths = Vec::new();
+    for _ in 0..10 {
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    println!(
+        "b02_zero_wait_positive_archive_push frames={frames:?} n={n} steps={} exact_residual={} paths={paths:?}",
+        paths.len(),
+        current == expected
+    );
+}
+
 fn main() {
     let horizon = std::env::args()
         .nth(1)
@@ -188,4 +223,6 @@ fn main() {
     check_positive_frame_with_suffix(&[0], 1);
     check_zero_wait_positive_archive(&[], 0);
     check_zero_wait_positive_archive(&[0], 1);
+    check_zero_wait_positive_archive_push(&[], 0);
+    check_zero_wait_positive_archive_push(&[0], 1);
 }

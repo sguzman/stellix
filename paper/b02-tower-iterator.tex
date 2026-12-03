@@ -413,6 +413,22 @@ with bodies $\operatorname{zConfigCode}([],0,0)$ and
 $\operatorname{zConfigCode}([0],0,0)$. This is not an archive pop or a machine-state
 decoder; the zero-labelled frame and a reusable invariant remain open.
 
+Two further LO contractions expose the decremented iterator as the active
+function. With $v=(T_n B)q_b$, the exact ten-step residual is
+\[
+ W_0(c)\longrightarrow_{\rm LO}^{10}
+ S\bigl(((v d)((q_b v)d))r\bigr)(q h).
+\]
+The generic two-step lemma
+\texttt{zPositive\_\allowbreak{}wait\_\allowbreak{}active\_\allowbreak{}push\_\allowbreak{}lo}
+applies to arbitrary terms and suffixes; its composition
+\texttt{zZero\_\allowbreak{}wait\_\allowbreak{}positive\_\allowbreak{}archive\_\allowbreak{}push\_\allowbreak{}lo}
+has the same audit set as the eight-step result. Rust matched the exact
+ten-step residual for the same two outer labels and archive bodies, with
+addresses $LRL,LRL,LR,LRL,LR,LRLL,LRLLL,LRLL,LRLL,LRL$. The next question
+is the uniform behavior of $v d$ down to $n=0$, retaining $q_b$, $d$, $r$,
+and the right branch $q h$.
+
 No counter semantics, program edge, second-register invariant, or halting
 reflection is established; universality remains open.
 \end{document}
