@@ -38,3 +38,56 @@ tail, append word, and phase marker explicitly; match every native S step; and
 check whether the prior queue prefix remains inert. If the A02 continuation
 outputs cannot be given one decoded queue state, park only that adapter and
 choose a genuinely distinct tag representation.
+
+## A02 tower tags as queue cells — 2026-12-03
+
+I tested the representation `Cell(tag, tail) := S tag tail`, applied to
+`step := S (S T0)`, where `T0=A`, `T1=B A`, and `B=S S`. The cell's first
+native contraction is
+
+```text
+Cell(tag, tail) step -> tag step (tail step).
+```
+
+For the zero tag, A02 then gives the exact strict-LO path
+
+```text
+Cell(T0, tail) step ->LO^6 y q (step y q),
+y := tail step, q := step (B step) y.
+```
+
+For the positive tag, put `p := T0 step y`, `yp := y p`,
+`seed := p yp`, `q := yp (B yp) seed`, and
+`r := step (B step) y`. The exact path is
+
+```text
+Cell(T1, tail) step ->LO^15 y r (step y r) [yp, q, yp seed q].
+```
+
+Here brackets mean the ordered extra argument suffix. The Rust trace uses a
+concrete `tail = Cell(T0, End)` and checks every stage by exact syntax equality;
+it then contracts that old tail cell once and checks that the next active tag
+is `T0`, with the generated suffix retained. The observed stage sizes and
+spine arities are printed by `search/examples/b03_tower_queue_step.rs`; the
+zero and positive paths have respectively 6 and 15 contractions before the
+tail becomes active, followed by one contraction of the next cell.
+
+Lean theorems `b03_queue_cell_step_suffix_lo`,
+`b03_zero_tower_queue_advance_suffix_lo`, and
+`b03_positive_tower_queue_advance_suffix_lo` prove the displayed macros for
+arbitrary tails and arbitrary additional suffixes. The local pinned Lean 4.33.1
+compile succeeds; their axiom audits are respectively `[propext, Quot.sound]`,
+`[propext, Quot.sound]`, and `[propext, Classical.choice, Quot.sound]`.
+The pinned Rust example also passes. Existing unrelated warnings in
+`search/src/symbolic.rs` remain.
+
+This does **not** yet implement cyclic-tag production. Both tags make the same
+old tail active; the branch distinction survives only in the positive route's
+three extra terms. I have not proved those terms decode as an appendant, that
+they can be consumed as new queue cells, that a program phase rotates, or that
+archive generations remain isolated. The next experiment is to define a
+candidate decoder for this exact positive suffix and test whether one of its
+terms can be placed at the active queue end without disturbing the next-cell
+trace. If no uniform decoder is available, retain the proved tail-advance
+macro and move to a genuinely different appendant representation rather than
+calling these terms a production.

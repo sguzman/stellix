@@ -910,6 +910,110 @@ theorem tower_zero_iterator_suffix_lo (step seed : Tpl)
       loSteps_trans h1' (loSteps_trans h2' (loSteps_trans h3'
         (loSteps_trans h4' h5')))
 
+/-- A queue cell with tag `tag` and tail `tail` is the partial S-term
+`S tag tail`; applying it to a step performs the native queue-cell split. -/
+def b03QueueCell (tag tail : Tpl) : Tpl := app (app s tag) tail
+
+/-- Control prefix used by the B03 tower-tag adapter. -/
+def b03QueueStep : Tpl := app s (app s (tower 0))
+
+/-- One pure-S queue-cell contraction remains LO under an arbitrary archive. -/
+theorem b03_queue_cell_step_suffix_lo (tag tail step : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (b03QueueCell tag tail) step) suffix)
+      (applyLOArguments (app (app tag step) (app tail step)) suffix) := by
+  have hroot : LOStep (app (b03QueueCell tag tail) step)
+      (app (app tag step) (app tail step)) := by
+    exact LOStep.root tag tail step
+  have hargs : 3 ≤ (spineArgs (app (b03QueueCell tag tail) step)).length := by
+    simp [b03QueueCell, spineArgs]
+  exact loSteps_lift_over_argument_suffix hroot hargs suffix
+
+/-- The zero A02 tower tag also advances to the queue tail, retaining its
+five-step iterator payload in the ordered argument suffix. -/
+theorem b03_zero_tower_queue_advance_suffix_lo (tail : Tpl)
+    (suffix : List Tpl) :
+    let step := b03QueueStep
+    let y := app tail step
+    let iteratorTail := towerZeroIteratorTail step y
+    LOSteps
+      (applyLOArguments (app (b03QueueCell (tower 0) tail) step) suffix)
+      (applyLOArguments
+        (app (app y iteratorTail) (app (app step y) iteratorTail)) suffix) := by
+  dsimp only
+  let step := b03QueueStep
+  let y := app tail step
+  let iteratorTail := towerZeroIteratorTail step y
+  have hcell := b03_queue_cell_step_suffix_lo (tower 0) tail step suffix
+  have hzero :
+      LOSteps (applyLOArguments (app (app (tower 0) step) y) suffix)
+        (applyLOArguments
+          (app (app y iteratorTail) (app (app step y) iteratorTail)) suffix) := by
+    simpa [iteratorTail] using tower_zero_iterator_suffix_lo step y suffix
+  exact loSteps_trans hcell hzero
+
+/-- A positive A02 tower tag advances to the old queue tail after fifteen
+strict-LO contractions. Generated tower terms remain in the ordered argument
+suffix. This is only a queue-advance macro: the suffix is not yet decoded as a
+cyclic-tag appendant. -/
+theorem b03_positive_tower_queue_advance_suffix_lo (tail : Tpl)
+    (suffix : List Tpl) :
+    let step := b03QueueStep
+    let y := app tail step
+    let p := app (app (tower 0) step) y
+    let yp := app y p
+    let seed := app p yp
+    let outerTail := towerZeroIteratorTail yp seed
+    let outerSecond := app (app yp seed) outerTail
+    let innerTail := towerZeroIteratorTail step y
+    LOSteps
+      (applyLOArguments (app (b03QueueCell (tower 1) tail) step) suffix)
+      (applyLOArguments
+        (app (app y innerTail) (app (app step y) innerTail))
+        (yp :: outerTail :: outerSecond :: suffix)) := by
+  dsimp only
+  let step := b03QueueStep
+  let x := app s (tower 0)
+  let y := app tail step
+  let p := app (app (tower 0) step) y
+  let yp := app y p
+  let seed := app p yp
+  let outerTail := towerZeroIteratorTail yp seed
+  let outerSecond := app (app yp seed) outerTail
+  let innerTail := towerZeroIteratorTail step y
+  have hcell := b03_queue_cell_step_suffix_lo (tower 1) tail step suffix
+  have hpositive :
+      LOSteps (applyLOArguments (app (app (tower 1) step) y) suffix)
+        (applyLOArguments (app (app x p) yp) suffix) := by
+    simpa [step, x, y, p, yp, b03QueueStep] using
+      tower_positive_s_dispatch_suffix_lo 0 x y suffix
+  have hpush :
+      LOSteps (applyLOArguments (app (app x p) yp) suffix)
+        (applyLOArguments (app (app (tower 0) yp) seed) suffix) := by
+    simpa [x, yp, seed] using
+      s_continuation_push_suffix_lo (tower 0) p yp suffix
+  have houter :
+      LOSteps (applyLOArguments (app (app (tower 0) yp) seed) suffix)
+        (applyLOArguments (app (app seed outerTail) outerSecond) suffix) := by
+    simpa [yp, seed, outerTail, outerSecond] using
+      tower_zero_iterator_suffix_lo yp seed suffix
+  let innerSuffix := yp :: outerTail :: outerSecond :: suffix
+  have hinner :
+      LOSteps
+        (applyLOArguments (app (app (tower 0) step) y) innerSuffix)
+        (applyLOArguments
+          (app (app y innerTail) (app (app step y) innerTail)) innerSuffix) := by
+    simpa [innerTail] using
+      tower_zero_iterator_suffix_lo step y innerSuffix
+  have houter_eq :
+      applyLOArguments (app (app seed outerTail) outerSecond) suffix =
+        applyLOArguments (app (app (tower 0) step) y) innerSuffix := by
+    simp [applyLOArguments, innerSuffix, seed, yp, p]
+  exact loSteps_trans hcell (loSteps_trans hpositive
+    (loSteps_trans hpush (loSteps_trans houter
+      (by rw [houter_eq]; exact hinner))))
+
 /-- The two-step expansion of the three-S control. -/
 def SSS : Tpl := app (app s s) s
 
@@ -1655,6 +1759,9 @@ theorem passiveTowerPair_lo_steps (m n : Nat) {a b : Tpl}
 #print axioms s_continuation_push_suffix_lo
 #print axioms tower_positive_s_dispatch_suffix_lo
 #print axioms tower_zero_iterator_suffix_lo
+#print axioms b03_queue_cell_step_suffix_lo
+#print axioms b03_zero_tower_queue_advance_suffix_lo
+#print axioms b03_positive_tower_queue_advance_suffix_lo
 #print axioms sss_three_argument_expand_lo
 #print axioms sss_control_peel_s_payload_suffix_lo
 #print axioms sss_positive_active_decrement_lo
