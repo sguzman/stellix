@@ -1,13 +1,14 @@
 # Campaign 4 — Wolfram S-combinator: scope and new frontier audit
 
 Current sustained-research plan: [21-package universality portfolio](RESEARCH_PORTFOLIO.md)
-and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). A00 source reconciliation is
-recorded in [A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md).
-A01's exact selector theorem and local evidence are in
-[A01Selector.lean](A01Selector.lean) and
-[A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md); A02 is active.
-Its exact argument mismatch and unused-register marker probe are documented in
-[A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md).
+and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). B04 is active; see
+[B04_ACTIVE_CURSOR.md](B04_ACTIVE_CURSOR.md). A00 source reconciliation is in
+[A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md), and A01/A02
+formal evidence remains recorded in [A01Selector.lean](A01Selector.lean),
+[A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md), and
+[A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md). The latest external
+research scan and its effect on the active architecture are recorded in
+[LITERATURE_WATCH_2026-12-03.md](LITERATURE_WATCH_2026-12-03.md).
 [LaTeX draft](paper/a01-tower-selector.tex); the local Nix paper build is
 pending daemon availability, so no PDF has been produced or visually reviewed.
 
@@ -39,7 +40,7 @@ W1 — Independent minimal exact rewriting model: Rust and Lean syntax/contextua
 
 W2 — Meaningful unresolved frontier: intrinsic fixed evaluation order or faithful multiway simulation without external universal control. Seek a concrete positive compiler or negative invariant matched to a precise notion, with separate encoder/detector/decoder conditions. Read sponsor scope before elevating results. Do not merely restate decidable termination or absence of K.
 
-W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new substantive results. Stop for owner review on credible full prize solution. No official submission or prize contact without separate approval; no paid compute. Current next task W0, focusing on controller separation and exact frontier in the new public development. No research solution claimed.
+W3 — Proof review, Lean formalization and LaTeX manuscript for genuinely new substantive results. Stop for owner review on credible full prize solution. No official submission or prize contact without separate approval; no paid compute. Current next task is B04's comparison of the reported active-cell/append interface with our exact native-step suffix macros. No research solution claimed.
 
 ## W0 controller audit
 

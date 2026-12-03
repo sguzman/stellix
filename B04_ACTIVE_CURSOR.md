@@ -42,16 +42,35 @@ no head redex and 928 reached the step limit. No trace hit the leaf cap.
 This parks only the homogeneous no-data handler family. The 928 step-capped
 traces are inconclusive, and this is not an impossibility theorem. The search
 source is `search/examples/b04_end_append_synthesis.rs`; exact bounds and
-counts are cached in `B04_END_HANDLER_SCREEN.json`. Next test an end handler
-with a carried program/tag argument, which can distinguish the update state,
-then check whether one appended cell closes back to the same end handler.
+counts are cached in `B04_END_HANDLER_SCREEN.json`. The carried-argument
+variation is recorded below.
+
+## One carried tag/program argument — 2026-12-03
+
+Extended the same exact-syntax screen to end tails `E r d`, with `d` fixed to
+either `T0` or `T1`, and all pure-S handler trees `E` through seven leaves.
+Both input tags were run for each case under the existing 64-step and
+50,000-leaf caps (394 handler/tag configurations; 788 branch traces). No
+branch reached the target active-cell shape. Of the traces, 748 stopped at a
+head-normal form and 40 reached the step cap; none hit the leaf cap. This
+parks only this bounded `E r d` grammar and interface; step-capped outcomes
+remain inconclusive. Reproducer:
+`search/examples/b04_tagged_end_append_synthesis.rs`.
+
+The literature watch found a 2026-11 v2 report of a different program-free
+cyclic-tag construction: it uses a fixed root-restarted tree-walking selector,
+while the term's S contractions are reported to consume cells and construct
+appendants. That is a direct architecture comparison, not something tested by
+our handler grammar. See `LITERATURE_WATCH_2026-12-03.md` for source claims,
+scope distinctions, and review limits.
 
 ## Limit and next step
 
 This proves finite deletion by advancing an active cursor while preserving
 garbage. It does not implement an append operation, a cyclic phase, or a tag
 production rule, so it is not a cyclic tag system or a universal machine. The
-next experiment is to construct one exact append operation at the active tail
-and test whether repeated append/advance has a closed state invariant. Preserve
+next experiment is to compare the published active-cell/append interface with
+our exact suffix macros, extract its interface-level obligations without
+copying its code, and test a minimal native-step analogue. Preserve
 the archive suffix explicitly; do not treat it as new queue data without a
 proved decoder.

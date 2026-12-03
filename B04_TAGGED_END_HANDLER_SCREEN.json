@@ -1,0 +1,35 @@
+{
+  "campaign": "B04",
+  "date": "2026-12-03",
+  "status": "bounded_no_hit_one_carried_argument",
+  "queue_cell": "S tag tail",
+  "queue_step": "S (S T0)",
+  "input_tags": ["T0=A", "T1=(S S)A"],
+  "terminal_tail_family": "E r d, where E is a closed pure-S tree, r is an inert marker, and d is fixed to T0 or T1",
+  "handler_language": {
+    "grammar": "all ordered full binary pure-S trees",
+    "E_leaf_bounds": [1, 7],
+    "stored_arguments": ["T0", "T1"],
+    "distinct_E_d_handlers": 394
+  },
+  "append_target": "LO head has shape S T_i (E r d) q for i in {0,1}, after the emitted suffix is supplied",
+  "reduction_caps": {
+    "strict_leftmost_outermost_steps": 64,
+    "term_leaves": 50000
+  },
+  "results": {
+    "handler_both_branches_reached_append_target": 0,
+    "branch_traces": 788,
+    "stopped_at_no_head_redex": 748,
+    "stopped_at_step_cap": 40,
+    "stopped_at_leaf_cap": 0
+  },
+  "execution": "nix develop .#search -c rustc ... -O, then local executable",
+  "scope": [
+    "This tests only E r d with d fixed to T0/T1, the existing A02 tag pair, cell interface, step, and emitted suffix macros.",
+    "The 40 step-capped traces are inconclusive; no general append obstruction follows.",
+    "The published fixed tree-walking controller architecture is not tested by this grammar.",
+    "No Frontier15 enumeration was performed."
+  ],
+  "source": "search/examples/b04_tagged_end_append_synthesis.rs"
+}
