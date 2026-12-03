@@ -323,13 +323,29 @@ selecting a redex directly in the original right-body field. This bounded
 path-location evidence does not track duplicated body copies and proves no
 starvation or general traversal result.
 
-For the specific continuation $SS$, write $q=c,SS$ and
-$h=(T_n,SS)q$. The four-step positive-frame prefix reaches
+For the specific continuation $SS$, write $q=c\,SS$ and
+$h=(T_n\,SS)q$. The four-step positive-frame prefix reaches
 $(S h)(q h)$. Lean proves for every $n$ that $h$ has a redex, so the left
 child $S h$ is not normal; the LO rule therefore cannot descend into the
 right child $q h$ at this point. Rust checks the next selected address
 $LRL$ for labels 1--3. This explains a local postponement mechanism, but not
 its infinite repetition: later contractions may change the shape of $h$.
+
+The resulting wait states have an exact three-step recurrence. With
+$h_n=(T_n\,SS)q$ and $W_n=(S h_n)(q h_n)$, Lean proves
+\[
+ W_{n+1}\longrightarrow_{\rm LO}^{3} S W_n (q h_{n+1}).
+\]
+Induction unfolds $W_n$ to the nested residuals
+$H_0=W_0$ and $H_{n+1}=S H_n(q h_{n+1})$. Their leaf counts satisfy
+\[
+ |H_n|=n^2+(2|c|+13)n+3|c|+21,
+\]
+so the level $n$ is recoverable from the syntax when $c$ is fixed. Lean proves
+injectivity of this family; Rust checks the three-step recurrence for
+$n=0,1,2,3$. This is a decoder for one family of finite residuals, not a
+machine invariant. The zero endpoint and the behavior of the retained body
+copies remain open.
 
 The observation changes the interpretation of the earlier 512-step
 no-right-branch trace: root contractions copy $ca$ into the active left

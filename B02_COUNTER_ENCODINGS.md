@@ -144,6 +144,30 @@ postponement fact for this continuation, not a global starvation or
 non-universality result; the iterator may later change shape and enable body
 evaluation.
 
+The iterator/continuation pair has an exact finite recurrence. Fix `code`,
+let `q=code SS`, `h_n=(T_n SS)q`, and `W_n=(S h_n)(q h_n)`. Lean proves
+
+```text
+W_(n+1) ->LO^3 S W_n (q h_(n+1)).
+```
+
+Thus after `n` such peel transitions the residual is a nested S-history
+`H_0=W_0`, `H_(n+1)=S H_n (q h_(n+1))`; the exact strict-LO path
+`W_n ->LO* H_n` is proved by induction. The term-size decoder is also exact:
+
+```text
+leaves(H_n) = n^2 + (2 leaves(code)+13)n + 3 leaves(code)+21.
+```
+
+For fixed `code`, these sizes are strictly increasing, so Lean proves
+`zPositive_wait_history_injective`. The unwind and recurrence audit to
+`propext`, `Classical.choice`, and `Quot.sound`; the leaf formula and decoder
+have only `propext` and `Quot.sound`. This decodes the finite iterator index
+in this specific family, but it is not a uniform machine-state invariant:
+the residual at zero and the subsequent evaluation of the accumulated body
+copies remain open. Rust independently checked each three-step recurrence
+for `n=0..3`.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic
@@ -171,10 +195,9 @@ During a positive countdown, `T_l` is retained both as the right active
 tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
 the complete term. Both zero and positive labels now have exact
-body-reactivation reductions. The `SS` positive continuation is blocked from
-entering its body at the first post-reactivation choice by a reducible saved
-iterator; its later behavior is open. Next derive the recurrence of that
-iterator/continuation pair and determine whether it eventually exposes the
-body or regenerates postponement, then test finite-archive traversal. Do not
-infer a counter machine until decoded-state and data-preservation invariants
-are proved.
+body-reactivation reductions. The `SS` continuation has a formal finite
+positive-level unwind into an injectively sized nested S-history; behavior
+after reaching the zero iterator remains open. Next characterize the zero
+endpoint and follow the accumulated body copies there, then test whether the
+history supports a decoded state/data-preservation invariant. Do not infer a
+counter machine until those invariants are proved.

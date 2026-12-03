@@ -230,6 +230,39 @@ mod tests {
     }
 
     #[test]
+    fn ss_wait_state_peels_one_positive_iterator_layer() {
+        let b = app(Term::S, Term::S);
+        let code = configuration(&[0], 0, 0);
+        let q = app(code, b.clone());
+        for n in 0..=3 {
+            let h = app(app(tower(n + 1), b.clone()), q.clone());
+            let h_prev = app(app(tower(n), b.clone()), q.clone());
+            let wait = app(app(Term::S, h.clone()), app(q.clone(), h.clone()));
+            let wait_prev = app(
+                app(
+                    Term::S,
+                    app(
+                        app(Term::S, h_prev.clone()),
+                        app(q.clone(), h_prev),
+                    ),
+                ),
+                app(q.clone(), h),
+            );
+            let paths = [
+                vec![Side::L, Side::R, Side::L],
+                vec![Side::L, Side::R],
+                vec![Side::L, Side::R],
+            ];
+            let mut actual = wait;
+            for path in paths {
+                assert_eq!(actual.redexes(Order::LeftOuter).first(), Some(&path));
+                actual = actual.contract(&path, 2_000_000).expect("wait recurrence step");
+            }
+            assert_eq!(actual, wait_prev);
+        }
+    }
+
+    #[test]
     fn applying_a_frozen_frame_activates_both_saved_components() {
         for k in 0..=2 {
             for l in 0..=2 {

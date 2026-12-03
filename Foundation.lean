@@ -205,15 +205,56 @@ inductive LOSteps : Term → Term → Prop where
   | refl (t : Term) : LOSteps t t
   | next {a b c : Term} : LOStep a b → LOSteps b c → LOSteps a c
 
+theorem normal_leaf : Normal s := by
+  intro u h
+  cases h
+
 theorem loSteps_trans {a b c : Term} (h : LOSteps a b) (k : LOSteps b c) :
     LOSteps a c := by
   induction h with
   | refl _ => exact k
   | next hs ht ih => exact LOSteps.next hs (ih k)
 
-theorem normal_leaf : Normal s := by
-  intro u h
-  cases h
+theorem lo_not_root_of_spine_lt_three {t : Term} (ht : spine t < 3) :
+    ∀ x y z, t ≠ app (app (app s x) y) z := by
+  intro x y z he
+  have hs := congrArg spine he
+  simp [spine] at hs
+  omega
+
+theorem loStep_under_s_with_suffix {a b r : Term} (h : LOStep a b) :
+    LOStep (app (app s a) r) (app (app s b) r) := by
+  cases h with
+  | root x y z =>
+    apply LOStep.left r
+    · exact lo_not_root_of_spine_lt_three (by simp [spine])
+    · apply LOStep.right s
+      · exact lo_not_root_of_spine_lt_three (by simp [spine])
+      · exact normal_leaf
+      · exact LOStep.root x y z
+  | left r' hguard hstep =>
+    apply LOStep.left r
+    · exact lo_not_root_of_spine_lt_three (by simp [spine])
+    · apply LOStep.right s
+      · exact lo_not_root_of_spine_lt_three (by simp [spine])
+      · exact normal_leaf
+      · exact LOStep.left r' hguard hstep
+  | right l hguard hnormal hstep =>
+    apply LOStep.left r
+    · exact lo_not_root_of_spine_lt_three (by simp [spine])
+    · apply LOStep.right s
+      · exact lo_not_root_of_spine_lt_three (by simp [spine])
+      · exact normal_leaf
+      · exact LOStep.right l hguard hnormal hstep
+
+theorem loSteps_under_s_with_suffix {a b r : Term} (h : LOSteps a b) :
+    LOSteps (app (app s a) r) (app (app s b) r) := by
+  induction h with
+  | refl _ => exact LOSteps.refl _
+  | next hs ht ih => exact LOSteps.next (loStep_under_s_with_suffix hs) ih
+
+#print axioms lo_not_root_of_spine_lt_three
+#print axioms loStep_under_s_with_suffix
 
 theorem normal_one {t : Term} (ht : Normal t) : Normal (app s t) := by
   intro u h
@@ -525,6 +566,111 @@ theorem zPositive_SS_body_postponement (n : ℕ) (code : Term) :
     exact hnormal (app s (app v q)) (Step.right s (Step.left q hv))
 
 #print axioms zPositive_SS_body_postponement
+
+/-- Wait state produced by the SS continuation at a positive frame. -/
+def zPositiveWait (n : ℕ) (code : Term) : Term :=
+  let q := app code zB
+  let h := app (app (zTower n) zB) q
+  app (app s h) (app q h)
+
+/-- One positive tower layer peels from the left continuation, while the
+previous wait residual is wrapped under S and the older body application is
+retained as a trailing argument. This is an exact strict-LO recurrence. -/
+theorem zPositive_wait_recurrence (n : ℕ) (code : Term) :
+    let q := app code zB
+    let h := app (app (zTower (n + 1)) zB) q
+    LOSteps (zPositiveWait (n + 1) code)
+      (app (app s (zPositiveWait n code)) (app q h)) := by
+  let q := app code zB
+  let h := app (app (zTower (n + 1)) zB) q
+  change LOSteps (app (app s h) (app q h))
+    (app (app s (zPositiveWait n code)) (app q h))
+  have hiterator := zPositive_frame_reactivation_lo n code zB
+  have hlift : LOSteps
+      (app (app s h) (app q h))
+      (app (app s (app (app zB q) (app (app (zTower n) zB) q))) (app q h)) := by
+    exact loSteps_under_s_with_suffix hiterator
+  have hroot : LOStep
+      (app (app s (app (app zB q) (app (app (zTower n) zB) q))) (app q h))
+      (app (app s (app (app s (app (app (zTower n) zB) q))
+        (app q (app (app (zTower n) zB) q)))) (app q h)) := by
+    exact loStep_under_s_with_suffix
+      (LOStep.root s q (app (app (zTower n) zB) q))
+  refine loSteps_trans hlift ?_
+  refine LOSteps.next hroot (LOSteps.refl _)
+
+#print axioms zPositive_wait_recurrence
+
+/-- The finite archive-shaped residual after peeling the positive iterator.
+At each layer the older body application is retained as a new right suffix. -/
+def zPositiveWaitHistory : ℕ → Term → Term
+  | 0, code => zPositiveWait 0 code
+  | n + 1, code =>
+      let q := app code zB
+      let h := app (app (zTower (n + 1)) zB) q
+      app (app s (zPositiveWaitHistory n code)) (app q h)
+
+theorem zPositive_wait_unwind (n : ℕ) (code : Term) :
+    LOSteps (zPositiveWait n code) (zPositiveWaitHistory n code) := by
+  induction n with
+  | zero => exact LOSteps.refl _
+  | succ n ih =>
+    let q := app code zB
+    let h := app (app (zTower (n + 1)) zB) q
+    change LOSteps (zPositiveWait (n + 1) code)
+      (app (app s (zPositiveWaitHistory n code)) (app q h))
+    exact loSteps_trans (zPositive_wait_recurrence n code)
+      (loSteps_under_s_with_suffix ih)
+
+#print axioms zPositive_wait_unwind
+
+theorem zPositive_wait_history_leaves (n : ℕ) (code : Term) :
+    leaves (zPositiveWaitHistory n code) =
+      n * n + (2 * leaves code + 13) * n + 3 * leaves code + 21 := by
+  induction n with
+  | zero =>
+    simp [zPositiveWaitHistory, zPositiveWait, leaves, zTower, zA, zB]
+    ring
+  | succ n ih =>
+    simp [zPositiveWaitHistory, leaves, zTower, zB, ztower_leaves, ih]
+    ring
+
+#print axioms zPositive_wait_history_leaves
+
+theorem zPositive_wait_history_leaves_succ_gt (n : ℕ) (code : Term) :
+    leaves (zPositiveWaitHistory n code) <
+      leaves (zPositiveWaitHistory (n + 1) code) := by
+  rw [zPositive_wait_history_leaves, zPositive_wait_history_leaves]
+  nlinarith [leaves_pos code]
+
+theorem zPositive_wait_history_size_strictMono (code : Term) {m n : ℕ}
+    (h : m < n) :
+    leaves (zPositiveWaitHistory m code) <
+      leaves (zPositiveWaitHistory n code) := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    have hsucc := zPositive_wait_history_leaves_succ_gt n code
+    by_cases he : m = n
+    · subst m
+      exact hsucc
+    · have hmn : m < n := by omega
+      exact lt_trans (ih hmn) hsucc
+
+theorem zPositive_wait_history_injective (code : Term) :
+    Function.Injective (fun n => zPositiveWaitHistory n code) := by
+  intro m n h
+  by_contra hne
+  have hsizes := congrArg leaves h
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hlt' := zPositive_wait_history_size_strictMono code hlt
+    rw [hsizes] at hlt'
+    exact Nat.lt_irrefl _ hlt'
+  · have hgt' := zPositive_wait_history_size_strictMono code hgt
+    rw [hsizes] at hgt'
+    exact Nat.lt_irrefl _ hgt'
+
+#print axioms zPositive_wait_history_injective
 
 #print axioms normal_args_root_unique
 #print axioms zconfig_step_closed
