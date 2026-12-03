@@ -258,6 +258,55 @@ precise next target: characterize `v d` uniformly down to `n=0`, while
 tracking the retained `q_body`, `d`, `r`, and `q h`. It still proves no
 counter interpretation or archive traversal invariant.
 
+## Uniform active-iterator descent to the zero endpoint (2026-12-03)
+
+The active argument can now be tracked through every positive iterator layer,
+with an arbitrary finite list of retained arguments. `zApplyArgs` applies a
+term to a list from left to right. For `q_b = body SS`, let
+`v_j = (T_j SS) q_b`; for an active argument `d`, let
+`g_j = (q_b v_j) d`. The Lean theorem
+`zPositive_active_iterator_drain_args_lo` proves, for every `j` and every
+retained list `G`, the exact four-step strict-LO transition
+
+```text
+S (appArgs (v_(j+1) d) G) right
+  ->LO^4 S (appArgs (v_j d) (g_j :: G)) right.
+```
+
+The theorem `zPositive_active_iterator_descends_to_zero_lo` composes these
+transitions by induction for all starting indices `n`. Its history list is
+`[g_0, g_1, ..., g_(n-1)] ++ G`: every newly generated continuation is
+prepended during descent, so the final ordering is explicit and no prior
+argument is erased. At zero,
+`zZero_active_iterator_drain_args_lo` gives the five-step strict-LO path
+
+```text
+S (appArgs (v_0 d) H) right
+  ->LO^5 S (appArgs (q_b d_0 ((SS q_b) d_0)) (d :: H)) right,
+d_0 = (SS (SS SS)) q_b.
+```
+
+The composed theorem `zPositive_active_iterator_to_zero_activation_lo`
+combines the all-level descent and the zero macro. In the ten-step outer
+archive residual, `right = q h` remains unchanged throughout this active-left
+subtrace; `q_b`, the applied argument `d`, and the entire generated history
+remain in the left term. The list-context helper audits to
+`propext, Quot.sound`; the four iterator theorems kernel-check in the pinned
+local Nix/Lean environment and audit to
+`propext, Classical.choice, Quot.sound`. No `sorryAx` or `trustCompiler`
+appears.
+
+The Rust example `search/examples/b02_zero_wait_base.rs` matched the exact
+residual after each four-step positive drain and the final five-step zero
+activation for starting indices 0, 1, 2, and 3. In all cases the earlier
+ten-step archive prefix also matched exactly. The generated LO paths differed
+with the accumulated suffix depth, as expected; no leaf cap or normalization
+was involved in these short traces. This closes the current finite-macro
+characterization target, but it does not show that the history is traversable,
+that `q_b` is a decoded counter, or that the resulting orbit simulates a
+program. The zero-labelled outer archive and a reusable state/data invariant
+remain open.
+
 ## Existing alternatives and their boundaries
 
 - **Nested passive frames.** `S r (S label body)` is an injective syntactic
@@ -286,9 +335,9 @@ tower and in each newly frozen `S T_l _` frame; on reset the active pair is
 `(T_(l+1),T_(l+1))`. The injective decoder recovers old `l` and spent `k` from
 the complete term. Positive frames now have exact activation and suffix
 macros, including the positive outer-frame case after the zero boundary.
-Next derive a decoder or recurrence for that new nested active term and track
-the applied body copy against the retained code. The latest exact residual
-reduces to `S (((v d) ((q_body v) d)) r) (q h)` with `v=(T_n SS)q_body`;
-characterize `v d` uniformly through `n=0`, including the zero-labelled frame
-case, and test for a reusable state/data invariant. Do not infer a counter
-machine until those invariants are proved.
+The positive iterator drain is now characterized through zero with all
+generated suffixes retained. Next test whether the history list admits an
+injective state/data decoder compatible with later strict-LO steps, including
+the zero-labelled outer archive case. A failure of that proposed decoder must
+be recorded as an encoding obstruction only; do not infer impossibility of
+other counter representations or a general non-universality result.

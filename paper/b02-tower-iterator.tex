@@ -431,4 +431,46 @@ and the right branch $q h$.
 
 No counter semantics, program edge, second-register invariant, or halting
 reflection is established; universality remains open.
+
+\begin{proposition}[Uniform active iterator descent through zero]
+Write $B=SS$, fix a body $c$, and let $q_b=cB$ and
+$v_j=T_jBq_b$. For an active argument $a$ and finite argument list $G$,
+put $g_j=(q_bv_j)a$ and
+\[
+  G_n=(g_0,g_1,\ldots,g_{n-1})\mathbin{++}G,
+  \qquad d_0=(B(BB))q_b.
+\]
+For every $n$, code $c$, argument $a$, list $G$, and right continuation $r$,
+strict leftmost-outermost reduction gives
+\[
+  S\,\operatorname{appArgs}(v_n a,G)\,r
+  \longrightarrow_{\mathrm{LO}}^*
+  S\,\operatorname{appArgs}
+    \bigl(q_b d_0 ((Bq_b)d_0),\ (a::G_n)\bigr)\,r.
+\]
+Each positive layer takes four contractions and prepends its generated
+continuation; the zero endpoint takes five contractions. Thus the right
+continuation stays fixed and all generated arguments remain in an explicit
+order throughout this finite descent.
+\end{proposition}
+\begin{proof}
+The list-context lemma lifts a strict-LO step beneath any finite list of right
+arguments whenever its source already has a left spine of length at least
+three. The four-step positive macro satisfies this guard at every intermediate
+source. Induction on $n$ therefore yields the history list $G_n$. The
+five-step zero-frame macro applies to the first argument $a$ and lifts through
+the remaining list, giving the displayed endpoint. The list-context helper
+audits to \texttt{propext} and \texttt{Quot.sound}; the four new drain,
+induction, and composition declarations audit to \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorryAx}
+or \texttt{trustCompiler}.
+\end{proof}
+
+The Rust example \texttt{b02\_zero\_wait\_base} matched the exact residuals after each
+positive layer and after zero activation for starting indices $n=0,1,2,3$;
+the ten-step outer archive prefix also matched in each case. This result
+characterizes one finite LO subtrace and preserves the selected right branch.
+It proves neither traversal of the retained history nor a counter instruction,
+halting test, or universality claim. The zero-labelled outer archive and a
+reusable state/data invariant remain open.
 \end{document}

@@ -253,6 +253,33 @@ theorem loSteps_under_s_with_suffix {a b r : Term} (h : LOSteps a b) :
   | refl _ => exact LOSteps.refl _
   | next hs ht ih => exact LOSteps.next (loStep_under_s_with_suffix hs) ih
 
+/-- Apply a term to a finite list of retained arguments, from left to right. -/
+def zApplyArgs (t : Term) : List Term → Term
+  | [] => t
+  | arg :: args => zApplyArgs (app t arg) args
+
+/-- A strict-LO step whose source spine already has at least three arguments
+remains strict LO beneath any finite list of further right arguments. -/
+theorem loStep_under_apply_args (args : List Term) {a b : Term}
+    (ha : 3 ≤ spine a) (h : LOStep a b) :
+    LOSteps (zApplyArgs a args) (zApplyArgs b args) := by
+  induction args generalizing a b with
+  | nil => exact LOSteps.next h (LOSteps.refl _)
+  | cons arg args ih =>
+    have hstep : LOStep (app a arg) (app b arg) := by
+      apply LOStep.left arg
+      · intro x y z he
+        have hsp := congrArg spine he
+        simp [spine] at hsp
+        omega
+      · exact h
+    have hspine : 3 ≤ spine (app a arg) := by simp [spine]; omega
+    change LOSteps (zApplyArgs (app a arg) args)
+      (zApplyArgs (app b arg) args)
+    exact ih hspine hstep
+
+#print axioms loStep_under_apply_args
+
 #print axioms lo_not_root_of_spine_lt_three
 #print axioms loStep_under_s_with_suffix
 
@@ -813,6 +840,287 @@ theorem zZero_wait_positive_archive_push_lo (n : ℕ) (body : Term) :
   exact hpush
 
 #print axioms zZero_wait_positive_archive_push_lo
+
+/-- A positive tower layer in the active iterator can be drained under all
+saved arguments. Four strict-LO steps lower the iterator and append the
+application of the body to the lower iterator to the retained history. -/
+theorem zPositive_active_iterator_drain_lo
+    (n : ℕ) (code argument saved suffix continuation : Term) :
+    let q := app code zB
+    let nextIterator := app (app (zTower (n + 1)) zB) q
+    let iterator := app (app (zTower n) zB) q
+    let seed := app (app (app nextIterator argument) saved) suffix
+    let pushed := app
+      (app (app (app iterator argument) (app (app q iterator) argument)) saved)
+      suffix
+    LOSteps (app (app s seed) continuation)
+      (app (app s pushed) continuation) := by
+  let q := app code zB
+  let nextIterator := app (app (zTower (n + 1)) zB) q
+  let iterator := app (app (zTower n) zB) q
+  let seed := app (app (app nextIterator argument) saved) suffix
+  let pushed := app
+    (app (app (app iterator argument) (app (app q iterator) argument)) saved)
+    suffix
+  let middle := app (app (app s zB) (app (zTower n) zB)) q
+  have hfirst : LOStep nextIterator middle := by
+    apply LOStep.left q
+    · intro x y z he
+      have hsp := congrArg spine he
+      have hsize : spine nextIterator = 4 := by
+        simp [nextIterator, spine, zTower, zB]
+      rw [hsize] at hsp
+      simp [spine] at hsp
+    · exact LOStep.root s (zTower n) zB
+  have hsecond : LOStep middle (app (app zB q) iterator) := by
+    exact LOStep.root zB (app (zTower n) zB) q
+  have liftTail {a b : Term} (ha : 3 ≤ spine a) (hs : LOStep a b) :
+      LOStep (app (app s (app (app (app a argument) saved) suffix)) continuation)
+        (app (app s (app (app (app b argument) saved) suffix)) continuation) := by
+    have liftRight {u v r : Term} (hu : 3 ≤ spine u) (h : LOStep u v) :
+        LOStep (app u r) (app v r) := by
+      apply LOStep.left r
+      · intro x y z he
+        have hsp := congrArg spine he
+        simp [spine] at hsp
+        omega
+      · exact h
+    have hd : LOStep (app a argument) (app b argument) := liftRight ha hs
+    have hsaved : LOStep (app (app a argument) saved)
+        (app (app b argument) saved) :=
+      liftRight (by simp [spine]; omega) hd
+    have hsuffix : LOStep (app (app (app a argument) saved) suffix)
+        (app (app (app b argument) saved) suffix) :=
+      liftRight (by simp [spine]; omega) hsaved
+    exact loStep_under_s_with_suffix hsuffix
+  have liftRest {a b : Term} (ha : 3 ≤ spine a) (hs : LOStep a b) :
+      LOStep (app (app s (app (app a saved) suffix)) continuation)
+        (app (app s (app (app b saved) suffix)) continuation) := by
+    have liftRight {u v r : Term} (hu : 3 ≤ spine u) (h : LOStep u v) :
+        LOStep (app u r) (app v r) := by
+      apply LOStep.left r
+      · intro x y z he
+        have hsp := congrArg spine he
+        simp [spine] at hsp
+        omega
+      · exact h
+    have hsaved : LOStep (app a saved) (app b saved) := liftRight ha hs
+    have hsuffix : LOStep (app (app a saved) suffix)
+        (app (app b saved) suffix) :=
+      liftRight (by simp [spine]; omega) hsaved
+    exact loStep_under_s_with_suffix hsuffix
+  have hfirstLift := liftTail (by simp [nextIterator, spine, zTower, zB]) hfirst
+  have hsecondLift := liftTail (by simp [middle, spine]) hsecond
+  have hpushFirst : LOStep (app (app zB q) iterator)
+      (app (app s iterator) (app q iterator)) :=
+    LOStep.root s q iterator
+  have hpushSecond : LOStep
+      (app (app (app s iterator) (app q iterator)) argument)
+      (app (app iterator argument) (app (app q iterator) argument)) :=
+    LOStep.root iterator (app q iterator) argument
+  have hpushFirstLift := liftTail (by simp [spine, zB]) hpushFirst
+  have hpushSecondLift := liftRest (by simp [spine]) hpushSecond
+  change LOSteps (app (app s seed) continuation)
+    (app (app s pushed) continuation)
+  exact LOSteps.next hfirstLift (LOSteps.next hsecondLift
+    (LOSteps.next hpushFirstLift (LOSteps.next hpushSecondLift (LOSteps.refl _))))
+
+#print axioms zPositive_active_iterator_drain_lo
+
+/-- The positive active-iterator drain is uniform under an arbitrary finite
+list of retained right arguments. -/
+theorem zPositive_active_iterator_drain_args_lo
+    (n : ℕ) (code argument : Term) (args : List Term) (continuation : Term) :
+    let q := app code zB
+    let nextIterator := app (app (zTower (n + 1)) zB) q
+    let iterator := app (app (zTower n) zB) q
+    let generated := app (app q iterator) argument
+    LOSteps
+      (app (app s (zApplyArgs (app nextIterator argument) args)) continuation)
+      (app (app s
+        (zApplyArgs (app (app iterator argument) generated) args)) continuation) := by
+  let q := app code zB
+  let nextIterator := app (app (zTower (n + 1)) zB) q
+  let iterator := app (app (zTower n) zB) q
+  let generated := app (app q iterator) argument
+  let middle := app (app (app s zB) (app (zTower n) zB)) q
+  let selected := app (app zB q) iterator
+  let expanded := app (app s iterator) (app q iterator)
+  have h1 : LOStep nextIterator middle := by
+    apply LOStep.left q
+    · intro x y z he
+      have hsp := congrArg spine he
+      have hsize : spine nextIterator = 4 := by
+        simp [nextIterator, spine, zTower, zB]
+      rw [hsize] at hsp
+      simp [spine] at hsp
+    · exact LOStep.root s (zTower n) zB
+  have h2 : LOStep middle selected :=
+    LOStep.root zB (app (zTower n) zB) q
+  have h3 : LOStep selected expanded := LOStep.root s q iterator
+  have h4 : LOStep (app expanded argument)
+      (app (app iterator argument) generated) :=
+    LOStep.root iterator (app q iterator) argument
+  have h1' := loStep_under_apply_args (argument :: args)
+    (by simp [nextIterator, spine, zTower, zB]) h1
+  have h2' := loStep_under_apply_args (argument :: args)
+    (by simp [middle, spine]) h2
+  have h3' := loStep_under_apply_args (argument :: args)
+    (by simp [selected, spine, zB]) h3
+  have h4' := loStep_under_apply_args args
+    (by simp [expanded, spine]) h4
+  have h1'' := loSteps_under_s_with_suffix (r := continuation) h1'
+  have h2'' := loSteps_under_s_with_suffix (r := continuation) h2'
+  have h3'' := loSteps_under_s_with_suffix (r := continuation) h3'
+  have h4'' := loSteps_under_s_with_suffix (r := continuation) h4'
+  change LOSteps
+    (app (app s (zApplyArgs (app nextIterator argument) args)) continuation)
+    (app (app s (zApplyArgs (app (app iterator argument) generated) args)) continuation)
+  exact loSteps_trans h1'' (loSteps_trans h2'' (loSteps_trans h3'' h4''))
+
+#print axioms zPositive_active_iterator_drain_args_lo
+
+/-- At iterator index zero, the active archive copy can still be followed
+under an arbitrary finite retained argument list. This identifies the exact
+five-step zero macro while preserving the outer strict-LO context. -/
+theorem zZero_active_iterator_drain_args_lo
+    (code : Term) (args : List Term) (continuation : Term) :
+    let q := app code zB
+    let p := app zB zB
+    let d := app (app zB p) q
+    let iterator := app (app zA zB) q
+    let activated := app (app q d) (app (app zB q) d)
+    LOSteps (app (app s (zApplyArgs iterator args)) continuation)
+      (app (app s (zApplyArgs activated args)) continuation) := by
+  let q := app code zB
+  let p := app zB zB
+  let d := app (app zB p) q
+  let iterator := app (app zA zB) q
+  let activated := app (app q d) (app (app zB q) d)
+  let t1 := app (app p p) q
+  let t2 := app (app (app s p) (app zB p)) q
+  let t3 := app (app p q) d
+  let t4 := app (app (app s q) (app zB q)) d
+  have noRootOfSpineFour {t : Term} (ht : spine t = 4) :
+      ∀ x y z, t ≠ app (app (app s x) y) z := by
+    intro x y z he
+    have hsp := congrArg spine he
+    rw [ht] at hsp
+    norm_num [spine] at hsp
+  have h1 : LOStep iterator t1 := by
+    apply LOStep.left q
+    · exact noRootOfSpineFour (by simp [zA, zB, spine])
+    · exact LOStep.root zB zB zB
+  have h2 : LOStep t1 t2 := by
+    apply LOStep.left q
+    · exact noRootOfSpineFour (by simp [p, zB, spine])
+    · exact LOStep.root s zB p
+  have h3 : LOStep t2 t3 := by
+    exact LOStep.root p (app zB p) q
+  have h4 : LOStep t3 t4 := by
+    apply LOStep.left d
+    · exact noRootOfSpineFour (by simp [p, zB, spine])
+    · exact LOStep.root s zB q
+  have h5 : LOStep t4 (app (app q d) (app (app zB q) d)) := by
+    exact LOStep.root q (app zB q) d
+  have h1' := loStep_under_apply_args args
+    (by simp [iterator, zA, zB, spine]) h1
+  have h2' := loStep_under_apply_args args
+    (by simp [t1, p, zB, spine]) h2
+  have h3' := loStep_under_apply_args args
+    (by simp [t2, spine]) h3
+  have h4' := loStep_under_apply_args args
+    (by simp [t3, p, zB, spine]) h4
+  have h5' := loStep_under_apply_args args
+    (by simp [t4, spine]) h5
+  have h1'' := loSteps_under_s_with_suffix (r := continuation) h1'
+  have h2'' := loSteps_under_s_with_suffix (r := continuation) h2'
+  have h3'' := loSteps_under_s_with_suffix (r := continuation) h3'
+  have h4'' := loSteps_under_s_with_suffix (r := continuation) h4'
+  have h5'' := loSteps_under_s_with_suffix (r := continuation) h5'
+  change LOSteps
+    (app (app s (zApplyArgs iterator args)) continuation)
+    (app (app s (zApplyArgs activated args)) continuation)
+  exact loSteps_trans h1'' (loSteps_trans h2'' (loSteps_trans h3''
+    (loSteps_trans h4'' h5'')))
+
+#print axioms zZero_active_iterator_drain_args_lo
+
+/-- The retained arguments generated while a positive iterator descends to
+zero, listed in the order in which the zero-level body receives them. -/
+def zPositiveActiveHistory : ℕ → Term → Term → List Term → List Term
+  | 0, _, _, args => args
+  | n + 1, code, argument, args =>
+      let q := app code zB
+      let lower := app (app (zTower n) zB) q
+      zPositiveActiveHistory n code argument
+        (app (app q lower) argument :: args)
+
+/-- Every positive tower iterator descends by strict LO to its zero iterator,
+while each generated continuation is retained as a new leftmost argument. -/
+theorem zPositive_active_iterator_descends_to_zero_lo
+    (n : ℕ) (code argument : Term) (args : List Term) (continuation : Term) :
+    let q := app code zB
+    let iterator := app (app (zTower n) zB) q
+    let zeroIterator := app (app zA zB) q
+    LOSteps
+      (app (app s (zApplyArgs (app iterator argument) args)) continuation)
+      (app (app s
+        (zApplyArgs (app zeroIterator argument)
+          (zPositiveActiveHistory n code argument args))) continuation) := by
+  induction n generalizing args with
+  | zero => exact LOSteps.refl _
+  | succ n ih =>
+      let q := app code zB
+      let lower := app (app (zTower n) zB) q
+      let generated := app (app q lower) argument
+      have hstep := zPositive_active_iterator_drain_args_lo
+        n code argument args continuation
+      have hrest := ih (generated :: args)
+      change LOSteps
+        (app (app s (zApplyArgs
+          (app (app (app (zTower (n + 1)) zB) (app code zB)) argument)
+          args)) continuation)
+        (app (app s
+          (zApplyArgs
+            (app (app (app zA zB) (app code zB)) argument)
+            (zPositiveActiveHistory (n + 1) code argument args))) continuation)
+      exact loSteps_trans hstep hrest
+
+#print axioms zPositive_active_iterator_descends_to_zero_lo
+
+/-- Composing the uniform positive descent with the zero-frame macro yields a
+single exact strict-LO characterization of the active iterator at its zero
+endpoint, with every generated argument retained. -/
+theorem zPositive_active_iterator_to_zero_activation_lo
+    (n : ℕ) (code argument : Term) (args : List Term) (continuation : Term) :
+    let q := app code zB
+    let iterator := app (app (zTower n) zB) q
+    let p := app zB zB
+    let d := app (app zB p) q
+    let activated := app (app q d) (app (app zB q) d)
+    LOSteps
+      (app (app s (zApplyArgs (app iterator argument) args)) continuation)
+      (app (app s
+        (zApplyArgs activated
+          (argument :: zPositiveActiveHistory n code argument args))) continuation) := by
+  let q := app code zB
+  let iterator := app (app (zTower n) zB) q
+  let p := app zB zB
+  let d := app (app zB p) q
+  let activated := app (app q d) (app (app zB q) d)
+  have hdescent := zPositive_active_iterator_descends_to_zero_lo
+    n code argument args continuation
+  have hzero := zZero_active_iterator_drain_args_lo code
+    (argument :: zPositiveActiveHistory n code argument args) continuation
+  change LOSteps
+    (app (app s (zApplyArgs (app iterator argument) args)) continuation)
+    (app (app s
+      (zApplyArgs activated
+        (argument :: zPositiveActiveHistory n code argument args))) continuation)
+  exact loSteps_trans hdescent hzero
+
+#print axioms zPositive_active_iterator_to_zero_activation_lo
 
 /-- One positive tower layer peels from the left continuation, while the
 previous wait residual is wrapped under S and the older body application is

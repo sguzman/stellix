@@ -10,7 +10,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | A03 | parked (exact tower-counter re-entry route obstructed) | Earlier common-continuation and branch-specific searches remain bounded-inconclusive as separately recorded. Activation probe: 256 control tuples × positive levels 1–3 and zero = 1,024 traces, strict LO capped at 128 steps / 2,000,000 leaves; 256 reached the horizon without selecting the trailing branch, 768 selected it earlier, no leaf caps. All 16 tuples surviving all four tests have `a=c=SSS`, with `b,d` arbitrary in the four-control grammar. Lean proves the six-step positive decrement, all-level descent, zero boundary, and 12-step re-arm under arbitrary suffixes. Generic `sss_control_peel_s_payload_suffix_lo` proves `SSS (S c d) y z ->LO^3 c y (d y) (S (S c d) y) z`; for `lift = S SSS`, Lean proves the second and third exact peels as `sss_zero_double_cycle_lo` and `sss_zero_triple_cycle_lo`. Rust matches four exact cases from re-arm through three peels (nine steps, suffix lengths 0–3). Lean proves the resulting payload `zero p2` has three spine arguments and cannot equal any exact `S c d`; this blocks only the same two-argument peel schema, not the LO orbit. A single-instance post-third-peel trace now follows 256 strict-LO steps under a 2,000,000-leaf cap: horizon reached, 13,444 leaves and 247 redexes. All 256 selected addresses are left-only; path depths begin 11,10,12,13,12,13,14,13,14,15,14,16 and end 128,129,130,129,131,132,131,132,133,132,134,135. No exact period 1–64 occurs in the sampled `(spine_args(x), spine_args(y), spine_args(z))` signatures of selected redexes. This is bounded evidence about one orbit/signature, not an unboundedness or nonperiodicity theorem. The new Lean declarations audit to `propext, Quot.sound`; no `sorryAx`/`trustCompiler`. Pinned Rust passes 1,280 decrement, 1,280 full descent, 256 zero boundary, 64 re-arm, 64 zero-cycle, four double-cycle, four third-peel, and 1,024 generic peel checks. Bounded re-entry remains 512 transitions with zero exact-state hits, normal forms, or leaf caps; this excludes only the listed family/horizon. Lean theorem `sss_zero_cycle_state_ne_positive_active` (audit `propext`) shows that the first zero-cycle output cannot re-enter any exact positive tower-counter active state: the final branch has 2 versus 3 S-spine arguments. This excludes only that state family, not other decoders or later orbit returns. No counter semantics, Minsky instruction, second-register invariant, halting observation, or universality result is proved. Evidence: `A01Selector.lean`, `A03_INSTRUCTION_SYNTHESIS.md`, `search/examples/a03_garbage_activation.rs`, `paper/b02-tower-iterator.tex`. | Keep this exact re-entry route parked; reopen only with a distinct decoder or adapter. Main campaign proceeds to B02 archive-aware zero-endpoint analysis. |
 | A04 | queued | A03 | Uniform Minsky simulation, no false halts; owner checkpoint for credible full solution |
 | B01 | parked (bounded grammars) | `dead-ends/B01-small-marker-adapters.md`; 527 multi-marker continuations / 277,729 ordered pairs through 5 leaves; narrower one-marker grammar through 6 leaves. Local Rust reports no common decoded frame under the listed predicates. | Reopen with a new decoder/state representation or CEGIS refinement; do not enlarge the same grammar blindly. |
-| B02 | active | `B02_COUNTER_ENCODINGS.md`; Lean proves the injective archive/active-pair decoder, exact positive-frame activation and SS wait recurrence, plus the zero-boundary, positive-archive eight-step, and ten-step active-push LO macros. The new generic and composed active-push audits are `propext, Classical.choice, Quot.sound`; no `sorryAx`. Rust matches the five-step zero boundary and the 8-/10-step positive-archive residuals for two labels and bodies. Earlier 512-step bounded traces have no normal form/cap and zero violations of the observed `LR` then left-only address pattern. This is bounded evidence, not an infinite-orbit invariant. Earlier `zPositive_wait_history_leaves` and `zPositive_wait_history_injective` decode the positive finite history by size. Raw `(T_k,T_l)` changes its right rail at zero, and no general counter or machine invariant is established. | Characterize `v d` uniformly down to iterator index 0 while tracking the applied body, `d`, both generated continuations, and the retained code; then prove a reusable state/data invariant or record the exact obstruction. |
+| B02 | active | `B02_COUNTER_ENCODINGS.md`; Lean proves the injective archive/active-pair decoder, exact positive-frame activation and SS wait recurrence, zero-boundary and positive-archive eight-/ten-step macros, and uniform active iterator descent through index 0 under arbitrary finite retained argument lists. The list-context helper audits to `propext, Quot.sound`; the four iterator theorems audit to `propext, Classical.choice, Quot.sound`; no `sorryAx`/`trustCompiler`. Rust matches the ten-step archive prefix, each four-step positive layer, and final five-step zero activation for starting indices 0–3. This is a finite subtrace theorem; it does not traverse the history or prove a counter interpretation or machine transition. Earlier 512-step observations remain bounded, not infinite-orbit invariants. Raw `(T_k,T_l)` changes its right rail at zero, and no general counter or machine invariant is established. | Test whether the retained history has an injective state/data decoder compatible with later strict-LO steps, including the zero-labelled outer archive; otherwise record only the exact encoding obstruction and move to the next portfolio direction. |
 | B03 | queued | none | One intrinsic cyclic-tag cycle |
 | B04 | queued | B03 or independent gate | Queue consumption by active-cursor advancement |
 | B05 | queued | none | Eight native reduction gate cases; contrast quotient-only gate |
@@ -79,6 +79,32 @@ both new audits are `propext, Classical.choice, Quot.sound`, with no
 No counter semantics or archive traversal invariant follows yet. Evidence is
 in pushed commit `eb3f6765456640e2135b71388214e4b684ad7262` on
 `research/frontier14-proof-resume`.
+
+### B02 follow-on — uniform active descent through zero (2026-12-03)
+
+Added `zApplyArgs` and a reusable strict-LO lifting lemma for a finite list of
+right arguments when the active source spine has length at least three.
+`zPositive_active_iterator_drain_args_lo` proves the exact four-step positive
+layer recurrence with a new generated argument prepended to the saved list.
+The induction `zPositive_active_iterator_descends_to_zero_lo` tracks the
+resulting list as `[g_0, ..., g_(n-1)] ++ G`, where
+`g_j = (q_b v_j) d`, and reaches the zero iterator for arbitrary initial index.
+`zZero_active_iterator_drain_args_lo` then proves the five-step zero macro
+under the full list; `zPositive_active_iterator_to_zero_activation_lo`
+composes both parts. All four iterator theorem audits are
+`propext, Classical.choice, Quot.sound`; none includes `sorryAx` or
+`trustCompiler`.
+
+The focused pinned-Nix Lean source-prefix check completed through all four
+iterator declarations. The list-context helper separately audits to
+`propext, Quot.sound`. The Rust `b02_zero_wait_base` example matched the exact residual
+after each positive layer and the zero activation for initial indices 0, 1, 2,
+and 3; each also matched the ten-step archive prefix. The traces preserve the
+right continuation `q h` and every generated argument. This proves a finite
+strict-LO macro family only; it does not prove history traversal, a decoded
+counter, or computation. `paper/b02-tower-iterator.tex` records the result and
+its boundaries. Next investigate an injective history decoder under later
+strict-LO evolution, especially the zero-labelled outer archive case.
 
 ## Starting instructions for Codex
 

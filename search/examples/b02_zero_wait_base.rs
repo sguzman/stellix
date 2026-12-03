@@ -185,15 +185,18 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
     let q_body = app(body, ss.clone());
     let h = app(app(tower(0), ss.clone()), q.clone());
     let p = app(ss.clone(), ss.clone());
-    let d = app(app(ss.clone(), p), q.clone());
+    let d = app(app(ss.clone(), p.clone()), q.clone());
     let r = app(app(ss.clone(), q.clone()), d.clone());
     let iterator = app(app(tower(n), ss.clone()), q_body.clone());
     let pushed = app(
         app(iterator.clone(), d.clone()),
-        app(app(q_body, iterator), d.clone()),
+        app(app(q_body.clone(), iterator.clone()), d.clone()),
     );
-    let expected = app(app(Term::S, app(pushed, r)), app(q.clone(), h.clone()));
-    let mut current = app(app(Term::S, h.clone()), app(q, h));
+    let expected = app(
+        app(Term::S, app(pushed, r.clone())),
+        app(q.clone(), h.clone()),
+    );
+    let mut current = app(app(Term::S, h.clone()), app(q.clone(), h.clone()));
     let mut paths = Vec::new();
     for _ in 0..10 {
         let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
@@ -210,6 +213,62 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
         paths.len(),
         current == expected
     );
+
+    let mut retained = vec![app(app(q_body.clone(), iterator), d.clone()), r.clone()];
+    let right_continuation = app(q.clone(), h.clone());
+    for level in (1..=n).rev() {
+        let lower = app(app(tower(level - 1), ss.clone()), q_body.clone());
+        let generated = app(app(q_body.clone(), lower.clone()), d.clone());
+        let mut active = app(app(lower, d.clone()), generated.clone());
+        for suffix in &retained {
+            active = app(active, suffix.clone());
+        }
+        let expected = app(app(Term::S, active), right_continuation.clone());
+        let mut drain_paths = Vec::new();
+        for _ in 0..4 {
+            let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+                break;
+            };
+            drain_paths.push(path(&address));
+            let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+                break;
+            };
+            current = next;
+        }
+        println!(
+            "b02_positive_iterator_drain frames={frames:?} starting_n={n} level={level} steps={} exact_residual={} paths={drain_paths:?}",
+            drain_paths.len(),
+            current == expected
+        );
+        retained.insert(0, generated);
+    }
+
+    let active_d = app(app(ss.clone(), p), q_body.clone());
+    let activated = app(
+        app(q_body.clone(), active_d.clone()),
+        app(app(ss.clone(), q_body), active_d),
+    );
+    let mut active = app(activated, d.clone());
+    for suffix in &retained {
+        active = app(active, suffix.clone());
+    }
+    let zero_expected = app(app(Term::S, active), right_continuation);
+    let mut zero_paths = Vec::new();
+    for _ in 0..5 {
+        let Some(address) = current.redexes(Order::LeftOuter).into_iter().next() else {
+            break;
+        };
+        zero_paths.push(path(&address));
+        let Ok(Some(next)) = current.step(Order::LeftOuter, LEAF_CAP) else {
+            break;
+        };
+        current = next;
+    }
+    println!(
+        "b02_zero_active_iterator_drain frames={frames:?} starting_n={n} steps={} exact_residual={} paths={zero_paths:?}",
+        zero_paths.len(),
+        current == zero_expected
+    );
 }
 
 fn main() {
@@ -225,4 +284,6 @@ fn main() {
     check_zero_wait_positive_archive(&[0], 1);
     check_zero_wait_positive_archive_push(&[], 0);
     check_zero_wait_positive_archive_push(&[0], 1);
+    check_zero_wait_positive_archive_push(&[], 2);
+    check_zero_wait_positive_archive_push(&[], 3);
 }
