@@ -4,26 +4,35 @@
 
 A focused search surfaced the public
 [`Aky-lab/s-combinator-universality`](https://github.com/Aky-lab/s-combinator-universality)
-repository (17 commits, no stars shown in the retrieved GitHub view). Its
-README claims a Turing-machine-to-pure-S construction with a fixed
+repository. A depth-one, blob-filtered inspection pinned the retrieved `main`
+head to `0debee81a7604a98968bd104beec38fafab16a5d`. At this pin, its README
+claims a Turing-machine-to-pure-S construction with a fixed
 root-resetting controller, native S contractions, a first-preorder structural
 reader, and halting/event equivalence. It reports a compact 38-phase cyclic
 tag route, a 67-module fresh Lean kernel replay, and small recorded examples.
 The README says the generic S protocol was reused from cinematicstrawberry
 with attribution, while this project supplies a more compact route and
-explicit encoder/event/output composition. The rendered page is a mutable
-`main` view and did not expose the latest commit hash; none of these claims has
-been source-pinned or independently replayed by Lemora. Treat this as a newly
-surfaced construction and audit lead, not a verified result or public
+explicit encoder/event/output composition. I inspected the pinned README,
+`docs/formal-turing-universality.md`, `docs/controller-audit.md`, and
+`formal/SOnlyTuringUniversality.lean`. The stated theorem is fixed root-reset
+controller event universality: `halting_iff_event` quantifies over finite-
+alphabet integer-tape Turing machines and inputs; each trajectory step is a
+native S contraction, and the selector resets at the root with `Unit`
+inter-invocation state and a stated linear-in-tree-size invocation bound.
+This is U3 in the portfolio, not unrestricted/multiway S universality. The
+reported 67-module fresh replay and proof quality have not been independently
+checked by Lemora. Treat it as a source-pinned selected-path construction
+claim and audit lead, not an independently verified result or public
 adjudication.
 
-Potential relevance to B06: it offers a concrete comparison for how a fixed
-controller and structural reader handle source transitions and accepted
-events. That architecture still includes an external controller and does not
-settle the sponsor's caveat about auxiliary computation or unrestricted
-intrinsic S reduction. Follow-up: identify an immutable repository commit,
-inspect the exact halting theorem and controller interface, then compare its
-configuration/history invariants with B06 before reusing any idea.
+Potential relevance to B06: the theorem's split between the encoded S
+trajectory, fixed selector, and regular event reader is a useful comparator
+when specifying our observation model. The repository also reports a
+current-tree structural output reader. That architecture still includes an
+external controller and does not settle the sponsor's caveat about auxiliary
+computation or unrestricted intrinsic S reduction. Next compare its
+source/event reader obligations against B06's five-spine zero endpoint; do not
+reuse code or assert overlap without a theorem-level comparison.
 
 ## Checkpoint refresh — 2026-12-03
 

@@ -180,6 +180,76 @@ theorem archiveActive_zero_iterator_suffix_lo (payload : Tpl)
   simpa [archiveActive, applyLOArguments] using
     tower_zero_iterator_suffix_lo payload (app (tower 1) payload) suffix
 
+/-- A relayed zero frame does not yet close the two-frame grammar. At a
+positive active level, its next selected dispatch opens the archived frame,
+then reaches the zero-iterator residual on a larger tower payload. The
+decrement predecessor and arbitrary suffix remain available. -/
+theorem archiveActive_positive_frame_second_dispatch_lo (level : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app (tower (level + 2)) frame
+    let predecessor := app (app (tower level) frame) payload
+    let zeroSeed := app (tower 1) payload
+    let zeroTail := towerZeroIteratorTail payload zeroSeed
+    let event := app (app payload zeroSeed) zeroTail
+    LOSteps
+      (applyLOArguments (archiveActive (level + 1) frame) suffix)
+      (applyLOArguments (app (app zeroSeed zeroTail) event)
+        (predecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app (tower (level + 2)) frame
+  let predecessor := app (app (tower level) frame) payload
+  let zeroSeed := app (tower 1) payload
+  let zeroTail := towerZeroIteratorTail payload zeroSeed
+  let event := app (app payload zeroSeed) zeroTail
+  have houter := archiveActive_positive_iterator_suffix_lo level frame suffix
+  have hactivate := archiveFrame_activate_suffix_lo 0 payload predecessor suffix
+  have hzero := archiveActive_zero_iterator_suffix_lo payload
+    (predecessor :: suffix)
+  have hactivate' :
+      LOSteps
+        (applyLOArguments
+          (app (app frame payload) predecessor) suffix)
+        (applyLOArguments (archiveActive 0 payload) (predecessor :: suffix)) := by
+    simpa [frame, payload, predecessor, archiveActive, applyLOArguments,
+      List.cons_append, List.append_assoc] using hactivate
+  have hzero' :
+      LOSteps
+        (applyLOArguments (archiveActive 0 payload) (predecessor :: suffix))
+        (applyLOArguments (app (app zeroSeed zeroTail) event)
+          (predecessor :: suffix)) := by
+    simpa [payload, zeroSeed, zeroTail, event] using hzero
+  simpa [frame, payload, predecessor, archiveActive, applyLOArguments,
+    List.cons_append, List.append_assoc] using
+    loSteps_trans houter (loSteps_trans hactivate' hzero')
+
+/-- The second-dispatch endpoint has five arguments on its left spine, so it
+cannot be decoded as any two-argument archived frame. This blocks immediate
+re-entry of the same frame grammar, not arbitrary encodings. -/
+theorem archiveActive_positive_frame_second_dispatch_not_frame
+    (level frameLevel : Nat) :
+    let frame := archiveFrame 0
+    let payload := app (tower (level + 2)) frame
+    let zeroSeed := app (tower 1) payload
+    let zeroTail := towerZeroIteratorTail payload zeroSeed
+    let event := app (app payload zeroSeed) zeroTail
+    app (app zeroSeed zeroTail) event ≠ archiveFrame frameLevel := by
+  dsimp only
+  intro h
+  have hlen := congrArg (fun term => (spineArgs term).length) h
+  simp [spineArgs, archiveFrame, tower, B] at hlen
+
+theorem archiveActive_positive_frame_second_dispatch_spine_arity
+    (level : Nat) :
+    let frame := archiveFrame 0
+    let payload := app (tower (level + 2)) frame
+    let zeroSeed := app (tower 1) payload
+    let zeroTail := towerZeroIteratorTail payload zeroSeed
+    let event := app (app payload zeroSeed) zeroTail
+    (spineArgs (app (app zeroSeed zeroTail) event)).length = 5 := by
+  simp [spineArgs, tower, B]
+
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter
 pair is rebuilt, and three data-bearing arguments are appended to history. -/
@@ -733,6 +803,9 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveActive_positive_zero_frame_handoff_lo
 #print axioms archiveActive_handoff_tail_relay_lo
 #print axioms archiveActive_zero_handoff_tail_relay_lo
+#print axioms archiveActive_positive_frame_second_dispatch_lo
+#print axioms archiveActive_positive_frame_second_dispatch_not_frame
+#print axioms archiveActive_positive_frame_second_dispatch_spine_arity
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

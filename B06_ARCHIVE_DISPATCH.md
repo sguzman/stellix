@@ -140,17 +140,38 @@ We have not proved a closed grammar for these cases, a repeated transition
 invariant, or sound/reflection properties for a machine decoder. Arbitrary
 reductions can also select other redexes in retained history.
 
+## Second dispatch from a relayed zero frame
+
+The positive two-frame relay returns to `archiveActive q F_0`. For `q>0`,
+another eight-step selected path is now formalized: two tower contractions
+reach the archived frame, one frame contraction opens its zero-level pair,
+and five contractions expose the next zero-iterator residual. With
+`P = T_(q+1) F_0`, `z = T_1 P`, and `u = towerZeroIteratorTail P z`, the core
+endpoint is `(z u) (P z u)`. The predecessor `T_(q-1) F_0 P` and every
+arbitrary suffix remain to its right.
+
+The core endpoint has five left-spine arguments; every exact archive frame
+`F_n = S T_n T_(n+1)` has two. Lean proves both the endpoint arity and its
+inequality with every `F_n` (`archiveActive_positive_frame_second_dispatch_*`,
+axiom audit `[propext]`). Rust matches the exact residual for levels 1--9,
+including the predecessor and a passive marker. This blocks immediate
+re-entry through the existing archive-frame grammar. It does not exclude a
+different decoder, a later path back into the frame family, or a machine
+encoding using another configuration grammar.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
 signal, a decoder for the two exact callback families, passive-suffix
 preservation, a positive-index countdown, a zero-payload frame-level handoff,
-and two-frame relays for both zero and positive payload frames. It is not yet
-an instruction set: repeated transitions and their decoder are not shown to
-form a closed configuration grammar, and retained history may activate under
-other reductions. Next test whether the changing history suffix admits a
-uniform repeated-transition invariant. Separately probe arbitrary-reduction
-divergences and spurious observations. No universality claim follows yet.
+and two-frame relays for both zero and positive payload frames, plus the next
+selected dispatch and its failure to return immediately to an archive frame.
+It is not yet an instruction set: repeated transitions and their decoder are
+not shown to form a closed configuration grammar, and retained history may
+activate under other reductions. Next test a wider candidate grammar for the
+zero-iterator endpoint and whether its history supports another exact
+transition. Separately probe arbitrary-reduction divergences and spurious
+observations. No universality claim follows yet.
 
 ## Reproduction
 
@@ -163,13 +184,14 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; the new handoff, relay, and
-twelve- and seventeen-step cycle theorems audit to `[propext, Quot.sound]`. The dispatch
-example matches 12 positive payload decrements in six contractions, four
-zero-boundary decrements in eleven contractions, 64 eight-step frame
-handoffs, and all 64 immediate follow-ups (16 nine-step zero relays, 48
-four-step positive relays). The passive register marker remains exactly once
-in every case.
+The local Lean build emitted no `sorryAx`; the handoff, relay, and twelve- and
+seventeen-step cycle theorems audit to `[propext, Quot.sound]`. The second-
+dispatch path has the same audit; its arity and non-frame results audit to
+`[propext]`. The Rust example matches 12 positive payload decrements in six
+contractions, four zero-boundary decrements in eleven contractions, 64
+eight-step frame handoffs, all 64 immediate follow-ups (16 nine-step zero
+relays, 48 four-step positive relays), and nine second-dispatch paths for
+levels 1--9. The passive register marker remains exactly once in every case.
 Both Rust examples passed, and targeted `rustfmt --check` passes for the
 modified dispatch example. The updated LaTeX note builds as one page without
 overfull or underfull warnings and was visually inspected. A package-wide

@@ -513,4 +513,32 @@ fn main() {
     println!(
         "archive_zero_frame_handoff\tcases={zero_frame_handoffs}\tlo_steps=8\tzero_level_tail_relays={zero_level_tail_relays}\tzero_relay_lo_steps=9\tpositive_level_relays={positive_level_relays}\tpositive_relay_lo_steps=4\tregister_occurrences=1"
     );
+
+    let mut second_dispatches = 0;
+    for level in 0..=8 {
+        let frame = archive_frame(0);
+        let payload = app(tower(level + 2), frame.clone());
+        let predecessor = apply(app(tower(level), frame.clone()), [payload.clone()]);
+        let zero_seed = app(tower(1), payload.clone());
+        let zero_tail = apply(
+            payload.clone(),
+            [app(b(), payload.clone()), zero_seed.clone()],
+        );
+        let event = apply(payload.clone(), [zero_seed.clone(), zero_tail.clone()]);
+        let expected = apply(
+            app(zero_seed, zero_tail),
+            [event, predecessor, passive_register.clone()],
+        );
+        let actual = reduce_exactly(
+            apply(archive_active(level + 1, frame), [passive_register.clone()]),
+            8,
+        );
+        assert_eq!(actual, expected, "second dispatch level={}", level + 1);
+        assert_eq!(spine_arity(&actual), 7);
+        assert_eq!(occurrences(&actual, 1), 1);
+        second_dispatches += 1;
+    }
+    println!(
+        "archive_positive_frame_second_dispatch\tcases={second_dispatches}\tlo_steps=8\tcore_endpoint_spine_arity=5\twith_predecessor_and_marker_spine_arity=7\tframe_spine_arity=2\tregister_occurrences=1"
+    );
 }
