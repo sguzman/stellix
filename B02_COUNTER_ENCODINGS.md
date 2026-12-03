@@ -19,6 +19,23 @@ states. The focused pinned-Nix Lean prefix check completed; new theorem audits
 contain no `sorryAx` or `trustCompiler`. The next test is whether the fixed
 initial-parameter decoder survives actual strict-LO evolution.
 
+## Twelve-step fixed-body phase (2026-12-03)
+
+For the fixed zero-endpoint body `A A`, `A = S (SS) (SS)`, the seven-step
+endpoint admits five further strict-LO contractions under the full retained
+argument suffix. Lean proves `zZeroActiveResidual_twelve_lo_steps` and its
+spine corollary: at step 12 the same fixed-endpoint decoder reads `n + 3` for
+every initial iterator index, argument, and suffix. The path theorem audits to
+`propext, Quot.sound`; the arithmetic corollary adds only `Classical.choice`.
+Neither uses `sorryAx` or `trustCompiler`.
+
+The Rust continuation now asserts the step-12 reading for starting levels
+0--3; the 16-step trace's redex-argument spine profile repeats the same local
+shape at offsets 0 and 12. This is still a fixed-body, finite-phase result.
+It supplies no inductive orbit invariant, dispatcher, or machine transition;
+the next target is a uniform recurrence for the later five-step phases, with
+all carried arguments explicit.
+
 ## Post-endpoint head phase for the `A A` body (2026-12-03)
 
 The strict-LO follow-on did not simply destroy the spine signal. For

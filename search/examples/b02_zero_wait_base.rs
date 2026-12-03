@@ -37,6 +37,19 @@ fn spine_arity(term: &Term) -> usize {
     }
 }
 
+fn root_args(term: &Term) -> Option<(&Term, &Term, &Term)> {
+    let Term::App(left, z) = term else {
+        return None;
+    };
+    let Term::App(left, y) = left.as_ref() else {
+        return None;
+    };
+    let Term::App(head, x) = left.as_ref() else {
+        return None;
+    };
+    (head.as_ref() == &Term::S).then_some((x, y, z))
+}
+
 fn trace_zero_wait(frames: &[usize], horizon: usize) {
     let ss = app(Term::S, Term::S);
     let code = configuration(frames, 0, 0);
@@ -296,7 +309,13 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
                 .redexes(Order::LeftOuter)
                 .first()
                 .map(|address| path(address));
-            spine_decodes.push((step, active_spine, decoded, next_redex));
+            let profile = active
+                .redexes(Order::LeftOuter)
+                .first()
+                .and_then(|address| active.at(address))
+                .and_then(root_args)
+                .map(|(x, y, z)| (spine_arity(x), spine_arity(y), spine_arity(z)));
+            spine_decodes.push((step, active_spine, decoded, next_redex, profile));
         }
         if step == 16 {
             break;
@@ -326,6 +345,7 @@ fn check_zero_wait_positive_archive_push(frames: &[usize], n: usize) {
         );
         assert_eq!(spine_decodes.get(3).and_then(|entry| entry.2), Some(n));
         assert_eq!(spine_decodes.get(7).and_then(|entry| entry.2), Some(n + 1));
+        assert_eq!(spine_decodes.get(12).and_then(|entry| entry.2), Some(n + 3));
     } else {
         assert_ne!(after_two, Some(n));
     }

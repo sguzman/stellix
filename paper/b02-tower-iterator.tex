@@ -508,10 +508,24 @@ $v=(AB)u$, and $G_n$ is the retained history at the endpoint. The suffix is
 preserved as an ordered list. Rust matched the exact paths and spine readings
 for $n=0,1,2,3$ and followed 16 further steps in each case.
 
+Five more strict-LO steps are now proved for this same fixed body. Let
+$p=BB$, $w=(Bp)u$, and $r=(uv)d$. The twelve-step endpoint is
+\[
+  \operatorname{appArgs}\bigl(u\,w\,((Bu)w),
+          [d,r,e,a]\mathbin{++}G_n\bigr).
+\]
+For every $n$, argument $a$, and retained suffix, its fixed-base spine
+decoder is $n+3$. The Lean path theorem audits to
+\texttt{propext, Quot.sound}; the index corollary additionally uses
+\texttt{Classical.choice}. Rust checks this reading for $n=0,1,2,3$.
+The redex-argument spine profiles at offsets zero and twelve coincide in
+those bounded traces, suggesting a repeated local phase shape; this is not
+an induction theorem or an invariant on the whole orbit.
+
 This is a local phase result. The seven-step output is not proved to return to
 the original residual family, and the $n=0$ checked-subtraction decoder falls
 below its baseline after two steps. There is no zero/nonzero branch theorem,
 repeatable counter instruction, data-preservation invariant, or machine
-simulation yet. In particular, this phase must not be generalized to other
-body codes without a separate proof.
+simulation yet. Both phases apply only to the fixed body $A A$; other body
+codes require separate proofs.
 \end{document}
