@@ -2025,18 +2025,18 @@ fn terminal_zero_boundary_trace_case(
         ),
         expected_args.clone(),
     );
-    let endpoint = reduce_exactly(initial, 6);
+    let endpoint = reduce_exactly(initial.clone(), 6);
     assert_eq!(
         endpoint, expected_endpoint,
         "six-step zero boundary endpoint"
     );
     let right_arg = app(app(a.clone(), app(tower(1), a.clone())), zero_tail.clone());
-    let mut after_iterator_args = vec![right_arg];
-    after_iterator_args.extend(expected_args);
+    let mut after_iterator_args = vec![right_arg.clone()];
+    after_iterator_args.extend(expected_args.clone());
     let expected_after_iterator = apply(
         app(
             app(a.clone(), zero_tail.clone()),
-            app(app(tower(0), a.clone()), zero_tail),
+            app(app(tower(0), a.clone()), zero_tail.clone()),
         ),
         after_iterator_args,
     );
@@ -2044,6 +2044,30 @@ fn terminal_zero_boundary_trace_case(
         reduce_exactly(endpoint.clone(), 2),
         expected_after_iterator,
         "two-step leading positive tower invocation"
+    );
+    let predecessor = app(app(tower(0), a.clone()), zero_tail.clone());
+    let mut after_b_iterator_args = vec![right_arg.clone()];
+    after_b_iterator_args.extend(expected_args);
+    let expected_after_b_iterator = apply(
+        app(
+            app(zero_tail.clone(), predecessor.clone()),
+            app(app(x.clone(), zero_tail.clone()), predecessor.clone()),
+        ),
+        after_b_iterator_args,
+    );
+    let observed_after_b_iterator = reduce_exactly(initial, 10);
+    let diagnostic_labels = [
+        ("a", &a),
+        ("x", &x),
+        ("U", &zero_tail),
+        ("P", &predecessor),
+        ("R", &right_arg),
+    ];
+    assert!(
+        observed_after_b_iterator == expected_after_b_iterator,
+        "two further contractions to the tail-headed continuation: actual={}, expected={}",
+        pretty_labeled(&observed_after_b_iterator, &diagnostic_labels, 12),
+        pretty_labeled(&expected_after_b_iterator, &diagnostic_labels, 12)
     );
 
     let is_positive_macro = |term: &Expr| {

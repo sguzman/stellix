@@ -434,6 +434,43 @@ theorem terminalZeroMacro_eight_step_lo (x : Tpl) (suffix : List Tpl) :
 
 #print axioms terminalZeroMacro_eight_step_lo
 
+/-- Continue the zero-boundary term through the next positive B-iterator
+peel. The zero tail becomes the head with a predecessor payload; the
+right-hand active argument and all history/caller terms remain retained. -/
+theorem terminalZeroMacro_ten_step_lo (x : Tpl) (suffix : List Tpl) :
+    let a := app B x
+    let t1a := app (tower 1) a
+    let tail := towerZeroIteratorTail a t1a
+    let cell := app (app (tower 0) a) t1a
+    let z := app (app (tower 0) a) cell
+    let recordMiddle := app (app x cell) z
+    let v := app (app x t1a) cell
+    let rightArg := app (app a t1a) tail
+    let predecessor := app (app (tower 0) a) tail
+    LOSteps (terminalPositiveMacroState 0 x suffix)
+      (applyLOArguments
+        (app (app tail predecessor) (app (app x tail) predecessor))
+        (rightArg :: z :: recordMiddle :: v :: suffix)) := by
+  dsimp
+  let a := app B x
+  let t1a := app (tower 1) a
+  let tail := towerZeroIteratorTail a t1a
+  let cell := app (app (tower 0) a) t1a
+  let z := app (app (tower 0) a) cell
+  let recordMiddle := app (app x cell) z
+  let v := app (app x t1a) cell
+  let rightArg := app (app a t1a) tail
+  let predecessor := app (app (tower 0) a) tail
+  let trailing := rightArg :: z :: recordMiddle :: v :: suffix
+  have hBoundary := terminalZeroMacro_boundary_lo x suffix
+  have hIterator := terminalZeroMacro_boundary_positive_iterator_lo x suffix
+  have hBIter := bIter_positive_iterator_suffix_lo 0 x tail predecessor trailing
+  simpa [applyLOArguments, a, t1a, tail, cell, z, recordMiddle, v,
+    rightArg, predecessor, trailing, bIter, tower, B, List.cons_append] using
+      loSteps_trans hBoundary (loSteps_trans hIterator hBIter)
+
+#print axioms terminalZeroMacro_ten_step_lo
+
 theorem terminalSpineArgs_applyLOArguments (term : Tpl)
     (suffix : List Tpl) :
     spineArgs (applyLOArguments term suffix) = spineArgs term ++ suffix := by

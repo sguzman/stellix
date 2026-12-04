@@ -797,3 +797,23 @@ prefixes at levels 0--32; that finite exclusion is route-specific.
 The detailed cached output is ignored at
 `.workspace/b06-zero-boundary-variants-128.log`. Reproduction command is the
 isolated command above; it skips the broader terminal-stage matrix.
+
+### Ten-step continuation through the next iterator peel
+
+The exact zero-boundary path now continues two contractions past the
+eight-step endpoint: applying `bIter_positive_iterator_suffix_lo` at index
+zero changes `(a tail) predecessor` into
+`(tail predecessor) ((x tail) predecessor)`. The resulting theorem,
+`terminalZeroMacro_ten_step_lo`, retains the active argument, history and
+caller suffix, and audits to `[propext, Quot.sound]` (no `sorryAx` or
+`Classical.choice`). The local proof compiled in the pinned Lean environment
+before a name-only correction from “twelve” to “ten”; the contraction count is
+6 + 2 + 2.
+
+The isolated Rust probe asserts the exact ten-step endpoint and passes its
+four 128-step cases. An initial twelve-step endpoint expectation was two
+steps too long; it was corrected before checkpointing. The subsequent 128
+steps show the same conditional inert-payload suffix law as above and a
+different S-headed payload profile. These finite traces establish neither an
+infinite recurrence nor a branch test. Next derive a symbolic recurrence and
+test it against a changing payload before attempting induction.
