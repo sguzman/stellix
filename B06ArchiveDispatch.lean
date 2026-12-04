@@ -3604,6 +3604,119 @@ theorem archiveActive_zero_endpoint_BP_four_lo (payload : Tpl)
     List.cons_append, List.append_assoc] using
       loSteps_trans hiterate' (loSteps_trans hfirst' hsecond')
 
+/-! ### Concrete retained-history fork from the level-zero endpoint
+
+The Rust bounded search found two arbitrary contractions in the first of the
+eight saved history arguments. The definitions below isolate that exact
+closed pure-S core and its passive hole, then prove both contextual forks.
+They do not claim that the resulting configurations are machine states or
+that an observer detects a false event. -/
+
+def b06ProbePayload : Tpl := app (tower 2) (archiveFrame 0)
+
+def b06ProbeFirstArg : Tpl := app B b06ProbePayload
+
+def b06ProbeFirstArgEscaped : Tpl :=
+  app B (app (app s (archiveFrame 0)) (app (tower 1) (archiveFrame 0)))
+
+def b06ProbeHistory0 : Tpl :=
+  app (app (tower 1) (archiveFrame 0)) b06ProbeFirstArg
+
+def b06ProbeHistory0EscapeLeft : Tpl :=
+  app (app (app s (archiveFrame 0)) (app (tower 0) (archiveFrame 0)))
+    b06ProbeFirstArg
+
+def b06ProbeHistory0EscapeRight : Tpl :=
+  app (app (tower 1) (archiveFrame 0)) b06ProbeFirstArgEscaped
+
+def b06ProbeTail1 : Tpl :=
+  towerZeroIteratorTail b06ProbePayload
+    (app (tower 1) b06ProbePayload)
+
+def b06ProbeSeed1 : Tpl := app (tower 1) b06ProbePayload
+
+def b06ProbeEvent1 : Tpl :=
+  app (app b06ProbePayload b06ProbeSeed1) b06ProbeTail1
+
+def b06ProbePredecessor1 : Tpl :=
+  app (app (tower 1) (archiveFrame 0)) b06ProbeTail1
+
+def b06ProbeIntermediate1 : Tpl :=
+  app (app (tower 0) b06ProbePayload) b06ProbeTail1
+
+def b06ProbeNestedTail : Tpl :=
+  towerZeroIteratorTail b06ProbeTail1 (app (tower 1) b06ProbeTail1)
+
+def b06ProbeNestedEvent : Tpl :=
+  app (app b06ProbeTail1 (app (tower 1) b06ProbeTail1))
+    b06ProbeNestedTail
+
+def b06ProbeNestedMiddle : Tpl :=
+  app (app (tower 0) b06ProbeTail1) b06ProbeNestedTail
+
+def b06ProbeRest : List Tpl :=
+  [ b06ProbeSeed1
+  , b06ProbeNestedTail
+  , b06ProbeNestedMiddle
+  , b06ProbeNestedEvent
+  , b06ProbePredecessor1
+  , b06ProbeIntermediate1
+  , b06ProbeEvent1
+  , hole 1
+  ]
+
+def b06ProbeCore : Tpl :=
+  let nextSeed := app (tower 1) b06ProbeFirstArg
+  let nextTail := towerZeroIteratorTail b06ProbeFirstArg nextSeed
+  let nextEvent := app (app b06ProbeFirstArg nextSeed) nextTail
+  let middle := app (app (tower 0) b06ProbeFirstArg) nextTail
+  let copiedMiddle := app (app b06ProbePayload nextTail) middle
+  app (app (app nextTail middle) copiedMiddle) nextEvent
+
+def b06ProbeEndpoint : Tpl :=
+  applyLOArguments b06ProbeCore (b06ProbeHistory0 :: b06ProbeRest)
+
+theorem b06Probe_history0_escape_left_step :
+    Step b06ProbeEndpoint
+      (applyLOArguments b06ProbeCore
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest)) := by
+  have hHistory : Step b06ProbeHistory0 b06ProbeHistory0EscapeLeft := by
+    change Step
+      (app (app (app (app s s) (tower 0)) (archiveFrame 0))
+        b06ProbeFirstArg)
+      (app (app (app s (archiveFrame 0))
+        (app (tower 0) (archiveFrame 0))) b06ProbeFirstArg)
+    exact Step.left b06ProbeFirstArg (Step.root s (tower 0) (archiveFrame 0))
+  have hFirst := Step.right b06ProbeCore hHistory
+  have hAll := sStep_lift_over_apply_args hFirst b06ProbeRest
+  simpa [b06ProbeEndpoint, applyLOArguments] using hAll
+
+theorem b06Probe_history0_escape_right_step :
+    Step b06ProbeEndpoint
+      (applyLOArguments b06ProbeCore
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest)) := by
+  have hPayload :
+      Step b06ProbePayload
+        (app (app s (archiveFrame 0)) (app (tower 1) (archiveFrame 0))) := by
+    change Step (app (app (app s s) (tower 1)) (archiveFrame 0)) _
+    exact Step.root s (tower 1) (archiveFrame 0)
+  have hFirstArg :
+      Step b06ProbeFirstArg b06ProbeFirstArgEscaped := by
+    exact Step.right B hPayload
+  have hHistory : Step b06ProbeHistory0 b06ProbeHistory0EscapeRight := by
+    exact Step.right (app (tower 1) (archiveFrame 0)) hFirstArg
+  have hFirst := Step.right b06ProbeCore hHistory
+  have hAll := sStep_lift_over_apply_args hFirst b06ProbeRest
+  simpa [b06ProbeEndpoint, applyLOArguments] using hAll
+
+theorem b06Probe_history0_forks_distinct :
+    b06ProbeHistory0EscapeLeft ≠ b06ProbeHistory0EscapeRight := by
+  decide
+
+#print axioms b06Probe_history0_escape_left_step
+#print axioms b06Probe_history0_escape_right_step
+#print axioms b06Probe_history0_forks_distinct
+
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter
 pair is rebuilt, and three data-bearing arguments are appended to history. -/
