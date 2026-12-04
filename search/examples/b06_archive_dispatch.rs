@@ -2003,30 +2003,47 @@ fn terminal_positive_macro_state(remaining: usize, a: &Expr, x: &Expr, suffix: V
     apply(Expr::S, args)
 }
 
-fn terminal_zero_boundary_probe() {
-    let a = app(b(), Expr::Var(45));
-    let x = Expr::Var(45);
+fn terminal_zero_boundary_trace_case(
+    label: &str,
+    x: Expr,
+    suffix: Vec<Expr>,
+) -> Vec<(String, usize)> {
+    let a = app(b(), x.clone());
     let t1a = app(tower(1), a.clone());
     let c0 = app(app(tower(0), a.clone()), t1a.clone());
     let z0 = app(app(tower(0), a.clone()), c0.clone());
     let record_middle = app(app(x.clone(), c0.clone()), z0.clone());
     let v0 = app(app(x.clone(), t1a.clone()), c0.clone());
-    let suffix = terminal_runtime_record(1, &a, &x);
     let initial = terminal_positive_macro_state(0, &a, &x, suffix.clone());
     let zero_tail = app(app(a.clone(), app(b(), a.clone())), t1a.clone());
     let mut expected_args = vec![z0, record_middle, v0];
-    expected_args.extend(suffix);
+    expected_args.extend(suffix.clone());
     let expected_endpoint = apply(
         app(
             app(t1a.clone(), zero_tail.clone()),
-            app(app(a.clone(), t1a), zero_tail),
+            app(app(a.clone(), t1a), zero_tail.clone()),
         ),
-        expected_args,
+        expected_args.clone(),
     );
     let endpoint = reduce_exactly(initial, 6);
     assert_eq!(
         endpoint, expected_endpoint,
         "six-step zero boundary endpoint"
+    );
+    let right_arg = app(app(a.clone(), app(tower(1), a.clone())), zero_tail.clone());
+    let mut after_iterator_args = vec![right_arg];
+    after_iterator_args.extend(expected_args);
+    let expected_after_iterator = apply(
+        app(
+            app(a.clone(), zero_tail.clone()),
+            app(app(tower(0), a.clone()), zero_tail),
+        ),
+        after_iterator_args,
+    );
+    assert_eq!(
+        reduce_exactly(endpoint.clone(), 2),
+        expected_after_iterator,
+        "two-step leading positive tower invocation"
     );
 
     let is_positive_macro = |term: &Expr| {
@@ -2055,36 +2072,88 @@ fn terminal_zero_boundary_probe() {
     };
 
     let mut state = endpoint;
-    let mut trace = Vec::new();
+    let initial_leaves = leaves(&state);
+    let mut addresses = Vec::new();
+    let mut leaf_deltas = Vec::new();
+    let mut spine_arities = Vec::new();
     let mut macro_returns = 0usize;
     let mut seen = std::collections::HashSet::new();
     seen.insert(state.clone());
     let mut cycle_at = None;
+    let mut normal_form = false;
     for step in 0..128 {
         if is_positive_macro(&state) {
             macro_returns += 1;
         }
         let Some((next, address)) = lo_step_with_address(&state) else {
-            trace.push(format!("{step}:NF"));
+            normal_form = true;
             break;
         };
-        trace.push(format!(
-            "{step}:{address}:{}:{}",
-            spine_arguments(&state).len(),
-            leaves(&state)
-        ));
+        addresses.push(address);
+        spine_arities.push(spine_arguments(&state).len());
+        let previous_leaves = leaves(&state);
         state = next;
+        leaf_deltas.push(leaves(&state) - previous_leaves);
         if !seen.insert(state.clone()) {
             cycle_at = Some(step + 1);
             break;
         }
     }
+    let first_addresses: Vec<_> = addresses.iter().take(16).collect();
+    let last_addresses: Vec<_> = addresses.iter().rev().take(8).rev().collect();
+    let minimum_spine = spine_arities.iter().min().copied().unwrap_or_default();
+    let maximum_spine = spine_arities.iter().max().copied().unwrap_or_default();
+    let delta_prefix = &leaf_deltas[..leaf_deltas.len().min(32)];
+    let delta_period = (1..=leaf_deltas.len().min(32)).find(|period| {
+        leaf_deltas
+            .iter()
+            .enumerate()
+            .all(|(index, delta)| *delta == leaf_deltas[index % period])
+    });
     println!(
-        "terminal_zero_boundary\tboundary_steps=6\tpost_boundary_steps={}\tpost_boundary_trace={:?}\tpositive_macro_prefix_hits={macro_returns}\texact_state_cycle_at={cycle_at:?}\tfinal_spine_arity={}\tfinal_leaves={}",
-        trace.len(),
-        trace,
-        spine_arguments(&state).len(),
-        leaves(&state)
+        "terminal_zero_boundary\tcase={label}\tsuffix_length={}\tboundary_steps=6\tpost_boundary_steps={}\tfirst_addresses={first_addresses:?}\tlast_addresses={last_addresses:?}\tleaf_deltas_first32={delta_prefix:?}\tdelta_period_up_to32={delta_period:?}\tspine_arity_range={minimum_spine}..{maximum_spine}\tpositive_macro_prefix_hits={macro_returns}\texact_state_cycle_at={cycle_at:?}\tnormal_form={normal_form}\tleaves={initial_leaves}->{}\tfinal_spine_arity={}",
+        suffix.len(),
+        addresses.len(),
+        leaves(&state),
+        spine_arguments(&state).len()
+    );
+    addresses.into_iter().zip(leaf_deltas).collect()
+}
+
+fn terminal_zero_boundary_probe() {
+    let x0 = Expr::Var(45);
+    let a0 = app(b(), x0.clone());
+    let history_trace = terminal_zero_boundary_trace_case(
+        "inert_x_record_suffix",
+        x0.clone(),
+        terminal_runtime_record(1, &a0, &x0),
+    );
+    let empty_trace = terminal_zero_boundary_trace_case("inert_x_empty_suffix", x0.clone(), vec![]);
+    let one_suffix_trace =
+        terminal_zero_boundary_trace_case("inert_x_one_suffix", x0.clone(), vec![Expr::Var(80)]);
+    assert_eq!(
+        history_trace,
+        empty_trace
+            .iter()
+            .map(|(address, delta)| (format!("LLL{address}"), *delta))
+            .collect::<Vec<_>>(),
+        "three retained suffix terms only prefix the selected path by LLL"
+    );
+    assert_eq!(
+        one_suffix_trace,
+        empty_trace
+            .iter()
+            .map(|(address, delta)| (format!("L{address}"), *delta))
+            .collect::<Vec<_>>(),
+        "one retained suffix term only prefixes the selected path by L"
+    );
+    println!(
+        "terminal_zero_boundary_suffix_law\t128_step_paths_and_leaf_deltas_match\tshifts=LLL,L"
+    );
+    terminal_zero_boundary_trace_case(
+        "reducible_payload_one_suffix",
+        app(Expr::S, Expr::Var(49)),
+        vec![Expr::Var(81)],
     );
 }
 

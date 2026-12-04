@@ -769,3 +769,31 @@ stable schema emerges.
 
 Reproduce only this probe (without rerunning the other terminal matrix) with
 `CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml -- --zero-boundary-only`.
+
+### First continuation after the zero boundary
+
+The new theorem `terminalZeroMacro_boundary_positive_iterator_lo` formalizes
+the next two LO contractions in the boundary residual. Its leading
+`(T_1 a) tail` call becomes `(a tail) ((T_0 a) tail)` while the other active
+argument and all history/caller suffix terms remain applied. Together with
+`terminalZeroMacro_boundary_lo`, this fixes the first eight contractions
+from the level-zero macro for every payload `x` and suffix. The composition
+is also an explicit theorem, `terminalZeroMacro_eight_step_lo`. Both new
+theorem audits are `[propext, Quot.sound]`; pinned local Lean compilation
+succeeds without `sorryAx` or `Classical.choice`.
+
+The Rust probe asserts these exact eight contractions in each of four 128-step
+cases. For inert-variable payloads, suffix lengths 0, 1, and the three-term
+history suffix produce identical per-step leaf increments and redex addresses
+that differ only by `L` prefixes equal to the suffix lengths. The complete
+128-increment vector for each such case has no period at most 32. This is an
+exact finite comparison, not a proof of a nonperiodic infinite orbit. The
+S-headed payload `S v49` has a different profile (spine arity range 8--13 and
+final leaf count 1,073 versus 1,062 for the three-record inert case), showing
+that the inert trace signature does not extend to arbitrary payloads. All four
+traces stay active through 128 steps and avoid the tested positive-macro
+prefixes at levels 0--32; that finite exclusion is route-specific.
+
+The detailed cached output is ignored at
+`.workspace/b06-zero-boundary-variants-128.log`. Reproduction command is the
+isolated command above; it skips the broader terminal-stage matrix.

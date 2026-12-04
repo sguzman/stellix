@@ -362,6 +362,78 @@ theorem terminalZeroMacro_boundary_lo (x : Tpl) (suffix : List Tpl) :
 
 #print axioms terminalZeroMacro_boundary_lo
 
+/-- The zero-boundary residual's leading positive tower invocation consumes
+two further strict-LO contractions; all history and caller arguments remain
+to its right. -/
+theorem terminalZeroMacro_boundary_positive_iterator_lo (x : Tpl)
+    (suffix : List Tpl) :
+    let a := app B x
+    let t1a := app (tower 1) a
+    let tail := towerZeroIteratorTail a t1a
+    let z := app (app (tower 0) a) (app (app (tower 0) a) t1a)
+    let recordMiddle := app (app x (app (app (tower 0) a) t1a)) z
+    let v := app (app x t1a) (app (app (tower 0) a) t1a)
+    let rightArg := app (app a t1a) tail
+    LOSteps
+      (applyLOArguments
+        (app (app t1a tail) rightArg)
+        (z :: recordMiddle :: v :: suffix))
+      (applyLOArguments
+        (app (app a tail) (app (app (tower 0) a) tail))
+        (rightArg :: z :: recordMiddle :: v :: suffix)) := by
+  dsimp
+  let a := app B x
+  let t1a := app (tower 1) a
+  let tail := towerZeroIteratorTail a t1a
+  let z := app (app (tower 0) a) (app (app (tower 0) a) t1a)
+  let recordMiddle := app (app x (app (app (tower 0) a) t1a)) z
+  let v := app (app x t1a) (app (app (tower 0) a) t1a)
+  let rightArg := app (app a t1a) tail
+  let middle := app (app (app s a) (app (tower 0) a)) tail
+  let predecessor := app (app (tower 0) a) tail
+  have hfirst :
+      LOStep (app (app (app (app s s) (tower 0)) a) tail) middle := by
+    apply LOStep.left tail
+    · intro u w r h
+      simp at h
+    · exact LOStep.root s (tower 0) a
+  have hfirstArgs : 3 ≤ (spineArgs (app t1a tail)).length := by
+    simp [t1a, spineArgs, tower, B]
+  let trailing := rightArg :: z :: recordMiddle :: v :: suffix
+  have hfirst' := loSteps_lift_over_argument_suffix hfirst hfirstArgs trailing
+  have hsecond : LOStep middle (app (app a tail) predecessor) :=
+    LOStep.root a (app (tower 0) a) tail
+  have hmiddleArgs : 3 ≤ (spineArgs middle).length := by
+    simp [middle, spineArgs]
+  have hsecond' := loSteps_lift_over_argument_suffix hsecond hmiddleArgs trailing
+  simpa [applyLOArguments, a, t1a, tail, z, recordMiddle, v, rightArg,
+    middle, predecessor, trailing, tower, B, List.cons_append] using
+      loSteps_trans hfirst' hsecond'
+
+#print axioms terminalZeroMacro_boundary_positive_iterator_lo
+
+/-- Combine the zero-boundary macro path and its leading positive iterator
+peel into one exact eight-step theorem. -/
+theorem terminalZeroMacro_eight_step_lo (x : Tpl) (suffix : List Tpl) :
+    let a := app B x
+    let t1a := app (tower 1) a
+    let tail := towerZeroIteratorTail a t1a
+    let cell := app (app (tower 0) a) t1a
+    let z := app (app (tower 0) a) cell
+    let recordMiddle := app (app x cell) z
+    let v := app (app x t1a) cell
+    let rightArg := app (app a t1a) tail
+    LOSteps (terminalPositiveMacroState 0 x suffix)
+      (applyLOArguments
+        (app (app a tail) (app (app (tower 0) a) tail))
+        (rightArg :: z :: recordMiddle :: v :: suffix)) := by
+  dsimp
+  exact loSteps_trans
+    (terminalZeroMacro_boundary_lo x suffix)
+    (terminalZeroMacro_boundary_positive_iterator_lo x suffix)
+
+#print axioms terminalZeroMacro_eight_step_lo
+
 theorem terminalSpineArgs_applyLOArguments (term : Tpl)
     (suffix : List Tpl) :
     spineArgs (applyLOArguments term suffix) = spineArgs term ++ suffix := by

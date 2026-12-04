@@ -262,6 +262,7 @@ $v_i=x(T_1a)C_i$. Rust asserts this finite schema; no Lean theorem yet
 connects the terminal traces to it, and the earlier fixed-state abstraction
 already fails at $i=1$.
 
+\clearpage
 \paragraph{Positive terminal decrement.}
 There is now a separate kernel-verified positive terminal decrement. Let
 $a=Bx$, $C_k=T_k a(T_1a)$, and
@@ -286,6 +287,30 @@ Lean axiom audit is $[\mathrm{propext},\mathrm{Quot.sound}]$. The convention
 $a=Bx$ is essential to this theorem as stated: an earlier empirical test with
 unrelated $a,x$ failed. This result does not supply the zero-boundary
 transition, a decoded branch, a closed machine, or universality.
+
+At the zero boundary, put $C_0=T_0a(T_1a)$ and
+$U=a(Ba)(T_1a)$. Six selected LO contractions give
+\[
+\begin{aligned}
+  M_{0,x}(\sigma)&\longrightarrow_{\mathrm{LO}}^6
+  (T_1a\,U)(a(T_1a)U)\,(T_0aC_0)\,(xC_0(T_0aC_0))\\
+  &\qquad (x(T_1a)C_0)\,\sigma.
+\end{aligned}
+\]
+The leading positive tower invocation consumes two more contractions:
+\[
+  (T_1a\,U)(a(T_1a)U)\,\rho
+  \longrightarrow_{\mathrm{LO}}^2
+  (aU)(T_0aU)(a(T_1a)U)\,\rho,
+\]
+where $\rho$ is the three-term history followed by the arbitrary caller
+suffix. Lean proves both paths for every $x$ and suffix; each audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. Rust checks the exact eight-step
+endpoint in four bounded payload/suffix cases. For an inert-variable payload,
+the next 128 redex addresses and leaf increments are invariant under these
+three tested suffix lengths, with one left turn prefixed per added argument.
+A tested S-headed payload has a different trace profile. These finite traces
+do not prove divergence, a readout, or a closed transition system.
 
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.

@@ -496,3 +496,20 @@ establish divergence or global non-reentry. Next compare distinct payloads
 and suffixes, then extract a recurrence from the nested right-argument path
 for a possible Lean step theorem. No universality or conditional dispatch
 claim follows.
+
+### B06 follow-on — zero-boundary iterator continuation — 2026-12-04
+
+Added `terminalZeroMacro_boundary_positive_iterator_lo` and its composition
+`terminalZeroMacro_eight_step_lo`: a kernel-checked two-step LO continuation
+of the zero-boundary residual to
+`(a tail) ((T_0 a) tail)` with the other active argument and arbitrary suffix
+retained. Audit `[propext, Quot.sound]`; pinned local Lean compile passed.
+The isolated Rust probe asserts the six-step boundary plus these two steps,
+then traces 128 further LO contractions in four payload/suffix cases. For
+inert-variable payloads, suffix lengths 0, 1, and 3 give identical leaf-delta
+vectors and exact redex-address paths shifted left by the suffix length. A
+synthetic `S`-headed payload breaks that profile, so no universal recurrence
+is inferred. No case normalized, repeated an exact state, or matched the
+tested active-macro prefix levels 0--32 in 128 steps. Next derive the inert
+orbit's exact state recurrence and formalize its transition; use the distinct
+payload trace as a counterexample to overgeneralization.
