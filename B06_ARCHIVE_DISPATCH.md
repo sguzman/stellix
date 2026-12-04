@@ -500,7 +500,11 @@ runtime samples (seeds 3–5, remaining levels 1–3) and for 40 synthetic cases
 (remaining levels 1–5, two payloads satisfying `a=B x`, four suffixes).
 The seed-5 trace also checks the record list at elapsed stages 3–6; at the
 zero boundary the leading `T_0 a C_1` term is consumed, so that boundary needs
-its own rule.
+its own rule. The eight strict-LO redex addresses are also asserted. The
+empty-suffix trace is `[L, LLLL, LLL, LLLL, LLL, LLLLL, LLLL, LLLLL]`; for
+each tested suffix of length `m`, every address is prefixed by exactly `m`
+left turns. Thus the observed address changes track suffix nesting and do not
+vary with the tested payload or active level.
 
 This is experimental evidence only. In particular, the arbitrary-payload
 claim is unsupported: the first synthetic probe with unrelated `a` and `x`
@@ -509,9 +513,11 @@ for this macro or its boundary has been added. The latest pinned local run used
 `nix develop .#search` with `--terminal-stage-only`; it passed along with
 `rustfmt --check`. Its ignored output is
 `.workspace/b06-fixed-seed-matrix.log` in the active worktree. The next target
-is a Lean proof of the positive eight-step macro under that calling convention,
-then a separate exact zero-boundary transition. Neither is a universal
-dispatcher or computational universality result.
+is a Lean proof of the empty-suffix positive eight-step macro under that
+calling convention, followed by a multi-step LO context-lifting proof for the
+measured suffix schedule and a separate exact zero-boundary transition. The
+existing single-step suffix lemma is not enough by itself. Neither is a
+universal dispatcher or computational universality result.
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
 environment:

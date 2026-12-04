@@ -371,6 +371,21 @@ requirement is a raw two-parameter runtime schema and a proved LO recurrence
 within a fixed-seed run. No terminal increment or universality claim is
 proved by this update.
 
+### B06 follow-on — positive terminal macro address law — 2026-12-04
+
+The fixed-seed runtime family now has exact eight-step target assertions for
+positive remaining levels 1–3 in sampled seeds 3–5. Synthetic checks cover 40
+cases at levels 1–5, two payloads with `a=B x`, and four suffix lists. In
+addition to endpoint equality, Rust now asserts the selected LO addresses:
+empty suffix gives `[L, LLLL, LLL, LLLL, LLL, LLLLL, LLLL, LLLLL]`, and a
+suffix of length `m` prefixes every address by `m` left turns. This resolves
+the apparent address-trace variation from the first probe as a suffix-depth
+effect. Pinned local Rust and formatting checks passed; no Lean theorem has
+yet been added. Next prove the core path for empty suffix, then a multi-step
+left-context lifting lemma matching the exact address schedule, before
+handling the separate zero boundary. These remain bounded/candidate results,
+not a dispatcher or universality proof.
+
 ## Starting instructions for Codex
 
 Owner clarification 2026-12-01: replace the previous paused goal with the full universality portfolio. Local Nix/Rust/Lean verification is the primary iteration gate; use existing content-keyed local caches and memory-bounded compilation. Commit durable local test and axiom evidence, push checkpoints, and verify SHA. GitHub Actions is optional supplementary verification, not a routine waiting/polling gate. See AGENTS.md for the scoped policy. Initial Frontier14 PDF delivery is complete and independent review is nonblocking.

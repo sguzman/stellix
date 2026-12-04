@@ -2435,24 +2435,38 @@ fn terminal_positive_macro_probe() {
         vec![app(Expr::S, Expr::S), tower(1), Expr::Var(89)],
     ];
     let mut cases = 0;
+    let base_addresses = ["L", "LLLL", "LLL", "LLLL", "LLL", "LLLLL", "LLLL", "LLLLL"];
     for remaining in 1..=5 {
         for (payload_name, a, x) in &payloads {
             for suffix in &suffixes {
                 let suffix = suffix.clone();
                 let mut state = terminal_positive_macro_state(remaining, a, x, suffix.clone());
+                let mut addresses = Vec::new();
                 for _ in 0..8 {
-                    state = lo_step(&state).expect("terminal positive macro continues");
+                    let (next, address) =
+                        lo_step_with_address(&state).expect("terminal positive macro continues");
+                    state = next;
+                    addresses.push(address);
                 }
                 assert_eq!(
                     state,
-                    terminal_positive_macro_target(remaining, a, x, suffix),
+                    terminal_positive_macro_target(remaining, a, x, suffix.clone()),
                     "positive terminal macro remaining={remaining}, payload={payload_name}"
+                );
+                let left_prefix = "L".repeat(suffix.len());
+                let expected_addresses: Vec<String> = base_addresses
+                    .iter()
+                    .map(|address| format!("{left_prefix}{address}"))
+                    .collect();
+                assert_eq!(
+                    addresses, expected_addresses,
+                    "positive terminal macro LO addresses remaining={remaining}, payload={payload_name}, suffix={suffix:?}"
                 );
                 cases += 1;
             }
         }
     }
-    println!("terminal_positive_macro_arbitrary_suffix\tcases={cases}\tremaining=1..5\tpayloads=2");
+    println!("terminal_positive_macro_arbitrary_suffix\tcases={cases}\tremaining=1..5\tpayloads=2\taddress_rule=prefix_left_by_suffix_length");
 }
 
 /// Generate only the B06 control grammar needed to challenge the redex-depth
