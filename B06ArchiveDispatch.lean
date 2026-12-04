@@ -149,6 +149,46 @@ theorem archiveTower_positive_iterator_suffix_lo (k : Nat)
   simpa [applyLOArguments, middle] using
     loSteps_trans hfirstSuffix hsecondSuffix
 
+/-- Iterate the native two-argument S term `B = S S` over an arbitrary base.
+Every positive layer peels in two exact LO contractions, with an arbitrary
+external suffix retained. -/
+def bIter : Nat → Tpl → Tpl
+  | 0, base => base
+  | k + 1, base => app B (bIter k base)
+
+theorem bIter_positive_iterator_suffix_lo (k : Nat) (base step seed : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (app (bIter (k + 1) base) step) seed) suffix)
+      (applyLOArguments
+        (app (app step seed) (app (app (bIter k base) step) seed)) suffix) := by
+  let middle := app (app (app s step) (app (bIter k base) step)) seed
+  have hfirst :
+      LOStep (app (app (bIter (k + 1) base) step) seed) middle := by
+    change LOStep
+      (app (app (app (app s s) (bIter k base)) step) seed) middle
+    dsimp [middle]
+    apply LOStep.left seed
+    · intro x y z h
+      simp at h
+    · exact LOStep.root s (bIter k base) step
+  have hfirstArgs :
+      3 ≤ (spineArgs (app (app (bIter (k + 1) base) step) seed)).length := by
+    simp [bIter, B, spineArgs]
+  have hfirstSuffix :=
+    loSteps_lift_over_argument_suffix hfirst hfirstArgs suffix
+  have hsecond : LOStep middle
+      (app (app step seed) (app (app (bIter k base) step) seed)) := by
+    exact LOStep.root step (app (bIter k base) step) seed
+  have hsecondArgs : 3 ≤ (spineArgs middle).length := by
+    simp [middle, spineArgs]
+  have hsecondSuffix :=
+    loSteps_lift_over_argument_suffix hsecond hsecondArgs suffix
+  simpa [applyLOArguments, middle] using
+    loSteps_trans hfirstSuffix hsecondSuffix
+
+#print axioms bIter_positive_iterator_suffix_lo
+
 /-- The positive second counter iteration uses the relayed payload as its
 step and leaves every outer argument available after the recursive result. -/
 theorem archiveActive_positive_iterator_suffix_lo (k : Nat)
@@ -349,6 +389,120 @@ theorem archiveQueue_tower_countdown_lo (q : Tpl) (n : Nat)
       have h := loSteps_trans hfirst hrest
       simpa [x, y, a, oldCell, z, w, v, B, applyLOArguments,
         archiveQueueTowerCellHistory, List.append_assoc] using h
+
+/-- The same selected-path decrement works for a unary B-iterator over any
+base term, not only the fixed tower base `T_0`. -/
+theorem archiveQueue_base_cell_decrement_lo (q base : Tpl) (k : Nat)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let oldCell := app (app (bIter (k + 1) base) a) y
+    let newCell := app (app (bIter k base) a) y
+    let z := app (app (tower 0) x) oldCell
+    let w := app (app q oldCell) z
+    let v := app (app x y) oldCell
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (oldCell :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (newCell :: z :: w :: v :: suffix)) := by
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let oldCell := app (app (bIter (k + 1) base) a) y
+  let newCell := app (app (bIter k base) a) y
+  let z := app (app (tower 0) x) oldCell
+  let w := app (app q oldCell) z
+  let v := app (app x y) oldCell
+  have hdispatch := archiveQueue_cell_dispatch_prefix_lo q oldCell suffix
+  have hdecrement := bIter_positive_iterator_suffix_lo k base a y
+    (z :: w :: v :: suffix)
+  simpa [x, y, a, oldCell, newCell, z, w, v, bIter, B,
+    applyLOArguments, List.append_assoc] using loSteps_trans hdispatch hdecrement
+
+/-- Accumulate arbitrary-base B-iterator cell decrements, retaining every
+dispatch record and the caller's suffix exactly. -/
+def archiveQueueBaseCellHistory (q x y base : Tpl) : Nat → List Tpl
+  | 0 => []
+  | k + 1 =>
+      let a := app B x
+      let cell := app (app (bIter (k + 1) base) a) y
+      let z := app (app (tower 0) x) cell
+      let w := app (app q cell) z
+      let v := app (app x y) cell
+      archiveQueueBaseCellHistory q x y base k ++ [z, w, v]
+
+/-- The arbitrary-base counter cell reaches its base instance, retaining all
+generated records in exact strict-LO order. -/
+theorem archiveQueue_base_cell_countdown_lo (q base : Tpl) (n : Nat)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let initialCell := app (app (bIter (n + 1) base) a) y
+    let baseCell := app (app base a) y
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (initialCell :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (baseCell :: archiveQueueBaseCellHistory q x y base (n + 1) ++ suffix)) := by
+  induction n generalizing suffix with
+  | zero =>
+      simpa [B, bIter, applyLOArguments, archiveQueueBaseCellHistory] using
+        archiveQueue_base_cell_decrement_lo q base 0 suffix
+  | succ n ih =>
+      let x := app B q
+      let y := app (tower 1) x
+      let a := app B x
+      let oldCell := app (app (bIter (n + 2) base) a) y
+      let z := app (app (tower 0) x) oldCell
+      let w := app (app q oldCell) z
+      let v := app (app x y) oldCell
+      have hfirst :
+          LOSteps
+            (applyLOArguments (app (app (app s s) x) y)
+              (oldCell :: suffix))
+            (applyLOArguments (app (app (app s s) x) y)
+              (app (app (bIter (n + 1) base) a) y :: z :: w :: v :: suffix)) := by
+        simpa [x, y, a, oldCell, z, w, v, B, bIter,
+          applyLOArguments, Nat.add_assoc] using
+            archiveQueue_base_cell_decrement_lo q base (n + 1) suffix
+      have hrest := ih (z :: w :: v :: suffix)
+      simpa [x, y, a, oldCell, z, w, v, B, bIter,
+        archiveQueueBaseCellHistory, applyLOArguments,
+        Nat.add_assoc, List.append_assoc] using loSteps_trans hfirst hrest
+
+#print axioms archiveQueue_base_cell_decrement_lo
+#print axioms archiveQueue_base_cell_countdown_lo
+
+/-- Instantiate the arbitrary-base countdown at the exact first-return
+shape observed for `q₀ = S (T_i) T_1`: three B-prefix levels in the active
+cell drain while the outer control `B (B q₀)` stays fixed. -/
+theorem archiveQueue_tower_pair_cell_countdown_lo (i : Nat)
+    (suffix : List Tpl) :
+    let base := app (app s (tower i)) (tower 1)
+    let q := app B (app B base)
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let initialCell := app (app (bIter 3 base) a) y
+    let baseCell := app (app base a) y
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y)
+        (initialCell :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (baseCell :: archiveQueueBaseCellHistory q x y base 3 ++ suffix)) := by
+  dsimp only
+  let base := app (app s (tower i)) (tower 1)
+  let q := app B (app B base)
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let initialCell := app (app (bIter 3 base) a) y
+  let baseCell := app (app base a) y
+  simpa [base, q, x, y, a, initialCell, baseCell, B, bIter,
+    applyLOArguments] using archiveQueue_base_cell_countdown_lo q base 2 suffix
+
+#print axioms archiveQueue_tower_pair_cell_countdown_lo
 
 /-- The first contraction after the generic queue dispatch unfolds the
 zero-index cell `C_0 = T_0 (B X) (T_1 X)`. It exposes two copies of `B (B X)`
@@ -1605,6 +1759,75 @@ theorem archiveQueue_two_argument_S_control_post_handoff_sixteen_lo
     (y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist) (by simp [q, spineHead]) hargs
 
 #print axioms archiveQueue_two_argument_S_control_post_handoff_sixteen_lo
+
+/-- The zero-cell dispatcher with control `S c d` reaches the exact
+two-argument-control residual after 32 strict-LO contractions: fifteen to the
+handoff, its explicit next step, then the sixteen-step arbitrary-queue prefix.
+This theorem makes the empirical return-search start state explicit. -/
+theorem archiveQueue_zero_cell_two_argument_control_endpoint_32_lo
+    (c d : Tpl) (suffix : List Tpl) :
+    let q := app (app s c) d
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y)
+        (zeroCell :: suffix))
+      (applyLOArguments (app (app c p) (app d p))
+        (y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let q := app (app s c) d
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have hhandoff := archiveQueue_zero_cell_control_handoff_lo q suffix
+  have hnext := archiveQueue_zero_cell_control_handoff_next_lo q suffix
+  have hprefix := archiveQueue_two_argument_S_control_post_handoff_sixteen_lo
+    c d suffix
+  simpa [q, x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, qUV1, qpy, py, v2, qv2, hist, B, tower,
+    applyLOArguments, List.append_assoc] using
+      loSteps_trans hhandoff (loSteps_trans hnext hprefix)
+
+#print axioms archiveQueue_zero_cell_two_argument_control_endpoint_32_lo
 /-- Applying two arguments to any S-headed control with at least one stored
 spine argument exposes an S redex somewhere along that control's left spine.
 The location is determined by the control's spine length; whether this local

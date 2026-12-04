@@ -542,3 +542,83 @@ no repeated transition, closed state grammar, zero/nonzero Minsky dispatcher,
 or computational universality follows. Next derive those exact identities,
 check them across the sampled family, and formalize the first return only if
 the formulas survive. Do not start Frontier15.
+
+## Exact first-return shapes and second tower probe — 2026-12-04
+
+The Rust probe now asserts exact trees at the first parsed return for
+`q_i=S T_i T_1`. The return control is `q'=B(B q_i)` and the cell is exactly
+`X' A' Y'`, where `X'=B q'`, `A'=B X'`, and `Y'=T_1 X'`. These identities
+pass for each `i=0..8` and sampled indices 16, 32, 40, 48, 56, 64. The first
+return time `8i+3` was observed for every `i=0..32` across the earlier full
+extension and the current run, and also at 40, 48, 56, 64. Do not read this
+finite fit as an all-index theorem.
+
+For follow-up returns, exact Rust assertions check that if the parsed q is
+unchanged it remains unchanged, and when it changes the next q is `B q` and
+the cell is rebuilt to `X A Y` for that new q. On sampled initial indices
+0, 1, 8, 16, and 32, the observed q-changing return positions (counting from
+the first return as index zero) are 4, 9, 15, and 22; their intervening
+selected-LO costs are respectively `8i+10` for each fixed initial `i`.
+These timings are observations; the probe asserts tree identities, not the
+timing formula or triangular spacing. The i=32 trajectory reaches the
+250,000-leaf cap after 23 parsed returns.
+
+A separate bounded screen extends the second tower argument: for 15 controls
+`S T_i T_j` with `i=0..4`, `j=2..4`, no parsed dispatcher return occurs
+through 512 additional strict-LO contractions after the common 32-step
+prefix. State sizes are 35,165--45,199 leaves, below the 250,000 cap. This
+does not establish non-return, a second-counter zero test, or impossibility
+of other decoders.
+
+The experiment's starting point is now formalized by
+`archiveQueue_zero_cell_two_argument_control_endpoint_32_lo`. It composes the
+15-step handoff, the exact 16th contraction, and the 16-step exact endpoint
+specialization into one 32-step `LOSteps` theorem, for arbitrary stored
+arguments `c,d` and arbitrary caller suffix. Its Lean audit is
+`[propext, Quot.sound]`, with no `sorryAx`. Taking `c=T_i,d=T_1` gives the
+term from which the Rust re-entry scan begins; this does not formalize any
+subsequent return.
+
+Reproduction: from the repository root run
+`CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml`.
+The targeted `rustfmt --check` passed. The pinned Lean compile command is
+recorded in the prior sections of this dossier; the new theorem's audit is
+in `/tmp/b06-32step-lean.log` for this local run.
+
+The new focused literature search found no separate new project or public
+adjudication. Forage409's November 26 post and November 28 v2 update are still
+the relevant claims; the official challenge page still accepts submissions
+until a satisfactory solution is achieved. These sources do not validate the
+local candidate formulas or settle prize scope. See the dated watch entry for
+the source links.
+
+## Arbitrary-base cell countdown and terminal increment — 2026-12-04
+
+The tower-specific queue-cell countdown is generalized in Lean. `bIter n u`
+is the n-fold B-prefix on arbitrary base `u`. The theorem
+`bIter_positive_iterator_suffix_lo` gives the exact two-step positive-layer
+contraction while retaining any suffix. `archiveQueue_base_cell_decrement_lo`
+combines it with the six-step queue interface to decrement a cell
+`bIter (k+1) base A Y` to `bIter k base A Y` in eight strict-LO contractions;
+`archiveQueue_base_cell_countdown_lo` composes every positive decrement and
+retains all history. The specialization
+`archiveQueue_tower_pair_cell_countdown_lo` starts at outer q `B(B q₀)` and
+cell `B³ q₀ A Y`, where `q₀=S T_i T_1` and A,Y are formed from outer q. It
+proves the three-level B-prefix drains to `q₀ A Y` while the outer q is fixed.
+All four axiom audits are `[propext, Quot.sound]`, with no
+`Classical.choice` or `sorryAx`; the pinned Lean compile passed.
+
+The terminal state was isolated in a bounded Rust probe. For all `i=0..8`
+and outer depths `m=2,3,4`, starting from queue control `B^m q₀` and cell
+`q₀ A Y`, the first parser-matched return occurs after `8i+10` LO steps. The
+probe asserts exact output control `Bq` and the rebuilt cell `X A Y`; all 27
+cases pass below the 250,000-leaf cap. This is not a general theorem. The
+combined pattern suggests a nested unary B-prefix clock that increments its
+outer q after the cell drains. It has no demonstrated decrement branch,
+input-dependent control flow, halting test, or universal readout.
+
+Next record the internal terminal trace, prove the `8i+10` macro by induction
+on i with arbitrary suffix, and compose it with the formal 32-step start
+endpoint. Then test whether any other fixed cell reaches a contrasting
+continuation. The full Rust reproduction command is the one in the preceding
+section; its successful output for this run is `/tmp/b06-terminal-macro.log`.

@@ -214,6 +214,41 @@ No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.
 
+For $q_i=ST_iT_1$, bounded Rust traces after the 32-step dispatch prefix
+return to the same queue-dispatch parser. The first returned control is
+$q'=B(Bq_i)$, with cell $X'A'Y'$, where $X'=Bq'$, $A'=BX'$, and
+$Y'=T_1X'$. Exact tree assertions check all $i=0,\ldots,8$ and the sampled
+indices $16,32,40,48,56,64$. The first-return delay $8i+3$ was observed
+through $i=32$ and at the four larger samples; this is not an all-index
+theorem. At later parsed returns, sampled paths either retain $q$ or replace
+it by $Bq$ and rebuild the same cell. In the $i=0,1,8,16$ samples, q-changing
+return positions after the initial return are $4,9,15,22$; at $i=32$ the
+250,000-leaf cap is reached after 23 returns. A separate 15-input screen with
+controls $ST_iT_j$, $i=0,\ldots,4$, $j=2,\ldots,4$, finds no return to this
+parser within 512 additional contractions; this is only a bounded,
+grammar-dependent negative result. No counter semantics, zero test, closed
+machine, or universality follows from these experiments.
+
+The search start is kernel-formalized: for any two stored control arguments
+and any suffix, Lean composes the handoff, the next contraction, and the
+arity-specific endpoint into 32 exact strict-LO contractions. The theorem
+audits to $[\mathrm{propext},\mathrm{Quot.sound}]$. It proves the experiment's
+starting point, not the later first-return formula.
+
+The q-preserving part of the observed orbit is covered by a stronger generic
+Lean lemma. Replacing the fixed tower base by any term $u$, the queue cell
+$B^{k+1}u,A,Y$ decrements to $B^ku,A,Y$ in eight exact strict-LO steps,
+retaining the three generated history terms. Induction composes the countdown
+for every index and suffix. At the observed first return, $q_0=ST_iT_1$, the
+outer control is $B^2q_0$ and the cell is $B^3q_0,A,Y$; Lean proves that
+this cell drains to $q_0 A Y$ while q stays fixed.
+
+The remaining terminal stage is currently experimental. For $i=0,\ldots,8$
+and outer prefix depths $m=2,3,4$, Rust finds the first return from the cell
+$q_0 A Y$ after $8i+10$ contractions, with q changed to $Bq$ and the active
+cell rebuilt. This is a bounded nested-counter candidate, not a proved
+induction, zero/nonzero instruction, or universal machine.
+
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 

@@ -1,5 +1,39 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 checkpoint — 2026-12-04 — exact return grammar and second-tower screen
+
+Local Rust exact-tree assertions verify the first-return formula for
+`q_i=S T_i T_1`: `q'=B(B q_i)` and cell `X'A'Y'` with
+`X'=Bq'`, `A'=BX'`, `Y'=T_1X'`. Checks cover `i=0..8` and selected
+`i=16,32,40,48,56,64`. First-return delay `8i+3` was observed through all
+`i=0..32`, plus 40, 48, 56, 64. Follow-up assertions verify every observed
+q change is `q -> Bq` and rebuilds the exact cell, on sampled `i=0,1,8,16,32`.
+The q-change positions 4, 9, 15, 22 and per-change time `8i+10` are bounded
+observations, not yet asserted or proved. At `i=32`, the 250,000-leaf cap
+stops the trace after 23 parsed returns. A 512-step, 15-input `j=2..4`,
+`i=0..4` screen found no parser-matched queue return after the 32-step prefix;
+it does not exclude later returns or other decoders. Next explain the cell
+stages and derive the transition-count recurrence, then formalize the
+first-return family. Universality remains open; no Frontier15.
+
+The Rust experiment's common start has also been formalized as
+`archiveQueue_zero_cell_two_argument_control_endpoint_32_lo`: for arbitrary
+stored arguments and suffix, Lean composes the 15-step handoff, exact next
+step, and 16-step arity endpoint into 32 exact strict-LO contractions. The
+local audit is `[propext, Quot.sound]`; this validates the chosen search
+starting state only, not the subsequent re-entry path.
+
+Formalized the q-preserving stage for arbitrary bases: a generic B-iterator
+cell decrements one B layer in eight LO steps and can be iterated to its base
+with exact history/suffix retention. The tower-pair specialization drains
+`B^3 q₀ A Y` to `q₀ A Y` for `q₀=S T_i T_1` at fixed outer control
+`B²q₀`; all new audits are `[propext, Quot.sound]`. The separate terminal
+Rust probe then tests 27 combinations `i=0..8`, outer depth 2--4: each
+returns for the first time at `8i+10` steps with q increment `q -> Bq` and
+the exact rebuilt cell. This terminal formula is empirical over the listed
+cases; no general proof or conditional instruction follows. Next formalize
+that macro inductively and compose it with the 32-step endpoint.
+
 ### B06 checkpoint — 2026-12-04 — arity specializations and re-entry family
 
 Added exact 16-step endpoint specializations for S-headed controls with zero,

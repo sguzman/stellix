@@ -552,6 +552,22 @@ fn archive_counter_cell_decomposition(cell: &Expr) -> Option<(usize, Expr, Expr)
     })
 }
 
+fn b_iter(level: usize, base: Expr) -> Expr {
+    (0..level).fold(base, |term, _| app(b(), term))
+}
+
+fn queue_cell_components(q: &Expr) -> (Expr, Expr, Expr) {
+    let x = app(b(), q.clone());
+    let a = app(b(), x.clone());
+    let y = app(tower(1), x.clone());
+    (x, a, y)
+}
+
+fn expected_queue_cell(q: &Expr) -> Expr {
+    let (x, a, y) = queue_cell_components(q);
+    apply(app(x, a), [y])
+}
+
 fn bounded_dispatch_closure_probe() {
     let alphabet = [
         ("S", Expr::S),
@@ -1478,6 +1494,10 @@ fn zero_cell_tower_pair_reentry_probe() {
 
             let mut previous_q: Option<Expr> = None;
             let mut previous_cell: Option<Expr> = None;
+            let mut active_a: Option<Expr> = None;
+            let mut active_y: Option<Expr> = None;
+            let mut outer_b_depth = 0usize;
+            let mut cell_b_depth = 0usize;
             let mut found_count = 0usize;
             let mut search_steps = 0usize;
             for transition in 0..=8 {
@@ -1519,6 +1539,67 @@ fn zero_cell_tower_pair_reentry_probe() {
                 };
                 found_count += 1;
                 max_observed_leaves = max_observed_leaves.max(leaves(&state));
+                if j == 1 && transition == 0 {
+                    // Candidate exact first-return identities inferred from
+                    // the earlier shape output. Assert the trees, not just
+                    // their leaf counts or parser match.
+                    let expected_q = app(b(), app(b(), q.clone()));
+                    let expected_x = app(b(), expected_q.clone());
+                    let expected_a = app(b(), expected_x.clone());
+                    let expected_y = app(tower(1), expected_x.clone());
+                    let expected_cell =
+                        apply(app(expected_x, expected_a.clone()), [expected_y.clone()]);
+                    assert_eq!(next_q, expected_q, "first-return control tree at i={i}");
+                    assert_eq!(next_cell, expected_cell, "first-return cell tree at i={i}");
+                    outer_b_depth = 2;
+                    cell_b_depth = outer_b_depth + 1;
+                    active_a = Some(expected_a);
+                    active_y = Some(expected_y);
+                }
+                if j == 1 && transition > 0 {
+                    if let Some(old_q) = previous_q.as_ref() {
+                        if &next_q != old_q {
+                            assert_eq!(
+                                next_q,
+                                app(b(), old_q.clone()),
+                                "q-increment tree at i={i}, transition={transition}"
+                            );
+                            assert_eq!(
+                                next_cell,
+                                expected_queue_cell(&next_q),
+                                "rebuilt cell tree at i={i}, transition={transition}"
+                            );
+                            outer_b_depth += 1;
+                            cell_b_depth = outer_b_depth + 1;
+                            let (_, a, y) = queue_cell_components(&next_q);
+                            active_a = Some(a);
+                            active_y = Some(y);
+                        } else {
+                            assert!(
+                                cell_b_depth > 0,
+                                "cell countdown underflow at i={i}, transition={transition}"
+                            );
+                            cell_b_depth -= 1;
+                            let expected_cell = apply(
+                                app(
+                                    b_iter(cell_b_depth, q.clone()),
+                                    active_a
+                                        .as_ref()
+                                        .expect("active A follows first return")
+                                        .clone(),
+                                ),
+                                [active_y
+                                    .as_ref()
+                                    .expect("active Y follows first return")
+                                    .clone()],
+                            );
+                            assert_eq!(
+                                next_cell, expected_cell,
+                                "cell B-prefix countdown at i={i}, transition={transition}"
+                            );
+                        }
+                    }
+                }
                 println!(
                     "queue_zero_tower_pair_reentry\ti={i}\tj={j}\treentry={}\tsteps={step}\tq_preserved={:?}\tcell_preserved={:?}\tq_leaves={}\tcell_leaves={}\tcell_spine={}\tsuffix_args={}\tstate_leaves={}",
                     found_count,
@@ -1551,7 +1632,7 @@ fn zero_cell_tower_pair_reentry_probe() {
 /// whether its re-entry delay follows an unbounded linear pattern.
 fn zero_cell_tower_pair_j1_extension_probe() {
     let suffix = vec![tower(0), Expr::Var(12)];
-    for i in [0usize, 1, 8, 16, 32] {
+    for i in [0usize, 1, 8, 16, 32, 40, 48, 56, 64] {
         let q = apply(Expr::S, [tower(i), tower(1)]);
         let x = app(b(), q.clone());
         let y = app(tower(1), x.clone());
@@ -1562,8 +1643,13 @@ fn zero_cell_tower_pair_j1_extension_probe() {
         let budget = 128 + 16 * i;
         let mut previous_q: Option<Expr> = None;
         let mut previous_cell: Option<Expr> = None;
+        let mut active_a: Option<Expr> = None;
+        let mut active_y: Option<Expr> = None;
+        let mut outer_b_depth = 0usize;
+        let mut cell_b_depth = 0usize;
         let mut found_count = 0usize;
-        for transition in 0..=24 {
+        let transition_limit = if i <= 32 { 24 } else { 0 };
+        for transition in 0..=transition_limit {
             let mut found = None;
             for step in 0..=budget {
                 let elapsed = step + usize::from(transition > 0);
@@ -1595,6 +1681,61 @@ fn zero_cell_tower_pair_j1_extension_probe() {
                 break;
             };
             found_count += 1;
+            if transition == 0 {
+                let expected_q = app(b(), app(b(), q.clone()));
+                let expected_x = app(b(), expected_q.clone());
+                let expected_a = app(b(), expected_x.clone());
+                let expected_y = app(tower(1), expected_x.clone());
+                let expected_cell =
+                    apply(app(expected_x, expected_a.clone()), [expected_y.clone()]);
+                assert_eq!(next_q, expected_q, "first-return control tree at i={i}");
+                assert_eq!(next_cell, expected_cell, "first-return cell tree at i={i}");
+                outer_b_depth = 2;
+                cell_b_depth = outer_b_depth + 1;
+                active_a = Some(expected_a);
+                active_y = Some(expected_y);
+            } else if let Some(old_q) = previous_q.as_ref() {
+                if &next_q != old_q {
+                    assert_eq!(
+                        next_q,
+                        app(b(), old_q.clone()),
+                        "q-increment tree at i={i}, transition={transition}"
+                    );
+                    assert_eq!(
+                        next_cell,
+                        expected_queue_cell(&next_q),
+                        "rebuilt cell tree at i={i}, transition={transition}"
+                    );
+                    outer_b_depth += 1;
+                    cell_b_depth = outer_b_depth + 1;
+                    let (_, a, y) = queue_cell_components(&next_q);
+                    active_a = Some(a);
+                    active_y = Some(y);
+                } else {
+                    assert!(
+                        cell_b_depth > 0,
+                        "cell countdown underflow at i={i}, transition={transition}"
+                    );
+                    cell_b_depth -= 1;
+                    let expected_cell = apply(
+                        app(
+                            b_iter(cell_b_depth, q.clone()),
+                            active_a
+                                .as_ref()
+                                .expect("active A follows first return")
+                                .clone(),
+                        ),
+                        [active_y
+                            .as_ref()
+                            .expect("active Y follows first return")
+                            .clone()],
+                    );
+                    assert_eq!(
+                        next_cell, expected_cell,
+                        "cell B-prefix countdown at i={i}, transition={transition}"
+                    );
+                }
+            }
             println!(
                 "queue_zero_tower_pair_j1_extension\ti={i}\ttransition={transition}\treentry={found_count}\tsteps={steps}\tq_preserved={:?}\tcell_preserved={:?}\tq_leaves={}\tcell_leaves={}\tsuffix_args={}\tstate_leaves={}\tbudget={budget}",
                 previous_q.as_ref().map(|old| old == &next_q),
@@ -1606,6 +1747,97 @@ fn zero_cell_tower_pair_j1_extension_probe() {
             );
             previous_q = Some(next_q);
             previous_cell = Some(next_cell);
+        }
+    }
+}
+
+/// A wider, input-directed observation window for the second stored tower
+/// level. The earlier 0..=8 matrix reached only 128 post-prefix steps; this
+/// checks a small j>1 slice to 512 steps without growing the leaf frontier.
+fn zero_cell_tower_pair_j_gt_one_probe() {
+    let suffix = vec![tower(0), Expr::Var(12)];
+    for i in 0..=4 {
+        for j in 2..=4 {
+            let q = apply(Expr::S, [tower(i), tower(j)]);
+            let x = app(b(), q.clone());
+            let y = app(tower(1), x.clone());
+            let a = app(b(), x.clone());
+            let zero_cell = apply(tower(0), [a, y]);
+            let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+            let mut state = reduce_exactly(start, 32);
+            let mut result = None;
+            let mut stopped_at = 0usize;
+            for step in 0..=512 {
+                stopped_at = step;
+                if leaves(&state) > 250_000 {
+                    break;
+                }
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                    result = Some((step, next_q, next_cell));
+                    break;
+                }
+                if step == 512 {
+                    break;
+                }
+                let Some(next) = lo_step(&state) else {
+                    break;
+                };
+                state = next;
+            }
+            let summary = result
+                .as_ref()
+                .map(|(step, next_q, next_cell)| (*step, leaves(next_q), leaves(next_cell)));
+            println!(
+                "queue_zero_tower_pair_j_gt_one\ti={i}\tj={j}\tfirst_dispatch={summary:?}\tsteps_observed={stopped_at}\tstate_leaves={}\tleaf_cap=250000",
+                leaves(&state),
+            );
+        }
+    }
+}
+
+/// Isolate the terminal cell `q0 A Y` after the B-prefix countdown. Test the
+/// predicted `8i+10` return cost and the exact `q -> B q`, rebuilt-cell trees
+/// for several outer B-prefix depths.
+fn zero_cell_tower_pair_terminal_macro_probe() {
+    let suffix = vec![tower(0), Expr::Var(12)];
+    for i in 0..=8 {
+        let base = apply(Expr::S, [tower(i), tower(1)]);
+        let expected_steps = 8 * i + 10;
+        for outer_depth in 2..=4 {
+            let q = b_iter(outer_depth, base.clone());
+            let x = app(b(), q.clone());
+            let a = app(b(), x.clone());
+            let y = app(tower(1), x);
+            let base_cell = apply(app(base.clone(), a), [y]);
+            let start = apply(queue_dispatch_term(q.clone(), base_cell), suffix.clone());
+            let mut state = start;
+            let mut found = None;
+            for step in 1..=expected_steps {
+                let Some(next) = lo_step(&state) else {
+                    break;
+                };
+                state = next;
+                assert!(leaves(&state) <= 250_000, "terminal macro leaf cap i={i}");
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                    found = Some((step, next_q, next_cell));
+                    break;
+                }
+            }
+            let (steps, next_q, next_cell) =
+                found.expect("terminal cell should return within predicted budget");
+            assert_eq!(steps, expected_steps, "terminal macro cost i={i}");
+            assert_eq!(next_q, app(b(), q.clone()), "terminal q increment i={i}");
+            assert_eq!(
+                next_cell,
+                expected_queue_cell(&next_q),
+                "terminal active-cell reset i={i}"
+            );
+            println!(
+                "queue_zero_tower_pair_terminal_macro\ti={i}\touter_b_depth={outer_depth}\tsteps={steps}\tq_leaves={}\tcell_leaves={}\tstate_leaves={}",
+                leaves(&next_q),
+                leaves(&next_cell),
+                leaves(&state),
+            );
         }
     }
 }
@@ -1915,6 +2147,8 @@ fn main() {
     zero_cell_spine_arity_probe();
     zero_cell_tower_pair_reentry_probe();
     zero_cell_tower_pair_j1_extension_probe();
+    zero_cell_tower_pair_j_gt_one_probe();
+    zero_cell_tower_pair_terminal_macro_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

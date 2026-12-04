@@ -292,3 +292,15 @@ candidate formulas, which remain local selected-LO experiments.
 
 Sources: [official pure-S challenge](https://www.combinatorprize.org/) and
 [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).
+
+## Check after the exact B06 re-entry checkpoint — 2026-12-04
+
+The current community thread still has the November 26 announcement and
+November 28 v2 update; the expanded thread reiterates the fixed-controller
+CTS/TM claim and its distinction from unrestricted reduction. No later
+independent construction or sponsor adjudication appeared in this focused
+search. The official challenge page still says submissions are accepted
+until a satisfactory solution is achieved. This is prior-art/scope context,
+not evidence for the new B06 selected-LO observations.
+
+Sources: [Forage409 community thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).
