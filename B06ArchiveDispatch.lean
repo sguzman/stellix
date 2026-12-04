@@ -3665,6 +3665,28 @@ def b06ProbeRest : List Tpl :=
   , hole 1
   ]
 
+/-- A passive, closed, normal-form suffix term for the closed-instance replay.
+`S S S` is a partial S application with fewer than three arguments. -/
+def b06ProbeClosedMarker : Tpl := app (app s s) s
+
+def b06ProbeClosedRest : List Tpl :=
+  b06ProbeRest.dropLast ++ [b06ProbeClosedMarker]
+
+/-- Closedness is syntactic absence of the template hole constructor. -/
+def b06ProbeClosed : Tpl → Prop
+  | .s => True
+  | .hole _ => False
+  | .app l r => b06ProbeClosed l ∧ b06ProbeClosed r
+
+def b06ProbeListClosed (terms : List Tpl) : Prop :=
+  ∀ term, term ∈ terms → b06ProbeClosed term
+
+theorem b06Probe_closed_marker_normal : NoRedex b06ProbeClosedMarker := by
+  simp [b06ProbeClosedMarker, NoRedex]
+
+theorem b06Probe_closed_rest_closed : b06ProbeListClosed b06ProbeClosedRest := by
+  decide
+
 def b06ProbeActiveSeed : Tpl := app (tower 1) b06ProbeFirstArg
 
 def b06ProbeActiveTail : Tpl :=
@@ -3938,10 +3960,10 @@ def b06ProbeCoreAfterSecond : Tpl :=
   app (app (app b06ProbeActiveTailAfterSecond b06ProbeActiveMiddle)
     b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent
 
-theorem b06Probe_first_resumed_lo (history : Tpl) :
+theorem b06Probe_first_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCore (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterFirst (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCore (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterFirst (history :: callerSuffix)) := by
   have hredex :
       LOStep
         (app b06ProbeFirstArg (app B b06ProbeFirstArg))
@@ -3964,7 +3986,7 @@ theorem b06Probe_first_resumed_lo (history : Tpl) :
       spineArgs, B, b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix htail hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeCore, b06ProbeCoreAfterFirst, applyLOArguments,
     List.append_assoc] using hlift
 
@@ -3984,12 +4006,12 @@ theorem b06Probe_history0_escape_right_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_first_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_second_resumed_lo (history : Tpl) :
+theorem b06Probe_second_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterFirst
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterSecond
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hroot :
       LOStep b06ProbeActiveTailAfterFirst b06ProbeActiveTailAfterSecond := by
     change LOStep
@@ -4003,7 +4025,7 @@ theorem b06Probe_second_resumed_lo (history : Tpl) :
       B, b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeCoreAfterFirst, b06ProbeCoreAfterSecond,
     b06ProbeActiveTailAfterSecond, applyLOArguments, List.append_assoc] using hlift
 
@@ -4023,14 +4045,14 @@ theorem b06Probe_history0_escape_right_second_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_second_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_third_resumed_lo (history : Tpl) :
+theorem b06Probe_third_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterSecond
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterThird b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   let next := app B b06ProbeFirstArg
   let right := app (app b06ProbePayload next) b06ProbeActiveSeed
   have hroot :
@@ -4050,7 +4072,7 @@ theorem b06Probe_third_resumed_lo (history : Tpl) :
       B, b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeCoreAfterSecond, b06ProbeActiveTailAfterThird,
     b06ProbeActiveTailAfterSecond, b06ProbeActiveSeed, applyLOArguments,
     List.append_assoc, next, right] using hlift
@@ -4075,16 +4097,16 @@ theorem b06Probe_history0_escape_right_third_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_third_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_fourth_resumed_lo (history : Tpl) :
+theorem b06Probe_fourth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterThird b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterFourth b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hroot : LOStep b06ProbeActiveTailAfterThird
       b06ProbeActiveTailAfterFourth := by
     change LOStep
@@ -4102,7 +4124,7 @@ theorem b06Probe_fourth_resumed_lo (history : Tpl) :
       b06ProbePayload, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeActiveTailAfterThird, b06ProbeActiveTailAfterFourth,
     b06ProbeActiveSeed, applyLOArguments, List.append_assoc] using hlift
 
@@ -4130,16 +4152,16 @@ theorem b06Probe_history0_escape_right_fourth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_fourth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_fifth_resumed_lo (history : Tpl) :
+theorem b06Probe_fifth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterFourth b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hseed :
       LOStep b06ProbeActiveSeed
         (app (app s b06ProbeFirstArg) (app (tower 0) b06ProbeFirstArg)) := by
@@ -4171,22 +4193,22 @@ theorem b06Probe_fifth_resumed_lo (history : Tpl) :
       b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeCoreAfterSecond, b06ProbeActiveTailAfterFourth,
     b06ProbeActiveTailAfterFifth, b06ProbeActiveSeed,
     b06ProbeActiveRight, b06ProbeActiveRight2, applyLOArguments,
     List.append_assoc] using hlift
 
-theorem b06Probe_sixth_resumed_lo (history : Tpl) :
+theorem b06Probe_sixth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments
         (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
           b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hroot : LOStep b06ProbeActiveTailAfterFifth
       b06ProbeActiveTailAfterSixth := by
     change LOStep
@@ -4206,7 +4228,7 @@ theorem b06Probe_sixth_resumed_lo (history : Tpl) :
       b06ProbePayload, b06ProbeActiveSeed, archiveFrame, tower, A]
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
-      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+      b06ProbeActiveEvent] ++ history :: callerSuffix)
   simpa [b06ProbeActiveTailAfterFifth, b06ProbeActiveTailAfterSixth,
     b06ProbeActiveRight, b06ProbeActiveRight2, b06ProbeActiveSeed,
     applyLOArguments, List.append_assoc] using hlift
@@ -4235,10 +4257,10 @@ theorem b06Probe_history0_escape_right_sixth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_sixth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_seventh_resumed_lo (history : Tpl) :
+theorem b06Probe_seventh_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCoreAfterSixth (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterSeventh (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCoreAfterSixth (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterSeventh (history :: callerSuffix)) := by
   have hredex :
       LOStep (app b06ProbeFirstArg b06ProbeActiveRight)
         (app (app s b06ProbeActiveRight)
@@ -4252,7 +4274,7 @@ theorem b06Probe_seventh_resumed_lo (history : Tpl) :
   have hlift := loStep_lift_over_argument_suffix hredex hargs
     ([b06ProbeActiveX, b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterSixth, b06ProbeCoreAfterSeventh,
     b06ProbeActiveTailAfterSixth, b06ProbeActiveTailAfterSeventh,
     b06ProbeActiveX, applyLOArguments, List.append_assoc] using hlift
@@ -4273,10 +4295,10 @@ theorem b06Probe_history0_escape_right_seventh_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_seventh_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_eighth_resumed_lo (history : Tpl) :
+theorem b06Probe_eighth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCoreAfterSeventh (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterEighth (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCoreAfterSeventh (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterEighth (history :: callerSuffix)) := by
   have hroot :
       LOStep
         (app (app (app s b06ProbeActiveRight)
@@ -4293,7 +4315,7 @@ theorem b06Probe_eighth_resumed_lo (history : Tpl) :
   have hlift := loStep_lift_over_argument_suffix hroot hargs
     ([b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterSeventh, b06ProbeCoreAfterEighth,
     b06ProbeActiveTailAfterSeventh, b06ProbeActiveTailAfterEighth,
     b06ProbeActiveX, applyLOArguments, List.append_assoc] using hlift
@@ -4314,10 +4336,10 @@ theorem b06Probe_history0_escape_right_eighth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_eighth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_ninth_resumed_lo (history : Tpl) :
+theorem b06Probe_ninth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCoreAfterEighth (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterNinth (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCoreAfterEighth (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterNinth (history :: callerSuffix)) := by
   have hroot :
       LOStep b06ProbePayload b06ProbePayloadAfterFirst := by
     change LOStep
@@ -4330,7 +4352,7 @@ theorem b06Probe_ninth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterEighth, b06ProbeCoreAfterNinth,
     b06ProbeActiveTailAfterEighth, b06ProbeActiveTailAfterNinth,
     b06ProbeActiveRight, b06ProbeActiveRightAfterNinth,
@@ -4354,10 +4376,10 @@ theorem b06Probe_history0_escape_right_ninth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_ninth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_tenth_resumed_lo (history : Tpl) :
+theorem b06Probe_tenth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCoreAfterNinth (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterTenth (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCoreAfterNinth (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterTenth (history :: callerSuffix)) := by
   have hroot :
       LOStep (app b06ProbePayloadAfterFirst (app B b06ProbeFirstArg))
         b06ProbeActivePayloadAfterSecond := by
@@ -4377,7 +4399,7 @@ theorem b06Probe_tenth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterNinth, b06ProbeCoreAfterTenth,
     b06ProbeActiveTailAfterNinth, b06ProbeActiveTailAfterTenth,
     b06ProbeActiveRightAfterNinth, b06ProbeActiveRightAfterTenth,
@@ -4402,10 +4424,10 @@ theorem b06Probe_history0_escape_right_tenth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_tenth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_eleventh_resumed_lo (history : Tpl) :
+theorem b06Probe_eleventh_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
-      (applyLOArguments b06ProbeCoreAfterTenth (history :: b06ProbeRest))
-      (applyLOArguments b06ProbeCoreAfterEleventh (history :: b06ProbeRest)) := by
+      (applyLOArguments b06ProbeCoreAfterTenth (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterEleventh (history :: callerSuffix)) := by
   have hroot :
       LOStep (app (archiveFrame 0) (app B b06ProbeFirstArg))
         b06ProbeActiveFrameCallOutput := by
@@ -4425,7 +4447,7 @@ theorem b06Probe_eleventh_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterTenth, b06ProbeCoreAfterEleventh,
     b06ProbeActiveTailAfterTenth, b06ProbeActiveTailAfterEleventh,
     b06ProbeActiveRightAfterTenth, b06ProbeActiveRightAfterEleventh,
@@ -4450,12 +4472,12 @@ theorem b06Probe_history0_escape_right_eleventh_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_eleventh_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_twelfth_resumed_lo (history : Tpl) :
+theorem b06Probe_twelfth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterEleventh
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterTwelfth
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hcontract :
       LOStep (app (tower 0) (app B b06ProbeFirstArg))
         (app (app B (app B b06ProbeFirstArg))
@@ -4483,7 +4505,7 @@ theorem b06Probe_twelfth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterEleventh, b06ProbeCoreAfterTwelfth,
     b06ProbeActiveTailAfterEleventh, b06ProbeActiveTailAfterTwelfth,
     b06ProbeActiveRightAfterEleventh, b06ProbeActiveRightAfterTwelfth,
@@ -4515,12 +4537,12 @@ theorem b06Probe_history0_twelfth_outputs_distinct :
       (b06ProbeHistory0EscapeRight :: b06ProbeRest) := by
   decide
 
-theorem b06Probe_thirteenth_resumed_lo (history : Tpl) :
+theorem b06Probe_thirteenth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterTwelfth
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterThirteenth
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hcontract :
       LOStep
         (app (app (app s s) (app B b06ProbeFirstArg))
@@ -4551,7 +4573,7 @@ theorem b06Probe_thirteenth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterTwelfth, b06ProbeCoreAfterThirteenth,
     b06ProbeActiveTailAfterTwelfth, b06ProbeActiveTailAfterThirteenth,
     b06ProbeActiveRightAfterTwelfth, b06ProbeActiveRightAfterThirteenth,
@@ -4577,12 +4599,12 @@ theorem b06Probe_history0_escape_right_thirteenth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_thirteenth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_fourteenth_resumed_lo (history : Tpl) :
+theorem b06Probe_fourteenth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterThirteenth
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterFourteenth
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hroot :
       LOStep b06ProbeActiveFrameCallAfterThirteenth
         b06ProbeActiveFrameCallAfterFourteenth := by
@@ -4604,7 +4626,7 @@ theorem b06Probe_fourteenth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterThirteenth, b06ProbeCoreAfterFourteenth,
     b06ProbeActiveTailAfterThirteenth, b06ProbeActiveTailAfterFourteenth,
     b06ProbeActiveRightAfterThirteenth, b06ProbeActiveRightAfterFourteenth,
@@ -4637,12 +4659,12 @@ theorem b06Probe_history0_fourteenth_outputs_distinct :
       (b06ProbeHistory0EscapeRight :: b06ProbeRest) := by
   decide
 
-theorem b06Probe_fifteenth_resumed_lo (history : Tpl) :
+theorem b06Probe_fifteenth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterFourteenth
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterFifteenth
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hcontract :
       LOStep
         (app (app (app s s) (app B b06ProbeFirstArg))
@@ -4678,7 +4700,7 @@ theorem b06Probe_fifteenth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterFourteenth, b06ProbeCoreAfterFifteenth,
     b06ProbeActiveTailAfterFourteenth, b06ProbeActiveTailAfterFifteenth,
     b06ProbeActiveRightAfterFourteenth, b06ProbeActiveRightAfterFifteenth,
@@ -4704,12 +4726,12 @@ theorem b06Probe_history0_escape_right_fifteenth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_fifteenth_resumed_lo b06ProbeHistory0EscapeRight
 
-theorem b06Probe_sixteenth_resumed_lo (history : Tpl) :
+theorem b06Probe_sixteenth_resumed_lo (history : Tpl) (callerSuffix : List Tpl := b06ProbeRest) :
     LOStep
       (applyLOArguments b06ProbeCoreAfterFifteenth
-        (history :: b06ProbeRest))
+        (history :: callerSuffix))
       (applyLOArguments b06ProbeCoreAfterSixteenth
-        (history :: b06ProbeRest)) := by
+        (history :: callerSuffix)) := by
   have hroot :
       LOStep b06ProbeActiveFrameCallAfterFifteenth
         b06ProbeActiveFrameCallAfterSixteenth := by
@@ -4736,7 +4758,7 @@ theorem b06Probe_sixteenth_resumed_lo (history : Tpl) :
       app (app b06ProbePayload b06ProbeActiveRight) b06ProbeActiveX,
       b06ProbeActiveRight2, b06ProbeActiveMiddle,
       b06ProbeActiveCopiedMiddle, b06ProbeActiveEvent] ++
-        history :: b06ProbeRest)
+        history :: callerSuffix)
   simpa [b06ProbeCoreAfterFifteenth, b06ProbeCoreAfterSixteenth,
     b06ProbeActiveTailAfterFifteenth, b06ProbeActiveTailAfterSixteenth,
     b06ProbeActiveRightAfterFifteenth, b06ProbeActiveRightAfterSixteenth,
