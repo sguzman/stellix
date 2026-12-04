@@ -335,6 +335,25 @@ next formal target is an arbitrary-control 15-step macro, followed by an exact a
 control-sensitive residual; counterexample search should challenge the
 arbitrary-control hypothesis before investing in a full proof.
 
+### Root-spine arity fingerprint (bounded)
+
+The Rust probe compares the next 16 LO redex addresses against the `q=S`
+trace, grouped by controls `q=S x_1 ... x_k` for `k=0,1,2,3,4`. Each `x_i` is
+chosen from `{S,B,T_0,T_1,v}`, giving 1, 5, 25, 125, and 625 cases (781
+total). Within each positive-arity group, all 16 addresses agree exactly.
+Every group shares the first 15 addresses with `q=S`; at the 16th address the
+redex depth is `13+k` (13 through 17). Every trace stayed below 250,000
+leaves; the largest sampled term had 2,352 leaves.
+
+This is a bounded, strict-LO redex-position fingerprint. Address depth is
+metadata of the selected reduction, not a symbol written into the residual
+term or a term-level branch. The pattern is not proved for arbitrary
+arguments or controls and gives no machine readout or transition. The next
+Lean target is the common 15-step residual with arbitrary control, followed
+by a formal address relation showing how the root contraction of the control
+call depends on its leading `S` spine. Challenge the claim outside these five
+arities and five-atom argument alphabet first.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
@@ -355,8 +374,8 @@ shifts, and the exact 20- and 24-step composites for four frame levels. The
 additional 12-step trace at level zero remains under the explicit 250,000-leaf
 cap; its marker stays once. Both Rust examples pass, and targeted
 `rustfmt --check` passes for the modified dispatch example. The updated LaTeX
-note builds as one page without overfull or underfull warnings and was
-visually inspected. A package-wide
+note builds as two pages without overfull or underfull warnings and was
+visually inspected; its final PDF is tracked next to the source. A package-wide
 `cargo fmt --check` reports formatting differences in unrelated legacy
 examples, so it is not used as the B06 formatting gate. Existing unrelated
 compiler warnings in `search/src/symbolic.rs` remain.

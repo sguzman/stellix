@@ -716,6 +716,11 @@ fn zero_cell_post_handoff_probe() {
         ("B_T1", app(b(), tower(1))),
         ("variable", Expr::Var(9)),
         ("root_redex", apply(Expr::S, [Expr::S, Expr::S, Expr::S])),
+        ("S_S", apply(Expr::S, [Expr::S])),
+        ("S_B", apply(Expr::S, [b()])),
+        ("S_T0", apply(Expr::S, [tower(0)])),
+        ("S_T1", apply(Expr::S, [tower(1)])),
+        ("S_v", apply(Expr::S, [Expr::Var(11)])),
         ("T0", tower(0)),
         ("T2", tower(2)),
         ("T3", tower(3)),
@@ -788,6 +793,330 @@ fn zero_cell_post_handoff_probe() {
     );
 }
 
+/// Challenge the observed common prefix with the bounded family q = S x y z,
+/// where each argument ranges over a small set of normal and active controls.
+fn zero_cell_saturated_control_probe() {
+    let atoms = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("v", Expr::Var(11)),
+    ];
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut reference: Option<Vec<String>> = None;
+    let mut min_shared = 16usize;
+    let mut cases_sharing_15 = 0usize;
+    let mut max_leaves = 0usize;
+    let mut first_divergence: Option<(String, usize, String, String)> = None;
+    let mut cases = 0usize;
+
+    for (x_name, x_arg) in &atoms {
+        for (y_name, y_arg) in &atoms {
+            for (z_name, z_arg) in &atoms {
+                let name = format!("S_{x_name}_{y_name}_{z_name}");
+                let q = apply(Expr::S, [x_arg.clone(), y_arg.clone(), z_arg.clone()]);
+                let has_marker = occurrences(&q, 11) > 0;
+                let dispatcher_x = app(b(), q.clone());
+                let y = app(tower(1), dispatcher_x.clone());
+                let a = app(b(), dispatcher_x.clone());
+                let zero_cell = apply(tower(0), [a, y]);
+                let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+                let mut state = reduce_exactly(start, 16);
+                let mut addresses = Vec::new();
+                for _ in 0..16 {
+                    let (next, address) = lo_step_with_address(&state)
+                        .expect("saturated-control path remains reducible in the window");
+                    state = next;
+                    let size = leaves(&state);
+                    assert!(size <= 250_000, "saturated-control leaf cap q={name}");
+                    max_leaves = max_leaves.max(size);
+                    if has_marker {
+                        assert!(
+                            occurrences(&state, 11) > 0,
+                            "control marker erased q={name}"
+                        );
+                    }
+                    addresses.push(address);
+                }
+                assert_eq!(addresses.len(), 16);
+                cases += 1;
+
+                if let Some(base) = &reference {
+                    let shared = base
+                        .iter()
+                        .zip(&addresses)
+                        .take_while(|(left, right)| left == right)
+                        .count();
+                    min_shared = min_shared.min(shared);
+                    if shared >= 15 {
+                        cases_sharing_15 += 1;
+                    }
+                    if shared < 16 && first_divergence.is_none() {
+                        first_divergence = Some((
+                            name,
+                            shared + 1,
+                            base[shared].clone(),
+                            addresses[shared].clone(),
+                        ));
+                    }
+                } else {
+                    reference = Some(addresses);
+                    cases_sharing_15 = 1;
+                }
+            }
+        }
+    }
+
+    let divergence = first_divergence
+        .map(|(q, step, reference, candidate)| {
+            format!("q={q},step={step},reference={reference},candidate={candidate}")
+        })
+        .unwrap_or_else(|| "none_within_16".to_string());
+    println!(
+        "queue_zero_saturated_control_family\tcases={cases}\tcontrols_per_argument=5\tmin_common_redexes={min_shared}\tcases_sharing_15={cases_sharing_15}\tfirst_divergence={divergence}\tmax_leaves={max_leaves}\tleaf_cap=250000"
+    );
+}
+
+/// Compare the under-applied family q = S x y against the saturated-root
+/// family; this separates root arity as a candidate source of the step-16
+/// address split.
+fn zero_cell_partial_control_probe() {
+    let atoms = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("v", Expr::Var(11)),
+    ];
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut reference: Option<Vec<String>> = None;
+    let mut min_shared = 16usize;
+    let mut cases_sharing_15 = 0usize;
+    let mut max_leaves = 0usize;
+    let mut first_divergence: Option<(String, usize, String, String)> = None;
+    let mut cases = 0usize;
+
+    for (x_name, x_arg) in &atoms {
+        for (y_name, y_arg) in &atoms {
+            let name = format!("S_{x_name}_{y_name}");
+            let q = apply(Expr::S, [x_arg.clone(), y_arg.clone()]);
+            let has_marker = occurrences(&q, 11) > 0;
+            let dispatcher_x = app(b(), q.clone());
+            let y = app(tower(1), dispatcher_x.clone());
+            let a = app(b(), dispatcher_x.clone());
+            let zero_cell = apply(tower(0), [a, y]);
+            let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+            let mut state = reduce_exactly(start, 16);
+            let mut addresses = Vec::new();
+            for _ in 0..16 {
+                let (next, address) = lo_step_with_address(&state)
+                    .expect("partial-control path remains reducible in the window");
+                state = next;
+                let size = leaves(&state);
+                assert!(size <= 250_000, "partial-control leaf cap q={name}");
+                max_leaves = max_leaves.max(size);
+                if has_marker {
+                    assert!(
+                        occurrences(&state, 11) > 0,
+                        "control marker erased q={name}"
+                    );
+                }
+                addresses.push(address);
+            }
+            assert_eq!(addresses.len(), 16);
+            cases += 1;
+
+            if let Some(base) = &reference {
+                let shared = base
+                    .iter()
+                    .zip(&addresses)
+                    .take_while(|(left, right)| left == right)
+                    .count();
+                min_shared = min_shared.min(shared);
+                if shared >= 15 {
+                    cases_sharing_15 += 1;
+                }
+                if shared < 16 && first_divergence.is_none() {
+                    first_divergence = Some((
+                        name,
+                        shared + 1,
+                        base[shared].clone(),
+                        addresses[shared].clone(),
+                    ));
+                }
+            } else {
+                reference = Some(addresses);
+                cases_sharing_15 = 1;
+            }
+        }
+    }
+
+    let divergence = first_divergence
+        .map(|(q, step, reference, candidate)| {
+            format!("q={q},step={step},reference={reference},candidate={candidate}")
+        })
+        .unwrap_or_else(|| "none_within_16".to_string());
+    println!(
+        "queue_zero_partial_control_family\tcases={cases}\tcontrols_per_argument=5\tmin_common_redexes={min_shared}\tcases_sharing_15={cases_sharing_15}\tfirst_divergence={divergence}\tmax_leaves={max_leaves}\tleaf_cap=250000"
+    );
+}
+
+fn zero_cell_single_argument_control_probe() {
+    let atoms = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("v", Expr::Var(11)),
+    ];
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut reference: Option<Vec<String>> = None;
+    let mut min_shared = 16usize;
+    let mut max_leaves = 0usize;
+    let mut cases = 0usize;
+    for (arg_name, arg) in &atoms {
+        let name = format!("S_{arg_name}");
+        let q = app(Expr::S, arg.clone());
+        let has_marker = occurrences(&q, 11) > 0;
+        let dispatcher_x = app(b(), q.clone());
+        let y = app(tower(1), dispatcher_x.clone());
+        let a = app(b(), dispatcher_x.clone());
+        let zero_cell = apply(tower(0), [a, y]);
+        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let mut state = reduce_exactly(start, 16);
+        let mut addresses = Vec::new();
+        for _ in 0..16 {
+            let (next, address) =
+                lo_step_with_address(&state).expect("one-argument-control path remains reducible");
+            state = next;
+            let size = leaves(&state);
+            assert!(size <= 250_000, "one-argument-control leaf cap q={name}");
+            max_leaves = max_leaves.max(size);
+            if has_marker {
+                assert!(
+                    occurrences(&state, 11) > 0,
+                    "control marker erased q={name}"
+                );
+            }
+            addresses.push(address);
+        }
+        cases += 1;
+        if let Some(base) = &reference {
+            let shared = base
+                .iter()
+                .zip(&addresses)
+                .take_while(|(left, right)| left == right)
+                .count();
+            min_shared = min_shared.min(shared);
+        } else {
+            reference = Some(addresses);
+        }
+    }
+    println!(
+        "queue_zero_single_argument_control_family\tcases={cases}\tmin_common_redexes={min_shared}\tmax_leaves={max_leaves}\tleaf_cap=250000"
+    );
+}
+
+/// Compare controls by the number of arguments on their leading S spine.
+/// This tests whether the post-handoff redex position detects root arity,
+/// rather than merely being uniform inside each separately chosen family.
+fn zero_cell_spine_arity_probe() {
+    let atoms = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("v", Expr::Var(11)),
+    ];
+    let mut controls = vec![(0usize, "S".to_string(), Expr::S)];
+    for (x_name, x) in &atoms {
+        controls.push((1, format!("S_{x_name}"), app(Expr::S, x.clone())));
+        for (y_name, y) in &atoms {
+            controls.push((
+                2,
+                format!("S_{x_name}_{y_name}"),
+                apply(Expr::S, [x.clone(), y.clone()]),
+            ));
+            for (z_name, z) in &atoms {
+                controls.push((
+                    3,
+                    format!("S_{x_name}_{y_name}_{z_name}"),
+                    apply(Expr::S, [x.clone(), y.clone(), z.clone()]),
+                ));
+                for (w_name, w) in &atoms {
+                    controls.push((
+                        4,
+                        format!("S_{x_name}_{y_name}_{z_name}_{w_name}"),
+                        apply(Expr::S, [x.clone(), y.clone(), z.clone(), w.clone()]),
+                    ));
+                }
+            }
+        }
+    }
+
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut reference: Option<Vec<String>> = None;
+    let mut class_references: [Option<Vec<String>>; 5] = [None, None, None, None, None];
+    let mut counts = [0usize; 5];
+    let mut min_shared = [16usize; 5];
+    let mut min_within_class = [16usize; 5];
+    let mut first_divergence: [Option<(usize, String)>; 5] = [None, None, None, None, None];
+    let mut max_leaves = 0usize;
+    for (arity, name, q) in controls {
+        let dispatcher_x = app(b(), q.clone());
+        let y = app(tower(1), dispatcher_x.clone());
+        let a = app(b(), dispatcher_x.clone());
+        let zero_cell = apply(tower(0), [a, y]);
+        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let mut state = reduce_exactly(start, 16);
+        let mut addresses = Vec::with_capacity(16);
+        for _ in 0..16 {
+            let (next, address) =
+                lo_step_with_address(&state).expect("spine-arity control path remains reducible");
+            state = next;
+            let size = leaves(&state);
+            assert!(size <= 250_000, "spine-arity leaf cap q={name}");
+            max_leaves = max_leaves.max(size);
+            addresses.push(address);
+        }
+        counts[arity] += 1;
+        if let Some(class_base) = &class_references[arity] {
+            let class_shared = class_base
+                .iter()
+                .zip(&addresses)
+                .take_while(|(left, right)| left == right)
+                .count();
+            min_within_class[arity] = min_within_class[arity].min(class_shared);
+        } else {
+            class_references[arity] = Some(addresses.clone());
+        }
+        if let Some(base) = &reference {
+            let shared = base
+                .iter()
+                .zip(&addresses)
+                .take_while(|(left, right)| left == right)
+                .count();
+            min_shared[arity] = min_shared[arity].min(shared);
+            if shared < 16 && first_divergence[arity].is_none() {
+                first_divergence[arity] = Some((shared + 1, addresses[shared].clone()));
+            }
+        } else {
+            reference = Some(addresses);
+        }
+    }
+    for arity in 0..=4 {
+        let divergence = first_divergence[arity]
+            .as_ref()
+            .map(|(step, address)| format!("step={step},address={address},depth={}", address.len()))
+            .unwrap_or_else(|| "none_within_16".to_string());
+        println!(
+            "queue_zero_spine_arity_family\tleading_S_arguments={arity}\tcases={}\tmin_common_with_q_S={}\tmin_common_within_class={}\tfirst_divergence={divergence}\tmax_leaves={max_leaves}\tleaf_cap=250000",
+            counts[arity], min_shared[arity], min_within_class[arity]
+        );
+    }
+}
+
 fn main() {
     bounded_dispatch_closure_probe();
     derived_cell_generic_probe();
@@ -795,6 +1124,10 @@ fn main() {
     tower_countdown_sequence_probe();
     zero_cell_control_handoff_probe();
     zero_cell_post_handoff_probe();
+    zero_cell_saturated_control_probe();
+    zero_cell_partial_control_probe();
+    zero_cell_single_argument_control_probe();
+    zero_cell_spine_arity_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);

@@ -140,6 +140,13 @@ preserving $QER$, archive terms, and suffix. Lean proves it for arbitrary
 $Q,\sigma$; Rust finds 15 common redex addresses across 13 bounded controls
 before divergence at step 16. No readout is shown.
 
+A hypothesis-directed extension compares controls $Q=Sx_1\cdots x_k$ for
+$k=0,1,2,3,4$, with each $x_i\in\{S,B,T_0,T_1,v\}$. Across 781 bounded cases,
+the next 16 redex addresses agree within each arity class. Against $Q=S$,
+the first 15 addresses agree for all classes, and the final address has depth
+$13+k$. This is metadata of strict-LO selection, not an output carried by the
+term. The general pattern and any term-level decoder remain unproved.
+
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.

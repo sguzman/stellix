@@ -46,6 +46,29 @@ controls to challenge a generic 15-step prefix, then attempt its exact Lean
 statement and characterize the first control-sensitive residual. No
 universality claim follows.
 
+### B06 follow-on — redex depth tracks tested root-spine arity — 2026-12-03
+
+Expanded the bounded probe to 781 controls `q=S x_1 ... x_k`, with
+`k=0..4` and each argument from `{S,B,T_0,T_1,v}` (1, 5, 25, 125, and 625
+controls by arity). After the already proved 16-step zero-cell prefix, the
+next 16 selected redex addresses are identical within each arity class.
+Relative to `q=S`, all classes share the first 15 addresses; at the 16th, the
+address depth is `13+k` (13 through 17). The largest sampled term has 2,352
+leaves under the 250,000 cap. The separate
+mixed 18-control suite still agrees for 15 addresses and then separates.
+Pinned `.#search` release execution succeeded using the existing
+`.workspace/b06-rust-target` cache; targeted `rustfmt` completed before the
+run. This is strategy-position evidence only: the redex address is not a
+term-level output, and neither arbitrary arguments nor a configuration
+decoder have been proved. The focused public-source search surfaced no new
+intrinsic-S result beyond the controlled universality candidates already
+tracked; the scope boundary remains open.
+
+Next: challenge the arity pattern with non-`S`-rooted and deeper active
+controls, then formalize the common post-handoff macro and a redex-address
+relation in Lean. Do not treat the address fingerprint as computation until a
+term-carried, sound/reflection observation is established.
+
 ### B02 checkpoint update — 2026-12-03
 
 The zero wait state's first macro is now exact: `zZero_wait_boundary_lo`
