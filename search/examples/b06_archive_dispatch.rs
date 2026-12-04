@@ -1952,6 +1952,86 @@ fn terminal_history_record(i: usize) -> Vec<Expr> {
     vec![z, w, v]
 }
 
+fn terminal_runtime_record(i: usize, a: &Expr, x: &Expr) -> Vec<Expr> {
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a.clone());
+    let c = apply(tower(i), [a.clone(), t1a.clone()]);
+    let z = app(t0a, c.clone());
+    let w = app(app(x.clone(), c.clone()), z.clone());
+    let v = app(app(x.clone(), t1a), c);
+    vec![z, w, v]
+}
+
+fn terminal_runtime_state(
+    seed: usize,
+    remaining: usize,
+    a: &Expr,
+    x: &Expr,
+    y: &Expr,
+    q: &Expr,
+    cell: &Expr,
+) -> Expr {
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a.clone());
+    let c = apply(tower(remaining), [a.clone(), t1a.clone()]);
+    let z = app(t0a, c.clone());
+    let v = app(app(x.clone(), t1a), c.clone());
+    let mut args = vec![c.clone(), app(x.clone(), c), z, v];
+    for level in remaining + 1..seed {
+        args.extend(terminal_runtime_record(level, a, x));
+    }
+    let t0x = app(tower(0), x.clone());
+    args.extend([
+        y.clone(),
+        app(t0x.clone(), cell.clone()),
+        app(app(q.clone(), cell.clone()), app(t0x, cell.clone())),
+        app(app(x.clone(), y.clone()), cell.clone()),
+        tower(0),
+        Expr::Var(12),
+    ]);
+    apply(Expr::S, args)
+}
+
+fn terminal_positive_macro_state(remaining: usize, a: &Expr, x: &Expr, suffix: Vec<Expr>) -> Expr {
+    assert!(remaining > 0);
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a.clone());
+    let cell = apply(tower(remaining), [a.clone(), t1a.clone()]);
+    let z = app(t0a, cell.clone());
+    let v = app(app(x.clone(), t1a), cell.clone());
+    let mut args = vec![cell.clone(), app(x.clone(), cell), z, v];
+    args.extend(suffix);
+    apply(Expr::S, args)
+}
+
+fn terminal_positive_macro_target(remaining: usize, a: &Expr, x: &Expr, suffix: Vec<Expr>) -> Expr {
+    assert!(remaining > 0);
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a.clone());
+    let cell = apply(tower(remaining - 1), [a.clone(), t1a.clone()]);
+    let z = app(t0a, cell.clone());
+    let v = app(app(x.clone(), t1a), cell.clone());
+    let mut args = vec![cell.clone(), app(x.clone(), cell), z, v];
+    args.extend(terminal_runtime_record(remaining, a, x));
+    args.extend(suffix);
+    apply(Expr::S, args)
+}
+
+fn terminal_marked_history_record(i: usize) -> Vec<Expr> {
+    let t0 = Expr::Var(60);
+    let t1 = Expr::Var(61);
+    let ti = Expr::Var(60 + i as u8);
+    let a = Expr::Var(43);
+    let x = Expr::Var(45);
+    let t0a = app(t0, a.clone());
+    let t1a = app(t1, a.clone());
+    let c = app(app(ti, a), t1a.clone());
+    let z = app(t0a, c.clone());
+    let w = app(app(x.clone(), c.clone()), z.clone());
+    let v = app(app(x, t1a), c);
+    vec![z, w, v]
+}
+
 /// Exact named spine schema suggested by the bounded canonicalized traces.
 /// The changing tower levels in history remain concrete; the stable inputs
 /// and terminal cell are represented by their canonical markers.
@@ -2055,10 +2135,10 @@ fn terminal_parameter_snapshot_probe() {
         }
         let mut labels = vec![
             (app(app(base.clone(), a.clone()), y.clone()), 42),
-            (a, 43),
-            (y, 44),
-            (x, 45),
-            (q, 46),
+            (a.clone(), 43),
+            (y.clone(), 44),
+            (x.clone(), 45),
+            (q.clone(), 46),
             (base, 47),
             (t_i, 48),
             (t_i1, 49),
@@ -2072,7 +2152,11 @@ fn terminal_parameter_snapshot_probe() {
                 terminal_parameter_snapshot_canonical(i),
                 "exact named stage schema at i={i}"
             );
-            assert_eq!(state, terminal_parameter_snapshot_raw(i), "raw stage schema at i={i}");
+            assert_eq!(
+                state,
+                terminal_parameter_snapshot_raw(i),
+                "raw stage schema at i={i}"
+            );
         }
         let same_as_zero = if let Some(expected) = &reference {
             canonical == *expected
@@ -2207,22 +2291,100 @@ fn terminal_fixed_seed_runtime_probe() {
         );
         let mut labels = vec![
             (app(app(base.clone(), a.clone()), y.clone()), 42),
-            (a, 43),
-            (y, 44),
-            (x, 45),
-            (q, 46),
+            (a.clone(), 43),
+            (y.clone(), 44),
+            (x.clone(), 45),
+            (q.clone(), 46),
             (base, 47),
             (t_seed, 48),
             (t_seed1, 49),
             (t_seed2, 50),
         ];
         labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
+        let mut seed_five_suffix: Option<Vec<Expr>> = None;
         for elapsed_stage in 0..=8 {
+            let mut stage_labels = labels.clone();
+            for tower_level in 0..=seed_level + elapsed_stage + 2 {
+                stage_labels.push((tower(tower_level), 60 + tower_level as u8));
+            }
+            stage_labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
             let mut state = start.clone();
             for _ in 0..(6 + 8 * elapsed_stage) {
                 state = lo_step(&state).expect("fixed-seed terminal trace continues");
             }
-            let canonical = canonicalize_terminal_stage(&state, &labels);
+            let canonical = canonicalize_terminal_stage(&state, &stage_labels);
+            if elapsed_stage >= 2 && elapsed_stage <= seed_level {
+                let remaining = seed_level - elapsed_stage;
+                let runtime_state =
+                    terminal_runtime_state(seed_level, remaining, &a, &x, &y, &q, &cell);
+                assert_eq!(
+                    canonical,
+                    canonicalize_terminal_stage(&runtime_state, &stage_labels),
+                    "fixed-seed runtime schema at seed={seed_level}, elapsed={elapsed_stage}"
+                );
+                if remaining > 0 {
+                    let mut next = runtime_state;
+                    for _ in 0..8 {
+                        next = lo_step(&next).expect("positive runtime decrement continues");
+                    }
+                    assert_eq!(
+                        next,
+                        terminal_runtime_state(
+                            seed_level,
+                            remaining - 1,
+                            &a,
+                            &x,
+                            &y,
+                            &q,
+                            &cell,
+                        ),
+                        "fixed-seed one-layer LO recurrence at seed={seed_level}, remaining={remaining}"
+                    );
+                    println!("terminal_fixed_seed_positive_lo_step_verified\tseed={seed_level}\tremaining={remaining}\tsteps=8");
+                }
+            }
+            if seed_level == 5 && elapsed_stage == 0 {
+                let args: Vec<String> = spine_arguments(&canonical)
+                    .iter()
+                    .map(|arg| pretty_labeled(arg, &[], 24))
+                    .collect();
+                println!("terminal_fixed_seed_after_dispatch_prefix\targs={args:?}");
+            }
+            if seed_level == 5 && (3..=6).contains(&elapsed_stage) {
+                let args = spine_arguments(&canonical);
+                let middle = &args[7..args.len() - 6];
+                let middle_owned: Vec<Expr> = middle.iter().map(|term| (*term).clone()).collect();
+                let expected: Vec<Expr> = if elapsed_stage <= 5 {
+                    (7 - elapsed_stage..=4)
+                        .flat_map(terminal_marked_history_record)
+                        .collect()
+                } else {
+                    let mut records = terminal_marked_history_record(1);
+                    records.remove(0);
+                    for level in 2..=4 {
+                        records.extend(terminal_marked_history_record(level));
+                    }
+                    records
+                };
+                assert_eq!(
+                    middle_owned, expected,
+                    "fixed-seed record schema at elapsed={elapsed_stage}"
+                );
+                let suffix: Vec<Expr> = args[args.len() - 6..]
+                    .iter()
+                    .map(|term| (*term).clone())
+                    .collect();
+                if elapsed_stage == 3 {
+                    seed_five_suffix = Some(suffix);
+                } else {
+                    assert_eq!(
+                        Some(suffix),
+                        seed_five_suffix,
+                        "fixed trailing suffix at elapsed={elapsed_stage}"
+                    );
+                }
+                println!("terminal_fixed_seed_history_schema_verified\tseed_level=5\telapsed_stage={elapsed_stage}\tmiddle_terms={}", middle.len());
+            }
             println!(
             "terminal_fixed_seed_runtime\tseed_level={seed_level}\telapsed_stage={elapsed_stage}\tsteps={}\tspine_arity={}\tspine_arg_leaves={:?}\tcanonical_leaves={}",
             6 + 8 * elapsed_stage,
@@ -2239,8 +2401,58 @@ fn terminal_fixed_seed_runtime_probe() {
                     .collect();
                 println!("terminal_fixed_seed_runtime_prefix\telapsed_stage={elapsed_stage}\targs={sample:?}");
             }
+            if seed_level == 5 && (2..=8).contains(&elapsed_stage) {
+                let args = spine_arguments(&canonical);
+                let prefix: Vec<String> = args
+                    .iter()
+                    .take(7)
+                    .map(|arg| pretty_labeled(arg, &[], 20))
+                    .collect();
+                println!("terminal_fixed_seed_runtime_control\telapsed_stage={elapsed_stage}\targs={prefix:?}");
+                let history: Vec<String> = args[7..args.len() - 6]
+                    .iter()
+                    .map(|arg| pretty_labeled(arg, &[], 24))
+                    .collect();
+                println!("terminal_fixed_seed_runtime_middle\telapsed_stage={elapsed_stage}\targs={history:?}");
+            }
         }
     }
+}
+
+fn terminal_positive_macro_probe() {
+    let payloads = [
+        ("a_equals_Bx", app(b(), Expr::Var(45)), Expr::Var(45)),
+        (
+            "nested_B",
+            app(b(), app(b(), Expr::Var(45))),
+            app(b(), Expr::Var(45)),
+        ),
+    ];
+    let suffixes = [
+        Vec::new(),
+        vec![Expr::Var(88)],
+        vec![tower(0), b()],
+        vec![app(Expr::S, Expr::S), tower(1), Expr::Var(89)],
+    ];
+    let mut cases = 0;
+    for remaining in 1..=5 {
+        for (payload_name, a, x) in &payloads {
+            for suffix in &suffixes {
+                let suffix = suffix.clone();
+                let mut state = terminal_positive_macro_state(remaining, a, x, suffix.clone());
+                for _ in 0..8 {
+                    state = lo_step(&state).expect("terminal positive macro continues");
+                }
+                assert_eq!(
+                    state,
+                    terminal_positive_macro_target(remaining, a, x, suffix),
+                    "positive terminal macro remaining={remaining}, payload={payload_name}"
+                );
+                cases += 1;
+            }
+        }
+    }
+    println!("terminal_positive_macro_arbitrary_suffix\tcases={cases}\tremaining=1..5\tpayloads=2");
 }
 
 /// Generate only the B06 control grammar needed to challenge the redex-depth
@@ -2539,6 +2751,7 @@ fn main() {
     if std::env::args().any(|arg| arg == "--terminal-stage-only") {
         terminal_parameter_snapshot_probe();
         terminal_fixed_seed_runtime_probe();
+        terminal_positive_macro_probe();
         return;
     }
     bounded_dispatch_closure_probe();
@@ -2558,6 +2771,7 @@ fn main() {
     terminal_macro_internal_trace_probe();
     terminal_parameter_snapshot_probe();
     terminal_fixed_seed_runtime_probe();
+    terminal_positive_macro_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

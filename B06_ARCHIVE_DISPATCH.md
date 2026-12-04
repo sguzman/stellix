@@ -486,6 +486,33 @@ arities zero, one, and two and test the resulting residuals for re-entry.
 
 ## Reproduction
 
+### Fixed-seed positive terminal macro — 2026-12-04
+
+The current fixed-seed trace distinguishes runtime evolution from the
+parameter-indexed snapshot comparison above. Write `B=S S`, `T_i=B^i S`,
+`a=B x`, and `C_k=T_k a (T_1 a)`. The observed active spine core at positive
+level `k` is `[C_k, x C_k, T_0 a C_k, x (T_1 a) C_k]`. One eight-step
+leftmost-outermost block appears to replace this core by the corresponding
+level-`k-1` core and append the three-term history record
+`[T_0 a C_k, x C_k (T_0 a C_k), x (T_1 a) C_k]`, preserving the supplied
+spine suffix. The Rust probe asserts the exact transition for fixed-seed
+runtime samples (seeds 3–5, remaining levels 1–3) and for 40 synthetic cases
+(remaining levels 1–5, two payloads satisfying `a=B x`, four suffixes).
+The seed-5 trace also checks the record list at elapsed stages 3–6; at the
+zero boundary the leading `T_0 a C_1` term is consumed, so that boundary needs
+its own rule.
+
+This is experimental evidence only. In particular, the arbitrary-payload
+claim is unsupported: the first synthetic probe with unrelated `a` and `x`
+failed, motivating the explicit `a=B x` calling convention. No Lean theorem
+for this macro or its boundary has been added. The latest pinned local run used
+`nix develop .#search` with `--terminal-stage-only`; it passed along with
+`rustfmt --check`. Its ignored output is
+`.workspace/b06-fixed-seed-matrix.log` in the active worktree. The next target
+is a Lean proof of the positive eight-step macro under that calling convention,
+then a separate exact zero-boundary transition. Neither is a universal
+dispatcher or computational universality result.
+
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
 environment:
 
