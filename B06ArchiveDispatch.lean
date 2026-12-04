@@ -189,6 +189,48 @@ theorem bIter_positive_iterator_suffix_lo (k : Nat) (base step seed : Tpl)
 
 #print axioms bIter_positive_iterator_suffix_lo
 
+/-- The positive terminal cell's tower layer and its `B x` payload expose a
+four-contraction subpath. This is the inner cell calculation used by the
+candidate eight-step macro; it does not by itself prove the enclosing macro. -/
+def terminalRuntimeCell (n : Nat) (a : Tpl) : Tpl :=
+  app (app (tower n) a) (app (tower 1) a)
+
+theorem terminalRuntimeCell_positive_expand_lo (k : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (terminalRuntimeCell (k + 1) (app B x)) suffix)
+      (applyLOArguments
+        (app
+          (app (app (tower 1) (app B x)) (terminalRuntimeCell k (app B x)))
+          (app (app x (app (tower 1) (app B x)))
+            (terminalRuntimeCell k (app B x))))
+        suffix) := by
+  have hTower := archiveTower_positive_iterator_suffix_lo k (app B x)
+    (app (tower 1) (app B x)) suffix
+  have hPayload := bIter_positive_iterator_suffix_lo 0 x
+    (app (tower 1) (app B x)) (terminalRuntimeCell k (app B x)) suffix
+  have hPayload' :
+      LOSteps
+        (applyLOArguments
+          (app (app (app B x) (app (tower 1) (app B x)))
+            (terminalRuntimeCell k (app B x))) suffix)
+        (applyLOArguments
+          (app
+            (app (app (tower 1) (app B x)) (terminalRuntimeCell k (app B x)))
+            (app (app x (app (tower 1) (app B x)))
+              (terminalRuntimeCell k (app B x)))) suffix) := by
+    simpa [bIter] using hPayload
+  have hTower' :
+      LOSteps
+        (applyLOArguments (terminalRuntimeCell (k + 1) (app B x)) suffix)
+        (applyLOArguments
+          (app (app (app B x) (app (tower 1) (app B x)))
+            (terminalRuntimeCell k (app B x))) suffix) := by
+    simpa [terminalRuntimeCell] using hTower
+  exact loSteps_trans hTower' hPayload'
+
+#print axioms terminalRuntimeCell_positive_expand_lo
+
 /-- The positive second counter iteration uses the relayed payload as its
 step and leaves every outer argument available after the recursive result. -/
 theorem archiveActive_positive_iterator_suffix_lo (k : Nat)

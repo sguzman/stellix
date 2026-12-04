@@ -519,6 +519,17 @@ measured suffix schedule and a separate exact zero-boundary transition. The
 existing single-step suffix lemma is not enough by itself. Neither is a
 universal dispatcher or computational universality result.
 
+The inner cell expansion is now formalized separately as
+`terminalRuntimeCell_positive_expand_lo`. For every `k`, `x`, and retained
+suffix, Lean proves four strict-LO contractions from
+`T_(k+1) (B x) (T_1 (B x))` to
+`(T_1 (B x) C_k) ((x (T_1 (B x))) C_k)`, where
+`C_k=T_k (B x) (T_1 (B x))`. The proof composes the positive tower-iterator
+and generic `B`-iterator lemmas. Pinned local Lean compilation passed; the
+axiom audit is `[propext, Quot.sound]`, with no `Classical.choice` or
+`sorryAx`. This proves only the inner cell subpath; the outer four steps and
+history-record construction of the eight-step macro remain open.
+
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
 environment:
 

@@ -386,6 +386,15 @@ left-context lifting lemma matching the exact address schedule, before
 handling the separate zero boundary. These remain bounded/candidate results,
 not a dispatcher or universality proof.
 
+The inner four contractions are now kernel-checked by
+`terminalRuntimeCell_positive_expand_lo`: for arbitrary `k`, `x`, and suffix,
+the positive tower cell over `B x` first peels its tower layer, then expands
+the `B x` payload, retaining the suffix. Pinned Lean compilation succeeded;
+the theorem audits to `[propext, Quot.sound]`, without `sorryAx` or
+`Classical.choice`. This subpath does not finish the enclosing eight-step
+macro. Next formalize the outer prefix and append the history record, then
+prove the measured multi-step suffix lifting and the separate zero boundary.
+
 ## Starting instructions for Codex
 
 Owner clarification 2026-12-01: replace the previous paused goal with the full universality portfolio. Local Nix/Rust/Lean verification is the primary iteration gate; use existing content-keyed local caches and memory-bounded compilation. Commit durable local test and axiom evidence, push checkpoints, and verify SHA. GitHub Actions is optional supplementary verification, not a routine waiting/polling gate. See AGENTS.md for the scoped policy. Initial Frontier14 PDF delivery is complete and independent review is nonblocking.
