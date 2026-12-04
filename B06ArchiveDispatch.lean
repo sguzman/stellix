@@ -651,6 +651,266 @@ theorem archiveQueue_control_post_handoff_six_lo
 
 #print axioms archiveQueue_control_post_handoff_six_lo
 
+/-- The next contraction is also uniform: the S-headed residual dispatches
+`v1` to both `u` and `q u`, while preserving the older history. -/
+theorem archiveQueue_control_post_handoff_seven_lo
+    (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qU := app q u
+    let qUV1 := app qU v1
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments eNext hist)
+      (applyLOArguments (app (app u v1) qUV1) (uy :: hist)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qU := app q u
+  let qUV1 := app qU v1
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have hsix := archiveQueue_control_post_handoff_six_lo q suffix
+  have hstep : LOStep
+      (applyLOArguments (app (app s u) (app q u)) (v1 :: uy :: hist))
+      (applyLOArguments (app (app u v1) qUV1) (uy :: hist)) := by
+    simpa [qU, qUV1, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root u (app q u) v1) (by simp [spineArgs])
+        (uy :: hist)
+  simpa [x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, qU, qUV1, hist, B, tower, applyLOArguments,
+    List.append_assoc] using
+      loSteps_trans hsix (LOSteps.next hstep (LOSteps.refl _))
+
+#print axioms archiveQueue_control_post_handoff_seven_lo
+
+/-- Three further steps reduce the left control wrapper, uniformly in `q`.
+The resulting redex is now at the encoded `Y` branch, with the q-dependent
+term `q (B A) Y` retained as an argument. -/
+theorem archiveQueue_control_post_handoff_ten_lo
+    (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qp := app q p
+    let qpy := app qp y
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments eNext hist)
+      (applyLOArguments (app (app s y) (app a y))
+        (qpy :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qp := app q p
+  let qpy := app qp y
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have hseven := archiveQueue_control_post_handoff_seven_lo q suffix
+  have h8 : LOStep
+      (applyLOArguments (app (app u v1) qUV1) (uy :: hist))
+      (applyLOArguments (app (app (app s p) qp) y)
+        (v1 :: qUV1 :: uy :: hist)) := by
+    simpa [x, B, u, qp, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s q p) (by simp [spineArgs])
+        (y :: v1 :: qUV1 :: uy :: hist)
+  have h9 : LOStep
+      (applyLOArguments (app (app (app s p) qp) y)
+        (v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app p y) qpy)
+        (v1 :: qUV1 :: uy :: hist)) := by
+    simpa [qpy, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root p qp y) (by simp [spineArgs])
+        (v1 :: qUV1 :: uy :: hist)
+  have h10 : LOStep
+      (applyLOArguments (app (app p y) qpy)
+        (v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app s y) (app a y))
+        (qpy :: v1 :: qUV1 :: uy :: hist)) := by
+    simpa [p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s a y) (by simp [spineArgs])
+        (qpy :: v1 :: qUV1 :: uy :: hist)
+  have hchain := loSteps_trans hseven
+    (loSteps_trans (LOSteps.next h8 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h9 (LOSteps.refl _))
+      (LOSteps.next h10 (LOSteps.refl _))))
+  simpa [x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, qUV1, qp, qpy, hist, B, tower, applyLOArguments,
+    List.append_assoc] using hchain
+
+#print axioms archiveQueue_control_post_handoff_ten_lo
+
+/-- Uniform arbitrary-control form of the 15-step trace. The residual is
+headed by `q (B A) Y`; the next two generated arguments are explicit and all
+earlier history plus the caller suffix remain present. -/
+theorem archiveQueue_control_post_handoff_fifteen_lo
+    (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments eNext hist)
+      (applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have hten := archiveQueue_control_post_handoff_ten_lo q suffix
+  have h11 : LOStep
+      (applyLOArguments (app (app s y) (app a y))
+        (qpy :: v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app y qpy) py)
+        (v1 :: qUV1 :: uy :: hist)) := by
+    simpa [py, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root y (app a y) qpy) (by simp [spineArgs])
+        (v1 :: qUV1 :: uy :: hist)
+  have h12 : LOStep
+      (applyLOArguments (app (app y qpy) py)
+        (v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (qpy :: py :: v1 :: qUV1 :: uy :: hist)) := by
+    simpa [y, B, tower, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s (tower 0) x) (by simp [spineArgs])
+        (qpy :: py :: v1 :: qUV1 :: uy :: hist)
+  have h13 : LOStep
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (qpy :: py :: v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app x qpy) v2)
+        (py :: v1 :: qUV1 :: uy :: hist)) := by
+    simpa [v2, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root x (app (tower 0) x) qpy)
+        (by simp [spineArgs]) (py :: v1 :: qUV1 :: uy :: hist)
+  have h14 : LOStep
+      (applyLOArguments (app (app x qpy) v2)
+        (py :: v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app s qpy) (app q qpy))
+        (v2 :: py :: v1 :: qUV1 :: uy :: hist)) := by
+    simpa [x, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s q qpy) (by simp [spineArgs])
+        (v2 :: py :: v1 :: qUV1 :: uy :: hist)
+  have h15 : LOStep
+      (applyLOArguments (app (app s qpy) (app q qpy))
+        (v2 :: py :: v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist)) := by
+    simpa [qv2, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root qpy (app q qpy) v2)
+        (by simp [spineArgs]) (py :: v1 :: qUV1 :: uy :: hist)
+  have hchain := loSteps_trans hten
+    (loSteps_trans (LOSteps.next h11 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h12 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h13 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h14 (LOSteps.refl _))
+      (LOSteps.next h15 (LOSteps.refl _))))))
+  simpa [x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, qUV1, qpy, py, v2, qv2, hist, B, tower,
+    applyLOArguments, List.append_assoc] using hchain
+
+#print axioms archiveQueue_control_post_handoff_fifteen_lo
+
 /-- A fixed-control refinement of the zero-cell trace: for `q=B`, fifteen
 additional LO contractions after the already proved handoff step expose the
 exact redex `B (B A) Y`. The explicit suffix retains every history term. This

@@ -181,13 +181,14 @@ retained. Its axiom audit is $[\mathrm{propext},\mathrm{Quot.sound}]$ and
 contains no \texttt{sorryAx}. This is a fixed-control trace; the arbitrary-$Q$
 macro and any decoded transition remain open.
 
-For arbitrary $Q$, Lean separately proves the first five contractions and the
-sixth contraction after the same handoff, again retaining every suffix term.
-The sixth-step residual has the explicit form $S\,u\,(Q\,u)\,v_1$ followed
-by history. Its audit is also $[\mathrm{propext},\mathrm{Quot.sound}]$ with
-no \texttt{sorryAx}. This isolates the first control-dependent continuation
-formula; it does not assert that the next selected redex differs for distinct
-controls, or that the prefix encodes a machine transition.
+For arbitrary $Q$, Lean proves the first five, six, seven, ten, and fifteen
+contractions after the same handoff, uniformly retaining every suffix term.
+At step six the residual exposes $Q$ as $S\,u\,(Q\,u)\,v_1$. At step fifteen
+the term is headed by $Q(BA)Y$, followed by $v_2$ and $Q(BA)Y\,v_2$, then
+the accumulated history. Each theorem audits to
+$[\mathrm{propext},\mathrm{Quot.sound}]$ with no \texttt{sorryAx}. This is a
+quantified selected-path prefix. The next redex still depends on the spine of
+$Q$; no machine transition, fixed readout, or universality follows.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

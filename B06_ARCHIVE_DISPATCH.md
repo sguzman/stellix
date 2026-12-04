@@ -434,17 +434,20 @@ new step-by-step component trace enabled; only pre-existing warnings from
 establish the arbitrary-control macro, a decoded transition, or universality.
 The arbitrary-control prefix is reported immediately below.
 
-The path has since been generalized through its first five contractions:
-`archiveQueue_control_post_handoff_five_lo` holds for arbitrary `q` and any
-trailing suffix, and audits to `[propext, Quot.sound]`. Its sixth contraction
-is also formalized as `archiveQueue_control_post_handoff_six_lo`, with the
-same audit; the residual now contains `q` explicitly as
-`S u (q u) v1 ...`. This is the precise point where the later fixed-`B`
-continuation proof cannot simply be generalized by renaming the control. The
-generic theorem proves a selected six-step prefix and preservation of the
-suffix, not a full dispatcher, uniform machine transition, or universality.
-The next target is to analyze the q-sensitive continuation from this residual
-and state hypotheses on q that yield a useful common macro.
+The path is now generalized for every control `q` and every trailing suffix.
+Lean proves exact strict-LO prefixes of 5, 6, 7, 10, and 15 contractions
+(`archiveQueue_control_post_handoff_{five,six,seven,ten,fifteen}_lo`), each
+auditing to `[propext, Quot.sound]` without `sorryAx`. The sixth-step residual
+exposes `q` as `S u (q u) v1`; later steps reduce the fixed outer wrappers
+while carrying q-dependent data. At step 15 the residual is headed by
+`q (B A) Y`, followed by the explicit arguments `v2` and `(q (B A) Y) v2`,
+then the computed history and caller suffix. For `q=B`, this specializes to
+the previously proved `B (B A) Y` redex and its exact history list. The
+quantified theorem establishes the shared selected path and suffix retention
+for arbitrary `q`; it does not prove that the residual's next action is a
+universal machine transition or that a fixed observer decodes it. Next analyze
+the LO contraction from this q-headed residual using the spine of `q`, and
+look for a repeatable transition with a sound readout.
 
 ## Reproduction
 
