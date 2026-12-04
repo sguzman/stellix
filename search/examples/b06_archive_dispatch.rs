@@ -1347,6 +1347,19 @@ fn zero_cell_control_tree_probe() {
         for _ in 0..16 {
             let (next, address) = lo_step_with_address(&state)
                 .expect("control-tree path remains reducible in the observation window");
+            if name == "B" {
+                let (redex_x, redex_y, redex_z) =
+                    root_redex_arguments(at_address(&state, &address))
+                        .expect("B trace address points to an S redex");
+                let labels = [("q", &q), ("X", &dispatcher_x), ("A", &a), ("Y", &y)];
+                println!(
+                    "queue_zero_control_tree_B_trace_step\tadditional_step={}\taddress={address}\tspine_arity={}\tredex_args={:?}\tredex={}",
+                    addresses.len() + 1,
+                    spine_arity(&state),
+                    (leaves(redex_x), leaves(redex_y), leaves(redex_z)),
+                    pretty_labeled(at_address(&state, &address), &labels, 8)
+                );
+            }
             if (name == "B" || name == "S") && addresses.len() == 15 {
                 let redex = at_address(&state, &address);
                 let (got_x, got_y, got_z) = root_redex_arguments(redex)

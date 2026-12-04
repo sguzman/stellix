@@ -487,6 +487,207 @@ theorem archiveQueue_zero_cell_control_handoff_next_lo (q : Tpl)
     (LOStep.root s x (app B a)) hargs
     (y :: r :: qCall :: g :: z :: w :: v :: suffix)
 
+/-- Lift one selected LO contraction over a finite saturated left-spine suffix. -/
+theorem archiveQueue_lo_step_lift_suffix_one {a b : Tpl}
+    (hstep : LOStep a b) (hargs : 3 ≤ (spineArgs a).length)
+    (suffix : List Tpl) :
+    LOStep (applyLOArguments a suffix) (applyLOArguments b suffix) := by
+  induction suffix generalizing a b with
+  | nil => simpa [applyLOArguments] using hstep
+  | cons argument rest ih =>
+      have hstep' : LOStep (app a argument) (app b argument) := by
+        apply LOStep.left argument
+        · exact appended_term_not_root_redex hargs
+        · exact hstep
+      have hargs' : 3 ≤ (spineArgs (app a argument)).length := by
+        simp [spineArgs]
+        omega
+      simpa [applyLOArguments] using ih hstep' hargs'
+
+/-- A fixed-control refinement of the zero-cell trace: for `q=B`, fifteen
+additional LO contractions after the already proved handoff step expose the
+exact redex `B (B A) Y`. The explicit suffix retains every history term. This
+is a finite selected path, not a general dispatcher or a readout theorem. -/
+theorem archiveQueue_B_control_post_handoff_fifteen_lo
+    (suffix : List Tpl) :
+    let q := B
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let up := app (app B p) y
+    let py := app (app a y) up
+    let v2 := app (app (tower 0) x) up
+    let upTail := app (app B u) v1
+    let v2Tail := app (app B up) v2
+    LOSteps
+      (applyLOArguments eNext (r :: qCall :: g :: z :: w :: v :: suffix))
+      (applyLOArguments (app (app (app s s) p) y)
+        (v2 :: v2Tail :: py :: v1 :: upTail :: uy ::
+          r :: qCall :: g :: z :: w :: v :: suffix)) := by
+  dsimp only
+  let q := B
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let up := app (app B p) y
+  let py := app (app a y) up
+  let v2 := app (app (tower 0) x) up
+  let upTail := app (app B u) v1
+  let v2Tail := app (app B up) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have h1 : LOStep (applyLOArguments eNext hist)
+      (applyLOArguments (app (app p y) u) hist) := by
+    simpa [eNext, u, p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root p (app x p) y)
+        (by simp [spineArgs]) hist
+  have h2 : LOStep (applyLOArguments (app (app p y) u) hist)
+      (applyLOArguments (app (app s y) (app a y)) (u :: hist)) := by
+    simpa [p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root s a y)
+        (by simp [spineArgs]) (u :: hist)
+  have h3 : LOStep
+      (applyLOArguments (app (app s y) (app a y)) (u :: hist))
+      (applyLOArguments (app (app y u) uy) hist) := by
+    simpa [uy, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root y (app a y) u)
+        (by simp [spineArgs]) hist
+  have h4 : LOStep (applyLOArguments (app (app y u) uy) hist)
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (u :: uy :: hist)) := by
+    simpa [y, B, tower, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s (tower 0) x) (by simp [spineArgs])
+        (u :: uy :: hist)
+  have h5 : LOStep
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (u :: uy :: hist))
+      (applyLOArguments (app (app x u) v1) (uy :: hist)) := by
+    simpa [v1, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root x (app (tower 0) x) u) (by simp [spineArgs])
+        (uy :: hist)
+  have h6 : LOStep (applyLOArguments (app (app x u) v1) (uy :: hist))
+      (applyLOArguments (app (app s u) (app B u)) (v1 :: uy :: hist)) := by
+    simpa [x, q, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root s B u)
+        (by simp [spineArgs]) (v1 :: uy :: hist)
+  have h7 : LOStep
+      (applyLOArguments (app (app s u) (app B u)) (v1 :: uy :: hist))
+      (applyLOArguments (app (app u v1) upTail) (uy :: hist)) := by
+    simpa [upTail, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root u (app B u) v1) (by simp [spineArgs])
+        (uy :: hist)
+  have h8 : LOStep
+      (applyLOArguments (app (app u v1) upTail) (uy :: hist))
+      (applyLOArguments (app (app s p) (app B p))
+        (y :: v1 :: upTail :: uy :: hist)) := by
+    simpa [u, x, q, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root s B p)
+        (by simp [spineArgs]) (y :: v1 :: upTail :: uy :: hist)
+  have h9 : LOStep
+      (applyLOArguments (app (app s p) (app B p))
+        (y :: v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app p y) up) (v1 :: upTail :: uy :: hist)) := by
+    simpa [up, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root p (app B p) y) (by simp [spineArgs])
+        (v1 :: upTail :: uy :: hist)
+  have h10 : LOStep
+      (applyLOArguments (app (app p y) up) (v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app s y) (app a y))
+        (up :: v1 :: upTail :: uy :: hist)) := by
+    simpa [p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root s a y)
+        (by simp [spineArgs]) (up :: v1 :: upTail :: uy :: hist)
+  have h11 : LOStep
+      (applyLOArguments (app (app s y) (app a y))
+        (up :: v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app y up) py)
+        (v1 :: upTail :: uy :: hist)) := by
+    simpa [py, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root y (app a y) up) (by simp [spineArgs])
+        (v1 :: upTail :: uy :: hist)
+  have h12 : LOStep
+      (applyLOArguments (app (app y up) py) (v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (up :: py :: v1 :: upTail :: uy :: hist)) := by
+    simpa [y, B, tower, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s (tower 0) x) (by simp [spineArgs])
+        (up :: py :: v1 :: upTail :: uy :: hist)
+  have h13 : LOStep
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (up :: py :: v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app x up) v2)
+        (py :: v1 :: upTail :: uy :: hist)) := by
+    simpa [v2, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root x (app (tower 0) x) up) (by simp [spineArgs])
+        (py :: v1 :: upTail :: uy :: hist)
+  have h14 : LOStep
+      (applyLOArguments (app (app x up) v2)
+        (py :: v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app s up) (app B up))
+        (v2 :: py :: v1 :: upTail :: uy :: hist)) := by
+    simpa [x, q, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one (LOStep.root s B up)
+        (by simp [spineArgs]) (v2 :: py :: v1 :: upTail :: uy :: hist)
+  have h15 : LOStep
+      (applyLOArguments (app (app s up) (app B up))
+        (v2 :: py :: v1 :: upTail :: uy :: hist))
+      (applyLOArguments (app (app up v2) v2Tail)
+        (py :: v1 :: upTail :: uy :: hist)) := by
+    simpa [v2Tail, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root up (app B up) v2) (by simp [spineArgs])
+        (py :: v1 :: upTail :: uy :: hist)
+  have hchain := loSteps_trans (LOSteps.next h1 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h2 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h3 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h4 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h5 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h6 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h7 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h8 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h9 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h10 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h11 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h12 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h13 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h14 (LOSteps.refl _))
+      (LOSteps.next h15 (LOSteps.refl _)))))))))))))))
+  simpa [q, x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, up, py, v2, upTail, v2Tail, hist, B, tower,
+    applyLOArguments, List.append_assoc] using hchain
+
 theorem archiveQueue_spineHead_applyLOArguments (term : Tpl)
     (suffix : List Tpl) :
     spineHead (applyLOArguments term suffix) = spineHead term := by
@@ -1498,6 +1699,7 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveQueue_zero_cell_unfold_lo
 #print axioms archiveQueue_zero_cell_control_handoff_lo
 #print axioms archiveQueue_zero_cell_control_handoff_next_lo
+#print axioms archiveQueue_B_control_post_handoff_fifteen_lo
 #print axioms archiveQueue_s_spine_lo_step
 #print axioms archiveQueue_control_call_s_spine_step
 #print axioms archiveQueue_B_control_call_root_lo

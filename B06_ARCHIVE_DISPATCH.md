@@ -421,6 +421,20 @@ arguments are retained history and suffix. Their leaf counts are
 component-labeled forms so the fixed Lean endpoint can be stated without
 reconstructing it from the redex address alone.
 
+The fixed `q=B` post-handoff segment is now formalized as
+`archiveQueue_B_control_post_handoff_fifteen_lo`. For any trailing suffix,
+Lean proves the exact 15-contraction strict-LO path ending at `B (B A) Y`,
+with the six generated history arguments and caller suffix retained. The
+theorem's explicit `#print axioms` audit is `[propext, Quot.sound]`; it has no
+`sorryAx`, but is not axiom-free. The pinned local Lean compilation of
+`A01Selector.lean` and `B06ArchiveDispatch.lean` succeeded. The pinned Rust
+release replay of `b06_archive_dispatch` also exited successfully with the
+new step-by-step component trace enabled; only pre-existing warnings from
+`search/src/symbolic.rs` appeared. This fixed-control path still does not
+establish the arbitrary-control macro, a decoded transition, or universality.
+Next analyze the first control-dependent global address and resume the
+arbitrary-`q` post-handoff path.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
