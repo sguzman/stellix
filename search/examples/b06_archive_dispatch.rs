@@ -344,6 +344,34 @@ fn queue_dispatch_term(q: Expr, cell: Expr) -> Expr {
     apply(app(app(Expr::S, Expr::S), x), [y, cell])
 }
 
+fn queue_dispatch_parameters(term: &Expr) -> Option<(Expr, Expr)> {
+    let mut head = term;
+    while let Expr::App(left, _) = head {
+        head = left;
+    }
+    if *head != Expr::S {
+        return None;
+    }
+    let args = spine_arguments(term);
+    if args.len() < 4 || args[0] != &Expr::S {
+        return None;
+    }
+    let x = args[1];
+    let x_args = spine_arguments(x);
+    let mut x_head = x;
+    while let Expr::App(left, _) = x_head {
+        x_head = left;
+    }
+    if *x_head != Expr::S || x_args.len() != 2 || x_args[0] != &Expr::S {
+        return None;
+    }
+    let expected_y = app(tower(1), (*x).clone());
+    if args[2] != &expected_y {
+        return None;
+    }
+    Some((x_args[1].clone(), args[3].clone()))
+}
+
 fn bounded_dispatch_closure_probe() {
     let alphabet = [
         ("S", Expr::S),
@@ -356,19 +384,22 @@ fn bounded_dispatch_closure_probe() {
     for (q_name, q) in &alphabet {
         for (cell_name, cell) in &alphabet {
             cases += 1;
-            let mut state = reduce_exactly(queue_dispatch_term(q.clone(), cell.clone()), 6);
+            let start = queue_dispatch_term(q.clone(), cell.clone());
+            assert_eq!(
+                queue_dispatch_parameters(&start),
+                Some((q.clone(), cell.clone())),
+                "dispatcher recognizer accepts its constructor",
+            );
+            assert_eq!(
+                queue_dispatch_parameters(&app(start.clone(), Expr::Var(9))),
+                Some((q.clone(), cell.clone())),
+                "dispatcher recognizer accepts an arbitrary trailing argument",
+            );
+            let mut state = reduce_exactly(start, 6);
             let mut first_match = None;
             for step in 0..=64 {
-                for (next_q_name, next_q) in &alphabet {
-                    for (next_cell_name, next_cell) in &alphabet {
-                        if state == queue_dispatch_term(next_q.clone(), next_cell.clone()) {
-                            first_match = Some((step, *next_q_name, *next_cell_name));
-                            break;
-                        }
-                    }
-                    if first_match.is_some() {
-                        break;
-                    }
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                    first_match = Some((step, leaves(&next_q), leaves(&next_cell)));
                 }
                 if first_match.is_some() || step == 64 {
                     break;
@@ -382,14 +413,14 @@ fn bounded_dispatch_closure_probe() {
                 closed_cases += 1;
             }
             println!(
-                "queue_dispatch_closure_probe\tq={q_name}\tcell={cell_name}\tfirst_exact_reentry_after_prefix={first_match:?}\tfinal_spine={}\tfinal_leaves={}",
+                "queue_dispatch_closure_probe\tq={q_name}\tcell={cell_name}\tfirst_dispatch_form_after_prefix={first_match:?}\tfinal_spine={}\tfinal_leaves={}",
                 spine_arity(&state),
                 leaves(&state),
             );
         }
     }
     println!(
-        "queue_dispatch_closure_summary\tcases={cases}\tclosed_within_64={closed_cases}\tq_alphabet=S,B,T0,T1\tcell_alphabet=S,B,T0,T1"
+        "queue_dispatch_closure_summary\tcases={cases}\tdispatch_form_with_arbitrary_q_cell_and_suffix_within_64={closed_cases}\tstarting_q_alphabet=S,B,T0,T1\tstarting_cell_alphabet=S,B,T0,T1"
     );
 }
 

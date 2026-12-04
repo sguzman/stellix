@@ -124,9 +124,11 @@ Lean also checks the next contractions for cells $S$ and $B$: after the
 common prefix, $S$ takes one further contraction and $B$ takes two, with the
 external suffix retained. A bounded closure probe tests the canonical inputs
 $D(Q,c)=SS(BQ)(T_1(BQ))c$ for $Q,c\in\{S,B,T_0,T_1\}$. None of the 16
-inputs returns to that finite family within 64 further strict-LO steps after
-the common prefix. This rejects only this specific finite encoding along
-those paths; it does not exclude other encodings.
+inputs returns within 64 further strict-LO steps, after the common prefix,
+to the same dispatcher spine with arbitrary $Q$, cell, and trailing suffix.
+The structural parser has positive controls for all 16 constructors and an
+arbitrary suffix. This rejects only this dispatcher spine along those paths;
+it does not exclude other configuration grammars.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

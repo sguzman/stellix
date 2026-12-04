@@ -229,10 +229,12 @@ or universality result follows.
 An exact-tree closure probe tests the canonical family
 `D(q,c) = S S (B q) (T_1 (B q)) c`, with each of `q` and `c` chosen from
 `{S,B,T_0,T_1}`. For all 16 starting inputs, Rust replays the six-step
-generic prefix and checks each of the next 64 strict-LO states against all
-16 family members. There are no exact re-entries. This rejects closure for
-this specific finite encoding along those sampled paths; it does not reject
-other encodings or reduction strategies. Reproduce with
+generic prefix and checks each of the next 64 strict-LO states for the same
+dispatcher spine with arbitrary `q`, cell, and trailing suffix. The exact
+structural parser has positive controls for every constructor and for an
+arbitrary suffix; there are no re-entries. This rejects closure for this
+specific dispatcher spine along those sampled paths; it does not reject
+other configuration grammars or reduction strategies. Reproduce with
 `bounded_dispatch_closure_probe` in `search/examples/b06_archive_dispatch.rs`.
 
 ## Boundary and next test
