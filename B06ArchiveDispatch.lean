@@ -1027,6 +1027,67 @@ def archiveQueueCanonicalCell (q : Tpl) : Tpl :=
   let a := app B x
   app (app x a) (app (tower 1) x)
 
+theorem sStep_lift_over_apply_args {t u : Tpl} (h : Step t u)
+    (suffix : List Tpl) :
+    Step (applyLOArguments t suffix) (applyLOArguments u suffix) := by
+  induction suffix generalizing t u with
+  | nil => simpa [applyLOArguments] using h
+  | cons arg suffix ih =>
+      have h' : Step (app t arg) (app u arg) := Step.left arg h
+      simpa [applyLOArguments] using ih h'
+
+/-- Arbitrary contextual S-reduction can contract the cell's internal `B q`
+redex before the dispatcher selects it. This keeps the outer dispatcher
+prefix but changes the canonical active cell. The candidate canonical
+configuration family is therefore not closed under unrestricted reduction. -/
+theorem archiveQueue_canonical_config_alternate_step (q : Tpl)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let brokenCell := app (app (app s a) (app q a)) y
+    Step
+      (applyLOArguments (app (app (app s s) x) y)
+        (archiveQueueCanonicalCell q :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (brokenCell :: suffix)) ∧
+      ∀ q' : Tpl, brokenCell ≠ archiveQueueCanonicalCell q' := by
+  dsimp
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let canonicalCell := app (app x a) y
+  let brokenCell := app (app (app s a) (app q a)) y
+  have hCell : Step canonicalCell brokenCell := by
+    change Step
+      (app (app (app (app s s) q) a) y)
+      (app (app (app s a) (app q a)) y)
+    exact Step.left y (Step.root s q a)
+  have hInDispatcher :
+      Step
+        (app (app (app (app s s) x) y) canonicalCell)
+        (app (app (app (app s s) x) y) brokenCell) :=
+    Step.right (app (app (app s s) x) y) hCell
+  have hWithSuffix := sStep_lift_over_apply_args
+    (t := app (app (app (app s s) x) y) canonicalCell)
+    (u := app (app (app (app s s) x) y) brokenCell) hInDispatcher suffix
+  have hDifferent : ∀ q' : Tpl, brokenCell ≠ archiveQueueCanonicalCell q' := by
+    have hBrokenLen : (spineArgs brokenCell).length = 3 := by
+      simp [brokenCell, spineArgs]
+    intro q' h
+    have hCanonicalLen : (spineArgs (archiveQueueCanonicalCell q')).length = 4 := by
+      simp [archiveQueueCanonicalCell, spineArgs, B]
+    have hlen := congrArg (fun t => (spineArgs t).length) h
+    rw [hBrokenLen, hCanonicalLen] at hlen
+    omega
+  constructor
+  · simpa [archiveQueueCanonicalCell, x, y, a, canonicalCell,
+      brokenCell, applyLOArguments] using hWithSuffix
+  · simpa [archiveQueueCanonicalCell, x, y, a, canonicalCell,
+      brokenCell] using hDifferent
+
+#print axioms archiveQueue_canonical_config_alternate_step
+
 /-- Retained suffix block produced by one tower-pair cycle at B-depth `m`.
 The terminal tower history comes first, then the four dispatcher records,
 then the arbitrary-base countdown records. -/
