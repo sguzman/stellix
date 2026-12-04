@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 checkpoint — 2026-12-04 — arity specializations and re-entry family
+
+Added exact 16-step endpoint specializations for S-headed controls with zero,
+one, and two stored spine arguments. The pinned Lean compile and axiom audit
+passed; each theorem depends only on `[propext, Quot.sound]`, with no
+`Classical.choice` or `sorryAx`. The pinned cached Rust release example also
+passed. Its bounded `S T_i T_j` scan (`0 <= i,j <= 8`) found initial
+queue-dispatch grammar returns only for `j=1`, at times `8i+3` over this
+finite range. Earlier focused extension covered `i=9..32`; the final probe
+samples `i=0,1,8,16,32` and follows up to 24 returns per sample under a
+250,000-leaf cap. This is selected-LO evidence tied to the current structural
+parser, not a recurrence theorem, complete configuration grammar, Minsky
+machine, or universality result. Next verify exact term identities for the
+candidate return control/cell and attempt a Lean first-return lemma. No
+Frontier15 enumeration. No external submission is indicated by this result.
+
 Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980042cb5196c04db71d8. Owner authorized the replacement universality goal after Frontier14. Execution status: ACTIVE — B06, following the restricted B05 Rule 110 route and six bounded A02-adapter re-entry probes. B04 remains a candidate-breakthrough with an unresolved scope question about its data-aware selected-path controller; continue independent intrinsic research, but make no external solution claim or submission pending scope review. A00–A02 are verified-restricted at the evidence levels stated below; A03's exact tower-counter re-entry route, the fixed-body `A A` B02 dispatcher, and the bounded B03 direct-appender adapter are parked after scoped obstructions. Alternate encodings remain available. The earlier Frontier14 pause is superseded. At substantive milestones, run focused public literature checks and record source, claim scope, overlap, and next action in the literature watch. One active mathematical campaign at a time; P14 is independent. There are 21 mathematical packages (5 A, 11 B, 5 C), plus four P14 stages. Update this table rather than reporting progress only in chat.
 
 | ID | State | Evidence / dependency | Next concrete action / reopen trigger |

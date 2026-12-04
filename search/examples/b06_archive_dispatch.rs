@@ -526,6 +526,32 @@ fn queue_dispatch_parameters(term: &Expr) -> Option<(Expr, Expr)> {
     Some((x_args[1].clone(), args[3].clone()))
 }
 
+/// Decompose `cell = T_k A Y` from its exact left-spine prefix, if possible.
+fn archive_counter_cell_decomposition(cell: &Expr) -> Option<(usize, Expr, Expr)> {
+    let arguments = spine_arguments(cell);
+    if arguments.len() < 4 {
+        return None;
+    }
+    (0..=256).find_map(|level| {
+        let tower_term = tower(level);
+        let prefix = spine_arguments(&tower_term);
+        if prefix.len() + 2 == arguments.len()
+            && prefix
+                .iter()
+                .zip(&arguments)
+                .all(|(left, right)| left == right)
+        {
+            Some((
+                level,
+                (*arguments[prefix.len()]).clone(),
+                (*arguments[prefix.len() + 1]).clone(),
+            ))
+        } else {
+            None
+        }
+    })
+}
+
 fn bounded_dispatch_closure_probe() {
     let alphabet = [
         ("S", Expr::S),
@@ -1308,6 +1334,111 @@ fn zero_cell_spine_arity_probe() {
         } else {
             reference = Some(addresses);
         }
+        if arity <= 2 {
+            // Check whether the exact small-arity endpoint residual returns
+            // to the existing queue-dispatch grammar in the next 64 steps.
+            let mut continuation = state.clone();
+            let mut first_reentry = None;
+            let mut observed_steps = 0usize;
+            for step in 0..=64 {
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&continuation) {
+                    first_reentry = Some((step, next_q, next_cell));
+                    break;
+                }
+                if step == 64 || leaves(&continuation) > 250_000 {
+                    observed_steps = step;
+                    break;
+                }
+                let Some(next) = lo_step(&continuation) else {
+                    observed_steps = step;
+                    break;
+                };
+                continuation = next;
+                observed_steps = step + 1;
+            }
+            let reentry_detail = first_reentry.as_ref().map(|(step, next_q, next_cell)| {
+                format!(
+                    "step={step},q_leaves={},cell_leaves={},tower_cell={:?},cell_spine={},suffix_args={},q={},cell={}",
+                    leaves(next_q),
+                    leaves(next_cell),
+                    archive_counter_cell_decomposition(next_cell)
+                        .as_ref()
+                        .map(|(level, a, y)| (*level, leaves(a), leaves(y))),
+                    spine_arity(next_cell),
+                    spine_arguments(&continuation).len().saturating_sub(4),
+                    pretty_labeled(next_q, &[], 10),
+                    pretty_labeled(
+                        next_cell,
+                        &[],
+                        if name == "S_T0_T1" || name == "S_T1_T1" {
+                            100
+                        } else {
+                            12
+                        },
+                    ),
+                )
+            });
+            println!(
+                "queue_zero_exact_endpoint_reentry\tq={name}\tstored_S_arity={arity}\tfirst_dispatch_form={reentry_detail:?}\tsteps_observed={observed_steps}\tfinal_leaves={}\tleaf_cap=250000",
+                leaves(&continuation),
+            );
+            if let Some((first_step, mut active_q, mut active_cell)) = first_reentry {
+                let mut chain_state = continuation;
+                for transition in 1..=4 {
+                    let mut found = None;
+                    let mut steps_taken = 0usize;
+                    for step in 1..=128 {
+                        if leaves(&chain_state) > 250_000 {
+                            break;
+                        }
+                        let Some(next) = lo_step(&chain_state) else {
+                            break;
+                        };
+                        chain_state = next;
+                        steps_taken = step;
+                        if let Some((next_q, next_cell)) = queue_dispatch_parameters(&chain_state) {
+                            found = Some((next_q, next_cell));
+                            break;
+                        }
+                    }
+                    if let Some((next_q, next_cell)) = found {
+                        let old_decomp = archive_counter_cell_decomposition(&active_cell);
+                        let next_decomp = archive_counter_cell_decomposition(&next_cell);
+                        let next_spine_args = spine_arguments(&next_cell)
+                            .into_iter()
+                            .map(|arg| format!("{}:{}", leaves(arg), pretty_labeled(arg, &[], 10)))
+                            .collect::<Vec<_>>();
+                        let decomp_summary = old_decomp.as_ref().zip(next_decomp.as_ref()).map(
+                            |((old_level, old_a, old_y), (next_level, next_a, next_y))| {
+                                (old_level, next_level, old_a == next_a, old_y == next_y)
+                            },
+                        );
+                        println!(
+                            "queue_zero_endpoint_reentry_chain\tq={name}\tfirst_reentry_step={first_step}\ttransition={transition}\tlo_steps={steps_taken}\tq_preserved={}\tcell_preserved={}\ttower_cell={decomp_summary:?}\tq_leaves={}\tcell_leaves={}\tcell_spine_args={next_spine_args:?}\tsuffix_args={}\tstate_leaves={}\tcell={}",
+                            next_q == active_q,
+                            next_cell == active_cell,
+                            leaves(&next_q),
+                            leaves(&next_cell),
+                            spine_arguments(&chain_state).len().saturating_sub(4),
+                            leaves(&chain_state),
+                            if name == "S_T0_T1" || name == "S_T1_T1" {
+                                pretty_labeled(&next_cell, &[], 100)
+                            } else {
+                                String::new()
+                            },
+                        );
+                        active_q = next_q;
+                        active_cell = next_cell;
+                    } else {
+                        println!(
+                            "queue_zero_endpoint_reentry_chain\tq={name}\tfirst_reentry_step={first_step}\ttransition={transition}\tlo_steps={steps_taken}\treentry=None\tstate_leaves={}\tleaf_cap=250000",
+                            leaves(&chain_state),
+                        );
+                        break;
+                    }
+                }
+            }
+        }
     }
     for arity in 0..=4 {
         let divergence = first_divergence[arity]
@@ -1318,6 +1449,164 @@ fn zero_cell_spine_arity_probe() {
             "queue_zero_spine_arity_family\tleading_S_arguments={arity}\tcases={}\tmin_common_with_q_S={}\tmin_common_within_class={}\tfirst_divergence={divergence}\tmax_leaves={max_leaves}\tleaf_cap=250000",
             counts[arity], min_shared[arity], min_within_class[arity]
         );
+    }
+}
+
+/// Hypothesis-directed search over controls `S T_i T_j` for exact returns to
+/// the queue dispatcher. This small tower-pair family tests whether the
+/// observed short re-entry chains lengthen with the input counters.
+fn zero_cell_tower_pair_reentry_probe() {
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut cases = 0usize;
+    let mut cases_with_reentry = 0usize;
+    let mut max_observed_leaves = 0usize;
+    for i in 0..=8 {
+        for j in 0..=8 {
+            let q = apply(Expr::S, [tower(i), tower(j)]);
+            let x = app(b(), q.clone());
+            let y = app(tower(1), x.clone());
+            let a = app(b(), x.clone());
+            let zero_cell = apply(tower(0), [a, y]);
+            let start = apply(queue_dispatch_term(q.clone(), zero_cell), suffix.clone());
+            let mut state = reduce_exactly(start, 16);
+            for _ in 0..16 {
+                let Some(next) = lo_step(&state) else {
+                    break;
+                };
+                state = next;
+            }
+
+            let mut previous_q: Option<Expr> = None;
+            let mut previous_cell: Option<Expr> = None;
+            let mut found_count = 0usize;
+            let mut search_steps = 0usize;
+            for transition in 0..=8 {
+                let mut found = None;
+                for step in 0..=128 {
+                    let steps_since_previous = step + usize::from(transition > 0);
+                    if steps_since_previous > 128 {
+                        break;
+                    }
+                    if steps_since_previous > 0 {
+                        let Some(next) = lo_step(&state) else {
+                            search_steps = steps_since_previous;
+                            break;
+                        };
+                        state = next;
+                    }
+                    if leaves(&state) > 250_000 {
+                        search_steps = steps_since_previous;
+                        break;
+                    }
+                    if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                        found = Some((steps_since_previous, next_q, next_cell));
+                        search_steps = steps_since_previous;
+                        break;
+                    }
+                    if steps_since_previous == 128 {
+                        search_steps = steps_since_previous;
+                        break;
+                    }
+                }
+                let Some((step, next_q, next_cell)) = found else {
+                    if transition == 0 {
+                        println!(
+                            "queue_zero_tower_pair_reentry\ti={i}\tj={j}\treentries=0\tsearch_steps={search_steps}\tstate_leaves={}\tleaf_cap=250000",
+                            leaves(&state),
+                        );
+                    }
+                    break;
+                };
+                found_count += 1;
+                max_observed_leaves = max_observed_leaves.max(leaves(&state));
+                println!(
+                    "queue_zero_tower_pair_reentry\ti={i}\tj={j}\treentry={}\tsteps={step}\tq_preserved={:?}\tcell_preserved={:?}\tq_leaves={}\tcell_leaves={}\tcell_spine={}\tsuffix_args={}\tstate_leaves={}",
+                    found_count,
+                    previous_q.as_ref().map(|old| old == &next_q),
+                    previous_cell.as_ref().map(|old| old == &next_cell),
+                    leaves(&next_q),
+                    leaves(&next_cell),
+                    spine_arity(&next_cell),
+                    spine_arguments(&state).len().saturating_sub(4),
+                    leaves(&state),
+                );
+                previous_q = Some(next_q);
+                previous_cell = Some(next_cell);
+                if transition == 0 {
+                    cases_with_reentry += 1;
+                }
+            }
+            cases += 1;
+            if found_count == 0 {
+                max_observed_leaves = max_observed_leaves.max(leaves(&state));
+            }
+        }
+    }
+    println!(
+        "queue_zero_tower_pair_reentry_summary\tcases={cases}\tcases_with_initial_reentry={cases_with_reentry}\tmax_observed_leaves={max_observed_leaves}\tleaf_cap=250000"
+    );
+}
+
+/// Extend only the observed `S T_i T_1` line beyond the small matrix to test
+/// whether its re-entry delay follows an unbounded linear pattern.
+fn zero_cell_tower_pair_j1_extension_probe() {
+    let suffix = vec![tower(0), Expr::Var(12)];
+    for i in [0usize, 1, 8, 16, 32] {
+        let q = apply(Expr::S, [tower(i), tower(1)]);
+        let x = app(b(), q.clone());
+        let y = app(tower(1), x.clone());
+        let a = app(b(), x.clone());
+        let zero_cell = apply(tower(0), [a, y]);
+        let start = apply(queue_dispatch_term(q.clone(), zero_cell), suffix.clone());
+        let mut state = reduce_exactly(start, 32);
+        let budget = 128 + 16 * i;
+        let mut previous_q: Option<Expr> = None;
+        let mut previous_cell: Option<Expr> = None;
+        let mut found_count = 0usize;
+        for transition in 0..=24 {
+            let mut found = None;
+            for step in 0..=budget {
+                let elapsed = step + usize::from(transition > 0);
+                if elapsed > budget {
+                    break;
+                }
+                if elapsed > 0 {
+                    if leaves(&state) > 250_000 {
+                        break;
+                    }
+                    let Some(next) = lo_step(&state) else {
+                        break;
+                    };
+                    state = next;
+                }
+                if leaves(&state) > 250_000 {
+                    break;
+                }
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                    found = Some((elapsed, next_q, next_cell));
+                    break;
+                }
+            }
+            let Some((steps, next_q, next_cell)) = found else {
+                println!(
+                    "queue_zero_tower_pair_j1_extension\ti={i}\ttransition={transition}\tno_reentry=true\tbudget={budget}\tstate_leaves={}\tleaf_cap=250000",
+                    leaves(&state),
+                );
+                break;
+            };
+            found_count += 1;
+            println!(
+                "queue_zero_tower_pair_j1_extension\ti={i}\ttransition={transition}\treentry={found_count}\tsteps={steps}\tq_preserved={:?}\tcell_preserved={:?}\tq_leaves={}\tcell_leaves={}\tsuffix_args={}\tstate_leaves={}\tbudget={budget}",
+                previous_q.as_ref().map(|old| old == &next_q),
+                previous_cell.as_ref().map(|old| old == &next_cell),
+                leaves(&next_q),
+                leaves(&next_cell),
+                spine_arguments(&state).len().saturating_sub(4),
+                leaves(&state),
+            );
+            previous_q = Some(next_q);
+            previous_cell = Some(next_cell);
+        }
     }
 }
 
@@ -1624,6 +1913,8 @@ fn main() {
     zero_cell_partial_control_probe();
     zero_cell_single_argument_control_probe();
     zero_cell_spine_arity_probe();
+    zero_cell_tower_pair_reentry_probe();
+    zero_cell_tower_pair_j1_extension_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

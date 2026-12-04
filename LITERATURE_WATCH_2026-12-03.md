@@ -280,3 +280,15 @@ suite has been independently replayed or that the committee accepted a
 solution. No change to B06's intrinsic, fixed-strategy research target follows.
 
 Sources: [Forage409 community post and v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).
+# Focused recheck — 2026-12-04
+
+A focused public-source check revisited the official challenge page and
+Forage409's v2 public discussion while the B06 re-entry scan was underway. No
+new independently replayed intrinsic-S construction or public adjudication
+was found. The official page continues to describe an open challenge; the
+Forage409 thread remains a claimed fixed-controller construction with the
+scope distinctions already recorded above. This does not affect the B06
+candidate formulas, which remain local selected-LO experiments.
+
+Sources: [official pure-S challenge](https://www.combinatorprize.org/) and
+[Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).

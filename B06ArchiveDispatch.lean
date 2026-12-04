@@ -1414,6 +1414,197 @@ theorem archiveQueue_control_post_handoff_fifteen_exact_next_lo
   exact loSteps_trans h15 (LOSteps.next hselected' (LOSteps.refl _))
 
 #print axioms archiveQueue_control_post_handoff_fifteen_exact_next_lo
+
+/-- Exact specialization of the B06 endpoint for the bare control `S`. The
+first three incoming arguments are `p`, `y`, and `v2`; the remaining
+generated history and caller suffix stay applied to the contractum. -/
+theorem archiveQueue_bare_S_control_post_handoff_sixteen_lo
+    (suffix : List Tpl) :
+    let x := app B s
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app s e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app s zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app s u) v1
+    let qpy := app (app s p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app s qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps (applyLOArguments eNext hist)
+      (applyLOArguments (app (app p v2) (app y v2))
+        (qv2 :: py :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let x := app B s
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app s e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app s zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app s u) v1
+  let qpy := app (app s p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app s qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+  have hargs : spineArgs s ++ tailArgs =
+      p :: y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist := by
+    simp [tailArgs, spineArgs]
+  exact archiveQueue_control_post_handoff_fifteen_exact_next_lo
+    s suffix p y v2 (qv2 :: py :: v1 :: qUV1 :: uy :: hist) rfl hargs
+
+#print axioms archiveQueue_bare_S_control_post_handoff_sixteen_lo
+
+/-- Exact endpoint specialization for a control `S c` with one stored
+argument. The stored `c` and first two generated arguments form the redex. -/
+theorem archiveQueue_one_argument_S_control_post_handoff_sixteen_lo
+    (c : Tpl) (suffix : List Tpl) :
+    let q := app s c
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps (applyLOArguments eNext hist)
+      (applyLOArguments (app (app c y) (app p y))
+        (v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let q := app s c
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+  have hargs : spineArgs q ++ tailArgs =
+      c :: p :: y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist := by
+    simp [q, tailArgs, spineArgs]
+  exact archiveQueue_control_post_handoff_fifteen_exact_next_lo
+    q suffix c p y
+    (v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist) (by simp [q, spineHead]) hargs
+
+#print axioms archiveQueue_one_argument_S_control_post_handoff_sixteen_lo
+
+/-- Exact endpoint specialization for a control `S c d` with two stored
+arguments. Both stored values and the first generated argument form the
+redex. -/
+theorem archiveQueue_two_argument_S_control_post_handoff_sixteen_lo
+    (c d : Tpl) (suffix : List Tpl) :
+    let q := app (app s c) d
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps (applyLOArguments eNext hist)
+      (applyLOArguments (app (app c p) (app d p))
+        (y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist)) := by
+  dsimp only
+  let q := app (app s c) d
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+  have hargs : spineArgs q ++ tailArgs =
+      c :: d :: p :: y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist := by
+    simp [q, tailArgs, spineArgs]
+  exact archiveQueue_control_post_handoff_fifteen_exact_next_lo
+    q suffix c d p
+    (y :: v2 :: qv2 :: py :: v1 :: qUV1 :: uy :: hist) (by simp [q, spineHead]) hargs
+
+#print axioms archiveQueue_two_argument_S_control_post_handoff_sixteen_lo
 /-- Applying two arguments to any S-headed control with at least one stored
 spine argument exposes an S redex somewhere along that control's left spine.
 The location is determined by the control's spine length; whether this local

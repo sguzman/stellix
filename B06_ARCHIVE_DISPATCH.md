@@ -509,3 +509,36 @@ visually inspected; its final PDF is tracked next to the source. A package-wide
 `cargo fmt --check` reports formatting differences in unrelated legacy
 examples, so it is not used as the B06 formatting gate. Existing unrelated
 compiler warnings in `search/src/symbolic.rs` remain.
+# Small-arity endpoint returns — 2026-12-04
+
+The exact 16th-contraction theorem after the zero-cell handoff is now
+specialized to S-headed controls with zero, one, and two stored spine
+arguments. The three declarations are
+`archiveQueue_bare_S_control_post_handoff_sixteen_lo`,
+`archiveQueue_one_argument_S_control_post_handoff_sixteen_lo`, and
+`archiveQueue_two_argument_S_control_post_handoff_sixteen_lo`. The pinned
+Lean compile succeeds; each explicit axiom audit is
+`[propext, Quot.sound]`, with no `Classical.choice` or `sorryAx`. These
+theorems expose the exact residual for the three small arities, but do not
+prove that it returns to a useful dispatcher.
+
+The cached Rust probe parses only the existing queue-dispatch residual shape.
+Across the 81 controls `S T_i T_j`, `0 <= i,j <= 8`, initial re-entries within
+128 strict-LO contractions occurred only for `j=1` (nine cases), with first
+return times `8i+3` on `i=0..8`. Each observed return then showed bounded
+q-preserving/cell-changing segments and q-changing returns; these shape
+matches are not yet decoded as instructions. A separate prior extension
+checked first-return delays for `i=9..32`. The final cached replay samples
+`i=0,1,8,16,32` through up to 24 return searches per case. All probes cap
+states at 250,000 leaves. The Rust example exited successfully in the pinned
+Nix shell using the existing `.workspace/b06-rust-target` cache. The local
+`search/target` symlink in this checkout is stale, so the successful command
+sets `CARGO_TARGET_DIR=.workspace/b06-rust-target` explicitly. Existing
+compiler warnings are in `search/src/symbolic.rs` and are unrelated.
+
+The finite return-time fit is a hypothesis generator only. The candidate exact
+tree identities for the returned control and cell still need assertions;
+no repeated transition, closed state grammar, zero/nonzero Minsky dispatcher,
+or computational universality follows. Next derive those exact identities,
+check them across the sampled family, and formalize the first return only if
+the formulas survive. Do not start Frontier15.
