@@ -387,11 +387,14 @@ nix develop .#search -c cargo run --offline --release \
 This refutes non-interference of the saved history for this one state: a
 history rewrite changes the subsequently selected active prefix. It is not a
 spurious-marker witness, a closed-term test, or a statement about all
-reachable configurations. The Rust term includes a passive marker hole. The
-next formal target is the two exact contextual forks and their first resumed
-LO steps in Lean; after that, specify and test a regular detector on closed
-terms. The initial probe's broader 106-redex count included active-spine
-arguments and is discarded.
+reachable configurations. The Rust term includes a passive marker hole. Lean
+now proves both exact contextual forks, their syntactic distinctness, and
+`b06Probe_endpoint_selected_path`, which composes the two ten-step endpoint
+shifts with the four-step zero-boundary expansion to the exact probe endpoint.
+The path theorem audits `[propext, Quot.sound]`; the three fork declarations
+are axiom-free. Next formalize the two first resumed LO contractions and then
+specify and test a regular detector on closed terms. The initial probe's
+broader 106-redex count included active-spine arguments and is discarded.
 
 ## Zero-cell continuation trace
 

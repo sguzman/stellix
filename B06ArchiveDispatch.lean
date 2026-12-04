@@ -3676,6 +3676,37 @@ def b06ProbeCore : Tpl :=
 def b06ProbeEndpoint : Tpl :=
   applyLOArguments b06ProbeCore (b06ProbeHistory0 :: b06ProbeRest)
 
+theorem b06Probe_endpoint_selected_path :
+    LOSteps
+      (applyLOArguments
+        (let payload := b06ProbePayload
+         let seed := app (tower 1) payload
+         let tail := towerZeroIteratorTail payload seed
+         let event := app (app payload seed) tail
+         app (app seed tail) event)
+        [hole 1])
+      b06ProbeEndpoint := by
+  let history := b06ProbeHistory0 :: b06ProbeRest
+  have hshift := archiveActive_positive_frame_two_endpoint_shifts_lo 0 [hole 1]
+  have hzero := archiveActive_zero_endpoint_BP_four_lo b06ProbePayload history
+  change LOSteps
+    (applyLOArguments
+      (let payload := b06ProbePayload
+       let seed := app (tower 1) payload
+       let tail := towerZeroIteratorTail payload seed
+       let event := app (app payload seed) tail
+       app (app seed tail) event)
+      [hole 1])
+    (applyLOArguments b06ProbeCore history)
+  dsimp only at hshift hzero
+  simp only [b06ProbePayload, b06ProbeFirstArg, b06ProbeSeed1,
+    b06ProbeTail1, b06ProbeEvent1, b06ProbePredecessor1,
+    b06ProbeIntermediate1, b06ProbeNestedTail, b06ProbeNestedEvent,
+    b06ProbeNestedMiddle, b06ProbeRest, b06ProbeHistory0,
+    b06ProbeCore, archiveFrame, archiveActive, towerZeroIteratorTail,
+    applyLOArguments, List.cons_append, List.append_assoc] at hshift hzero ⊢
+  exact loSteps_trans hshift hzero
+
 theorem b06Probe_history0_escape_left_step :
     Step b06ProbeEndpoint
       (applyLOArguments b06ProbeCore
@@ -3716,6 +3747,7 @@ theorem b06Probe_history0_forks_distinct :
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
+#print axioms b06Probe_endpoint_selected_path
 
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter

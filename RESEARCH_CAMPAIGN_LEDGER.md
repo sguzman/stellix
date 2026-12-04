@@ -18,11 +18,15 @@ assertions pin the two divergences and full scan counts.
 
 This refutes non-interference of that retained history for this particular
 state; it is not a false-marker event, closed-term result, or general
-obstruction. The Lean target is to formalize both contextual forks and their
-first resumed LO steps, then test an explicitly specified regular observer on
-closed instances. No Frontier15. Literature search on 2026-12-04 surfaced the
-already recorded Forage409 v2 claims but no new independent fixed-reduction
-result or sponsor decision; the author's proofs were not replayed.
+obstruction. Completed the selected-path glue: Lean theorem
+`b06Probe_endpoint_selected_path` composes both ten-step endpoint shifts and
+the four-step zero-boundary expansion to this exact probe endpoint. Its audit
+is `[propext, Quot.sound]`; the pinned module compile exits 0. A fresh public
+search and `git ls-remote` check on 2026-12-04 found Forage409 and cstrawberry
+still at their recorded pins and no new independent intrinsic fixed-reduction
+claim or sponsor adjudication; the author's suites were not replayed.
+Next formalize the first resumed LO steps, then test an explicitly specified
+regular observer on closed instances. No Frontier15.
 
 Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry fixed-controller article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
 
