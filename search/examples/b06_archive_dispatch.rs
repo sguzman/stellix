@@ -1993,7 +1993,6 @@ fn terminal_runtime_state(
 }
 
 fn terminal_positive_macro_state(remaining: usize, a: &Expr, x: &Expr, suffix: Vec<Expr>) -> Expr {
-    assert!(remaining > 0);
     let t0a = app(tower(0), a.clone());
     let t1a = app(tower(1), a.clone());
     let cell = apply(tower(remaining), [a.clone(), t1a.clone()]);
@@ -2002,6 +2001,36 @@ fn terminal_positive_macro_state(remaining: usize, a: &Expr, x: &Expr, suffix: V
     let mut args = vec![cell.clone(), app(x.clone(), cell), z, v];
     args.extend(suffix);
     apply(Expr::S, args)
+}
+
+fn terminal_zero_boundary_probe() {
+    let a = app(b(), Expr::Var(45));
+    let x = Expr::Var(45);
+    let t1a = app(tower(1), a.clone());
+    let c0 = app(app(tower(0), a.clone()), t1a.clone());
+    let z0 = app(app(tower(0), a.clone()), c0.clone());
+    let v0 = app(app(x.clone(), t1a), c0.clone());
+    let labels = [("a", &a), ("x", &x), ("C0", &c0), ("z0", &z0), ("v0", &v0)];
+    let mut state = terminal_positive_macro_state(0, &a, &x, terminal_runtime_record(1, &a, &x));
+    for step in 0..24 {
+        let Some((next, address)) = lo_step_with_address(&state) else {
+            println!("terminal_zero_boundary\tstep={step}\tnormal_form=true");
+            return;
+        };
+        println!(
+            "terminal_zero_boundary\tstep={step}\taddress={address}\tspine_arity={}\tleaves={}\tstate={}",
+            spine_arguments(&state).len(),
+            leaves(&state),
+            pretty_labeled(&state, &labels, 18)
+        );
+        state = next;
+    }
+    println!(
+        "terminal_zero_boundary\tsteps=24\tspine_arity={}\tleaves={}\tstate={}",
+        spine_arguments(&state).len(),
+        leaves(&state),
+        pretty_labeled(&state, &labels, 18)
+    );
 }
 
 fn terminal_positive_macro_target(remaining: usize, a: &Expr, x: &Expr, suffix: Vec<Expr>) -> Expr {
@@ -2792,6 +2821,7 @@ fn main() {
         terminal_parameter_snapshot_probe();
         terminal_fixed_seed_runtime_probe();
         terminal_positive_macro_probe();
+        terminal_zero_boundary_probe();
         return;
     }
     bounded_dispatch_closure_probe();
@@ -2812,6 +2842,7 @@ fn main() {
     terminal_parameter_snapshot_probe();
     terminal_fixed_seed_runtime_probe();
     terminal_positive_macro_probe();
+    terminal_zero_boundary_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

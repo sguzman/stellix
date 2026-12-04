@@ -316,6 +316,92 @@ theorem terminalPositiveMacro_step_lo (k : Nat) (x : Tpl)
 
 #print axioms terminalPositiveMacro_step_lo
 
+/-- At the zero boundary the core takes the outer S step and the five-step
+zero-tower iterator path. The caller suffix and the final positive history
+record remain attached to the distinct zero residual. -/
+theorem terminalZeroMacro_boundary_lo (x : Tpl) (suffix : List Tpl) :
+    let a := app B x
+    let cell := terminalRuntimeCell 0 a
+    let t1a := app (tower 1) a
+    let z := app (app (tower 0) a) cell
+    let recordMiddle := app (app x cell) z
+    let v := app (app x t1a) cell
+    LOSteps (terminalPositiveMacroState 0 x suffix)
+      (applyLOArguments
+        (app
+          (app t1a (towerZeroIteratorTail a t1a))
+          (app (app a t1a) (towerZeroIteratorTail a t1a)))
+        (z :: recordMiddle :: v :: suffix)) := by
+  dsimp
+  let a := app B x
+  let cell := terminalRuntimeCell 0 a
+  let t1a := app (tower 1) a
+  let z := app (app (tower 0) a) cell
+  let recordMiddle := app (app x cell) z
+  let v := app (app x t1a) cell
+  have hOuter := s_continuation_push_suffix_lo cell (app x cell) z
+    (v :: suffix)
+  have hZero := tower_zero_iterator_suffix_lo a t1a
+    (z :: recordMiddle :: v :: suffix)
+  have hOuter' :
+      LOSteps (terminalPositiveMacroState 0 x suffix)
+        (applyLOArguments cell (z :: recordMiddle :: v :: suffix)) := by
+    simpa [terminalPositiveMacroState, terminalPositiveMacroCoreArgs,
+      applyLOArguments, List.append_assoc, a, cell, t1a, z, v] using hOuter
+  have hZero' :
+      LOSteps
+        (applyLOArguments cell (z :: recordMiddle :: v :: suffix))
+        (applyLOArguments
+          (app
+            (app t1a (towerZeroIteratorTail a t1a))
+            (app (app a t1a) (towerZeroIteratorTail a t1a)))
+          (z :: recordMiddle :: v :: suffix)) := by
+    simpa [terminalRuntimeCell, applyLOArguments, a, cell, t1a, z,
+      recordMiddle, v, List.append_assoc] using hZero
+  exact loSteps_trans hOuter' hZero'
+
+#print axioms terminalZeroMacro_boundary_lo
+
+theorem terminalSpineArgs_applyLOArguments (term : Tpl)
+    (suffix : List Tpl) :
+    spineArgs (applyLOArguments term suffix) = spineArgs term ++ suffix := by
+  induction suffix generalizing term with
+  | nil => simp [applyLOArguments]
+  | cons argument rest ih =>
+      simpa [applyLOArguments, spineArgs, List.append_assoc] using
+        ih (app term argument)
+
+/-- The zero-boundary residual has four more left-spine arguments than the
+active four-argument macro core with the same passive suffix. This is an
+external syntactic signature, not a term-level decoder. -/
+theorem terminalZeroMacro_boundary_spine_arity (x : Tpl)
+    (suffix : List Tpl) :
+    let a := app B x
+    let cell := terminalRuntimeCell 0 a
+    let t1a := app (tower 1) a
+    let z := app (app (tower 0) a) cell
+    let recordMiddle := app (app x cell) z
+    let v := app (app x t1a) cell
+    (spineArgs
+      (applyLOArguments
+        (app
+          (app t1a (towerZeroIteratorTail a t1a))
+          (app (app a t1a) (towerZeroIteratorTail a t1a)))
+        (z :: recordMiddle :: v :: suffix))).length = suffix.length + 8 := by
+  dsimp
+  rw [terminalSpineArgs_applyLOArguments]
+  simp [spineArgs, tower, B, List.length_append, List.append_assoc]
+
+/-- Positive macro states retain the four active arguments before their
+passive suffix. -/
+theorem terminalPositiveMacroState_spine_arity (k : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    (spineArgs (terminalPositiveMacroState k x suffix)).length =
+      suffix.length + 4 := by
+  rw [terminalPositiveMacroState, terminalSpineArgs_applyLOArguments]
+  simp [terminalPositiveMacroCoreArgs, spineArgs, List.length_append,
+    List.append_assoc]
+
 /-- The positive second counter iteration uses the relayed payload as its
 step and leaves every outer argument available after the recursive result. -/
 theorem archiveActive_positive_iterator_suffix_lo (k : Nat)
