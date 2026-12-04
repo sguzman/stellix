@@ -199,6 +199,42 @@ leaf-count triples at offsets 8--11 are `(1,7,13), (13,20,26), (5,7,26),
 tree-level macro or a recurrence, decoder, or machine grammar, and says
 nothing about other reduction paths.
 
+## Candidate queue-cell dispatcher
+
+The repeated redex states suggest a queue-style interface: the local head
+returns to an exact redex while its left-associated argument context grows.
+Lean proves the six-step prefix theorem
+`archiveQueue_cell_dispatch_prefix_lo`. For arbitrary `q`, cell `c`, and
+finite suffix `σ`, let `X=B q`, `Y=T_1 X`, and `Z=T_0 X c`. Then
+
+```text
+S S X Y c σ  ->LO^6  c Z (q c Z) (X Y c) σ.
+```
+
+The arbitrary suffix is retained verbatim; the cell becomes the head of the
+result and is applied to a derived argument twice. The theorem audits to
+`[propext, Quot.sound]`. It identifies a general dispatch interface, while
+the next selected path still depends on the cell's term structure.
+
+Rust exactly replays this six-step equation for six terms: an inert variable
+and the closed pure-S terms `S`, `B`, `T_0`, `T_1`, and `archiveFrame 0`.
+Replacing the first context cell at the level-zero orbit state and tracing 64
+more contractions produces distinct redex-address and spine profiles across
+these probes. This is candidate symbol-sensitive dispatch, not a
+formalized finite-state table. Across payload levels 0--3, the 128-step
+orbits share the same seven repeated-redex offset groups, but their full
+redex-size traces differ. No decoder, closed queue grammar, halt observation,
+or universality result follows.
+
+An exact-tree closure probe tests the canonical family
+`D(q,c) = S S (B q) (T_1 (B q)) c`, with each of `q` and `c` chosen from
+`{S,B,T_0,T_1}`. For all 16 starting inputs, Rust replays the six-step
+generic prefix and checks each of the next 64 strict-LO states against all
+16 family members. There are no exact re-entries. This rejects closure for
+this specific finite encoding along those sampled paths; it does not reject
+other encodings or reduction strategies. Reproduce with
+`bounded_dispatch_closure_probe` in `search/examples/b06_archive_dispatch.rs`.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
@@ -208,11 +244,11 @@ and two-frame relays for both zero and positive payload frames, plus the next
 selected dispatch and its failure to return immediately to an archive frame.
 It is not yet an instruction set: repeated transitions and their decoder are
 not shown to form a closed configuration grammar, and retained history may
-activate under other reductions. Next derive the symbolic four-contraction
-macro suggested by the bounded trace, test whether its operands support a
-stable decoder, and probe alternate reductions of retained history.
-Separately probe arbitrary-reduction divergences and spurious observations.
-No universality claim follows yet.
+activate under other reductions. Next formalize complete queue-cell
+transitions for a small cell alphabet, identify exact output encodings and a
+readout, and test whether the transition table closes. Also probe alternate
+reductions of retained history and spurious observations. No universality
+claim follows yet.
 
 ## Reproduction
 

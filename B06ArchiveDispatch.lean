@@ -180,6 +180,93 @@ theorem archiveActive_zero_iterator_suffix_lo (payload : Tpl)
   simpa [archiveActive, applyLOArguments] using
     tower_zero_iterator_suffix_lo payload (app (tower 1) payload) suffix
 
+/-- Six selected contractions preprocess one arbitrary queue cell and expose
+it as the head of the residual. The cell is then applied to the same derived
+argument twice; its behavior can drive the next dispatch. Any later queue
+suffix is retained verbatim. This is a local dispatcher interface, not yet a
+closed queue-machine transition. -/
+theorem archiveQueue_cell_dispatch_prefix_lo (q cell : Tpl)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let z := app (app (tower 0) x) cell
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments
+        (app (app cell z) (app (app q cell) z))
+        (app (app x y) cell :: suffix)) := by
+  dsimp only
+  let x := app B q
+  let y := app (tower 1) x
+  let z := app (app (tower 0) x) cell
+  have h0 := s_continuation_push_suffix_lo s x y (cell :: suffix)
+  have h1 := s_continuation_push_suffix_lo y (app x y) cell suffix
+  have h2 := archiveTower_positive_iterator_suffix_lo 0 x cell
+    (app (app x y) cell :: suffix)
+  have h3 := s_continuation_push_suffix_lo s q cell
+    (z :: app (app x y) cell :: suffix)
+  have h4 := s_continuation_push_suffix_lo cell (app q cell) z
+    (app (app x y) cell :: suffix)
+  have h01 := loSteps_trans h0 h1
+  have h012 : LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments
+        (app (app x cell) (app (app (tower 0) x) cell))
+        (app (app x y) cell :: suffix)) := by
+    simpa [applyLOArguments, y] using loSteps_trans h01 h2
+  have h0123 : LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments
+        (app (app s cell) (app q cell))
+        (z :: app (app x y) cell :: suffix)) := by
+    have hbase := loSteps_trans h012 h3
+    simpa [x, B, applyLOArguments] using hbase
+  have hfinal := loSteps_trans h0123 h4
+  simpa [applyLOArguments] using hfinal
+
+/-- The generic queue-cell interface branches into distinct one-step
+continuations for the closed cells `S` and `B`. The suffix remains available
+after the branch contraction. -/
+theorem archiveQueue_cell_S_transition_lo (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let z := app (app (tower 0) x) s
+    let v := app (app x y) s
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (s :: suffix))
+      (applyLOArguments
+        (app (app z v) (app (app (app q s) z) v)) suffix) := by
+  let x := app B q
+  let y := app (tower 1) x
+  let z := app (app (tower 0) x) s
+  let v := app (app x y) s
+  have hdispatch := archiveQueue_cell_dispatch_prefix_lo q s suffix
+  have hbranch := s_continuation_push_suffix_lo z (app (app q s) z) v suffix
+  simpa [x, y, z, v, applyLOArguments] using loSteps_trans hdispatch hbranch
+
+/-- The `B` cell follows a different two-contraction continuation from the
+same generic interface, distinguishing it from the `S` cell. -/
+theorem archiveQueue_cell_B_transition_lo (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let z := app (app (tower 0) x) B
+    let v := app (app x y) B
+    let w := app (app q B) z
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (B :: suffix))
+      (applyLOArguments (app (app w v) (app (app z w) v)) suffix) := by
+  let x := app B q
+  let y := app (tower 1) x
+  let z := app (app (tower 0) x) B
+  let v := app (app x y) B
+  let w := app (app q B) z
+  have hdispatch := archiveQueue_cell_dispatch_prefix_lo q B suffix
+  have hfirst := s_continuation_push_suffix_lo s z w (v :: suffix)
+  have hsecond := s_continuation_push_suffix_lo w (app z w) v suffix
+  have hbranch := loSteps_trans hfirst hsecond
+  simpa [x, y, z, v, w, B, applyLOArguments] using
+    loSteps_trans hdispatch hbranch
+
 /-- A relayed zero frame does not yet close the two-frame grammar. At a
 positive active level, its next selected dispatch opens the archived frame,
 then reaches the zero-iterator residual on a larger tower payload. The
@@ -1053,6 +1140,9 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveTower_positive_iterator_suffix_lo
 #print axioms archiveActive_positive_iterator_suffix_lo
 #print axioms archiveActive_zero_iterator_suffix_lo
+#print axioms archiveQueue_cell_dispatch_prefix_lo
+#print axioms archiveQueue_cell_S_transition_lo
+#print axioms archiveQueue_cell_B_transition_lo
 #print axioms archiveActive_positive_payload_decrement_lo
 #print axioms archiveActive_positive_zero_payload_unfold_lo
 #print axioms archiveActive_positive_zero_frame_handoff_lo

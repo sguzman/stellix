@@ -4,11 +4,21 @@
 //! T_n (S x) (T_(n+1) (S x)). The A02 selector then gives a distinct
 //! zero/positive head residual under strict leftmost-outermost reduction.
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+use std::collections::HashMap;
+
+#[derive(Clone, Debug, Eq, PartialEq, Hash)]
 enum Expr {
     S,
     Var(u8),
     App(Box<Expr>, Box<Expr>),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum Shape {
+    S,
+    Var(u8),
+    Hole(usize),
+    App(Box<Shape>, Box<Shape>),
 }
 
 fn app(left: Expr, right: Expr) -> Expr {
@@ -136,6 +146,43 @@ fn spine_arguments(term: &Expr) -> Vec<&Expr> {
     arguments
 }
 
+fn replace_spine_argument(term: &Expr, index: usize, replacement: Expr) -> Expr {
+    let arguments = spine_arguments(term);
+    assert!(index < arguments.len(), "spine argument index out of range");
+    let mut head = term;
+    while let Expr::App(left, _) = head {
+        head = left;
+    }
+    arguments
+        .into_iter()
+        .enumerate()
+        .fold(head.clone(), |rebuilt, (i, argument)| {
+            app(
+                rebuilt,
+                if i == index {
+                    replacement.clone()
+                } else {
+                    argument.clone()
+                },
+            )
+        })
+}
+
+fn truncate_spine(term: &Expr, arity: usize) -> Expr {
+    let arguments = spine_arguments(term);
+    assert!(arity <= arguments.len(), "spine truncation exceeds arity");
+    let mut head = term;
+    while let Expr::App(left, _) = head {
+        head = left;
+    }
+    arguments
+        .into_iter()
+        .take(arity)
+        .fold(head.clone(), |rebuilt, argument| {
+            app(rebuilt, argument.clone())
+        })
+}
+
 fn at_address<'a>(mut term: &'a Expr, address: &str) -> &'a Expr {
     for side in address.chars() {
         let Expr::App(left, right) = term else {
@@ -151,6 +198,11 @@ fn at_address<'a>(mut term: &'a Expr, address: &str) -> &'a Expr {
 }
 
 fn root_redex_argument_leaf_counts(term: &Expr) -> Option<(usize, usize, usize)> {
+    let (x, y, z) = root_redex_arguments(term)?;
+    Some((leaves(x), leaves(y), leaves(z)))
+}
+
+fn root_redex_arguments(term: &Expr) -> Option<(&Expr, &Expr, &Expr)> {
     let Expr::App(left, z) = term else {
         return None;
     };
@@ -163,7 +215,50 @@ fn root_redex_argument_leaf_counts(term: &Expr) -> Option<(usize, usize, usize)>
     if **head != Expr::S {
         return None;
     }
-    Some((leaves(x), leaves(y), leaves(z)))
+    Some((x, y, z))
+}
+
+fn shape_of(term: &Expr) -> Shape {
+    match term {
+        Expr::S => Shape::S,
+        Expr::Var(value) => Shape::Var(*value),
+        Expr::App(left, right) => Shape::App(Box::new(shape_of(left)), Box::new(shape_of(right))),
+    }
+}
+
+fn anti_unify(left: &Expr, right: &Expr, substitutions: &mut Vec<(Expr, Expr, usize)>) -> Shape {
+    if left == right {
+        return shape_of(left);
+    }
+    if let (Expr::App(left_l, left_r), Expr::App(right_l, right_r)) = (left, right) {
+        return Shape::App(
+            Box::new(anti_unify(left_l, right_l, substitutions)),
+            Box::new(anti_unify(left_r, right_r, substitutions)),
+        );
+    }
+    if let Some((_, _, hole)) = substitutions
+        .iter()
+        .find(|(old_left, old_right, _)| old_left == left && old_right == right)
+    {
+        return Shape::Hole(*hole);
+    }
+    let hole = substitutions.len();
+    substitutions.push((left.clone(), right.clone(), hole));
+    Shape::Hole(hole)
+}
+
+fn pretty_shape(shape: &Shape, depth: usize) -> String {
+    match shape {
+        Shape::S => "S".to_string(),
+        Shape::Var(value) => format!("v{value}"),
+        Shape::Hole(hole) => format!("?h{hole}"),
+        Shape::App(left, right) if depth > 0 => format!(
+            "({} {})",
+            pretty_shape(left, depth - 1),
+            pretty_shape(right, depth - 1)
+        ),
+        Shape::App(_, _) => "…".to_string(),
+    }
 }
 
 fn pretty_labeled(term: &Expr, labels: &[(&str, &Expr)], depth: usize) -> String {
@@ -243,7 +338,63 @@ fn reduce_exactly(mut term: Expr, steps: usize) -> Expr {
     term
 }
 
+fn queue_dispatch_term(q: Expr, cell: Expr) -> Expr {
+    let x = app(b(), q);
+    let y = app(tower(1), x.clone());
+    apply(app(app(Expr::S, Expr::S), x), [y, cell])
+}
+
+fn bounded_dispatch_closure_probe() {
+    let alphabet = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+    ];
+    let mut cases = 0;
+    let mut closed_cases = 0;
+    for (q_name, q) in &alphabet {
+        for (cell_name, cell) in &alphabet {
+            cases += 1;
+            let mut state = reduce_exactly(queue_dispatch_term(q.clone(), cell.clone()), 6);
+            let mut first_match = None;
+            for step in 0..=64 {
+                for (next_q_name, next_q) in &alphabet {
+                    for (next_cell_name, next_cell) in &alphabet {
+                        if state == queue_dispatch_term(next_q.clone(), next_cell.clone()) {
+                            first_match = Some((step, *next_q_name, *next_cell_name));
+                            break;
+                        }
+                    }
+                    if first_match.is_some() {
+                        break;
+                    }
+                }
+                if first_match.is_some() || step == 64 {
+                    break;
+                }
+                let Some(next) = lo_step(&state) else {
+                    break;
+                };
+                state = next;
+            }
+            if first_match.is_some() {
+                closed_cases += 1;
+            }
+            println!(
+                "queue_dispatch_closure_probe\tq={q_name}\tcell={cell_name}\tfirst_exact_reentry_after_prefix={first_match:?}\tfinal_spine={}\tfinal_leaves={}",
+                spine_arity(&state),
+                leaves(&state),
+            );
+        }
+    }
+    println!(
+        "queue_dispatch_closure_summary\tcases={cases}\tclosed_within_64={closed_cases}\tq_alphabet=S,B,T0,T1\tcell_alphabet=S,B,T0,T1"
+    );
+}
+
 fn main() {
+    bounded_dispatch_closure_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);
@@ -666,6 +817,7 @@ fn main() {
     );
 
     let mut nested_endpoint_shifts = 0;
+    let mut trace_signatures: Vec<(usize, Vec<(usize, usize, usize)>)> = Vec::new();
     for level in 0..=3 {
         let frame = archive_frame(0);
         let payload = app(tower(level + 2), frame.clone());
@@ -742,9 +894,11 @@ fn main() {
             spine_arity(&after_four),
             occurrences(&after_four, 1),
         );
-        if level == 0 {
+        if level <= 3 {
             let mut probe = after_four;
             let mut prior_states = Vec::new();
+            let mut window_samples: Vec<(usize, Vec<Expr>)> = Vec::new();
+            let mut redex_samples: Vec<(usize, Vec<Expr>)> = Vec::new();
             let mut first_exact_repeat = None;
             let mut all_redexes_on_left_spine = true;
             let mut maximum_redex_depth = 0usize;
@@ -778,15 +932,333 @@ fn main() {
                     first_exact_repeat.get_or_insert((first, offset));
                 }
                 println!(
-                    "archive_BP_followup\tstep={offset}\tleaves={node_count}\tspine={}\tregister_occurrences={}",
+                    "archive_BP_followup\tlevel={level}\tstep={offset}\tleaves={node_count}\tspine={}\tregister_occurrences={}",
                     spine_arity(&probe),
                     occurrences(&probe, 1),
                 );
                 if offset == 128 || node_count > 250_000 {
                     println!(
-                        "archive_BP_orbit_summary\tsteps={offset}\tsampled_states={}\tfirst_exact_state_repeat={first_exact_repeat:?}\tall_redexes_on_left_spine={all_redexes_on_left_spine}\tmaximum_redex_depth={maximum_redex_depth}\tleaf_cap_hit={}",
+                        "archive_BP_orbit_summary\tlevel={level}\tsteps={offset}\tsampled_states={}\tfirst_exact_state_repeat={first_exact_repeat:?}\tall_redexes_on_left_spine={all_redexes_on_left_spine}\tmaximum_redex_depth={maximum_redex_depth}\tleaf_cap_hit={}",
                         prior_states.len() + 1,
                         node_count > 250_000,
+                    );
+                    let mut triple_occurrences: HashMap<(Expr, Expr, Expr), Vec<usize>> =
+                        HashMap::new();
+                    for (sampled_offset, triple) in &redex_samples {
+                        triple_occurrences
+                            .entry((triple[0].clone(), triple[1].clone(), triple[2].clone()))
+                            .or_default()
+                            .push(*sampled_offset);
+                    }
+                    let mut repeated_triples = triple_occurrences
+                        .values()
+                        .filter(|offsets| offsets.len() > 1)
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    repeated_triples.sort();
+                    println!(
+                        "archive_BP_repeated_redex_triples\tlevel={level}\tunique_repeated={}\toffsets={:?}",
+                        repeated_triples.len(),
+                        repeated_triples,
+                    );
+                    let context_pairs = [
+                        (14, 22),
+                        (22, 30),
+                        (16, 24),
+                        (24, 32),
+                        (42, 50),
+                        (50, 58),
+                        (58, 66),
+                        (44, 52),
+                        (52, 60),
+                        (60, 68),
+                        (78, 86),
+                        (86, 94),
+                        (94, 102),
+                        (102, 110),
+                        (80, 88),
+                        (88, 96),
+                        (96, 104),
+                        (104, 112),
+                    ];
+                    let mut context_growth = Vec::new();
+                    for (earlier, later) in context_pairs {
+                        let before = spine_arguments(&prior_states[earlier]);
+                        let after = spine_arguments(&prior_states[later]);
+                        let before_context = &before[3..];
+                        let after_context = &after[3..];
+                        let common_prefix = before_context
+                            .iter()
+                            .zip(after_context)
+                            .take_while(|(left, right)| left == right)
+                            .count();
+                        let common_suffix = before_context
+                            .iter()
+                            .rev()
+                            .zip(after_context.iter().rev())
+                            .take_while(|(left, right)| left == right)
+                            .count();
+                        let single_head_rewrite = before_context.len() >= 1
+                            && after_context.len() >= 4
+                            && before_context[1..] == after_context[4..];
+                        let old_head = before_context
+                            .first()
+                            .map(|term| {
+                                format!("{}:{}", leaves(term), pretty_labeled(term, &labels, 3))
+                            })
+                            .unwrap_or_else(|| "none".to_string());
+                        let new_block = after_context
+                            .iter()
+                            .take(4)
+                            .map(|term| {
+                                format!("{}:{}", leaves(term), pretty_labeled(term, &labels, 3))
+                            })
+                            .collect::<Vec<_>>();
+                        context_growth.push(format!(
+                            "{earlier}->{later}:depth={}->{},spine={}->{},redex_same={},context_common_prefix={common_prefix},context_common_suffix={common_suffix},single_head_rewrite={single_head_rewrite},old_head={old_head},new_block={new_block:?}",
+                            before.len() - 3,
+                            after.len() - 3,
+                            before.len(),
+                            after.len(),
+                            before[..3] == after[..3],
+                        ));
+                    }
+                    println!(
+                        "archive_BP_repeated_state_contexts\tlevel={level}\ttransitions={context_growth:?}"
+                    );
+                    if level == 0 {
+                        let before = spine_arguments(&prior_states[14]);
+                        let after = spine_arguments(&prior_states[22]);
+                        println!(
+                            "archive_BP_queue_macro_terms\tredex={:?}\told_cell={}\tnew_block={:?}",
+                            before[..3]
+                                .iter()
+                                .map(|term| pretty_labeled(term, &labels, 12))
+                                .collect::<Vec<_>>(),
+                            pretty_labeled(before[3], &labels, 8),
+                            after[3..7]
+                                .iter()
+                                .map(|term| pretty_labeled(term, &labels, 6))
+                                .collect::<Vec<_>>(),
+                        );
+                        let base = &prior_states[14];
+                        let base_spine = spine_arguments(base);
+                        for (name, input) in [
+                            ("variable", Expr::Var(2)),
+                            ("S", Expr::S),
+                            ("B", b()),
+                            ("T0", tower(0)),
+                            ("T1", tower(1)),
+                            ("frame0", archive_frame(0)),
+                        ] {
+                            let dispatch_cell = input.clone();
+                            let dispatch_x = app(b(), first_arg.clone());
+                            let dispatch_y = app(tower(1), dispatch_x.clone());
+                            let dispatch_z =
+                                app(app(tower(0), dispatch_x.clone()), dispatch_cell.clone());
+                            let dispatch_start = apply(
+                                app(
+                                    app(app(Expr::S, Expr::S), dispatch_x.clone()),
+                                    dispatch_y.clone(),
+                                ),
+                                [dispatch_cell.clone()],
+                            );
+                            let dispatch_body = app(
+                                app(dispatch_cell.clone(), dispatch_z.clone()),
+                                app(app(first_arg.clone(), dispatch_cell.clone()), dispatch_z),
+                            );
+                            let dispatch_retained =
+                                app(app(dispatch_x.clone(), dispatch_y.clone()), dispatch_cell);
+                            assert_eq!(
+                                reduce_exactly(dispatch_start, 6),
+                                app(dispatch_body, dispatch_retained),
+                                "six-step symbolic queue-cell interface input={name}",
+                            );
+                            if name == "S" {
+                                let z = app(app(tower(0), dispatch_x.clone()), Expr::S);
+                                let v = app(app(dispatch_x.clone(), dispatch_y.clone()), Expr::S);
+                                let w = app(app(first_arg.clone(), Expr::S), z.clone());
+                                let expected = app(app(z, v.clone()), app(w, v));
+                                assert_eq!(
+                                    reduce_exactly(
+                                        apply(
+                                            app(
+                                                app(app(Expr::S, Expr::S), dispatch_x.clone(),),
+                                                dispatch_y.clone(),
+                                            ),
+                                            [Expr::S],
+                                        ),
+                                        7,
+                                    ),
+                                    expected,
+                                    "seven-step S-cell transition",
+                                );
+                            } else if name == "B" {
+                                let z = app(app(tower(0), dispatch_x.clone()), b());
+                                let v = app(app(dispatch_x.clone(), dispatch_y.clone()), b());
+                                let w = app(app(first_arg.clone(), b()), z.clone());
+                                let expected = app(app(w.clone(), v.clone()), app(app(z, w), v));
+                                assert_eq!(
+                                    reduce_exactly(
+                                        apply(
+                                            app(
+                                                app(app(Expr::S, Expr::S), dispatch_x.clone(),),
+                                                dispatch_y.clone(),
+                                            ),
+                                            [b()],
+                                        ),
+                                        8,
+                                    ),
+                                    expected,
+                                    "eight-step B-cell transition",
+                                );
+                            }
+                            let prefix = truncate_spine(base, 4);
+                            let mut isolated = replace_spine_argument(&prefix, 3, input.clone());
+                            let mut isolated_addresses = Vec::new();
+                            for _ in 0..24 {
+                                let Some((next, address)) = lo_step_with_address(&isolated) else {
+                                    break;
+                                };
+                                isolated_addresses.push(address.len());
+                                isolated = next;
+                            }
+                            println!(
+                                "archive_BP_isolated_queue_cell\tinput={name}\tsteps={}\taddresses={isolated_addresses:?}\tspine_args={:?}\tterm={}",
+                                isolated_addresses.len(),
+                                spine_argument_leaf_counts(&isolated),
+                                pretty_labeled(&isolated, &labels, 8),
+                            );
+                            let mut candidate = replace_spine_argument(base, 3, input);
+                            let mut addresses = Vec::new();
+                            let mut local_redex_sizes = Vec::new();
+                            let mut first_eight_redex_shapes = Vec::new();
+                            let mut block_summaries = Vec::new();
+                            for _ in 0..64 {
+                                let Some((next, address)) = lo_step_with_address(&candidate) else {
+                                    break;
+                                };
+                                let sizes = root_redex_argument_leaf_counts(at_address(
+                                    &candidate, &address,
+                                ))
+                                .expect("selected path address points to an S redex");
+                                if addresses.len() < 8 {
+                                    let (x, y, z) =
+                                        root_redex_arguments(at_address(&candidate, &address))
+                                            .expect("selected path address points to an S redex");
+                                    first_eight_redex_shapes.push(format!(
+                                        "{}:{}:{:?}",
+                                        addresses.len(),
+                                        address.len(),
+                                        [x, y, z]
+                                            .into_iter()
+                                            .map(|term| pretty_labeled(term, &labels, 8))
+                                            .collect::<Vec<_>>(),
+                                    ));
+                                }
+                                addresses.push(address.len());
+                                local_redex_sizes.push(sizes);
+                                candidate = next;
+                                if addresses.len() % 8 == 0 {
+                                    block_summaries.push(format!(
+                                        "{}:leaves={},spine={},args={:?}",
+                                        addresses.len(),
+                                        leaves(&candidate),
+                                        spine_arity(&candidate),
+                                        spine_argument_leaf_counts(&candidate)
+                                            .into_iter()
+                                            .take(8)
+                                            .collect::<Vec<_>>(),
+                                    ));
+                                }
+                            }
+                            let candidate_spine = spine_arguments(&candidate);
+                            let same_active_redex = candidate_spine.len() >= 3
+                                && candidate_spine[..3] == base_spine[..3];
+                            println!(
+                                "archive_BP_queue_cell_probe\tinput={name}\tsteps={}\taddresses={addresses:?}\tspine={}	active_redex_unchanged={same_active_redex}	leaves={}",
+                                addresses.len(),
+                                candidate_spine.len(),
+                                leaves(&candidate),
+                            );
+                            println!(
+                                "archive_BP_queue_cell_detail\tinput={name}\tfirst_eight={first_eight_redex_shapes:?}\tblocks={block_summaries:?}\tredex_argument_sizes={local_redex_sizes:?}\tspine_args={:?}\tterm={}",
+                                spine_argument_leaf_counts(&candidate),
+                                pretty_labeled(&candidate, &labels, 8),
+                            );
+                        }
+                    }
+                    let mut common_holes = Vec::new();
+                    let mut common_shapes = Vec::new();
+                    for earlier_offset in 8..=11 {
+                        let later_offset = earlier_offset + 28;
+                        let earlier = window_samples
+                            .iter()
+                            .find(|(sampled, _)| *sampled == earlier_offset)
+                            .expect("earlier redex window was sampled");
+                        let later = window_samples
+                            .iter()
+                            .find(|(sampled, _)| *sampled == later_offset)
+                            .expect("later redex window was sampled");
+                        let triple_shapes = earlier
+                            .1
+                            .iter()
+                            .zip(&later.1)
+                            .map(|(left, right)| anti_unify(left, right, &mut common_holes))
+                            .map(|shape| pretty_shape(&shape, 5))
+                            .collect::<Vec<_>>();
+                        common_shapes
+                            .push(format!("{earlier_offset}/{later_offset}:{triple_shapes:?}"));
+                    }
+                    let hole_sizes = common_holes
+                        .iter()
+                        .map(|(left, right, hole)| {
+                            format!(
+                                "h{hole}:{}->{}:{}=>{}",
+                                leaves(left),
+                                leaves(right),
+                                pretty_labeled(left, &labels, 4),
+                                pretty_labeled(right, &labels, 4),
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    let mut exact_argument_links = Vec::new();
+                    for window_start in [8usize, 36usize] {
+                        let entries = (window_start..window_start + 4)
+                            .map(|sampled_offset| {
+                                window_samples
+                                    .iter()
+                                    .find(|(sampled, _)| *sampled == sampled_offset)
+                                    .expect("window redex was sampled")
+                            })
+                            .collect::<Vec<_>>();
+                        for left_step in 0..entries.len() {
+                            for left_arg in 0..3 {
+                                for right_step in left_step..entries.len() {
+                                    for right_arg in (if right_step == left_step {
+                                        left_arg + 1
+                                    } else {
+                                        0
+                                    })..3
+                                    {
+                                        if entries[left_step].1[left_arg]
+                                            == entries[right_step].1[right_arg]
+                                        {
+                                            exact_argument_links.push(format!(
+                                                "{}.{:?}={}.{:?}",
+                                                window_start + left_step,
+                                                ["x", "y", "z"][left_arg],
+                                                window_start + right_step,
+                                                ["x", "y", "z"][right_arg],
+                                            ));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    println!(
+                        "archive_BP_window_antiunify\tlevel={level}\tshapes={common_shapes:?}\tholes={hole_sizes:?}\texact_argument_links={exact_argument_links:?}"
                     );
                     if offset == 12 || offset == 128 {
                         println!(
@@ -809,8 +1281,15 @@ fn main() {
                     lo_step_with_address(&probe).expect("expected follow-up LO contraction");
                 let redex_args = root_redex_argument_leaf_counts(at_address(&probe, &address))
                     .expect("selected address points to an S redex");
+                let (x, y, z) = root_redex_arguments(at_address(&probe, &address))
+                    .expect("selected address points to an S redex");
+                let redex_triple = vec![x.clone(), y.clone(), z.clone()];
+                redex_samples.push((offset, redex_triple.clone()));
+                if (8..=11).contains(&offset) || (36..=39).contains(&offset) {
+                    window_samples.push((offset, redex_triple));
+                }
                 println!(
-                    "archive_BP_address\tstep={offset}\taddress={address}\tredex_arg_leaves={},{},{}\tspine_args={:?}",
+                    "archive_BP_address\tlevel={level}\tstep={offset}\taddress={address}\tredex_arg_leaves={},{},{}\tspine_args={:?}",
                     redex_args.0,
                     redex_args.1,
                     redex_args.2,
@@ -820,9 +1299,66 @@ fn main() {
                 maximum_redex_depth = maximum_redex_depth.max(address.len());
                 probe = next;
             }
+            trace_signatures.push((
+                level,
+                redex_samples
+                    .iter()
+                    .map(|(_, triple)| (leaves(&triple[0]), leaves(&triple[1]), leaves(&triple[2])))
+                    .collect(),
+            ));
         }
         nested_endpoint_shifts += 1;
     }
+    let same_size_trace = trace_signatures
+        .windows(2)
+        .all(|pair| pair[0].1 == pair[1].1);
+    let first_size_mismatches = trace_signatures
+        .windows(2)
+        .map(|pair| {
+            let first = pair[0]
+                .1
+                .iter()
+                .zip(&pair[1].1)
+                .position(|(left, right)| left != right);
+            match first {
+                Some(offset) => format!(
+                    "{}:{offset}:{:?}->{:?}",
+                    pair[1].0, pair[0].1[offset], pair[1].1[offset]
+                ),
+                None => format!("{}:identical", pair[1].0),
+            }
+        })
+        .collect::<Vec<_>>();
+    let mut non_affine_size_differences = Vec::new();
+    for (level, signature) in trace_signatures.iter().skip(1) {
+        for (offset, (base, current)) in trace_signatures[0].1.iter().zip(signature).enumerate() {
+            for (argument, (base_size, current_size)) in [base.0, base.1, base.2]
+                .into_iter()
+                .zip([current.0, current.1, current.2])
+                .enumerate()
+            {
+                let difference = current_size as isize - base_size as isize;
+                if difference != 0 && difference != (2 * level) as isize {
+                    non_affine_size_differences.push(format!(
+                        "level={level},offset={offset},arg={argument},delta={difference}"
+                    ));
+                    if non_affine_size_differences.len() == 8 {
+                        break;
+                    }
+                }
+            }
+            if non_affine_size_differences.len() == 8 {
+                break;
+            }
+        }
+        if non_affine_size_differences.len() == 8 {
+            break;
+        }
+    }
+    println!(
+        "archive_BP_level_signature\tlevels={:?}\tall_128_redex_size_traces_equal={same_size_trace}\tfirst_pairwise_mismatches={first_size_mismatches:?}\tnon_affine_delta_examples={non_affine_size_differences:?}",
+        trace_signatures.iter().map(|(level, _)| *level).collect::<Vec<_>>(),
+    );
     println!(
         "archive_nested_endpoint_shift\tcases={nested_endpoint_shifts}\tcomposed_lo_steps=20\tnew_payload=B_P\tregister_occurrences=1"
     );

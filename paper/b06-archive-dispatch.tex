@@ -109,6 +109,25 @@ among the 129 sampled states, and the 250,000-leaf cap is not reached. A
 four-contraction size pattern reappears with changing operand sizes, so no
 symbolic recurrence is identified.
 
+The same trace exposes a generic queue-cell interface. Put $X=BQ$, $Y=T_1X$,
+and $Z=T_0Xc$. For arbitrary cell $c$ and trailing suffix $\sigma$, Lean
+proves the six-step path $SSXYc\sigma\to_{LO}^6 cZ(QcZ)(XYc)\sigma$,
+audited to \texttt{[propext, Quot.sound]}. The suffix is preserved and the
+cell becomes the head of the residual, where its term structure affects the
+next selected path. Rust replays this equation for an inert variable and the
+closed cells $S$, $B$, $T_0$, $T_1$, and an archive frame; their 64-step
+continuations have distinct redex paths and spine profiles. This is a
+candidate dispatch interface, not a closed transition table or universality
+proof.
+
+Lean also checks the next contractions for cells $S$ and $B$: after the
+common prefix, $S$ takes one further contraction and $B$ takes two, with the
+external suffix retained. A bounded closure probe tests the canonical inputs
+$D(Q,c)=SS(BQ)(T_1(BQ))c$ for $Q,c\in\{S,B,T_0,T_1\}$. None of the 16
+inputs returns to that finite family within 64 further strict-LO steps after
+the common prefix. This rejects only this specific finite encoding along
+those paths; it does not exclude other encodings.
+
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.
