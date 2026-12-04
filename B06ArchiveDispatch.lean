@@ -248,6 +248,118 @@ def terminalPositiveMacroRecord (k : Nat) (x : Tpl) : List Tpl :=
   let z := app t0a cell
   [z, app (app x cell) z, app (app x t1a) cell]
 
+/-- The raw terminal cell itself has an eight-step positive-layer
+recurrence. Each layer lowers `T_(k+1) a (T_1 a)` to
+`T_k a (T_1 a)` and prepends the three records generated at the lower cell.
+The active prefix and arbitrary suffix are kept explicit. -/
+theorem terminalRuntimeCell_positive_layer_lo (k : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    let a := app B x
+    LOSteps
+      (applyLOArguments (terminalRuntimeCell (k + 1) a) suffix)
+      (applyLOArguments (terminalRuntimeCell k a)
+        (terminalPositiveMacroRecord k x ++ suffix)) := by
+  dsimp
+  let a := app B x
+  let predecessor := terminalRuntimeCell k a
+  let t1a := app (tower 1) a
+  let z := app (app (tower 0) a) predecessor
+  let v := app (app x predecessor) z
+  let r := app (app x t1a) predecessor
+  have hCell := terminalRuntimeCell_positive_expand_lo k x suffix
+  have hTower := archiveTower_positive_iterator_suffix_lo 0 a predecessor
+    (r :: suffix)
+  have hPayload := bIter_positive_iterator_suffix_lo 0 x predecessor z
+    (r :: suffix)
+  have hCell' :
+      LOSteps
+        (applyLOArguments (terminalRuntimeCell (k + 1) a) suffix)
+        (applyLOArguments (app (app (app (tower 1) a) predecessor) r) suffix) := by
+    simpa [terminalRuntimeCell, applyLOArguments, a, predecessor, t1a,
+      r, B] using hCell
+  have hTower' :
+      LOSteps
+        (applyLOArguments (app (app (app (tower 1) a) predecessor) r) suffix)
+        (applyLOArguments (app (app a predecessor) z) (r :: suffix)) := by
+    simpa [applyLOArguments] using hTower
+  have hPayload' :
+      LOSteps
+        (applyLOArguments (app (app a predecessor) z) (r :: suffix))
+        (applyLOArguments predecessor (z :: v :: r :: suffix)) := by
+    simpa [bIter, applyLOArguments, a, predecessor, v, B] using hPayload
+  simpa [terminalPositiveMacroRecord, terminalRuntimeCell,
+    applyLOArguments, a, predecessor, t1a, z, v, r, B,
+    List.append_assoc] using
+      loSteps_trans hCell' (loSteps_trans hTower' hPayload')
+
+def terminalRuntimeCellHistory (n : Nat) (x : Tpl) : List Tpl :=
+  match n with
+  | 0 => []
+  | k + 1 => terminalRuntimeCellHistory k x ++ terminalPositiveMacroRecord k x
+
+/-- Iterate the raw eight-step terminal-cell recurrence to the zero cell;
+every generated record remains as a suffix in its strict-LO order. -/
+theorem terminalRuntimeCell_countdown_lo (n : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    let a := app B x
+    LOSteps
+      (applyLOArguments (terminalRuntimeCell n a) suffix)
+      (applyLOArguments (terminalRuntimeCell 0 a)
+        (terminalRuntimeCellHistory n x ++ suffix)) := by
+  induction n generalizing suffix with
+  | zero => exact LOSteps.refl _
+  | succ n ih =>
+      let a := app B x
+      have hLayer := terminalRuntimeCell_positive_layer_lo n x suffix
+      have hRest := ih (terminalPositiveMacroRecord n x ++ suffix)
+      simpa [terminalRuntimeCellHistory, a, List.append_assoc] using
+        loSteps_trans hLayer hRest
+
+#print axioms terminalRuntimeCell_positive_layer_lo
+#print axioms terminalRuntimeCell_countdown_lo
+
+/-- The zero terminal cell takes three strict-LO contractions to re-arm the
+queue dispatcher. The supplied suffix is retained after the rebuilt cell. -/
+theorem terminalRuntimeCell_zero_queue_return_lo (a : Tpl)
+    (suffix : List Tpl) :
+    let t1a := app (tower 1) a
+    let nextCell := app (app a (app B a)) t1a
+    LOSteps
+      (applyLOArguments (terminalRuntimeCell 0 a) suffix)
+      (applyLOArguments (app (app (app s s) a) t1a) (nextCell :: suffix)) := by
+  dsimp
+  let t1a := app (tower 1) a
+  let nextCell := app (app a (app B a)) t1a
+  have h1 := loSteps_lift_over_argument_suffix
+    (LOStep.root B B a) (by simp [spineArgs]) (t1a :: suffix)
+  have h2 := loSteps_lift_over_argument_suffix
+    (LOStep.root s a (app B a)) (by simp [spineArgs]) (t1a :: suffix)
+  have h3 := loSteps_lift_over_argument_suffix
+    (LOStep.root (app B a) (app a (app B a)) t1a)
+    (by simp [spineArgs]) suffix
+  have h1' :
+      LOSteps
+        (applyLOArguments (terminalRuntimeCell 0 a) suffix)
+        (applyLOArguments (app (app B a) (app B a)) (t1a :: suffix)) := by
+    simpa [terminalRuntimeCell, tower, A, B, applyLOArguments, t1a] using h1
+  have h2' :
+      LOSteps
+        (applyLOArguments (app (app B a) (app B a)) (t1a :: suffix))
+        (applyLOArguments
+          (app (app s (app B a)) (app a (app B a))) (t1a :: suffix)) := by
+    simpa [B, applyLOArguments] using h2
+  have h3' :
+      LOSteps
+        (applyLOArguments
+          (app (app s (app B a)) (app a (app B a))) (t1a :: suffix))
+        (applyLOArguments (app (app (app s s) a) t1a)
+          (nextCell :: suffix)) := by
+    simpa [B, applyLOArguments, nextCell] using h3
+  simpa [applyLOArguments, t1a, nextCell] using
+    loSteps_trans h1' (loSteps_trans h2' h3')
+
+#print axioms terminalRuntimeCell_zero_queue_return_lo
+
 /-- Apply the positive terminal core and any passive argument suffix. -/
 def terminalPositiveMacroState (k : Nat) (x : Tpl) (suffix : List Tpl) : Tpl :=
   applyLOArguments s (terminalPositiveMacroCoreArgs k x ++ suffix)
@@ -585,6 +697,118 @@ theorem archiveQueue_cell_dispatch_prefix_lo (q cell : Tpl)
     simpa [x, B, applyLOArguments] using hbase
   have hfinal := loSteps_trans h0123 h4
   simpa [applyLOArguments] using hfinal
+
+#print axioms archiveQueue_cell_dispatch_prefix_lo
+
+/-- After the six-step generic dispatch, the S-rooted tower-pair cell exposes
+its `T_i a (T_1 a)` iterator call in one further strict-LO contraction.
+This fixes the exact start state for a positive-layer terminal macro; it is
+not by itself a return-to-dispatcher theorem. -/
+theorem archiveQueue_tower_pair_terminal_seed_lo (q : Tpl) (i : Nat)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let base := app (app s (tower i)) (tower 1)
+    let cell := app (app base a) y
+    let z := app (app (tower 0) x) cell
+    let qCell := app (app q cell) z
+    let g := app (app x y) cell
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments
+        (app (app (app (tower i) a) (app (tower 1) a)) y)
+        (z :: qCell :: g :: suffix)) := by
+  dsimp
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let base := app (app s (tower i)) (tower 1)
+  let cell := app (app base a) y
+  let z := app (app (tower 0) x) cell
+  let qCell := app (app q cell) z
+  let g := app (app x y) cell
+  have hDispatch := archiveQueue_cell_dispatch_prefix_lo q cell suffix
+  have hArgs : 3 ≤ (spineArgs (app (app (app s (tower i)) (tower 1)) a)).length := by
+    simp [spineArgs]
+  have hRoot := loSteps_lift_over_argument_suffix
+    (LOStep.root (tower i) (tower 1) a) hArgs
+    (y :: z :: qCell :: g :: suffix)
+  have hRoot' :
+      LOSteps
+        (applyLOArguments (app (app cell z) qCell) (g :: suffix))
+        (applyLOArguments
+          (app (app (app (tower i) a) (app (tower 1) a)) y)
+          (z :: qCell :: g :: suffix)) := by
+    simpa [applyLOArguments, cell, base] using hRoot
+  simpa [x, y, a, base, cell, z, qCell, g, applyLOArguments] using
+    loSteps_trans hDispatch hRoot'
+
+#print axioms archiveQueue_tower_pair_terminal_seed_lo
+
+/-- The tower-pair queue cell has an exact all-index return route. Six
+dispatcher steps and one S-cell exposure reach `T_i a (T_1 a)`; every
+positive layer then costs eight contractions and prepends its three history
+terms; the zero cell re-arms the dispatcher in three contractions. This is
+one deterministic queue orbit, not a zero/nonzero branch or machine. -/
+theorem archiveQueue_tower_pair_terminal_return_lo (q : Tpl) (i : Nat)
+    (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let base := app (app s (tower i)) (tower 1)
+    let cell := app (app base a) y
+    let z := app (app (tower 0) x) cell
+    let qCell := app (app q cell) z
+    let g := app (app x y) cell
+    let nextCell := app (app a (app B a)) (app (tower 1) a)
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+        (nextCell :: terminalRuntimeCellHistory i x ++
+          (y :: z :: qCell :: g :: suffix))) := by
+  dsimp
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let base := app (app s (tower i)) (tower 1)
+  let cell := app (app base a) y
+  let z := app (app (tower 0) x) cell
+  let qCell := app (app q cell) z
+  let g := app (app x y) cell
+  let nextCell := app (app a (app B a)) (app (tower 1) a)
+  have hSeed := archiveQueue_tower_pair_terminal_seed_lo q i suffix
+  have hCountdown := terminalRuntimeCell_countdown_lo i x
+    (y :: z :: qCell :: g :: suffix)
+  have hZero := terminalRuntimeCell_zero_queue_return_lo a
+    (terminalRuntimeCellHistory i x ++ (y :: z :: qCell :: g :: suffix))
+  have hSeed' :
+      LOSteps
+        (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+        (applyLOArguments (terminalRuntimeCell i a)
+          (y :: z :: qCell :: g :: suffix)) := by
+    simpa [terminalRuntimeCell, x, a, y, base, cell, z, qCell, g,
+      applyLOArguments] using hSeed
+  have hCountdown' :
+      LOSteps
+        (applyLOArguments (terminalRuntimeCell i a)
+          (y :: z :: qCell :: g :: suffix))
+        (applyLOArguments (terminalRuntimeCell 0 a)
+          (terminalRuntimeCellHistory i x ++ (y :: z :: qCell :: g :: suffix))) := by
+    simpa [x, a, applyLOArguments] using hCountdown
+  have hZero' :
+      LOSteps
+        (applyLOArguments (terminalRuntimeCell 0 a)
+          (terminalRuntimeCellHistory i x ++ (y :: z :: qCell :: g :: suffix)))
+        (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+          (nextCell :: terminalRuntimeCellHistory i x ++
+            (y :: z :: qCell :: g :: suffix))) := by
+    simpa [applyLOArguments, nextCell, a] using hZero
+  simpa [applyLOArguments, x, a, y, base, cell, z, qCell, g, nextCell,
+    List.append_assoc] using
+      loSteps_trans hSeed' (loSteps_trans hCountdown' hZero')
+
+#print axioms archiveQueue_tower_pair_terminal_return_lo
 
 /-- The generic queue-cell interface branches into distinct one-step
 continuations for the closed cells `S` and `B`. The suffix remains available

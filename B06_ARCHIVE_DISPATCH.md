@@ -2,6 +2,27 @@
 
 Status: **verified restricted macro; machine closure open**.
 
+## All-index tower-pair terminal return — 2026-12-04
+
+`B06ArchiveDispatch.lean` now proves `archiveQueue_tower_pair_terminal_return_lo`
+for every tower index. Starting at the generic queue dispatcher with the
+tower-pair cell, seven strict leftmost-outermost contractions expose
+`T_i a (T_1 a)`. Every positive layer lowers the index in eight contractions
+and prepends three retained terms. The zero cell re-arms the dispatcher in
+three contractions, with the generated history, previous dispatch records,
+and caller suffix preserved. Thus the theorem path has `7 + 8i + 3 = 8i+10`
+steps. The five new Lean theorem audits report `[propext, Quot.sound]` and the
+module compiled locally with Lean 4.33.1.
+
+The Rust probe independently checks the exact full endpoint and `8i+10`
+first-return delay for 51 cases: `i=0..32` at outer B-depth 2, and depths 3
+and 4 for `i<=8`. The largest sampled state has 43,257 leaves. This is one
+deterministic queue orbit with retained garbage. It does not establish a
+conditional gate, machine instruction, computation model, or universality.
+The next target is to compose the return with the generic B-cell countdown
+into a repeatable increment/drain cycle and assess whether that cycle supplies
+any data-dependent control.
+
 ## Construction
 
 Let `B = S S`, `T_0 = S B B`, and `T_(n+1) = B T_n`. The exact root redex

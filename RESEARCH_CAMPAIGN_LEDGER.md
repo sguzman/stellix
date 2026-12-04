@@ -1,5 +1,22 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 checkpoint — 2026-12-04 — all-index terminal return route
+
+`B06ArchiveDispatch.lean` now proves the exact return path for every tower
+index `i`: seven dispatcher/exposure contractions, eight contractions per
+positive layer, then three zero-cell re-arm contractions. Each positive layer
+prepends its three history terms; the zero-cell theorem retains them along
+with prior dispatch records and any caller suffix. The new audits are
+`[propext, Quot.sound]`, with no `sorryAx` or `Classical.choice`, and the
+module compiled locally in the pinned Lean 4.33.1 environment. Rust independently
+asserts the complete endpoint and observed delay `8i+10` for 51 cases
+(`i=0..32`, outer B-depth 2; depths 3--4 for `i<=8`), maximum sampled state
+43,257 leaves. The exact induction replaces the earlier bounded-only
+terminal recurrence claim. Scope remains one deterministic queue orbit: no
+branch, machine, or universality result. Next derive and formalize a repeatable
+increment/drain orbit using the generic B-cell countdown, then test whether it
+can act as a native control primitive. No Frontier15.
+
 ### B06 checkpoint — 2026-12-04 — exact return grammar and second-tower screen
 
 Local Rust exact-tree assertions verify the first-return formula for

@@ -1808,8 +1808,28 @@ fn zero_cell_tower_pair_terminal_macro_probe() {
             let q = b_iter(outer_depth, base.clone());
             let x = app(b(), q.clone());
             let a = app(b(), x.clone());
-            let y = app(tower(1), x);
-            let base_cell = apply(app(base.clone(), a), [y]);
+            let y = app(tower(1), x.clone());
+            let base_cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+            let z = app(app(tower(0), x.clone()), base_cell.clone());
+            let q_cell = app(app(q.clone(), base_cell.clone()), z.clone());
+            let g = app(app(x.clone(), y.clone()), base_cell.clone());
+            let next_q = app(b(), q.clone());
+            let next_x = app(b(), next_q.clone());
+            let next_y = app(tower(1), next_x.clone());
+            let next_cell = apply(
+                app(next_x.clone(), app(b(), next_x.clone())),
+                [next_y],
+            );
+            let mut expected_suffix = Vec::new();
+            for level in 0..i {
+                expected_suffix.extend(terminal_runtime_record(level, &a, &x));
+            }
+            expected_suffix.extend([y, z, q_cell, g]);
+            expected_suffix.extend(suffix.clone());
+            let expected_state = apply(
+                queue_dispatch_term(next_q.clone(), next_cell.clone()),
+                expected_suffix,
+            );
             let start = apply(queue_dispatch_term(q.clone(), base_cell), suffix.clone());
             let mut state = start;
             let mut found = None;
@@ -1833,6 +1853,7 @@ fn zero_cell_tower_pair_terminal_macro_probe() {
                 expected_queue_cell(&next_q),
                 "terminal active-cell reset i={i}"
             );
+            assert_eq!(state, expected_state, "full terminal return state i={i}");
             println!(
                 "queue_zero_tower_pair_terminal_macro\ti={i}\touter_b_depth={outer_depth}\tsteps={steps}\tq_leaves={}\tcell_leaves={}\tstate_leaves={}",
                 leaves(&next_q),
@@ -1876,15 +1897,26 @@ fn terminal_macro_internal_trace_probe() {
         let a = app(b(), x.clone());
         let y = app(tower(1), x.clone());
         let cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+        let aliases = [
+            (cell.clone(), 42),
+            (a.clone(), 43),
+            (y.clone(), 44),
+            (x.clone(), 45),
+            (q.clone(), 46),
+            (base.clone(), 47),
+            (tower(i), 48),
+        ];
         let mut state = apply(
             queue_dispatch_term(q.clone(), cell),
             vec![tower(0), Expr::Var(12)],
         );
+        println!("terminal_macro_state\ti={i}\tstep=0\t{}", render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases)));
         let mut addresses = Vec::new();
-        for _ in 0..(8 * i + 10) {
+        for step in 1..=(8 * i + 10) {
             let (next, address) = lo_step_with_address(&state).expect("terminal trace continues");
             addresses.push(address);
             state = next;
+            println!("terminal_macro_state\ti={i}\tstep={step}\t{}", render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases)));
         }
         assert_eq!(
             addresses,
@@ -2965,6 +2997,14 @@ fn zero_cell_control_tree_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--terminal-queue-return-only") {
+        zero_cell_tower_pair_terminal_macro_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--terminal-internal-only") {
+        terminal_macro_internal_trace_probe();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--zero-boundary-only") {
         terminal_zero_boundary_probe();
         return;
