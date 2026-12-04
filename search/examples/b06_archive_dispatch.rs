@@ -1897,6 +1897,122 @@ fn terminal_macro_internal_trace_probe() {
     }
 }
 
+fn canonicalize_terminal_stage(term: &Expr, labels: &[(Expr, u8)]) -> Expr {
+    if let Some((_, marker)) = labels.iter().find(|(needle, _)| needle == term) {
+        return Expr::Var(*marker);
+    }
+    match term {
+        Expr::S | Expr::Var(_) => term.clone(),
+        Expr::App(left, right) => app(
+            canonicalize_terminal_stage(left, labels),
+            canonicalize_terminal_stage(right, labels),
+        ),
+    }
+}
+
+/// Compare the internal state after stripping each predicted eight-step
+/// tower layer. A mismatch refutes only this particular state abstraction;
+/// a richer history invariant may still close the induction.
+fn terminal_macro_stage_recurrence_probe() {
+    let mut reference: Option<Expr> = None;
+    let mut canonical_stages = Vec::new();
+    for i in 0..=8 {
+        let t_i = tower(i);
+        let t_i1 = tower(i + 1);
+        let t_i2 = tower(i + 2);
+        let base = apply(Expr::S, [t_i.clone(), tower(1)]);
+        let q = b_iter(2, base.clone());
+        let x = app(b(), q.clone());
+        let a = app(b(), x.clone());
+        let y = app(tower(1), x.clone());
+        let cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+        let mut state = apply(
+            queue_dispatch_term(q.clone(), cell),
+            vec![tower(0), Expr::Var(12)],
+        );
+        for _ in 0..(6 + 8 * i) {
+            state = lo_step(&state).expect("stage trace continues");
+        }
+        let mut labels = vec![
+            (app(app(base.clone(), a.clone()), y.clone()), 42),
+            (a, 43),
+            (y, 44),
+            (x, 45),
+            (q, 46),
+            (base, 47),
+            (t_i, 48),
+            (t_i1, 49),
+            (t_i2, 50),
+        ];
+        labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
+        let canonical = canonicalize_terminal_stage(&state, &labels);
+        let same_as_zero = if let Some(expected) = &reference {
+            canonical == *expected
+        } else {
+            reference = Some(canonical.clone());
+            true
+        };
+        if i > 0 {
+            assert!(
+                !same_as_zero,
+                "fixed-state abstraction should fail at i={i}"
+            );
+        }
+        let canonical_spine = spine_argument_leaf_counts(&canonical);
+        canonical_stages.push(canonical.clone());
+        println!(
+            "terminal_macro_stage_recurrence\ti={i}\tsteps={}\tsame_as_i0={same_as_zero}\tcanonical_leaves={}\tcanonical_spine_arity={}\tstate_leaves={}",
+            6 + 8 * i,
+            leaves(&canonical),
+            canonical_spine.len(),
+            leaves(&state)
+        );
+    }
+    for i in 2..8 {
+        let old_args = spine_arguments(&canonical_stages[i]);
+        let new_args = spine_arguments(&canonical_stages[i + 1]);
+        assert_eq!(old_args.len() + 3, new_args.len(), "history arity at i={i}");
+        assert_eq!(&old_args[..7], &new_args[..7], "fixed prefix at i={i}");
+        assert_eq!(
+            &old_args[old_args.len() - 6..],
+            &new_args[new_args.len() - 6..],
+            "fixed suffix at i={i}"
+        );
+        let old_history = &old_args[7..old_args.len() - 6];
+        let new_history = &new_args[7..new_args.len() - 6];
+        assert_eq!(
+            old_history.len() + 3,
+            new_history.len(),
+            "history block at i={i}"
+        );
+        assert_eq!(
+            &new_history[..old_history.len()],
+            old_history,
+            "history prefix at i={i}"
+        );
+        let a = Expr::Var(43);
+        let x = Expr::Var(45);
+        let y = app(tower(1), a.clone());
+        let cell = apply(tower(i), [a.clone(), y.clone()]);
+        let z = apply(tower(0), [a.clone(), cell.clone()]);
+        let w = apply(x.clone(), [cell.clone(), z.clone()]);
+        let v = apply(x, [y, cell]);
+        let added_terms: Vec<Expr> = new_history[old_history.len()..]
+            .iter()
+            .map(|term| (*term).clone())
+            .collect();
+        assert_eq!(added_terms, [z, w, v], "candidate history records at i={i}");
+        if i == 3 || i == 4 {
+            let rendered: Vec<String> = added_terms
+                .iter()
+                .map(|term| pretty_labeled(term, &[], 32))
+                .collect();
+            println!("terminal_macro_added_history\ti={i}\tterms={rendered:?}");
+        }
+    }
+    println!("terminal_macro_history_recurrence\tindices=2..8\tfixed_prefix_args=7\tfixed_suffix_args=6\tnew_history_args_per_layer=3");
+}
+
 /// Generate only the B06 control grammar needed to challenge the redex-depth
 /// fingerprint: all application trees with up to four terminal grammar atoms
 /// over five fixed atoms. This is not a leaf-frontier search; the outer
@@ -2190,6 +2306,10 @@ fn zero_cell_control_tree_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--terminal-stage-only") {
+        terminal_macro_stage_recurrence_probe();
+        return;
+    }
     bounded_dispatch_closure_probe();
     derived_cell_generic_probe();
     tower_cell_decrement_probe();
@@ -2205,6 +2325,7 @@ fn main() {
     zero_cell_tower_pair_j_gt_one_probe();
     zero_cell_tower_pair_terminal_macro_probe();
     terminal_macro_internal_trace_probe();
+    terminal_macro_stage_recurrence_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

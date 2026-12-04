@@ -640,3 +640,35 @@ It remains finite Rust evidence, not an all-index terminal theorem.
 The command remains the pinned release example shown above. Its captured
 output for this run is `/tmp/b06-terminal-extension.log`; targeted
 `rustfmt --check` and the complete example replay passed locally.
+
+## Candidate terminal-stage history invariant — 2026-12-04
+
+The targeted `--terminal-stage-only` Rust probe computes the state after
+`6+8i` strict-LO contractions and canonicalizes the changing outer control,
+active cell, dispatcher arguments, and adjacent tower levels. The simplest
+idea that all canonical states agree is false already at `i=1`; their spine
+arity grows. A sharper invariant passes for transitions `i=2,...,8`: the
+canonicalized left spine has a fixed seven-argument prefix, a fixed
+six-argument suffix, and a middle history list. Each layer extends that list
+by exactly three terms, preserving its previous prefix.
+
+The tested added triple at transition `i -> i+1` is
+\[
+ C_i=T_i a (T_1 a),\quad z_i=T_0 a C_i,\quad
+ w_i=x C_i z_i,\quad v_i=x (T_1 a) C_i.
+\]
+The exact-tree probe asserts `[z_i,w_i,v_i]` for every sampled transition
+`i=2,...,8`; explicit rendered terms are printed for `i=3,4`. Thus the
+observed history at stage `n` is the ordered triple list for `j=2,...,n-1`,
+between the fixed spine prefix and suffix. This is a bounded canonicalized
+tree invariant, not yet a theorem about arbitrary `n`: the canonicalization
+and the sampled traces are implemented in Rust, and no Lean theorem connects
+the full terminal stage to this history schema. The first two layers also
+show that a Lean statement must encode the growing history, not just a fixed
+state modulo the control and cell.
+
+Reproduce with
+`CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml -- --terminal-stage-only`.
+The command also rechecks the fixed-prefix/suffix and history-prefix
+equalities through stage 8. Next define the full stage skeleton and prove the
+one-layer LO path inserting this triple with an arbitrary retained suffix.

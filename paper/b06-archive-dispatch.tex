@@ -252,6 +252,16 @@ at $i=0,1$ (10 and 18 steps); all are on the left spine. The maximum observed
 state is 43,257 leaves. This remains a bounded nested-counter candidate, not
 a proved induction, zero/nonzero instruction, or universal machine.
 
+A targeted trace comparison suggests the right induction must retain a
+growing history. After canonicalizing control, cell, and adjacent tower
+terms, the states after $6+8i$ contractions for $i=2,\ldots,8$ have a fixed
+seven-argument spine prefix and six-argument suffix. Between them, each layer
+adds a triple. The tested triple for $i\to i+1$ is
+$C_i=T_i a(T_1a)$, $z_i=T_0aC_i$, $w_i=xC_iz_i$, and
+$v_i=x(T_1a)C_i$. Rust asserts this finite schema; no Lean theorem yet
+connects the terminal traces to it, and the earlier fixed-state abstraction
+already fails at $i=1$.
+
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
