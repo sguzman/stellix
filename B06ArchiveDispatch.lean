@@ -911,6 +911,7 @@ theorem archiveQueue_control_post_handoff_fifteen_lo
 
 #print axioms archiveQueue_control_post_handoff_fifteen_lo
 
+
 /-- A fixed-control refinement of the zero-cell trace: for `q=B`, fifteen
 additional LO contractions after the already proved handoff step expose the
 exact redex `B (B A) Y`. The explicit suffix retains every history term. This
@@ -1178,6 +1179,89 @@ theorem archiveQueue_s_spine_lo_step (term : Tpl)
                 archiveQueue_lo_step_lift_suffix (LOStep.root x y z) hprefix suffix
               simpa [hterm] using hroot
 
+/-- If the arbitrary control is S-headed, the next strict-LO contraction
+after the 15-step prefix is the first three arguments on the complete left
+spine. This connects the quantified endpoint to the generic spine rule; the
+chosen arguments still depend on `spineArgs q`. -/
+theorem archiveQueue_control_post_handoff_fifteen_next_spine_lo
+    (q : Tpl) (suffix : List Tpl) (hhead : spineHead q = s) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    ∃ rx ry rz tail,
+      applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist) =
+        applyLOArguments (app (app (app s rx) ry) rz) tail ∧
+      LOSteps (applyLOArguments eNext hist)
+        (applyLOArguments (app (app rx rz) (app ry rz)) tail) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+  have h15 := archiveQueue_control_post_handoff_fifteen_lo q suffix
+  have hstate :
+      applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist) = applyLOArguments q tailArgs := by
+    rfl
+  have hstateHead : spineHead (applyLOArguments q tailArgs) = s := by
+    rw [archiveQueue_spineHead_applyLOArguments]
+    exact hhead
+  have hstateArgs : 3 ≤ (spineArgs (applyLOArguments q tailArgs)).length := by
+    rw [archiveQueue_spineArgs_applyLOArguments]
+    simp [tailArgs, List.length_append]
+    omega
+  obtain ⟨rx, ry, rz, tail, hdecomp, hstep⟩ :=
+    archiveQueue_s_spine_lo_step (applyLOArguments q tailArgs)
+      hstateHead hstateArgs
+  refine ⟨rx, ry, rz, tail, ?_, ?_⟩
+  · exact hstate.trans hdecomp
+  · have hselected : LOStep
+        (applyLOArguments (app (app qpy v2) qv2)
+          (py :: v1 :: qUV1 :: uy :: hist))
+        (applyLOArguments (app (app rx rz) (app ry rz)) tail) := by
+      simpa [hstate] using hstep
+    exact loSteps_trans h15 (LOSteps.next hselected (LOSteps.refl _))
+
+#print axioms archiveQueue_control_post_handoff_fifteen_next_spine_lo
 /-- Applying two arguments to any S-headed control with at least one stored
 spine argument exposes an S redex somewhere along that control's left spine.
 The location is determined by the control's spine length; whether this local
