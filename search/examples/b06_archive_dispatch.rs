@@ -2009,27 +2009,82 @@ fn terminal_zero_boundary_probe() {
     let t1a = app(tower(1), a.clone());
     let c0 = app(app(tower(0), a.clone()), t1a.clone());
     let z0 = app(app(tower(0), a.clone()), c0.clone());
-    let v0 = app(app(x.clone(), t1a), c0.clone());
-    let labels = [("a", &a), ("x", &x), ("C0", &c0), ("z0", &z0), ("v0", &v0)];
-    let mut state = terminal_positive_macro_state(0, &a, &x, terminal_runtime_record(1, &a, &x));
-    for step in 0..24 {
+    let record_middle = app(app(x.clone(), c0.clone()), z0.clone());
+    let v0 = app(app(x.clone(), t1a.clone()), c0.clone());
+    let suffix = terminal_runtime_record(1, &a, &x);
+    let initial = terminal_positive_macro_state(0, &a, &x, suffix.clone());
+    let zero_tail = app(app(a.clone(), app(b(), a.clone())), t1a.clone());
+    let mut expected_args = vec![z0, record_middle, v0];
+    expected_args.extend(suffix);
+    let expected_endpoint = apply(
+        app(
+            app(t1a.clone(), zero_tail.clone()),
+            app(app(a.clone(), t1a), zero_tail),
+        ),
+        expected_args,
+    );
+    let endpoint = reduce_exactly(initial, 6);
+    assert_eq!(
+        endpoint, expected_endpoint,
+        "six-step zero boundary endpoint"
+    );
+
+    let is_positive_macro = |term: &Expr| {
+        let mut head = term;
+        while let Expr::App(left, _) = head {
+            head = left;
+        }
+        if *head != Expr::S {
+            return false;
+        }
+        let args = spine_arguments(term);
+        (0..=32).any(|level| {
+            let cell = apply(tower(level), [a.clone(), app(tower(1), a.clone())]);
+            let expected = [
+                cell.clone(),
+                app(x.clone(), cell.clone()),
+                app(app(tower(0), a.clone()), cell.clone()),
+                app(app(x.clone(), app(tower(1), a.clone())), cell),
+            ];
+            args.len() >= expected.len()
+                && args
+                    .iter()
+                    .zip(expected.iter())
+                    .all(|(actual, wanted)| *actual == wanted)
+        })
+    };
+
+    let mut state = endpoint;
+    let mut trace = Vec::new();
+    let mut macro_returns = 0usize;
+    let mut seen = std::collections::HashSet::new();
+    seen.insert(state.clone());
+    let mut cycle_at = None;
+    for step in 0..128 {
+        if is_positive_macro(&state) {
+            macro_returns += 1;
+        }
         let Some((next, address)) = lo_step_with_address(&state) else {
-            println!("terminal_zero_boundary\tstep={step}\tnormal_form=true");
-            return;
+            trace.push(format!("{step}:NF"));
+            break;
         };
-        println!(
-            "terminal_zero_boundary\tstep={step}\taddress={address}\tspine_arity={}\tleaves={}\tstate={}",
+        trace.push(format!(
+            "{step}:{address}:{}:{}",
             spine_arguments(&state).len(),
-            leaves(&state),
-            pretty_labeled(&state, &labels, 18)
-        );
+            leaves(&state)
+        ));
         state = next;
+        if !seen.insert(state.clone()) {
+            cycle_at = Some(step + 1);
+            break;
+        }
     }
     println!(
-        "terminal_zero_boundary\tsteps=24\tspine_arity={}\tleaves={}\tstate={}",
+        "terminal_zero_boundary\tboundary_steps=6\tpost_boundary_steps={}\tpost_boundary_trace={:?}\tpositive_macro_prefix_hits={macro_returns}\texact_state_cycle_at={cycle_at:?}\tfinal_spine_arity={}\tfinal_leaves={}",
+        trace.len(),
+        trace,
         spine_arguments(&state).len(),
-        leaves(&state),
-        pretty_labeled(&state, &labels, 18)
+        leaves(&state)
     );
 }
 
@@ -2817,6 +2872,10 @@ fn zero_cell_control_tree_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--zero-boundary-only") {
+        terminal_zero_boundary_probe();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--terminal-stage-only") {
         terminal_parameter_snapshot_probe();
         terminal_fixed_seed_runtime_probe();

@@ -280,6 +280,22 @@ suite has been independently replayed or that the committee accepted a
 solution. No change to B06's intrinsic, fixed-strategy research target follows.
 
 Sources: [Forage409 community post and v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).
+
+## Focused monitor during zero-boundary checkpoint — 2026-12-04
+
+A fresh web search again surfaced the Forage409 v2 community post and the
+cstrawberry project account, but no third construction or independent
+intrinsic fixed-LO result. Forage409's described TM/CTS constructions still
+use a fixed root-restarted selector; its finite-algebra Rule 110 claim is an
+evaluation result rather than an LO transition simulation. The cstrawberry
+account likewise describes selected-controller and separate multiway
+results. These author descriptions remain unaudited here and do not settle
+the challenge's intended model. The official challenge page currently says
+submissions remain open until a satisfactory solution is achieved; it does
+not announce adjudication. This does not change B06's intrinsic strict-LO
+research target.
+
+Sources checked: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry project account](https://cinematicstrawberry.com/00110000/articles/scombinator.html), and [official challenge page](https://www.combinatorprize.org/).
 # Focused recheck — 2026-12-04
 
 A focused public-source check revisited the official challenge page and

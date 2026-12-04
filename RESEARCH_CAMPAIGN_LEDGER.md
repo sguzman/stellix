@@ -480,3 +480,19 @@ general append obstruction from this bounded screen.
 - FRONTIER14.md documents 24 rejected fixed-macro grammars subsequently repaired by generic pure prefixes, and six construction-cap skips. Keep these as a caution against conflating failed abstractions with negative mathematical results.
 - The paper and proof dossier document historical CI runner interruptions and Lean elaboration limits; these are resource/engineering blockers, not counterexamples.
 - Waldmann's decidable normalization and non-erasure of variable subtrees restrict ordinary halting and SK-definability routes; not a general disproof of ongoing computational universality.
+
+### B06 follow-on — terminal zero-boundary recurrence probe — 2026-12-04
+
+Committed Lean theorem `terminalZeroMacro_boundary_lo` proves the exact
+six-step zero boundary with arbitrary passive suffix; its axiom audit is
+`[propext, Quot.sound]`. Companion arity lemmas give `suffix.length+8` for
+the zero residual and `suffix.length+4` for the active macro core. These are
+syntactic signatures, not a decoder. The targeted pinned Rust probe asserts
+exact endpoint equality and follows 128 additional strict-LO steps for one
+payload/history instance. It reports stable spine arity 14 after the first
+eight steps, 267 to 1,062 leaves, zero exact whole-state repeats, and no
+exact positive-macro prefix among levels 0--32 at that payload. This does not
+establish divergence or global non-reentry. Next compare distinct payloads
+and suffixes, then extract a recurrence from the nested right-argument path
+for a possible Lean step theorem. No universality or conditional dispatch
+claim follows.

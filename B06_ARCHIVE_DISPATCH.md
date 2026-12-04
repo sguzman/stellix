@@ -743,3 +743,29 @@ profiles. The diagonal parameter delta is therefore not established as a
 within-run invariant. Next derive a raw runtime schema at fixed seed and test
 which intervals have a stable record update before attempting a Lean LO
 induction. No universality claim follows from these bounded experiments.
+
+## Zero-boundary residual and bounded re-entry scan — 2026-12-04
+
+`terminalZeroMacro_boundary_lo` proves the exact six-step boundary from the
+active macro at level zero. The result is the zero-tower iterator expression
+with the three history terms followed by any caller suffix. Lean also proves
+that its left-spine arity is `|suffix|+8`, whereas an active terminal macro
+with the same suffix has arity `|suffix|+4`. The two arity facts are external
+syntactic signatures only; they do not define a term-level branch reader.
+The zero-boundary theorem's axiom audit is `[propext, Quot.sound]`.
+
+The Rust probe now independently constructs the Lean endpoint and asserts
+exact equality after six selected LO steps. Starting from that endpoint with
+`a=B x`, `x=v45`, and the level-1 three-term history record, an isolated
+128-step trace sees no exact whole-state repeat and no active-macro prefix
+for levels 0 through 32 with the same payload. After eight post-boundary
+steps the spine arity remains 14 through the sampled horizon; leaf count
+increases from 267 to 1,062. Redex addresses move from the far-left spine
+into nested right arguments. This is one bounded orbit, not evidence of
+infinite growth, nonperiodicity, or universal behavior. The immediate proof
+target is a recurrence for this arity-14 path; first test whether its pattern
+survives changing the payload and suffix, then formalize the exact step if a
+stable schema emerges.
+
+Reproduce only this probe (without rerunning the other terminal matrix) with
+`CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml -- --zero-boundary-only`.
