@@ -43,6 +43,13 @@ but remains a one-step transition schema and proves no B06 recurrence or
 decoder. Next instantiate it at the 15-step endpoint for control arities
 0/1/2, then compare higher arities and test for a repeatable transition.
 
+The schema has exact specializations for zero, one, and two stored arguments
+(`archiveQueue_s_control_arity_{zero,one,two}_lo`), all with the same axiom
+audit and no `Classical.choice`/`sorryAx`. These locate how the first three
+redex operands draw from stored versus incoming arguments. They remain local
+application facts; next compose them with the 15-step endpoint and test the
+resulting residual shape for recurrence.
+
 ### B06 follow-on — quantified 15-step control prefix — 2026-12-04
 
 Extended the arbitrary-control Lean path to 15 strict-LO contractions for all

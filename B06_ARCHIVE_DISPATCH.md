@@ -460,6 +460,16 @@ from the local transition rule; it does not close the B06 loop. Next
 instantiate the rule at the arbitrary-control endpoint for control arities
 zero, one, and two, and compare with controls having longer stored spines.
 
+The local transition is split explicitly by small stored-spine arity in
+`archiveQueue_s_control_arity_{zero,one,two}_lo`: zero stored arguments use
+the first three incoming arguments; one stored argument uses that argument
+and the next two incoming arguments; two stored arguments use both stored
+arguments and the first incoming one. Each theorem audits to
+`[propext, Quot.sound]` without `Classical.choice` or `sorryAx`. They are
+local equations, not yet composed with the B06 15-step endpoint. The next
+step is to derive the exact endpoint residuals and inspect whether any control
+class returns to a stable dispatcher shape.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib

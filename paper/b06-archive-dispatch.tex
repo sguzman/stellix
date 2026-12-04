@@ -195,7 +195,10 @@ arguments in the concatenation of a control's stored spine and its incoming
 arguments, Lean identifies the exact next reduct and retained suffix. The
 explicit theorems audit to $[\mathrm{propext},\mathrm{Quot.sound}]$, without
 $\mathrm{Classical.choice}$. This exposes a deterministic one-step schema;
-instantiating it into a repeated machine transition remains open.
+instantiating it into a repeated machine transition remains open. Exact cases
+for zero, one, and two stored arguments show how those operands are drawn from
+the incoming list; these local equations are not yet composed with the B06
+15-step endpoint.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

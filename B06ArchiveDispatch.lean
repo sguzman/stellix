@@ -1223,8 +1223,40 @@ theorem archiveQueue_s_control_application_exact_lo
   exact archiveQueue_s_spine_lo_step_explicit
     (applyLOArguments q args) x y z rest hcallHead hcallArgs
 
+/-- With no stored arguments, the first three incoming arguments form the
+selected S redex. -/
+theorem archiveQueue_s_control_arity_zero_lo
+    (x y z : Tpl) (rest : List Tpl) :
+    LOStep (applyLOArguments s (x :: y :: z :: rest))
+      (applyLOArguments (app (app x z) (app y z)) rest) := by
+  exact archiveQueue_s_control_application_exact_lo
+    s (x :: y :: z :: rest) x y z rest rfl (by simp [spineArgs])
+
+/-- With one stored argument, that argument and the first two incoming
+arguments form the selected S redex. -/
+theorem archiveQueue_s_control_arity_one_lo
+    (a x y z : Tpl) (rest : List Tpl) :
+    LOStep (applyLOArguments (app s a) (x :: y :: z :: rest))
+      (applyLOArguments (app (app a y) (app x y)) (z :: rest)) := by
+  exact archiveQueue_s_control_application_exact_lo
+    (app s a) (x :: y :: z :: rest) a x y (z :: rest) rfl
+    (by simp [spineArgs])
+
+/-- With two stored arguments, the first incoming argument completes the
+selected S redex. -/
+theorem archiveQueue_s_control_arity_two_lo
+    (a b x : Tpl) (rest : List Tpl) :
+    LOStep (applyLOArguments (app (app s a) b) (x :: rest))
+      (applyLOArguments (app (app a x) (app b x)) rest) := by
+  exact archiveQueue_s_control_application_exact_lo
+    (app (app s a) b) (x :: rest) a b x rest rfl
+    (by simp [spineArgs])
+
 #print axioms archiveQueue_s_spine_lo_step_explicit
 #print axioms archiveQueue_s_control_application_exact_lo
+#print axioms archiveQueue_s_control_arity_zero_lo
+#print axioms archiveQueue_s_control_arity_one_lo
+#print axioms archiveQueue_s_control_arity_two_lo
 
 /-- If the arbitrary control is S-headed, the next strict-LO contraction
 after the 15-step prefix is the first three arguments on the complete left
