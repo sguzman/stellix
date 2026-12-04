@@ -361,6 +361,21 @@ universality claim follows yet.
 
 ## Bounded alternate contractions in retained history — 2026-12-04
 
+The two measured item-0 history forks now have exact Lean-selected LO traces
+through eleven contractions after the fork. The generic lemmas
+`b06Probe_seventh_resumed_lo` through `b06Probe_eleventh_resumed_lo` preserve
+an arbitrary history argument and remaining suffix, and fork-specific
+wrappers instantiate both alternatives. At step 9 the relayed payload is
+active; step 10 forms the call to `archiveFrame 0`; step 11 contracts that
+stored frame. Outputs for the two forks remain syntactically distinct. The
+module compiled in the pinned local Lean environment; step audits are
+`[propext, Quot.sound]`, and output distinctness is axiom-free. This extends
+the two Lean paths only; the Rust scan still covers all 75 history redexes
+through 32 LO steps. The state retains a passive marker, so neither result
+establishes a closed-term observer event, computation, or universality.
+Next extend after frame re-entry and test a specified observer on closed
+instances.
+
 The pinned Rust example `b06_archive_dispatch --retained-zero-history-alternates-only`
 starts from the level-zero 24-step endpoint in the nested zero-endpoint
 composition. Its root spine ends in an explicit eight-item retained-history

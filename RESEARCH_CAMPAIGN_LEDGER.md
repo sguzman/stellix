@@ -1,5 +1,20 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 follow-on — resumed LO trace reactivates stored frame — 2026-12-04
+
+Extended the two Lean-selected LO traces from six to eleven contractions
+after each of the measured retained-history forks. Generic lemmas
+`b06Probe_seventh_resumed_lo` through `b06Probe_eleventh_resumed_lo` preserve
+an arbitrary history item and remaining caller suffix; fork-specific wrappers
+instantiate the two item-0 alternatives. Step 9 activates the relayed payload,
+step 10 exposes the call to `archiveFrame 0`, and step 11 contracts the stored
+frame. The fork outputs remain distinct after step 11. The pinned local module
+compile exited 0; step audits use `[propext, Quot.sound]`, and the distinctness
+result is axiom-free (no `sorryAx`). This is a finite selected-path result in
+the passive-marker term, not a closed machine, observer event, or universality
+claim. No Frontier15. Next continue the exact trace after frame re-entry and
+define/test an observer on closed terms.
+
 ### B06 follow-on — retained-history alternate reductions — 2026-12-04
 
 Added `retained_zero_history_alternate_probe_only` to
