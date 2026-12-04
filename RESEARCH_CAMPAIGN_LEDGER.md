@@ -10,9 +10,9 @@ and final passive marker, contracts each once, then resumes LO for 32 steps.
 In the pinned `.#search` release build, all 75 alternatives completed all 32
 resumed steps under the 250,000-leaf cap. All keep the same first resumed LO
 redex `L^13`. Two contractions in zero-based history item 0, addresses
-`LLLLLLLLRL` and `LLLLLLLLRRR`, changed active-spine component 6 at resumed
-step 1: that component has 44 leaves on the baseline and 56 after either
-alternate contraction. The passive marker `Var 1` is
+`LLLLLLLLRL` and `LLLLLLLLRRR`, changed zero-based component 6 of the
+pre-history root-spine prefix at resumed step 1: that component has 44 leaves
+on the baseline and 56 after either alternate contraction. The passive marker `Var 1` is
 never the root head in the baseline or any scanned continuation. Exact
 assertions pin the two divergences and full scan counts.
 
@@ -25,8 +25,12 @@ is `[propext, Quot.sound]`; the pinned module compile exits 0. A fresh public
 search and `git ls-remote` check on 2026-12-04 found Forage409 and cstrawberry
 still at their recorded pins and no new independent intrinsic fixed-reduction
 claim or sponsor adjudication; the author's suites were not replayed.
-Next formalize the first resumed LO steps, then test an explicitly specified
-regular observer on closed instances. No Frontier15.
+Lean now proves both first resumed LO contractions, their distinct output
+terms, and the exact root-spine component-6 sizes (44 baseline, 56 for each
+fork); targeted audits use only standard axioms, with the size proof using
+`propext` alone. The module compiles locally. Next extend the fork traces
+beyond that shared LO step, then test an explicitly specified regular
+observer on closed instances. No Frontier15.
 
 Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry fixed-controller article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
 
@@ -161,7 +165,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; arbitrary-history interactions bounded) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, and the two exact one-step retained-history forks with syntactic distinctness. The three new targeted audits report no axioms; pinned local Lean compilation exits 0. Pinned Rust scans all 75 redexes in the eight-item history suffix of one level-zero endpoint; two change active-spine component 6 after resuming LO, while none exposes the passive marker as root head in 32 steps. This remains bounded, marker-hole evidence only. | Formalize the first resumed LO outputs from those two forks; then explore an explicit closed-term regular observer and unrestricted reachability. |
+| B06 | active (repeatable tower-pair queue orbit; arbitrary-history interactions bounded) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, selected-path endpoint glue, both first resumed LO contracta, output distinctness, and the zero-based root-spine component-6 counts. The endpoint path audit is `[propext, Quot.sound]`; fork Step proofs are axiom-free; resumed LO uses `[propext, Quot.sound]`; output distinctness uses no axioms; the 44/56 size theorem uses `[propext]`. Pinned local module compile exits 0. Pinned Rust scans all 75 redexes in the eight-item retained-history suffix of one level-zero endpoint; none exposes the passive marker as root head in 32 steps. This remains bounded, marker-hole evidence only. | Extend the two exact fork traces beyond the shared resumed LO step; then explore a fixed regular observer on closed terms and unrestricted reachability. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

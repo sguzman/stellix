@@ -371,8 +371,9 @@ unrestricted contextual step, and resumes the deterministic LO strategy for
 
 Two alternatives, at whole-term addresses `LLLLLLLLRL` and `LLLLLLLLRRR`,
 lie in history item 0. All 75 alternatives preserve the baseline's first
-resumed LO redex address `L^13`. After that contraction, active-spine component
-6 has 56 leaves in either altered path versus 44 on the unaltered path. The
+resumed LO redex address `L^13`. After that contraction, zero-based component
+6 of the pre-history root-spine prefix has 56 leaves in either altered path
+versus 44 on the unaltered path. The
 probe's fixed marker-root test (`head_var = Var 1` with positive
 spine arity) reports no event on the baseline or any of these 75 windows.
 Assertions pin the redex count, exact two address witnesses, full continuation
@@ -392,9 +393,14 @@ now proves both exact contextual forks, their syntactic distinctness, and
 `b06Probe_endpoint_selected_path`, which composes the two ten-step endpoint
 shifts with the four-step zero-boundary expansion to the exact probe endpoint.
 The path theorem audits `[propext, Quot.sound]`; the three fork declarations
-are axiom-free. Next formalize the two first resumed LO contractions and then
-specify and test a regular detector on closed terms. The initial probe's
-broader 106-redex count included active-spine arguments and is discarded.
+are axiom-free. Lean also proves that each fork has the same first resumed LO
+redex, gives both exact contracta, proves the contracta distinct, and verifies
+the reported root-spine component-6 sizes (44 baseline, 56 for either fork).
+The exact LO step audits `[propext, Quot.sound]`, the output-distinctness proof
+has no axioms, and the size proof audits `[propext]`. Next extend both fork
+traces further and specify and test a regular detector on closed terms. The
+initial probe's broader 106-redex count included active-spine arguments and is
+discarded.
 
 ## Zero-cell continuation trace
 

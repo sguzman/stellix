@@ -3665,13 +3665,104 @@ def b06ProbeRest : List Tpl :=
   , hole 1
   ]
 
+def b06ProbeActiveSeed : Tpl := app (tower 1) b06ProbeFirstArg
+
+def b06ProbeActiveTail : Tpl :=
+  towerZeroIteratorTail b06ProbeFirstArg b06ProbeActiveSeed
+
+def b06ProbeActiveEvent : Tpl :=
+  app (app b06ProbeFirstArg b06ProbeActiveSeed) b06ProbeActiveTail
+
+def b06ProbeActiveMiddle : Tpl :=
+  app (app (tower 0) b06ProbeFirstArg) b06ProbeActiveTail
+
+def b06ProbeActiveCopiedMiddle : Tpl :=
+  app (app b06ProbePayload b06ProbeActiveTail) b06ProbeActiveMiddle
+
 def b06ProbeCore : Tpl :=
-  let nextSeed := app (tower 1) b06ProbeFirstArg
-  let nextTail := towerZeroIteratorTail b06ProbeFirstArg nextSeed
-  let nextEvent := app (app b06ProbeFirstArg nextSeed) nextTail
-  let middle := app (app (tower 0) b06ProbeFirstArg) nextTail
-  let copiedMiddle := app (app b06ProbePayload nextTail) middle
-  app (app (app nextTail middle) copiedMiddle) nextEvent
+  app (app (app b06ProbeActiveTail b06ProbeActiveMiddle)
+    b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent
+
+def b06ProbeActiveTailAfterFirst : Tpl :=
+  let next := app B b06ProbeFirstArg
+  app (app (app s next) (app b06ProbePayload next)) b06ProbeActiveSeed
+
+/-- The first selected LO contraction rewrites the active tail's
+`b06ProbeFirstArg (B b06ProbeFirstArg)` redex. The copies already stored in
+the middle, event, and history arguments remain untouched by this one step. -/
+def b06ProbeCoreAfterFirst : Tpl :=
+  app (app (app b06ProbeActiveTailAfterFirst b06ProbeActiveMiddle)
+    b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent
+
+theorem b06Probe_first_resumed_lo (history : Tpl) :
+    LOStep
+      (applyLOArguments b06ProbeCore (history :: b06ProbeRest))
+      (applyLOArguments b06ProbeCoreAfterFirst (history :: b06ProbeRest)) := by
+  have hredex :
+      LOStep
+        (app b06ProbeFirstArg (app B b06ProbeFirstArg))
+        (app (app s (app B b06ProbeFirstArg))
+          (app b06ProbePayload (app B b06ProbeFirstArg))) := by
+    change LOStep
+      (app (app (app s s) b06ProbePayload) (app B b06ProbeFirstArg)) _
+    exact LOStep.root s b06ProbePayload (app B b06ProbeFirstArg)
+  have htail : LOStep b06ProbeActiveTail b06ProbeActiveTailAfterFirst := by
+    change LOStep
+      (app (app b06ProbeFirstArg (app B b06ProbeFirstArg))
+        b06ProbeActiveSeed) _
+    apply LOStep.left b06ProbeActiveSeed
+    · exact appended_term_not_root_redex (by
+        simp [spineArgs, B, b06ProbeFirstArg, b06ProbePayload,
+          archiveFrame, tower, A])
+    · simpa [b06ProbeActiveTailAfterFirst] using hredex
+  have hargs : 3 ≤ (spineArgs b06ProbeActiveTail).length := by
+    simp [b06ProbeActiveTail, b06ProbeActiveSeed, towerZeroIteratorTail,
+      spineArgs, B, b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
+  have hlift := loStep_lift_over_argument_suffix htail hargs
+    ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
+      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+  simpa [b06ProbeCore, b06ProbeCoreAfterFirst, applyLOArguments,
+    List.append_assoc] using hlift
+
+theorem b06Probe_history0_escape_left_resumed_lo :
+    LOStep
+      (applyLOArguments b06ProbeCore
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest))
+      (applyLOArguments b06ProbeCoreAfterFirst
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest)) :=
+  b06Probe_first_resumed_lo b06ProbeHistory0EscapeLeft
+
+theorem b06Probe_history0_escape_right_resumed_lo :
+    LOStep
+      (applyLOArguments b06ProbeCore
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest))
+      (applyLOArguments b06ProbeCoreAfterFirst
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
+  b06Probe_first_resumed_lo b06ProbeHistory0EscapeRight
+
+theorem b06Probe_history0_resumed_outputs_distinct :
+    applyLOArguments b06ProbeCoreAfterFirst
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest) ≠
+      applyLOArguments b06ProbeCoreAfterFirst
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest) := by
+  decide
+
+def b06ProbeLeaves : Tpl → Nat
+  | .s => 1
+  | .hole _ => 1
+  | .app l r => b06ProbeLeaves l + b06ProbeLeaves r
+
+def b06ProbeResumedSpineComponent6 (history : Tpl) : Tpl :=
+  ((spineArgs (applyLOArguments b06ProbeCoreAfterFirst
+      (history :: b06ProbeRest))).getD 6 (hole 999))
+
+theorem b06Probe_resumed_component6_leaf_counts :
+    b06ProbeLeaves (b06ProbeResumedSpineComponent6 b06ProbeHistory0) = 44 ∧
+    b06ProbeLeaves
+        (b06ProbeResumedSpineComponent6 b06ProbeHistory0EscapeLeft) = 56 ∧
+    b06ProbeLeaves
+        (b06ProbeResumedSpineComponent6 b06ProbeHistory0EscapeRight) = 56 := by
+  decide
 
 def b06ProbeEndpoint : Tpl :=
   applyLOArguments b06ProbeCore (b06ProbeHistory0 :: b06ProbeRest)
@@ -3748,6 +3839,11 @@ theorem b06Probe_history0_forks_distinct :
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
 #print axioms b06Probe_endpoint_selected_path
+#print axioms b06Probe_first_resumed_lo
+#print axioms b06Probe_history0_escape_left_resumed_lo
+#print axioms b06Probe_history0_escape_right_resumed_lo
+#print axioms b06Probe_history0_resumed_outputs_distinct
+#print axioms b06Probe_resumed_component6_leaf_counts
 
 /-- A positive payload counter decreases by one under the active archive
 dispatcher. The fixed continuation is re-entered, the same active counter
