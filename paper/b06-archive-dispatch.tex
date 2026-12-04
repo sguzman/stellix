@@ -361,7 +361,7 @@ do not prove divergence, a readout, or a closed transition system.
 
 For a separate bounded probe, Rust contracts each of the 75 redexes in the
 eight-item retained-history suffix of one level-zero endpoint and follows
-leftmost-outermost reduction for 32 steps. Lean now formalizes the first fourteen
+leftmost-outermost reduction for 32 steps. Lean now formalizes the first sixteen
 resumed steps for the two item-0 alternatives that changed the measured
 root-spine component. At resumed step 9 the relayed payload is active; step 10
 forms a call to the stored frame $F_0=ST_0T_1$, and step 11 contracts that
@@ -369,7 +369,8 @@ frame. Writing $x$ for the probe's first argument and $n=Bx$, step 12
 contracts the $T_0n$ prefix of that call, exposing
 $(Bn)(Bn)(T_1n)$ before its saved arguments. Step 13 contracts the exposed
 $SSn(Bn)$ prefix, and step 14 contracts the resulting three-argument S call.
-Lean proves the two fork outputs remain syntactically distinct after step 14.
+Steps 15 and 16 continue the opened tower prefix. Lean proves the two fork
+outputs remain syntactically distinct after step 16.
 These exact
 finite paths retain a passive marker and do not define a closed observer or
 machine; they are evidence about history-sensitive continuation only.
