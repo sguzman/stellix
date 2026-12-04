@@ -1,5 +1,24 @@
 # Literature watch — 2026-12-03
 
+## Checkpoint refresh — 2026-12-04
+
+Rechecked the public Forage409/cstrawberry discussion and the official
+challenge page at this B06 milestone. The November 26/28 Forage409 post still
+claims fixed-controller selected-path Turing-machine simulation and a
+program-free CTS construction, and reports a 202-module Lean development.
+The discussion explicitly distinguishes its single-pass root-restarted
+tree-walker construction from its two-pass contextual tree-transducer CTS
+construction; cstrawberry separately describes selected-path and unrestricted
+set-valued theorems. These scopes are materially different from B06's fixed
+leftmost-outermost traces. The claims remain author-reported and were not
+independently rebuilt in this check. `git ls-remote` confirms the Forage409
+main pin remains `fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`; the official
+challenge page still says submissions are accepted until a satisfactory
+solution is achieved and announces no adjudication. No changed source identity
+or new independent construction was found. This does not settle U1 or U2.
+
+Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry explanation](https://cinematicstrawberry.com/00110000/articles/scombinator.html), and [official challenge page](https://www.combinatorprize.org/).
+
 ## Fresh public search — 2026-12-03
 
 A fresh search surfaced the November 26 Wolfram Community announcement and
