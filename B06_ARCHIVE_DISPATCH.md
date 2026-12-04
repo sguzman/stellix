@@ -359,6 +359,40 @@ countdown can be called or reset while retaining its history. Also probe
 alternate reductions of retained history and spurious observations. No
 universality claim follows yet.
 
+## Bounded alternate contractions in retained history — 2026-12-04
+
+The pinned Rust example `b06_archive_dispatch --retained-zero-history-alternates-only`
+starts from the level-zero 24-step endpoint in the nested zero-endpoint
+composition. Its root spine ends in an explicit eight-item retained-history
+suffix followed by the passive marker `Var 1`. The probe enumerates all 75
+redex occurrences in those eight history terms, contracts each once as an
+unrestricted contextual step, and resumes the deterministic LO strategy for
+32 contractions. All 75 continuations complete under the 250,000-leaf cap.
+
+Two alternatives, at whole-term addresses `LLLLLLLLRL` and `LLLLLLLLRRR`,
+lie in history item 0. All 75 alternatives preserve the baseline's first
+resumed LO redex address `L^13`. After that contraction, active-spine component
+6 has 56 leaves in either altered path versus 44 on the unaltered path. The
+probe's fixed marker-root test (`head_var = Var 1` with positive
+spine arity) reports no event on the baseline or any of these 75 windows.
+Assertions pin the redex count, exact two address witnesses, full continuation
+count, and marker result. Reproduce with:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b06_archive_dispatch -- --retained-zero-history-alternates-only
+```
+
+This refutes non-interference of the saved history for this one state: a
+history rewrite changes the subsequently selected active prefix. It is not a
+spurious-marker witness, a closed-term test, or a statement about all
+reachable configurations. The Rust term includes a passive marker hole. The
+next formal target is the two exact contextual forks and their first resumed
+LO steps in Lean; after that, specify and test a regular detector on closed
+terms. The initial probe's broader 106-redex count included active-spine
+arguments and is discarded.
+
 ## Zero-cell continuation trace
 
 The first zero endpoint was inspected directly after the formal countdown.

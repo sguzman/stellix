@@ -359,3 +359,15 @@ local B06 recurrence formalization; revisit competitor sources only if their
 source identity or theorem scope changes.
 
 Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge page](https://www.combinatorprize.org/).
+
+## Focused check during B06 retained-history experiment — 2026-12-04
+
+The focused search surfaced the already tracked Forage409 v2 announcement and
+the cstrawberry fixed-controller article. The former continues to claim
+selected-controller TM/CTS simulation and separate finite-algebra results;
+the latter describes a fixed-controller construction. Neither source offers
+an independently checked intrinsic fixed-reduction construction in this
+search, and no sponsor adjudication appeared. I did not replay either proof
+suite. This check does not affect the B06 bounded alternate-history result.
+
+Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).

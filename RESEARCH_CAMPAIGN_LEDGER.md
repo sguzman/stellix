@@ -1,5 +1,31 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 follow-on — retained-history alternate reductions — 2026-12-04
+
+Added `retained_zero_history_alternate_probe_only` to
+`search/examples/b06_archive_dispatch.rs`. From the exact level-zero state
+after the 24-step zero-endpoint composition, it enumerates every redex inside
+the explicit eight-item retained-history suffix, excluding the active spine
+and final passive marker, contracts each once, then resumes LO for 32 steps.
+In the pinned `.#search` release build, all 75 alternatives completed all 32
+resumed steps under the 250,000-leaf cap. All keep the same first resumed LO
+redex `L^13`. Two contractions in zero-based history item 0, addresses
+`LLLLLLLLRL` and `LLLLLLLLRRR`, changed active-spine component 6 at resumed
+step 1: that component has 44 leaves on the baseline and 56 after either
+alternate contraction. The passive marker `Var 1` is
+never the root head in the baseline or any scanned continuation. Exact
+assertions pin the two divergences and full scan counts.
+
+This refutes non-interference of that retained history for this particular
+state; it is not a false-marker event, closed-term result, or general
+obstruction. The Lean target is to formalize both contextual forks and their
+first resumed LO steps, then test an explicitly specified regular observer on
+closed instances. No Frontier15. Literature search on 2026-12-04 surfaced the
+already recorded Forage409 v2 claims but no new independent fixed-reduction
+result or sponsor decision; the author's proofs were not replayed.
+
+Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry fixed-controller article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ### B06 follow-on — arbitrary contextual rewrite leaves canonical family — 2026-12-04
 
 `B06ArchiveDispatch.lean` proves `archiveQueue_canonical_config_alternate_step`:
@@ -131,7 +157,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; gate and machine closure open) | `B06ArchiveDispatch.lean` and `B06_ARCHIVE_DISPATCH.md`: Lean proves the all-index terminal return, arbitrary-base B-cell countdown, one canonical B-depth increment cycle, any finite number of cycles with exact retained-history order, and a contextual reduction escaping the strict canonical-cell family. The escape theorem audits `[propext, Quot.sound]`; the cycle audits `[propext, Quot.sound]`; none uses `sorryAx`. Rust's existing 512-step scan checks 46 subsequent q increments and exact resets, with empirical timing `4n^2+(38+8i)n`; no new Rust replay of the alternate contextual step yet. | Prove the exact selected-LO cycle-length recurrence; then test further dispatch from the relayed payload and reductions of retained zero history. |
+| B06 | active (repeatable tower-pair queue orbit; arbitrary-history interactions bounded) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, and a contextual escape from the canonical-cell grammar. Relevant Lean audits contain no `sorryAx`; the exact cycle declarations use `[propext, Quot.sound]`. Pinned Rust scans all 75 redexes in the eight-item history suffix of one level-zero endpoint; two change active-spine component 6 after resuming LO, while none exposes the passive marker as root head in 32 steps. This is bounded, marker-hole evidence only. | Formalize those two local fork traces in Lean; then explore an explicit closed-term regular observer and unrestricted reachability. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

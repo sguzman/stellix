@@ -472,6 +472,206 @@ fn zero_endpoint_parts(payload: &Expr) -> (Expr, Expr, Expr, Expr) {
     (seed, tail, event, endpoint)
 }
 
+fn collect_redex_addresses(term: &Expr, path: &str, out: &mut Vec<String>) {
+    if root_contract(term).is_some() {
+        out.push(path.to_string());
+    }
+    if let Expr::App(left, right) = term {
+        collect_redex_addresses(left, &format!("{path}L"), out);
+        collect_redex_addresses(right, &format!("{path}R"), out);
+    }
+}
+
+fn spine_argument_address(index: usize, arity: usize) -> String {
+    assert!(index < arity);
+    format!("{}R", "L".repeat(arity - index - 1))
+}
+
+/// At the zero-endpoint orbit state, force one contraction in each of the
+/// eight retained history arguments before resuming LO. The final caller
+/// marker is kept outside the history block.
+fn retained_zero_history_alternate_probe(state: &Expr) {
+    let initial_args = spine_arguments(state);
+    const HISTORY_COUNT: usize = 8;
+    assert!(initial_args.len() > HISTORY_COUNT);
+    let history_start = initial_args.len() - HISTORY_COUNT - 1;
+    let active_prefix = initial_args[..history_start].to_vec();
+    let mut history_redexes = Vec::new();
+    for index in history_start..initial_args.len() - 1 {
+        let root = spine_argument_address(index, initial_args.len());
+        let mut local = Vec::new();
+        collect_redex_addresses(initial_args[index], "", &mut local);
+        history_redexes.extend(
+            local
+                .into_iter()
+                .map(|path| (index - history_start, format!("{root}{path}"))),
+        );
+    }
+
+    let baseline_first_redex = lo_step_with_address(state).map(|(_, address)| address);
+    assert_eq!(baseline_first_redex.as_deref(), Some("LLLLLLLLLLLLL"));
+    println!("retained_zero_history_baseline_redex\taddress={baseline_first_redex:?}");
+    let mut baseline = vec![state.clone()];
+    let mut baseline_state = state.clone();
+    for _ in 0..32 {
+        let Some((next, _)) = lo_step_with_address(&baseline_state) else {
+            break;
+        };
+        baseline_state = next;
+        baseline.push(baseline_state.clone());
+    }
+
+    let mut prefix_divergences = Vec::new();
+    let mut marker_head_events = Vec::new();
+    let mut early_stops = Vec::new();
+    let mut first_resume_address_mismatches = Vec::new();
+    let mut completed = 0usize;
+    let mut full_resume_traces = 0usize;
+    let mut max_leaves = leaves(state);
+    for (history_index, address) in &history_redexes {
+        let redex = at_address(state, address);
+        let contractum = root_contract(redex).expect("enumerated address is an S redex");
+        let mut candidate = replace_at_address(state, address, contractum);
+        let candidate_args = spine_arguments(&candidate);
+        assert!(candidate_args.len() >= history_start);
+        assert_eq!(
+            candidate_args[..history_start],
+            active_prefix,
+            "history step moved active prefix"
+        );
+        let mut changed_prefix_at = None;
+        let mut resumed_steps = 0usize;
+        let mut stopped_at = None;
+        for step in 0..baseline.len() {
+            if head_var(&candidate) == Some(1) && spine_arity(&candidate) > 0 {
+                marker_head_events.push((address.clone(), step, spine_arity(&candidate)));
+                break;
+            }
+            let expected_args = spine_arguments(&baseline[step]);
+            let candidate_args = spine_arguments(&candidate);
+            if changed_prefix_at.is_none()
+                && (expected_args.len() < history_start
+                    || candidate_args.len() < history_start
+                    || candidate_args[..history_start] != expected_args[..history_start])
+            {
+                let first_difference = expected_args[..history_start]
+                    .iter()
+                    .zip(&candidate_args[..history_start])
+                    .position(|(expected, actual)| expected != actual)
+                    .expect("prefix mismatch has a differing component");
+                changed_prefix_at = Some((
+                    *history_index,
+                    address.clone(),
+                    step,
+                    first_difference,
+                    leaves(expected_args[first_difference]),
+                    leaves(candidate_args[first_difference]),
+                ));
+            }
+            if step + 1 == baseline.len() {
+                break;
+            }
+            let Some((next, selected_address)) = lo_step_with_address(&candidate) else {
+                stopped_at = Some(resumed_steps);
+                break;
+            };
+            if step == 0 && Some(selected_address.as_str()) != baseline_first_redex.as_deref() {
+                first_resume_address_mismatches.push((address.clone(), selected_address));
+            }
+            candidate = next;
+            resumed_steps += 1;
+            max_leaves = max_leaves.max(leaves(&candidate));
+            assert!(leaves(&candidate) <= 250_000, "history probe leaf cap");
+        }
+        if let Some(divergence) = changed_prefix_at {
+            prefix_divergences.push(divergence);
+        }
+        if resumed_steps == 32 {
+            full_resume_traces += 1;
+        }
+        if let Some(stopped_after) = stopped_at {
+            early_stops.push((
+                *history_index,
+                address.clone(),
+                stopped_after,
+                spine_arity(&candidate),
+                leaves(&candidate),
+            ));
+        }
+        completed += 1;
+    }
+    let baseline_marker_head = baseline
+        .iter()
+        .position(|term| head_var(term) == Some(1) && spine_arity(term) > 0);
+    assert_eq!(history_redexes.len(), 75);
+    assert_eq!(completed, 75);
+    assert_eq!(full_resume_traces, 75);
+    assert!(early_stops.is_empty());
+    assert!(marker_head_events.is_empty());
+    assert!(first_resume_address_mismatches.is_empty());
+    assert_eq!(baseline_marker_head, None);
+    assert_eq!(
+        prefix_divergences,
+        vec![
+            (0, "LLLLLLLLRL".to_string(), 1, 6, 44, 56),
+            (0, "LLLLLLLLRRR".to_string(), 1, 6, 44, 56),
+        ]
+    );
+    println!(
+        "retained_zero_history_alternates\tredexes={}	completed={completed}\tfull_32_step_traces={full_resume_traces}\tlo_resume_steps=32\tfirst_resume_address_mismatches={}\tactive_prefix_changes={}	early_stops={}	marker_head_events={}	baseline_marker_head={baseline_marker_head:?}\tmax_leaves={max_leaves}\tleaf_cap=250000\tfirst_prefix_changes={:?}\tfirst_early_stops={:?}\tfirst_marker_events={:?}",
+        history_redexes.len(),
+        first_resume_address_mismatches.len(),
+        prefix_divergences.len(),
+        early_stops.len(),
+        marker_head_events.len(),
+        prefix_divergences.iter().take(8).collect::<Vec<_>>(),
+        early_stops.iter().take(8).collect::<Vec<_>>(),
+        marker_head_events.iter().take(8).collect::<Vec<_>>(),
+    );
+}
+
+fn retained_zero_history_alternate_probe_only() {
+    let frame = archive_frame(0);
+    let payload = app(tower(2), frame.clone());
+    let (seed1, tail1, event1, endpoint1) = zero_endpoint_parts(&payload);
+    let intermediate1 = apply(app(tower(0), payload.clone()), [tail1.clone()]);
+    let predecessor1 = apply(app(tower(1), frame), [tail1.clone()]);
+    let first_history = [predecessor1, intermediate1, event1];
+    let first_arg = app(b(), payload.clone());
+    let (_, retained_tail, retained_event, _) = zero_endpoint_parts(&tail1);
+    let retained_intermediate = apply(app(tower(0), tail1.clone()), [retained_tail.clone()]);
+    let (_, _, _, endpoint2) = zero_endpoint_parts(&first_arg);
+    let predecessor2 = apply(app(tower(1), archive_frame(0)), [first_arg.clone()]);
+    let marker = Expr::Var(1);
+    let history = [
+        predecessor2,
+        seed1,
+        retained_tail,
+        retained_intermediate,
+        retained_event,
+        first_history[0].clone(),
+        first_history[1].clone(),
+        first_history[2].clone(),
+        marker.clone(),
+    ];
+    let first = reduce_exactly(apply(endpoint1, [marker.clone()]), 10);
+    let expected_first = apply(
+        zero_endpoint_parts(&tail1).3,
+        first_history.into_iter().chain([marker.clone()]),
+    );
+    assert_eq!(first, expected_first);
+    let second = reduce_exactly(first, 10);
+    assert_eq!(second, apply(endpoint2, history.clone()));
+
+    let (_, tail_q, event_q, _) = zero_endpoint_parts(&first_arg);
+    let middle_q = apply(app(tower(0), first_arg.clone()), [tail_q.clone()]);
+    let copied_middle = apply(payload, [tail_q.clone(), middle_q.clone()]);
+    let core = apply(tail_q.clone(), [middle_q, copied_middle, event_q]);
+    let after_four = reduce_exactly(second, 4);
+    assert_eq!(after_four, apply(core, history));
+    retained_zero_history_alternate_probe(&after_four);
+}
+
 fn archive_payload(k: usize, frame_level: usize, seed: Expr) -> Expr {
     app(
         app(tower(k), app(Expr::S, archive_frame(frame_level))),
@@ -3148,6 +3348,10 @@ fn zero_cell_control_tree_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--retained-zero-history-alternates-only") {
+        retained_zero_history_alternate_probe_only();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--terminal-queue-return-only") {
         zero_cell_tower_pair_terminal_macro_probe();
         return;
@@ -3687,6 +3891,9 @@ fn main() {
             after_four, expected_four,
             "four-step BP endpoint level={level}"
         );
+        if level == 0 {
+            retained_zero_history_alternate_probe(&after_four);
+        }
         println!(
             "archive_endpoint_to_BP\tlevel={level}\tpost_20_steps_leaves={}\tpost_24_steps_leaves={}\tpost_24_spine={}\tregister_occurrences={}",
             leaves(&expected),
