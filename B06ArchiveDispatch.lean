@@ -231,6 +231,91 @@ theorem terminalRuntimeCell_positive_expand_lo (k : Nat) (x : Tpl)
 
 #print axioms terminalRuntimeCell_positive_expand_lo
 
+/-- Active four-argument core in the positive terminal macro. -/
+def terminalPositiveMacroCoreArgs (k : Nat) (x : Tpl) : List Tpl :=
+  let a := app B x
+  let cell := terminalRuntimeCell k a
+  let t0a := app (tower 0) a
+  let t1a := app (tower 1) a
+  [cell, app x cell, app t0a cell, app (app x t1a) cell]
+
+/-- Three history arguments retained by one positive macro decrement. -/
+def terminalPositiveMacroRecord (k : Nat) (x : Tpl) : List Tpl :=
+  let a := app B x
+  let cell := terminalRuntimeCell k a
+  let t0a := app (tower 0) a
+  let t1a := app (tower 1) a
+  let z := app t0a cell
+  [z, app (app x cell) z, app (app x t1a) cell]
+
+/-- Apply the positive terminal core and any passive argument suffix. -/
+def terminalPositiveMacroState (k : Nat) (x : Tpl) (suffix : List Tpl) : Tpl :=
+  applyLOArguments s (terminalPositiveMacroCoreArgs k x ++ suffix)
+
+/-- The complete experimentally discovered positive decrement is now
+kernel-proved: one outer S expansion, the four-step terminal-cell expansion,
+the two-step next tower peel, and one S contraction of the `B x` payload.
+The generated three-term record and arbitrary suffix are retained. -/
+theorem terminalPositiveMacro_step_lo (k : Nat) (x : Tpl)
+    (suffix : List Tpl) :
+    LOSteps (terminalPositiveMacroState (k + 1) x suffix)
+      (terminalPositiveMacroState k x
+        (terminalPositiveMacroRecord (k + 1) x ++ suffix)) := by
+  let a := app B x
+  let cell := terminalRuntimeCell (k + 1) a
+  let predecessor := terminalRuntimeCell k a
+  let t0a := app (tower 0) a
+  let t1a := app (tower 1) a
+  let z := app t0a cell
+  let recordMiddle := app (app x cell) z
+  let v := app (app x t1a) cell
+  let zPred := app t0a predecessor
+  let vPred := app (app x t1a) predecessor
+  have hOuter := s_continuation_push_suffix_lo cell (app x cell) z
+    (v :: suffix)
+  have hCell := terminalRuntimeCell_positive_expand_lo k x
+    (z :: recordMiddle :: v :: suffix)
+  have hTower := archiveTower_positive_iterator_suffix_lo 0 a predecessor
+    (vPred :: z :: recordMiddle :: v :: suffix)
+  have hPayload := s_continuation_push_suffix_lo s x predecessor
+    (zPred :: vPred :: z :: recordMiddle :: v :: suffix)
+  have hOuter' :
+      LOSteps (terminalPositiveMacroState (k + 1) x suffix)
+        (applyLOArguments cell (z :: recordMiddle :: v :: suffix)) := by
+    simpa [terminalPositiveMacroState, terminalPositiveMacroCoreArgs,
+      applyLOArguments, List.append_assoc, a, cell, t0a, t1a, z, v] using hOuter
+  have hCell' :
+      LOSteps
+        (applyLOArguments cell (z :: recordMiddle :: v :: suffix))
+        (applyLOArguments
+          (app (app t1a predecessor) (app (app x t1a) predecessor))
+          (z :: recordMiddle :: v :: suffix)) := by
+    simpa [terminalRuntimeCell, applyLOArguments, a, cell, predecessor,
+      t1a, z, recordMiddle, v, List.append_assoc] using hCell
+  have hTower' :
+      LOSteps
+        (applyLOArguments
+          (app (app t1a predecessor) (app (app x t1a) predecessor))
+          (z :: recordMiddle :: v :: suffix))
+        (applyLOArguments (app (app a predecessor) zPred)
+          (vPred :: z :: recordMiddle :: v :: suffix)) := by
+    simpa [applyLOArguments, a, predecessor, t0a, t1a, z, recordMiddle,
+      v, zPred, vPred, List.append_assoc] using hTower
+  have hPayload' :
+      LOSteps
+        (applyLOArguments (app (app a predecessor) zPred)
+          (vPred :: z :: recordMiddle :: v :: suffix))
+        (terminalPositiveMacroState k x
+          (terminalPositiveMacroRecord (k + 1) x ++ suffix)) := by
+    simpa [terminalPositiveMacroState, terminalPositiveMacroCoreArgs,
+      terminalPositiveMacroRecord, applyLOArguments, List.append_assoc, B,
+      a, cell, predecessor, t0a, t1a, z, recordMiddle, v, zPred, vPred] using
+      hPayload
+  exact loSteps_trans hOuter'
+    (loSteps_trans hCell' (loSteps_trans hTower' hPayload'))
+
+#print axioms terminalPositiveMacro_step_lo
+
 /-- The positive second counter iteration uses the relayed payload as its
 step and leaves every outer argument available after the recursive result. -/
 theorem archiveActive_positive_iterator_suffix_lo (k : Nat)

@@ -2442,11 +2442,37 @@ fn terminal_positive_macro_probe() {
                 let suffix = suffix.clone();
                 let mut state = terminal_positive_macro_state(remaining, a, x, suffix.clone());
                 let mut addresses = Vec::new();
-                for _ in 0..8 {
+                for step in 0..8 {
                     let (next, address) =
                         lo_step_with_address(&state).expect("terminal positive macro continues");
                     state = next;
                     addresses.push(address);
+                    if remaining == 1
+                        && *payload_name == "a_equals_Bx"
+                        && suffix.is_empty()
+                        && step == 4
+                    {
+                        let t1a = app(tower(1), a.clone());
+                        let cell = apply(tower(1), [a.clone(), t1a.clone()]);
+                        let prev = app(app(tower(0), a.clone()), t1a.clone());
+                        let z = app(app(tower(0), a.clone()), cell.clone());
+                        let record_prefix = app(
+                            app(t1a, prev.clone()),
+                            app(app(x.clone(), app(tower(1), a.clone())), prev),
+                        );
+                        let expected_after_five = apply(
+                            record_prefix,
+                            [
+                                z.clone(),
+                                app(app(x.clone(), cell.clone()), z),
+                                app(app(x.clone(), app(tower(1), a.clone())), cell),
+                            ],
+                        );
+                        assert_eq!(
+                            state, expected_after_five,
+                            "five-step positive macro intermediate"
+                        );
+                    }
                 }
                 assert_eq!(
                     state,

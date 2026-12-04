@@ -506,18 +506,25 @@ each tested suffix of length `m`, every address is prefixed by exactly `m`
 left turns. Thus the observed address changes track suffix nesting and do not
 vary with the tested payload or active level.
 
-This is experimental evidence only. In particular, the arbitrary-payload
-claim is unsupported: the first synthetic probe with unrelated `a` and `x`
-failed, motivating the explicit `a=B x` calling convention. No Lean theorem
-for this macro or its boundary has been added. The latest pinned local run used
+The positive transition is now kernel-proved as
+`terminalPositiveMacro_step_lo`. With `a=B x` and
+`C_k=T_k a (T_1 a)`, define
+`M_k(σ)=S C_k (x C_k) (T_0 a C_k) (x (T_1 a) C_k) σ` and
+`H_k=[T_0 a C_k, x C_k (T_0 a C_k), x (T_1 a) C_k]`. Lean proves
+`M_(k+1)(σ) ->LO^8 M_k(H_(k+1) ++ σ)` for every `k≥0`, `x`, and finite
+suffix `σ`. The proof factors into one outer S contraction, four inner-cell
+steps, two tower-iterator steps, and one S contraction of the `B x` payload.
+Its axiom audit is `[propext, Quot.sound]`, without `sorryAx` or
+`Classical.choice`. The earlier synthetic probe with unrelated `a` and `x`
+failed, so the `a=B x` calling convention remains an explicit hypothesis.
+The latest pinned local run used
 `nix develop .#search` with `--terminal-stage-only`; it passed along with
 `rustfmt --check`. Its ignored output is
-`.workspace/b06-fixed-seed-matrix.log` in the active worktree. The next target
-is a Lean proof of the empty-suffix positive eight-step macro under that
-calling convention, followed by a multi-step LO context-lifting proof for the
-measured suffix schedule and a separate exact zero-boundary transition. The
-existing single-step suffix lemma is not enough by itself. Neither is a
-universal dispatcher or computational universality result.
+`.workspace/b06-positive-macro-final.log` in the active worktree. The next target
+is an exact zero-boundary transition theorem, followed by a test of whether
+the growing history supports a repeatable positive/zero instruction. The
+proved decrement is a counter-like macro only; it is not a zero test, decoded
+branch, universal dispatcher, or computational universality result.
 
 The inner cell expansion is now formalized separately as
 `terminalRuntimeCell_positive_expand_lo`. For every `k`, `x`, and retained
@@ -527,8 +534,8 @@ suffix, Lean proves four strict-LO contractions from
 `C_k=T_k (B x) (T_1 (B x))`. The proof composes the positive tower-iterator
 and generic `B`-iterator lemmas. Pinned local Lean compilation passed; the
 axiom audit is `[propext, Quot.sound]`, with no `Classical.choice` or
-`sorryAx`. This proves only the inner cell subpath; the outer four steps and
-history-record construction of the eight-step macro remain open.
+`sorryAx`. This sublemma is composed into `terminalPositiveMacro_step_lo`
+above; the zero-boundary transition and any computation branch remain open.
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
 environment:

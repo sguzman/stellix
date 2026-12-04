@@ -381,19 +381,24 @@ empty suffix gives `[L, LLLL, LLL, LLLL, LLL, LLLLL, LLLL, LLLLL]`, and a
 suffix of length `m` prefixes every address by `m` left turns. This resolves
 the apparent address-trace variation from the first probe as a suffix-depth
 effect. Pinned local Rust and formatting checks passed; no Lean theorem has
-yet been added. Next prove the core path for empty suffix, then a multi-step
-left-context lifting lemma matching the exact address schedule, before
-handling the separate zero boundary. These remain bounded/candidate results,
-not a dispatcher or universality proof.
+yet been added at this point in the experimental sequence. The inner four
+contractions were then formalized as `terminalRuntimeCell_positive_expand_lo`,
+which audits to `[propext, Quot.sound]` without `sorryAx` or
+`Classical.choice`.
 
-The inner four contractions are now kernel-checked by
-`terminalRuntimeCell_positive_expand_lo`: for arbitrary `k`, `x`, and suffix,
-the positive tower cell over `B x` first peels its tower layer, then expands
-the `B x` payload, retaining the suffix. Pinned Lean compilation succeeded;
-the theorem audits to `[propext, Quot.sound]`, without `sorryAx` or
-`Classical.choice`. This subpath does not finish the enclosing eight-step
-macro. Next formalize the outer prefix and append the history record, then
-prove the measured multi-step suffix lifting and the separate zero boundary.
+The complete positive decrement is now kernel-proved by
+`terminalPositiveMacro_step_lo`. For every `k≥0`, `x`, and suffix it maps
+the level-`k+1` four-argument core to the level-`k` core, prepending the exact
+three-term record, in eight strict-LO steps. The proof composes the outer S
+step, the cell subpath, a two-step tower iterator, and one S step on `B x`.
+Its audit is `[propext, Quot.sound]`; no `sorryAx` or `Classical.choice`.
+Rust still checks all 40 bounded/synthetic cases and the suffix address law,
+plus an exact five-step intermediate state; the pinned run passes. The updated
+B06 paper built twice in the pinned `.#paper` shell, has two pages, no
+overfull/underfull/undefined-reference warnings, and the theorem page was
+visually inspected. This proves a positive counter-like macro, not a zero
+test or conditional branch. Next formalize the zero-boundary transition and
+test whether the accumulated history supports a repeatable branch cycle.
 
 ## Starting instructions for Codex
 

@@ -262,6 +262,31 @@ $v_i=x(T_1a)C_i$. Rust asserts this finite schema; no Lean theorem yet
 connects the terminal traces to it, and the earlier fixed-state abstraction
 already fails at $i=1$.
 
+\paragraph{Positive terminal decrement.}
+There is now a separate kernel-verified positive terminal decrement. Let
+$a=Bx$, $C_k=T_k a(T_1a)$, and
+\[
+  M_{k,x}(\sigma)=S\,C_k\,(xC_k)\,(T_0a\,C_k)\,(x(T_1a)C_k)\,\sigma,
+\]
+where $\sigma$ is any finite left-associated argument suffix. Define the
+three-term history block
+\[
+  H_{k,x}=\bigl[T_0a\,C_k,\;xC_k(T_0a\,C_k),\;x(T_1a)C_k\bigr].
+\]
+Lean proves, for every $k\ge0$, $x$, and suffix $\sigma$,
+\[
+  M_{k+1,x}(\sigma)\longrightarrow_{\mathrm{LO}}^8
+  M_{k,x}(H_{k+1,x}\mathbin{++}\sigma).
+\]
+The proof factors the eight contractions as one outer $S$ expansion, the
+four-step cell expansion, a two-step tower iterator peel, and one $S$
+contraction of the $Bx$ payload. The positive decrement is thus proved
+uniformly, with the generated history and arbitrary suffix retained; its
+Lean axiom audit is $[\mathrm{propext},\mathrm{Quot.sound}]$. The convention
+$a=Bx$ is essential to this theorem as stated: an earlier empirical test with
+unrelated $a,x$ failed. This result does not supply the zero-boundary
+transition, a decoded branch, a closed machine, or universality.
+
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
 
