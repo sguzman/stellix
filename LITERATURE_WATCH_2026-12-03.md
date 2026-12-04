@@ -215,3 +215,20 @@ submission is pending.
 Check the public thread, repository release/head, and challenge page at the next
 relevant milestone or before any novelty/eligibility assessment. Avoid
 repeating broad searches between milestones unless a source or claim changes.
+
+## Recheck — 2026-12-03
+
+Focused web search and source reread found no new independent intrinsic-S
+construction beyond the v2 Forage409 announcement and Alexander's fixed
+root-restarted controller claim already compared above. The v2 post still
+states controlled TM/CTS simulation and separately notes that its selector
+model is universal even for unary leaf splitting; this reinforces the existing
+controller-scope caveat rather than closing the unrestricted-reduction
+question. The official challenge page currently says submissions are accepted
+until a satisfactory solution is achieved; this does not report adjudication
+of private submissions. Next recheck the repository/Zenodo release and the
+challenge page at the next substantive milestone.
+
+Sources opened on this check: [official challenge page](https://www.combinatorprize.org/),
+[Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682),
+and [Alexander's public account](https://cinematicstrawberry.com/00110000/articles/scombinator.html).

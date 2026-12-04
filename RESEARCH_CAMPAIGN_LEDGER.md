@@ -30,6 +30,22 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | P14-3 | queued | P14-2 | Final citation/overlap review, typeset, inspect PDF, preserve reproducible artifact |
 | P14-4 | queued | P14-3 | Independent review and owner publication/attribution decision |
 
+### B06 follow-on — shared post-handoff redex prefix — 2026-12-03
+
+After `archiveQueue_zero_cell_control_handoff_next_lo` (checkpoint
+`51aac34007dcf0cc5f14fcef156d3d986a50cd57`), a new bounded Rust trace follows
+16 additional strict-LO contractions from the 16-step handoff for six
+controls: `S`, `B`, `B T_0`, `B T_1`, a variable, and the redex `S S S S`.
+All six runs share the first 15 selected redex addresses and diverge at the
+16th; each reaches the 16-step horizon and stays below the 250,000-leaf cap
+(largest sampled term: 1,020 leaves). This is address agreement on six
+instances only, not proof of equal residuals or uniform behavior for arbitrary
+controls. The release example passes in pinned `.#search` using the existing
+`.workspace/b06-rust-target` cache. Next, use hypothesis-directed counterexample
+controls to challenge a generic 15-step prefix, then attempt its exact Lean
+statement and characterize the first control-sensitive residual. No
+universality claim follows.
+
 ### B02 checkpoint update — 2026-12-03
 
 The zero wait state's first macro is now exact: `zZero_wait_boundary_lo`

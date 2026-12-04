@@ -663,6 +663,7 @@ fn zero_cell_control_handoff_probe() {
         ("B_T0", app(b(), tower(0))),
         ("B_T1", app(b(), tower(1))),
         ("variable", Expr::Var(9)),
+        ("root_redex", apply(Expr::S, [Expr::S, Expr::S, Expr::S])),
     ];
     let suffix = vec![tower(0), Expr::Var(10)];
     for (name, q) in controls {
@@ -703,7 +704,66 @@ fn zero_cell_control_handoff_probe() {
         );
     }
     println!(
-        "queue_zero_cell_control_handoff\tcontrols=5\tsteps=15+1\texact_residuals=true\tsuffix_len=2"
+        "queue_zero_cell_control_handoff\tcontrols=6\tsteps=15+1\texact_residuals=true\tsuffix_len=2"
+    );
+}
+
+fn zero_cell_post_handoff_probe() {
+    let controls = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("B_T0", app(b(), tower(0))),
+        ("B_T1", app(b(), tower(1))),
+        ("variable", Expr::Var(9)),
+        ("root_redex", apply(Expr::S, [Expr::S, Expr::S, Expr::S])),
+    ];
+    let suffix = vec![tower(0), Expr::Var(10)];
+    let mut all_addresses = Vec::new();
+    for (name, q) in controls {
+        let x = app(b(), q.clone());
+        let y = app(tower(1), x.clone());
+        let a = app(b(), x.clone());
+        let zero_cell = apply(tower(0), [a, y]);
+        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let mut state = reduce_exactly(start, 16);
+        let mut addresses = Vec::new();
+        let mut profile = Vec::new();
+        let mut stopped = false;
+        for _ in 0..16 {
+            let Some((next, address)) = lo_step_with_address(&state) else {
+                stopped = true;
+                break;
+            };
+            state = next;
+            let size = leaves(&state);
+            assert!(size <= 250_000, "post-handoff leaf cap q={name}");
+            if name == "variable" {
+                assert!(occurrences(&state, 9) > 0, "control marker erased");
+            }
+            addresses.push(address);
+            profile.push((spine_arity(&state), size));
+        }
+        println!(
+            "queue_zero_post_handoff\tq={name}\tsteps={}\tstopped={stopped}\taddresses={addresses:?}\tspine_leaves={profile:?}",
+            addresses.len()
+        );
+        all_addresses.push((name, addresses));
+    }
+    let reference = &all_addresses[0].1;
+    for (name, addresses) in all_addresses.iter().skip(1) {
+        assert!(addresses.len() >= 16, "short trace for q={name}");
+        assert_eq!(
+            &addresses[..15],
+            &reference[..15],
+            "post-handoff redex prefix differs for q={name}"
+        );
+    }
+    assert!(all_addresses
+        .iter()
+        .skip(1)
+        .any(|(_, addresses)| addresses[15] != reference[15]));
+    println!(
+        "queue_zero_post_handoff_common_path\tcontrols=6\tcommon_redexes=15\tfirst_divergence=16\tleaf_cap=250000"
     );
 }
 
@@ -713,6 +773,7 @@ fn main() {
     tower_cell_decrement_probe();
     tower_countdown_sequence_probe();
     zero_cell_control_handoff_probe();
+    zero_cell_post_handoff_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);

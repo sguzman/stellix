@@ -131,13 +131,14 @@ experimental; the countdown is not yet a complete machine.
 For $C_0$, 15 LO steps give $SSXYC_0\sigma\to E R (Q E R)GZWV\sigma$,
 where $E=(A(BA))Y$, $R=T_0XE$, and $G=(AY)E$. Lean proves the 7- and
 15-step equations for arbitrary $Q,\sigma$ (audit
-\texttt{[propext, Quot.sound]}); Rust matches five controls. One 16-step
+\texttt{[propext, Quot.sound]}); Rust matches six controls. One 16-step
 $Q=BT_0$ sample grows 261 to 664 leaves on the left spine without a readout;
 it proves no divergence.
 
 One more LO step unfolds $B X (B A)$ inside $E$ to $S (B A) (X (B A))$,
 preserving $QER$, archive terms, and suffix. Lean proves it for arbitrary
-$Q,\sigma$; Rust checks five controls. This remains a prefix, not a readout.
+$Q,\sigma$; Rust checks six controls and finds 15 common redex addresses in
+six bounded traces before divergence at step 16. No readout is shown.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

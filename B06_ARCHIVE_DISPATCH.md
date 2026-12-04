@@ -307,7 +307,7 @@ and suffix, six dispatch steps and the first `C_0` contraction give
 give `E R (q E R) G Z W V σ`, where `E=(A (B A))Y`, `R=T_0 X E`, and
 `G=(A Y)E`. Both audit to `[propext, Quot.sound]`; the full prior history
 remains in `σ`. Rust asserts the exact 7- and 15-step endpoints, including
-five controls (`S`, `B`, `B T_0`, `B T_1`, and a variable) with a reducible
+six controls (`S`, `B`, `B T_0`, `B T_1`, a variable, and `S S S S`) with a reducible
 two-term suffix, before emitting the 16-step `q=B T_0` sample trace. Next
 test whether the ensuing continuation admits a stable zero/readout decoder
 and whether the countdown can be called or reset while retaining its history.
@@ -317,9 +317,22 @@ The first step after the handoff is now formalized as
 replaces the leading `B X (B A)` in `E` by `S (B A) (X (B A))`. The control
 call `q E R`, all archived terms, and every extra suffix argument remain in
 place. Its audit is `[propext, Quot.sound]`. Rust checks the exact 16-step
-residual for the same five controls and two-term suffix. This adds a verified
+residual for the same six controls and two-term suffix. This adds a verified
 prefix only; it does not identify a zero/readout signal or show a machine
 transition.
+
+An additional Rust probe starts from the same zero-cell dispatcher input and
+follows 16 contractions beyond the 16-step control handoff for six controls:
+`S`, `B`, `B T_0`, `B T_1`, a variable, and the redex `S S S S`. Their next
+15 strict-LO redex addresses agree:
+`L^8,L^9,L^8,L^10,L^9,L^10,L^9,L^12,L^11,L^12,L^11,L^13,L^12,L^13,L^12`;
+the 16th address differs across controls. The largest sampled term has 1,020 leaves, well below the 250,000 cap, and
+each trace reaches all 16 steps. This is evidence about selected redex
+positions for these six inputs, not a proof that the residual trees agree or
+that arbitrary controls share the prefix. The next formal target is an
+arbitrary-control 15-step macro, followed by an exact account of its first
+control-sensitive residual; counterexample search should challenge the
+arbitrary-control hypothesis before investing in a full proof.
 
 ## Reproduction
 
