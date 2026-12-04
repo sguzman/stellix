@@ -2740,6 +2740,79 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
   rw [archivePositive_residual_spineArgs, archiveZeroCallback_residual_spineArgs] at hlen
   simp at hlen
 
+/-- One three-term record in the finite parameter-indexed snapshot schema. -/
+def terminalSnapshotRecord (i : Nat) (a x : Tpl) : List Tpl :=
+  let t0a := app (tower 0) a
+  let t1a := app (tower 1) a
+  let c := app (app (tower i) a) t1a
+  let z := app t0a c
+  let w := app (app x c) z
+  let v := app (app x t1a) c
+  [z, w, v]
+
+/-- The candidate snapshot contains records indexed from 2 through `n-1`.
+This definition formalizes the observed spine schema only; it does not assert
+that the schema is reached by LO reduction or that increasing `n` is a
+temporal transition. -/
+def terminalSnapshotHistory : Nat → Tpl → Tpl → List Tpl
+  | 0, _, _ => []
+  | 1, _, _ => []
+  | n + 2, a, x =>
+      terminalSnapshotHistory (n + 1) a x ++ terminalSnapshotRecord (n + 1) a x
+
+def terminalStagePrefix (a x : Tpl) : List Tpl :=
+  let t0a := app (tower 0) a
+  let t1a := app (tower 1) a
+  let c0 := app t0a t1a
+  let t1t1a := app t1a t1a
+  let p5 := app t0a t1t1a
+  [c0, app x c0, app t0a c0, app (app x t1a) c0,
+    p5, app (app x t1t1a) p5, app (app x t1a) t1t1a]
+
+def terminalStageSuffix (x y q cell : Tpl) : List Tpl :=
+  let t0x := app (tower 0) x
+  [y, app t0x cell, app (app q cell) (app t0x cell),
+    app (app x y) cell, tower 0, hole 12]
+
+def terminalSnapshotArgs (n : Nat) (a x y q cell : Tpl) : List Tpl :=
+  terminalStagePrefix a x ++ terminalSnapshotHistory n a x ++
+    terminalStageSuffix x y q cell
+
+/-- Closed expression for the empirically observed parameter-indexed schema. -/
+def terminalParameterSnapshot (n : Nat) (a x y q cell : Tpl) : Tpl :=
+  applyLOArguments s (terminalSnapshotArgs n a x y q cell)
+
+theorem terminalSnapshotHistory_succ (i : Nat) (a x : Tpl) (hi : 2 ≤ i) :
+    terminalSnapshotHistory (i + 1) a x =
+      terminalSnapshotHistory i a x ++ terminalSnapshotRecord i a x := by
+  cases i with
+  | zero => omega
+  | succ i =>
+    cases i with
+    | zero => omega
+    | succ i => rfl
+
+theorem terminalSnapshotArgs_succ (i : Nat) (a x y q cell : Tpl)
+    (hi : 2 ≤ i) :
+    terminalSnapshotArgs (i + 1) a x y q cell =
+      terminalStagePrefix a x ++ terminalSnapshotHistory i a x ++
+        terminalSnapshotRecord i a x ++ terminalStageSuffix x y q cell := by
+  simp [terminalSnapshotArgs, terminalSnapshotHistory_succ i a x hi,
+    List.append_assoc]
+
+theorem terminalSnapshot_spineArgs (n : Nat) (a x y q cell : Tpl) :
+    spineArgs (terminalParameterSnapshot n a x y q cell) =
+      terminalSnapshotArgs n a x y q cell := by
+  rw [terminalParameterSnapshot, archiveQueue_spineArgs_applyLOArguments]
+  simp [terminalSnapshotArgs, spineArgs]
+
+theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
+    (hi : 2 ≤ i) :
+    spineArgs (terminalParameterSnapshot (i + 1) a x y q cell) =
+      terminalStagePrefix a x ++ terminalSnapshotHistory i a x ++
+        terminalSnapshotRecord i a x ++ terminalStageSuffix x y q cell := by
+  rw [terminalSnapshot_spineArgs, terminalSnapshotArgs_succ i a x y q cell hi]
+
 #print axioms archiveInvoke_frame_lo
 #print axioms archiveInvoke_frame_suffix_lo
 #print axioms archiveFrame_activate_lo
@@ -2789,5 +2862,9 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archivePositive_residual_spineArgs
 #print axioms archiveZeroCallback_residual_spineArgs
 #print axioms archivePositive_ne_zeroCallback
+#print axioms terminalSnapshotHistory_succ
+#print axioms terminalSnapshotArgs_succ
+#print axioms terminalSnapshot_spineArgs
+#print axioms terminalSnapshot_spineArgs_succ
 
 end Lemora.PureS.B06ArchiveDispatch

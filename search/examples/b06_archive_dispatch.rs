@@ -1910,24 +1910,130 @@ fn canonicalize_terminal_stage(term: &Expr, labels: &[(Expr, u8)]) -> Expr {
     }
 }
 
-fn render_lean_tpl(term: &Expr) -> String {
+fn render_terminal_aliases(term: &Expr) -> String {
+    if *term == tower(0) {
+        return "T0".to_string();
+    }
+    if *term == tower(1) {
+        return "T1".to_string();
+    }
+    if *term == b() {
+        return "B".to_string();
+    }
     match term {
-        Expr::S => "s".to_string(),
-        Expr::Var(index) => format!("hole {index}"),
-        Expr::App(left, right) => {
-            format!(
-                "app ({}) ({})",
-                render_lean_tpl(left),
-                render_lean_tpl(right)
-            )
-        }
+        Expr::S => "S".to_string(),
+        Expr::Var(42) => "cell".to_string(),
+        Expr::Var(43) => "a".to_string(),
+        Expr::Var(44) => "y".to_string(),
+        Expr::Var(45) => "x".to_string(),
+        Expr::Var(46) => "q".to_string(),
+        Expr::Var(47) => "base".to_string(),
+        Expr::Var(48) => "Ti".to_string(),
+        Expr::Var(49) => "Ti1".to_string(),
+        Expr::Var(50) => "Ti2".to_string(),
+        Expr::Var(index) => format!("h{index}"),
+        Expr::App(left, right) => format!(
+            "({} {})",
+            render_terminal_aliases(left),
+            render_terminal_aliases(right)
+        ),
     }
 }
 
-/// Compare the internal state after stripping each predicted eight-step
-/// tower layer. A mismatch refutes only this particular state abstraction;
-/// a richer history invariant may still close the induction.
-fn terminal_macro_stage_recurrence_probe() {
+fn terminal_history_record(i: usize) -> Vec<Expr> {
+    let a = Expr::Var(43);
+    let x = Expr::Var(45);
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a);
+    let c = app(app(tower(i), Expr::Var(43)), t1a.clone());
+    let z = app(t0a, c.clone());
+    let w = app(app(x.clone(), c.clone()), z.clone());
+    let v = app(app(x, t1a), c);
+    vec![z, w, v]
+}
+
+/// Exact named spine schema suggested by the bounded canonicalized traces.
+/// The changing tower levels in history remain concrete; the stable inputs
+/// and terminal cell are represented by their canonical markers.
+fn terminal_parameter_snapshot_canonical(i: usize) -> Expr {
+    let a = Expr::Var(43);
+    let x = Expr::Var(45);
+    let y = Expr::Var(44);
+    let q = Expr::Var(46);
+    let cell = Expr::Var(42);
+    let t0a = app(tower(0), a.clone());
+    let t1a = app(tower(1), a);
+    let c0 = app(t0a.clone(), t1a.clone());
+    let t1t1a = app(t1a.clone(), t1a.clone());
+    let p5 = app(t0a.clone(), t1t1a.clone());
+    let prefix = vec![
+        c0.clone(),
+        app(x.clone(), c0.clone()),
+        app(t0a.clone(), c0.clone()),
+        app(app(x.clone(), t1a.clone()), c0),
+        p5.clone(),
+        app(app(x.clone(), t1t1a.clone()), p5),
+        app(app(x, t1a), t1t1a),
+    ];
+    let mut args = prefix;
+    for j in 2..i {
+        args.extend(terminal_history_record(j));
+    }
+    let t0x = app(tower(0), Expr::Var(45));
+    args.extend([
+        y.clone(),
+        app(t0x.clone(), cell.clone()),
+        app(app(q, cell.clone()), app(t0x, cell.clone())),
+        app(app(Expr::Var(45), y), cell),
+        tower(0),
+        Expr::Var(12),
+    ]);
+    apply(Expr::S, args)
+}
+
+fn instantiate_terminal_markers(term: &Expr, labels: &[(Expr, u8)]) -> Expr {
+    if let Expr::Var(index) = term {
+        if let Some((value, _)) = labels.iter().find(|(_, marker)| marker == index) {
+            return value.clone();
+        }
+    }
+    match term {
+        Expr::S | Expr::Var(_) => term.clone(),
+        Expr::App(left, right) => app(
+            instantiate_terminal_markers(left, labels),
+            instantiate_terminal_markers(right, labels),
+        ),
+    }
+}
+
+fn terminal_parameter_snapshot_raw(i: usize) -> Expr {
+    let t_i = tower(i);
+    let t_i1 = tower(i + 1);
+    let t_i2 = tower(i + 2);
+    let base = apply(Expr::S, [t_i.clone(), tower(1)]);
+    let q = b_iter(2, base.clone());
+    let x = app(b(), q.clone());
+    let a = app(b(), x.clone());
+    let y = app(tower(1), x.clone());
+    let cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+    let mut labels = vec![
+        (cell, 42),
+        (a, 43),
+        (y, 44),
+        (x, 45),
+        (q, 46),
+        (base, 47),
+        (t_i, 48),
+        (t_i1, 49),
+        (t_i2, 50),
+    ];
+    labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
+    instantiate_terminal_markers(&terminal_parameter_snapshot_canonical(i), &labels)
+}
+
+/// Compare a family of distinct tower-seeded inputs after `6+8i` steps.
+/// These are parameter-indexed snapshots, not successive states of one run.
+fn terminal_parameter_snapshot_probe() {
     let mut reference: Option<Expr> = None;
     let mut canonical_stages = Vec::new();
     for i in 0..=8 {
@@ -1960,6 +2066,14 @@ fn terminal_macro_stage_recurrence_probe() {
         ];
         labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
         let canonical = canonicalize_terminal_stage(&state, &labels);
+        if i >= 2 {
+            assert_eq!(
+                canonical,
+                terminal_parameter_snapshot_canonical(i),
+                "exact named stage schema at i={i}"
+            );
+            assert_eq!(state, terminal_parameter_snapshot_raw(i), "raw stage schema at i={i}");
+        }
         let same_as_zero = if let Some(expected) = &reference {
             canonical == *expected
         } else {
@@ -1982,25 +2096,25 @@ fn terminal_macro_stage_recurrence_probe() {
                 }
                 cursor
             };
-            println!("terminal_stage_head_lean={}", render_lean_tpl(head));
+            println!("terminal_stage_head={}", render_terminal_aliases(head));
             println!(
-                "terminal_stage_prefix_lean={:?}",
+                "terminal_stage_prefix={:?}",
                 args[..7]
                     .iter()
-                    .map(|arg| render_lean_tpl(arg))
+                    .map(|arg| render_terminal_aliases(arg))
                     .collect::<Vec<_>>()
             );
             println!(
-                "terminal_stage_suffix_lean={:?}",
+                "terminal_stage_suffix={:?}",
                 args[args.len() - 6..]
                     .iter()
-                    .map(|arg| render_lean_tpl(arg))
+                    .map(|arg| render_terminal_aliases(arg))
                     .collect::<Vec<_>>()
             );
         }
         canonical_stages.push(canonical.clone());
         println!(
-            "terminal_macro_stage_recurrence\ti={i}\tsteps={}\tsame_as_i0={same_as_zero}\tcanonical_leaves={}\tcanonical_spine_arity={}\tstate_leaves={}",
+            "terminal_parameter_snapshot\ti={i}\tsteps={}\tsame_as_i0={same_as_zero}\tcanonical_leaves={}\tcanonical_spine_arity={}\tstate_leaves={}",
             6 + 8 * i,
             leaves(&canonical),
             canonical_spine.len(),
@@ -2048,8 +2162,85 @@ fn terminal_macro_stage_recurrence_probe() {
                 .collect();
             println!("terminal_macro_added_history\ti={i}\tterms={rendered:?}");
         }
+        let mut candidate_step = terminal_parameter_snapshot_canonical(i);
+        for _ in 0..8 {
+            candidate_step =
+                lo_step(&candidate_step).expect("canonical stage has the predicted next LO step");
+        }
+        assert_ne!(
+            candidate_step,
+            terminal_parameter_snapshot_canonical(i + 1),
+            "inert-marker canonicalization is not itself an LO transition at i={i}"
+        );
+        println!("terminal_canonical_snapshots_not_eight_step_lo_related\ti={i}");
+        let mut raw_step = terminal_parameter_snapshot_raw(i);
+        for _ in 0..8 {
+            raw_step = lo_step(&raw_step).expect("raw stage LO trace continues");
+        }
+        assert_ne!(
+            raw_step,
+            terminal_parameter_snapshot_raw(i + 1),
+            "neighboring parameter-indexed snapshots are not assumed to be an LO transition at i={i}"
+        );
+        println!("terminal_parameter_snapshots_not_one_eight_step_lo_orbit\ti={i}");
     }
-    println!("terminal_macro_history_recurrence\tindices=2..8\tfixed_prefix_args=7\tfixed_suffix_args=6\tnew_history_args_per_layer=3");
+    println!("terminal_parameter_history_delta\tindices=2..8\tfixed_prefix_args=7\tfixed_suffix_args=6\tadded_terms_per_parameter_increment=3");
+}
+
+/// Hold the original tower level fixed and inspect successive elapsed
+/// eight-step windows. This separates a temporal LO orbit from the
+/// parameter-indexed family above.
+fn terminal_fixed_seed_runtime_probe() {
+    for seed_level in 1..=5 {
+        let t_seed = tower(seed_level);
+        let t_seed1 = tower(seed_level + 1);
+        let t_seed2 = tower(seed_level + 2);
+        let base = apply(Expr::S, [t_seed.clone(), tower(1)]);
+        let q = b_iter(2, base.clone());
+        let x = app(b(), q.clone());
+        let a = app(b(), x.clone());
+        let y = app(tower(1), x.clone());
+        let cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+        let start = apply(
+            queue_dispatch_term(q.clone(), cell.clone()),
+            vec![tower(0), Expr::Var(12)],
+        );
+        let mut labels = vec![
+            (app(app(base.clone(), a.clone()), y.clone()), 42),
+            (a, 43),
+            (y, 44),
+            (x, 45),
+            (q, 46),
+            (base, 47),
+            (t_seed, 48),
+            (t_seed1, 49),
+            (t_seed2, 50),
+        ];
+        labels.sort_by_key(|(term, _)| std::cmp::Reverse(leaves(term)));
+        for elapsed_stage in 0..=8 {
+            let mut state = start.clone();
+            for _ in 0..(6 + 8 * elapsed_stage) {
+                state = lo_step(&state).expect("fixed-seed terminal trace continues");
+            }
+            let canonical = canonicalize_terminal_stage(&state, &labels);
+            println!(
+            "terminal_fixed_seed_runtime\tseed_level={seed_level}\telapsed_stage={elapsed_stage}\tsteps={}\tspine_arity={}\tspine_arg_leaves={:?}\tcanonical_leaves={}",
+            6 + 8 * elapsed_stage,
+            spine_arguments(&canonical).len(),
+            spine_argument_leaf_counts(&canonical),
+            leaves(&canonical)
+        );
+            if seed_level == 2 && (2..=4).contains(&elapsed_stage) {
+                let args = spine_arguments(&canonical);
+                let sample: Vec<String> = args
+                    .iter()
+                    .take(7)
+                    .map(|arg| pretty_labeled(arg, &[], 16))
+                    .collect();
+                println!("terminal_fixed_seed_runtime_prefix\telapsed_stage={elapsed_stage}\targs={sample:?}");
+            }
+        }
+    }
 }
 
 /// Generate only the B06 control grammar needed to challenge the redex-depth
@@ -2346,7 +2537,8 @@ fn zero_cell_control_tree_probe() {
 
 fn main() {
     if std::env::args().any(|arg| arg == "--terminal-stage-only") {
-        terminal_macro_stage_recurrence_probe();
+        terminal_parameter_snapshot_probe();
+        terminal_fixed_seed_runtime_probe();
         return;
     }
     bounded_dispatch_closure_probe();
@@ -2364,7 +2556,8 @@ fn main() {
     zero_cell_tower_pair_j_gt_one_probe();
     zero_cell_tower_pair_terminal_macro_probe();
     terminal_macro_internal_trace_probe();
-    terminal_macro_stage_recurrence_probe();
+    terminal_parameter_snapshot_probe();
+    terminal_fixed_seed_runtime_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
