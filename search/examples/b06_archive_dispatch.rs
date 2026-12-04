@@ -103,6 +103,16 @@ fn occurrences(term: &Expr, var: u8) -> usize {
     }
 }
 
+fn subterm_occurrences(term: &Expr, needle: &Expr) -> usize {
+    usize::from(term == needle)
+        + match term {
+            Expr::S | Expr::Var(_) => 0,
+            Expr::App(left, right) => {
+                subterm_occurrences(left, needle) + subterm_occurrences(right, needle)
+            }
+        }
+}
+
 fn head_var(term: &Expr) -> Option<u8> {
     let mut head = term;
     while let Expr::App(left, _) = head {
@@ -1176,25 +1186,42 @@ fn zero_cell_control_tree_probe() {
         let y = app(tower(1), dispatcher_x.clone());
         let a = app(b(), dispatcher_x.clone());
         let zero_cell = apply(tower(0), [a.clone(), y.clone()]);
-        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let start = apply(queue_dispatch_term(q.clone(), zero_cell), suffix.clone());
         let mut state = reduce_exactly(start, 16);
         let mut addresses = Vec::with_capacity(16);
         for _ in 0..16 {
             let (next, address) = lo_step_with_address(&state)
                 .expect("control-tree path remains reducible in the observation window");
-            if name == "B" && addresses.len() == 15 {
-                let (got_x, got_y, got_z) = root_redex_arguments(at_address(&state, &address))
+            if (name == "B" || name == "S") && addresses.len() == 15 {
+                let redex = at_address(&state, &address);
+                let (got_x, got_y, got_z) = root_redex_arguments(redex)
                     .expect("the first split address identifies an S redex");
                 let e = app(app(a.clone(), app(b(), a.clone())), y.clone());
                 let r = app(app(tower(0), dispatcher_x.clone()), e.clone());
                 let is_original_call = (got_x, got_y, got_z) == (&Expr::S, &e, &r);
-                assert!(
-                    !is_original_call,
-                    "the sampled split is not the original B E R call"
-                );
+                if name == "B" {
+                    assert!(
+                        !is_original_call,
+                        "the sampled split is not the original B E R call"
+                    );
+                }
+                let labels = [
+                    ("q", &q),
+                    ("X", &dispatcher_x),
+                    ("A", &a),
+                    ("Y", &y),
+                    ("E", &e),
+                    ("R", &r),
+                ];
                 println!(
-                    "queue_zero_control_tree_B_split\tadditional_step=16\taddress={address}\tselected_redex_is_original_B_call={is_original_call}\tredex_argument_leaves={:?}",
-                    (leaves(got_x), leaves(got_y), leaves(got_z))
+                    "queue_zero_control_tree_split_detail\tq={name}\tadditional_step=16\taddress={address}\tselected_redex_is_original_BER_call={is_original_call}\tredex_argument_leaves={:?}\tredex={}\tq_occurrences={}\tA_occurrences={}\tY_occurrences={}\tE_occurrences={}\tR_occurrences={}",
+                    (leaves(got_x), leaves(got_y), leaves(got_z)),
+                    pretty_labeled(redex, &labels, 10),
+                    subterm_occurrences(redex, &q),
+                    subterm_occurrences(redex, &a),
+                    subterm_occurrences(redex, &y),
+                    subterm_occurrences(redex, &e),
+                    subterm_occurrences(redex, &r)
                 );
             }
             state = next;

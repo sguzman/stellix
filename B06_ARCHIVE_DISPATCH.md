@@ -393,13 +393,19 @@ the whole archive residual reaches and selects it is still open. The next
 formal target is the common post-handoff macro with arbitrary `q` and suffix,
 followed by its global address theorem.
 
-The exact `q=B` split state was checked against the original call rather than
-inferred from its address: the selected redex at `L^14` has argument leaf
-counts `(1,8,11)` and is not the original `B E R` subterm. Thus the bounded
-split is not yet explained by the isolated control-call theorem; an
-intermediate trace may transform the call before this point, or the selected
-redex may come from another part of the residual. Identifying its provenance
-is part of the global macro proof.
+The exact `q=B` split state was checked structurally rather than inferred from
+its address: the selected redex at `L^14` has argument leaf counts `(1,8,11)`
+and is not the original `B E R` subterm. A bounded label-aware comparison of
+the `q=S` and `q=B` split redexes finds, for `q=B`, 10 exact occurrences of
+the control subterm, one occurrence each of the original `A` and `Y` payload
+subterms, and no occurrence of `E` or `R`. For `q=S`, it finds 44 occurrences
+of `q` and two each of `A` and `Y`, again no `E` or `R`. The readable
+`q=B` redex shape is `((q (q A)) Y)` under the probe's component labels.
+These are syntactic subtree-match counts (which may overlap), not ancestry
+labels or a causal proof. They refine the next target: trace leaf ancestry
+through S-duplication to determine which input copies form the split redex.
+The bounded split is not yet explained by the isolated control-call theorem,
+and neither the uniform 15-address pattern nor a term-level output is proved.
 
 ## Reproduction
 

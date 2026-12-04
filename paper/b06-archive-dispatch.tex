@@ -160,9 +160,14 @@ least one stored spine argument yields a leftmost contraction inside $QER$
 (audit $[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$).
 This concerns the isolated call. In the observed $Q=B$ split, the selected
 redex has argument leaf counts $(1,8,11)$ and is not the original $B E R$
-call. The local criterion therefore does not explain how the full residual
-reaches that split or establish the uniform 15-step route. The result remains
-a bounded strategy-position fingerprint, not a computation or readout.
+call. A label-aware exact-subtree comparison of the split redexes finds, for
+$Q=B$, ten occurrences of $Q$, one each of the original $A$ and $Y$ payloads,
+and none of $E$ or $R$; for $Q=S$ it finds 44 occurrences of $Q$, two of each
+payload, and again none of $E$ or $R$. These counts may overlap and do not
+track ancestry through duplication. The bounded comparison therefore narrows
+the structural source to the control/payload side without explaining the
+global route. The result remains a strategy-position fingerprint, not a
+computation or readout.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
