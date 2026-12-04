@@ -393,6 +393,14 @@ the whole archive residual reaches and selects it is still open. The next
 formal target is the common post-handoff macro with arbitrary `q` and suffix,
 followed by its global address theorem.
 
+The exact `q=B` split state was checked against the original call rather than
+inferred from its address: the selected redex at `L^14` has argument leaf
+counts `(1,8,11)` and is not the original `B E R` subterm. Thus the bounded
+split is not yet explained by the isolated control-call theorem; an
+intermediate trace may transform the call before this point, or the selected
+redex may come from another part of the residual. Identifying its provenance
+is part of the global macro proof.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib

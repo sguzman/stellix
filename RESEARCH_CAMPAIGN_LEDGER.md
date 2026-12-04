@@ -46,6 +46,9 @@ theorems audit `[propext]`). General Lean theorems
 one or more stored spine arguments has an LO redex inside its isolated call;
 both audit `[propext, Classical.choice, Quot.sound]` with no `sorryAx` or
 `trustCompiler`. This does not prove the enclosing residual selects that call.
+At the `q=B` split, the selected redex at `L^14` has argument leaf counts
+`(1,8,11)` and is not the original `B E R` call, so this local criterion does
+not yet explain the observed global address.
 Pinned Nix Rust, rustfmt, and Lean checks passed; see the B06 dossier and state
 for exact commands/status. Next connect the local S-spine criterion to the
 full residual by proving the common post-handoff 15-step theorem with
