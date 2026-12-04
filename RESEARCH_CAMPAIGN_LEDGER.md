@@ -30,6 +30,19 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | P14-3 | queued | P14-2 | Final citation/overlap review, typeset, inspect PDF, preserve reproducible artifact |
 | P14-4 | queued | P14-3 | Independent review and owner publication/attribution decision |
 
+### B06 follow-on — exact S-spine application transition — 2026-12-04
+
+Added `archiveQueue_s_spine_lo_step_explicit` and
+`archiveQueue_s_control_application_exact_lo`. With an explicit split of an
+S-headed term's stored spine arguments plus its incoming arguments into the
+first three operands and the residual suffix, Lean proves the exact next
+strict-LO contraction. Both audits are `[propext, Quot.sound]`, without
+`Classical.choice` or `sorryAx`; pinned Nix Lean compilation passed. This
+replaces existential redex selection with a caller-supplied decomposition,
+but remains a one-step transition schema and proves no B06 recurrence or
+decoder. Next instantiate it at the 15-step endpoint for control arities
+0/1/2, then compare higher arities and test for a repeatable transition.
+
 ### B06 follow-on — quantified 15-step control prefix — 2026-12-04
 
 Extended the arbitrary-control Lean path to 15 strict-LO contractions for all

@@ -1179,6 +1179,53 @@ theorem archiveQueue_s_spine_lo_step (term : Tpl)
                 archiveQueue_lo_step_lift_suffix (LOStep.root x y z) hprefix suffix
               simpa [hterm] using hroot
 
+/-- The explicit form of the S-spine rule: when the incoming argument list
+determines the first three spine arguments, the exact next residual is given
+without choosing an existential decomposition. -/
+theorem archiveQueue_s_spine_lo_step_explicit (term : Tpl)
+    (x y z : Tpl) (rest : List Tpl)
+    (hhead : spineHead term = s)
+    (hargs : spineArgs term = x :: y :: z :: rest) :
+    LOStep term
+      (applyLOArguments (app (app x z) (app y z)) rest) := by
+  have hreconstruct : term = applyLOArguments (spineHead term) (spineArgs term) :=
+    archiveQueue_spine_reconstruct term |>.symm
+  have hterm :
+      term = applyLOArguments (app (app (app s x) y) z) rest := by
+    calc
+      term = applyLOArguments (spineHead term) (spineArgs term) := hreconstruct
+      _ = applyLOArguments s (x :: y :: z :: rest) := by rw [hhead, hargs]
+      _ = applyLOArguments (app (app (app s x) y) z) rest := rfl
+  have hprefix :
+      3 ≤ (spineArgs (app (app (app s x) y) z)).length := by
+    simp [spineArgs]
+  have hroot := archiveQueue_lo_step_lift_suffix
+    (LOStep.root x y z) hprefix rest
+  simpa [hterm] using hroot
+
+/-- Exact next-contraction rule for an S-headed control applied to arguments.
+The caller supplies the first three resulting spine arguments, so this theorem
+exposes the control-dependent transition data directly and requires no choice
+of a witness from the generic spine theorem. -/
+theorem archiveQueue_s_control_application_exact_lo
+    (q : Tpl) (args : List Tpl) (x y z : Tpl) (rest : List Tpl)
+    (hhead : spineHead q = s)
+    (hargs : spineArgs q ++ args = x :: y :: z :: rest) :
+    LOStep (applyLOArguments q args)
+      (applyLOArguments (app (app x z) (app y z)) rest) := by
+  have hcallHead : spineHead (applyLOArguments q args) = s := by
+    rw [archiveQueue_spineHead_applyLOArguments]
+    exact hhead
+  have hcallArgs :
+      spineArgs (applyLOArguments q args) = x :: y :: z :: rest := by
+    rw [archiveQueue_spineArgs_applyLOArguments]
+    exact hargs
+  exact archiveQueue_s_spine_lo_step_explicit
+    (applyLOArguments q args) x y z rest hcallHead hcallArgs
+
+#print axioms archiveQueue_s_spine_lo_step_explicit
+#print axioms archiveQueue_s_control_application_exact_lo
+
 /-- If the arbitrary control is S-headed, the next strict-LO contraction
 after the 15-step prefix is the first three arguments on the complete left
 spine. This connects the quantified endpoint to the generic spine rule; the

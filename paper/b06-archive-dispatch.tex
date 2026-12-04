@@ -190,6 +190,13 @@ $[\mathrm{propext},\mathrm{Quot.sound}]$ with no \texttt{sorryAx}. This is a
 quantified selected-path prefix. The next redex still depends on the spine of
 $Q$; no machine transition, fixed readout, or universality follows.
 
+The local spine step is now stated explicitly. Given the first three
+arguments in the concatenation of a control's stored spine and its incoming
+arguments, Lean identifies the exact next reduct and retained suffix. The
+explicit theorems audit to $[\mathrm{propext},\mathrm{Quot.sound}]$, without
+$\mathrm{Classical.choice}$. This exposes a deterministic one-step schema;
+instantiating it into a repeated machine transition remains open.
+
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.

@@ -449,6 +449,17 @@ universal machine transition or that a fixed observer decodes it. Next analyze
 the LO contraction from this q-headed residual using the spine of `q`, and
 look for a repeatable transition with a sound readout.
 
+The generic spine split now also has an explicit form:
+`archiveQueue_s_spine_lo_step_explicit` proves the exact contraction when the
+first three spine arguments and retained suffix are supplied. Its application
+corollary `archiveQueue_s_control_application_exact_lo` takes the stored
+control arguments together with newly supplied arguments as one list and
+returns the exact next residual. Both audit to `[propext, Quot.sound]`, with
+no `Classical.choice` or `sorryAx`. This removes the witness-selection step
+from the local transition rule; it does not close the B06 loop. Next
+instantiate the rule at the arbitrary-control endpoint for control arities
+zero, one, and two, and compare with controls having longer stored spines.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
