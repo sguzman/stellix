@@ -983,7 +983,8 @@ nix develop .#search -c cargo run --release --locked \
 Observed output:
 
 ```text
-retained_zero_history_closed_replay initial_leaves=1878 left_output_leaves=2603 right_output_leaves=2603 lo_steps_per_fork=16 outputs_distinct=true all_terms_closed=true left_fork_address=LLLLLLLLRL right_fork_address=LLLLLLLLRRR
+retained_zero_history_closed_replay initial_leaves=1878 left_output_leaves=2603 right_output_leaves=2603 initial_spine_arity=16 left_output_spine_arity=22 right_output_spine_arity=22 initial_leaf_odd=false left_output_leaf_odd=true right_output_leaf_odd=true left_first_leaf_odd=Some(1) right_first_leaf_odd=Some(1) left_first_spine_odd=Some(1) right_first_spine_odd=Some(1) lo_steps_per_fork=16 outputs_distinct=true all_terms_closed=true left_fork_address=LLLLLLLLRL right_fork_address=LLLLLLLLRRR
+retained_zero_history_all_redex_scan closed=true redexes=109 completed_32_lo=109 normal_stops=0 leaf_cap_stops=0 first_lo_address_mismatches=0 first_lo_address_mismatch=None left_target_hits=[("LLLLLLLLRL", 16)] right_target_hits=[("LLLLLLLLRRR", 16)] leaf_odd_at_fork=31 leaf_odd_seen_within_horizon=109 leaf_odd_never=0 leaf_odd_first_times=[31, 78, 0, ...] root_spine_odd_at_fork=1 root_spine_odd_seen_within_horizon=109 root_spine_odd_never=0 root_spine_odd_first_times=[1, 108, 0, ...] max_leaves=4149 leaf_cap=250000 baseline_first_address=Some("LLLLLLLLLLLLL")
 ```
 
 The prior 75-redex scan was also rerun from the closed baseline, using the
@@ -1006,6 +1007,38 @@ The run reported `closed=true`, `redexes=75`, `completed=75`,
 `active_prefix_changes=2`, `early_stops=0`, and `max_leaves=3635`, with the
 two component-6 changes listed above. This is bounded evidence for this
 specific closed state and suffix grammar.
+
+## Two-state regular observer screen (2026-12-04)
+
+Lean defines and evaluates two explicit bottom-up tree automata in
+`b06Probe_closed_regular_observer_values`:
+
+- Odd leaf count: S (and a hole, for the open-template extension) has state
+  `true`; application combines child states by XOR.
+- Odd root-spine application depth: a leaf has state `false`; application
+  toggles the left child's state and ignores the right child.
+
+On the closed baseline both observers reject. At both 16-step endpoints, leaf
+parity accepts and root-spine parity rejects; neither distinguishes the two
+forks. The full-state scan above records their values over all 109 one-step
+redex alternatives and their subsequent LO trajectories: both observers
+accept every case by the first resumed LO step. Leaf parity accepts 31 cases
+already at the fork and the other 78 after one LO step. Root-spine parity
+accepts one case at the fork and the other 108 after one LO step. No trajectory
+normalizes in the 32-step horizon; the maximum sampled size is 4,149 leaves.
+All 109 first resumed LO addresses match the corresponding baseline address;
+when the forced contraction is itself the baseline's first LO step, compare
+against the baseline's second address.
+Within this 32-step scan, the exact left output occurs only on the left-fork
+branch at resumed step 16, and the exact right output only on the right-fork
+branch at resumed step 16.
+This screens out these two coarse predicates as useful detectors for this
+particular state; no source-machine halt semantics has been attached to the
+state, so this is not a general false-positive result.
+
+The same `--retained-zero-history-closed-replay-only` command above now runs
+the full scan and prints both observer timing histograms. Lean compilation
+audits `b06Probe_closed_regular_observer_values` as axiom-free.
 
 The pinned Lean source is `B06ArchiveDispatch.lean`; the new declarations are
 `b06Probe_closed_baseline_closed`,

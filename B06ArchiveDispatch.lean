@@ -5137,6 +5137,29 @@ theorem b06Probe_closed_baseline_and_right_output_reachable :
   exact ⟨b06Probe_closed_baseline_reaches_right_fork,
     b06Probe_closed_fork_right_sixteen_resumed_lo⟩
 
+/-- Two-state bottom-up tree automaton for odd leaf count: S and each hole
+start in the odd state, and application combines child states by XOR. -/
+def b06ProbeLeafOdd : Tpl → Bool
+  | .s => true
+  | .hole _ => true
+  | .app left right => decide (b06ProbeLeafOdd left ≠ b06ProbeLeafOdd right)
+
+/-- Two-state regular root-spine observer: each application toggles the parity
+of the left branch's application depth; the right child is irrelevant. -/
+def b06ProbeRootSpineOdd : Tpl → Bool
+  | .s => false
+  | .hole _ => false
+  | .app left _ => !b06ProbeRootSpineOdd left
+
+theorem b06Probe_closed_regular_observer_values :
+    b06ProbeLeafOdd b06ProbeClosedBaseline = false ∧
+    b06ProbeLeafOdd b06ProbeClosedForkLeftAfterSixteenth = true ∧
+    b06ProbeLeafOdd b06ProbeClosedForkRightAfterSixteenth = true ∧
+    b06ProbeRootSpineOdd b06ProbeClosedBaseline = false ∧
+    b06ProbeRootSpineOdd b06ProbeClosedForkLeftAfterSixteenth = false ∧
+    b06ProbeRootSpineOdd b06ProbeClosedForkRightAfterSixteenth = false := by
+  decide
+
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
@@ -5151,6 +5174,7 @@ theorem b06Probe_closed_baseline_and_right_output_reachable :
 #print axioms b06Probe_closed_baseline_reaches_right_fork
 #print axioms b06Probe_closed_baseline_and_left_output_reachable
 #print axioms b06Probe_closed_baseline_and_right_output_reachable
+#print axioms b06Probe_closed_regular_observer_values
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo

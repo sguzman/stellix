@@ -742,6 +742,21 @@ fn retained_zero_history_closed_replay_probe_only() {
             Expr::App(left, right) => is_closed(left) && is_closed(right),
         }
     }
+    fn first_acceptance<F>(mut term: Expr, mut accepts: F, horizon: usize) -> Option<usize>
+    where
+        F: FnMut(&Expr) -> bool,
+    {
+        if accepts(&term) {
+            return Some(0);
+        }
+        for step in 1..=horizon {
+            term = lo_step(&term)?;
+            if accepts(&term) {
+                return Some(step);
+            }
+        }
+        None
+    }
     assert!(is_closed(&state));
 
     let left_address = "LLLLLLLLRL";
@@ -754,15 +769,160 @@ fn retained_zero_history_closed_replay_probe_only() {
     let right_fork = replace_at_address(&state, right_address, right_contractum);
     assert!(is_closed(&left_fork) && is_closed(&right_fork));
 
+    let left_leaf_odd = first_acceptance(left_fork.clone(), |t| leaves(t) % 2 == 1, 16);
+    let right_leaf_odd = first_acceptance(right_fork.clone(), |t| leaves(t) % 2 == 1, 16);
+    let left_spine_odd = first_acceptance(left_fork.clone(), |t| spine_arity(t) % 2 == 1, 16);
+    let right_spine_odd = first_acceptance(right_fork.clone(), |t| spine_arity(t) % 2 == 1, 16);
+
     let left_output = reduce_exactly(left_fork, 16);
     let right_output = reduce_exactly(right_fork, 16);
     assert!(is_closed(&left_output) && is_closed(&right_output));
     assert_ne!(left_output, right_output);
     println!(
-        "retained_zero_history_closed_replay\tinitial_leaves={}\tleft_output_leaves={}\tright_output_leaves={}\tlo_steps_per_fork=16\toutputs_distinct=true\tall_terms_closed=true\tleft_fork_address={left_address}\tright_fork_address={right_address}",
+        "retained_zero_history_closed_replay\tinitial_leaves={}\tleft_output_leaves={}\tright_output_leaves={}\tinitial_spine_arity={}\tleft_output_spine_arity={}\tright_output_spine_arity={}\tinitial_leaf_odd={}\tleft_output_leaf_odd={}\tright_output_leaf_odd={}\tleft_first_leaf_odd={left_leaf_odd:?}\tright_first_leaf_odd={right_leaf_odd:?}\tleft_first_spine_odd={left_spine_odd:?}\tright_first_spine_odd={right_spine_odd:?}\tlo_steps_per_fork=16\toutputs_distinct=true\tall_terms_closed=true\tleft_fork_address={left_address}\tright_fork_address={right_address}",
         leaves(&state),
         leaves(&left_output),
         leaves(&right_output),
+        spine_arity(&state),
+        spine_arity(&left_output),
+        spine_arity(&right_output),
+        leaves(&state) % 2 == 1,
+        leaves(&left_output) % 2 == 1,
+        leaves(&right_output) % 2 == 1,
+    );
+    retained_zero_history_all_redex_scan(&state, &left_output, &right_output);
+}
+
+fn retained_zero_history_all_redex_scan(state: &Expr, left_target: &Expr, right_target: &Expr) {
+    fn is_closed(term: &Expr) -> bool {
+        match term {
+            Expr::S => true,
+            Expr::Var(_) => false,
+            Expr::App(left, right) => is_closed(left) && is_closed(right),
+        }
+    }
+
+    const HORIZON: usize = 32;
+    const LEAF_CAP: usize = 250_000;
+    let baseline_address = lo_step_with_address(state).map(|(_, address)| address);
+    let baseline_after_first = lo_step(state).expect("baseline has an LO step");
+    let baseline_after_first_address =
+        lo_step_with_address(&baseline_after_first).map(|(_, address)| address);
+    let mut addresses = Vec::new();
+    collect_redex_addresses(state, "", &mut addresses);
+    let mut completed = 0usize;
+    let mut normal_stops = 0usize;
+    let mut leaf_cap_stops = 0usize;
+    let mut first_address_mismatches = 0usize;
+    let mut first_address_mismatch = None;
+    let mut left_target_hits = Vec::new();
+    let mut right_target_hits = Vec::new();
+    let mut max_leaves = leaves(state);
+    let mut leaf_odd_at_fork = 0usize;
+    let mut leaf_odd_seen = 0usize;
+    let mut spine_odd_at_fork = 0usize;
+    let mut spine_odd_seen = 0usize;
+    let mut leaf_odd_first_times = vec![0usize; HORIZON + 1];
+    let mut spine_odd_first_times = vec![0usize; HORIZON + 1];
+    let mut leaf_odd_never = 0usize;
+    let mut spine_odd_never = 0usize;
+
+    for address in &addresses {
+        let redex = at_address(state, address);
+        let contractum = root_contract(redex).expect("enumerated redex");
+        let mut candidate = replace_at_address(state, address, contractum);
+        assert!(is_closed(&candidate), "closed contextual fork at {address}");
+        let initial_leaves = leaves(&candidate);
+        max_leaves = max_leaves.max(initial_leaves);
+        assert!(
+            initial_leaves <= LEAF_CAP,
+            "closed fork leaf cap at {address}"
+        );
+
+        let mut first_leaf_odd = (initial_leaves % 2 == 1).then_some(0usize);
+        let mut first_spine_odd = (spine_arity(&candidate) % 2 == 1).then_some(0usize);
+        let mut left_target_seen = false;
+        let mut right_target_seen = false;
+        if &candidate == left_target {
+            left_target_hits.push((address.clone(), 0usize));
+            left_target_seen = true;
+        }
+        if &candidate == right_target {
+            right_target_hits.push((address.clone(), 0usize));
+            right_target_seen = true;
+        }
+        if first_leaf_odd == Some(0) {
+            leaf_odd_at_fork += 1;
+        }
+        if first_spine_odd == Some(0) {
+            spine_odd_at_fork += 1;
+        }
+
+        let mut resumed_steps = 0usize;
+        let mut stopped = false;
+        for step in 1..=HORIZON {
+            let Some((next, selected_address)) = lo_step_with_address(&candidate) else {
+                normal_stops += 1;
+                stopped = true;
+                break;
+            };
+            let expected_address = if Some(address.as_str()) == baseline_address.as_deref() {
+                baseline_after_first_address.as_deref()
+            } else {
+                baseline_address.as_deref()
+            };
+            if step == 1 && Some(selected_address.as_str()) != expected_address {
+                first_address_mismatches += 1;
+                first_address_mismatch = Some((
+                    address.clone(),
+                    expected_address.map(str::to_string),
+                    selected_address,
+                ));
+            }
+            candidate = next;
+            resumed_steps += 1;
+            if !left_target_seen && &candidate == left_target {
+                left_target_hits.push((address.clone(), resumed_steps));
+                left_target_seen = true;
+            }
+            if !right_target_seen && &candidate == right_target {
+                right_target_hits.push((address.clone(), resumed_steps));
+                right_target_seen = true;
+            }
+            let size = leaves(&candidate);
+            max_leaves = max_leaves.max(size);
+            if size > LEAF_CAP {
+                leaf_cap_stops += 1;
+                stopped = true;
+                break;
+            }
+            assert!(is_closed(&candidate), "closed LO continuation at {address}");
+            if first_leaf_odd.is_none() && size % 2 == 1 {
+                first_leaf_odd = Some(step);
+            }
+            if first_spine_odd.is_none() && spine_arity(&candidate) % 2 == 1 {
+                first_spine_odd = Some(step);
+            }
+        }
+        if !stopped && resumed_steps == HORIZON {
+            completed += 1;
+        }
+        if first_leaf_odd.is_some() {
+            leaf_odd_seen += 1;
+            leaf_odd_first_times[first_leaf_odd.unwrap()] += 1;
+        } else {
+            leaf_odd_never += 1;
+        }
+        if first_spine_odd.is_some() {
+            spine_odd_seen += 1;
+            spine_odd_first_times[first_spine_odd.unwrap()] += 1;
+        } else {
+            spine_odd_never += 1;
+        }
+    }
+    println!(
+        "retained_zero_history_all_redex_scan\tclosed=true\tredexes={}\tcompleted_32_lo={completed}\tnormal_stops={normal_stops}\tleaf_cap_stops={leaf_cap_stops}\tfirst_lo_address_mismatches={first_address_mismatches}\tfirst_lo_address_mismatch={first_address_mismatch:?}\tleft_target_hits={left_target_hits:?}\tright_target_hits={right_target_hits:?}\tleaf_odd_at_fork={leaf_odd_at_fork}\tleaf_odd_seen_within_horizon={leaf_odd_seen}\tleaf_odd_never={leaf_odd_never}\tleaf_odd_first_times={leaf_odd_first_times:?}\troot_spine_odd_at_fork={spine_odd_at_fork}\troot_spine_odd_seen_within_horizon={spine_odd_seen}\troot_spine_odd_never={spine_odd_never}\troot_spine_odd_first_times={spine_odd_first_times:?}\tmax_leaves={max_leaves}\tleaf_cap={LEAF_CAP}\tbaseline_first_address={baseline_address:?}",
+        addresses.len(),
     );
 }
 

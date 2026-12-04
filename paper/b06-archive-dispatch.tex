@@ -390,6 +390,21 @@ largest sampled term had 3,635 leaves. Only the same two history-item-0
 alternatives changed root-spine component 6 after their first resumed step,
 from 44 to 56 leaves. This larger but still bounded scan concerns this
 particular endpoint, not all redexes in all reachable terms.
+We also tested two fixed two-state bottom-up observers. Odd leaf count assigns
+$S$ state $1$ and combines application children by XOR; odd left-spine depth
+assigns a leaf state $0$ and toggles the left child's state at each
+application. Lean proves the first rejects the baseline and accepts both
+16-step outputs, while the second rejects all three; neither separates the
+fork endpoints. Across all 109 redex alternatives in the closed baseline,
+both predicates became true by the first resumed LO step: leaf parity was
+already true at 31 forks, and spine parity at one. All 109 traces continued
+through the 32-step horizon, and their first resumed LO addresses match the
+baseline sequence with the expected one-step offset when the forced step was
+the baseline LO contraction. These observations screen out two coarse local
+predicates for this probe; without a source-machine halting semantics they do
+not establish false positives or an obstruction to regular detectors. In the
+32-step all-redex scan, each exact 16-step output occurred only along its
+matching fork path, at resumed step 16.
 
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
