@@ -237,6 +237,38 @@ specific dispatcher spine along those sampled paths; it does not reject
 other configuration grammars or reduction strategies. Reproduce with
 `bounded_dispatch_closure_probe` in `search/examples/b06_archive_dispatch.rs`.
 
+## Tower-cell countdown
+
+Although the small fixed alphabet above does not close, a payload-derived
+cell family has an exact countdown. For arbitrary `q`, put
+`X=B q`, `Y=T_1 X`, and `A=B X`; define `C_j=T_j A Y`. The Lean theorem
+`archiveQueue_tower_cell_decrement_lo` proves for every `k` and suffix
+`σ`:
+
+```text
+S S X Y C_(k+1) σ
+  ->LO^6 C_(k+1) Z W V σ
+  ->LO^2 S S X Y C_k Z W V σ,
+```
+
+where `Z=T_0 X C_(k+1)`, `W=q C_(k+1) Z`, and
+`V=X Y C_(k+1)`. Thus each macro transition keeps the dispatcher parameters,
+lowers the cell's tower index by one, and prepends three history arguments.
+The theorem accepts arbitrary `q` and arbitrary finite `σ`, and audits to
+`[propext, Quot.sound]`. Induction in
+`archiveQueue_tower_countdown_lo` composes the decrements from `C_(n+1)` to
+`C_0`, preserving the complete ordered history and suffix.
+
+Rust exactly replayed 54 one-step cases (`k=0..8`, six control terms, a
+reducible three-term suffix). It also replayed 45 successive decrements for
+`q=B T_n`, `n=0..8`, preserving a separate two-term suffix; each transition
+took eight contractions and reached `C_0` after `n+1` transitions. After
+those nine countdowns, the zero cell did not re-enter the parsed dispatcher
+spine in the next 64 strict-LO contractions under a 250,000-leaf cap. The
+positive countdown and its retained-history equation are formal; zero-cell
+non-reentry remains bounded experimental evidence. This is a counter-like
+building block, not a complete register machine or universality result.
+
 ## Boundary and next test
 
 This supplies an archived increment macro, a zero/nonzero selected-path
@@ -246,11 +278,35 @@ and two-frame relays for both zero and positive payload frames, plus the next
 selected dispatch and its failure to return immediately to an archive frame.
 It is not yet an instruction set: repeated transitions and their decoder are
 not shown to form a closed configuration grammar, and retained history may
-activate under other reductions. Next formalize complete queue-cell
-transitions for a small cell alphabet, identify exact output encodings and a
-readout, and test whether the transition table closes. Also probe alternate
-reductions of retained history and spurious observations. No universality
-claim follows yet.
+activate under other reductions. The first zero-cell contraction is formalized
+below; next analyze its continuation for a stable readout and test whether the
+countdown can be called or reset while retaining its history. Also probe
+alternate reductions of retained history and spurious observations. No
+universality claim follows yet.
+
+## Zero-cell continuation trace
+
+The first zero endpoint was inspected directly after the formal countdown.
+For `n=0`, with `q=B T_0` and suffix `[v8,T_0]`, the exact starting state
+`S S X Y C_0` plus the three generated history arguments has 261 leaves and
+left-spine arity 9. The pinned Rust probe records the next 16 strict-LO
+contractions, their exact redex addresses, spine arities, leaf counts, and a
+depth-limited labeled residual at every step. The trace begins with redex
+addresses `LLLLLL`, `LLLLL`, `LLLLLLL`, `LLLLLL`, `LLLLLLL`, `LLLLLL`, then
+continues entirely down the left spine through step 16. Across those steps,
+the left-spine arity ranges from 8 to 15 and the tree grows from 261 to 664
+leaves. It does not expose a bounded finite output symbol in this window; the
+result is evidence about this one selected path, not a proof of nontermination
+or absence of a later readout. Reproduce with the `zero_readout_trace` output
+in `search/examples/b06_archive_dispatch.rs` under the pinned `.#search`
+shell. Lean now proves `archiveQueue_zero_cell_unfold_lo`: for arbitrary
+control and suffix, the common six-step dispatch plus the first `C_0`
+contraction gives `S S X Y C_0 σ ->LO^7 (B A)(B A) Y Z W V σ`, with
+`Z=T_0 X C_0`, `W=q C_0 Z`, and `V=X Y C_0`; the complete prior history is
+part of `σ`. Its audit is `[propext, Quot.sound]`. Rust asserts this exact
+seven-step residual before emitting the 16-step sample trace. Next test
+whether the ensuing continuation admits a stable zero/readout decoder and
+whether the countdown can be called or reset while retaining its history.
 
 ## Reproduction
 
@@ -263,8 +319,7 @@ nix develop .#search -c cargo run --release --example b06_archive_increment --ma
 nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean build emitted no `sorryAx`; both new endpoint-composition
-theorems audit to `[propext, Quot.sound]`. The handoff, relay, and twelve- and
+The local Lean source check emitted no `sorryAx`; the queue-cell countdown decrement, full countdown, and first zero-cell unfold audit to `[propext, Quot.sound]`. The handoff, relay, and twelve- and
 seventeen-step cycle theorems have the same audit; the second-dispatch path
 also has it, while its arity and non-frame results audit to `[propext]`. Rust
 matches 12 positive payload decrements, four zero-boundary decrements, 64

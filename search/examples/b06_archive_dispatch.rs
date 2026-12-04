@@ -226,6 +226,17 @@ fn shape_of(term: &Expr) -> Shape {
     }
 }
 
+fn collect_unique_subterms(term: &Expr, found: &mut Vec<Expr>) {
+    if found.contains(term) {
+        return;
+    }
+    found.push(term.clone());
+    if let Expr::App(left, right) = term {
+        collect_unique_subterms(left, found);
+        collect_unique_subterms(right, found);
+    }
+}
+
 fn anti_unify(left: &Expr, right: &Expr, substitutions: &mut Vec<(Expr, Expr, usize)>) -> Shape {
     if left == right {
         return shape_of(left);
@@ -424,8 +435,207 @@ fn bounded_dispatch_closure_probe() {
     );
 }
 
+fn derived_cell_generic_probe() {
+    let mut payloads = vec![("variable".to_string(), Expr::Var(4))];
+    payloads.extend((0..=8).map(|n| (format!("T{n}"), tower(n))));
+    payloads.extend((0..=4).map(|n| (format!("frame{n}"), archive_frame(n))));
+    for (name, payload) in payloads {
+        let q = app(b(), payload);
+        let x = app(b(), q.clone());
+        let cell = apply(q.clone(), [app(b(), x.clone()), app(tower(1), x.clone())]);
+        let mut state = queue_dispatch_term(q.clone(), cell);
+        let mut seen_cells = Vec::new();
+        let mut transitions_found = 0;
+        for transition in 1..=12 {
+            let mut reentry = None;
+            for steps in 1..=64 {
+                if leaves(&state) > 250_000 {
+                    break;
+                }
+                let Some(next) = lo_step(&state) else {
+                    break;
+                };
+                state = next;
+                if let Some((next_q, next_cell)) = queue_dispatch_parameters(&state) {
+                    reentry = Some((steps, next_q, next_cell));
+                    break;
+                }
+            }
+            let Some((steps, next_q, next_cell)) = reentry else {
+                println!(
+                    "queue_dispatch_derived_cell_transition\tpayload={name}\ttransition={transition}\treentry=None\tstate_leaves={}\tstate_spine={}",
+                    leaves(&state),
+                    spine_arity(&state),
+                );
+                break;
+            };
+            transitions_found += 1;
+            let suffix_len = spine_arguments(&state).len().saturating_sub(4);
+            let repeated = seen_cells.iter().position(|old| old == &next_cell);
+            println!(
+                "queue_dispatch_derived_cell_transition\tpayload={name}\ttransition={transition}\tlo_steps={steps}\tq_preserved={}\tcell_leaves={}\tsuffix_args={suffix_len}\trepeated_cell_at={repeated:?}\tcell={}",
+                next_q == q,
+                leaves(&next_cell),
+                pretty_labeled(&next_cell, &[], 10),
+            );
+            if next_q != q || repeated.is_some() {
+                break;
+            }
+            seen_cells.push(next_cell);
+        }
+        println!(
+            "queue_dispatch_derived_cell_summary\tpayload={name}\ttransitions_found={transitions_found}"
+        );
+    }
+}
+
+fn tower_cell_decrement_probe() {
+    let controls = [
+        ("variable", Expr::Var(4)),
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("frame0", archive_frame(0)),
+    ];
+    let suffix = vec![tower(0), Expr::Var(7), b()];
+    let mut cases = 0;
+    for (name, q) in controls {
+        let x = app(b(), q.clone());
+        let y = app(tower(1), x.clone());
+        let a = app(b(), x.clone());
+        for k in 0..=8 {
+            let old_cell = apply(tower(k + 1), [a.clone(), y.clone()]);
+            let new_cell = apply(tower(k), [a.clone(), y.clone()]);
+            let z = app(app(tower(0), x.clone()), old_cell.clone());
+            let w = app(app(q.clone(), old_cell.clone()), z.clone());
+            let v = apply(app(x.clone(), y.clone()), [old_cell.clone()]);
+            let start = apply(queue_dispatch_term(q.clone(), old_cell), suffix.clone());
+            let expected = apply(
+                queue_dispatch_term(q.clone(), new_cell),
+                [z, w, v].into_iter().chain(suffix.clone()),
+            );
+            assert_eq!(reduce_exactly(start, 8), expected, "q={name}, k={k}");
+            cases += 1;
+        }
+    }
+    println!(
+        "queue_dispatch_tower_cell_decrement\tcases={cases}\tk_range=0..8\tq_controls=6\tsuffix_len={}",
+        suffix.len(),
+    );
+}
+
+fn tower_countdown_sequence_probe() {
+    let mut transitions = 0;
+    for n in 0..=8 {
+        let payload = tower(n);
+        let q = app(b(), payload);
+        let x = app(b(), q.clone());
+        let y = app(tower(1), x.clone());
+        let a = app(b(), x.clone());
+        let mut suffix = vec![Expr::Var(8), tower(0)];
+        let mut state = apply(
+            queue_dispatch_term(q.clone(), apply(tower(n + 1), [a.clone(), y.clone()])),
+            suffix.clone(),
+        );
+        for k in (0..=n).rev() {
+            let old_cell = apply(tower(k + 1), [a.clone(), y.clone()]);
+            let new_cell = apply(tower(k), [a.clone(), y.clone()]);
+            let z = app(app(tower(0), x.clone()), old_cell.clone());
+            let w = app(app(q.clone(), old_cell.clone()), z.clone());
+            let v = apply(app(x.clone(), y.clone()), [old_cell]);
+            let mut next_suffix = vec![z, w, v];
+            next_suffix.extend(suffix);
+            let expected = apply(
+                queue_dispatch_term(q.clone(), new_cell),
+                next_suffix.clone(),
+            );
+            state = reduce_exactly(state, 8);
+            assert_eq!(state, expected, "tower countdown n={n}, k={k}");
+            suffix = next_suffix;
+            transitions += 1;
+        }
+        assert_eq!(suffix.len(), 3 * (n + 1) + 2);
+        let (final_q, final_cell) =
+            queue_dispatch_parameters(&state).expect("countdown reaches the zero-cell dispatcher");
+        assert_eq!(final_q, q);
+        assert_eq!(final_cell, apply(tower(0), [a, y]));
+        let zero_state = state.clone();
+        let mut terminal_probe = state;
+        let mut reentered = false;
+        for _ in 0..64 {
+            if leaves(&terminal_probe) > 250_000 {
+                break;
+            }
+            let Some(next) = lo_step(&terminal_probe) else {
+                break;
+            };
+            terminal_probe = next;
+            if queue_dispatch_parameters(&terminal_probe).is_some() {
+                reentered = true;
+                break;
+            }
+        }
+        assert!(!reentered, "zero cell re-enters dispatcher at level {n}");
+
+        // Keep one small, reproducible residual trace for the unresolved C_0
+        // readout question. This is exploratory evidence, not a transition
+        // theorem beyond the already-proved countdown endpoint.
+        if n == 0 {
+            let zero_x = app(b(), q.clone());
+            let zero_y = app(tower(1), zero_x.clone());
+            let zero_a = app(b(), zero_x.clone());
+            let zero_cell = apply(tower(0), [zero_a.clone(), zero_y.clone()]);
+            let zero_z = app(app(tower(0), zero_x.clone()), zero_cell.clone());
+            let zero_w = app(app(q.clone(), zero_cell.clone()), zero_z.clone());
+            let zero_v = apply(app(zero_x.clone(), zero_y.clone()), [zero_cell.clone()]);
+            let mut expanded_suffix = vec![zero_y.clone(), zero_z, zero_w, zero_v];
+            expanded_suffix.extend(suffix.clone());
+            let first_zero_residual = apply(
+                app(app(b(), zero_a.clone()), app(b(), zero_a)),
+                expanded_suffix,
+            );
+            assert_eq!(
+                reduce_exactly(zero_state.clone(), 7),
+                first_zero_residual,
+                "zero cell first post-dispatch residual"
+            );
+            let labels = [
+                ("q", &q),
+                ("X", &zero_x),
+                ("Y", &zero_y),
+                ("C0", &zero_cell),
+            ];
+            println!(
+                "zero_readout_trace\tstep=0\tspine_arity={}\tleaves={}\tterm={}",
+                spine_arity(&zero_state),
+                leaves(&zero_state),
+                pretty_labeled(&zero_state, &labels, 24),
+            );
+            let mut trace = zero_state;
+            for step in 1..=16 {
+                let (next, address) = lo_step_with_address(&trace)
+                    .expect("zero endpoint remains reducible through the trace window");
+                trace = next;
+                println!(
+                    "zero_readout_trace\tstep={step}\tredex={address}\tspine_arity={}\tleaves={}\tterm={}",
+                    spine_arity(&trace),
+                    leaves(&trace),
+                    pretty_labeled(&trace, &labels, 24),
+                );
+            }
+        }
+    }
+    println!(
+        "queue_dispatch_tower_countdown_sequence\tlevels=0..8\ttransitions={transitions}\tsteps_per_transition=8\texternal_suffix_len=2\tall_exact_residuals=true\tzero_cell_reentry_steps=64\tleaf_cap=250000\tzero_reentries=0"
+    );
+}
+
 fn main() {
     bounded_dispatch_closure_probe();
+    derived_cell_generic_probe();
+    tower_cell_decrement_probe();
+    tower_countdown_sequence_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);
@@ -1218,6 +1428,63 @@ fn main() {
                                 pretty_labeled(&candidate, &labels, 8),
                             );
                         }
+                        let (_, target_address) = lo_step_with_address(&prior_states[22])
+                            .expect("baseline state 22 has a selected redex");
+                        let (target_x, target_y, target_z) =
+                            root_redex_arguments(at_address(&prior_states[22], &target_address))
+                                .expect("baseline selected redex has an S root");
+                        let target = (target_x.clone(), target_y.clone(), target_z.clone());
+                        let mut derived_cells = Vec::new();
+                        collect_unique_subterms(before[3], &mut derived_cells);
+                        for term in &after[3..7] {
+                            collect_unique_subterms(term, &mut derived_cells);
+                        }
+                        let mut exact_returns = Vec::new();
+                        let mut completed = 0;
+                        for (index, cell) in derived_cells.iter().enumerate() {
+                            let mut state = replace_spine_argument(base, 3, cell.clone());
+                            let mut reached_eight = true;
+                            for _ in 0..8 {
+                                if let Some((next, _)) = lo_step_with_address(&state) {
+                                    state = next;
+                                } else {
+                                    reached_eight = false;
+                                    break;
+                                }
+                            }
+                            if !reached_eight {
+                                continue;
+                            }
+                            completed += 1;
+                            let Some((_, address)) = lo_step_with_address(&state) else {
+                                continue;
+                            };
+                            let Some((x, y, z)) =
+                                root_redex_arguments(at_address(&state, &address))
+                            else {
+                                continue;
+                            };
+                            if (x, y, z) == (&target.0, &target.1, &target.2) {
+                                let state_spine = spine_arguments(&state);
+                                let suffix_preserved =
+                                    state_spine.len() >= 7 && state_spine[7..] == base_spine[4..];
+                                let emitted_block = state_spine
+                                    .get(3..7)
+                                    .unwrap_or_default()
+                                    .iter()
+                                    .map(|term| pretty_labeled(term, &labels, 20))
+                                    .collect::<Vec<_>>();
+                                exact_returns.push(format!(
+                                    "{index}:leaves={}:{}:suffix_preserved={suffix_preserved}:block={emitted_block:?}",
+                                    leaves(cell),
+                                    pretty_labeled(cell, &labels, 8),
+                                ));
+                            }
+                        }
+                        println!(
+                            "archive_BP_derived_cell_macro_return\tcandidates={}\tcompleted_8_steps={completed}\texact_target_redex_returns={exact_returns:?}",
+                            derived_cells.len(),
+                        );
                     }
                     let mut common_holes = Vec::new();
                     let mut common_shapes = Vec::new();
@@ -1303,6 +1570,69 @@ fn main() {
                                 leaves(argument),
                                 pretty_labeled(argument, &labels, 5),
                             );
+                        }
+                    }
+                    if prior_states.len() > 22 {
+                        let q = first_arg.clone();
+                        let x = app(b(), q.clone());
+                        let derived_cell = apply(q, [app(b(), x.clone()), app(tower(1), x)]);
+                        let mut state =
+                            replace_spine_argument(&prior_states[14], 3, derived_cell.clone());
+                        let (_, target_address) = lo_step_with_address(&prior_states[22])
+                            .expect("baseline state 22 has a selected redex");
+                        let target =
+                            root_redex_arguments(at_address(&prior_states[22], &target_address))
+                                .expect("baseline selected redex has an S root");
+                        for cycle in 1..=6 {
+                            let old_spine = spine_arguments(&state)
+                                .into_iter()
+                                .cloned()
+                                .collect::<Vec<_>>();
+                            let mut reentry_steps = None;
+                            for steps in 1..=64 {
+                                if leaves(&state) > 250_000 {
+                                    break;
+                                }
+                                let Some(next) = lo_step(&state) else {
+                                    break;
+                                };
+                                state = next;
+                                let Some((_, address)) = lo_step_with_address(&state) else {
+                                    break;
+                                };
+                                let Some(got) = root_redex_arguments(at_address(&state, &address))
+                                else {
+                                    break;
+                                };
+                                if got == target {
+                                    reentry_steps = Some(steps);
+                                    break;
+                                }
+                            }
+                            let state_spine = spine_arguments(&state);
+                            let block_len = state_spine
+                                .len()
+                                .checked_sub(3 + old_spine[4..].len())
+                                .unwrap_or(0);
+                            let suffix_preserved = state_spine.len()
+                                >= 3 + block_len + old_spine[4..].len()
+                                && state_spine[3 + block_len..]
+                                    .iter()
+                                    .zip(&old_spine[4..])
+                                    .all(|(new, old)| *new == old);
+                            let next_cell = state_spine.get(3).copied();
+                            let output_cell = next_cell
+                                .map(|cell| pretty_labeled(cell, &labels, 6))
+                                .unwrap_or_else(|| "none".to_string());
+                            println!(
+                                "archive_BP_derived_cell_level_check\tlevel={level}\tcycle={cycle}\treentry_steps={reentry_steps:?}\temitted_block_len={block_len}\tsuffix_preserved={suffix_preserved}\tinput_cell_leaves={}\toutput_cell_leaves={}\toutput_cell={output_cell}\tstate_leaves={}",
+                                leaves(&old_spine[3]),
+                                next_cell.map_or(0, |cell| leaves(cell)),
+                                leaves(&state),
+                            );
+                            if reentry_steps.is_none() {
+                                break;
+                            }
                         }
                     }
                     break;

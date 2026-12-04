@@ -54,36 +54,29 @@ differ, and the zero path retains the suffix $w$. Lean formalizes these paths
 for arbitrary $x$ and all positive tower levels. Rust independently matches
 the exact residuals for levels zero through eight.
 
-If the continuation is another archive frame $F_m=ST_mT_{m+1}$, one further
-native contraction opens a second active tower pair. The positive relay keeps
-its recursive argument; the zero relay keeps both $q p_0$ and the extra
-suffix $w$. Lean proves both one-step relays, and Rust checks 32 positive and
-four zero cases with a distinct passive register still present exactly once.
+For a continuation frame $F_m=ST_mT_{m+1}$, one native contraction opens a
+second active pair. The positive relay keeps its recursive argument; the
+zero relay keeps $q p_0$ and suffix $w$. Lean proves both relays; Rust checks
+32 positive and four zero cases with a passive register marker.
 
-For a fixed continuation, the two callback families have a structural
-separator. The positive residual has left-spine argument list
-\texttt{spineArgs(x) ++ [p, Y p]}, while the zero callback has
-\texttt{spineArgs(x) ++ [p0, q p0, w]}. Their relative spine arities are
-therefore two and three, even if $x$ is itself applied. Lean proves these
-exact list identities and syntactic disjointness. It does not classify
-arbitrary reachable terms.
+The positive and zero callback families are syntactically disjoint: their
+spine arguments are respectively \texttt{spineArgs(x) ++ [p, Y p]} and
+\texttt{spineArgs(x) ++ [p0, q p0, w]}, with relative arities two and three.
+Lean proves these exact list identities; this does not classify arbitrary
+reachable terms.
 
-These strict-LO paths preserve arbitrary argument suffixes. Rust checks a
-passive second-register marker exactly once; alternate reductions and repeated
-machine transitions are not covered.
+The strict-LO paths preserve arbitrary suffixes, and Rust checks a passive
+register marker. Alternate reductions and repeated machine transitions remain
+uncovered.
 
-For $P_{k,q}=T_k(SF_q)a$, Lean proves a six-step positive-index decrement
-with three history terms and an eleven-step zero-outer decrement with four.
-Both preserve arbitrary suffixes and audit to
-\texttt{[propext, Classical.choice, Quot.sound]}; Rust matches 12 positive
-and four zero cases. This is a restricted countdown, not a closed loop.
+For $P_{k,q}=T_k(SF_q)a$, Lean proves six-step positive-index and eleven-step
+zero-outer decrements, retaining three and four history terms. Rust matches
+12 positive and four zero cases. This restricted countdown is not a closed
+loop.
 
-For a zero payload whose seed is another archive frame, Lean proves an
-eight-step handoff and then either a four-step positive-level relay or a
-nine-step zero-level relay. The compositions return to the original frame
-with retained history in 12 or 17 steps. Rust matches 64 handoffs and all 64
-follow-ups, preserving a passive marker. These are selected paths, not a
-closed repeated grammar.
+For a zero payload seeded by another frame, Lean proves an eight-step handoff
+and 4/9-step relays, returning in 12/17 steps with retained history; Rust
+matches 64 handoffs and follow-ups. These are selected paths, not a grammar.
 
 Starting from the positive relay output $\mathrm{archiveActive}(q,F_0)$,
 another eight selected contractions expose a zero-iterator residual. For
@@ -94,20 +87,14 @@ proves it cannot immediately re-enter that frame family. Rust matches levels
 1--9 with the passive marker retained. This only blocks the present frame
 decoder, not alternative encodings or later returns.
 
-For $P=T_{q+1}F_0$, the first ten-step endpoint shift gives
-$U=P(BP)(T_1P)$ and retains three history terms. The nested shift exposes
-$BP$, retaining five more. Lean composes these as a 20-step theorem for every
-level and suffix, audited to \texttt{[propext, Quot.sound]}; Rust matches four
-levels. The $Z(BP)$ endpoint then has a generic four-step path to
-$R M ((P R)M)E$, where $R$ is its zero tail, $M=T_0(BP)R$, and
-$E=(BP)(T_1(BP))R$. Lean proves this for arbitrary $P$ and suffix with the
-same audit; Rust matches the full 24-step trace for four levels. A bounded
-128-step LO continuation at level zero grows the tree from 1,876 to 9,518
-leaves and spine arity from 16 to 66, with the marker once. All selected
-redexes lie on the left spine (maximum depth 61); no exact whole term repeats
-among the 129 sampled states, and the 250,000-leaf cap is not reached. A
-four-contraction size pattern reappears with changing operand sizes, so no
-symbolic recurrence is identified.
+For $P=T_{q+1}F_0$, two endpoint shifts expose $BP$ in 20 LO steps while
+retaining eight history terms; Lean proves this for every level and suffix,
+and Rust matches four levels. The $Z(BP)$ endpoint then reaches
+$R M ((P R)M)E$ in four steps, with the same Lean audit and four Rust cases.
+A 128-step level-zero LO continuation grows from 1,876 to 9,518 leaves and
+spine arity 16 to 66, keeping its marker once; all redexes stay on the left
+spine, no sampled state repeats, and the 250,000-leaf cap is not reached. Similar
+four-step size patterns have changing operands, so no recurrence is known.
 
 The same trace exposes a generic queue-cell interface. Put $X=BQ$, $Y=T_1X$,
 and $Z=T_0Xc$. For arbitrary cell $c$ and trailing suffix $\sigma$, Lean
@@ -129,6 +116,28 @@ to the same dispatcher spine with arbitrary $Q$, cell, and trailing suffix.
 The structural parser has positive controls for all 16 constructors and an
 arbitrary suffix. This rejects only this dispatcher spine along those paths;
 it does not exclude other configuration grammars.
+
+A derived family does close as a unary countdown. For arbitrary $Q$, put
+$X=BQ$, $Y=T_1X$, $A=BX$, and $C_j=T_jAY$. Lean proves
+$SSXYC_{k+1}\sigma\to_{LO}^6 C_{k+1}ZWV\sigma\to_{LO}^2
+SSXYC_kZWV\sigma$, where $Z=T_0XC_{k+1}$,
+$W=QC_{k+1}Z$, and $V=XYC_{k+1}$. Thus the dispatcher parameters persist,
+the cell index drops by one, and three history terms are prepended. An
+induction composes the countdown to $C_0$ with arbitrary suffix. Both Lean
+theorems audit to \texttt{[propext, Quot.sound]}. Rust matches 54 single-step
+instances and 45 exact successive transitions for $Q=BT_n$, $0\le n\le8$,
+with the history and an external suffix preserved. In those nine bounded
+traces, $C_0$ does not re-enter the dispatcher spine within 64 additional
+strict-LO contractions and a 250,000-leaf cap. Zero-cell separation remains
+experimental; the countdown is not yet a complete machine.
+
+The first zero-cell use is now exact: for arbitrary $Q$ and suffix,
+$SSXYC_0\sigma\to_{LO}^7 (BA)(BA)YZWV\sigma$, with
+$Z=T_0XC_0$, $W=QC_0Z$, and $V=XYC_0$. The Lean theorem
+\texttt{archiveQueue\_zero\_cell\_unfold\_lo} audits to
+\texttt{[propext, Quot.sound]}. A 16-step Rust trace for $Q=BT_0$ grows from
+261 to 664 leaves and stays on the left spine; this bounded sample identifies
+no later readout and proves no divergence claim.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
