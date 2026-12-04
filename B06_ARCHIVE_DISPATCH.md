@@ -299,14 +299,27 @@ leaves. It does not expose a bounded finite output symbol in this window; the
 result is evidence about this one selected path, not a proof of nontermination
 or absence of a later readout. Reproduce with the `zero_readout_trace` output
 in `search/examples/b06_archive_dispatch.rs` under the pinned `.#search`
-shell. Lean now proves `archiveQueue_zero_cell_unfold_lo`: for arbitrary
-control and suffix, the common six-step dispatch plus the first `C_0`
-contraction gives `S S X Y C_0 σ ->LO^7 (B A)(B A) Y Z W V σ`, with
-`Z=T_0 X C_0`, `W=q C_0 Z`, and `V=X Y C_0`; the complete prior history is
-part of `σ`. Its audit is `[propext, Quot.sound]`. Rust asserts this exact
-seven-step residual before emitting the 16-step sample trace. Next test
-whether the ensuing continuation admits a stable zero/readout decoder and
-whether the countdown can be called or reset while retaining its history.
+shell. Lean proves `archiveQueue_zero_cell_unfold_lo`: for arbitrary control
+and suffix, six dispatch steps and the first `C_0` contraction give
+`S S X Y C_0 σ ->LO^7 (B A)(B A) Y Z W V σ`, where
+`Z=T_0 X C_0`, `W=q C_0 Z`, and `V=X Y C_0`. It also proves
+`archiveQueue_zero_cell_control_handoff_lo`: eight further selected steps
+give `E R (q E R) G Z W V σ`, where `E=(A (B A))Y`, `R=T_0 X E`, and
+`G=(A Y)E`. Both audit to `[propext, Quot.sound]`; the full prior history
+remains in `σ`. Rust asserts the exact 7- and 15-step endpoints, including
+five controls (`S`, `B`, `B T_0`, `B T_1`, and a variable) with a reducible
+two-term suffix, before emitting the 16-step `q=B T_0` sample trace. Next
+test whether the ensuing continuation admits a stable zero/readout decoder
+and whether the countdown can be called or reset while retaining its history.
+
+The first step after the handoff is now formalized as
+`archiveQueue_zero_cell_control_handoff_next_lo`: one further LO contraction
+replaces the leading `B X (B A)` in `E` by `S (B A) (X (B A))`. The control
+call `q E R`, all archived terms, and every extra suffix argument remain in
+place. Its audit is `[propext, Quot.sound]`. Rust checks the exact 16-step
+residual for the same five controls and two-term suffix. This adds a verified
+prefix only; it does not identify a zero/readout signal or show a machine
+transition.
 
 ## Reproduction
 
@@ -315,11 +328,11 @@ environment:
 
 ```sh
 nix develop .#default -c bash -lc 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'\'''
-nix develop .#search -c cargo run --release --example b06_archive_increment --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
-nix develop .#search -c cargo run --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
+CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_increment --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
+CARGO_TARGET_DIR=.workspace/b06-rust-target nix develop .#search -c cargo run --locked --release --example b06_archive_dispatch --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
 ```
 
-The local Lean source check emitted no `sorryAx`; the queue-cell countdown decrement, full countdown, and first zero-cell unfold audit to `[propext, Quot.sound]`. The handoff, relay, and twelve- and
+The local Lean source check emitted no `sorryAx`; the queue-cell countdown decrement, full countdown, and first zero-cell unfold audit to `[propext, Quot.sound]`. The handoff, its first post-handoff step, relay, and twelve- and
 seventeen-step cycle theorems have the same audit; the second-dispatch path
 also has it, while its arity and non-frame results audit to `[propext]`. Rust
 matches 12 positive payload decrements, four zero-boundary decrements, 64

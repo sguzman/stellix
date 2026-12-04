@@ -382,6 +382,111 @@ theorem archiveQueue_zero_cell_unfold_lo (q : Tpl) (suffix : List Tpl) :
   simpa [x, y, a, zeroCell, z, w, v, B, tower, applyLOArguments,
     List.append_assoc] using loSteps_trans hdispatch hunfold
 
+/-- After the zero cell unfolds, its selected continuation evaluates the
+positive iterator and then reaches the original control `q` with a new
+payload. The old iterator branch and all dispatch-history terms remain as an
+explicit suffix. This is a selected-path control handoff, not yet a closed
+zero/nonzero machine. -/
+theorem archiveQueue_zero_cell_control_handoff_lo (q : Tpl)
+    (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let g := app (app a y) e
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (zeroCell :: suffix))
+      (applyLOArguments (app (app e r) (app (app q e) r))
+        (g :: z :: w :: v :: suffix)) := by
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let g := app (app a y) e
+  have h0 := archiveQueue_zero_cell_unfold_lo q suffix
+  have hargs1 : 3 ≤ (spineArgs (app (app (app s s) a) (app B a))).length := by
+    simp [spineArgs]
+  have h1 := loSteps_lift_over_argument_suffix
+    (LOStep.root s a (app B a)) hargs1 (y :: z :: w :: v :: suffix)
+  have hargs2 : 3 ≤ (spineArgs (app (app (app s (app B a))
+      (app a (app B a))) y)).length := by
+    simp [spineArgs]
+  have h2 := loSteps_lift_over_argument_suffix
+    (LOStep.root (app B a) (app a (app B a)) y) hargs2
+    (z :: w :: v :: suffix)
+  have hargs3 : 3 ≤ (spineArgs (app (app (app s s) a) y)).length := by
+    simp [spineArgs]
+  have h3 := loSteps_lift_over_argument_suffix
+    (LOStep.root s a y) hargs3 (e :: z :: w :: v :: suffix)
+  have hargs4 : 3 ≤ (spineArgs (app (app (app s y) (app a y)) e)).length := by
+    simp [spineArgs]
+  have h4 := loSteps_lift_over_argument_suffix
+    (LOStep.root y (app a y) e) hargs4 (z :: w :: v :: suffix)
+  have h5 := archiveTower_positive_iterator_suffix_lo 0 x e
+    (g :: z :: w :: v :: suffix)
+  have h6 := s_continuation_push_suffix_lo s q e
+    (r :: g :: z :: w :: v :: suffix)
+  have h7 := s_continuation_push_suffix_lo e (app q e) r
+    (g :: z :: w :: v :: suffix)
+  have hfinal := loSteps_trans h0
+    (loSteps_trans h1 (loSteps_trans h2 (loSteps_trans h3
+      (loSteps_trans h4 (loSteps_trans h5 (loSteps_trans h6 h7))))))
+  simpa [x, y, a, zeroCell, z, w, v, e, r, g, B, tower,
+    applyLOArguments, List.append_assoc] using hfinal
+
+/-- One further leftmost-outermost step after the zero-cell handoff unfolds
+the leading `B X (B A)` redex. The original control call and the complete
+archive/history suffix remain applied. This is an exact continuation prefix,
+not a zero-test decoder. -/
+theorem archiveQueue_zero_cell_control_handoff_next_lo (q : Tpl)
+    (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    LOSteps
+      (applyLOArguments (app (app e r) qCall)
+        (g :: z :: w :: v :: suffix))
+      (applyLOArguments (app (app eNext r) qCall)
+        (g :: z :: w :: v :: suffix)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  have hargs :
+      3 ≤ (spineArgs (app (app (app s s) x) (app B a))).length := by
+    simp [spineArgs]
+  exact loSteps_lift_over_argument_suffix
+    (LOStep.root s x (app B a)) hargs
+    (y :: r :: qCall :: g :: z :: w :: v :: suffix)
+
 /-- A relayed zero frame does not yet close the two-frame grammar. At a
 positive active level, its next selected dispatch opens the archived frame,
 then reaches the zero-iterator residual on a larger tower payload. The
@@ -1261,6 +1366,8 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveQueue_tower_cell_decrement_lo
 #print axioms archiveQueue_tower_countdown_lo
 #print axioms archiveQueue_zero_cell_unfold_lo
+#print axioms archiveQueue_zero_cell_control_handoff_lo
+#print axioms archiveQueue_zero_cell_control_handoff_next_lo
 #print axioms archiveActive_positive_payload_decrement_lo
 #print axioms archiveActive_positive_zero_payload_unfold_lo
 #print axioms archiveActive_positive_zero_frame_handoff_lo

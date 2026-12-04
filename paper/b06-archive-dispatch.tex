@@ -11,21 +11,18 @@
 \maketitle
 
 \begin{abstract}
-We formalize a one-step pure-$S$ operation that increments a unary tower
-counter while retaining both the old and new values in a normal $S$ frame.
-Composing that frame with an existing tower discriminator yields a
-zero/nonzero selected-path signal that reaches a shared continuation on both
-branches. The result is a scoped macro, not a machine simulation or a solution
-of the Wolfram universality problem.
+We formalize a pure-$S$ tower increment whose normal-form frame retains both
+adjacent values, then compose it with a tower discriminator to route zero and
+positive cases to a shared continuation. This is a scoped selected-path macro,
+not a machine or a universality proof.
 \end{abstract}
 
 Write $B=SS$, $T_0=SBB$, and $T_{n+1}=BT_n$. A direct root contraction gives
 \[
   SSBT_n \;\longrightarrow_S\; (ST_n)(BT_n)=ST_nT_{n+1}.
 \]
-The output has left-spine arity two. Since $T_n$ and $T_{n+1}$ are normal,
-this frame is a normal form. Lean proves this for every $n$; the independent
-Rust example checks the exact trees for $0\le n\le32$.
+The output has left-spine arity two and is a normal form. Lean proves this for
+every $n$; Rust checks exact trees for $0\le n\le32$.
 
 Apply the frame to $Sx$ and let $Y_j=T_j(Sx)$. Its first contraction is
 \[
@@ -131,13 +128,16 @@ traces, $C_0$ does not re-enter the dispatcher spine within 64 additional
 strict-LO contractions and a 250,000-leaf cap. Zero-cell separation remains
 experimental; the countdown is not yet a complete machine.
 
-The first zero-cell use is now exact: for arbitrary $Q$ and suffix,
-$SSXYC_0\sigma\to_{LO}^7 (BA)(BA)YZWV\sigma$, with
-$Z=T_0XC_0$, $W=QC_0Z$, and $V=XYC_0$. The Lean theorem
-\texttt{archiveQueue\_zero\_cell\_unfold\_lo} audits to
-\texttt{[propext, Quot.sound]}. A 16-step Rust trace for $Q=BT_0$ grows from
-261 to 664 leaves and stays on the left spine; this bounded sample identifies
-no later readout and proves no divergence claim.
+For $C_0$, 15 LO steps give $SSXYC_0\sigma\to E R (Q E R)GZWV\sigma$,
+where $E=(A(BA))Y$, $R=T_0XE$, and $G=(AY)E$. Lean proves the 7- and
+15-step equations for arbitrary $Q,\sigma$ (audit
+\texttt{[propext, Quot.sound]}); Rust matches five controls. One 16-step
+$Q=BT_0$ sample grows 261 to 664 leaves on the left spine without a readout;
+it proves no divergence.
+
+One more LO step unfolds $B X (B A)$ inside $E$ to $S (B A) (X (B A))$,
+preserving $QER$, archive terms, and suffix. Lean proves it for arbitrary
+$Q,\sigma$; Rust checks five controls. This remains a prefix, not a readout.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

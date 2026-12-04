@@ -589,16 +589,41 @@ fn tower_countdown_sequence_probe() {
             let zero_z = app(app(tower(0), zero_x.clone()), zero_cell.clone());
             let zero_w = app(app(q.clone(), zero_cell.clone()), zero_z.clone());
             let zero_v = apply(app(zero_x.clone(), zero_y.clone()), [zero_cell.clone()]);
-            let mut expanded_suffix = vec![zero_y.clone(), zero_z, zero_w, zero_v];
+            let mut expanded_suffix = vec![
+                zero_y.clone(),
+                zero_z.clone(),
+                zero_w.clone(),
+                zero_v.clone(),
+            ];
             expanded_suffix.extend(suffix.clone());
             let first_zero_residual = apply(
-                app(app(b(), zero_a.clone()), app(b(), zero_a)),
+                app(app(b(), zero_a.clone()), app(b(), zero_a.clone())),
                 expanded_suffix,
             );
             assert_eq!(
                 reduce_exactly(zero_state.clone(), 7),
                 first_zero_residual,
                 "zero cell first post-dispatch residual"
+            );
+            let zero_e = apply(
+                app(zero_a.clone(), app(b(), zero_a.clone())),
+                [zero_y.clone()],
+            );
+            let zero_r = app(app(tower(0), zero_x.clone()), zero_e.clone());
+            let zero_g = apply(app(zero_a.clone(), zero_y.clone()), [zero_e.clone()]);
+            let mut handoff_suffix = vec![zero_g, zero_z.clone(), zero_w.clone(), zero_v.clone()];
+            handoff_suffix.extend(suffix.clone());
+            let control_handoff = apply(
+                app(
+                    app(zero_e.clone(), zero_r.clone()),
+                    app(app(q.clone(), zero_e.clone()), zero_r),
+                ),
+                handoff_suffix,
+            );
+            assert_eq!(
+                reduce_exactly(zero_state.clone(), 15),
+                control_handoff,
+                "zero cell control handoff residual"
             );
             let labels = [
                 ("q", &q),
@@ -631,11 +656,63 @@ fn tower_countdown_sequence_probe() {
     );
 }
 
+fn zero_cell_control_handoff_probe() {
+    let controls = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("B_T0", app(b(), tower(0))),
+        ("B_T1", app(b(), tower(1))),
+        ("variable", Expr::Var(9)),
+    ];
+    let suffix = vec![tower(0), Expr::Var(10)];
+    for (name, q) in controls {
+        let x = app(b(), q.clone());
+        let y = app(tower(1), x.clone());
+        let a = app(b(), x.clone());
+        let zero_cell = apply(tower(0), [a.clone(), y.clone()]);
+        let z = app(app(tower(0), x.clone()), zero_cell.clone());
+        let w = app(app(q.clone(), zero_cell.clone()), z.clone());
+        let v = apply(app(x.clone(), y.clone()), [zero_cell.clone()]);
+        let e = apply(app(a.clone(), app(b(), a.clone())), [y.clone()]);
+        let r = app(app(tower(0), x.clone()), e.clone());
+        let g = apply(app(a, y.clone()), [e.clone()]);
+        let q_call = apply(q.clone(), [e.clone(), r.clone()]);
+        let mut expected_suffix = vec![g, z, w, v];
+        expected_suffix.extend(suffix.clone());
+        let expected = apply(
+            app(app(e.clone(), r.clone()), q_call.clone()),
+            expected_suffix.clone(),
+        );
+        let e_next = apply(
+            app(Expr::S, app(b(), app(b(), x.clone()))),
+            [app(x.clone(), app(b(), app(b(), x.clone()))), y.clone()],
+        );
+        let mut next_suffix = vec![q_call, expected_suffix[0].clone()];
+        next_suffix.extend(expected_suffix[1..].iter().cloned());
+        let expected_next = apply(app(e_next, r), next_suffix);
+        let start = apply(queue_dispatch_term(q.clone(), zero_cell), suffix.clone());
+        assert_eq!(
+            reduce_exactly(start.clone(), 15),
+            expected,
+            "zero-cell control handoff q={name}"
+        );
+        assert_eq!(
+            reduce_exactly(start, 16),
+            expected_next,
+            "zero-cell first post-handoff step q={name}"
+        );
+    }
+    println!(
+        "queue_zero_cell_control_handoff\tcontrols=5\tsteps=15+1\texact_residuals=true\tsuffix_len=2"
+    );
+}
+
 fn main() {
     bounded_dispatch_closure_probe();
     derived_cell_generic_probe();
     tower_cell_decrement_probe();
     tower_countdown_sequence_probe();
+    zero_cell_control_handoff_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);
