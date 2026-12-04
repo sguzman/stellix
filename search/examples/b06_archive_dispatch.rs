@@ -491,6 +491,15 @@ fn spine_argument_address(index: usize, arity: usize) -> String {
 /// eight retained history arguments before resuming LO. The final caller
 /// marker is kept outside the history block.
 fn retained_zero_history_alternate_probe(state: &Expr) {
+    fn is_closed(term: &Expr) -> bool {
+        match term {
+            Expr::S => true,
+            Expr::Var(_) => false,
+            Expr::App(left, right) => is_closed(left) && is_closed(right),
+        }
+    }
+    let closed_probe = is_closed(state);
+    println!("retained_zero_history_scan_closed_probe\tclosed={closed_probe}");
     let initial_args = spine_arguments(state);
     const HISTORY_COUNT: usize = 8;
     assert!(initial_args.len() > HISTORY_COUNT);
@@ -532,6 +541,11 @@ fn retained_zero_history_alternate_probe(state: &Expr) {
         let redex = at_address(state, address);
         let contractum = root_contract(redex).expect("enumerated address is an S redex");
         let mut candidate = replace_at_address(state, address, contractum);
+        if closed_probe {
+            assert!(is_closed(&candidate), "closed fork at {address}");
+        }
+        max_leaves = max_leaves.max(leaves(&candidate));
+        assert!(leaves(&candidate) <= 250_000, "history fork leaf cap");
         let candidate_args = spine_arguments(&candidate);
         assert!(candidate_args.len() >= history_start);
         assert_eq!(
@@ -579,6 +593,9 @@ fn retained_zero_history_alternate_probe(state: &Expr) {
                 first_resume_address_mismatches.push((address.clone(), selected_address));
             }
             candidate = next;
+            if closed_probe {
+                assert!(is_closed(&candidate), "closed continuation at {address}");
+            }
             resumed_steps += 1;
             max_leaves = max_leaves.max(leaves(&candidate));
             assert!(leaves(&candidate) <= 250_000, "history probe leaf cap");
@@ -631,6 +648,14 @@ fn retained_zero_history_alternate_probe(state: &Expr) {
 }
 
 fn retained_zero_history_alternate_probe_only() {
+    retained_zero_history_alternate_probe_for_marker(Expr::Var(1));
+}
+
+fn retained_zero_history_closed_alternates_probe_only() {
+    retained_zero_history_alternate_probe_for_marker(app(app(Expr::S, Expr::S), Expr::S));
+}
+
+fn retained_zero_history_alternate_probe_for_marker(marker: Expr) {
     let frame = archive_frame(0);
     let payload = app(tower(2), frame.clone());
     let (seed1, tail1, event1, endpoint1) = zero_endpoint_parts(&payload);
@@ -642,7 +667,6 @@ fn retained_zero_history_alternate_probe_only() {
     let retained_intermediate = apply(app(tower(0), tail1.clone()), [retained_tail.clone()]);
     let (_, _, _, endpoint2) = zero_endpoint_parts(&first_arg);
     let predecessor2 = apply(app(tower(1), archive_frame(0)), [first_arg.clone()]);
-    let marker = Expr::Var(1);
     let history = [
         predecessor2,
         seed1,
@@ -670,6 +694,76 @@ fn retained_zero_history_alternate_probe_only() {
     let after_four = reduce_exactly(second, 4);
     assert_eq!(after_four, apply(core, history));
     retained_zero_history_alternate_probe(&after_four);
+}
+
+fn retained_zero_history_closed_replay_probe_only() {
+    let frame = archive_frame(0);
+    let payload = app(tower(2), frame.clone());
+    let (seed1, tail1, event1, endpoint1) = zero_endpoint_parts(&payload);
+    let intermediate1 = apply(app(tower(0), payload.clone()), [tail1.clone()]);
+    let predecessor1 = apply(app(tower(1), frame), [tail1.clone()]);
+    let first_history = [predecessor1, intermediate1, event1];
+    let first_arg = app(b(), payload.clone());
+    let (_, retained_tail, retained_event, _) = zero_endpoint_parts(&tail1);
+    let retained_intermediate = apply(app(tower(0), tail1.clone()), [retained_tail]);
+    let (_, _, _, endpoint2) = zero_endpoint_parts(&first_arg);
+    let predecessor2 = apply(app(tower(1), archive_frame(0)), [first_arg.clone()]);
+    let closed_marker = app(app(Expr::S, Expr::S), Expr::S);
+    let history = [
+        predecessor2,
+        seed1,
+        zero_endpoint_parts(&tail1).1,
+        retained_intermediate,
+        retained_event,
+        first_history[0].clone(),
+        first_history[1].clone(),
+        first_history[2].clone(),
+        closed_marker.clone(),
+    ];
+    let first = reduce_exactly(apply(endpoint1, [closed_marker.clone()]), 10);
+    let expected_first = apply(
+        zero_endpoint_parts(&tail1).3,
+        first_history.into_iter().chain([closed_marker.clone()]),
+    );
+    assert_eq!(first, expected_first);
+    let second = reduce_exactly(first, 10);
+    assert_eq!(second, apply(endpoint2, history.clone()));
+
+    let (_, tail_q, event_q, _) = zero_endpoint_parts(&first_arg);
+    let middle_q = apply(app(tower(0), first_arg.clone()), [tail_q.clone()]);
+    let copied_middle = apply(payload, [tail_q.clone(), middle_q.clone()]);
+    let core = apply(tail_q.clone(), [middle_q, copied_middle, event_q]);
+    let state = reduce_exactly(second, 4);
+    assert_eq!(state, apply(core, history));
+    fn is_closed(term: &Expr) -> bool {
+        match term {
+            Expr::S => true,
+            Expr::Var(_) => false,
+            Expr::App(left, right) => is_closed(left) && is_closed(right),
+        }
+    }
+    assert!(is_closed(&state));
+
+    let left_address = "LLLLLLLLRL";
+    let right_address = "LLLLLLLLRRR";
+    let left_redex = at_address(&state, left_address);
+    let left_contractum = root_contract(left_redex).expect("left history redex");
+    let left_fork = replace_at_address(&state, left_address, left_contractum);
+    let right_redex = at_address(&state, right_address);
+    let right_contractum = root_contract(right_redex).expect("right history redex");
+    let right_fork = replace_at_address(&state, right_address, right_contractum);
+    assert!(is_closed(&left_fork) && is_closed(&right_fork));
+
+    let left_output = reduce_exactly(left_fork, 16);
+    let right_output = reduce_exactly(right_fork, 16);
+    assert!(is_closed(&left_output) && is_closed(&right_output));
+    assert_ne!(left_output, right_output);
+    println!(
+        "retained_zero_history_closed_replay\tinitial_leaves={}\tleft_output_leaves={}\tright_output_leaves={}\tlo_steps_per_fork=16\toutputs_distinct=true\tall_terms_closed=true\tleft_fork_address={left_address}\tright_fork_address={right_address}",
+        leaves(&state),
+        leaves(&left_output),
+        leaves(&right_output),
+    );
 }
 
 fn archive_payload(k: usize, frame_level: usize, seed: Expr) -> Expr {
@@ -3350,6 +3444,14 @@ fn zero_cell_control_tree_probe() {
 fn main() {
     if std::env::args().any(|arg| arg == "--retained-zero-history-alternates-only") {
         retained_zero_history_alternate_probe_only();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--retained-zero-history-closed-alternates-only") {
+        retained_zero_history_closed_alternates_probe_only();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--retained-zero-history-closed-replay-only") {
+        retained_zero_history_closed_replay_probe_only();
         return;
     }
     if std::env::args().any(|arg| arg == "--terminal-queue-return-only") {

@@ -958,3 +958,70 @@ steps show the same conditional inert-payload suffix law as above and a
 different S-headed payload profile. These finite traces establish neither an
 infinite recurrence nor a branch test. Next derive a symbolic recurrence and
 test it against a changing payload before attempting induction.
+
+## Closed retained-history fork replay (2026-12-04)
+
+The final passive hole in the level-zero probe suffix can be replaced by the
+closed normal-form partial application `S S S`. The resulting baseline is a
+closed pure-S term with 1,878 leaves. Lean proves two distinct contextual
+history contractions, at `LLLLLLLLRL` and `LLLLLLLLRRR`, from that baseline.
+Each fork then has an exact 16-step strict-LO path. The two endpoint terms are
+closed, syntactically distinct, and each has 2,603 leaves. Closedness is
+preserved by strict-LO steps. Axiom audits: path and closedness theorems use
+`[propext, Quot.sound]`; the initial contextual steps and endpoint
+inequality are axiom-free; no new theorem depends on `sorryAx`.
+
+An independent local Rust replay is selected with:
+
+```sh
+nix develop .#search -c cargo run --release --locked \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b06_archive_dispatch -- \
+  --retained-zero-history-closed-replay-only
+```
+
+Observed output:
+
+```text
+retained_zero_history_closed_replay initial_leaves=1878 left_output_leaves=2603 right_output_leaves=2603 lo_steps_per_fork=16 outputs_distinct=true all_terms_closed=true left_fork_address=LLLLLLLLRL right_fork_address=LLLLLLLLRRR
+```
+
+The prior 75-redex scan was also rerun from the closed baseline, using the
+same eight history arguments and excluding the final `S S S` suffix. All 75
+alternatives remained closed and completed 32 resumed LO steps; none changed
+the first resumed address `L^13` or stopped early. The largest sampled term
+had 3,635 leaves. The two alternatives above still changed component 6 of the
+active root-spine prefix after the first resumed step, from 44 to 56 leaves.
+Run it with:
+
+```sh
+nix develop .#search -c cargo run --release --locked \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b06_archive_dispatch -- \
+  --retained-zero-history-closed-alternates-only
+```
+
+The run reported `closed=true`, `redexes=75`, `completed=75`,
+`full_32_step_traces=75`, `first_resume_address_mismatches=0`,
+`active_prefix_changes=2`, `early_stops=0`, and `max_leaves=3635`, with the
+two component-6 changes listed above. This is bounded evidence for this
+specific closed state and suffix grammar.
+
+The pinned Lean source is `B06ArchiveDispatch.lean`; the new declarations are
+`b06Probe_closed_baseline_closed`,
+`b06Probe_closed_baseline_reaches_left_fork`,
+`b06Probe_closed_baseline_reaches_right_fork`,
+`b06Probe_closed_fork_left_sixteen_resumed_lo`,
+`b06Probe_closed_fork_right_sixteen_resumed_lo`,
+`b06Probe_closed_fork_outputs_closed`, and
+`b06Probe_closed_fork_outputs_distinct`. This is finite closed-term
+history-sensitive divergence, not an observer construction, event result, or
+universality proof. The precise source comparison is in
+`LITERATURE_WATCH_2026-12-03.md`.
+
+Recompile the Lean module in the pinned local environment (the existing pinned
+Mathlib checkout is reused):
+
+```sh
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/open-math-agents/.oma/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$lake_path" lean --root=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator -o /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.olean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean'
+```

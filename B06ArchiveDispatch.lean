@@ -3685,7 +3685,12 @@ theorem b06Probe_closed_marker_normal : NoRedex b06ProbeClosedMarker := by
   simp [b06ProbeClosedMarker, NoRedex]
 
 theorem b06Probe_closed_rest_closed : b06ProbeListClosed b06ProbeClosedRest := by
-  decide
+  simp [b06ProbeListClosed, b06ProbeClosedRest, b06ProbeRest,
+    b06ProbeClosed, b06ProbeSeed1, b06ProbeNestedTail,
+    b06ProbeNestedMiddle, b06ProbeNestedEvent, b06ProbePredecessor1,
+    b06ProbeIntermediate1, b06ProbeEvent1, b06ProbeTail1,
+    b06ProbePayload, b06ProbeFirstArg, archiveFrame,
+    towerZeroIteratorTail, tower, A, B, b06ProbeClosedMarker]
 
 def b06ProbeActiveSeed : Tpl := app (tower 1) b06ProbeFirstArg
 
@@ -4929,9 +4934,223 @@ theorem b06Probe_history0_forks_distinct :
     b06ProbeHistory0EscapeLeft ≠ b06ProbeHistory0EscapeRight := by
   decide
 
+theorem b06Probe_sixteen_resumed_lo (history : Tpl)
+    (callerSuffix : List Tpl) :
+    LOSteps
+      (applyLOArguments b06ProbeCore (history :: callerSuffix))
+      (applyLOArguments b06ProbeCoreAfterSixteenth (history :: callerSuffix)) := by
+  exact LOSteps.next (b06Probe_first_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_second_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_third_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_fourth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_fifth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_sixth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_seventh_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_eighth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_ninth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_tenth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_eleventh_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_twelfth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_thirteenth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_fourteenth_resumed_lo history callerSuffix)
+    (LOSteps.next (b06Probe_fifteenth_resumed_lo history callerSuffix)
+      (LOSteps.next (b06Probe_sixteenth_resumed_lo history callerSuffix)
+        (LOSteps.refl _))))))))))))))))
+
+theorem b06Probe_closed_applyLOArguments (term : Tpl) (args : List Tpl)
+    (hterm : b06ProbeClosed term) (hargs : b06ProbeListClosed args) :
+    b06ProbeClosed (applyLOArguments term args) := by
+  induction args generalizing term with
+  | nil => simpa [applyLOArguments] using hterm
+  | cons arg args ih =>
+      apply ih
+      · exact ⟨hterm, hargs arg (by simp)⟩
+      · intro member hmember
+        exact hargs member (by simp [hmember])
+
+theorem b06Probe_closed_losStep {a b : Tpl} (h : LOStep a b)
+    (ha : b06ProbeClosed a) : b06ProbeClosed b := by
+  induction h with
+  | root x y z =>
+      change b06ProbeClosed (app (app (app s x) y) z) at ha
+      rcases ha with ⟨⟨⟨_, hx⟩, hy⟩, hz⟩
+      exact ⟨⟨hx, hz⟩, ⟨hy, hz⟩⟩
+  | @left a b r _ _ ih =>
+      change b06ProbeClosed (app a r) at ha
+      rcases ha with ⟨ha, hr⟩
+      exact ⟨ih ha, hr⟩
+  | @right l a b _ _ _ ih =>
+      change b06ProbeClosed (app l a) at ha
+      rcases ha with ⟨hl, ha⟩
+      exact ⟨hl, ih ha⟩
+
+theorem b06Probe_closed_loSteps {a b : Tpl} (h : LOSteps a b)
+    (ha : b06ProbeClosed a) : b06ProbeClosed b := by
+  induction h with
+  | refl _ => exact ha
+  | next hstep _ ih => exact ih (b06Probe_closed_losStep hstep ha)
+
+def b06ProbeClosedForkLeftStart : Tpl :=
+  applyLOArguments b06ProbeCore
+    (b06ProbeHistory0EscapeLeft :: b06ProbeClosedRest)
+
+def b06ProbeClosedForkRightStart : Tpl :=
+  applyLOArguments b06ProbeCore
+    (b06ProbeHistory0EscapeRight :: b06ProbeClosedRest)
+
+def b06ProbeClosedForkLeftAfterSixteenth : Tpl :=
+  applyLOArguments b06ProbeCoreAfterSixteenth
+    (b06ProbeHistory0EscapeLeft :: b06ProbeClosedRest)
+
+def b06ProbeClosedForkRightAfterSixteenth : Tpl :=
+  applyLOArguments b06ProbeCoreAfterSixteenth
+    (b06ProbeHistory0EscapeRight :: b06ProbeClosedRest)
+
+def b06ProbeClosedBaseline : Tpl :=
+  applyLOArguments b06ProbeCore
+    (b06ProbeHistory0 :: b06ProbeClosedRest)
+
+theorem b06Probe_closed_fork_left_sixteen_resumed_lo :
+    LOSteps b06ProbeClosedForkLeftStart
+      b06ProbeClosedForkLeftAfterSixteenth := by
+  simpa [b06ProbeClosedForkLeftStart,
+    b06ProbeClosedForkLeftAfterSixteenth] using
+      b06Probe_sixteen_resumed_lo b06ProbeHistory0EscapeLeft
+        b06ProbeClosedRest
+
+theorem b06Probe_closed_fork_right_sixteen_resumed_lo :
+    LOSteps b06ProbeClosedForkRightStart
+      b06ProbeClosedForkRightAfterSixteenth := by
+  simpa [b06ProbeClosedForkRightStart,
+    b06ProbeClosedForkRightAfterSixteenth] using
+      b06Probe_sixteen_resumed_lo b06ProbeHistory0EscapeRight
+        b06ProbeClosedRest
+
+theorem b06Probe_closed_fork_starts_closed :
+    b06ProbeClosed b06ProbeClosedForkLeftStart ∧
+    b06ProbeClosed b06ProbeClosedForkRightStart := by
+  have hcore : b06ProbeClosed b06ProbeCore := by
+    simp [b06ProbeClosed, b06ProbeCore, b06ProbeActiveTail,
+      b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
+      b06ProbeActiveEvent, b06ProbeActiveSeed, b06ProbeFirstArg,
+      b06ProbePayload, archiveFrame, towerZeroIteratorTail,
+      tower, A, B]
+  have hleft : b06ProbeClosed b06ProbeHistory0EscapeLeft := by
+    simp [b06ProbeClosed, b06ProbeHistory0EscapeLeft,
+      b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A, B]
+  have hright : b06ProbeClosed b06ProbeHistory0EscapeRight := by
+    simp [b06ProbeClosed, b06ProbeHistory0EscapeRight,
+      b06ProbeFirstArgEscaped, b06ProbeFirstArg, b06ProbePayload,
+      archiveFrame, tower, A, B]
+  exact ⟨
+    b06Probe_closed_applyLOArguments b06ProbeCore
+      (b06ProbeHistory0EscapeLeft :: b06ProbeClosedRest) hcore
+      (fun member hmember => by
+        simp only [List.mem_cons] at hmember
+        rcases hmember with heq | hmem
+        · simpa [heq] using hleft
+        · exact b06Probe_closed_rest_closed member hmem),
+    b06Probe_closed_applyLOArguments b06ProbeCore
+      (b06ProbeHistory0EscapeRight :: b06ProbeClosedRest) hcore
+      (fun member hmember => by
+        simp only [List.mem_cons] at hmember
+        rcases hmember with heq | hmem
+        · simpa [heq] using hright
+        · exact b06Probe_closed_rest_closed member hmem)⟩
+
+theorem b06Probe_closed_fork_outputs_closed :
+    b06ProbeClosed b06ProbeClosedForkLeftAfterSixteenth ∧
+    b06ProbeClosed b06ProbeClosedForkRightAfterSixteenth := by
+  have hstarts := b06Probe_closed_fork_starts_closed
+  exact ⟨
+    b06Probe_closed_loSteps b06Probe_closed_fork_left_sixteen_resumed_lo
+      hstarts.1,
+    b06Probe_closed_loSteps b06Probe_closed_fork_right_sixteen_resumed_lo
+      hstarts.2⟩
+
+theorem b06Probe_closed_baseline_closed :
+    b06ProbeClosed b06ProbeClosedBaseline := by
+  have hcore : b06ProbeClosed b06ProbeCore := by
+    simp [b06ProbeClosed, b06ProbeCore, b06ProbeActiveTail,
+      b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
+      b06ProbeActiveEvent, b06ProbeActiveSeed, b06ProbeFirstArg,
+      b06ProbePayload, archiveFrame, towerZeroIteratorTail,
+      tower, A, B]
+  have hhistory : b06ProbeClosed b06ProbeHistory0 := by
+    simp [b06ProbeClosed, b06ProbeHistory0, b06ProbeFirstArg,
+      b06ProbePayload, archiveFrame, tower, A, B]
+  exact b06Probe_closed_applyLOArguments b06ProbeCore
+    (b06ProbeHistory0 :: b06ProbeClosedRest) hcore
+    (fun member hmember => by
+      simp only [List.mem_cons] at hmember
+      rcases hmember with heq | hmem
+      · simpa [heq] using hhistory
+      · exact b06Probe_closed_rest_closed member hmem)
+
+theorem b06Probe_closed_fork_outputs_distinct :
+    b06ProbeClosedForkLeftAfterSixteenth ≠
+      b06ProbeClosedForkRightAfterSixteenth := by
+  decide
+
+theorem b06Probe_closed_baseline_reaches_left_fork :
+    Step b06ProbeClosedBaseline b06ProbeClosedForkLeftStart := by
+  have hHistory : Step b06ProbeHistory0 b06ProbeHistory0EscapeLeft := by
+    change Step
+      (app (app (app (app s s) (tower 0)) (archiveFrame 0))
+        b06ProbeFirstArg)
+      (app (app (app s (archiveFrame 0))
+        (app (tower 0) (archiveFrame 0))) b06ProbeFirstArg)
+    exact Step.left b06ProbeFirstArg (Step.root s (tower 0) (archiveFrame 0))
+  have hFirst := Step.right b06ProbeCore hHistory
+  have hAll := sStep_lift_over_apply_args hFirst b06ProbeClosedRest
+  simpa [b06ProbeClosedBaseline, b06ProbeClosedForkLeftStart,
+    applyLOArguments] using hAll
+
+theorem b06Probe_closed_baseline_reaches_right_fork :
+    Step b06ProbeClosedBaseline b06ProbeClosedForkRightStart := by
+  have hPayload :
+      Step b06ProbePayload
+        (app (app s (archiveFrame 0)) (app (tower 1) (archiveFrame 0))) := by
+    change Step (app (app (app s s) (tower 1)) (archiveFrame 0)) _
+    exact Step.root s (tower 1) (archiveFrame 0)
+  have hFirstArg :
+      Step b06ProbeFirstArg b06ProbeFirstArgEscaped := by
+    exact Step.right B hPayload
+  have hHistory : Step b06ProbeHistory0 b06ProbeHistory0EscapeRight := by
+    exact Step.right (app (tower 1) (archiveFrame 0)) hFirstArg
+  have hFirst := Step.right b06ProbeCore hHistory
+  have hAll := sStep_lift_over_apply_args hFirst b06ProbeClosedRest
+  simpa [b06ProbeClosedBaseline, b06ProbeClosedForkRightStart,
+    applyLOArguments] using hAll
+
+theorem b06Probe_closed_baseline_and_left_output_reachable :
+    Step b06ProbeClosedBaseline b06ProbeClosedForkLeftStart ∧
+    LOSteps b06ProbeClosedForkLeftStart
+      b06ProbeClosedForkLeftAfterSixteenth := by
+  exact ⟨b06Probe_closed_baseline_reaches_left_fork,
+    b06Probe_closed_fork_left_sixteen_resumed_lo⟩
+
+theorem b06Probe_closed_baseline_and_right_output_reachable :
+    Step b06ProbeClosedBaseline b06ProbeClosedForkRightStart ∧
+    LOSteps b06ProbeClosedForkRightStart
+      b06ProbeClosedForkRightAfterSixteenth := by
+  exact ⟨b06Probe_closed_baseline_reaches_right_fork,
+    b06Probe_closed_fork_right_sixteen_resumed_lo⟩
+
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
+#print axioms b06Probe_sixteen_resumed_lo
+#print axioms b06Probe_closed_fork_left_sixteen_resumed_lo
+#print axioms b06Probe_closed_fork_right_sixteen_resumed_lo
+#print axioms b06Probe_closed_fork_starts_closed
+#print axioms b06Probe_closed_fork_outputs_closed
+#print axioms b06Probe_closed_baseline_closed
+#print axioms b06Probe_closed_fork_outputs_distinct
+#print axioms b06Probe_closed_baseline_reaches_left_fork
+#print axioms b06Probe_closed_baseline_reaches_right_fork
+#print axioms b06Probe_closed_baseline_and_left_output_reachable
+#print axioms b06Probe_closed_baseline_and_right_output_reachable
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo

@@ -1,5 +1,29 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 follow-on — closed retained-history fork divergence — 2026-12-04
+
+Replaced the final passive hole in the level-zero retained-history probe with
+the closed normal-form term `S S S`. From the resulting 1,878-leaf closed
+baseline, two legal contextual contractions at `LLLLLLLLRL` and
+`LLLLLLLLRRR` yield closed fork states. Lean proves each fork has a 16-step
+strict-LO continuation; the closed outputs remain syntactically distinct and
+each has 2,603 leaves. `b06Probe_closed_baseline_closed`, both fork-step
+theorems, both 16-step path theorems, closedness preservation, and output
+distinctness were kernel checked locally. The path/closedness audits use only
+`[propext, Quot.sound]`; the distinctness and initial contextual steps are
+axiom-free; no `sorryAx` occurs. A focused pinned Rust replay independently
+reports both 16-step traces closed and distinct with the same leaf counts.
+The closed-state version of the broader suffix scan also completed all 75
+history-redex alternatives through 32 LO steps, with no early stop or first
+redex change; maximum sampled size was 3,635 leaves. It reproduced the two
+component-6 changes from 44 to 56 leaves. Targeted `rustfmt --check` passed,
+and the updated three-page LaTeX note compiled and was visually reviewed.
+This is a finite closed-term fork-and-continue witness, not an event detector,
+universal machine, or disproof of universality. Literature refresh and scope
+comparison: `LITERATURE_WATCH_2026-12-03.md`. Next fix a candidate regular
+observer and determine whether these reachable outputs alter its value.
+No Frontier15.
+
 ### B06 follow-on — resumed LO contracts re-entered frame — 2026-12-04
 
 Extended the two item-0 retained-history fork traces through resumed step 12.
@@ -226,7 +250,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; arbitrary-history interactions bounded) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, selected-path endpoint glue, fork-specific resumed LO traces through step 16, step-16 output distinctness, and the zero-based root-spine component-6 counts. New step declarations audit to `[propext, Quot.sound]`; step-16 output distinctness is axiom-free. Pinned local module compile exits 0. Pinned Rust scans all 75 redexes in the eight-item retained-history suffix of one level-zero endpoint; none exposes the passive marker as root head in 32 steps. This remains bounded, marker-hole evidence only. | Extend the two exact fork traces beyond resumed step 16 and continue checking whether outputs remain distinguishable, then specify a fixed regular observer on closed terms and study unrestricted reachability. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, and two 16-step LO continuations from a closed baseline. The closed outputs are distinct; step and distinctness audits contain only standard axioms or none. Pinned Lean module compile exits 0. The pinned Rust closed replay independently reports a 1,878-leaf closed baseline and distinct closed outputs of 2,603 leaves after each fork. The closed-state version of the suffix scan also completed 75 redex alternatives for 32 LO steps, with maximum 3,635 leaves. Literature comparison is refreshed in `LITERATURE_WATCH_2026-12-03.md`. | Specify a fixed regular observer and test its value on the closed baseline, forks, and continuations; distinguish observer reachability from mere syntactic divergence, then broaden the redex scan to the rest of the closed state. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

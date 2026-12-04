@@ -371,9 +371,25 @@ $(Bn)(Bn)(T_1n)$ before its saved arguments. Step 13 contracts the exposed
 $SSn(Bn)$ prefix, and step 14 contracts the resulting three-argument S call.
 Steps 15 and 16 continue the opened tower prefix. Lean proves the two fork
 outputs remain syntactically distinct after step 16.
-These exact
-finite paths retain a passive marker and do not define a closed observer or
-machine; they are evidence about history-sensitive continuation only.
+The finite 32-step scan above used a passive hole. We then replaced it by the
+closed normal-form suffix $SSS$ and rechecked these two exact alternatives.
+The resulting level-zero baseline is closed and has 1,878 leaves. Each
+history contraction is a legal contextual S step; the two closed fork terms
+then have the same respective 16-step strict-LO continuations. Both final
+terms are closed, syntactically distinct, and have 2,603 leaves. Lean proves
+closedness preservation along the LO paths and audits the paths to
+$[\mathrm{propext},\mathrm{Quot.sound}]$; the initial fork steps and final
+distinctness proof are axiom-free. An independent pinned Rust replay confirms
+the addresses, closedness, distinctness, and leaf counts. This is a finite
+closed-term divergence witness for these two choices, not a fixed regular
+observer, event detector, or universality result.
+The 75-redex scan was then rerun on this closed baseline across all eight
+history arguments. Every forced alternative stayed closed and completed 32
+LO steps; none changed the first resumed redex $L^{13}$ or stopped early. The
+largest sampled term had 3,635 leaves. Only the same two history-item-0
+alternatives changed root-spine component 6 after their first resumed step,
+from 44 to 56 leaves. This larger but still bounded scan concerns this
+particular endpoint, not all redexes in all reachable terms.
 
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.

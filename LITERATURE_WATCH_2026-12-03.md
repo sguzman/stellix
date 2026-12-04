@@ -1,5 +1,31 @@
 # Literature watch — 2026-12-03
 
+## Focused refresh for the closed B06 fork result — 2026-12-04
+
+A fresh search reopened the November 26 Forage409 announcement and its
+November 28 v2 update, including the exchange with Alexander/cstrawberry. The
+author describes fixed root-restarted finite tree-walking control for one
+construction and a stronger two-pass contextual tree transducer for the
+program-free CTS construction. The reply acknowledges that cstrawberry's
+selected-path theorem and unrestricted set-valued theorem are distinct
+results, and separates leaf-splitting updates from data-bearing duplication
+inside native S contractions. The post reports the same v2 package (202 Lean
+modules, 82-page monograph) already tracked here; no new source identity or
+independent verification was established in this search. These claims remain
+author-reported and do not adjudicate intrinsic fixed-strategy or unrestricted
+universality.
+
+Our new B06 result is narrower: from one explicitly closed level-zero term,
+two different unrestricted contextual contractions in retained history each
+have a verified 16-step strict-LO continuation to distinct closed outputs.
+This is compatible with both published controller-based constructions and
+does not establish an event detector, a valid simulation, or a false positive
+under any fixed regular observer. It is a concrete closed witness that the
+selected continuations of this B06 term depend on which legal history redex
+was contracted first.
+
+Sources: [Forage409 v2 announcement and exchange](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 source repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry project](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## Checkpoint refresh — 2026-12-04
 
 Rechecked the public Forage409/cstrawberry discussion and the official
