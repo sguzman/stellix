@@ -379,9 +379,19 @@ proves `B E R` contracts at its root without axioms, while
 `archiveQueue_S_control_call_not_root_redex` show `S E R` has only two spine
 arguments and is not a root redex (audits `[propext]`). These facts do not
 prove that the control call is the selected redex at the observed point, nor
-that the common 15-address prefix holds for arbitrary `q`. The next formal
-target is a general root-redex criterion for `q E R` based on the S-headed
-spine of `q`, followed by the common post-handoff macro itself.
+that the common 15-address prefix holds for arbitrary `q`.
+
+That local criterion is now proved. `archiveQueue_s_spine_lo_step` says any
+term whose head spine is `S` and has at least three arguments takes its LO
+step at the first three arguments, retaining the rest of the spine suffix.
+`archiveQueue_control_call_s_spine_step` specializes this: if `q` is
+S-headed and has at least one spine argument, then `q E R` has this local LO
+redex, with its location determined by the spine length. Both audit to
+`[propext, Classical.choice, Quot.sound]` and contain no `sorryAx` or
+`trustCompiler`. The theorem concerns the isolated call; establishing that
+the whole archive residual reaches and selects it is still open. The next
+formal target is the common post-handoff macro with arbitrary `q` and suffix,
+followed by its global address theorem.
 
 ## Reproduction
 

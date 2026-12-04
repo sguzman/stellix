@@ -487,6 +487,115 @@ theorem archiveQueue_zero_cell_control_handoff_next_lo (q : Tpl)
     (LOStep.root s x (app B a)) hargs
     (y :: r :: qCall :: g :: z :: w :: v :: suffix)
 
+theorem archiveQueue_spineHead_applyLOArguments (term : Tpl)
+    (suffix : List Tpl) :
+    spineHead (applyLOArguments term suffix) = spineHead term := by
+  induction suffix generalizing term with
+  | nil => rfl
+  | cons argument rest ih =>
+      simpa [applyLOArguments, spineHead] using ih (app term argument)
+
+theorem archiveQueue_spineArgs_applyLOArguments (term : Tpl)
+    (suffix : List Tpl) :
+    spineArgs (applyLOArguments term suffix) = spineArgs term ++ suffix := by
+  induction suffix generalizing term with
+  | nil => simp [applyLOArguments]
+  | cons argument rest ih =>
+      simpa [applyLOArguments, spineArgs, List.append_assoc] using
+        ih (app term argument)
+
+theorem archiveQueue_spine_reconstruct (term : Tpl) :
+    applyLOArguments (spineHead term) (spineArgs term) = term := by
+  induction term with
+  | s => rfl
+  | hole _ => rfl
+  | app left right ih =>
+      simp only [spineHead, spineArgs]
+      rw [← applyLOArguments_append]
+      simp [applyLOArguments, ih]
+
+theorem archiveQueue_lo_step_lift_suffix {a b : Tpl}
+    (hstep : LOStep a b) (hargs : 3 ≤ (spineArgs a).length)
+    (suffix : List Tpl) :
+    LOStep (applyLOArguments a suffix) (applyLOArguments b suffix) := by
+  induction suffix generalizing a b with
+  | nil => simpa [applyLOArguments] using hstep
+  | cons argument rest ih =>
+      have hstep' : LOStep (app a argument) (app b argument) := by
+        apply LOStep.left argument
+        · exact appended_term_not_root_redex hargs
+        · exact hstep
+      have hargs' : 3 ≤ (spineArgs (app a argument)).length := by
+        simp [spineArgs]
+        omega
+      simpa [applyLOArguments] using ih hstep' hargs'
+
+/-- Any term with an S-headed application spine of at least three arguments
+has its leftmost-outermost contraction at the first three arguments of that
+spine, with the remaining suffix carried along. This identifies the local
+redex selected inside a saturated control call; it does not locate that call
+inside a larger configuration. -/
+theorem archiveQueue_s_spine_lo_step (term : Tpl)
+    (hhead : spineHead term = s)
+    (hargs : 3 ≤ (spineArgs term).length) :
+    ∃ x y z suffix,
+      term = applyLOArguments (app (app (app s x) y) z) suffix ∧
+      LOStep term
+        (applyLOArguments (app (app x z) (app y z)) suffix) := by
+  have hreconstruct : term = applyLOArguments (spineHead term) (spineArgs term) :=
+    archiveQueue_spine_reconstruct term |>.symm
+  cases hspine : spineArgs term with
+  | nil => simp [hspine] at hargs
+  | cons x tail =>
+      cases tail with
+      | nil => simp [hspine] at hargs
+      | cons y tail =>
+          cases tail with
+          | nil => simp [hspine] at hargs
+          | cons z suffix =>
+              have hterm :
+                  term = applyLOArguments (app (app (app s x) y) z) suffix := by
+                calc
+                  term = applyLOArguments (spineHead term) (spineArgs term) := hreconstruct
+                  _ = applyLOArguments s (x :: y :: z :: suffix) := by
+                    rw [hhead, hspine]
+                  _ = applyLOArguments (app (app (app s x) y) z) suffix := rfl
+              refine ⟨x, y, z, suffix, hterm, ?_⟩
+              have hprefix :
+                  3 ≤ (spineArgs (app (app (app s x) y) z)).length := by
+                simp [spineArgs]
+              have hroot : LOStep
+                  (applyLOArguments (app (app (app s x) y) z) suffix)
+                  (applyLOArguments (app (app x z) (app y z)) suffix) :=
+                archiveQueue_lo_step_lift_suffix (LOStep.root x y z) hprefix suffix
+              simpa [hterm] using hroot
+
+/-- Applying two arguments to any S-headed control with at least one stored
+spine argument exposes an S redex somewhere along that control's left spine.
+The location is determined by the control's spine length; whether this local
+redex is globally selected depends on the enclosing configuration. -/
+theorem archiveQueue_control_call_s_spine_step (q e r : Tpl)
+    (hhead : spineHead q = s)
+    (hargs : 1 ≤ (spineArgs q).length) :
+    ∃ x y z suffix,
+      applyLOArguments q [e, r] =
+        applyLOArguments (app (app (app s x) y) z) suffix ∧
+      LOStep (applyLOArguments q [e, r])
+        (applyLOArguments (app (app x z) (app y z)) suffix) := by
+  have hcallHead : spineHead (applyLOArguments q [e, r]) = s := by
+    rw [archiveQueue_spineHead_applyLOArguments]
+    exact hhead
+  have hcallArgs :
+      (spineArgs (applyLOArguments q [e, r])).length =
+        (spineArgs q).length + 2 := by
+    rw [archiveQueue_spineArgs_applyLOArguments]
+    simp
+  have hcallEnough : 3 ≤ (spineArgs (applyLOArguments q [e, r])).length := by
+    rw [hcallArgs]
+    omega
+  exact archiveQueue_s_spine_lo_step
+    (applyLOArguments q [e, r]) hcallHead hcallEnough
+
 /-- Once a control call is reached, the bounded address probe's first split
 has a local arity explanation: `B = S S` supplies the third argument needed
 for a root contraction, while bare `S` with two arguments does not. This is
@@ -1389,6 +1498,8 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveQueue_zero_cell_unfold_lo
 #print axioms archiveQueue_zero_cell_control_handoff_lo
 #print axioms archiveQueue_zero_cell_control_handoff_next_lo
+#print axioms archiveQueue_s_spine_lo_step
+#print axioms archiveQueue_control_call_s_spine_step
 #print axioms archiveQueue_B_control_call_root_lo
 #print axioms archiveQueue_S_control_call_spine_arity
 #print axioms archiveQueue_S_control_call_not_root_redex
