@@ -55,6 +55,16 @@ to `[propext, Quot.sound]` without `Classical.choice` or `sorryAx`. Next
 instantiate it for zero, one, and two stored control arguments and test the
 resulting shapes for recurrence.
 
+The cached Rust replay now reconstructs the exact 15-step endpoint spine and
+asserts the selected redex and contractum for all 781 controls with leading
+`S` arity 0--4 and arguments from `{S,B,T0,T1,v}`. The maximum term was 2,352
+leaves under the 250,000 cap; targeted `rustfmt --check` and the pinned release
+example passed. Within each arity class the next 16 addresses agree; the
+first split from `q=S` is at step 16 for positive arities, at address depth
+`13 + arity`. This is bounded trace evidence only. Next instantiate the Lean
+endpoint theorem for arities 0/1/2, then test whether the exact residuals
+return to any usable dispatcher shape.
+
 ### B06 follow-on — quantified 15-step control prefix — 2026-12-04
 
 Extended the arbitrary-control Lean path to 15 strict-LO contractions for all

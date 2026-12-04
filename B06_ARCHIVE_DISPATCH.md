@@ -473,6 +473,17 @@ path and residual, with the same axiom audit and no `sorryAx`. Next instantiate
 this endpoint theorem for zero, one, and two stored control arguments, then
 inspect whether any class returns to a stable dispatcher shape.
 
+The cached Rust replay now builds the same endpoint spine for 781 controls
+with leading `S` arities 0--4 and arguments from `{S,B,T0,T1,v}`. At the
+16th post-handoff step it asserts the actual selected redex equals the first
+three stored-plus-incoming spine arguments and that the exact contractum
+retains the remaining spine. All assertions passed; maximum size was 2,352
+leaves under a 250,000 cap. The first address split from `q=S` occurs at step
+16 for each positive arity, at depth `13 + arity`; this bounded address
+pattern is not an output decoder or recurrence. Targeted formatting and the
+pinned release example passed. Next specialize the Lean endpoint theorem for
+arities zero, one, and two and test the resulting residuals for re-entry.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib

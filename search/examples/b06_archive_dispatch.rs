@@ -1210,13 +1210,74 @@ fn zero_cell_spine_arity_probe() {
         let dispatcher_x = app(b(), q.clone());
         let y = app(tower(1), dispatcher_x.clone());
         let a = app(b(), dispatcher_x.clone());
-        let zero_cell = apply(tower(0), [a, y]);
-        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let zero_cell = apply(tower(0), [a.clone(), y.clone()]);
+        let start = apply(
+            queue_dispatch_term(q.clone(), zero_cell.clone()),
+            suffix.clone(),
+        );
         let mut state = reduce_exactly(start, 16);
+        // Build the exact arbitrary-control endpoint spine from the Lean
+        // theorem: stored q arguments, then generated call arguments/history.
+        let p = app(b(), a.clone());
+        let u = apply(dispatcher_x.clone(), [p.clone(), y.clone()]);
+        let v1 = apply(tower(0), [dispatcher_x.clone(), u.clone()]);
+        let uy = apply(a.clone(), [y.clone(), u.clone()]);
+        let q_uv1 = apply(q.clone(), [u.clone(), v1.clone()]);
+        let q_py = apply(q.clone(), [p.clone(), y.clone()]);
+        let py = apply(a.clone(), [y.clone(), q_py.clone()]);
+        let v2 = apply(tower(0), [dispatcher_x.clone(), q_py.clone()]);
+        let qv2 = apply(q.clone(), [q_py, v2.clone()]);
+        let e = apply(a.clone(), [app(b(), a.clone()), y.clone()]);
+        let r = apply(tower(0), [dispatcher_x.clone(), e.clone()]);
+        let q_call = apply(q.clone(), [e.clone(), r.clone()]);
+        let g = apply(a.clone(), [y.clone(), e]);
+        let z = apply(tower(0), [dispatcher_x.clone(), zero_cell.clone()]);
+        let w = apply(q.clone(), [zero_cell.clone(), z.clone()]);
+        let v = apply(dispatcher_x, [y.clone(), zero_cell]);
+        let mut endpoint_spine = spine_arguments(&q).into_iter().cloned().collect::<Vec<_>>();
+        endpoint_spine.extend([
+            p,
+            y.clone(),
+            v2,
+            qv2,
+            py,
+            v1,
+            q_uv1,
+            uy,
+            r,
+            q_call,
+            g,
+            z,
+            w,
+            v,
+        ]);
+        endpoint_spine.extend(suffix.clone());
         let mut addresses = Vec::with_capacity(16);
         for _ in 0..16 {
             let (next, address) =
                 lo_step_with_address(&state).expect("spine-arity control path remains reducible");
+            if addresses.len() == 15 {
+                assert_eq!(
+                    state,
+                    apply(Expr::S, endpoint_spine.clone()),
+                    "15-step control endpoint is the expected left spine q={name}"
+                );
+                let expected_redex = apply(Expr::S, endpoint_spine[..3].iter().cloned());
+                assert_eq!(
+                    at_address(&state, &address),
+                    &expected_redex,
+                    "exact redex operands are the first three stored/incoming spine arguments q={name}"
+                );
+                let contracted = app(
+                    app(endpoint_spine[0].clone(), endpoint_spine[2].clone()),
+                    app(endpoint_spine[1].clone(), endpoint_spine[2].clone()),
+                );
+                let expected_next = apply(contracted, endpoint_spine[3..].iter().cloned());
+                assert_eq!(
+                    next, expected_next,
+                    "exact S contractum retains the rest of the endpoint spine q={name}"
+                );
+            }
             state = next;
             let size = leaves(&state);
             assert!(size <= 250_000, "spine-arity leaf cap q={name}");

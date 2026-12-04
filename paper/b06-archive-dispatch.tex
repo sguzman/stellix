@@ -203,7 +203,12 @@ composes the explicit split with the arbitrary-control 15-step prefix and
 proves the exact 16-step endpoint. Its audit is
 $[\mathrm{propext},\mathrm{Quot.sound}]$, without
 $\mathrm{Classical.choice}$; specializing its split to the three small
-control arities remains the next step.
+control arities remains the next step. A cached Rust replay asserts the exact
+endpoint spine, selected redex operands, and retained contractum suffix for
+781 controls with leading S arity zero through four, over the terminal set
+$\{S,B,T_0,T_1,v\}$. The largest term has 2,352 leaves under a 250,000 cap.
+This finite replay confirms the formulas on that sample; it does not establish
+a recurrence or readout.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
