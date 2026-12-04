@@ -1800,10 +1800,11 @@ fn zero_cell_tower_pair_j_gt_one_probe() {
 /// for several outer B-prefix depths.
 fn zero_cell_tower_pair_terminal_macro_probe() {
     let suffix = vec![tower(0), Expr::Var(12)];
-    for i in 0..=8 {
+    for i in 0..=32 {
         let base = apply(Expr::S, [tower(i), tower(1)]);
         let expected_steps = 8 * i + 10;
-        for outer_depth in 2..=4 {
+        let depths: Vec<usize> = if i <= 8 { (2..=4).collect() } else { vec![2] };
+        for outer_depth in depths {
             let q = b_iter(outer_depth, base.clone());
             let x = app(b(), q.clone());
             let a = app(b(), x.clone());
@@ -1839,6 +1840,60 @@ fn zero_cell_tower_pair_terminal_macro_probe() {
                 leaves(&state),
             );
         }
+    }
+}
+
+fn terminal_macro_internal_trace_probe() {
+    let expected_addresses = [
+        vec![
+            "LLL", "LL", "LLLL", "LLL", "LLLL", "LLL", "LLLLLL", "LLLLLLL", "LLLLLLL", "LLLLLL",
+        ],
+        vec![
+            "LLL",
+            "LL",
+            "LLLL",
+            "LLL",
+            "LLLL",
+            "LLL",
+            "LLLLLL",
+            "LLLLLLL",
+            "LLLLLL",
+            "LLLLLLL",
+            "LLLLLL",
+            "LLLLLLLL",
+            "LLLLLLL",
+            "LLLLLLLL",
+            "LLLLLLL",
+            "LLLLLLLLLL",
+            "LLLLLLLLLL",
+            "LLLLLLLLL",
+        ],
+    ];
+    for i in 0..=1 {
+        let base = apply(Expr::S, [tower(i), tower(1)]);
+        let q = b_iter(2, base.clone());
+        let x = app(b(), q.clone());
+        let a = app(b(), x.clone());
+        let y = app(tower(1), x.clone());
+        let cell = apply(app(base.clone(), a.clone()), [y.clone()]);
+        let mut state = apply(
+            queue_dispatch_term(q.clone(), cell),
+            vec![tower(0), Expr::Var(12)],
+        );
+        let mut addresses = Vec::new();
+        for _ in 0..(8 * i + 10) {
+            let (next, address) = lo_step_with_address(&state).expect("terminal trace continues");
+            addresses.push(address);
+            state = next;
+        }
+        assert_eq!(
+            addresses,
+            expected_addresses[i]
+                .iter()
+                .map(|s| s.to_string())
+                .collect::<Vec<_>>()
+        );
+        println!("terminal_macro_internal_trace\ti={i}\tsteps={}\tall_left_spine=true\taddresses={addresses:?}", addresses.len());
     }
 }
 
@@ -2149,6 +2204,7 @@ fn main() {
     zero_cell_tower_pair_j1_extension_probe();
     zero_cell_tower_pair_j_gt_one_probe();
     zero_cell_tower_pair_terminal_macro_probe();
+    terminal_macro_internal_trace_probe();
     zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);

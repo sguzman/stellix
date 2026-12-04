@@ -121,3 +121,17 @@ local work while keeping the external claims explicitly unaudited. No public
 solution submission or prize claim follows from this evidence. Lemora's local
 B02 work remains a distinct strict-leftmost-outermost route and must not be
 presented as a confirmation or refutation of these claims.
+
+## Source and scope recheck — 2026-12-04
+
+`git ls-remote` again returned the same two repository heads listed above.
+The current Forage409 community thread still presents v2 as a fixed-controller
+selected-path construction and distinguishes it from unrestricted reduction;
+the cstrawberry project account still describes its selected controller and
+separate multiway result. The official challenge page remains open and does
+not announce an adjudication. No complete source rebuild was performed in this
+recheck, so theorem correctness and challenge acceptance remain unverified.
+See the dated literature-watch entry for links and exact source pins. A01
+already supplies a different all-index strict-LO selector theorem in
+`A01Selector.lean`; the external claims neither establish nor refute that
+local result.

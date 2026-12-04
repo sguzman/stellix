@@ -622,3 +622,21 @@ on i with arbitrary suffix, and compose it with the formal 32-step start
 endpoint. Then test whether any other fixed cell reaches a contrasting
 continuation. The full Rust reproduction command is the one in the preceding
 section; its successful output for this run is `/tmp/b06-terminal-macro.log`.
+
+## Terminal trace extension — 2026-12-04
+
+The targeted Rust replay extends the terminal formula through `i=32`. For
+outer control `B²q₀`, `q₀=S T_i T_1`, and the base cell `q₀ A Y`, every case
+`0≤i≤32` returned at exactly `8i+10` strict-LO contractions, with exact tree
+assertions for `q'=Bq` and the rebuilt active cell. The existing depth check
+also covers `B³q₀` and `B⁴q₀` for `i≤8`; all 51 cases stayed below the
+250,000-leaf cap, and the largest reported state had 43,257 leaves at `i=32`.
+The experiment now asserts the full selected-redex address sequence for
+`i=0` and `i=1` (10 and 18 contractions respectively); each address is on
+the left spine. This supports a possible eight-contraction layer recurrence,
+but the intermediate trees have not yet been related by a Lean induction.
+It remains finite Rust evidence, not an all-index terminal theorem.
+
+The command remains the pinned release example shown above. Its captured
+output for this run is `/tmp/b06-terminal-extension.log`; targeted
+`rustfmt --check` and the complete example replay passed locally.

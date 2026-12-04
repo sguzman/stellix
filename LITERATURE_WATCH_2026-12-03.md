@@ -304,3 +304,15 @@ until a satisfactory solution is achieved. This is prior-art/scope context,
 not evidence for the new B06 selected-LO observations.
 
 Sources: [Forage409 community thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).
+
+## Source-identity recheck — 2026-12-04
+
+This continuation re-ran `git ls-remote` for the two competing repositories.
+Forage409 remains at `fd31dfb0f018e41fef08f6d5ddef6344a10d29b1`, and
+cstrawberry remains at `47edfaa400209dee85837e032dec0620915004e5`; neither
+source identity changed. A focused web search again surfaced the Forage409
+v2 thread and the cstrawberry fixed-controller account, with no independently
+verified intrinsic-S construction or sponsor decision. These claims remain
+potential solutions under externally selected computation models and are not
+independently replayed by Lemora. A01's existing all-index selector theorem
+is separate and fixed-strategy; no new A01 claim is inferred from these pages.
