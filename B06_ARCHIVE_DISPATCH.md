@@ -465,10 +465,13 @@ The local transition is split explicitly by small stored-spine arity in
 the first three incoming arguments; one stored argument uses that argument
 and the next two incoming arguments; two stored arguments use both stored
 arguments and the first incoming one. Each theorem audits to
-`[propext, Quot.sound]` without `Classical.choice` or `sorryAx`. They are
-local equations, not yet composed with the B06 15-step endpoint. The next
-step is to derive the exact endpoint residuals and inspect whether any control
-class returns to a stable dispatcher shape.
+`[propext, Quot.sound]` without `Classical.choice` or `sorryAx`.
+`archiveQueue_control_post_handoff_fifteen_exact_next_lo` composes the exact
+rule with the 15-step B06 prefix: when the combined spine list is explicitly
+split into its first three arguments and rest, it proves the exact 16-step
+path and residual, with the same axiom audit and no `sorryAx`. Next instantiate
+this endpoint theorem for zero, one, and two stored control arguments, then
+inspect whether any class returns to a stable dispatcher shape.
 
 ## Reproduction
 

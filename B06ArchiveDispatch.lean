@@ -1341,6 +1341,79 @@ theorem archiveQueue_control_post_handoff_fifteen_next_spine_lo
     exact loSteps_trans h15 (LOSteps.next hselected (LOSteps.refl _))
 
 #print axioms archiveQueue_control_post_handoff_fifteen_next_spine_lo
+
+/-- Composes the arbitrary-control 15-step prefix with the exact next S-spine
+contraction whenever the combined stored and incoming arguments are supplied
+as an explicit three-argument split. This is the exact endpoint transition
+schema; the arity lemmas above instantiate its local redex rule. -/
+theorem archiveQueue_control_post_handoff_fifteen_exact_next_lo
+    (q : Tpl) (suffix : List Tpl) (xArg yArg zArg : Tpl)
+    (rest : List Tpl) (hhead : spineHead q = s) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let qUV1 := app (app q u) v1
+    let qpy := app (app q p) y
+    let py := app (app a y) qpy
+    let v2 := app (app (tower 0) x) qpy
+    let qv2 := app (app q qpy) v2
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+    spineArgs q ++ tailArgs = xArg :: yArg :: zArg :: rest →
+    LOSteps (applyLOArguments eNext hist)
+      (applyLOArguments (app (app xArg zArg) (app yArg zArg)) rest) := by
+  dsimp only
+  intro hargs
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let qUV1 := app (app q u) v1
+  let qpy := app (app q p) y
+  let py := app (app a y) qpy
+  let v2 := app (app (tower 0) x) qpy
+  let qv2 := app (app q qpy) v2
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  let tailArgs := [p, y, v2, qv2, py, v1, qUV1, uy] ++ hist
+  have h15 := archiveQueue_control_post_handoff_fifteen_lo q suffix
+  have hselected := archiveQueue_s_control_application_exact_lo
+    q tailArgs xArg yArg zArg rest hhead hargs
+  have hstate :
+      applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist) = applyLOArguments q tailArgs := rfl
+  have hselected' : LOStep
+      (applyLOArguments (app (app qpy v2) qv2)
+        (py :: v1 :: qUV1 :: uy :: hist))
+      (applyLOArguments (app (app xArg zArg) (app yArg zArg)) rest) := by
+    simpa [hstate] using hselected
+  exact loSteps_trans h15 (LOSteps.next hselected' (LOSteps.refl _))
+
+#print axioms archiveQueue_control_post_handoff_fifteen_exact_next_lo
 /-- Applying two arguments to any S-headed control with at least one stored
 spine argument exposes an S redex somewhere along that control's left spine.
 The location is determined by the control's spine length; whether this local

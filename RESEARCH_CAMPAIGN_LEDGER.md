@@ -47,8 +47,13 @@ The schema has exact specializations for zero, one, and two stored arguments
 (`archiveQueue_s_control_arity_{zero,one,two}_lo`), all with the same axiom
 audit and no `Classical.choice`/`sorryAx`. These locate how the first three
 redex operands draw from stored versus incoming arguments. They remain local
-application facts; next compose them with the 15-step endpoint and test the
-resulting residual shape for recurrence.
+application facts. The new composition
+`archiveQueue_control_post_handoff_fifteen_exact_next_lo` combines the
+arbitrary-control 15-step prefix with that exact rule, under an explicit split
+of `spineArgs q ++ tailArgs`; it proves the exact 16-step residual and audits
+to `[propext, Quot.sound]` without `Classical.choice` or `sorryAx`. Next
+instantiate it for zero, one, and two stored control arguments and test the
+resulting shapes for recurrence.
 
 ### B06 follow-on — quantified 15-step control prefix — 2026-12-04
 

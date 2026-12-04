@@ -197,8 +197,13 @@ explicit theorems audit to $[\mathrm{propext},\mathrm{Quot.sound}]$, without
 $\mathrm{Classical.choice}$. This exposes a deterministic one-step schema;
 instantiating it into a repeated machine transition remains open. Exact cases
 for zero, one, and two stored arguments show how those operands are drawn from
-the incoming list; these local equations are not yet composed with the B06
-15-step endpoint.
+the incoming list. The theorem
+\texttt{archiveQueue\_control\_post\_handoff\_fifteen\_exact\_next\_lo}
+composes the explicit split with the arbitrary-control 15-step prefix and
+proves the exact 16-step endpoint. Its audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$, without
+$\mathrm{Classical.choice}$; specializing its split to the three small
+control arities remains the next step.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
