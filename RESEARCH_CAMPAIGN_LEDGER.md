@@ -34,13 +34,13 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 
 After `archiveQueue_zero_cell_control_handoff_next_lo` (checkpoint
 `51aac34007dcf0cc5f14fcef156d3d986a50cd57`), a new bounded Rust trace follows
-16 additional strict-LO contractions from the 16-step handoff for six
-controls: `S`, `B`, `B T_0`, `B T_1`, a variable, and the redex `S S S S`.
-All six runs share the first 15 selected redex addresses and diverge at the
-16th; each reaches the 16-step horizon and stays below the 250,000-leaf cap
-(largest sampled term: 1,020 leaves). This is address agreement on six
-instances only, not proof of equal residuals or uniform behavior for arbitrary
-controls. The release example passes in pinned `.#search` using the existing
+16 additional strict-LO contractions from the 16-step handoff for 13
+controls: `S`, `B`, `B T_0`, `B T_1`, a variable, `S S S S`, `T_0`, `T_2`,
+`T_3`, `S S B S`, `S B S B`, `S B B T_1`, and `B (B T_2)`. All 13 runs share
+the first 15 selected redex addresses and diverge at the 16th; each reaches the
+16-step horizon and stays below the 250,000-leaf cap (largest sampled term:
+1,292 leaves). This is address agreement on 13 instances only, not proof of
+equal residuals or uniform behavior for arbitrary controls. The release example passes in pinned `.#search` using the existing
 `.workspace/b06-rust-target` cache. Next, use hypothesis-directed counterexample
 controls to challenge a generic 15-step prefix, then attempt its exact Lean
 statement and characterize the first control-sensitive residual. No

@@ -322,15 +322,16 @@ prefix only; it does not identify a zero/readout signal or show a machine
 transition.
 
 An additional Rust probe starts from the same zero-cell dispatcher input and
-follows 16 contractions beyond the 16-step control handoff for six controls:
-`S`, `B`, `B T_0`, `B T_1`, a variable, and the redex `S S S S`. Their next
-15 strict-LO redex addresses agree:
+follows 16 contractions beyond the 16-step control handoff for 13 controls:
+`S`, `B`, `B T_0`, `B T_1`, a variable, `S S S S`, `T_0`, `T_2`, `T_3`,
+`S S B S`, `S B S B`, `S B B T_1`, and `B (B T_2)`. Their next 15 strict-LO
+redex addresses agree:
 `L^8,L^9,L^8,L^10,L^9,L^10,L^9,L^12,L^11,L^12,L^11,L^13,L^12,L^13,L^12`;
-the 16th address differs across controls. The largest sampled term has 1,020 leaves, well below the 250,000 cap, and
-each trace reaches all 16 steps. This is evidence about selected redex
-positions for these six inputs, not a proof that the residual trees agree or
-that arbitrary controls share the prefix. The next formal target is an
-arbitrary-control 15-step macro, followed by an exact account of its first
+the 16th address differs across controls. All traces reach the 16-step horizon;
+the largest sampled term has 1,292 leaves, below the 250,000 cap. This is
+evidence about selected redex positions for these 13 inputs, not a proof that
+the residual trees agree or that arbitrary controls share the prefix. The
+next formal target is an arbitrary-control 15-step macro, followed by an exact account of its first
 control-sensitive residual; counterexample search should challenge the
 arbitrary-control hypothesis before investing in a full proof.
 

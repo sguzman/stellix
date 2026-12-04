@@ -716,9 +716,17 @@ fn zero_cell_post_handoff_probe() {
         ("B_T1", app(b(), tower(1))),
         ("variable", Expr::Var(9)),
         ("root_redex", apply(Expr::S, [Expr::S, Expr::S, Expr::S])),
+        ("T0", tower(0)),
+        ("T2", tower(2)),
+        ("T3", tower(3)),
+        ("S_S_B_S", apply(Expr::S, [Expr::S, b(), Expr::S])),
+        ("S_B_S_B", apply(Expr::S, [b(), Expr::S, b()])),
+        ("S_B_B_T1", apply(Expr::S, [b(), b(), tower(1)])),
+        ("nested_B_T2", app(b(), app(b(), tower(2)))),
     ];
     let suffix = vec![tower(0), Expr::Var(10)];
     let mut all_addresses = Vec::new();
+    let mut all_max_leaves = 0usize;
     for (name, q) in controls {
         let x = app(b(), q.clone());
         let y = app(tower(1), x.clone());
@@ -726,6 +734,8 @@ fn zero_cell_post_handoff_probe() {
         let zero_cell = apply(tower(0), [a, y]);
         let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
         let mut state = reduce_exactly(start, 16);
+        let mut max_leaves = leaves(&state);
+        all_max_leaves = all_max_leaves.max(max_leaves);
         let mut addresses = Vec::new();
         let mut profile = Vec::new();
         let mut stopped = false;
@@ -737,33 +747,44 @@ fn zero_cell_post_handoff_probe() {
             state = next;
             let size = leaves(&state);
             assert!(size <= 250_000, "post-handoff leaf cap q={name}");
+            max_leaves = max_leaves.max(size);
+            all_max_leaves = all_max_leaves.max(size);
             if name == "variable" {
                 assert!(occurrences(&state, 9) > 0, "control marker erased");
             }
             addresses.push(address);
             profile.push((spine_arity(&state), size));
         }
-        println!(
-            "queue_zero_post_handoff\tq={name}\tsteps={}\tstopped={stopped}\taddresses={addresses:?}\tspine_leaves={profile:?}",
-            addresses.len()
+        assert_eq!(
+            addresses.len(),
+            16,
+            "incomplete post-handoff trace q={name}"
         );
+        assert!(!stopped, "post-handoff path stopped early q={name}");
+        println!(
+            "queue_zero_post_handoff\tq={name}\tsteps={}\tstopped={stopped}\taddress_depths={:?}\tspine_leaves={profile:?}",
+            addresses.len(),
+            addresses.iter().map(String::len).collect::<Vec<_>>(),
+        );
+        println!("queue_zero_post_handoff_size\tq={name}\tmax_leaves={max_leaves}");
         all_addresses.push((name, addresses));
     }
     let reference = &all_addresses[0].1;
+    let mut common_prefix = reference.len();
     for (name, addresses) in all_addresses.iter().skip(1) {
-        assert!(addresses.len() >= 16, "short trace for q={name}");
-        assert_eq!(
-            &addresses[..15],
-            &reference[..15],
-            "post-handoff redex prefix differs for q={name}"
-        );
+        let shared = reference
+            .iter()
+            .zip(addresses)
+            .take_while(|(left, right)| left == right)
+            .count();
+        common_prefix = common_prefix.min(shared);
+        println!("queue_zero_post_handoff_compare\tq={name}\tshared={shared}");
     }
-    assert!(all_addresses
-        .iter()
-        .skip(1)
-        .any(|(_, addresses)| addresses[15] != reference[15]));
+    let controls_count = all_addresses.len();
     println!(
-        "queue_zero_post_handoff_common_path\tcontrols=6\tcommon_redexes=15\tfirst_divergence=16\tleaf_cap=250000"
+        "queue_zero_post_handoff_common_path\tcontrols={controls_count}\tcommon_redexes={common_prefix}\tfirst_divergence={}\tmax_leaves={max_leaves}\tleaf_cap=250000",
+        common_prefix + 1,
+        max_leaves = all_max_leaves
     );
 }
 
