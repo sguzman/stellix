@@ -1910,6 +1910,20 @@ fn canonicalize_terminal_stage(term: &Expr, labels: &[(Expr, u8)]) -> Expr {
     }
 }
 
+fn render_lean_tpl(term: &Expr) -> String {
+    match term {
+        Expr::S => "s".to_string(),
+        Expr::Var(index) => format!("hole {index}"),
+        Expr::App(left, right) => {
+            format!(
+                "app ({}) ({})",
+                render_lean_tpl(left),
+                render_lean_tpl(right)
+            )
+        }
+    }
+}
+
 /// Compare the internal state after stripping each predicted eight-step
 /// tower layer. A mismatch refutes only this particular state abstraction;
 /// a richer history invariant may still close the induction.
@@ -1959,6 +1973,31 @@ fn terminal_macro_stage_recurrence_probe() {
             );
         }
         let canonical_spine = spine_argument_leaf_counts(&canonical);
+        if i == 2 {
+            let args = spine_arguments(&canonical);
+            let head = {
+                let mut cursor = &canonical;
+                while let Expr::App(left, _) = cursor {
+                    cursor = left;
+                }
+                cursor
+            };
+            println!("terminal_stage_head_lean={}", render_lean_tpl(head));
+            println!(
+                "terminal_stage_prefix_lean={:?}",
+                args[..7]
+                    .iter()
+                    .map(|arg| render_lean_tpl(arg))
+                    .collect::<Vec<_>>()
+            );
+            println!(
+                "terminal_stage_suffix_lean={:?}",
+                args[args.len() - 6..]
+                    .iter()
+                    .map(|arg| render_lean_tpl(arg))
+                    .collect::<Vec<_>>()
+            );
+        }
         canonical_stages.push(canonical.clone());
         println!(
             "terminal_macro_stage_recurrence\ti={i}\tsteps={}\tsame_as_i0={same_as_zero}\tcanonical_leaves={}\tcanonical_spine_arity={}\tstate_leaves={}",
