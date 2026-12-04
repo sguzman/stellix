@@ -344,3 +344,18 @@ intrinsic strict-LO target or the scope of the B06 cycle theorem.
 
 Sources: [official challenge guidelines](https://www.combinatorprize.org/),
 [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4).
+
+## A00/A01 resume recheck — 2026-12-04
+
+A new focused search again surfaced the Forage409 v2 announcement and the
+official challenge page, but no independent fixed-reduction construction or
+new adjudication. The v2 post continues to claim TM and cyclic-tag simulation
+under a fixed root-restarted selector, alongside distinct finite-algebra and
+unrestricted-reduction results. This overlaps the broad challenge objective
+but does not establish A01's strict-LO selector or the active B06 queue path;
+neither competing Lean suite was rebuilt in this check. The repository heads
+remain at the pins recorded in `A00_PRIOR_ART_RECONCILIATION.md`. Continue
+local B06 recurrence formalization; revisit competitor sources only if their
+source identity or theorem scope changes.
+
+Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge page](https://www.combinatorprize.org/).

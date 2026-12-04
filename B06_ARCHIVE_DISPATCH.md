@@ -46,6 +46,35 @@ timing formula. Largest sampled state: 48,549 leaves. This is a repeatable
 counter-like growth orbit with retained garbage; it still has no conditional
 data operation or universal-machine simulation.
 
+## Unrestricted contextual rewrite leaves the canonical cell family — 2026-12-04
+
+For a canonical dispatcher state, write `X=Bq`, `A=BX`, and `Y=T_1 X`; its
+active cell is `X A Y`. The subterm `X A` is itself an S-redex because
+`X=(S S)q`. Contracting that redex in its context gives
+
+```text
+X A Y  ->  (S A) (q A) Y.
+```
+
+The full dispatcher has this redex at address `RL` when there is no caller
+suffix: the outer `R` enters the cell and `L` selects `X A`. A suffix of
+length `r` adds `r` left turns, giving address `L^r RL`. The rewrite leaves
+the dispatcher's outer `S S X Y` prefix and caller suffix unchanged. Lean
+proves the contextual step for arbitrary `q` and suffix, and proves the new cell is not
+`archiveQueueCanonicalCell q'` for any `q'`: its left-spine arity is 3,
+whereas every canonical cell has arity 4. The theorem audit is
+`[propext, Quot.sound]`, with no `sorryAx`. A focused Rust replay checks six
+control terms and suffix lengths zero through three (24 cases), including
+the address shift, exact contractum, preserved control/suffix, and arity
+change.
+
+This is a precise non-closure result for the strict canonical-cell grammar
+under arbitrary contextual reduction. It is not a disproof of the selected
+leftmost-outermost orbit (which does not choose this redex at that state), of
+a grammar that includes the escaped state, or of U1/U2 universality. Next
+derive the selected-LO cycle-length recurrence, then test further
+relayed-payload dispatch and zero-history alternate reductions.
+
 ## Construction
 
 Let `B = S S`, `T_0 = S B B`, and `T_(n+1) = B T_n`. The exact root redex

@@ -1,5 +1,32 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 follow-on — arbitrary contextual rewrite leaves canonical family — 2026-12-04
+
+`B06ArchiveDispatch.lean` proves `archiveQueue_canonical_config_alternate_step`:
+from any canonical queue dispatcher, the active cell has a legal contextual
+redex at address `RL`. Contracting its internal `B q` changes the cell spine
+arity from four to three while leaving the dispatcher prefix fixed. The Lean
+audit is `[propext, Quot.sound]`, with no `sorryAx`. This proves that the
+proposed canonical-cell grammar is not closed under unrestricted contextual
+S reduction. It says nothing against the selected LO orbit, a larger
+configuration grammar, or U1/U2 encodings in general. The pinned Rust probe
+passes 24 cases (six controls, suffix lengths 0--3), checking the exact
+contractum, preserved control/suffix, and spine arity 4-to-3. It confirms the
+address law `L^r RL` when the caller suffix has length `r`; the Lean theorem
+is general in both control and suffix.
+
+A00's source-pin check still returns Forage409
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1` and cstrawberry
+`47edfaa400209dee85837e032dec0620915004e5`. A01 was recompiled locally from
+the existing pinned Mathlib checkout (exit 0); the four core iterator and
+dispatcher path audits are `[propext]`. Missing `lemora prepare` metadata in
+this linked worktree prevented the CLI wrapper from running, so the existing
+checkout was invoked directly without fetching or reinstalling dependencies.
+
+Next: formalize the exact selected-LO cycle-length recurrence. Then test the
+relayed payload under another dispatch and study how alternate reductions of
+retained zero history affect event observations. No Frontier15.
+
 ### B06 checkpoint — 2026-12-04 — iterated tower-pair queue cycle
 
 Composed the generic arbitrary-base cell countdown with the all-index
@@ -104,7 +131,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; gate and machine closure open) | `B06ArchiveDispatch.lean` and `B06_ARCHIVE_DISPATCH.md`: Lean proves the all-index terminal return, arbitrary-base B-cell countdown, one canonical B-depth increment cycle, and any finite number of cycles with exact retained-history order. The four new theorem audits are `[propext, Quot.sound]`; control leaf count grows by exactly two per cycle. Rust scans 512 additional LO steps for `i=0..8`, checks 46 subsequent q increments and exact canonical-cell resets, and observes the finite timing pattern `4n^2+(38+8i)n`. The timing formula is not yet Lean-proved. | Prove a counted LO cycle and derive its cumulative timing formula; then test further dispatch from the two-frame relay payload and alternate reductions of retained zero history. |
+| B06 | active (repeatable tower-pair queue orbit; gate and machine closure open) | `B06ArchiveDispatch.lean` and `B06_ARCHIVE_DISPATCH.md`: Lean proves the all-index terminal return, arbitrary-base B-cell countdown, one canonical B-depth increment cycle, any finite number of cycles with exact retained-history order, and a contextual reduction escaping the strict canonical-cell family. The escape theorem audits `[propext, Quot.sound]`; the cycle audits `[propext, Quot.sound]`; none uses `sorryAx`. Rust's existing 512-step scan checks 46 subsequent q increments and exact resets, with empirical timing `4n^2+(38+8i)n`; no new Rust replay of the alternate contextual step yet. | Prove the exact selected-LO cycle-length recurrence; then test further dispatch from the relayed payload and reductions of retained zero history. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

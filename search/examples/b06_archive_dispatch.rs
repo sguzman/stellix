@@ -340,6 +340,26 @@ fn at_address<'a>(mut term: &'a Expr, address: &str) -> &'a Expr {
     term
 }
 
+fn replace_at_address(term: &Expr, address: &str, replacement: Expr) -> Expr {
+    let Some((side, rest)) = address.split_at_checked(1) else {
+        return replacement;
+    };
+    let Expr::App(left, right) = term else {
+        panic!("invalid replacement address {address}");
+    };
+    match side {
+        "L" => app(
+            replace_at_address(left, rest, replacement),
+            (**right).clone(),
+        ),
+        "R" => app(
+            (**left).clone(),
+            replace_at_address(right, rest, replacement),
+        ),
+        _ => panic!("invalid replacement address {address}"),
+    }
+}
+
 fn root_redex_argument_leaf_counts(term: &Expr) -> Option<(usize, usize, usize)> {
     let (x, y, z) = root_redex_arguments(term)?;
     Some((leaves(x), leaves(y), leaves(z)))
@@ -2000,6 +2020,66 @@ fn terminal_second_dispatch_probe() {
     }
 }
 
+fn canonical_alternate_step_probe() {
+    let q_values = [
+        ("S", Expr::S),
+        ("var", Expr::Var(0)),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("applied", app(Expr::S, Expr::Var(9))),
+    ];
+    let mut cases = 0;
+    let mut maximum_leaves = 0;
+    for (q_name, q) in &q_values {
+        let canonical = expected_queue_cell(q);
+        for suffix_len in 0..=3 {
+            let suffix = (0..suffix_len)
+                .map(|n| Expr::Var(20 + n as u8))
+                .collect::<Vec<_>>();
+            let state = apply(
+                queue_dispatch_term(q.clone(), canonical.clone()),
+                suffix.clone(),
+            );
+            let (parsed_q, parsed_cell) =
+                queue_dispatch_parameters(&state).expect("canonical dispatcher prefix parses");
+            assert_eq!(parsed_q, *q);
+            assert_eq!(parsed_cell, canonical);
+            let address = format!("{}RL", "L".repeat(suffix_len));
+            let redex = at_address(&state, &address);
+            let broken_left = root_contract(redex).expect("RL is the internal Bq redex");
+            let changed = replace_at_address(&state, &address, broken_left);
+            let (_, a, y) = queue_cell_components(q);
+            let expected_broken =
+                apply(app(app(Expr::S, a.clone()), app(q.clone(), a.clone())), [y]);
+            assert_eq!(
+                changed,
+                apply(
+                    queue_dispatch_term(q.clone(), expected_broken.clone()),
+                    suffix.clone()
+                )
+            );
+            let (changed_q, broken_cell) =
+                queue_dispatch_parameters(&changed).expect("outer dispatcher prefix still parses");
+            assert_eq!(changed_q, *q, "control preserved for {q_name}");
+            assert_eq!(broken_cell, expected_broken);
+            assert_eq!(spine_arity(&canonical), 4);
+            assert_eq!(spine_arity(&broken_cell), 3);
+            assert_ne!(broken_cell, canonical);
+            for (_, candidate_q) in &q_values {
+                assert_ne!(broken_cell, expected_queue_cell(candidate_q));
+            }
+            assert_eq!(leaves(&changed), leaves(&state) + leaves(&a) - 1);
+            maximum_leaves = maximum_leaves.max(leaves(&changed));
+            cases += 1;
+        }
+    }
+    assert_eq!(cases, 24);
+    println!(
+        "canonical_alternate_step\tcases={cases}\tredex_address=L^suffix_len.RL\tcanonical_arity=4\tbroken_arity=3\tcontrol_and_suffix_preserved=true\tmaximum_leaves={maximum_leaves}"
+    );
+}
+
 fn canonicalize_terminal_stage(term: &Expr, labels: &[(Expr, u8)]) -> Expr {
     if let Some((_, marker)) = labels.iter().find(|(needle, _)| needle == term) {
         return Expr::Var(*marker);
@@ -3078,6 +3158,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--terminal-second-dispatch-only") {
         terminal_second_dispatch_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--canonical-alternate-step-only") {
+        canonical_alternate_step_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--zero-boundary-only") {
