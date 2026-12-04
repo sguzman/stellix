@@ -5,7 +5,7 @@
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
-\date{3 December 2026}
+\date{4 December 2026}
 \begin{document}
 \fontsize{9}{9.7}\selectfont
 \maketitle
@@ -160,14 +160,19 @@ least one stored spine argument yields a leftmost contraction inside $QER$
 (audit $[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$).
 This concerns the isolated call. In the observed $Q=B$ split, the selected
 redex has argument leaf counts $(1,8,11)$ and is not the original $B E R$
-call. A label-aware exact-subtree comparison of the split redexes finds, for
-$Q=B$, ten occurrences of $Q$, one each of the original $A$ and $Y$ payloads,
-and none of $E$ or $R$; for $Q=S$ it finds 44 occurrences of $Q$, two of each
-payload, and again none of $E$ or $R$. These counts may overlap and do not
-track ancestry through duplication. The bounded comparison therefore narrows
-the structural source to the control/payload side without explaining the
-global route. The result remains a strategy-position fingerprint, not a
-computation or readout.
+call. The selected redex is exactly $B(BA)Y$. A parallel leaf-origin replay
+checks every one of the 32 steps against ordinary strict LO: addresses agree
+and erasing tags recovers the same tree. Its 21 leaves have 19 distinct input
+origins: 18 are in nine initial copies of $Q=B$, and one is the $Y$-constructor
+leaf. One of those $Q$ copies is duplicated, repeating its two leaves. This is
+a finite provenance account, not a Lean theorem or a general transition rule.
+The full split state has spine arity 17, with $S,BA,Y$ as the first three
+arguments and fourteen trailing history/suffix terms. Their leaf counts are
+$(30,53,38,32,57,40,34,61,42,31,55,37,5,1)$.
+For $Q=S$, exact-subtree matching finds 44 occurrences of $Q$ and two each of
+$A$ and $Y$, but these overlapping matches do not track ancestry. Neither the
+bounded trace nor the isolated-call lemma proves a term-level observer or
+universality.
 
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior

@@ -393,19 +393,33 @@ the whole archive residual reaches and selects it is still open. The next
 formal target is the common post-handoff macro with arbitrary `q` and suffix,
 followed by its global address theorem.
 
-The exact `q=B` split state was checked structurally rather than inferred from
-its address: the selected redex at `L^14` has argument leaf counts `(1,8,11)`
-and is not the original `B E R` subterm. A bounded label-aware comparison of
-the `q=S` and `q=B` split redexes finds, for `q=B`, 10 exact occurrences of
-the control subterm, one occurrence each of the original `A` and `Y` payload
-subterms, and no occurrence of `E` or `R`. For `q=S`, it finds 44 occurrences
-of `q` and two each of `A` and `Y`, again no `E` or `R`. The readable
-`q=B` redex shape is `((q (q A)) Y)` under the probe's component labels.
-These are syntactic subtree-match counts (which may overlap), not ancestry
-labels or a causal proof. They refine the next target: trace leaf ancestry
-through S-duplication to determine which input copies form the split redex.
-The bounded split is not yet explained by the isolated control-call theorem,
-and neither the uniform 15-address pattern nor a term-level output is proved.
+The exact `q=B` split redex at `L^14` is `B (B A) Y`, where `A=B X` and
+`Y=T_1 X`; its redex arguments have `(1,8,11)` leaves, so it is not the
+original `B E R` call. A parallel ancestry replay tags each input leaf by its
+address and verifies after every one of the 32 steps that the tagged redex
+address agrees with ordinary strict LO and erasing tags recovers the exact
+ordinary term. The selected 21-leaf redex has 19 distinct input-leaf origins:
+18 lie in nine distinct initial occurrences of the `q=B` subterm, and one is
+the `Y`-constructor leaf at `LLRRLRLL`. One of those nine `B` occurrences,
+at `LLRLRRR`, is duplicated, so its two source leaves each appear twice in
+the selected redex. The source counts are 20 leaves under `q`, 10 under `X`,
+8 under `A`, and 11 under `Y` (the latter component counts include duplicate
+occurrences). Rust asserts the exact redex identity, duplicate origins,
+nine contributing `q` occurrences, and sole non-`q` source leaf. This gives a
+finite provenance account for the observed split, not a Lean theorem or a
+general transition rule. For `q=S`, subtree matching still finds 44 `q`
+occurrences and two each of `A` and `Y`, with no `E` or `R`; those overlapping
+syntactic counts are not ancestry evidence. Next formalize the exact fixed
+`q=B` LO segment and its redex identity in Lean, then return to the arbitrary
+`q` 15-step macro. Neither result would by itself provide a term-level
+observer or prove universality.
+
+At the split, the full term has left-spine arity 17: the first three spine
+arguments are `S`, `B A`, and `Y`, exposing `B (B A) Y`; the remaining 14
+arguments are retained history and suffix. Their leaf counts are
+`[30,53,38,32,57,40,34,61,42,31,55,37,5,1]`. The Rust trace prints their
+component-labeled forms so the fixed Lean endpoint can be stated without
+reconstructing it from the redex address alone.
 
 ## Reproduction
 

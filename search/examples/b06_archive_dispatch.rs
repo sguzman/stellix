@@ -21,6 +21,125 @@ enum Shape {
     App(Box<Shape>, Box<Shape>),
 }
 
+/// A parallel tree whose leaves retain their source addresses in the input.
+/// S-reduction clones these tags along with duplicated subterms.
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum AncestryExpr {
+    S(String),
+    Var(u8, String),
+    App(Box<AncestryExpr>, Box<AncestryExpr>),
+}
+
+fn ancestry_tag(term: &Expr, source: &str) -> AncestryExpr {
+    match term {
+        Expr::S => AncestryExpr::S(source.to_string()),
+        Expr::Var(value) => AncestryExpr::Var(*value, source.to_string()),
+        Expr::App(left, right) => AncestryExpr::App(
+            Box::new(ancestry_tag(left, &format!("{source}L"))),
+            Box::new(ancestry_tag(right, &format!("{source}R"))),
+        ),
+    }
+}
+
+fn ancestry_erase(term: &AncestryExpr) -> Expr {
+    match term {
+        AncestryExpr::S(_) => Expr::S,
+        AncestryExpr::Var(value, _) => Expr::Var(*value),
+        AncestryExpr::App(left, right) => app(ancestry_erase(left), ancestry_erase(right)),
+    }
+}
+
+fn ancestry_root_contract(term: &AncestryExpr) -> Option<AncestryExpr> {
+    let AncestryExpr::App(left, z) = term else {
+        return None;
+    };
+    let AncestryExpr::App(left_left, y) = left.as_ref() else {
+        return None;
+    };
+    let AncestryExpr::App(head, x) = left_left.as_ref() else {
+        return None;
+    };
+    if !matches!(head.as_ref(), AncestryExpr::S(_)) {
+        return None;
+    }
+    Some(AncestryExpr::App(
+        Box::new(AncestryExpr::App(x.clone(), z.clone())),
+        Box::new(AncestryExpr::App(y.clone(), z.clone())),
+    ))
+}
+
+fn ancestry_lo_step(term: &AncestryExpr) -> Option<(AncestryExpr, String)> {
+    if let Some(next) = ancestry_root_contract(term) {
+        return Some((next, String::new()));
+    }
+    let AncestryExpr::App(left, right) = term else {
+        return None;
+    };
+    if let Some((next_left, address)) = ancestry_lo_step(left) {
+        return Some((
+            AncestryExpr::App(Box::new(next_left), right.clone()),
+            format!("L{address}"),
+        ));
+    }
+    ancestry_lo_step(right).map(|(next_right, address)| {
+        (
+            AncestryExpr::App(left.clone(), Box::new(next_right)),
+            format!("R{address}"),
+        )
+    })
+}
+
+fn ancestry_at_address<'a>(mut term: &'a AncestryExpr, address: &str) -> &'a AncestryExpr {
+    for side in address.chars() {
+        let AncestryExpr::App(left, right) = term else {
+            panic!("invalid ancestry address {address}");
+        };
+        term = match side {
+            'L' => left,
+            'R' => right,
+            _ => panic!("invalid ancestry address {address}"),
+        };
+    }
+    term
+}
+
+fn ancestry_leaf_sources(term: &AncestryExpr, sources: &mut Vec<String>) {
+    match term {
+        AncestryExpr::S(source) => sources.push(format!("S@{source}")),
+        AncestryExpr::Var(value, source) => sources.push(format!("v{value}@{source}")),
+        AncestryExpr::App(left, right) => {
+            ancestry_leaf_sources(left, sources);
+            ancestry_leaf_sources(right, sources);
+        }
+    }
+}
+
+fn ancestry_sources_under(sources: &[String], roots: &[String]) -> usize {
+    sources
+        .iter()
+        .filter(|source| {
+            let (_, path) = source.split_once('@').expect("source tag has an address");
+            roots.iter().any(|root| path.starts_with(root))
+        })
+        .count()
+}
+
+fn replay_with_ancestry(term: &Expr, steps: usize) -> (Expr, AncestryExpr) {
+    let mut ordinary = term.clone();
+    let mut ancestry = ancestry_tag(term, "");
+    for _ in 0..steps {
+        let (next, address) =
+            lo_step_with_address(&ordinary).expect("ordinary trace remains reducible");
+        let (tagged_next, tagged_address) =
+            ancestry_lo_step(&ancestry).expect("tagged trace remains reducible");
+        assert_eq!(tagged_address, address, "tagged LO address agrees");
+        assert_eq!(ancestry_erase(&tagged_next), next, "tag erasure is exact");
+        ordinary = next;
+        ancestry = tagged_next;
+    }
+    (ordinary, ancestry)
+}
+
 fn app(left: Expr, right: Expr) -> Expr {
     Expr::App(Box::new(left), Box::new(right))
 }
@@ -111,6 +230,20 @@ fn subterm_occurrences(term: &Expr, needle: &Expr) -> usize {
                 subterm_occurrences(left, needle) + subterm_occurrences(right, needle)
             }
         }
+}
+
+fn collect_subterm_paths(term: &Expr, needle: &Expr, path: &str, paths: &mut Vec<String>) {
+    if term == needle {
+        paths.push(if path.is_empty() {
+            "ε".to_string()
+        } else {
+            path.to_string()
+        });
+    }
+    if let Expr::App(left, right) = term {
+        collect_subterm_paths(left, needle, &format!("{path}L"), paths);
+        collect_subterm_paths(right, needle, &format!("{path}R"), paths);
+    }
 }
 
 fn head_var(term: &Expr) -> Option<u8> {
@@ -1187,7 +1320,29 @@ fn zero_cell_control_tree_probe() {
         let a = app(b(), dispatcher_x.clone());
         let zero_cell = apply(tower(0), [a.clone(), y.clone()]);
         let start = apply(queue_dispatch_term(q.clone(), zero_cell), suffix.clone());
+        let component_paths = if name == "B" {
+            let mut q_paths = Vec::new();
+            let mut x_paths = Vec::new();
+            let mut a_paths = Vec::new();
+            let mut y_paths = Vec::new();
+            collect_subterm_paths(&start, &q, "", &mut q_paths);
+            collect_subterm_paths(&start, &dispatcher_x, "", &mut x_paths);
+            collect_subterm_paths(&start, &a, "", &mut a_paths);
+            collect_subterm_paths(&start, &y, "", &mut y_paths);
+            Some((q_paths, x_paths, a_paths, y_paths))
+        } else {
+            None
+        };
+        let mut ancestry = if name == "B" {
+            let (replayed, tagged) = replay_with_ancestry(&start, 16);
+            Some((replayed, tagged))
+        } else {
+            None
+        };
         let mut state = reduce_exactly(start, 16);
+        if let Some((replayed, _)) = &ancestry {
+            assert_eq!(&state, replayed, "tagged 16-step prefix erases exactly");
+        }
         let mut addresses = Vec::with_capacity(16);
         for _ in 0..16 {
             let (next, address) = lo_step_with_address(&state)
@@ -1204,6 +1359,9 @@ fn zero_cell_control_tree_probe() {
                         !is_original_call,
                         "the sampled split is not the original B E R call"
                     );
+                    let expected_split_redex =
+                        apply(q.clone(), [app(q.clone(), a.clone()), y.clone()]);
+                    assert_eq!(redex, &expected_split_redex);
                 }
                 let labels = [
                     ("q", &q),
@@ -1223,6 +1381,108 @@ fn zero_cell_control_tree_probe() {
                     subterm_occurrences(redex, &e),
                     subterm_occurrences(redex, &r)
                 );
+                if name == "B" {
+                    let (_, tagged_state) = ancestry.as_ref().expect("B ancestry is enabled");
+                    let tagged_redex = ancestry_at_address(tagged_state, &address);
+                    let mut source_leaves = Vec::new();
+                    ancestry_leaf_sources(tagged_redex, &mut source_leaves);
+                    assert_eq!(source_leaves.len(), leaves(redex));
+                    let (q_paths, x_paths, a_paths, y_paths) = component_paths
+                        .as_ref()
+                        .expect("B component paths are enabled");
+                    let split_labels = [
+                        ("q", &q),
+                        ("X", &dispatcher_x),
+                        ("A", &a),
+                        ("Y", &y),
+                        ("E", &e),
+                        ("R", &r),
+                    ];
+                    let split_spine = spine_arguments(&state);
+                    println!(
+                        "queue_zero_control_tree_B_split_spine\tarity={}\targument_leaves={:?}\targuments={:?}",
+                        split_spine.len(),
+                        split_spine.iter().map(|arg| leaves(arg)).collect::<Vec<_>>(),
+                        split_spine
+                            .iter()
+                            .map(|arg| pretty_labeled(arg, &split_labels, 8))
+                            .collect::<Vec<_>>()
+                    );
+                    let mut origin_counts = HashMap::new();
+                    for source in &source_leaves {
+                        *origin_counts.entry(source.clone()).or_insert(0usize) += 1;
+                    }
+                    let mut repeated_origins: Vec<_> = origin_counts
+                        .iter()
+                        .filter(|(_, count)| **count > 1)
+                        .map(|(source, _)| source.clone())
+                        .collect();
+                    repeated_origins.sort();
+                    assert_eq!(source_leaves.len(), 21);
+                    assert_eq!(origin_counts.len(), 19);
+                    assert_eq!(repeated_origins, ["S@LLRLRRRL", "S@LLRLRRRR"]);
+                    let q_origin_count = ancestry_sources_under(&source_leaves, q_paths);
+                    let a_origin_count = ancestry_sources_under(&source_leaves, a_paths);
+                    let y_origin_count = ancestry_sources_under(&source_leaves, y_paths);
+                    assert_eq!(
+                        (q_origin_count, a_origin_count, y_origin_count),
+                        (20, 8, 11)
+                    );
+                    let mut used_q_roots = Vec::new();
+                    for source in &source_leaves {
+                        let (_, path) = source.split_once('@').expect("source tag has an address");
+                        if let Some(root) = q_paths
+                            .iter()
+                            .filter(|root| path.starts_with(root.as_str()))
+                            .max_by_key(|root| root.len())
+                        {
+                            used_q_roots.push(root.clone());
+                        }
+                    }
+                    used_q_roots.sort();
+                    used_q_roots.dedup();
+                    assert_eq!(used_q_roots.len(), 9);
+                    let mut non_q_origins: Vec<_> = source_leaves
+                        .iter()
+                        .filter(|source| {
+                            let (_, path) = source.split_once('@').expect("source tag has address");
+                            !q_paths.iter().any(|root| path.starts_with(root))
+                        })
+                        .cloned()
+                        .collect();
+                    non_q_origins.sort();
+                    non_q_origins.dedup();
+                    assert_eq!(non_q_origins, ["S@LLRRLRLL"]);
+                    println!(
+                        "queue_zero_control_tree_B_split_ancestry\tadditional_step=16\taddress={address}\tselected_redex_leaf_sources={source_leaves:?}"
+                    );
+                    println!(
+                        "queue_zero_control_tree_B_input_component_paths\tq={q_paths:?}\tX={x_paths:?}\tA={a_paths:?}\tY={y_paths:?}"
+                    );
+                    println!(
+                        "queue_zero_control_tree_B_split_source_membership\tredex_leaves={}\tunder_q={}\tunder_X={}\tunder_A={}\tunder_Y={}",
+                        source_leaves.len(),
+                        q_origin_count,
+                        ancestry_sources_under(&source_leaves, x_paths),
+                        a_origin_count,
+                        y_origin_count,
+                    );
+                    println!(
+                        "queue_zero_control_tree_B_split_used_q_roots\tcount={}\troots={used_q_roots:?}\trepeated_origins={repeated_origins:?}\tnon_q_origins={non_q_origins:?}",
+                        used_q_roots.len(),
+                    );
+                }
+            }
+            if let Some((_, tagged_state)) = &ancestry {
+                let (tagged_next, tagged_address) =
+                    ancestry_lo_step(tagged_state).expect("tagged B trace remains reducible");
+                assert_eq!(tagged_address, address, "tagged and ordinary redexes agree");
+                assert_eq!(
+                    ancestry_erase(&tagged_next),
+                    next,
+                    "tag erasure matches each step"
+                );
+                ancestry = Some((next.clone(), tagged_next));
             }
             state = next;
             let size = leaves(&state);

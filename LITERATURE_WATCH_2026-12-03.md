@@ -254,3 +254,16 @@ matching the November v2 announcement. The rendered repository page did not
 expose a current commit hash, so no source-head freshness claim is made.
 
 Sources opened: [Forage409 v2 announcement and public repository](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Forage409 repository page](https://github.com/Forage409/pure-s-combinator-universality-lean4).
+
+## Focused repository recheck — 2026-12-04 B06 ancestry milestone
+
+Rechecked the primary public repository pages while recording the B06 ancestry
+result. Forage409's repository still describes the finite-S-algebra and
+controller/CTS work already tracked; cstrawberry's repository still points to
+the Pure-S companion paper and optional Lean/PDF verification setup. The
+repository pages exposed no fresh commit hash or activity details in this
+check, and this was not an independent replay. No distinct intrinsic-S
+construction or public challenge adjudication surfaced, so this does not
+change the scope caveat or B06 direction.
+
+Sources: [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry repository](https://github.com/cstrawberry/predictive-universe).
