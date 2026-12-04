@@ -232,3 +232,25 @@ challenge page at the next substantive milestone.
 Sources opened on this check: [official challenge page](https://www.combinatorprize.org/),
 [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682),
 and [Alexander's public account](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
+## Focused milestone recheck — 2026-12-04
+
+Queries for new December pure-S universality work surfaced no third
+construction or public challenge adjudication. The Forage409 community page
+still displays the November 28 v2 update: the program-free CTS and TM claims
+remain explicitly based on a fixed root-restarted tree controller, alongside
+the separate finite-algebra Rule 110 claim. The cstrawberry overview page now
+reports a larger verification package (1,239 modules and 319 public
+declarations) and exact event/halting correspondence, but still frames the
+construction around a fixed root-restarted controller and detector. This
+appears to be an expanded presentation of the already tracked selected-path
+construction, not a new intrinsic/no-controller result. These are public
+author claims; this pass did not fetch a fresh exact source pin or independently
+replay them. It does not change B06's intrinsic target or resolve the
+challenge's controller-scope question.
+
+The Forage409 public page lists 202 Lean modules and its 82-page monograph,
+matching the November v2 announcement. The rendered repository page did not
+expose a current commit hash, so no source-head freshness claim is made.
+
+Sources opened: [Forage409 v2 announcement and public repository](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Forage409 repository page](https://github.com/Forage409/pure-s-combinator-universality-lean4).

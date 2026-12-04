@@ -487,6 +487,27 @@ theorem archiveQueue_zero_cell_control_handoff_next_lo (q : Tpl)
     (LOStep.root s x (app B a)) hargs
     (y :: r :: qCall :: g :: z :: w :: v :: suffix)
 
+/-- Once a control call is reached, the bounded address probe's first split
+has a local arity explanation: `B = S S` supplies the third argument needed
+for a root contraction, while bare `S` with two arguments does not. This is
+only a local redex-capacity statement; it does not prove the preceding
+post-handoff route selects this call. -/
+theorem archiveQueue_B_control_call_root_lo (e r : Tpl) :
+    LOStep (applyLOArguments B [e, r])
+      (app (app s r) (app e r)) := by
+  simpa [applyLOArguments, B] using LOStep.root s e r
+
+theorem archiveQueue_S_control_call_spine_arity (e r : Tpl) :
+    (spineArgs (applyLOArguments s [e, r])).length = 2 := by
+  simp [applyLOArguments, spineArgs]
+
+theorem archiveQueue_S_control_call_not_root_redex (e r : Tpl) :
+    ¬ ∃ x y z,
+      applyLOArguments s [e, r] = app (app (app s x) y) z := by
+  rintro ⟨x, y, z, h⟩
+  have hlen := congrArg (fun t => (spineArgs t).length) h
+  simp [applyLOArguments, spineArgs] at hlen
+
 /-- A relayed zero frame does not yet close the two-frame grammar. At a
 positive active level, its next selected dispatch opens the archived frame,
 then reaches the zero-iterator residual on a larger tower payload. The
@@ -1368,6 +1389,9 @@ theorem archivePositive_ne_zeroCallback (k : Nat) (x : Tpl) :
 #print axioms archiveQueue_zero_cell_unfold_lo
 #print axioms archiveQueue_zero_cell_control_handoff_lo
 #print axioms archiveQueue_zero_cell_control_handoff_next_lo
+#print axioms archiveQueue_B_control_call_root_lo
+#print axioms archiveQueue_S_control_call_spine_arity
+#print axioms archiveQueue_S_control_call_not_root_redex
 #print axioms archiveActive_positive_payload_decrement_lo
 #print axioms archiveActive_positive_zero_payload_unfold_lo
 #print axioms archiveActive_positive_zero_frame_handoff_lo

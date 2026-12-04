@@ -1117,6 +1117,126 @@ fn zero_cell_spine_arity_probe() {
     }
 }
 
+/// Generate only the B06 control grammar needed to challenge the redex-depth
+/// fingerprint: all application trees with up to four terminal grammar atoms
+/// over five fixed atoms. This is not a leaf-frontier search; the outer
+/// dispatcher and observation window stay fixed, and each tree is used only
+/// as q.
+fn control_trees_exactly(leaves: usize) -> Vec<(String, Expr)> {
+    let atoms = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("T0", tower(0)),
+        ("T1", tower(1)),
+        ("v", Expr::Var(11)),
+    ];
+    if leaves == 1 {
+        return atoms
+            .into_iter()
+            .map(|(name, term)| (name.to_string(), term))
+            .collect();
+    }
+
+    let mut result = Vec::new();
+    for left_leaves in 1..leaves {
+        let right_leaves = leaves - left_leaves;
+        for (left_name, left) in control_trees_exactly(left_leaves) {
+            for (right_name, right) in control_trees_exactly(right_leaves) {
+                result.push((
+                    format!("({left_name} {right_name})"),
+                    app(left.clone(), right),
+                ));
+            }
+        }
+    }
+    result
+}
+
+/// Challenge the root-spine fingerprint with nested and non-S-rooted q terms
+/// from a bounded, explicit control grammar, retaining the same suffix and
+/// comparing strict-LO address traces after the formal 16-step handoff.
+fn zero_cell_control_tree_probe() {
+    let suffix = vec![tower(0), Expr::Var(12)];
+    let mut controls = Vec::new();
+    for leaf_count in 1..=4 {
+        controls.extend(
+            control_trees_exactly(leaf_count)
+                .into_iter()
+                .map(|(name, q)| (leaf_count, name, q)),
+        );
+    }
+
+    let mut reference: Option<Vec<String>> = None;
+    let mut min_shared = [16usize; 5];
+    let mut counts = [0usize; 5];
+    let mut max_leaves = 0usize;
+    let mut first_counterexample: Option<(String, usize, String, String)> = None;
+    for (control_leaves, name, q) in controls {
+        let dispatcher_x = app(b(), q.clone());
+        let y = app(tower(1), dispatcher_x.clone());
+        let a = app(b(), dispatcher_x.clone());
+        let zero_cell = apply(tower(0), [a, y]);
+        let start = apply(queue_dispatch_term(q, zero_cell), suffix.clone());
+        let mut state = reduce_exactly(start, 16);
+        let mut addresses = Vec::with_capacity(16);
+        for _ in 0..16 {
+            let (next, address) = lo_step_with_address(&state)
+                .expect("control-tree path remains reducible in the observation window");
+            state = next;
+            let size = leaves(&state);
+            assert!(size <= 250_000, "control-tree leaf cap q={name}");
+            max_leaves = max_leaves.max(size);
+            addresses.push(address);
+        }
+        counts[control_leaves] += 1;
+
+        if let Some(base) = &reference {
+            let shared = base
+                .iter()
+                .zip(&addresses)
+                .take_while(|(left, right)| left == right)
+                .count();
+            min_shared[control_leaves] = min_shared[control_leaves].min(shared);
+            if shared < 16 && first_counterexample.is_none() {
+                first_counterexample = Some((
+                    name,
+                    shared + 1,
+                    base[shared].clone(),
+                    addresses[shared].clone(),
+                ));
+            }
+        } else {
+            reference = Some(addresses);
+        }
+    }
+
+    assert_eq!(counts[1..], [5, 25, 250, 3_125]);
+    assert_eq!(min_shared[1..], [15, 15, 15, 15]);
+    let first = first_counterexample
+        .as_ref()
+        .expect("the bounded control grammar should expose its first split");
+    assert_eq!(first.0, "B");
+    assert_eq!(first.1, 16);
+    assert_eq!(first.2, "L".repeat(13));
+    assert_eq!(first.3, "L".repeat(14));
+
+    let counterexample = first_counterexample
+        .map(|(q, step, baseline, observed)| {
+            format!("q={q},step={step},baseline={baseline},observed={observed}")
+        })
+        .unwrap_or_else(|| "none_within_16".to_string());
+    for leaf_count in 1..=4 {
+        println!(
+            "queue_zero_control_tree_family\tcontrol_leaves={leaf_count}\tcases={}\tmin_common_with_first_control={}\tmax_term_leaves={max_leaves}\tleaf_cap=250000",
+            counts[leaf_count], min_shared[leaf_count]
+        );
+    }
+    println!(
+        "queue_zero_control_tree_summary\tcases={}\tfirst_counterexample={counterexample}\tmax_term_leaves={max_leaves}\tleaf_cap=250000",
+        counts.iter().sum::<usize>()
+    );
+}
+
 fn main() {
     bounded_dispatch_closure_probe();
     derived_cell_generic_probe();
@@ -1128,6 +1248,7 @@ fn main() {
     zero_cell_partial_control_probe();
     zero_cell_single_argument_control_probe();
     zero_cell_spine_arity_probe();
+    zero_cell_control_tree_probe();
     const MAX_LEVEL: usize = 8;
     let x = Expr::Var(0);
     let passive_register = Expr::Var(1);

@@ -147,6 +147,19 @@ the first 15 addresses agree for all classes, and the final address has depth
 $13+k$. This is metadata of strict-LO selection, not an output carried by the
 term. The general pattern and any term-level decoder remain unproved.
 
+To challenge the restricted S-rooted grammar, a second probe tests all 3,405
+ordered application trees with one to four terminal grammar atoms from
+$\{S,B,T_0,T_1,v\}$ as $Q$, where $v$ is an inert open-term marker and the
+closed pure-$S$ subfamily is included. Every trace shares at least 15 of the next 16
+strict-LO redex addresses with $Q=S$; the first observed split is at the
+16th address for $Q=B$, where the paths are $L^{13}$ and $L^{14}$. The largest
+reduct contains 2,299 expanded syntax leaves. Lean proves the local reason
+these calls differ in root-redex capacity: $B E R$ contracts, whereas
+$S E R$ has only two arguments and is not a root redex. It does not yet prove
+that this control call is selected at that point or establish the uniform
+15-step route. The result remains a bounded strategy-position fingerprint,
+not a computation or readout.
+
 No closed repeated configuration grammar or sound/reflection decoder is
 shown. Retained-history redexes, the outer-zero payload boundary, and behavior
 for other seeds remain open. This note makes no universality or novelty claim.

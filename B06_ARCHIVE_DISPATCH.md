@@ -354,6 +354,35 @@ by a formal address relation showing how the root contraction of the control
 call depends on its leading `S` spine. Challenge the claim outside these five
 arities and five-atom argument alphabet first.
 
+### Nested and non-`S`-rooted control challenge — 2026-12-04
+
+The Rust probe now tests every ordered binary application tree with one to
+four terminal grammar atoms chosen from `{S,B,T_0,T_1,v}` as `q`: 5, 25, 250,
+and 3,125 controls, 3,405 total. Here the count is grammar atoms, not expanded
+syntax leaves; `B` and `T_i` abbreviate their existing pure-S terms. The
+inert `v` makes this an open-control grammar; its closed pure-S subfamily is
+included. Each case starts from the same zero-cell dispatcher with suffix
+`[T_0,v]`, takes the
+already proved 16-step prefix, then records 16 additional strict-LO addresses.
+Every case shares at least the first 15 additional addresses with `q=S`, and
+each grammar-size group has minimum common-prefix length 15. The first
+counterexample to a 16-address uniform prefix is `q=B`: the 16th additional
+address is `L^14`, while `q=S` takes `L^13`. The largest sampled reduct has
+2,299 expanded syntax leaves, under the 250,000 per-state cap. Reproduce with
+`zero_cell_control_tree_probe` in
+`search/examples/b06_archive_dispatch.rs` under pinned `.#search`; it reuses
+`.workspace/b06-rust-target`.
+
+Lean adds the local structural contrast: `archiveQueue_B_control_call_root_lo`
+proves `B E R` contracts at its root without axioms, while
+`archiveQueue_S_control_call_spine_arity` and
+`archiveQueue_S_control_call_not_root_redex` show `S E R` has only two spine
+arguments and is not a root redex (audits `[propext]`). These facts do not
+prove that the control call is the selected redex at the observed point, nor
+that the common 15-address prefix holds for arbitrary `q`. The next formal
+target is a general root-redex criterion for `q E R` based on the S-headed
+spine of `q`, followed by the common post-handoff macro itself.
+
 ## Reproduction
 
 From the Lemora worktree, with the pinned Nix shells and shared Mathlib
