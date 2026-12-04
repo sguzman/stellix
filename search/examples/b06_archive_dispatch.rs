@@ -1816,10 +1816,7 @@ fn zero_cell_tower_pair_terminal_macro_probe() {
             let next_q = app(b(), q.clone());
             let next_x = app(b(), next_q.clone());
             let next_y = app(tower(1), next_x.clone());
-            let next_cell = apply(
-                app(next_x.clone(), app(b(), next_x.clone())),
-                [next_y],
-            );
+            let next_cell = apply(app(next_x.clone(), app(b(), next_x.clone())), [next_y]);
             let mut expected_suffix = Vec::new();
             for level in 0..i {
                 expected_suffix.extend(terminal_runtime_record(level, &a, &x));
@@ -1910,13 +1907,19 @@ fn terminal_macro_internal_trace_probe() {
             queue_dispatch_term(q.clone(), cell),
             vec![tower(0), Expr::Var(12)],
         );
-        println!("terminal_macro_state\ti={i}\tstep=0\t{}", render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases)));
+        println!(
+            "terminal_macro_state\ti={i}\tstep=0\t{}",
+            render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases))
+        );
         let mut addresses = Vec::new();
         for step in 1..=(8 * i + 10) {
             let (next, address) = lo_step_with_address(&state).expect("terminal trace continues");
             addresses.push(address);
             state = next;
-            println!("terminal_macro_state\ti={i}\tstep={step}\t{}", render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases)));
+            println!(
+                "terminal_macro_state\ti={i}\tstep={step}\t{}",
+                render_terminal_aliases(&canonicalize_terminal_stage(&state, &aliases))
+            );
         }
         assert_eq!(
             addresses,
@@ -1926,6 +1929,74 @@ fn terminal_macro_internal_trace_probe() {
                 .collect::<Vec<_>>()
         );
         println!("terminal_macro_internal_trace\ti={i}\tsteps={}\tall_left_spine=true\taddresses={addresses:?}", addresses.len());
+    }
+}
+
+fn terminal_second_dispatch_probe() {
+    for i in 0..=8 {
+        let base = app(app(Expr::S, tower(i)), tower(1));
+        let q = b_iter(2, base.clone());
+        let x = app(b(), q.clone());
+        let a = app(b(), x.clone());
+        let y = app(tower(1), x.clone());
+        let cell = apply(app(base, a), [y]);
+        let mut state = apply(queue_dispatch_term(q.clone(), cell), Vec::<Expr>::new());
+        let first_steps = 8 * i + 10;
+        for _ in 0..first_steps {
+            state = lo_step(&state).expect("first terminal return continues");
+            assert!(leaves(&state) <= 250_000, "first return leaf cap i={i}");
+        }
+        let (q1, cell1) =
+            queue_dispatch_parameters(&state).expect("first return has queue-dispatch shape");
+        assert_eq!(q1, app(b(), q.clone()), "first q increment i={i}");
+        assert_eq!(cell1, expected_queue_cell(&q1), "first cell reset i={i}");
+
+        let mut previous_q = q1.clone();
+        let mut state = state;
+        let mut q_changes = 0;
+        let mut stopped = "step-budget";
+        for step in 1..=512 {
+            let Some(next) = lo_step(&state) else {
+                stopped = "normal-form";
+                break;
+            };
+            state = next;
+            if leaves(&state) > 250_000 {
+                stopped = "leaf-cap";
+                break;
+            }
+            if let Some((q_now, cell_now)) = queue_dispatch_parameters(&state) {
+                if q_now != previous_q {
+                    q_changes += 1;
+                    let expected_step = 4 * q_changes * q_changes + (38 + 8 * i) * q_changes;
+                    assert_eq!(step, expected_step, "second return delay i={i}");
+                    assert_eq!(
+                        q_now,
+                        app(b(), previous_q.clone()),
+                        "second q increment i={i}"
+                    );
+                    assert_eq!(
+                        cell_now,
+                        expected_queue_cell(&q_now),
+                        "second cell reset i={i}"
+                    );
+                    println!(
+                        "terminal_second_dispatch\ti={i}\tstep={step}\tq_change={q_changes}\tq_leaves={}\tcell_leaves={}\tstate_leaves={}",
+                        leaves(&q_now), leaves(&cell_now), leaves(&state)
+                    );
+                    previous_q = q_now;
+                }
+            }
+        }
+        let expected_changes = (1..=512)
+            .take_while(|n| 4 * n * n + (38 + 8 * i) * n <= 512)
+            .count();
+        assert_eq!(q_changes, expected_changes, "second return count i={i}");
+        println!(
+            "terminal_second_dispatch_summary\ti={i}\tsteps_scanned=512\tq_changes={q_changes}\tquadratic_delay=4n^2+({})n\tstop={stopped}\tfinal_leaves={}",
+            38 + 8 * i,
+            leaves(&state)
+        );
     }
 }
 
@@ -3003,6 +3074,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--terminal-internal-only") {
         terminal_macro_internal_trace_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--terminal-second-dispatch-only") {
+        terminal_second_dispatch_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--zero-boundary-only") {

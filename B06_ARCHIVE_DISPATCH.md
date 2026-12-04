@@ -19,9 +19,32 @@ first-return delay for 51 cases: `i=0..32` at outer B-depth 2, and depths 3
 and 4 for `i<=8`. The largest sampled state has 43,257 leaves. This is one
 deterministic queue orbit with retained garbage. It does not establish a
 conditional gate, machine instruction, computation model, or universality.
-The next target is to compose the return with the generic B-cell countdown
-into a repeatable increment/drain cycle and assess whether that cycle supplies
-any data-dependent control.
+The repeatable-cycle theorem below supersedes the previous next-step note.
+
+## Arbitrarily repeatable B-depth cycle — 2026-12-04
+
+Define the canonical queue cell for control `q` by
+`X A Y`, where `X=B q`, `A=B X`, and `Y=T_1 X`. The all-index terminal
+return composes with the generic arbitrary-base countdown: when
+`q=B^m(S T_i T_1)`, the initial cell is `B q A Y`. The countdown peels its
+`m+1` B layers, retaining every generated three-term block, until the cell is
+`(S T_i T_1) A Y`. The terminal return then advances the control to `Bq` and
+rebuilds the canonical cell.
+
+Lean proves this one-cycle theorem for every `i,m` and caller suffix, then
+inducts to any finite number of repetitions. It records the exact suffix
+order across all cycles. The resulting control leaf count is its initial
+count plus `2n` after `n` cycles. The one-cycle, iterated-cycle, and two
+control-size audits use `[propext, Quot.sound]`.
+
+The focused Rust trace starts from the first terminal return and scans 512
+additional LO contractions for each `i=0..8`. Across 46 detected canonical
+returns it checks `q -> Bq` and exact full-cell reset. The event at count `n`
+occurs at observed step `4n^2+(38+8i)n` in this finite matrix. Lean proves the
+cycle exists for every finite repetition but does not yet prove that exact
+timing formula. Largest sampled state: 48,549 leaves. This is a repeatable
+counter-like growth orbit with retained garbage; it still has no conditional
+data operation or universal-machine simulation.
 
 ## Construction
 

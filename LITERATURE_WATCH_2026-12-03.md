@@ -332,3 +332,15 @@ verified intrinsic-S construction or sponsor decision. These claims remain
 potential solutions under externally selected computation models and are not
 independently replayed by Lemora. A01's existing all-index selector theorem
 is separate and fixed-strategy; no new A01 claim is inferred from these pages.
+
+## Check during B06 iterated-cycle checkpoint — 2026-12-04
+
+The official challenge page was opened again and still says submissions are
+accepted until a satisfactory solution is achieved. The Forage409 repository
+page remains a public formalization/monograph claim; this check did not replay
+its proofs or find an adjudication. The cstrawberry GitHub path was not
+accessible through this browser check. No external result changes the
+intrinsic strict-LO target or the scope of the B06 cycle theorem.
+
+Sources: [official challenge guidelines](https://www.combinatorprize.org/),
+[Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4).

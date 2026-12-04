@@ -1020,6 +1020,177 @@ theorem archiveQueue_base_cell_countdown_lo (q base : Tpl) (n : Nat)
 #print axioms archiveQueue_base_cell_decrement_lo
 #print axioms archiveQueue_base_cell_countdown_lo
 
+/-- Canonical active cell expected by the queue-dispatch grammar for a
+control argument `q`. -/
+def archiveQueueCanonicalCell (q : Tpl) : Tpl :=
+  let x := app B q
+  let a := app B x
+  app (app x a) (app (tower 1) x)
+
+/-- Retained suffix block produced by one tower-pair cycle at B-depth `m`.
+The terminal tower history comes first, then the four dispatcher records,
+then the arbitrary-base countdown records. -/
+def archiveQueueTowerPairCycleBlock (i m : Nat) : List Tpl :=
+  let base := app (app s (tower i)) (tower 1)
+  let q := bIter m base
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let z := app (app (tower 0) x) (app (app base a) y)
+  let qCell := app (app q (app (app base a) y)) z
+  let g := app (app x y) (app (app base a) y)
+  terminalRuntimeCellHistory i x ++
+    ([y, z, qCell, g] ++ archiveQueueBaseCellHistory q x y base (m + 1))
+
+/-- Across `n` repeated cycles the most recently generated history is at the
+front of the retained suffix. -/
+def archiveQueueTowerPairCycleHistory (i m : Nat) : Nat → List Tpl
+  | 0 => []
+  | n + 1 =>
+      archiveQueueTowerPairCycleHistory i (m + 1) n ++
+        archiveQueueTowerPairCycleBlock i m
+
+/-- A canonical queue state whose control is `B^m (S T_i T_1)` completes one
+native cycle: first the `(m+1)` generic B-cell countdowns drain the active
+cell to `S T_i T_1`; then the all-index terminal return advances the control
+by one B layer and rebuilds the canonical cell. Every generated record and
+caller suffix is retained. -/
+theorem archiveQueue_tower_pair_cycle_lo (i m : Nat)
+    (suffix : List Tpl) :
+    let base := app (app s (tower i)) (tower 1)
+    let q := bIter m base
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let startCell := app (app x a) y
+    let nextCell := app (app a (app B a)) (app (tower 1) a)
+    let z := app (app (tower 0) x) (app (app base a) y)
+    let qCell := app (app q (app (app base a) y)) z
+    let g := app (app x y) (app (app base a) y)
+    LOSteps
+      (applyLOArguments (app (app (app s s) x) y) (startCell :: suffix))
+      (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+        (nextCell :: archiveQueueTowerPairCycleBlock i m ++ suffix)) := by
+  dsimp
+  let base := app (app s (tower i)) (tower 1)
+  let q := bIter m base
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let startCell := app (app x a) y
+  let nextCell := app (app a (app B a)) (app (tower 1) a)
+  let z := app (app (tower 0) x) (app (app base a) y)
+  let qCell := app (app q (app (app base a) y)) z
+  let g := app (app x y) (app (app base a) y)
+  let drainHistory := archiveQueueBaseCellHistory q x y base (m + 1)
+  have hDrain := archiveQueue_base_cell_countdown_lo q base m suffix
+  have hTerminal := archiveQueue_tower_pair_terminal_return_lo q i
+    (drainHistory ++ suffix)
+  have hDrain' :
+      LOSteps
+        (applyLOArguments (app (app (app s s) x) y) (startCell :: suffix))
+        (applyLOArguments (app (app (app s s) x) y)
+          (app (app base a) y :: drainHistory ++ suffix)) := by
+    simpa [archiveQueueCanonicalCell, base, q, x, y, a, startCell,
+      drainHistory, B, bIter, applyLOArguments, List.append_assoc] using hDrain
+  have hTerminal' :
+      LOSteps
+        (applyLOArguments (app (app (app s s) x) y)
+          (app (app base a) y :: drainHistory ++ suffix))
+        (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+          (nextCell :: terminalRuntimeCellHistory i x ++
+            (y :: z :: qCell :: g :: (drainHistory ++ suffix)))) := by
+    simpa [base, q, x, y, a, nextCell, z, qCell, g, drainHistory,
+      applyLOArguments, List.append_assoc] using hTerminal
+  simpa [archiveQueueTowerPairCycleBlock, base, q, x, y, a, startCell,
+    nextCell, z, qCell, g, drainHistory, applyLOArguments,
+    List.append_assoc] using loSteps_trans hDrain' hTerminal'
+
+#print axioms archiveQueue_tower_pair_cycle_lo
+
+/-- Repeat the B-depth-incrementing native cycle any finite number of times.
+The control reaches `B^(m+n) (S T_i T_1)` and the complete retained history
+is given by `archiveQueueTowerPairCycleHistory`. This is an unbounded family
+of verified finite paths, not by itself a universal-machine encoding. -/
+theorem archiveQueue_tower_pair_iterated_cycle_lo (i m cycles : Nat)
+    (suffix : List Tpl) :
+    let base := app (app s (tower i)) (tower 1)
+    let startQ := bIter m base
+    let startX := app B startQ
+    let startY := app (tower 1) startX
+    let startCell := archiveQueueCanonicalCell startQ
+    let finalQ := bIter (cycles + m) base
+    let finalX := app B finalQ
+    let finalY := app (tower 1) finalX
+    let finalCell := archiveQueueCanonicalCell finalQ
+    LOSteps
+      (applyLOArguments (app (app (app s s) startX) startY)
+        (startCell :: suffix))
+      (applyLOArguments (app (app (app s s) finalX) finalY)
+        (finalCell :: archiveQueueTowerPairCycleHistory i m cycles ++ suffix)) := by
+  induction cycles generalizing m suffix with
+  | zero =>
+      simp only [archiveQueueTowerPairCycleHistory, Nat.zero_add]
+      exact LOSteps.refl _
+  | succ cycles ih =>
+      let base := app (app s (tower i)) (tower 1)
+      let q := bIter m base
+      let x := app B q
+      let y := app (tower 1) x
+      let a := app B x
+      let block := archiveQueueTowerPairCycleBlock i m
+      have hFirst := archiveQueue_tower_pair_cycle_lo i m suffix
+      have hRest := ih (m + 1) (block ++ suffix)
+      have hFirst' :
+          LOSteps
+            (applyLOArguments (app (app (app s s) x) y)
+              (archiveQueueCanonicalCell q :: suffix))
+            (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+              (archiveQueueCanonicalCell (app B q) :: block ++ suffix)) := by
+        simpa [base, q, x, y, a, archiveQueueCanonicalCell,
+          archiveQueueTowerPairCycleBlock, block, applyLOArguments,
+          List.append_assoc] using hFirst
+      have hRest' :
+          LOSteps
+            (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+              (archiveQueueCanonicalCell (app B q) :: block ++ suffix))
+            (applyLOArguments
+              (app (app (app s s) (app B (bIter (cycles + (m + 1)) base)))
+                (app (tower 1) (app B (bIter (cycles + (m + 1)) base))))
+              (archiveQueueCanonicalCell (bIter (cycles + (m + 1)) base) ::
+                archiveQueueTowerPairCycleHistory i (m + 1) cycles ++
+                  block ++ suffix)) := by
+        simpa [base, q, x, y, a, archiveQueueCanonicalCell,
+          bIter, applyLOArguments, Nat.add_assoc, Nat.add_comm,
+          Nat.add_left_comm] using hRest
+      simpa [archiveQueueTowerPairCycleHistory, archiveQueueCanonicalCell,
+        base, q, x, y, a, block, bIter, applyLOArguments, Nat.add_assoc,
+        Nat.add_comm, Nat.add_left_comm, List.append_assoc] using
+        loSteps_trans hFirst' hRest'
+
+#print axioms archiveQueue_tower_pair_iterated_cycle_lo
+
+/-- Each additional native cycle adds exactly two S leaves to the queued
+control. -/
+theorem bIter_tplLeaves (n : Nat) (base : Tpl) :
+    tplLeaves (bIter n base) = 2 * n + tplLeaves base := by
+  induction n with
+  | zero => simp [bIter]
+  | succ n ih =>
+      simp [bIter, B, tplLeaves, ih]
+      omega
+
+theorem archiveQueue_tower_pair_iterated_control_growth (i m cycles : Nat) :
+    let base := app (app s (tower i)) (tower 1)
+    tplLeaves (bIter (cycles + m) base) =
+      tplLeaves (bIter m base) + 2 * cycles := by
+  dsimp
+  rw [bIter_tplLeaves, bIter_tplLeaves]
+  omega
+
+#print axioms bIter_tplLeaves
+#print axioms archiveQueue_tower_pair_iterated_control_growth
+
 /-- Instantiate the arbitrary-base countdown at the exact first-return
 shape observed for `q₀ = S (T_i) T_1`: three B-prefix levels in the active
 cell drain while the outer control `B (B q₀)` stays fixed. -/

@@ -243,14 +243,16 @@ for every index and suffix. At the observed first return, $q_0=ST_iT_1$, the
 outer control is $B^2q_0$ and the cell is $B^3q_0,A,Y$; Lean proves that
 this cell drains to $q_0 A Y$ while q stays fixed.
 
-The remaining terminal stage is currently experimental. For $i=0,\ldots,32$
-and outer control $B^2q_0$, Rust finds the first return from the cell
+The preceding bounded Rust experiment was recorded before the terminal-stage
+induction was formalized. Its cases remain useful regression evidence: for
+$i=0,\ldots,32$ and outer B-depth 2, Rust finds the first return from the cell
 $q_0 A Y$ after $8i+10$ contractions, with q changed to $Bq$ and the active
-cell rebuilt. For $i\le8$ this exact-tree test also covers outer depths 3 and
-4, for 51 cases in total. The replay asserts the full selected-address traces
-at $i=0,1$ (10 and 18 steps); all are on the left spine. The maximum observed
-state is 43,257 leaves. This remains a bounded nested-counter candidate, not
-a proved induction, zero/nonzero instruction, or universal machine.
+cell rebuilt. For $i\le8$ the exact-tree test also covers outer depths 3 and
+4, for 51 cases in total. The full selected-address traces at $i=0,1$ (10 and
+18 steps) are on the left spine. The maximum state in this earlier matrix is
+43,257 leaves. The all-index Lean theorem below supersedes the former
+bounded-only status; neither result gives a zero/nonzero machine instruction
+or a universal machine.
 
 A targeted trace comparison suggests the right induction must retain a
 growing history. After canonicalizing control, cell, and adjacent tower
@@ -282,11 +284,23 @@ $y$, the prior dispatch records, and the arbitrary suffix. The proof
 constructs the route in $7+8i+3$ contractions. Rust independently checks the
 complete endpoint (including every retained argument) and the observed
 $8i+10$ first-return delay for $i=0,\ldots,32$, with outer B-prefix depths
-2--4 for $i\le8$. The Lean theorem establishes one deterministic queue orbit;
-it supplies no contrasting zero/nonzero branch, machine instruction, or
-universality result.
+2--4 for $i\le8$. The generic arbitrary-base countdown composes with this
+terminal return to give a repeatable cycle. For every $i,m\ge0$, the canonical
+dispatcher with control $B^m(ST_iT_1)$ reaches the same dispatcher shape with
+control $B^{m+1}(ST_iT_1)$. Induction proves any finite number of cycles,
+retaining every countdown record, terminal history term, prior dispatcher
+record, and caller suffix in exact order. The control gains exactly two S
+leaves per cycle. These Lean theorems audit to
+$[\mathrm{propext},\mathrm{Quot.sound}]$.
 
-\clearpage
+Rust continues the trace for 512 further LO steps after the first terminal
+return, for each $i=0,\ldots,8$. It checks 46 subsequent control increments
+and complete canonical-cell resets. Their observed return times fit
+$4n^2+(38+8i)n$ for the tested events. This timing polynomial is still a
+finite observation; Lean proves cycle existence but not this exact step count.
+The result is a repeatable growing counter-like orbit with retained garbage,
+not a contrasting branch, machine instruction, or universality result.
+
 \paragraph{Positive terminal decrement.}
 There is now a separate kernel-verified positive terminal decrement. Let
 $a=Bx$, $C_k=T_k a(T_1a)$, and
