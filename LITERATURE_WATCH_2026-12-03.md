@@ -267,3 +267,16 @@ construction or public challenge adjudication surfaced, so this does not
 change the scope caveat or B06 direction.
 
 Sources: [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry repository](https://github.com/cstrawberry/predictive-universe).
+
+## Follow-up during arbitrary-control formalization — 2026-12-04
+
+A fresh query again surfaced the Forage409 November 26/28 community post,
+including the expanded v2 claims already recorded above; it did not surface a
+third construction. The thread itself reports fixed-controller universality
+and distinguishes that model from unrestricted reduction. The official
+challenge page currently continues to invite submissions until a satisfactory
+solution is achieved. These pages do not establish that the advertised Lean
+suite has been independently replayed or that the committee accepted a
+solution. No change to B06's intrinsic, fixed-strategy research target follows.
+
+Sources: [Forage409 community post and v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).

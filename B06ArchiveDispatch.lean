@@ -504,6 +504,153 @@ theorem archiveQueue_lo_step_lift_suffix_one {a b : Tpl}
         omega
       simpa [applyLOArguments] using ih hstep' hargs'
 
+/-- For every control and retained suffix, the first five strict-LO steps
+after the zero-cell handoff have this exact residual. -/
+theorem archiveQueue_control_post_handoff_five_lo
+    (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments eNext hist)
+      (applyLOArguments (app (app x u) v1) (uy :: hist)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have h1 : LOStep (applyLOArguments eNext hist)
+      (applyLOArguments (app (app p y) u) hist) := by
+    simpa [eNext, u, p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root p (app x p) y)
+        (by simp [spineArgs]) hist
+  have h2 : LOStep
+      (applyLOArguments (app (app p y) u) hist)
+      (applyLOArguments (app (app s y) (app a y)) (u :: hist)) := by
+    simpa [p, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s a y) (by simp [spineArgs])
+        (u :: hist)
+  have h3 : LOStep
+      (applyLOArguments (app (app s y) (app a y)) (u :: hist))
+      (applyLOArguments (app (app y u) uy) hist) := by
+    simpa [uy, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root y (app a y) u)
+        (by simp [spineArgs]) hist
+  have h4 : LOStep
+      (applyLOArguments (app (app y u) uy) hist)
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (u :: uy :: hist)) := by
+    simpa [y, B, tower, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s (tower 0) x) (by simp [spineArgs])
+        (u :: uy :: hist)
+  have h5 : LOStep
+      (applyLOArguments (app (app s x) (app (tower 0) x))
+        (u :: uy :: hist))
+      (applyLOArguments (app (app x u) v1) (uy :: hist)) := by
+    simpa [v1, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root x (app (tower 0) x) u) (by simp [spineArgs])
+        (uy :: hist)
+  have hchain := loSteps_trans (LOSteps.next h1 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h2 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h3 (LOSteps.refl _))
+    (loSteps_trans (LOSteps.next h4 (LOSteps.refl _))
+      (LOSteps.next h5 (LOSteps.refl _)))))
+  simpa [x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext, p,
+    u, v1, uy, hist, B, tower, applyLOArguments,
+    List.append_assoc] using hchain
+
+#print axioms archiveQueue_control_post_handoff_five_lo
+
+/-- The sixth post-handoff LO contraction exposes the control `q` in the
+residual. This records exactly where the fixed-`B` continuation stops being
+uniform; it is still a selected finite prefix, not a dispatcher theorem. -/
+theorem archiveQueue_control_post_handoff_six_lo
+    (q : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let a := app B x
+    let y := app (tower 1) x
+    let e := app (app a (app B a)) y
+    let r := app (app (tower 0) x) e
+    let qCall := app (app q e) r
+    let g := app (app a y) e
+    let zeroCell := app (app (tower 0) a) y
+    let z := app (app (tower 0) x) zeroCell
+    let w := app (app q zeroCell) z
+    let v := app (app x y) zeroCell
+    let eNext := app (app (app s (app B a)) (app x (app B a))) y
+    let p := app B a
+    let u := app (app x p) y
+    let v1 := app (app (tower 0) x) u
+    let uy := app (app a y) u
+    let hist := [r, qCall, g, z, w, v] ++ suffix
+    LOSteps
+      (applyLOArguments eNext hist)
+      (applyLOArguments (app (app s u) (app q u)) (v1 :: uy :: hist)) := by
+  dsimp only
+  let x := app B q
+  let a := app B x
+  let y := app (tower 1) x
+  let e := app (app a (app B a)) y
+  let r := app (app (tower 0) x) e
+  let qCall := app (app q e) r
+  let g := app (app a y) e
+  let zeroCell := app (app (tower 0) a) y
+  let z := app (app (tower 0) x) zeroCell
+  let w := app (app q zeroCell) z
+  let v := app (app x y) zeroCell
+  let eNext := app (app (app s (app B a)) (app x (app B a))) y
+  let p := app B a
+  let u := app (app x p) y
+  let v1 := app (app (tower 0) x) u
+  let uy := app (app a y) u
+  let hist := [r, qCall, g, z, w, v] ++ suffix
+  have hfive := archiveQueue_control_post_handoff_five_lo q suffix
+  have hsix : LOStep
+      (applyLOArguments (app (app x u) v1) (uy :: hist))
+      (applyLOArguments (app (app s u) (app q u)) (v1 :: uy :: hist)) := by
+    simpa [x, B, applyLOArguments] using
+      archiveQueue_lo_step_lift_suffix_one
+        (LOStep.root s q u) (by simp [spineArgs])
+        (v1 :: uy :: hist)
+  simpa [x, a, y, e, r, qCall, g, zeroCell, z, w, v, eNext,
+    p, u, v1, uy, hist, B, tower, applyLOArguments,
+    List.append_assoc] using
+      loSteps_trans hfive (LOSteps.next hsix (LOSteps.refl _))
+
+#print axioms archiveQueue_control_post_handoff_six_lo
+
 /-- A fixed-control refinement of the zero-cell trace: for `q=B`, fifteen
 additional LO contractions after the already proved handoff step expose the
 exact redex `B (B A) Y`. The explicit suffix retains every history term. This

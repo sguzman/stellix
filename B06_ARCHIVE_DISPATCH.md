@@ -432,8 +432,19 @@ release replay of `b06_archive_dispatch` also exited successfully with the
 new step-by-step component trace enabled; only pre-existing warnings from
 `search/src/symbolic.rs` appeared. This fixed-control path still does not
 establish the arbitrary-control macro, a decoded transition, or universality.
-Next analyze the first control-dependent global address and resume the
-arbitrary-`q` post-handoff path.
+The arbitrary-control prefix is reported immediately below.
+
+The path has since been generalized through its first five contractions:
+`archiveQueue_control_post_handoff_five_lo` holds for arbitrary `q` and any
+trailing suffix, and audits to `[propext, Quot.sound]`. Its sixth contraction
+is also formalized as `archiveQueue_control_post_handoff_six_lo`, with the
+same audit; the residual now contains `q` explicitly as
+`S u (q u) v1 ...`. This is the precise point where the later fixed-`B`
+continuation proof cannot simply be generalized by renaming the control. The
+generic theorem proves a selected six-step prefix and preservation of the
+suffix, not a full dispatcher, uniform machine transition, or universality.
+The next target is to analyze the q-sensitive continuation from this residual
+and state hypotheses on q that yield a useful common macro.
 
 ## Reproduction
 
