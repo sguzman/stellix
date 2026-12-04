@@ -369,8 +369,8 @@ wrappers instantiate both alternatives. At step 9 the relayed payload is
 active; step 10 forms the call to `archiveFrame 0`; step 11 contracts that
 stored frame; writing `n = B b06ProbeFirstArg`, step 12 contracts its
 `T₀ n` prefix to `(B n)(B n)(T₁ n)`.
-Outputs for the two forks remain syntactically distinct through step 11; step
-12 has not yet been compared for distinctness. The
+Outputs for the two forks remain syntactically distinct through step 12 by
+`b06Probe_history0_twelfth_outputs_distinct`. The
 module compiled in the pinned local Lean environment; step audits are
 `[propext, Quot.sound]`, and output distinctness is axiom-free. This extends
 the two Lean paths only; the Rust scan still covers all 75 history redexes

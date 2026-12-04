@@ -4408,6 +4408,13 @@ theorem b06Probe_history0_escape_right_twelfth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_twelfth_resumed_lo b06ProbeHistory0EscapeRight
 
+theorem b06Probe_history0_twelfth_outputs_distinct :
+    applyLOArguments b06ProbeCoreAfterTwelfth
+      (b06ProbeHistory0EscapeLeft :: b06ProbeRest) ≠
+    applyLOArguments b06ProbeCoreAfterTwelfth
+      (b06ProbeHistory0EscapeRight :: b06ProbeRest) := by
+  decide
+
 theorem b06Probe_history0_eleventh_outputs_distinct :
     applyLOArguments b06ProbeCoreAfterEleventh
       (b06ProbeHistory0EscapeLeft :: b06ProbeRest) ≠
@@ -4588,6 +4595,7 @@ theorem b06Probe_history0_forks_distinct :
 #print axioms b06Probe_twelfth_resumed_lo
 #print axioms b06Probe_history0_escape_left_twelfth_resumed_lo
 #print axioms b06Probe_history0_escape_right_twelfth_resumed_lo
+#print axioms b06Probe_history0_twelfth_outputs_distinct
 #print axioms b06Probe_history0_second_outputs_distinct
 #print axioms b06Probe_history0_resumed_outputs_distinct
 #print axioms b06Probe_resumed_component6_leaf_counts
