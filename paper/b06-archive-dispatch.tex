@@ -295,11 +295,20 @@ $[\mathrm{propext},\mathrm{Quot.sound}]$.
 
 Rust continues the trace for 512 further LO steps after the first terminal
 return, for each $i=0,\ldots,8$. It checks 46 subsequent control increments
-and complete canonical-cell resets. Their observed return times fit
-$4n^2+(38+8i)n$ for the tested events. This timing polynomial is still a
-finite observation; Lean proves cycle existence but not this exact step count.
-The result is a repeatable growing counter-like orbit with retained garbage,
-not a contrasting branch, machine instruction, or universality result.
+and complete canonical-cell resets. The exact count is now formalized: a
+cycle starting at B-depth $m$ takes $8m+8i+18$ contractions, from eight steps
+per drained B-layer and the $8i+10$ terminal return. Therefore $n$ cycles
+take
+\[
+  \sum_{j=0}^{n-1}(8(m+j)+8i+18)
+    =4n^2+(8m+8i+14)n.
+\]
+The Lean theorem retains the exact history and arbitrary suffix throughout.
+The Rust trace starts at depth $m=3$, so its observed formula
+$4n^2+(38+8i)n$ is the corresponding instance; all 46 observed returns
+agree. The result is a repeatable growing counter-like orbit with retained
+garbage, not a contrasting branch, machine instruction, or universality
+result.
 
 \paragraph{Positive terminal decrement.}
 There is now a separate kernel-verified positive terminal decrement. Let

@@ -39,12 +39,14 @@ control-size audits use `[propext, Quot.sound]`.
 
 The focused Rust trace starts from the first terminal return and scans 512
 additional LO contractions for each `i=0..8`. Across 46 detected canonical
-returns it checks `q -> Bq` and exact full-cell reset. The event at count `n`
-occurs at observed step `4n^2+(38+8i)n` in this finite matrix. Lean proves the
-cycle exists for every finite repetition but does not yet prove that exact
-timing formula. Largest sampled state: 48,549 leaves. This is a repeatable
-counter-like growth orbit with retained garbage; it still has no conditional
-data operation or universal-machine simulation.
+returns it checks `q -> Bq` and exact full-cell reset. Lean now proves that a
+cycle from B-depth `m` costs `8m+8i+18` contractions and that `n` cycles cost
+`4n^2+(8m+8i+14)n`, with all history and the caller suffix retained in the
+path. The Rust trace starts at `m=3`, giving the observed instance
+`4n^2+(38+8i)n`; all 46 cached returns agree. The maximum sampled state was
+48,549 leaves. This is a repeatable counter-like growth orbit with retained
+garbage; it still has no conditional data operation or universal-machine
+simulation.
 
 ## Unrestricted contextual rewrite leaves the canonical cell family — 2026-12-04
 
