@@ -3711,6 +3711,24 @@ def b06ProbeActiveTailAfterFourth : Tpl :=
   app (app b06ProbeActiveSeed right)
     (app (app b06ProbeFirstArg b06ProbeActiveSeed) right)
 
+def b06ProbeActiveRight : Tpl :=
+  app (app b06ProbePayload (app B b06ProbeFirstArg)) b06ProbeActiveSeed
+
+def b06ProbeActiveRight2 : Tpl :=
+  app (app b06ProbeFirstArg b06ProbeActiveSeed) b06ProbeActiveRight
+
+def b06ProbeActiveTailAfterFifth : Tpl :=
+  app (app
+    (app (app s b06ProbeFirstArg)
+      (app (tower 0) b06ProbeFirstArg)) b06ProbeActiveRight)
+    b06ProbeActiveRight2
+
+def b06ProbeActiveTailAfterSixth : Tpl :=
+  app
+    (app (app b06ProbeFirstArg b06ProbeActiveRight)
+      (app (app (tower 0) b06ProbeFirstArg) b06ProbeActiveRight))
+    b06ProbeActiveRight2
+
 def b06ProbeCoreAfterSecond : Tpl :=
   app (app (app b06ProbeActiveTailAfterSecond b06ProbeActiveMiddle)
     b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent
@@ -3907,6 +3925,122 @@ theorem b06Probe_history0_escape_right_fourth_resumed_lo :
         (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
   b06Probe_fourth_resumed_lo b06ProbeHistory0EscapeRight
 
+theorem b06Probe_fifth_resumed_lo (history : Tpl) :
+    LOStep
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterFourth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (history :: b06ProbeRest))
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (history :: b06ProbeRest)) := by
+  have hseed :
+      LOStep b06ProbeActiveSeed
+        (app (app s b06ProbeFirstArg) (app (tower 0) b06ProbeFirstArg)) := by
+    change LOStep
+      (app (app (app s s) (tower 0)) b06ProbeFirstArg) _
+    exact LOStep.root s (tower 0) b06ProbeFirstArg
+  have hfirst :
+      LOStep (app b06ProbeActiveSeed b06ProbeActiveRight)
+        (app (app (app s b06ProbeFirstArg)
+          (app (tower 0) b06ProbeFirstArg)) b06ProbeActiveRight) := by
+    apply LOStep.left b06ProbeActiveRight
+    · exact appended_term_not_root_redex (by
+        simp [spineArgs, b06ProbeActiveSeed, B, b06ProbeFirstArg,
+          b06ProbePayload, archiveFrame, tower, A])
+    · exact hseed
+  have hroot :
+      LOStep b06ProbeActiveTailAfterFourth b06ProbeActiveTailAfterFifth := by
+    change LOStep
+      (app (app b06ProbeActiveSeed b06ProbeActiveRight)
+        b06ProbeActiveRight2) _
+    apply LOStep.left b06ProbeActiveRight2
+    · exact appended_term_not_root_redex (by
+        simp [spineArgs, b06ProbeActiveSeed, B, b06ProbeFirstArg,
+          b06ProbePayload, archiveFrame, tower, A])
+    · exact hfirst
+  have hargs : 3 ≤ (spineArgs b06ProbeActiveTailAfterFourth).length := by
+    simp [b06ProbeActiveTailAfterFourth, b06ProbeActiveSeed,
+      b06ProbeActiveRight, b06ProbeActiveRight2, spineArgs, B,
+      b06ProbeFirstArg, b06ProbePayload, archiveFrame, tower, A]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
+      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+  simpa [b06ProbeCoreAfterSecond, b06ProbeActiveTailAfterFourth,
+    b06ProbeActiveTailAfterFifth, b06ProbeActiveSeed,
+    b06ProbeActiveRight, b06ProbeActiveRight2, applyLOArguments,
+    List.append_assoc] using hlift
+
+theorem b06Probe_sixth_resumed_lo (history : Tpl) :
+    LOStep
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (history :: b06ProbeRest))
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (history :: b06ProbeRest)) := by
+  have hroot : LOStep b06ProbeActiveTailAfterFifth
+      b06ProbeActiveTailAfterSixth := by
+    change LOStep
+      (app
+        (app (app (app s b06ProbeFirstArg)
+          (app (tower 0) b06ProbeFirstArg)) b06ProbeActiveRight)
+        b06ProbeActiveRight2) _
+    apply LOStep.left b06ProbeActiveRight2
+    · exact appended_term_not_root_redex (by
+        simp [spineArgs, B, b06ProbeFirstArg, b06ProbeActiveRight,
+          b06ProbePayload, b06ProbeActiveSeed, archiveFrame, tower, A])
+    · exact LOStep.root b06ProbeFirstArg
+        (app (tower 0) b06ProbeFirstArg) b06ProbeActiveRight
+  have hargs : 3 ≤ (spineArgs b06ProbeActiveTailAfterFifth).length := by
+    simp [b06ProbeActiveTailAfterFifth, b06ProbeActiveRight,
+      b06ProbeActiveRight2, spineArgs, B, b06ProbeFirstArg,
+      b06ProbePayload, b06ProbeActiveSeed, archiveFrame, tower, A]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    ([b06ProbeActiveMiddle, b06ProbeActiveCopiedMiddle,
+      b06ProbeActiveEvent] ++ history :: b06ProbeRest)
+  simpa [b06ProbeActiveTailAfterFifth, b06ProbeActiveTailAfterSixth,
+    b06ProbeActiveRight, b06ProbeActiveRight2, b06ProbeActiveSeed,
+    applyLOArguments, List.append_assoc] using hlift
+
+theorem b06Probe_history0_escape_left_sixth_resumed_lo :
+    LOStep
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest))
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest)) :=
+  b06Probe_sixth_resumed_lo b06ProbeHistory0EscapeLeft
+
+theorem b06Probe_history0_escape_right_sixth_resumed_lo :
+    LOStep
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterFifth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest))
+      (applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest)) :=
+  b06Probe_sixth_resumed_lo b06ProbeHistory0EscapeRight
+
+theorem b06Probe_history0_sixth_outputs_distinct :
+    applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeLeft :: b06ProbeRest) ≠
+      applyLOArguments
+        (app (app (app b06ProbeActiveTailAfterSixth b06ProbeActiveMiddle)
+          b06ProbeActiveCopiedMiddle) b06ProbeActiveEvent)
+        (b06ProbeHistory0EscapeRight :: b06ProbeRest) := by
+  decide
+
 theorem b06Probe_history0_fourth_outputs_distinct :
     applyLOArguments
         (app (app (app b06ProbeActiveTailAfterFourth b06ProbeActiveMiddle)
@@ -4037,6 +4171,11 @@ theorem b06Probe_history0_forks_distinct :
 #print axioms b06Probe_history0_escape_left_fourth_resumed_lo
 #print axioms b06Probe_history0_escape_right_fourth_resumed_lo
 #print axioms b06Probe_history0_fourth_outputs_distinct
+#print axioms b06Probe_fifth_resumed_lo
+#print axioms b06Probe_sixth_resumed_lo
+#print axioms b06Probe_history0_escape_left_sixth_resumed_lo
+#print axioms b06Probe_history0_escape_right_sixth_resumed_lo
+#print axioms b06Probe_history0_sixth_outputs_distinct
 #print axioms b06Probe_history0_second_outputs_distinct
 #print axioms b06Probe_history0_resumed_outputs_distinct
 #print axioms b06Probe_resumed_component6_leaf_counts
