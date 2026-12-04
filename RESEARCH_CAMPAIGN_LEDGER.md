@@ -28,11 +28,12 @@ claim or sponsor adjudication; the author's suites were not replayed.
 Lean now proves both first resumed LO contractions, their distinct output
 terms, and the exact root-spine component-6 sizes (44 baseline, 56 for each
 fork); targeted audits use only standard axioms, with the size proof using
-`propext` alone. The module compiles locally. Lean now also proves the next
-resumed LO step for each fork, and their second outputs remain distinct; the
-step audits use `[propext, Quot.sound]`, and output distinctness is axiom-free.
-Next extend the fork traces further, then test an explicitly specified regular
-observer on closed instances. No Frontier15.
+`propext` alone. The module compiles locally. Lean now proves the first four
+resumed LO steps for each fork; the second and fourth outputs remain distinct.
+The added step audits use `[propext, Quot.sound]`, and fourth-output
+distinctness is axiom-free. Next extend toward the measured 32-step windows
+or test an explicitly specified regular observer on closed instances.
+No Frontier15.
 
 Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry fixed-controller article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
 

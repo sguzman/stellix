@@ -397,11 +397,12 @@ are axiom-free. Lean also proves that each fork has the same first resumed LO
 redex, gives both exact contracta, proves the contracta distinct, and verifies
 the reported root-spine component-6 sizes (44 baseline, 56 for either fork).
 The exact LO step audits `[propext, Quot.sound]`, the output-distinctness proof
-has no axioms, and the size proof audits `[propext]`. Next extend both fork
-traces further: Lean now proves the next resumed LO step for each fork and
-their second outputs remain syntactically distinct (the new LO audits are
-`[propext, Quot.sound]`, output distinctness is axiom-free). Then specify and
-test a regular detector on closed terms. The initial probe's broader 106-redex
+has no axioms, and the size proof audits `[propext]`. Lean now proves the
+second, third, and fourth resumed LO steps for both forks; the outputs after
+steps two and four are syntactically distinct. These added LO audits are
+`[propext, Quot.sound]`, and fourth-step output distinctness is axiom-free.
+Next extend both traces toward the measured 32-step window or specify and test
+a regular detector on closed terms. The initial probe's broader 106-redex
 count included active-spine arguments and is discarded.
 
 ## Zero-cell continuation trace
