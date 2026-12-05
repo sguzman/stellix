@@ -1275,8 +1275,17 @@ rule and $S(Bq)$-cell rule then give two more exact returns, so Lean proves a
 32-contraction route from step 278 through step 310, uniform in $b$, the
 caller argument, and the retained history. The focused Rust replay checks the
 raw terms and decoded histories at steps 306, 308, and 310. The history sizes
-are 143, 143, and 145. This extends the finite route but does not show that
-the stored-spine condition recurs after step 310, or establish orbit closure,
-machine semantics, or universality.
+are 143, 143, and 145. The trace continues through steps 312, 314, and 316
+with history sizes 146, 146, and 148, matching the same six-contraction
+cell-peeling rule.
+
+This local rule has a uniform finite-depth form. Let $N_0(c)=c$ and
+$N_{n+1}(c)=S(Bq)N_n(c)$, and fix $t=S(Bq)d$. Lean proves that the
+S-tagged call with continuation $N_n(c)t$ reaches continuation $ct$ in
+exactly $6n$ contractions. At each layer the argument and ordered history
+change by the explicit recursive update recorded in
+\texttt{b06CellLadderRunData}. The theorem covers arbitrarily large finite
+$n$ by changing the initial term; it does not show one fixed seed regenerates
+an unbounded nest, nor establish an instruction system or universality.
 
 \end{document}

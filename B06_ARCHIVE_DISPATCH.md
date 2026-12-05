@@ -2,7 +2,7 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest exact readback through step 310 — 2026-12-05
+## Latest readback: arbitrary finite cell ladder; concrete trace through step 316 — 2026-12-05
 
 The uniform stored-cell rule peels the concrete nested sequence through step
 268. The tower-one continuation then gives a uniform ten-contraction route to
@@ -59,8 +59,25 @@ history lengths 143, 143, and 145. Evidence:
 `search/results/b06-304-310-stored-spine-dispatch-2026-12-05.txt`.
 
 This remains a finite selected route plus uniform local rules, not an
-inductive orbit, machine instruction, or universality result. Next inspect
-the exact step-310 continuation. Frontier15 remains closed.
+inductive orbit, machine instruction, or universality result. Frontier15
+remains closed.
+
+The existing six-contraction cell return is now generalized to arbitrary
+finite depth. `b06CellNest` defines `N_0(c)=c` and
+`N_{n+1}(c)=S(Bq)N_n(c)`; `b06CellLadderRunData` recursively records each
+argument and ordered-history update. The theorem
+`b06NestedTaggedDispatch_cell_ladder_n_six_contractions` proves that a call
+with continuation `N_n(c)(S(Bq)d)` reaches `c(S(Bq)d)` in exactly `6n`
+strict-LO contractions. It audits `[propext, Quot.sound]`.
+
+The Rust trace from the step-310 endpoint asserts exact raw terms and decoded
+states at 312, 314, and 316, with history sizes 146, 146, and 148. These
+instantiate the local ladder shape empirically; there is not yet a Lean
+composition of the step-278 route through 316. Evidence:
+`search/results/b06-finite-cell-ladder-n-and-step316-2026-12-05.txt`.
+Arbitrary finite nesting depth changes the starting term; it does not prove
+that one fixed term regenerates an unbounded stack or simulates computation.
+Next characterize the base case after the finite nest is exhausted.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 

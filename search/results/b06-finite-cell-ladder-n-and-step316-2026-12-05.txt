@@ -1,0 +1,49 @@
+B06 arbitrary-depth cell ladder and concrete step-316 trace
+Date: 2026-12-05
+
+Lean result
+===========
+
+Define `N_0(c)=c` and `N_(n+1)(c)=S(Bq)N_n(c)`, with
+`tail=S(Bq)d`. The new definitions `b06CellNest` and
+`b06CellLadderRunData` state the exact recursion for the active argument and
+ordered history. The theorem
+`b06NestedTaggedDispatch_cell_ladder_n_six_contractions` proves, for every
+natural `n`,
+
+  C(S,q,N_n(c) tail; a,H) ->LO^(6n) C(S,q,c tail; a_n,H_n).
+
+Each layer changes `a` to `d (N_k(c) tail)` and prepends
+`q tail (N_k(c) tail) :: a :: q (N_(k+1)(c) tail) a` to history. The
+theorem audits `[propext, Quot.sound]`. Full pinned Lean 4.33.1 compilation
+exits 0, with no errors, `sorryAx`, or `trustCompiler`.
+
+Concrete replay
+================
+
+The focused Rust trace asserts exact raw terms and decoded fields/history at
+steps 312, 314, and 316, following the step-310 state. History lengths are
+146, 146, and 148. These are exact empirical checks of the local spine split
+and two existing tag rules; the new Lean theorem is the general finite-depth
+ladder schema, not a full Lean composition from the earlier route through
+step 316.
+
+Rust command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Scope
+=====
+
+The theorem permits arbitrarily large finite `n` by changing the initial
+term. It does not show that one fixed finite seed recreates an unbounded cell
+nest, encode an instruction/conditional, or simulate a machine. Frontier15
+remains closed.
+
+Manuscript
+==========
+
+The updated note builds with pinned `.#paper` using
+`pdflatex -halt-on-error -interaction=nonstopmode` as a nine-page PDF. The
+final page was rendered and visually checked at
+`/tmp/lemora-b06-paper/page9-ladder.png`.

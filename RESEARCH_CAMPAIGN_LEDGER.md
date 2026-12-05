@@ -1,5 +1,25 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 arbitrary finite-depth cell ladder; trace through step 316 — 2026-12-05
+
+Generalized the six-contraction cell return to a natural-number depth. The
+Lean definitions `b06CellNest` and `b06CellLadderRunData` encode the nested
+`S(Bq)` stack and its recursive argument/history update;
+`b06NestedTaggedDispatch_cell_ladder_n_six_contractions` proves exactly
+`6*n` contractions for every finite depth `n`. It audits
+`[propext, Quot.sound]`; the full pinned Lean module exits 0 without errors,
+`sorryAx`, or `trustCompiler`.
+
+Rust matches exact raw terms and decoded tuples at steps 312, 314, and 316
+from the concrete step-310 continuation, with history lengths 146, 146, and
+148. These checks instantiate the existing local ladder schema but are not a
+Lean composition theorem for the full concrete route through 316. The revised
+nine-page manuscript builds and its final page was visually checked. Evidence:
+`search/results/b06-finite-cell-ladder-n-and-step316-2026-12-05.txt`.
+Arbitrary finite nesting depth does not establish that one fixed finite seed
+regenerates an unbounded stack or computes. Frontier15 remains closed.
+Next inspect the base case reached after peeling this finite stack.
+
 ### B06 stored-spine dispatch through step 310 — 2026-12-05
 
 The step-304 continuation has spine `S (B q) b a298`. Added a uniform

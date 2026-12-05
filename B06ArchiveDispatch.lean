@@ -7546,6 +7546,68 @@ theorem b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
       argumentNext, historyNext, b06TaggedCallInput, B,
       applyLOArguments, List.append_assoc] using h₃.2
 
+/-- A finite stack of stored `S (B q)` cells, with its outermost cell first. -/
+def b06CellNest (q : Tpl) : Nat → Tpl → Tpl
+  | 0, base => base
+  | n + 1, base => app (app s (app B q)) (b06CellNest q n base)
+
+/-- The argument and history after peeling `depth` stored cells by the
+six-contraction ladder. -/
+def b06CellLadderRunData (q base tailCell : Tpl) :
+    Nat → Tpl → List Tpl → Tpl × List Tpl
+  | 0, argument, history => (argument, history)
+  | n + 1, argument, history =>
+      let tail := app (app s (app B q)) tailCell
+      let continuation := app (b06CellNest q (n + 1) base) tail
+      let continuationNext := app (b06CellNest q n base) tail
+      let argumentNext := app tailCell continuationNext
+      let historyNext :=
+        app (app q tail) continuationNext :: argument ::
+          app (app q continuation) argument :: history
+      b06CellLadderRunData q base tailCell n argumentNext historyNext
+
+/-- Peeling an arbitrary finite nest of `S (B q)` cells takes exactly six
+strict-LO contractions per layer. The active tag/payload convention returns
+to `(S,q)` at every layer; the recursive data function records the exact
+argument and ordered history updates. This is a finite stack-peeling theorem,
+not an interpreter or a universality result. -/
+theorem b06NestedTaggedDispatch_cell_ladder_n_six_contractions
+    (q base tailCell argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let tail := app (app s (app B q)) tailCell
+    let run := b06CellLadderRunData q base tailCell depth argument history
+    LOStepsExact (6 * depth)
+      (b06TaggedCallInput s q (app (b06CellNest q depth base) tail)
+        argument history)
+      (b06TaggedCallInput s q (app base tail) run.1 run.2) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app base tail) run.1 run.2) =
+      some (q, app base tail, run.1, run.2) := by
+  induction depth generalizing argument history with
+  | zero =>
+      constructor
+      · exact LOStepsExact.refl _
+      · simpa [b06CellLadderRunData, b06CellNest] using
+          decodeB06TaggedCallInput_roundtrip s q
+            (app base (app (app s (app B q)) tailCell)) argument history
+  | succ depth ih =>
+      let tail := app (app s (app B q)) tailCell
+      let continuation := app (b06CellNest q (depth + 1) base) tail
+      let continuationNext := app (b06CellNest q depth base) tail
+      let argumentNext := app tailCell continuationNext
+      let historyNext :=
+        app (app q tail) continuationNext :: argument ::
+          app (app q continuation) argument :: history
+      have hstep := b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
+        q (b06CellNest q depth base) tailCell argument history
+      have hrest := ih argumentNext historyNext
+      constructor
+      · have hpath := loStepsExact_trans hstep.1 hrest.1
+        simpa [b06CellNest, b06CellLadderRunData, tail, continuation,
+          continuationNext, argumentNext, historyNext, Nat.mul_succ,
+          Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hpath
+      · simpa [b06CellNest, b06CellLadderRunData, tail, continuation,
+          continuationNext, argumentNext, historyNext] using hrest.2
+
 /-- A tower-one continuation starts a second exact readback ladder after the
 cell sequence in `b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions`
 has reached its seed. The eight-step rule is uniform in the tail cell,
@@ -9234,6 +9296,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_Bq_cell_return_six_contractions
 #print axioms b06NestedTaggedDispatch_step170_to_step186
 #print axioms b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
+#print axioms b06NestedTaggedDispatch_cell_ladder_n_six_contractions
 #print axioms b06NestedTaggedDispatch_step210_to_step218
 #print axioms b06NestedTaggedDispatch_step218_to_step234
 #print axioms b06NestedTaggedDispatch_step210_to_step234
