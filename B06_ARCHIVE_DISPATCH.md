@@ -2,6 +2,23 @@
 
 Status: **verified restricted macro; machine closure open**.
 
+## Latest wrapped-payload readbacks — 2026-12-05
+
+The concrete S-seed route now has composable Lean readbacks through
+contraction 140. An eight-step composition advances the step-128 state to
+136, prepending two exact history entries. From a step-136 state with stored
+continuation `S(Bq)a`, two contractions yield a Bq-tagged state; composing its
+local recurrence gives a four-step readback through 140. The full pinned Lean
+module compiles, and each new declaration audits `[propext, Quot.sound]`.
+Focused Rust replay matches exact raw terms and decoded fields at 130, 132,
+134, 136, 138, and 140. History lengths are 65 through 134, 67 at 136, and
+68 at 138/140. See
+`search/results/b06-128-140-stored-continuation-2026-12-05.txt`.
+
+These are finite route segments. The 136-to-140 result requires the displayed
+continuation shape; no general orbit, machine instruction, or universality
+claim follows. Next analyze the exact step-140 continuation/history shape.
+
 ## All-index tower-pair terminal return — 2026-12-04
 
 `B06ArchiveDispatch.lean` now proves `archiveQueue_tower_pair_terminal_return_lo`

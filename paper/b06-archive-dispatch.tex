@@ -1002,4 +1002,28 @@ The Rust replay matches this readback at step 128 with 65 history entries.
 This proves another local segment; whether the resulting tag and retained
 suffix form a general family remains open.
 
+The step-128 tagged state also has a uniform eight-contraction continuation.
+For $c=S(Bq)b$, put $a_{130}=S(Bq)c$, $a_{132}=(qc)a_{130}$,
+$v=ba_{130}$, and $w=cv$. The Lean composition gives
+\[
+ C(S,S,Bq,c;H_{128})\longrightarrow_{\rm LO}^{8}
+ C(S,q,v,w;(qa_{130})v::a_{132}::H_{128}).
+\]
+Rust checks the exact intermediate raw terms and readbacks at steps 130,
+132, 134, and 136. For the observed stored continuation $b=S(Bq)a$, a further
+two contractions yield
+\[
+ C(S,q,S(Bq)a d,w;H)\longrightarrow_{\rm LO}^{2}
+ C(Bq,a,d,w;(q(S(Bq)a d))w::H).
+\]
+Composing with the uniform Bq-tag recurrence gives, in four contractions,
+\[
+ C(S,q,S(Bq)a d,w;H)\longrightarrow_{\rm LO}^{4}
+ C(d,qd,ad,w;(q(S(Bq)a d))w::H).
+\]
+The concrete route reaches these endpoints at steps 138 and 140, with 68
+history entries at each. This readback is conditional on the displayed stored
+continuation shape; it does not give an inductive orbit, machine semantics,
+or universality.
+
 \end{document}

@@ -590,3 +590,20 @@ fixed-reduction construction or sponsor adjudication. No change to the B06
 intrinsic strict-LO objective follows.
 
 Sources: [Forage409 v2 thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
+## Focused source check during B06 step-140 checkpoint — 2026-12-05
+
+Rechecked the official challenge, the latest public Forage409 v2 discussion,
+and the two pinned repository heads. `git ls-remote` still reports Forage409
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1` and cstrawberry
+`47edfaa400209dee85837e032dec0620915004e5`. The v2 discussion states 202
+Lean modules and an 82-page monograph and summarizes controlled TM/CTS
+constructions plus separate finite-algebra results. The thread includes
+cstrawberry's author report that their fixed-root-reset construction was
+submitted on 2026-09-14. The sponsor's own page still says submissions remain
+open until a satisfactory solution; no adjudication appeared in these
+primary pages. I did not rebuild either competitor project. This reinforces
+the distinction between controlled selected-path claims and the intrinsic
+fixed-LO B06 route; it supplies no new B06 transition rule.
+
+Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [official challenge guidelines](https://www.combinatorprize.org/), [Vatan 2026 revised paper](https://arxiv.org/abs/2210.12893).
