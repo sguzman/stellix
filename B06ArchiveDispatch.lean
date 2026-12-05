@@ -8239,6 +8239,114 @@ theorem b06NestedTaggedDispatch_step278_to_step288
   · simpa [q, tailCell, tag, history282, argument286, payload288,
       continuation288, argument288, tower, A, B, b06TaggedCallInput] using h₂.2
 
+/-- The concrete step-288 `q (B q) tailCell` tag has two further two-step
+readbacks. The first exposes the stored tail cell and adds the completed
+payload/caller argument to history; the second rotates that tail cell into
+the tag without changing history. -/
+theorem b06NestedTaggedDispatch_step288_to_step292
+    (cell : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let tailCell := app (app s (app B q)) cell
+    let argument286 := app (app q (app B q)) tailCell
+    let payload288 := app q argument286
+    let continuation288 := app cell argument286
+    let argument288 := app (app q tailCell) argument286
+    let payload290 := app (app B s) (app B q)
+    let history290 := app payload288 continuation288 :: argument288 :: history
+    let payload292 := app q tailCell
+    let continuation292 := app payload290 tailCell
+    LOStepsExact 4
+      (b06TaggedCallInput argument286 payload288 continuation288 argument288 history)
+      (b06TaggedCallInput tailCell payload292 continuation292 continuation288 history290) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput tailCell payload292 continuation292 continuation288 history290) =
+      some (payload292, continuation292, continuation288, history290) := by
+  dsimp only
+  let q := app B (app B s)
+  let tailCell := app (app s (app B q)) cell
+  let argument286 := app (app q (app B q)) tailCell
+  let payload288 := app q argument286
+  let continuation288 := app cell argument286
+  let argument288 := app (app q tailCell) argument286
+  let payload290 := app (app B s) (app B q)
+  let history290 := app payload288 continuation288 :: argument288 :: history
+  let payload292 := app q tailCell
+  let continuation292 := app payload290 tailCell
+  have h₁ := b06TaggedCallInput_two_step_explicit_readback
+    argument286 payload288 continuation288 argument288
+    s (app B s) (app B q)
+    history
+    [tailCell, continuation288, app payload288 continuation288, argument288]
+    (app B q) payload290 tailCell continuation288 history290
+    (by simp [argument286, q, B, spineHead])
+    (by simp [argument286, q, B, spineArgs, List.append_assoc])
+    (by rfl)
+    (by simp [payload290, history290, B, spineArgs, List.append_assoc])
+  have h₂ := b06TaggedCallInput_two_step_explicit_readback
+    (app B q) payload290 tailCell continuation288
+    s q tailCell history290 [app payload290 tailCell, continuation288]
+    tailCell payload292 continuation292 continuation288 history290
+    (by simp [B, spineHead])
+    (by simp [B, spineArgs, List.append_assoc])
+    (by rfl)
+    (by simp [payload292, continuation292, spineArgs, List.append_assoc])
+  constructor
+  · simpa [q, tailCell, argument286, payload288, continuation288,
+      argument288, payload290, history290, payload292, continuation292,
+      B, b06TaggedCallInput, applyLOArguments, List.append_assoc]
+      using loStepsExact_trans h₁.1 h₂.1
+  · simpa [q, tailCell, argument286, payload288, continuation288,
+      argument288, payload290, history290, payload292, continuation292,
+      B, b06TaggedCallInput, applyLOArguments] using h₂.2
+
+/-- Compose the step-278 route with the new four-step continuation. This is a
+uniform fourteen-contraction readback, including the precise history update. -/
+theorem b06NestedTaggedDispatch_step278_to_step292
+    (cell argument : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let tailCell := app (app s (app B q)) cell
+    let tag := app (app (tower 0) q) tailCell
+    let history282 := app cell tag :: app (app q tag) (app cell tag) ::
+      argument :: history
+    let argument286 := app (app q (app B q)) tailCell
+    let payload288 := app q argument286
+    let continuation288 := app cell argument286
+    let argument288 := app (app q tailCell) argument286
+    let payload290 := app (app B s) (app B q)
+    let history290 := app payload288 continuation288 :: argument288 :: history282
+    let payload292 := app q tailCell
+    let continuation292 := app payload290 tailCell
+    LOStepsExact 14
+      (b06TaggedCallInput (app B q) cell tag argument history)
+      (b06TaggedCallInput tailCell payload292 continuation292 continuation288 history290) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput tailCell payload292 continuation292 continuation288 history290) =
+      some (payload292, continuation292, continuation288, history290) := by
+  dsimp only
+  let q := app B (app B s)
+  let tailCell := app (app s (app B q)) cell
+  let tag := app (app (tower 0) q) tailCell
+  let history282 := app cell tag :: app (app q tag) (app cell tag) ::
+    argument :: history
+  let argument286 := app (app q (app B q)) tailCell
+  let payload288 := app q argument286
+  let continuation288 := app cell argument286
+  let argument288 := app (app q tailCell) argument286
+  let payload290 := app (app B s) (app B q)
+  let history290 := app payload288 continuation288 :: argument288 :: history282
+  let payload292 := app q tailCell
+  let continuation292 := app payload290 tailCell
+  have h₁ := b06NestedTaggedDispatch_step278_to_step288 cell argument history
+  have h₂ := b06NestedTaggedDispatch_step288_to_step292 cell history282
+  constructor
+  · simpa [q, tailCell, tag, history282, argument286, payload288,
+      continuation288, argument288, payload290, history290, payload292,
+      continuation292, tower, A, B, b06TaggedCallInput, applyLOArguments,
+      List.append_assoc] using loStepsExact_trans h₁.1 h₂.1
+  · simpa [q, tailCell, tag, history282, argument286, payload288,
+      continuation288, argument288, payload290, history290, payload292,
+      continuation292, tower, A, B, b06TaggedCallInput] using h₂.2
+
 /-- The output tree in the wrapped-payload case is syntactically a new B06
 call state, before making any reduction claim. -/
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call
@@ -8604,6 +8712,8 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_T0_tag_two_contractions
 #print axioms b06NestedTaggedDispatch_step278_to_step282
 #print axioms b06NestedTaggedDispatch_step278_to_step288
+#print axioms b06NestedTaggedDispatch_step288_to_step292
+#print axioms b06NestedTaggedDispatch_step278_to_step292
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

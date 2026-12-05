@@ -1,5 +1,32 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 exact readback through step 292 — 2026-12-05
+
+From the step-288 call, `b06NestedTaggedDispatch_step288_to_step292` proves
+four more strict-LO contractions uniformly in stored cell and history. Its
+first tag split adds the completed payload/caller argument to history; its
+second rotates the stored tail cell into the tag without changing history.
+Composing with the prior route gives
+`b06NestedTaggedDispatch_step278_to_step292`, a uniform 14-step theorem for
+arbitrary stored cell, caller argument, and history. Both new theorem audits
+are `[propext, Quot.sound]`; the full pinned Lean module compiled without
+errors, `sorryAx`, or `trustCompiler`.
+
+Rust matches exact raw terms and full decoded states at steps 290/292, and the
+updated paper builds to nine pages. History is 134 at step 288 and 136 at both
+290 and 292. Evidence:
+`search/results/b06-288-292-tag-rotation-2026-12-05.txt`. This is a finite
+selected path, not an inductive orbit, machine semantics, or universality
+result. The next step is the exact step-292 continuation. Frontier15 remains
+closed.
+
+The public cstrawberry source audit was advanced by reading its linked raw
+README and headline Lean structure: its claim is for pure-S under an explicit
+fixed root-reset selector and read-only regular observer. This is a relevant
+selected-path claim but does not settle the fixed-LO B06 route; independent
+replay and sponsor adjudication remain unknown. See
+`LITERATURE_WATCH_2026-12-03.md`.
+
 ### B06 exact readback through step 288 — 2026-12-05
 
 The six-step stored-cell peel and tower-one continuation route read back

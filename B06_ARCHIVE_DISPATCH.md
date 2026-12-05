@@ -2,7 +2,7 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest exact readback through step 288 — 2026-12-05
+## Latest exact readback through step 292 — 2026-12-05
 
 The uniform stored-cell rule peels the concrete nested sequence through step
 268. The tower-one continuation then gives a uniform ten-contraction route to
@@ -14,15 +14,27 @@ Bq-cell return rule then applies. The full theorem
 `b06NestedTaggedDispatch_step278_to_step288` is uniform in the stored cell,
 caller argument, and history, and audits `[propext, Quot.sound]`.
 
+At step 288 the active tag is `q (B q) tailCell`, with
+`q = B (B S)` and `tailCell = S (B q) cell`. The new generic
+`b06NestedTaggedDispatch_step288_to_step292` composes two exact
+two-contraction readbacks. The first exposes `B q` as the call tag, moves the
+stored `tailCell` into the continuation, and prepends the completed
+payload/argument terms to history. The second rotates `tailCell` into the tag
+and restores the `q tailCell` payload. Their composition with the step-278
+route is `b06NestedTaggedDispatch_step278_to_step292`, a uniform 14-step
+theorem in the stored cell, caller argument, and history. Both new theorems
+audit `[propext, Quot.sound]`.
+
 The full pinned Lean module compiled without errors, `sorryAx`, or
 `trustCompiler`. Rust asserts exact raw terms and complete decoded tuples at
 steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, 278, 280, 282, and
-288. History is 131 entries at step 278 and 134 at step 288. Evidence:
-`search/results/b06-278-288-t0-tag-readback-2026-12-05.txt`.
+288, 290, and 292. History lengths are 131 at step 278, 134 at 288, and 136
+at 290 and 292. Evidence:
+`search/results/b06-288-292-tag-rotation-2026-12-05.txt`.
 
 This remains a finite selected route plus uniform local rules, not an
 inductive orbit, machine instruction, or universality result. Next inspect
-the exact step-288 continuation. Frontier15 remains closed.
+the exact step-292 continuation. Frontier15 remains closed.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 

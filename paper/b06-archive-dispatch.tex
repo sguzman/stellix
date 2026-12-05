@@ -1211,4 +1211,25 @@ exact raw term and decoded tuple there, with 134 history entries. The extension
 is still a finite route and supplies no inductive orbit or universality
 result.
 
+The exact step-288 tag is $q(Bq)t$, where $q=B(BS)$ and $t=S(Bq)c$.
+Two further readbacks give
+\[
+ C(q(Bq)t,qa,ca,(qt)a;H)
+ \longrightarrow_{\rm LO}^{2}
+ C(Bq,(BS)(Bq),t,ca;(qa)(ca)::(qt)a::H),
+\]
+then
+\[
+ C(Bq,(BS)(Bq),t,ca;H')
+ \longrightarrow_{\rm LO}^{2}
+ C(t,qt,((BS)(Bq))t,ca;H').
+\]
+The first split adds two retained history terms; the second leaves history
+unchanged. Lean proves both readbacks uniformly and composes them with the
+step-278 route into the 14-contraction theorem
+\texttt{b06NestedTaggedDispatch\_step278\_to\_step292}. Rust matches exact
+raw terms and decoded tuples at steps 290 and 292, with history length 136.
+This advances the verified finite path only and adds no orbit-closure or
+universality claim.
+
 \end{document}

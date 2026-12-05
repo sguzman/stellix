@@ -79,6 +79,35 @@ controller model before making a novelty or prize-scope statement.
 
 Sources: [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [public Predictive Universe repository](https://github.com/cstrawberry/predictive-universe), [official challenge statement](https://writings.stephenwolfram.com/2021/06/1920-2020-and-a-20000-prize-announcing-the-s-combinator-challenge/), [Forage409 report](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).
 
+## cstrawberry primary artifact scope audit — 2026-12-05
+
+Followed the article into its linked public repository and read the raw
+`pure_s_universality/README.md`, `TRUSTED_DEFINITIONS.md`,
+`RootResetHeadline.lean`, and `RootResetChallenge.lean`. The formal syntax is
+closed pure-S terms and its `Step` is contextual closure of the native S
+contraction. The headline proposition bundles (i) a fixed root-reset
+computation contract, including fresh root initialization, controller
+termination, and one native mutation per successful selector invocation;
+(ii) source-machine-to-S encoding and decoder/chronology claims; and (iii) a
+fixed regular-tree halting language agreeing with a read-only marker observer.
+The controller is an explicit external scheduler that chooses an S redex; the
+result therefore targets selected-path/operational universality. It does not
+state that the predetermined strict-LO orbit is universal, which remains
+distinct from B06.
+
+This advances the source audit beyond the article summary, but not the
+verification level: the repository's branch URL is mutable, I did not obtain
+an immutable current commit or run its 1,239-module suite and packaged
+checkers, and no challenge adjudication was found. Accordingly record this as
+a detailed formal author claim and a high-priority prior-art/scope lead, not
+as independent verification or acceptance. A separate Forage409 public
+project makes overlapping controlled-universality claims; the two project
+identities are not independent confirmation of one another. Do not let this
+claim erase the local question: exact strict-LO B06 closure remains a useful
+separate experiment, but it cannot alone establish the broader challenge.
+
+Sources: [raw repository README](https://raw.githubusercontent.com/cstrawberry/predictive-universe/main/docs/paper/related/pure_s_universality/README.md), [headline Lean declaration](https://raw.githubusercontent.com/cstrawberry/predictive-universe/main/docs/paper/related/pure_s_universality/formalization/PureSFormal/RootResetHeadline.lean), [root-reset contract](https://raw.githubusercontent.com/cstrawberry/predictive-universe/main/docs/paper/related/pure_s_universality/formalization/PureSFormal/RootResetChallenge.lean), [trusted-definition index](https://raw.githubusercontent.com/cstrawberry/predictive-universe/main/docs/paper/related/pure_s_universality/TRUSTED_DEFINITIONS.md).
+
 ## B06 seventh-dispatch refresh — 2026-12-05
 
 The focused public check revisited cstrawberry's construction overview. It
