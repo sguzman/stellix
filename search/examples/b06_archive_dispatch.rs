@@ -6584,12 +6584,139 @@ fn archive_wrapped_payload_reentry_probe() {
             );
             let exact_step158 = apply(
                 Expr::S,
-                [Expr::S, app(b(), Expr::S), argument130.clone(), computed158]
+                [Expr::S, app(b(), Expr::S), argument130.clone(), computed158.clone()]
                     .into_iter()
                     .chain(history156.clone()),
             );
             assert_eq!(one_hundred_fifty_eight_probe, exact_step158, "step-158 raw term must match B(BS) control split");
             println!("archive_wrapped_payload_step158\\tdecoded=true\\thistory_len={}", history156.len());
+            let argument160 = app(app(app(b(), Expr::S), argument130.clone()), computed158.clone());
+            let mut one_hundred_sixty_probe = one_hundred_fifty_eight_probe.clone();
+            for _ in 0..2 {
+                one_hundred_sixty_probe = lo_step(&one_hundred_sixty_probe)
+                    .expect("S route step-160 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_sixty_probe),
+                Some((c94.clone(), computed158.clone(), argument160.clone(), history156.clone())),
+                "S route step-160 S(BS)-cell continuation readback",
+            );
+            let exact_step160 = apply(
+                Expr::S,
+                [app(b(), q.clone()), c94.clone(), computed158.clone(), argument160.clone()]
+                    .into_iter()
+                    .chain(history156.clone()),
+            );
+            assert_eq!(one_hundred_sixty_probe, exact_step160, "step-160 raw term must match the S-control continuation rule");
+            println!("archive_wrapped_payload_step160\\tdecoded=true\\thistory_len={}", history156.len());
+            let payload162 = app(q.clone(), computed158.clone());
+            let continuation162 = app(c94.clone(), computed158.clone());
+            let mut one_hundred_sixty_two_probe = one_hundred_sixty_probe.clone();
+            for _ in 0..2 {
+                one_hundred_sixty_two_probe = lo_step(&one_hundred_sixty_two_probe)
+                    .expect("S route step-162 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_sixty_two_probe),
+                Some((payload162.clone(), continuation162.clone(), argument160.clone(), history156.clone())),
+                "S route step-162 Bq-tag recurrence readback",
+            );
+            let exact_step162 = apply(
+                Expr::S,
+                [computed158.clone(), payload162.clone(), continuation162.clone(), argument160.clone()]
+                    .into_iter()
+                    .chain(history156.clone()),
+            );
+            assert_eq!(one_hundred_sixty_two_probe, exact_step162, "step-162 raw term must match Bq-tag recurrence");
+            println!("archive_wrapped_payload_step162\\tdecoded=true\\thistory_len={}", history156.len());
+            let history164: Vec<Expr> = [
+                continuation162.clone(),
+                app(payload162.clone(), continuation162.clone()),
+                argument160.clone(),
+            ]
+            .into_iter()
+            .chain(history156.clone())
+            .collect();
+            let continuation164 = app(b(), q.clone());
+            let mut one_hundred_sixty_four_probe = one_hundred_sixty_two_probe.clone();
+            for _ in 0..2 {
+                one_hundred_sixty_four_probe = lo_step(&one_hundred_sixty_four_probe)
+                    .expect("S route step-164 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_sixty_four_probe),
+                Some((q.clone(), continuation164.clone(), argument130.clone(), history164.clone())),
+                "S route step-164 A-q tag spine readback",
+            );
+            let exact_step164 = apply(
+                Expr::S,
+                [Expr::S, q.clone(), continuation164, argument130.clone(), continuation162.clone(),
+                    app(payload162.clone(), continuation162.clone()), argument160.clone()]
+                    .into_iter()
+                    .chain(history156.clone()),
+            );
+            assert_eq!(one_hundred_sixty_four_probe, exact_step164, "step-164 raw term must match the A-q tag split");
+            println!("archive_wrapped_payload_step164\\tdecoded=true\\thistory_len={}", history164.len());
+            let mut one_hundred_sixty_six_probe = one_hundred_sixty_four_probe.clone();
+            for _ in 0..2 {
+                one_hundred_sixty_six_probe = lo_step(&one_hundred_sixty_six_probe)
+                    .expect("S route step-166 probe");
+            }
+            let decoded166 = decode_b06_call_input_any_tag(&one_hundred_sixty_six_probe);
+            println!("step166_actual={:?}", decoded166.as_ref().map(|(p, c, a, h)| (
+                pretty_labeled(p, &[("q", &q), ("tag", &argument130), ("computed", &computed158), ("c", &c94)], 8),
+                pretty_labeled(c, &[("q", &q), ("tag", &argument130), ("computed", &computed158), ("c", &c94)], 8),
+                pretty_labeled(a, &[("q", &q), ("tag", &argument130), ("computed", &computed158), ("c", &c94)], 8), h.len()
+            )));
+            let argument166 = app(app(q.clone(), app(b(), q.clone())), argument130.clone());
+            assert_eq!(decoded166, Some((q.clone(), argument130.clone(), argument166.clone(), history164.clone())));
+            let exact_step166 = apply(
+                Expr::S,
+                [Expr::S, q.clone(), argument130.clone(), argument166.clone()]
+                    .into_iter()
+                    .chain(history164.clone()),
+            );
+            assert_eq!(one_hundred_sixty_six_probe, exact_step166, "step-166 raw term must match the nested q-split");
+            println!("archive_wrapped_payload_step166\\tdecoded=true\\thistory_len={}", history164.len());
+            let argument168 = app(app(q.clone(), argument130.clone()), argument166.clone());
+            let mut one_hundred_sixty_eight_probe = one_hundred_sixty_six_probe.clone();
+            for _ in 0..2 {
+                one_hundred_sixty_eight_probe = lo_step(&one_hundred_sixty_eight_probe)
+                    .expect("S route step-168 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_sixty_eight_probe),
+                Some((c94.clone(), argument166.clone(), argument168.clone(), history164.clone())),
+                "S route step-168 stored S(Bq)-cell readback",
+            );
+            let exact_step168 = apply(
+                Expr::S,
+                [app(b(), q.clone()), c94.clone(), argument166.clone(), argument168.clone()]
+                    .into_iter()
+                    .chain(history164.clone()),
+            );
+            assert_eq!(one_hundred_sixty_eight_probe, exact_step168, "step-168 raw term must match the S(Bq)-cell rule");
+            println!("archive_wrapped_payload_step168\\tdecoded=true\\thistory_len={}", history164.len());
+            let payload170 = app(q.clone(), argument166.clone());
+            let continuation170 = app(c94.clone(), argument166.clone());
+            let mut one_hundred_seventy_probe = one_hundred_sixty_eight_probe.clone();
+            for _ in 0..2 {
+                one_hundred_seventy_probe = lo_step(&one_hundred_seventy_probe)
+                    .expect("S route step-170 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_seventy_probe),
+                Some((payload170.clone(), continuation170.clone(), argument168.clone(), history164.clone())),
+                "S route step-170 Bq-tag recurrence readback",
+            );
+            let exact_step170 = apply(
+                Expr::S,
+                [argument166.clone(), payload170.clone(), continuation170.clone(), argument168.clone()]
+                    .into_iter()
+                    .chain(history164.clone()),
+            );
+            assert_eq!(one_hundred_seventy_probe, exact_step170, "step-170 raw term must match the Bq recurrence");
+            println!("archive_wrapped_payload_step170\\tdecoded=true\\thistory_len={}", history164.len());
             println!("archive_wrapped_payload_step106\tdecoded={}\tfields={:?}", step106.is_some(), step106.as_ref().map(|(payload, continuation, argument, history)| (
                 pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
                 pretty_labeled(continuation, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),

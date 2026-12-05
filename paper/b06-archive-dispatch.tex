@@ -1039,4 +1039,28 @@ Rust independently matches the raw terms and decoded fields at steps 142,
 70, 71, 73, 74, 74, 76, 78, and 78. This is a finite route under the stated
 nested-continuation shape and fixed control, not a universal computation.
 
+From the step-158 state, put $t=S(Bq)c$ and $u=(T_0q)t$. Six further
+contractions give
+\[
+ C(S,BS,t,u;H_{158})\longrightarrow_{\rm LO}^{6}
+ C(S,q,Bq,t;H_{164}),
+\]
+where
+\[
+ a_{160}=((BS)t)u,\qquad p_{162}=qu,\qquad k_{162}=cu,
+ \qquad H_{164}=k_{162}::(p_{162}k_{162})::a_{160}::H_{158}.
+\]
+The retained history has 81 entries. There is also a uniform local return
+rule, for arbitrary $q,c,H$ and $t=S(Bq)c$:
+\[
+ C(S,q,Bq,t;H)\longrightarrow_{\rm LO}^{6}
+ C(a_{166},qa_{166},ca_{166},a_{168};H),
+ \qquad a_{166}=(q(Bq))t,\quad a_{168}=(qt)a_{166}.
+\]
+The concrete Rust trace checks exact raw terms and decoded fields at every
+even step 158--170. This extends the finite seed path to step 170, while the
+uniform rule preserves the history suffix. The step-170 tag is not yet shown
+to return to an inductively closed family; no machine semantics or
+universality follows.
+
 \end{document}
