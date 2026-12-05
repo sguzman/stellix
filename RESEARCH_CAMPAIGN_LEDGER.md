@@ -1,25 +1,23 @@
 # Research campaign ledger — initialized 2026-12-01
 
-### B06 exact readback through step 278 — 2026-12-05
+### B06 exact readback through step 288 — 2026-12-05
 
-The exact step-244 continuation admits a uniform six-contraction stored-cell
-peel, `b06NestedTaggedDispatch_step244_to_step250`. Four applications form
-the uniform 24-contraction theorem `b06NestedTaggedDispatch_step244_to_step268`,
-peeling `c94 -> b_term -> arg16 -> u -> seed` for arbitrary control, tail
-base, caller argument, and prior history. From the concrete tower-one seed,
-the next transitions compose into the uniform ten-contraction theorem
-`b06NestedTaggedDispatch_step268_to_step278`, preserving the full history
-and returning to the next stored cell. The new component/composite declarations
-audit `[propext, Quot.sound]`; the full pinned Lean module compiles without
-errors, `sorryAx`, or `trustCompiler`.
+The six-step stored-cell peel and tower-one continuation route read back
+through step 278. From step 278, the generic two-step T0-tag split and Bq-tag
+recurrence compose into step 282; the existing six-step Bq-cell return rule
+then yields the uniform ten-contraction theorem
+`b06NestedTaggedDispatch_step278_to_step288`, for arbitrary stored cell,
+caller argument, and history. The T0-tag lemma and composite audit
+`[propext, Quot.sound]`; the full pinned Lean module compiles without errors,
+`sorryAx`, or `trustCompiler`.
 
-Rust independently asserts exact raw terms and complete decoded tuples at
-steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, and 278. History is
-127 entries at 268 and 131 at 278. Evidence:
-`search/results/b06-268-278-seed-return-2026-12-05.txt`. The updated LaTeX
-draft builds in the pinned `.#paper` environment to nine pages at
-`/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`. Next inspect the step-278
-continuation; no orbit closure or universality result follows.
+Rust independently asserts exact raw terms and full decoded tuples at steps
+242, 244, 250, 256, 262, 268, 270, 272, 274, 276, 278, 280, 282, and 288.
+History is 131 entries at 278 and 134 at 288. Evidence:
+`search/results/b06-278-288-t0-tag-readback-2026-12-05.txt`. Next inspect
+step 288; no orbit closure or universality result follows. The revised LaTeX
+note builds in the pinned `.#paper` environment to nine pages at
+`/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
 
 ### B06 second readback ladder through step 234 — 2026-12-05
 
@@ -982,7 +980,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (composable Lean readbacks through step 278; general orbit open) | `B06ArchiveDispatch.lean` includes the uniform six-step S(Bq)-cell ladder, exact 16-step route from step 170 to 186, 24-step composition from 210 to 234, eight-step theorem from 234 to 242, fourfold 24-step peel from 244 to 268, and ten-step composition from 268 to 278. New component/composite theorems audit `[propext, Quot.sound]`; full module compiles locally without `sorryAx` or `trustCompiler`. Rust asserts exact raw terms and full tuples at steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, and 278. Wider intermediate parser output remains diagnostic, not a closed grammar. No inductive orbit, machine semantics, conditional instruction, halting observer, or universality theorem is proved. | Derive a symbolic successor from the exact step-278 state; avoid broad enumeration. |
+| B06 | active (composable Lean readbacks through step 288; general orbit open) | `B06ArchiveDispatch.lean` includes the uniform six-step S(Bq)-cell ladder, exact 16-step route from step 170 to 186, 24-step composition from 210 to 234, eight-step theorem from 234 to 242, fourfold 24-step peel from 244 to 268, ten-step composition from 268 to 278, and ten-step composition from 278 to 288. New component/composite theorems audit `[propext, Quot.sound]`; full module compiles locally without `sorryAx` or `trustCompiler`. Rust asserts exact raw terms and full tuples at steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, 278, 280, 282, and 288. Wider intermediate parser output remains diagnostic, not a closed grammar. No inductive orbit, machine semantics, conditional instruction, halting observer, or universality theorem is proved. | Derive a symbolic successor from the exact step-288 state; avoid broad enumeration. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

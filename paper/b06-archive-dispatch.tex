@@ -1200,4 +1200,15 @@ the exact raw terms and complete decoded fields at steps 270, 272, 274, 276,
 and 278; history grows from 127 to 131 entries. This remains a finite
 selected route and yields no inductive orbit or universality result.
 
+At step 278 the active tag is $(T_0q)t$, where $t=S(Bq)c$. Its four-argument
+S-spine has an exact two-contraction readback, uniform in the remaining call
+fields. Composing this split with the Bq recurrence reaches
+$C(S,q,Bq,t;H_{282})$; the existing six-step Bq-cell return then yields a
+uniform ten-contraction route to step 288. The complete Lean theorem
+\texttt{b06NestedTaggedDispatch\_step278\_to\_step288} preserves all history
+terms and audits to $[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the
+exact raw term and decoded tuple there, with 134 history entries. The extension
+is still a finite route and supplies no inductive orbit or universality
+result.
+
 \end{document}

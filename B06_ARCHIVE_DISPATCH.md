@@ -2,33 +2,27 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest exact readback through step 278 — 2026-12-05
+## Latest exact readback through step 288 — 2026-12-05
 
-The uniform stored-cell rule
-`b06NestedTaggedDispatch_step244_to_step250` peels one `S(Bq)` wrapper in six
-contractions. Four applications give the 24-contraction composition
-`b06NestedTaggedDispatch_step244_to_step268`, which peels
-`c94 -> b_term -> arg16 -> u -> seed` with arbitrary control, tail base,
-caller argument, and prior history.
+The uniform stored-cell rule peels the concrete nested sequence through step
+268. The tower-one continuation then gives a uniform ten-contraction route to
+step 278. At that endpoint, the active tag has the form `(T₀ q) tailCell`.
+The new theorem `b06NestedTaggedDispatch_T0_tag_two_contractions` proves its
+two-step readback for arbitrary payload, continuation, argument, and history.
+Composing it with the Bq-tag recurrence gives step 282; the existing six-step
+Bq-cell return rule then applies. The full theorem
+`b06NestedTaggedDispatch_step278_to_step288` is uniform in the stored cell,
+caller argument, and history, and audits `[propext, Quot.sound]`.
 
-The next four contractions are a Bq-tag recurrence and S(Bq)-cell readback,
-reaching step 272. The concrete tower-one continuation has spine
-`S (T₀ q) q tailCell`; two further contractions expose the step-274 decoder
-state. From there the q-spine readback and independent-payload stored-seed
-recurrence yield a uniform four-step route to step 278. The composed theorem
-`b06NestedTaggedDispatch_step268_to_step278` proves ten contractions for the
-concrete tower-one seed, arbitrary cell, caller argument, and history. The
-new theorem audits `[propext, Quot.sound]`; the full pinned Lean module
-compiled without errors, `sorryAx`, or `trustCompiler`.
+The full pinned Lean module compiled without errors, `sorryAx`, or
+`trustCompiler`. Rust asserts exact raw terms and complete decoded tuples at
+steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, 278, 280, 282, and
+288. History is 131 entries at step 278 and 134 at step 288. Evidence:
+`search/results/b06-278-288-t0-tag-readback-2026-12-05.txt`.
 
-Rust asserts exact raw terms and full decoder tuples at steps 242, 244, 250,
-256, 262, 268, 270, 272, 274, 276, and 278. History grows from 127 entries at
-268 to 131 at 278. Evidence:
-`search/results/b06-268-278-seed-return-2026-12-05.txt`.
-
-This is still a finite route with uniform local rules, not an inductive orbit,
-machine instruction, or universality result. Next inspect the step-278
-continuation. Frontier15 remains closed.
+This remains a finite selected route plus uniform local rules, not an
+inductive orbit, machine instruction, or universality result. Next inspect
+the exact step-288 continuation. Frontier15 remains closed.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 
