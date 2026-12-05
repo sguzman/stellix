@@ -1304,7 +1304,13 @@ the first three passes: depths
 $2,4,6$, pass lengths $94,118,142$, and history lengths $41,94,159$;
 the largest checked tree has 29,362 leaves. Thus this fixed term has
 arbitrarily long strict-LO prefixes and its active stored-cell spine grows
-without bound. This is not a counter-machine simulation, halting observer,
-or universality proof.
+without bound. A strengthened suffix theorem makes the archive behavior
+explicit: after $k$ passes, the original history $H$ is an unchanged suffix
+of the returned history, preceded by a generated prefix of exactly
+$6k^2+35k$ terms. At one pass this prefix has length $6n+41$; at the
+step-278 composition it has length $3n+25$. Hence this macro grows an archive
+without rewriting prior entries. It does not yet show that a stored entry is
+read to select a returning branch. This is not a counter-machine simulation,
+halting observer, or universality proof.
 
 \end{document}
