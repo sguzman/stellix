@@ -21,6 +21,8 @@ bounded trace endpoint. Output is preserved in
 route-specific dispatch, not recursive semantics or universality. Next
 derive the fifth decoded fields symbolically and search for a stable observer
 or repeated control invariant; retain the arbitrary-suffix parameter.
+The updated paper source passed the pinned `.#paper` draft-mode LaTeX check
+with no warnings or errors; draft mode emitted no PDF.
 
 ### B06 closed-term counterexample to widened grammar closure — 2026-12-05
 
