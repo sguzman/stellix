@@ -6926,7 +6926,12 @@ fn archive_wrapped_payload_reentry_probe() {
                 let mut state250: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
                 let mut state256: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
                 let mut state262: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
-                for offset in 1..=58 {
+                let mut state268: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                let mut state270: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                let mut state272: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                let mut state274: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                let mut state276: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                for offset in 1..=68 {
                     successor = lo_step(&successor)
                         .expect("step-210 successor remains reducible");
                     let spine_arity = spine_arguments(&successor).len();
@@ -7110,6 +7115,127 @@ fn archive_wrapped_payload_reentry_probe() {
                         assert_eq!(successor, exact_step268, "step-268 raw term");
                         println!("b06_step268_exact\tdecoded=true\traw_term=true\thistory_len={}",
                             history268.len());
+                        state268 = decoded_state.clone();
+                    }
+                    if offset == 60 {
+                        let (_, tail_cell, argument268, history268) = state268
+                            .clone()
+                            .expect("step-268 decoded fields");
+                        let continuation270 = app(seed.clone(), tail_cell.clone());
+                        let payload270 = app(q.clone(), tail_cell.clone());
+                        assert_eq!(
+                            decoded_state,
+                            Some((payload270.clone(), continuation270.clone(), argument268.clone(), history268.clone())),
+                            "step-270 exact fields and history",
+                        );
+                        let exact_step270 = apply(
+                            Expr::S,
+                            [tail_cell, payload270, continuation270, argument268]
+                                .into_iter()
+                                .chain(history268.clone()),
+                        );
+                        assert_eq!(successor, exact_step270, "step-270 raw term");
+                        println!("b06_step270_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            history268.len());
+                        state270 = decoded_state.clone();
+                    }
+                    if offset == 62 {
+                        let (payload270, continuation270, argument268, history268) = state270
+                            .clone()
+                            .expect("step-270 decoded fields");
+                        let argument272 = app(c178.clone(), continuation270.clone());
+                        let history272: Vec<Expr> = [
+                            app(payload270, continuation270.clone()),
+                            argument268,
+                        ].into_iter().chain(history268).collect();
+                        assert_eq!(
+                            decoded_state,
+                            Some((q.clone(), continuation270.clone(), argument272.clone(), history272.clone())),
+                            "step-272 exact fields and history",
+                        );
+                        let exact_step272 = apply(
+                            Expr::S,
+                            [Expr::S, q.clone(), continuation270, argument272]
+                                .into_iter()
+                                .chain(history272.clone()),
+                        );
+                        assert_eq!(successor, exact_step272, "step-272 raw term");
+                        println!("b06_step272_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            history272.len());
+                        state272 = decoded_state.clone();
+                    }
+                    if offset == 64 {
+                        let (_, continuation272, argument272, history272) = state272
+                            .clone()
+                            .expect("step-272 decoded fields");
+                        let (_, tail_cell, _, _) = state268
+                            .clone()
+                            .expect("step-268 decoded fields");
+                        let computed274 = app(app(q.clone(), continuation272.clone()), argument272.clone());
+                        let history274: Vec<Expr> = [argument272, computed274]
+                            .into_iter()
+                            .chain(history272)
+                            .collect();
+                        assert_eq!(
+                            decoded_state,
+                            Some((tower(0), q.clone(), tail_cell.clone(), history274.clone())),
+                            "step-274 exact fields and history",
+                        );
+                        let exact_step274 = apply(
+                            Expr::S,
+                            [Expr::S, tower(0), q.clone(), tail_cell]
+                                .into_iter()
+                                .chain(history274.clone()),
+                        );
+                        assert_eq!(successor, exact_step274, "step-274 raw term");
+                        println!("b06_step274_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            history274.len());
+                        state274 = decoded_state.clone();
+                    }
+                    if offset == 66 {
+                        let (_, _, tail_cell, history274) = state274
+                            .clone()
+                            .expect("step-274 decoded fields");
+                        let payload276 = app(b(), Expr::S);
+                        let argument276 = app(app(tower(0), q.clone()), tail_cell.clone());
+                        assert_eq!(
+                            decoded_state,
+                            Some((payload276.clone(), tail_cell.clone(), argument276.clone(), history274.clone())),
+                            "step-276 exact fields and history",
+                        );
+                        let exact_step276 = apply(
+                            Expr::S,
+                            [Expr::S, payload276, tail_cell, argument276]
+                                .into_iter()
+                                .chain(history274.clone()),
+                        );
+                        assert_eq!(successor, exact_step276, "step-276 raw term");
+                        println!("b06_step276_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            history274.len());
+                        state276 = decoded_state.clone();
+                    }
+                    if offset == 68 {
+                        let (_, tail_cell, argument276, history276) = state276
+                            .clone()
+                            .expect("step-276 decoded fields");
+                        let argument278 = app(
+                            app(app(b(), Expr::S), tail_cell.clone()),
+                            argument276.clone(),
+                        );
+                        assert_eq!(
+                            decoded_state,
+                            Some((c178.clone(), argument276.clone(), argument278.clone(), history276.clone())),
+                            "step-278 exact fields and history",
+                        );
+                        let exact_step278 = apply(
+                            Expr::S,
+                            [app(b(), q.clone()), c178.clone(), argument276, argument278]
+                                .into_iter()
+                                .chain(history276.clone()),
+                        );
+                        assert_eq!(successor, exact_step278, "step-278 raw term");
+                        println!("b06_step278_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            history276.len());
                     }
                     let decoded = decoded_state
                         .map(|(tag, continuation, argument, history)| format!(

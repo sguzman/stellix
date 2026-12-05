@@ -1181,4 +1181,23 @@ and complete decoded states at steps 244, 250, 256, 262, and 268; the final
 history has 127 entries. This finite chain is not an inductive orbit rule,
 machine instruction, or universality proof.
 
+For the concrete tower-one seed, the next four contractions after the cell
+peel expose a second short readback. From
+$C(Bq,\mathit{seed},t,a;H)$, the Bq-tag recurrence and stored-cell rule reach
+$C(S,q,\mathit{seed}\,t,c(\mathit{seed}\,t);H')$ in four steps. Since
+$\mathit{seed}=T_1q$, its continuation has spine
+$S\,(T_0q)\,q\,t$; two more contractions expose the $T_0q$ payload. A
+q-spine readback and the independent-payload stored-seed rule then reach
+\[
+ C(S,T_0q,q,t;H_{274})\longrightarrow_{\rm LO}^{4}
+ C(Bq,c,a_{276},a_{278};H_{274}),
+ \quad a_{276}=(T_0q)t,\quad a_{278}=(BS\,t)a_{276}.
+\]
+These pieces compose as the exact ten-step Lean theorem
+\texttt{b06NestedTaggedDispatch\_step268\_to\_step278}, uniform in the tail
+cell, caller argument, and history for the concrete seed $T_1q$. Rust matches
+the exact raw terms and complete decoded fields at steps 270, 272, 274, 276,
+and 278; history grows from 127 to 131 entries. This remains a finite
+selected route and yields no inductive orbit or universality result.
+
 \end{document}
