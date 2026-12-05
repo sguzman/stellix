@@ -5717,17 +5717,44 @@ fn archive_wrapped_payload_reentry_probe() {
                     .expect("S route step-80 probe");
             }
             let history80 = step78_fields.3.clone();
+            let payload80 = app(q.clone(), continuation78.clone());
+            let continuation80 = app(payload78, continuation78);
+            let argument80 = step78_fields.2.clone();
+            let history82: Vec<Expr> = [
+                app(payload80.clone(), continuation80.clone()),
+                argument80.clone(),
+            ]
+            .into_iter()
+            .chain(history80)
+            .collect();
             assert_eq!(
                 decode_b06_call_input_any_tag(&eighty_step_probe),
                 Some((
-                    app(q.clone(), continuation78.clone()),
-                    app(payload78, continuation78),
-                    step78_fields.2.clone(),
-                    history80,
+                    payload80.clone(),
+                    continuation80.clone(),
+                    argument80,
+                    step78_fields.3.clone(),
                 )),
                 "S route step-80 state must match the Bq-tag recurrence",
             );
             println!("archive_wrapped_payload_step80\tdecoded=true\thistory_len=42");
+            let mut eighty_two_probe = eighty_step_probe;
+            for _ in 0..2 {
+                eighty_two_probe = lo_step(&eighty_two_probe)
+                    .expect("S route step-82 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eighty_two_probe),
+                Some((
+                    q.clone(),
+                    continuation80.clone(),
+                    app(arg16.clone(), continuation80.clone()),
+                    history82.clone(),
+                )),
+                "S route step-82 state must match the stored-spine tag recurrence",
+            );
+            assert_eq!(history82.len(), 44, "step-82 history length");
+            println!("archive_wrapped_payload_step82\tdecoded=true\thistory_len=44");
             let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
                 |(payload, continuation, argument, history)| (
                     pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),

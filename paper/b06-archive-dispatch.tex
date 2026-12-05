@@ -881,9 +881,22 @@ the step-80 tuple
   C(Bq,(BS)(Bq),b,ad;H_{78})\longrightarrow_{\rm LO}^{2}
   C(b,qb,((BS)(Bq))b,ad;H_{78}).
 \]
-This second transition preserves the 42-entry history. The route-specific
-34-contraction composition and the successor from this new stored-spine tag
-remain open; these finite readbacks do not establish repeated control or
-universality.
+This second transition preserves the 42-entry history. Since the new tag is
+$b=S(Bq)a$, the exact $S(Bq)\,\mathit{cell}$ spine lemma applies once more.
+It gives
+\[
+  C(b,qb,((BS)(Bq))b,ad;H_{78})\longrightarrow_{\rm LO}^{2}
+  C(S,q,((BS)(Bq))b,a(((BS)(Bq))b);H_{82}),
+\]
+where
+\[
+  H_{82}=(qb)(((BS)(Bq))b)::ad::H_{78}.
+\]
+Thus the complete route from contraction 46 through contraction 82 is Lean
+checked, with both new declarations auditing to
+\texttt{[propext, Quot.sound]}; the focused Rust replay matches the exact
+step-82 tuple and 44-entry history. The new active tag is $S$, so further
+closure depends on the exact spine of $((BS)(Bq))b$. These finite readbacks do
+not establish repeated control or universality.
 
 \end{document}

@@ -51,19 +51,33 @@ The revised manuscript draft also passed a pinned `.#paper` LaTeX draft-mode
 build with `-halt-on-error`; the log contains no warning, error, or overfull /
 underfull box (`/tmp/lemora-b06-78-paper/b06-archive-dispatch.log`).
 
-The same Rust replay also executes two more contractions and asserts the exact
+The same Rust replay executes two further contractions and asserts the exact
 step-80 fields `(q c, p c, a d; H78)`, where `c=S(Bq)a`, `p=(BS)(Bq)`, and
 `d=q(Bq)c`; the 42-entry history is unchanged. This agrees with the existing
-generic Bq-tag recurrence. Step 80 is checked by Rust and that general Lean
-lemma, but it is not yet composed into a 34-contraction route theorem. Next
-compose that exact step-80 endpoint and inspect the next spine; do not infer
-unbounded closure from these two finite transitions.
+generic Bq-tag recurrence. The active tag `c` has the stored spine
+`S(Bq)a`. A new general theorem
+`b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions` proves its exact
+two-step transition, including the history update. Composing that lemma with
+the step-78 result and generic Bq recurrence gives
+`b06NestedTaggedDispatch_archived_seed_thirty_six_contractions`: the exact
+step-82 tuple is `(q, p b, a(p b); (q b)(p b)::argument76::H78)`, where
+`b=S(Bq)a`. The new declarations audit to `[propext, Quot.sound]`. Rust
+asserts the exact tuple and 44-entry history at step 82. The updated full
+module compiled with exit 0 and no errors, `sorryAx`, or `trustCompiler`; its
+log is `/tmp/lemora-b06-82-lean.log`, and the captured Rust output is
+`/tmp/lemora-b06-82-rust.log`.
+
+The manuscript now includes the step-78, step-80, and step-82 transitions. Its
+updated draft passed another pinned LaTeX draft-mode build with
+`-halt-on-error`, producing seven pages with no warnings or box overflow;
+the log is `/tmp/lemora-b06-82-paper/b06-archive-dispatch.log`.
 
 ## Scope and next experiment
 
 This is a finite route-specific trace, not an infinite recurrence or machine
-simulation. The step-80 active tag is the stored `S(Bq)a` term; its next
-transition needs an exact spine decomposition. Test that transition with Rust
-and Lean. If the next state leaves the decoder, preserve that state as evidence
-and analyze the changing spine grammar instead of extending a guessed
-recurrence. Frontier 15 remains closed.
+simulation. At step 82 the new tag is `S`; the next state depends on the exact
+spine of `p b`, with `p=(BS)(Bq)` and `b=S(Bq)a`. Check that successor in Rust
+and derive its spine split before proving another transition. If the next
+state leaves the decoder, preserve that state as evidence and analyze the
+changing spine grammar instead of extending a guessed recurrence. Frontier
+15 remains closed.
