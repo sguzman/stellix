@@ -3749,6 +3749,51 @@ theorem archiveActive_zero_endpoint_BP_second_step_lo (payload : Tpl)
   simpa [q, seed, tail, middle, copiedMiddle, event, firstTail, secondTail,
     applyLOArguments, List.cons_append, List.append_assoc] using hlift
 
+/-- The third strict-LO step contracts the left component `(B q) seed` of
+`secondTail`. The payload call and all older history remain to its right. -/
+theorem archiveActive_zero_endpoint_BP_third_step_lo (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    let event := app (app q seed) tail
+    let secondTail :=
+      app (app (app B q) seed) (app (app payload (app B q)) seed)
+    let thirdTail :=
+      app (app (app s seed) (app q seed))
+        (app (app payload (app B q)) seed)
+    LOStep
+      (applyLOArguments (app (app (app secondTail middle) copiedMiddle)
+        event) suffix)
+      (applyLOArguments (app (app (app thirdTail middle) copiedMiddle)
+        event) suffix) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let secondTail :=
+    app (app (app B q) seed) (app (app payload (app B q)) seed)
+  let thirdTail :=
+    app (app (app s seed) (app q seed))
+      (app (app payload (app B q)) seed)
+  have hroot :
+      LOStep (app (app B q) seed) (app (app s seed) (app q seed)) := by
+    change LOStep (app (app (app s s) q) seed) _
+    exact LOStep.root s q seed
+  have hargs : 3 ≤ (spineArgs (app (app B q) seed)).length := by
+    simp [B, spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    (app (app payload (app B q)) seed :: middle :: copiedMiddle ::
+      event :: suffix)
+  simpa [q, seed, tail, middle, copiedMiddle, event, secondTail,
+    thirdTail, applyLOArguments, List.cons_append, List.append_assoc] using
+    hlift
+
 /-! ### Concrete retained-history fork from the level-zero endpoint
 
 The Rust bounded search found two arbitrary contractions in the first of the
@@ -6449,6 +6494,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_endpoint_BP_four_lo
 #print axioms archiveActive_zero_endpoint_BP_first_step_lo
 #print axioms archiveActive_zero_endpoint_BP_second_step_lo
+#print axioms archiveActive_zero_endpoint_BP_third_step_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

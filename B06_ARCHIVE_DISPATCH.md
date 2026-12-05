@@ -1252,20 +1252,22 @@ history-expanded grammar with an explicit decoder. No Frontier15.
 
 ## Exact first successor of the retained zero-history endpoint — 2026-12-04
 
-Theorems `archiveActive_zero_endpoint_BP_first_step_lo` and
-`archiveActive_zero_endpoint_BP_second_step_lo` now prove the first two exact
+Theorems `archiveActive_zero_endpoint_BP_first_step_lo`,
+`archiveActive_zero_endpoint_BP_second_step_lo`, and
+`archiveActive_zero_endpoint_BP_third_step_lo` now prove the first three exact
 strict-LO steps from that endpoint for arbitrary payload and any finite caller
 suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
 `tail = q (B q) (T_1 q)`. The first redex is the saturated prefix
-`S S payload (B q)` inside `tail`; the step replaces it by
-`S (B q) (payload (B q))`, still applied to the seed. The second step reduces
-that newly exposed S term to `((B q) seed) ((payload (B q)) seed)`. Each
-theorem carries the middle, copied-middle, event, and arbitrary suffix along
-unchanged. The first explains the observed initial redex address `LLLLL`; both
-steps are uniform over payloads and suffixes.
+`S S payload (B q)` inside `tail`; it becomes `S (B q) (payload (B q))`, still
+applied to the seed. The second step reduces this to
+`((B q) seed) ((payload (B q)) seed)`. The third contracts its left component
+`(B q) seed` to `S seed (q seed)`, retaining the payload call to its right.
+Each theorem carries the remaining middle, copied-middle, event, and caller
+suffix unchanged. The first explains the observed initial redex address
+`LLLLL`; all three steps are uniform over payloads and suffixes.
 
-Pinned Lean 4.33.1 compilation of the whole module exits 0. Both explicit
+Pinned Lean 4.33.1 compilation of the whole module exits 0. All three explicit
 `#print axioms` audits are `[propext, Quot.sound]`. This does not yet prove
-the third contraction, a closed recurrence, a decoded control state, or
-dispatcher closure. Next formalize that third successor and see whether the
+the fourth contraction, a closed recurrence, a decoded control state, or
+dispatcher closure. Next formalize that fourth successor and see whether the
 expanded history admits a decoder-bearing grammar.
