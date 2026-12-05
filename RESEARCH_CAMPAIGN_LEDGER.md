@@ -730,3 +730,20 @@ is inferred. No case normalized, repeated an exact state, or matched the
 tested active-macro prefix levels 0--32 in 128 steps. Next derive the inert
 orbit's exact state recurrence and formalize its transition; use the distinct
 payload trace as a counterexample to overgeneralization.
+
+### B06 follow-on — finite dispatch observer transfer — 2026-12-04
+
+Formalized a synthesized three-state bottom-up observer with table
+`[2,1,1,1,0,0,0,0,0]`. Lean finite case splitting verifies exact zero and
+positive states for continuations `S`, `B`, and `F₀..F₈`, positive payload
+levels `0..32`, and bare, `F₀`, or `F₁` suffixes. The audit is
+`[propext, Classical.choice, Quot.sound]`; no `sorryAx`/`trustCompiler`.
+Rust then extended the range to frames `0..64` and payloads `0..128`; all 195
+continuation/suffix pairs had zero-positive separation on that sample.
+However, on the `F₀` continuation/suffix actual resumed LO traces, the observer
+changes state after one contraction (zero `1→2`, positive level 0 `2→1`).
+This is not a stable dispatch bit or machine transition. Exact source is in
+`B06ArchiveDispatch.lean` and `search/examples/b06_archive_dispatch.rs`;
+pinned local Lean and Rust release runs passed. Next prove the one-step state
+change in Lean and test for any context-stable readout along the dispatcher
+orbit. No Frontier15.

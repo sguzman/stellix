@@ -5223,6 +5223,74 @@ theorem b06Probe_three_state_observer_archive_dispatch_collision :
       (app (archivePositiveResidual 0 (archiveFrame 0)) (archiveFrame 0)) = 0 := by
   decide
 
+/-- A second three-state algebra synthesized specifically for the finite
+archive-dispatch sample. The table is `[2,1,1,1,0,0,0,0,0]`, indexed by
+`3 * leftState + rightState`, with S and holes in state zero. -/
+def b06DispatchObserverApply (leftState rightState : Fin 3) : Fin 3 :=
+  if leftState.val == 0 then
+    if rightState.val == 0 then 2 else 1
+  else if leftState.val == 1 && rightState.val == 0 then 1 else 0
+
+def b06DispatchObserver : Tpl → Fin 3
+  | .s => 0
+  | .hole _ => 0
+  | .app left right =>
+      b06DispatchObserverApply
+        (b06DispatchObserver left)
+        (b06DispatchObserver right)
+
+/-- Exact bounded transfer table on the two simple continuations. This is a
+finite sample theorem, not a universal zero test. -/
+theorem b06DispatchObserver_small_continuations :
+    (∀ k : Fin 33,
+      b06DispatchObserver (archiveZeroCallbackResidual s) = 1 ∧
+      b06DispatchObserver (archivePositiveResidual k.val s) = 0 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual s) (archiveFrame 0)) = 1 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val s) (archiveFrame 0)) = 2 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual s) (archiveFrame 1)) = 1 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val s) (archiveFrame 1)) = 2) ∧
+    (∀ k : Fin 33,
+      b06DispatchObserver (archiveZeroCallbackResidual B) = 0 ∧
+      b06DispatchObserver (archivePositiveResidual k.val B) = 1 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual B) (archiveFrame 0)) = 2 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val B) (archiveFrame 0)) = 1 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual B) (archiveFrame 1)) = 2 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val B) (archiveFrame 1)) = 1) := by
+  constructor <;> intro k <;> fin_cases k <;> decide
+
+/-- Exact bounded transfer table for continuations `F₀` through `F₈`, tested
+at all positive payload levels through 32 and with each of the three suffix
+choices. The zero output is context-dependent; the theorem asserts only these
+enumerated contexts. -/
+theorem b06DispatchObserver_archive_frame_samples :
+    ∀ (n : Fin 9) (k : Fin 33),
+      b06DispatchObserver
+        (archiveZeroCallbackResidual (archiveFrame n.val)) = 1 ∧
+      b06DispatchObserver
+        (archivePositiveResidual k.val (archiveFrame n.val)) = 0 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual (archiveFrame n.val))
+          (archiveFrame 0)) = 1 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val (archiveFrame n.val))
+          (archiveFrame 0)) = 2 ∧
+      b06DispatchObserver
+        (app (archiveZeroCallbackResidual (archiveFrame n.val))
+          (archiveFrame 1)) = 1 ∧
+      b06DispatchObserver
+        (app (archivePositiveResidual k.val (archiveFrame n.val))
+          (archiveFrame 1)) = 2 := by
+  intro n k
+  fin_cases n <;> fin_cases k <;> decide
+
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
@@ -5241,6 +5309,8 @@ theorem b06Probe_three_state_observer_archive_dispatch_collision :
 #print axioms b06Probe_no_two_state_observer_separates_fork_outputs
 #print axioms b06Probe_three_state_observer_separates_fork_outputs
 #print axioms b06Probe_three_state_observer_archive_dispatch_collision
+#print axioms b06DispatchObserver_small_continuations
+#print axioms b06DispatchObserver_archive_frame_samples
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo

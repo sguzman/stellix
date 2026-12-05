@@ -1292,6 +1292,70 @@ fn b06_synthesized_dispatch_transfer_probe() {
     }
 }
 
+fn b06_dispatch_growth_probe() {
+    for frame_level in 0..=64 {
+        let continuation = archive_frame(frame_level);
+        let zero = expected_zero_callback(continuation.clone());
+        for (suffix_name, suffix) in [
+            ("bare", None),
+            ("F0", Some(archive_frame(0))),
+            ("F1", Some(archive_frame(1))),
+        ] {
+            let zero_term = match &suffix {
+                Some(suffix) => app(zero.clone(), suffix.clone()),
+                None => zero.clone(),
+            };
+            let zero_state = observer_eval_expr(&zero_term, 0, &B06_THREE_STATE_DISPATCH_TABLE);
+            let mut positive_states = [0usize; 3];
+            let mut collisions = Vec::new();
+            for k in 0..=128 {
+                let positive = expected_positive(k, continuation.clone());
+                let positive_term = match &suffix {
+                    Some(suffix) => app(positive, suffix.clone()),
+                    None => positive,
+                };
+                let state = observer_eval_expr(&positive_term, 0, &B06_THREE_STATE_DISPATCH_TABLE);
+                positive_states[usize::from(state)] += 1;
+                if state == zero_state {
+                    collisions.push(k);
+                }
+            }
+            println!(
+                "dispatch_frame_growth\tframe_level={frame_level}\tsuffix={suffix_name}\tzero_state={zero_state}\tpositive_state_counts={positive_states:?}\tpositive_collisions={collisions:?}"
+            );
+        }
+    }
+}
+
+fn b06_dispatch_resumed_transition_probe() {
+    let continuation = archive_frame(0);
+    let suffix = archive_frame(0);
+    let branches = [
+        ("zero", expected_zero_callback(continuation.clone())),
+        ("positive_0", expected_positive(0, continuation)),
+    ];
+    for (branch, residual) in branches {
+        let mut current = app(residual, suffix.clone());
+        println!(
+            "dispatch_resumed_transition\tbranch={branch}\tstep=0\tstate={}\tleaves={}",
+            observer_eval_expr(&current, 0, &B06_THREE_STATE_DISPATCH_TABLE),
+            leaves(&current),
+        );
+        for step in 1..=32 {
+            let Some(next) = lo_step(&current) else {
+                println!("dispatch_resumed_transition\tbranch={branch}\tstopped_at={step}");
+                break;
+            };
+            current = next;
+            println!(
+                "dispatch_resumed_transition\tbranch={branch}\tstep={step}\tstate={}\tleaves={}",
+                observer_eval_expr(&current, 0, &B06_THREE_STATE_DISPATCH_TABLE),
+                leaves(&current),
+            );
+        }
+    }
+}
+
 fn reduce_exactly(mut term: Expr, steps: usize) -> Expr {
     for _ in 0..steps {
         term = lo_step(&term).expect("expected LO contraction");
@@ -3945,6 +4009,14 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--synthesized-three-state-dispatch-transfer-only") {
         b06_synthesized_dispatch_transfer_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--dispatch-frame-growth-only") {
+        b06_dispatch_growth_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--dispatch-resumed-transition-only") {
+        b06_dispatch_resumed_transition_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--retained-zero-history-alternates-only") {
