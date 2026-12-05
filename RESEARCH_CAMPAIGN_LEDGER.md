@@ -450,7 +450,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` additionally proves a round-trip spine decoder for `B payload continuation argument ++ history`, three successive decoded states in six exact LO contractions for every wrapped payload `B x`, and the general two-step macro `B payload continuation argument ++ history ->LO^2 continuation argument (payload continuation argument) ++ history` for arbitrary fields. Existing one-layer-B and T₁ closures now derive from that formula. Rust matches the first three states and reports 5/8/5 decoded transitions for seeds S/B/T₀ before the fixed parser fails (max leaves 405/619/621); the targeted replay reproduces those counts and shows a 619-leaf maximum with one retained marker for seed B. This is bounded evidence, not an unbounded machine invariant, alternative-decoder exclusion, or universality. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Derive the exact post-eighth-transition B-seed term and prove why this parser rejects it; then refine the grammar and test whether the revised representation has a state-complete transition/observation invariant. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, round-trip recovery, a general two-step LO transition preserving full history, and syntactic closure of the arbitrary-tag grammar whenever the continuation is S-headed with at least two spine arguments. The strict parser's B-seed failure after 8 transitions has a Rust-observed signature (root S, spine arity 16, first four arguments are applications); a general Lean rejection lemma covers this structural class, but the exact trace is not linked to Lean. Rust's arbitrary-tag probe remains decodable for 256 two-contraction transitions from seeds S/B/T₀, with maxima 40,344/27,509/17,290 leaves and one marker each. This is bounded syntax evidence, not a persistent field invariant, alternative-decoder exclusion, or universality. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Prove an invariant on the decoded active fields that keeps the continuation S-headed with at least two spine arguments, then formalize full execution and observation semantics; reject or refine the candidate if the invariant fails. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |
@@ -465,6 +465,29 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | P14-2 | queued | P14-1 | Durable clean-checkout proof replay and per-theorem audit, no dependence solely on mutable local cache |
 | P14-3 | queued | P14-2 | Final citation/overlap review, typeset, inspect PDF, preserve reproducible artifact |
 | P14-4 | queued | P14-3 | Independent review and owner publication/attribution decision |
+
+### B06 arbitrary-tag call grammar — 2026-12-04
+
+Added `b06TaggedCallInput` and `decodeB06TaggedCallInput` for
+`S tag payload continuation argument ++ history`. Lean proves round-trip
+decoding; `b06CallInput_two_step_tagged_closure` proves the general two-step
+call result is accepted whenever the continuation is S-headed with at least
+two stored spine arguments. Both audits are `[propext]`. This does not prove
+that the condition persists on the orbit.
+
+The strict parser's B-seed output at its first failure is experimentally
+rooted at S with spine arity 16 and an application as its first spine
+argument. `decodeB06CallInput_rejects_application_prefix` proves that general
+rejection class; the exact 8-step reachability remains Rust evidence. With the
+arbitrary-tag parser, the pinned Rust probe completes 256 two-contraction
+transitions for seeds S, B, and T₀ without parser failure; maxima are 40,344,
+27,509, and 17,290 leaves, and each trace retains its inert marker once. This
+is a bounded grammar candidate, not machine semantics or a universality
+result. Next prove or refute the active-field continuation-shape invariant.
+The LaTeX source was updated and passed pinned pdflatex draft-mode compilation
+without new box warnings. The existing PDF was not regenerated or visually
+checked because the required PDF operation-marker helper is unavailable in
+this environment; the PDF remains at the preceding milestone.
 
 ### B06 arbitrary-continuation call macro — 2026-12-04
 

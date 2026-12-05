@@ -4898,6 +4898,31 @@ fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
     ))
 }
 
+/// Widened experimental grammar: accept any first spine argument as a tag
+/// and read the next three fields. This remains a candidate parser until its
+/// transition invariants are proved.
+fn decode_b06_call_input_any_tag(
+    term: &Expr,
+) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
+    let mut head = term;
+    while let Expr::App(left, _) = head {
+        head = left;
+    }
+    let arguments = spine_arguments(term);
+    if *head != Expr::S || arguments.len() < 4 {
+        return None;
+    }
+    Some((
+        arguments[1].clone(),
+        arguments[2].clone(),
+        arguments[3].clone(),
+        arguments[4..]
+            .iter()
+            .map(|argument| (*argument).clone())
+            .collect(),
+    ))
+}
+
 /// Follow selected two-contraction B-call macros and report when the exact
 /// spine grammar stops recognizing the resulting term. This is bounded
 /// empirical evidence; Lean states the quantified subfamily theorem.
@@ -4950,7 +4975,7 @@ fn archive_wrapped_payload_reentry_probe() {
         );
         let formal_states = [state_one, state_two, state_three];
 
-        let mut current = initial;
+        let mut current = initial.clone();
         let mut transitions = 0usize;
         let mut max_leaves = leaves(&current);
         let mut failed_at = None;
@@ -4995,9 +5020,63 @@ fn archive_wrapped_payload_reentry_probe() {
             }
         }
         let retained_marker = occurrences(&current, 77);
+        let mut failure_head = &current;
+        while let Expr::App(left, _) = failure_head {
+            failure_head = left;
+        }
+        let failure_args = spine_arguments(&current);
+        let failure_signature = format!(
+            "head={:?},arity={},prefix={:?}",
+            failure_head,
+            failure_args.len(),
+            failure_args
+                .iter()
+                .take(4)
+                .map(|arg| match arg {
+                    Expr::S => "S",
+                    Expr::Var(_) => "Var",
+                    Expr::App(_, _) => "App",
+                })
+                .collect::<Vec<_>>()
+        );
+        if label == "B" && failed_at == Some(8) {
+            assert_eq!(failure_head, &Expr::S);
+            assert_eq!(failure_args.len(), 16);
+            assert!(matches!(failure_args.first(), Some(Expr::App(_, _))));
+        }
         println!(
-            "archive_wrapped_payload_reentry\tinitial_payload={label}\tdecoded_transitions={transitions}\tfirst_decode_failure={failed_at:?}\tmax_leaves={max_leaves}\tmarker_occurrences={retained_marker}\tstates={}",
+            "archive_wrapped_payload_reentry\tinitial_payload={label}\tdecoded_transitions={transitions}\tfirst_decode_failure={failed_at:?}\tfailure_signature={failure_signature}\tmax_leaves={max_leaves}\tmarker_occurrences={retained_marker}\tstates={}",
             snapshots.join(",")
+        );
+
+        let mut widened = initial;
+        let mut widened_transitions = 0usize;
+        let mut widened_max_leaves = leaves(&widened);
+        let mut widened_failure = None;
+        for transition in 0..256 {
+            if decode_b06_call_input_any_tag(&widened).is_none() {
+                widened_failure = Some(transition);
+                break;
+            }
+            let Some(first) = lo_step(&widened) else {
+                widened_failure = Some(transition);
+                break;
+            };
+            let Some(next) = lo_step(&first) else {
+                widened_failure = Some(transition);
+                break;
+            };
+            widened = next;
+            widened_transitions += 1;
+            widened_max_leaves = widened_max_leaves.max(leaves(&widened));
+            if leaves(&widened) > 500_000 {
+                widened_failure = Some(transition + 1);
+                break;
+            }
+        }
+        println!(
+            "archive_wrapped_payload_arbitrary_tag_probe\tinitial_payload={label}\tdecoded_transitions={widened_transitions}\tfirst_decode_failure={widened_failure:?}\tmax_leaves={widened_max_leaves}\tmarker_occurrences={}",
+            occurrences(&widened, 77)
         );
     }
 }

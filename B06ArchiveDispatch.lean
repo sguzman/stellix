@@ -4007,6 +4007,29 @@ def decodeB06CallInput (term : Tpl) :
       some (payload, continuation, argument, history)
   | _, _ => none
 
+/-- A widened call grammar with one arbitrary first-slot tag. The remaining
+three spine fields and retained suffix are decoded at fixed positions. -/
+def b06TaggedCallInput (tag payload continuation argument : Tpl)
+    (history : List Tpl) : Tpl :=
+  applyLOArguments s (tag :: payload :: continuation :: argument :: history)
+
+def decodeB06TaggedCallInput (term : Tpl) :
+    Option (Tpl × Tpl × Tpl × List Tpl) :=
+  match spineHead term, spineArgs term with
+  | .s, _tag :: payload :: continuation :: argument :: history =>
+      some (payload, continuation, argument, history)
+  | _, _ => none
+
+theorem decodeB06TaggedCallInput_roundtrip (tag payload continuation argument : Tpl)
+    (history : List Tpl) :
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput tag payload continuation argument history) =
+      some (payload, continuation, argument, history) := by
+  unfold decodeB06TaggedCallInput b06TaggedCallInput
+  rw [archiveQueue_spineHead_applyLOArguments,
+    archiveQueue_spineArgs_applyLOArguments]
+  simp [spineHead, spineArgs]
+
 theorem b06CallInput_spineArgs (payload continuation argument : Tpl)
     (history : List Tpl) :
     spineArgs (b06CallInput payload continuation argument history) =
@@ -4029,6 +4052,15 @@ theorem decodeB06CallInput_roundtrip (payload continuation argument : Tpl)
     archiveQueue_spineArgs_applyLOArguments]
   simp [B, spineArgs, spineHead]
 
+/-- A call headed by `S` is rejected by this parser when its first spine
+argument is an application rather than the required constant `S`. -/
+theorem decodeB06CallInput_rejects_application_prefix (term left right : Tpl)
+    (tail : List Tpl) (hhead : spineHead term = .s)
+    (hargs : spineArgs term = app left right :: tail) :
+    decodeB06CallInput term = none := by
+  unfold decodeB06CallInput
+  rw [hhead, hargs]
+
 /-- The two-contraction call macro is defined for an arbitrary continuation.
 It rotates the old continuation and argument into the first two call fields;
 the third field is the old payload applied to those same two terms. The
@@ -4046,6 +4078,30 @@ theorem b06CallInput_two_step (payload continuation argument : Tpl)
     continuation argument history
   simpa [b06CallInput, bIter, B, applyLOArguments, List.cons_append,
     List.append_assoc] using h
+
+/-- If the continuation is S-headed and stores at least two spine arguments,
+the general call macro returns a term accepted by the widened arbitrary-tag
+grammar. This is only syntactic closure; it does not establish closure of the
+decoded data fields on the following transition. -/
+theorem b06CallInput_two_step_tagged_closure
+    (payload continuation argument : Tpl) (history : List Tpl)
+    (tag field : Tpl) (rest : List Tpl)
+    (hhead : spineHead continuation = .s)
+    (hargs : spineArgs continuation = tag :: field :: rest) :
+    (decodeB06TaggedCallInput
+      (applyLOArguments
+        (app (app continuation argument)
+          (app (app payload continuation) argument)) history)).isSome = true := by
+  unfold decodeB06TaggedCallInput
+  rw [archiveQueue_spineHead_applyLOArguments,
+    archiveQueue_spineArgs_applyLOArguments]
+  simp [spineHead, spineArgs, hhead, hargs, List.append_assoc]
+  cases rest with
+  | nil => simp
+  | cons next rest =>
+      cases rest with
+      | nil => simp
+      | cons nextNext rest => simp
 
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
@@ -4216,7 +4272,10 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 
 #print axioms b06CallInput_spineArgs
 #print axioms decodeB06CallInput_roundtrip
+#print axioms decodeB06CallInput_rejects_application_prefix
+#print axioms decodeB06TaggedCallInput_roundtrip
 #print axioms b06CallInput_two_step
+#print axioms b06CallInput_two_step_tagged_closure
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06CallInput_B_continuation_reenters

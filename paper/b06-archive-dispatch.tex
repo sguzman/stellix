@@ -532,4 +532,44 @@ is a data-retention result at one macro boundary; it does not show that the
 result lies in a closed machine configuration grammar or implements a
 computation.
 
+\section{An arbitrary-tag call grammar}
+
+The strict call parser above required the first spine argument to be the
+constant $S$. The wrapped-payload trace with seed $B$ leaves that grammar after
+eight two-contraction transitions: the returned term has root $S$ and spine
+arity 16, but its first spine argument is an application. This is a failure of
+that tag convention, not a proof that no decoder exists. Lean proves the
+general rejection rule for this syntactic case; the exact eight-step trace is
+currently cross-checked by Rust rather than linked to a Lean theorem.
+
+We therefore tested the wider grammar
+\[
+  S\;t\;p\;c\;a\;h_1\cdots h_n,
+\]
+where $t$ is an arbitrary first-slot tag and the next three spine arguments
+are the payload, continuation, and argument. The decoder round-trips this
+representation in Lean. More generally, the exact macro
+\[
+  B\;p\;c\;a\;h_1\cdots h_n
+  \;\longrightarrow_{\rm LO}^{2}\;
+  c\;a\;(p\;c\;a)\;h_1\cdots h_n
+\]
+returns to the widened syntax whenever $c$ is S-headed and has at least two
+spine arguments. This is a conditional syntactic closure theorem; it does not
+prove that the condition persists for the newly decoded continuation.
+
+In the bounded Rust replay, the widened parser decoded 256 successive
+two-contraction transitions from each wrapped-payload seed $S$, $B$, and
+$T_0$, without a parser failure. The maximum unfolded leaf counts were
+40,344, 27,509, and 17,290, respectively; an inert caller marker occurred
+once at every endpoint. These traces suggest a stronger grammar candidate
+than the one-tag parser but establish no field invariant, source computation,
+halting observer, or universality result. Reproduce them with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- \\
+  --archive-wrapped-payload-reentry-only
+\end{verbatim}
+
 \end{document}
