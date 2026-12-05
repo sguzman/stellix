@@ -1258,7 +1258,9 @@ intermediate `A,q` readback and the 32-step final tuple plus full history.
 The run's only warnings are existing unused `n` and `frontier_side` in
 `search/src/symbolic.rs`. Evidence was local only; no GitHub Actions run was
 used or awaited. The updated B06 LaTeX note compiled in the pinned `.#paper`
-shell with `-halt-on-error` and no LaTeX errors.
+shell with `-halt-on-error` and no LaTeX errors. Checkpoint
+`8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
+`origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
 Scope and novelty boundary: this is a single finite return for the fixed
 initial seed `BAq`. The updated seed is `u`; no proof shows that the same
