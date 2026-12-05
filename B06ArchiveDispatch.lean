@@ -3885,6 +3885,105 @@ theorem archiveActive_zero_endpoint_BP_fifth_step_lo (payload : Tpl)
     fourthTail, fifthTail, applyLOArguments, List.cons_append,
     List.append_assoc] using hlift
 
+/-- The sixth strict-LO step contracts the exposed `S q (T₀ q) payloadCall`
+redex, leaving the original `q seed payloadCall` record as its right-hand
+argument. -/
+theorem archiveActive_zero_endpoint_BP_sixth_step_lo (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    let event := app (app q seed) tail
+    let payloadCall := app (app payload (app B q)) seed
+    let rightCall := app (app q seed) payloadCall
+    let fifthTail :=
+      app
+        (app (app (app s q) (app (tower 0) q)) payloadCall)
+        rightCall
+    let sixthTail :=
+      app
+        (app (app q payloadCall)
+          (app (app (tower 0) q) payloadCall))
+        rightCall
+    LOStep
+      (applyLOArguments (app (app (app fifthTail middle) copiedMiddle)
+        event) suffix)
+      (applyLOArguments (app (app (app sixthTail middle) copiedMiddle)
+        event) suffix) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let rightCall := app (app q seed) payloadCall
+  let fifthTail :=
+    app
+      (app (app (app s q) (app (tower 0) q)) payloadCall)
+      rightCall
+  let sixthTail :=
+    app
+      (app (app q payloadCall)
+        (app (app (tower 0) q) payloadCall))
+      rightCall
+  have hroot :
+      LOStep
+        (app (app (app s q) (app (tower 0) q)) payloadCall)
+        (app (app q payloadCall)
+          (app (app (tower 0) q) payloadCall)) := by
+    exact LOStep.root q (app (tower 0) q) payloadCall
+  have hargs :
+      3 ≤ (spineArgs
+        (app (app (app s q) (app (tower 0) q)) payloadCall)).length := by
+    simp [spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    (rightCall :: middle :: copiedMiddle :: event :: suffix)
+  simpa [q, seed, tail, middle, copiedMiddle, event, payloadCall,
+    rightCall, fifthTail, sixthTail, applyLOArguments, List.cons_append,
+    List.append_assoc] using hlift
+
+/-- The next two LO contractions execute the original arbitrary payload on
+`payloadCall` and `payloadArg`. This is the generic positive `B`-iterator
+equation, with the retained right call and all older history carried as a
+passive suffix. -/
+theorem archiveActive_zero_endpoint_BP_payload_call_exact (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    let event := app (app q seed) tail
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    LOStepsExact 2
+      (applyLOArguments (app (app q payloadCall) payloadArg)
+        (rightCall :: middle :: copiedMiddle :: event :: suffix))
+      (applyLOArguments
+        (app (app payloadCall payloadArg)
+          (app (app payload payloadCall) payloadArg))
+        (rightCall :: middle :: copiedMiddle :: event :: suffix)) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let payloadArg := app (app (tower 0) q) payloadCall
+  let rightCall := app (app q seed) payloadCall
+  have hbody := bIter_positive_iterator_suffix_lo_exact 0 payload
+    payloadCall payloadArg
+    (rightCall :: middle :: copiedMiddle :: event :: suffix)
+  simpa [q, bIter, applyLOArguments, List.cons_append,
+    List.append_assoc] using hbody
+
 /-! ### Concrete retained-history fork from the level-zero endpoint
 
 The Rust bounded search found two arbitrary contractions in the first of the
@@ -6588,6 +6687,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_endpoint_BP_third_step_lo
 #print axioms archiveActive_zero_endpoint_BP_fourth_step_lo
 #print axioms archiveActive_zero_endpoint_BP_fifth_step_lo
+#print axioms archiveActive_zero_endpoint_BP_sixth_step_lo
+#print axioms archiveActive_zero_endpoint_BP_payload_call_exact
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

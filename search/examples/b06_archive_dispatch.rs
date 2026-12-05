@@ -4787,7 +4787,7 @@ fn archive_zero_history_follow_on_probe() {
         let event = apply(q.clone(), [seed.clone(), tail.clone()]);
         let middle = app(app(tower(0), q.clone()), tail.clone());
         let copied_middle = app(app(payload.clone(), tail.clone()), middle.clone());
-        let payload_call = apply(payload, [app(b(), q.clone()), seed.clone()]);
+        let payload_call = apply(payload.clone(), [app(b(), q.clone()), seed.clone()]);
         let fourth_tail = app(
             app(seed.clone(), payload_call.clone()),
             app(app(q.clone(), seed.clone()), payload_call.clone()),
@@ -4807,8 +4807,24 @@ fn archive_zero_history_follow_on_probe() {
             fifth_tail,
             [middle.clone(), copied_middle.clone(), event.clone(), Expr::Var(77)],
         );
+        let payload_arg = app(app(tower(0), q.clone()), payload_call.clone());
+        let right_call = app(app(q.clone(), seed.clone()), payload_call.clone());
+        let eighth_tail = app(
+            app(payload_call.clone(), payload_arg.clone()),
+            app(app(payload, payload_call.clone()), payload_arg),
+        );
+        let expected_eighth = apply(
+            eighth_tail,
+            [
+                right_call,
+                middle.clone(),
+                copied_middle.clone(),
+                event.clone(),
+                Expr::Var(77),
+            ],
+        );
         let endpoint = apply(
-            app(app(app(tail, middle), copied_middle), event),
+            app(app(app(tail, middle.clone()), copied_middle.clone()), event.clone()),
             [Expr::Var(77)],
         );
         let marker_start = occurrences(&endpoint, 77);
@@ -4836,6 +4852,12 @@ fn archive_zero_history_follow_on_probe() {
                 assert_eq!(
                     current, expected_fifth,
                     "the first five strict-LO steps must match the formalized residual for payload={label}"
+                );
+            }
+            if addresses.len() == 8 {
+                assert_eq!(
+                    current, expected_eighth,
+                    "steps seven and eight must match the formalized payload-call residual for payload={label}"
                 );
             }
             max_spine = max_spine.max(spine_arity(&current));

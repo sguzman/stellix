@@ -1250,33 +1250,30 @@ nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-co
 Next formalize the exact first LO successor of this endpoint and test a
 history-expanded grammar with an explicit decoder. No Frontier15.
 
-## First five exact successors of the retained zero-history endpoint — 2026-12-04
+## Retained zero-history call interface — 2026-12-04
 
-Theorems `archiveActive_zero_endpoint_BP_first_step_lo`,
-`archiveActive_zero_endpoint_BP_second_step_lo`, and
-`archiveActive_zero_endpoint_BP_third_step_lo`,
-`archiveActive_zero_endpoint_BP_fourth_step_lo`, and
-`archiveActive_zero_endpoint_BP_fifth_step_lo` now prove the first five exact
-strict-LO steps from that endpoint for arbitrary payload and any finite caller
-suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
-`tail = q (B q) (T_1 q)`. The first redex is the saturated prefix
-`S S payload (B q)` inside `tail`; it becomes `S (B q) (payload (B q))`, still
-applied to the seed. The second step reduces this to
-`((B q) seed) ((payload (B q)) seed)`. The third contracts its left component
-`(B q) seed` to `S seed (q seed)`, retaining the payload call to its right.
-The fourth contracts `S seed (q seed) payloadCall` to
-`(seed payloadCall) ((q seed) payloadCall)`.
-The fifth reduces the embedded seed `T_1 q = S S T_0 q` to
-`S q (T_0 q)` in that left call, keeping the payload call and all outer history
-arguments.
-Each theorem carries the remaining middle, copied-middle, event, and caller
-suffix unchanged. The first explains the observed initial redex address
-`LLLLL`; all five steps are uniform over payloads and suffixes.
+Theorems `archiveActive_zero_endpoint_BP_first_step_lo` through
+`archiveActive_zero_endpoint_BP_sixth_step_lo` prove the first six exact
+strict-LO contractions after `archiveActive_zero_endpoint_BP_four_lo`, for
+arbitrary payload and finite caller suffix. With `q = B payload`, the path
+contracts the saturated prefix `S S payload (B q)` inside
+`tail = q (B q) (T_1 q)`, then peels the exposed S redexes and the embedded
+seed `T_1 q = S S T_0 q`. The sixth step exposes the next active prefix
+`B payload payloadCall payloadArg`, leaving the earlier right call, middle,
+copied middle, event, and caller suffix in place.
 
-Pinned Lean 4.33.1 compilation of the whole module exits 0. All five explicit
-`#print axioms` audits are `[propext, Quot.sound]`. A focused Rust replay
-checks exact equality with the fourth and fifth residuals for payloads `S` and
-`B`; all assertions pass before continuing each example for 32 steps. This
-does not yet prove a sixth contraction, a closed recurrence, a decoded control
-state, or dispatcher closure. Next formalize that sixth successor and see
-whether the expanded history admits a decoder-bearing grammar.
+Theorem `archiveActive_zero_endpoint_BP_payload_call_exact` identifies the
+next two native contractions: the generic B iterator applies the original
+arbitrary payload to `payloadCall` and `payloadArg`, yielding
+`payloadCall payloadArg (payload payloadCall payloadArg)`. The theorem retains
+the earlier call and all accumulated history as a passive suffix. The pinned
+Lean 4.33.1 module compile exits 0; all seven new path/call declarations audit
+to `[propext, Quot.sound]`.
+
+The focused Rust replay checks exact equality with the fourth, fifth, and
+eighth residual formulas for payloads `S` and `B`; all assertions pass before
+each trace continues to 32 steps. This is a data-bearing call interface, not
+yet source-machine semantics: there is no control decoder, transition
+invariant, or demonstrated re-entry into the dispatcher. Next define a
+history-expanded call/return grammar and test whether it can decode the
+control and payload.

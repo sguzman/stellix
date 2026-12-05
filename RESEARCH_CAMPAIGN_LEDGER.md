@@ -1,5 +1,24 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 retained-history call interface — sixth and eighth residuals — 2026-12-04
+
+Lean theorem `archiveActive_zero_endpoint_BP_sixth_step_lo` contracts the
+saturated `S q (T₀ q) payloadCall` redex and preserves the older
+`q seed payloadCall` call plus every history argument. The new exact theorem
+`archiveActive_zero_endpoint_BP_payload_call_exact` then applies the existing
+two-step arbitrary-base B-iterator result: `B payload payloadCall payloadArg`
+reduces to `payloadCall payloadArg (payload payloadCall payloadArg)`, with the
+right call, middle, copied middle, event, and arbitrary suffix retained. Both
+new declarations audit to `[propext, Quot.sound]`; pinned Lean module compile
+exits 0.
+
+The Rust replay now checks the exact symbolic fourth-, fifth-, and eighth-step
+residuals for concrete payloads `S` and `B`; all exact-tree assertions pass.
+This is a parameterized payload-call interface, but it gives no source-machine
+instruction semantics, control decoder, or invariant for re-entry. Next define
+a history-expanded call/return grammar and try decoding control and payload
+from its returned term. No Frontier15.
+
 ### B06 fifth successor — retained zero history — 2026-12-04
 
 Added `archiveActive_zero_endpoint_BP_fifth_step_lo`, the exact LO step that
