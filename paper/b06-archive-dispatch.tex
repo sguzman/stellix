@@ -844,4 +844,11 @@ declarations audit to \texttt{[propext, Quot.sound]}. The step-56 tag $Bq$
 participates in the dispatch, so the next successor rule still requires
 separate analysis.
 
+At step 58 the tag itself has spine $[Bq,a]$. Its two-step readback gives
+$(q,\mathrm{seed}\,b,a(\mathrm{seed}\,b))$ and adds exactly
+$(qb)(\mathrm{seed}\,b)::a(ub)$ to the preserved history. Lean proves this
+fourteen-contraction corridor from step 46, and Rust matches the complete
+step-60 tuple and suffix. This still supplies only a finite route-specific
+segment; the step-60 state has not been shown to follow a repeated macro.
+
 \end{document}
