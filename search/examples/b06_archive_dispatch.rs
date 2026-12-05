@@ -4923,9 +4923,9 @@ fn decode_b06_call_input_any_tag(
     ))
 }
 
-/// Follow selected two-contraction B-call macros and report when the exact
-/// spine grammar stops recognizing the resulting term. This is bounded
-/// empirical evidence; Lean states the quantified subfamily theorem.
+/// Follow strict-parser B-call macros and then widened two-step LO windows,
+/// reporting where each grammar stops recognizing a term. This is bounded
+/// empirical evidence; Lean states only the quantified macro lemmas.
 fn archive_wrapped_payload_reentry_probe() {
     for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
         let payload = app(b(), x.clone());
@@ -5053,20 +5053,92 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut widened_transitions = 0usize;
         let mut widened_max_leaves = leaves(&widened);
         let mut widened_failure = None;
-        for transition in 0..256 {
-            if decode_b06_call_input_any_tag(&widened).is_none() {
+        let mut tag_s = 0usize;
+        let mut tag_app = 0usize;
+        let mut tag_var = 0usize;
+        let mut continuation_condition = 0usize;
+        let mut first_all_left = 0usize;
+        let mut second_all_left = 0usize;
+        let mut max_first_depth = 0usize;
+        let mut max_second_depth = 0usize;
+        let mut first_address_example = String::new();
+        let mut second_address_example = String::new();
+        let mut tag_transition_counts = [[0usize; 3]; 3];
+        let mut first_at_expected_prefix = 0usize;
+        let mut second_at_tag_prefix = 0usize;
+        let mut second_below_tag_prefix = 0usize;
+        for transition in 0..1024 {
+            let Some((_, continuation, _, history)) = decode_b06_call_input_any_tag(&widened) else {
                 widened_failure = Some(transition);
                 break;
+            };
+            let arguments = spine_arguments(&widened);
+            let tag_kind = match arguments[0] {
+                Expr::S => {
+                    tag_s += 1;
+                    0
+                }
+                Expr::App(_, _) => {
+                    tag_app += 1;
+                    1
+                }
+                Expr::Var(_) => {
+                    tag_var += 1;
+                    2
+                }
+            };
+            let mut continuation_head = &continuation;
+            while let Expr::App(left, _) = continuation_head {
+                continuation_head = left;
             }
-            let Some(first) = lo_step(&widened) else {
+            if *continuation_head == Expr::S && spine_arguments(&continuation).len() >= 2 {
+                continuation_condition += 1;
+            }
+            let Some((first, first_address)) = lo_step_with_address(&widened) else {
                 widened_failure = Some(transition);
                 break;
             };
-            let Some(next) = lo_step(&first) else {
+            if transition == 0 {
+                first_address_example = first_address.clone();
+            }
+            if first_address == "L".repeat(history.len() + 1) {
+                first_at_expected_prefix += 1;
+            }
+            first_all_left += if first_address.chars().all(|c| c == 'L') {
+                1
+            } else {
+                0
+            };
+            max_first_depth = max_first_depth.max(first_address.len());
+            let Some((next, second_address)) = lo_step_with_address(&first) else {
                 widened_failure = Some(transition);
                 break;
             };
+            if transition == 0 {
+                second_address_example = second_address.clone();
+            }
+            let tag_prefix = "L".repeat(history.len() + 3);
+            if second_address == tag_prefix {
+                second_at_tag_prefix += 1;
+            } else if second_address.starts_with(&tag_prefix) {
+                second_below_tag_prefix += 1;
+            }
+            second_all_left += if second_address.chars().all(|c| c == 'L') {
+                1
+            } else {
+                0
+            };
+            max_second_depth = max_second_depth.max(second_address.len());
             widened = next;
+            if decode_b06_call_input_any_tag(&widened).is_some() {
+                let next_arguments = spine_arguments(&widened);
+                let next_tag_kind = match next_arguments[0] {
+                    Expr::S => 0,
+                    Expr::App(_, _) => 1,
+                    Expr::Var(_) => 2,
+                };
+                tag_transition_counts[tag_kind][next_tag_kind] += 1;
+            }
             widened_transitions += 1;
             widened_max_leaves = widened_max_leaves.max(leaves(&widened));
             if leaves(&widened) > 500_000 {
@@ -5075,7 +5147,8 @@ fn archive_wrapped_payload_reentry_probe() {
             }
         }
         println!(
-            "archive_wrapped_payload_arbitrary_tag_probe\tinitial_payload={label}\tdecoded_transitions={widened_transitions}\tfirst_decode_failure={widened_failure:?}\tmax_leaves={widened_max_leaves}\tmarker_occurrences={}",
+            "archive_wrapped_payload_arbitrary_tag_probe\tinitial_payload={label}\tdecoded_transitions={widened_transitions}\tfirst_decode_failure={widened_failure:?}\ttags_s_app_var={tag_s}/{tag_app}/{tag_var}\ttag_transition_s_app_var={:?}\tcontinuation_condition={continuation_condition}\tfirst_at_expected_prefix={first_at_expected_prefix}\tsecond_at_tag_prefix_or_below={second_at_tag_prefix}/{second_below_tag_prefix}\tall_left_steps_first_second={first_all_left}/{second_all_left}\tmax_depth_first_second={max_first_depth}/{max_second_depth}\tfirst_address_pair={first_address_example:?}/{second_address_example:?}\tmax_leaves={widened_max_leaves}\tmarker_occurrences={}",
+            tag_transition_counts,
             occurrences(&widened, 77)
         );
     }

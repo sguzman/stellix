@@ -4030,6 +4030,22 @@ theorem decodeB06TaggedCallInput_roundtrip (tag payload continuation argument : 
     archiveQueue_spineArgs_applyLOArguments]
   simp [spineHead, spineArgs]
 
+/-- The first LO contraction of an arbitrary-tag frame always acts on its
+outer S spine. The incoming argument and entire passive history remain after
+the generated application. This theorem does not characterize the next LO
+contraction when `tag` is not the constant S. -/
+theorem b06TaggedCallInput_first_step_lo
+    (tag payload continuation argument : Tpl) (history : List Tpl) :
+    LOStepsExact 1
+      (b06TaggedCallInput tag payload continuation argument history)
+      (applyLOArguments
+        (app (app tag continuation) (app payload continuation))
+        (argument :: history)) := by
+  have h := s_continuation_push_suffix_lo_exact tag payload continuation
+    (argument :: history)
+  simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+    List.append_assoc] using h
+
 theorem b06CallInput_spineArgs (payload continuation argument : Tpl)
     (history : List Tpl) :
     spineArgs (b06CallInput payload continuation argument history) =
@@ -4274,6 +4290,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms decodeB06CallInput_roundtrip
 #print axioms decodeB06CallInput_rejects_application_prefix
 #print axioms decodeB06TaggedCallInput_roundtrip
+#print axioms b06TaggedCallInput_first_step_lo
 #print axioms b06CallInput_two_step
 #print axioms b06CallInput_two_step_tagged_closure
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters
