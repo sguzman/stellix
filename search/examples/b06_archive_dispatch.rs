@@ -7399,7 +7399,10 @@ fn archive_wrapped_payload_reentry_probe() {
                     );
                 }
                 let mut followup = successor.clone();
-                for step in 293..=304 {
+                let mut raw_step304: Option<Expr> = None;
+                let mut state306: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                let mut state308: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                for step in 293..=310 {
                     followup = lo_step(&followup)
                         .expect("step-292 continuation remains reducible");
                     let decoded_state = decode_b06_call_input_any_tag(&followup);
@@ -7560,6 +7563,78 @@ fn archive_wrapped_payload_reentry_probe() {
                         assert_eq!(followup, exact_step304, "step-304 raw term");
                         println!("b06_step304_exact\tdecoded=true\traw_term=true\thistory_len={}",
                             history304.len());
+                        raw_step304 = Some(followup.clone());
+                    }
+                    if step == 306 {
+                        let (_, c304, a304, h304) = decode_b06_call_input_any_tag(
+                            raw_step304.as_ref().expect("step-304 raw state"),
+                        ).expect("step-304 decoded state");
+                        let continuation_spine = spine_arguments(&c304);
+                        assert!(continuation_spine.len() >= 3, "step-304 continuation spine");
+                        let q_c304 = app(q.clone(), c304.clone());
+                        let computed = app(q_c304, a304.clone());
+                        let expected_history = std::iter::once(computed.clone())
+                            .chain(h304.clone()).collect::<Vec<_>>();
+                        let expected_306 = Some((
+                            continuation_spine[1].clone(),
+                            continuation_spine[2].clone(),
+                            a304,
+                            expected_history.clone(),
+                        ));
+                        let exact_two_step = apply(
+                            app(app(c304, expected_306.as_ref().unwrap().2.clone()), computed),
+                            h304,
+                        );
+                        assert_eq!(followup, exact_two_step, "step-306 generic two-step raw term");
+                        assert_eq!(decoded_state, expected_306, "step-306 stored-spine fields/history");
+                        println!("b06_step306_stored_spine_formula\tdecoded=true\traw_term=true\thistory_len={}",
+                            expected_history.len());
+                        state306 = decoded_state.clone();
+                    }
+                    if step == 308 {
+                        let (cell, tail, argument306, history306) = state306
+                            .clone().expect("step-306 decoded fields");
+                        let payload308 = app(q.clone(), tail.clone());
+                        let continuation308 = app(cell, tail.clone());
+                        let expected_history = history306.clone();
+                        let expected_308 = Some((
+                            payload308.clone(), continuation308.clone(),
+                            argument306.clone(), expected_history.clone(),
+                        ));
+                        let exact_step308 = apply(
+                            Expr::S,
+                            [tail, payload308, continuation308, argument306]
+                                .into_iter().chain(expected_history.clone()),
+                        );
+                        assert_eq!(followup, exact_step308, "step-308 Bq-tag raw term");
+                        assert_eq!(decoded_state, expected_308, "step-308 Bq-tag fields/history");
+                        println!("b06_step308_bq_tag_formula\tdecoded=true\traw_term=true\thistory_len={}",
+                            expected_history.len());
+                        state308 = decoded_state.clone();
+                    }
+                    if step == 310 {
+                        let (_, tail, _, _) = state306
+                            .clone().expect("step-306 decoded fields");
+                        let (payload308, continuation308, argument308, history308) = state308
+                            .clone().expect("step-308 decoded fields");
+                        let (_, tail_cell, _, _) = state268
+                            .clone().expect("step-268 decoded fields");
+                        let argument310 = app(tail_cell, continuation308.clone());
+                        let history310: Vec<Expr> = [
+                            app(payload308, continuation308.clone()), argument308,
+                        ].into_iter().chain(history308).collect();
+                        let expected_310 = Some((
+                            q.clone(), continuation308.clone(), argument310.clone(), history310.clone(),
+                        ));
+                        let exact_step310 = apply(
+                            Expr::S,
+                            [Expr::S, q.clone(), continuation308, argument310]
+                                .into_iter().chain(history310.clone()),
+                        );
+                        assert_eq!(followup, exact_step310, "step-310 S(Bq)-tag raw term");
+                        assert_eq!(decoded_state, expected_310, "step-310 S(Bq)-tag fields/history");
+                        println!("b06_step310_s_bq_tag_formula\tdecoded=true\traw_term=true\thistory_len={}",
+                            history310.len());
                     }
                     let decoded = decoded_state
                         .map(|(payload, continuation, argument, history)| format!(

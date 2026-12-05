@@ -1,5 +1,23 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 stored-spine dispatch through step 310 — 2026-12-05
+
+The step-304 continuation has spine `S (B q) b a298`. Added a uniform
+two-contraction Lean readback for this stored-spine shape, then composed it
+with the earlier route and two existing tag rules. The resulting
+`b06NestedTaggedDispatch_step278_to_step310` proves an exact 32-contraction
+route, uniform in stored-cell payload, caller argument, and history. The new
+composed theorems audit `[propext, Quot.sound]`; the full pinned Lean compile
+exits 0 with no errors, `sorryAx`, or `trustCompiler`.
+
+Rust matches exact raw terms and decoded fields/history at steps 306, 308,
+and 310. History lengths are 143, 143, and 145, compared with 142 at step
+304. Evidence:
+`search/results/b06-304-310-stored-spine-dispatch-2026-12-05.txt`. This is a
+finite uniform selected route, not an inductive invariant or universality
+proof. Frontier15 remains closed. Next inspect step 310's continuation for a
+further reusable rule or a precise closure obstruction.
+
 ### B06 exact readback through step 304 — 2026-12-05
 
 From step 300, the existing Bq-tag recurrence and stored-cell tag split

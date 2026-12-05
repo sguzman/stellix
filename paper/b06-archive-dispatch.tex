@@ -1268,4 +1268,15 @@ raw terms and decoder states at steps 302 and 304; history grows from 140 to
 142. The result is still a finite route, with no orbit-closure or universality
 claim.
 
+The exact step-304 continuation has spine $S(Bq)b a_{298}$. A uniform
+two-contraction lemma reads this stored spine into the next decoded fields;
+composing it with the prior route reaches step 306. The existing $Bq$-tag
+rule and $S(Bq)$-cell rule then give two more exact returns, so Lean proves a
+32-contraction route from step 278 through step 310, uniform in $b$, the
+caller argument, and the retained history. The focused Rust replay checks the
+raw terms and decoded histories at steps 306, 308, and 310. The history sizes
+are 143, 143, and 145. This extends the finite route but does not show that
+the stored-spine condition recurs after step 310, or establish orbit closure,
+machine semantics, or universality.
+
 \end{document}

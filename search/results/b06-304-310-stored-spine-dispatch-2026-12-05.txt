@@ -1,0 +1,64 @@
+B06 stored-spine dispatch from step 304 through step 310
+Date: 2026-12-05
+
+Lean results
+============
+
+For `q = B(BS)`, `storedCell = S(Bq)b`, `tailCell = S(Bq)storedCell`,
+and `a298 = S(Bq)tailCell`, the step-304 continuation is
+`storedCell a298`, with spine `[Bq, b, a298]`. The generic theorem
+`b06NestedTaggedDispatch_S_tag_stored_cell_tail_two_contractions` proves
+that an S-tagged call with continuation spine `S (Bq) b a298` decodes after
+two contractions as
+
+  (b, a298, argument304, (q (storedCell a298)) argument304 :: H304),
+
+with exact retained history. Composing this local rule with the preceding
+route yields `b06NestedTaggedDispatch_step278_to_step306`, a uniform
+28-contraction endpoint.
+
+The existing Bq-tag two-step rule then returns
+
+  (q a298, b a298, argument304; H306),
+
+and the existing S(Bq)-cell tag rule returns
+
+  (q, b a298, tailCell (b a298);
+   (q a298)(b a298) :: argument304 :: H306).
+
+The composite `b06NestedTaggedDispatch_step278_to_step310` proves the exact
+32-contraction route. Both new composed theorem audits are
+`[propext, Quot.sound]`. Full pinned Lean 4.33.1 compilation exits 0; the
+log contains no errors, `sorryAx`, or `trustCompiler`.
+
+Lean command:
+
+  nix develop -c bash -c 'cd .workspace/formal-conjectures && lake env bash -c "export LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:\$LEAN_PATH; lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean"'
+
+Rust replay
+===========
+
+The focused Rust replay checks exact raw terms and decoded fields/history at
+steps 306, 308, and 310. History lengths are 143, 143, and 145; the existing
+step-304 endpoint has history length 142. All assertions pass in the pinned
+`.#search` environment. The one-contraction windows at 305, 307, and 309 are
+printed as diagnostics, not stated as separate Lean transitions.
+
+Rust command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Manuscript
+==========
+
+The revised manuscript builds under pinned `.#paper` with
+`pdflatex -halt-on-error -interaction=nonstopmode`; the result is a nine-page
+PDF at `/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
+
+Scope
+=====
+
+The reusable successor rule depends on the exact stored continuation spine.
+The 32-step result is a finite, uniform selected route. It does not prove
+that the required spine recurs after step 310, inductive orbit closure,
+machine semantics, or computational universality. Frontier15 remains closed.

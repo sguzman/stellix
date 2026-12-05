@@ -2,7 +2,7 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest exact readback through step 304 — 2026-12-05
+## Latest exact readback through step 310 — 2026-12-05
 
 The uniform stored-cell rule peels the concrete nested sequence through step
 268. The tower-one continuation then gives a uniform ten-contraction route to
@@ -47,9 +47,20 @@ The full pinned Lean module compiled without errors, `sorryAx`, or
 steps 302 and 304. History is 140 at 302 and 142 at 304. Evidence:
 `search/results/b06-300-304-bq-cell-return-2026-12-05.txt`.
 
+The step-304 continuation has the exact spine `S (B q) b a298`. The new
+uniform theorem `b06NestedTaggedDispatch_S_tag_stored_cell_tail_two_contractions`
+reads that stored spine into the next fields and history. Composing it with
+the preceding route gives `b06NestedTaggedDispatch_step278_to_step306`; the
+existing Bq-tag and S(Bq)-cell rules then extend the route to step 310 in
+`b06NestedTaggedDispatch_step278_to_step310`, for 32 contractions total.
+The new composed theorem audits are `[propext, Quot.sound]`. Rust asserts
+exact raw terms and decoded fields/history at steps 306, 308, and 310, with
+history lengths 143, 143, and 145. Evidence:
+`search/results/b06-304-310-stored-spine-dispatch-2026-12-05.txt`.
+
 This remains a finite selected route plus uniform local rules, not an
 inductive orbit, machine instruction, or universality result. Next inspect
-the exact step-304 continuation. Frontier15 remains closed.
+the exact step-310 continuation. Frontier15 remains closed.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 
