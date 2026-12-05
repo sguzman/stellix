@@ -5056,6 +5056,9 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut tag_s = 0usize;
         let mut tag_app = 0usize;
         let mut tag_var = 0usize;
+        let mut tag_spine_head_s = 0usize;
+        let mut tag_spine_head_var = 0usize;
+        let mut tag_spine_arity_buckets = [0usize; 4];
         let mut continuation_condition = 0usize;
         let mut first_all_left = 0usize;
         let mut second_all_left = 0usize;
@@ -5065,6 +5068,7 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut second_address_example = String::new();
         let mut tag_transition_counts = [[0usize; 3]; 3];
         let mut first_at_expected_prefix = 0usize;
+        let mut second_at_s_head_expected_prefix = 0usize;
         let mut second_at_tag_prefix = 0usize;
         let mut second_below_tag_prefix = 0usize;
         for transition in 0..1024 {
@@ -5073,6 +5077,19 @@ fn archive_wrapped_payload_reentry_probe() {
                 break;
             };
             let arguments = spine_arguments(&widened);
+            let tag = arguments[0];
+            let mut tag_head = tag;
+            while let Expr::App(left, _) = tag_head {
+                tag_head = left;
+            }
+            let tag_is_s_head = *tag_head == Expr::S;
+            let tag_spine_arity = spine_arguments(tag).len();
+            match tag_head {
+                Expr::S => tag_spine_head_s += 1,
+                Expr::Var(_) => tag_spine_head_var += 1,
+                Expr::App(_, _) => unreachable!("spine head cannot be an application"),
+            }
+            tag_spine_arity_buckets[tag_spine_arity.min(3)] += 1;
             let tag_kind = match arguments[0] {
                 Expr::S => {
                     tag_s += 1;
@@ -5118,6 +5135,11 @@ fn archive_wrapped_payload_reentry_probe() {
                 second_address_example = second_address.clone();
             }
             let tag_prefix = "L".repeat(history.len() + 3);
+            if tag_is_s_head
+                && second_address == "L".repeat(tag_spine_arity + history.len())
+            {
+                second_at_s_head_expected_prefix += 1;
+            }
             if second_address == tag_prefix {
                 second_at_tag_prefix += 1;
             } else if second_address.starts_with(&tag_prefix) {
@@ -5147,7 +5169,7 @@ fn archive_wrapped_payload_reentry_probe() {
             }
         }
         println!(
-            "archive_wrapped_payload_arbitrary_tag_probe\tinitial_payload={label}\tdecoded_transitions={widened_transitions}\tfirst_decode_failure={widened_failure:?}\ttags_s_app_var={tag_s}/{tag_app}/{tag_var}\ttag_transition_s_app_var={:?}\tcontinuation_condition={continuation_condition}\tfirst_at_expected_prefix={first_at_expected_prefix}\tsecond_at_tag_prefix_or_below={second_at_tag_prefix}/{second_below_tag_prefix}\tall_left_steps_first_second={first_all_left}/{second_all_left}\tmax_depth_first_second={max_first_depth}/{max_second_depth}\tfirst_address_pair={first_address_example:?}/{second_address_example:?}\tmax_leaves={widened_max_leaves}\tmarker_occurrences={}",
+            "archive_wrapped_payload_arbitrary_tag_probe\tinitial_payload={label}\tdecoded_transitions={widened_transitions}\tfirst_decode_failure={widened_failure:?}\ttags_s_app_var={tag_s}/{tag_app}/{tag_var}\ttag_heads_s_var={tag_spine_head_s}/{tag_spine_head_var}\ttag_spine_arity_0_1_2_3plus={tag_spine_arity_buckets:?}\ttag_transition_s_app_var={:?}\tcontinuation_condition={continuation_condition}\tfirst_at_expected_prefix={first_at_expected_prefix}\tsecond_at_s_head_expected_prefix={second_at_s_head_expected_prefix}\tsecond_at_tag_prefix_or_below={second_at_tag_prefix}/{second_below_tag_prefix}\tall_left_steps_first_second={first_all_left}/{second_all_left}\tmax_depth_first_second={max_first_depth}/{max_second_depth}\tfirst_address_pair={first_address_example:?}/{second_address_example:?}\tmax_leaves={widened_max_leaves}\tmarker_occurrences={}",
             tag_transition_counts,
             occurrences(&widened, 77)
         );

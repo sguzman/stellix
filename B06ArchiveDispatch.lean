@@ -4046,6 +4046,39 @@ theorem b06TaggedCallInput_first_step_lo
   simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
     List.append_assoc] using h
 
+/-- If the decoded tag has an S-headed application spine, the next LO step
+after the generic first contraction is again the first saturated S redex on
+that extended spine. The redex's three arguments are the first three entries
+of `spineArgs tag ++ [continuation, payload continuation, argument]`; the
+remaining stored tag arguments and caller history stay as the returned
+suffix. This does not cover variable-headed tags. -/
+theorem b06TaggedCallInput_second_step_s_head
+    (tag payload continuation argument : Tpl) (history : List Tpl)
+    (hhead : spineHead tag = s) :
+    ∃ x y z rest,
+      LOStep
+        (applyLOArguments
+          (app (app tag continuation) (app payload continuation))
+          (argument :: history))
+        (applyLOArguments (app (app x z) (app y z)) rest) := by
+  let args := continuation :: app payload continuation :: argument :: history
+  have hcallHead : spineHead (applyLOArguments tag args) = s := by
+    rw [archiveQueue_spineHead_applyLOArguments]
+    exact hhead
+  have hcallArgs : 3 ≤ (spineArgs (applyLOArguments tag args)).length := by
+    rw [archiveQueue_spineArgs_applyLOArguments]
+    simp [args, List.length_append]
+    omega
+  obtain ⟨x, y, z, rest, _hdecomp, hstep⟩ :=
+    archiveQueue_s_spine_lo_step (applyLOArguments tag args) hcallHead hcallArgs
+  have hsame :
+      applyLOArguments tag args =
+        applyLOArguments
+          (app (app tag continuation) (app payload continuation))
+          (argument :: history) := by
+    simp [args, applyLOArguments]
+  exact ⟨x, y, z, rest, hsame ▸ hstep⟩
+
 theorem b06CallInput_spineArgs (payload continuation argument : Tpl)
     (history : List Tpl) :
     spineArgs (b06CallInput payload continuation argument history) =
@@ -4291,6 +4324,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms decodeB06CallInput_rejects_application_prefix
 #print axioms decodeB06TaggedCallInput_roundtrip
 #print axioms b06TaggedCallInput_first_step_lo
+#print axioms b06TaggedCallInput_second_step_s_head
 #print axioms b06CallInput_two_step
 #print axioms b06CallInput_two_step_tagged_closure
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters

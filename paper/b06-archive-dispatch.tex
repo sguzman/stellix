@@ -558,12 +558,23 @@ returns to the widened syntax whenever $c$ is S-headed and has at least two
 spine arguments. This is a conditional syntactic closure theorem; it does not
 prove that the condition persists for the newly decoded continuation.
 
-In the bounded Rust replay, the widened parser decoded 256 successive
-two-contraction transitions from each wrapped-payload seed $S$, $B$, and
-$T_0$, without a parser failure. The maximum unfolded leaf counts were
-40,344, 27,509, and 17,290, respectively; an inert caller marker occurred
-once at every endpoint. These traces suggest a stronger grammar candidate
-than the one-tag parser but establish no field invariant, source computation,
+For a decoded tag that is S-headed, Lean also proves the second contraction:
+it is the first saturated S redex along the extended spine
+\[
+  \operatorname{spineArgs}(t) ++ [c, p\,c, a],
+\]
+with all remaining tag arguments and caller history returned as the suffix.
+This theorem does not handle a variable-headed tag or prove that every
+subsequent decoded tag remains S-headed.
+
+The widened Rust probe decoded 1,024 successive two-contraction windows from
+each wrapped-payload seed $S$, $B$, and $T_0$, without a parser failure. All
+3,072 tags were S-headed, and both redexes occurred at their predicted
+left-spine prefixes in every window. Tag spine-arity buckets (0, 1, 2, 3 or
+more) were $[402,0,578,44]$, $[493,10,68,443]$, and $[494,10,260,260]$,
+respectively. Maximum unfolded leaf counts were 358,890, 216,880, and 94,474;
+an inert caller marker occurred once at every endpoint. These are bounded
+syntax and LO observations, not a global grammar invariant, machine,
 halting observer, or universality result. Reproduce them with
 \begin{verbatim}
 nix develop .#search -c cargo run --locked \\
