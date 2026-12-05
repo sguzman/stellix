@@ -21,6 +21,17 @@ The manuscript `paper/b06-archive-dispatch.tex` records these three formulas;
 its pinned `.#paper` draft-mode build completed without LaTeX errors or layout
 warnings (apart from the expected draft-mode notice).
 
+Generalized the fifth-state readback to the seed-spine parameter in
+`b06NestedTaggedReadback_spine_split`. For any S-headed `x`, an explicit split
+of `spineArgs x` followed by the four newly appended arguments determines the
+exact decoder tuple and residual history. The theorem audits to `[propext]`
+and was checked in the complete pinned B06 module; it does not assume `x` is
+one of the three sampled seeds. The finite S/B/T₀ formulas are instances of
+this list-shift mechanism. The next proof obligation is a recurrence showing
+how that split transforms on subsequent dispatches, not another bounded
+signature table. The manuscript was updated with the general formula and
+passed the pinned `.#paper` draft-mode build with no errors or layout warnings.
+
 Next derive a symbolic grammar indexed by the seed-spine decomposition that
 predicts these exact readbacks and their history updates, then prove or refute
 closure under the next dispatch. Do not extend the nondeterministic finite

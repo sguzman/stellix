@@ -678,6 +678,16 @@ readback declarations audit to \texttt{[propext]}; the focused Rust run now
 asserts exact tuple equality for all three cases. This resolves the seed
 readback calculation, not the search for a uniform instruction decoder.
 
+The field shift has a uniform list description. For any S-headed seed $x$,
+the fifth-state spine is $\operatorname{spineArgs}(x)$ followed by the four
+new fields and the retained history. Lean's theorem
+\texttt{b06NestedTaggedReadback\_spine\_split} proves that whenever this list
+has an explicit tag/payload/continuation/argument/history split, the decoder
+returns exactly those fields. It audits to \texttt{[propext]} and does not
+restrict $x$ to the three examples. This is a general readback formula; a
+recurrence preserving or predicting the split after further dispatches is
+still open.
+
 Each fifth state also has an exact two-step successor which remains accepted
 by the widened decoder. Write $A$ for the fixed combinator and
 $d=((Bq)\,\mathit{seed})\,\mathit{argument}$. The next decoded tuples are

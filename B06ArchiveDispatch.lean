@@ -4290,6 +4290,44 @@ theorem b06CallInput_two_step_tagged_decode_exact
     archiveQueue_spineArgs_applyLOArguments]
   simp [spineHead, spineArgs, hhead, hargs, List.append_assoc]
 
+/-- Exact fifth-state readback for any S-headed payload seed, indexed by its
+existing spine. The seed contributes `spineArgs x` before the newly appended
+four fields; whenever that full list has the displayed split, the widened
+decoder returns exactly the corresponding fields and remaining history. -/
+theorem b06NestedTaggedReadback_spine_split
+    (x q seed argument : Tpl) (history : List Tpl)
+    (tag decodedPayload decodedContinuation decodedArgument : Tpl)
+    (rest : List Tpl) (hx : spineHead x = .s)
+    (hsplit : spineArgs x ++
+      [app B q, seed, argument,
+        app (app (app B x) (app (app x (app B q)) seed)) argument] ++ history =
+      tag :: decodedPayload :: decodedContinuation :: decodedArgument :: rest) :
+    decodeB06TaggedCallInput
+      (applyLOArguments
+        (app
+          (app (app (app x (app B q)) seed) argument)
+          (app (app (app B x) (app (app x (app B q)) seed)) argument))
+        history) =
+      some (decodedPayload, decodedContinuation, decodedArgument, rest) := by
+  let payload := app B x
+  let continuation := app (app x (app B q)) seed
+  have hhead : spineHead continuation = .s := by
+    simp [continuation, spineHead, hx]
+  have hargs : spineArgs continuation ++
+      [argument, app (app payload continuation) argument] ++ history =
+      tag :: decodedPayload :: decodedContinuation :: decodedArgument :: rest := by
+    calc
+      spineArgs continuation ++
+          [argument, app (app payload continuation) argument] ++ history =
+          spineArgs x ++
+            [app B q, seed, argument,
+              app (app (app B x) (app (app x (app B q)) seed)) argument] ++ history := by
+                simp [continuation, payload, spineArgs, List.append_assoc]
+      _ = tag :: decodedPayload :: decodedContinuation :: decodedArgument :: rest := hsplit
+  simpa [payload, continuation] using
+    b06CallInput_two_step_tagged_decode_exact payload continuation argument
+      history tag decodedPayload decodedContinuation decodedArgument rest hhead hargs
+
 /-- Exact widened-decoder fields for the fifth-state macro when `x = S`.
 The new B-layer and seed occupy the first three decoded slots after the tag. -/
 theorem b06NestedTaggedReadback_seed_S
@@ -4721,6 +4759,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
 #print axioms b06CallInput_nested_control_two_step_tagged_closure
 #print axioms b06CallInput_two_step_tagged_decode_exact
+#print axioms b06NestedTaggedReadback_spine_split
 #print axioms b06NestedTaggedReadback_seed_S
 #print axioms b06NestedTaggedReadback_seed_B
 #print axioms b06NestedTaggedReadback_seed_T0
