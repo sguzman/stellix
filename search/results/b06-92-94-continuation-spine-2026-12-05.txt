@@ -1,0 +1,41 @@
+# B06 step-92 continuation spine through step 94 — 2026-12-05
+
+## Exact extension
+
+At step 92 the S-tagged state has decoded fields
+`(q, a c, b(a c); H92)`, where `a=S(Bq)u`, `b=S(Bq)a`, and
+`c=S(Bq)b`. Thus the continuation `a c` has exact spine `[Bq,u,c]`.
+The new general theorem
+`b06NestedTaggedDispatch_continuation_three_arg_spine_two_contractions`
+formalizes that split and proves the step-94 readback
+
+```text
+C(S,q,a c,b(a c); H92)
+  ->LO^2 C(Bq,u,c,b(a c); (q(a c))(b(a c)) :: H92)
+```
+
+This composes with the prior route into
+`b06NestedTaggedDispatch_archived_seed_forty_eight_contractions`, which proves
+the exact 48-contraction endpoint from the step-46 input. The new local and
+composed theorems audit to `[propext, Quot.sound]`.
+
+## Verification
+
+The focused Rust example asserts the full tuple and history at step 94; it
+reports history length 49 and exited 0 in the pinned Nix shell. Captured output
+is `/tmp/lemora-b06-94-rust.log`. The full Lean module compiled with exit 0 in
+the pinned Lean 4.33.1 toolchain and existing Formal Conjectures Lake
+environment; `/tmp/lemora-b06-94-lean.log` contains no errors, `sorryAx`, or
+`trustCompiler`.
+
+The manuscript update through step 94 passed pinned LaTeX draft-mode
+compilation with `-halt-on-error`; the log is
+`/tmp/lemora-b06-94-paper/b06-archive-dispatch.log`.
+
+## Scope and next step
+
+This extends one exact concrete route and formalizes a general continuation
+spine rule. It does not prove an infinite orbit or computation. The next
+two-step rule at step 94 is the generic Bq-tag recurrence; then the new tag is
+`c=S(Bq)b`. Check its stored-spine transition and preserve the exact history
+update. Frontier 15 remains closed.

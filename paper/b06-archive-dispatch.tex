@@ -899,4 +899,59 @@ step-82 tuple and 44-entry history. The new active tag is $S$, so further
 closure depends on the exact spine of $((BS)(Bq))b$. These finite readbacks do
 not establish repeated control or universality.
 
+The step-82 continuation $((BS)(Bq))b$ has spine
+$[S,S,Bq,b]$. Two further contractions expose it as
+$C(S,S,Bq,b;H_{84})$, where
+\[
+  H_{84}=a(((BS)(Bq))b)::(q((BS)(Bq))b)(a((BS)(Bq))b)::H_{82}.
+\]
+From this state, four uniform two-step rules form an eight-contraction
+macro. Let $c=S(Bq)b$ and $e=(qb)c$. Its endpoint is
+\[
+  C(S,S,Bq,b;H_{84})\longrightarrow_{\rm LO}^{8}
+  C(S,q,ac,b(ac);(qc)(ac)::e::H_{84}).
+\]
+The local rules and their composition are Lean checked with axiom audit
+\texttt{[propext, Quot.sound]}. Along the concrete route, this yields the
+exact contraction-92 tuple and 48-entry history, matched by Rust. Although
+the outer tag returns to $S$, the payload, continuation, argument, and history
+have changed. No repeated macro follows from the finite trace.
+
+At step 92, $a=S(Bq)u$, so the continuation $ac$ has spine $[Bq,u,c]$.
+The general three-argument continuation-spine lemma proves
+\[
+  C(S,q,ac,b(ac);H_{92})\longrightarrow_{\rm LO}^{2}
+  C(Bq,u,c,b(ac);(q(ac))(b(ac))::H_{92}).
+\]
+Composing this with the preceding segment gives a 48-contraction Lean theorem
+from the step-46 input through step 94. The exact tuple and 49-entry history
+match the focused Rust replay; the new declarations audit to
+\texttt{[propext, Quot.sound]}. The next Bq-tag recurrence exposes another
+stored-spine state, but no unbounded recurrence or computational simulation
+has been proved.
+
+At step 94, the Bq recurrence followed by the $S(Bq)b$ tag rule gives the
+step-98 state
+\[
+  C(S,q,uc,b(uc);H_{98}),\qquad
+  H_{98}=(qc)(uc)::b(ac)::(q(ac))(b(ac))::H_{92},
+\]
+where $u=S(Bq)\mathit{seed}$ and $c=S(Bq)b$. The six-contraction
+stored-seed lemma then gives
+\[
+  C(S,q,uc,b(uc);H_{98})\longrightarrow_{\rm LO}^{6}
+  C(S,q,\mathit{seed}\,c,b(\mathit{seed}\,c);H_{104}),
+\]
+with
+\[
+  H_{104}=(qc)(\mathit{seed}\,c)::b(uc)::(q(uc))(b(uc))::H_{98}.
+\]
+The composed route from the step-46 input through step 104 is Lean checked in
+58 contractions; its declarations audit to
+\texttt{[propext, Quot.sound]}. Rust matches the exact states at steps 100,
+102, and 104, with 54 history entries at step 104. The continuation moves
+from $ac$ to $uc$ and then to $\mathit{seed}\,c$ as the spine layers are
+exposed. This suggests a stack descent on the sampled route, but does not
+prove its continuation or termination in general.
+
 \end{document}

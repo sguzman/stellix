@@ -5755,6 +5755,237 @@ fn archive_wrapped_payload_reentry_probe() {
             );
             assert_eq!(history82.len(), 44, "step-82 history length");
             println!("archive_wrapped_payload_step82\tdecoded=true\thistory_len=44");
+            let argument82 = app(arg16.clone(), continuation80.clone());
+            let history84: Vec<Expr> = [
+                argument82.clone(),
+                app(app(q.clone(), continuation80.clone()), argument82.clone()),
+            ]
+            .into_iter()
+            .chain(history82)
+            .collect();
+            let mut eighty_four_probe = eighty_two_probe;
+            for _ in 0..2 {
+                eighty_four_probe = lo_step(&eighty_four_probe)
+                    .expect("S route step-84 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eighty_four_probe),
+                Some((
+                    Expr::S,
+                    app(b(), q.clone()),
+                    app(app(Expr::S, app(b(), q.clone())), arg16.clone()),
+                    history84.clone(),
+                )),
+                "S route step-84 state must match the continuation-spine split",
+            );
+            assert_eq!(history84.len(), 46, "step-84 history length");
+            println!("archive_wrapped_payload_step84\tdecoded=true\thistory_len=46");
+            let b_term = app(app(Expr::S, app(b(), q.clone())), arg16.clone());
+            let argument86 = app(app(Expr::S, app(b(), q.clone())), b_term.clone());
+            let mut eighty_six_probe = eighty_four_probe;
+            for _ in 0..2 {
+                eighty_six_probe = lo_step(&eighty_six_probe)
+                    .expect("S route step-86 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eighty_six_probe),
+                Some((q.clone(), b_term.clone(), argument86.clone(), history84.clone())),
+                "S route step-86 state must match the Bq payload recurrence",
+            );
+            let argument88 = app(app(q.clone(), b_term.clone()), argument86.clone());
+            let mut eighty_eight_probe = eighty_six_probe;
+            for _ in 0..2 {
+                eighty_eight_probe = lo_step(&eighty_eight_probe)
+                    .expect("S route step-88 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eighty_eight_probe),
+                Some((arg16.clone(), argument86.clone(), argument88.clone(), history84.clone())),
+                "S route step-88 state must match the stored-spine recurrence",
+            );
+            let mut ninety_step_probe = eighty_eight_probe;
+            for _ in 0..2 {
+                ninety_step_probe = lo_step(&ninety_step_probe)
+                    .expect("S route step-90 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&ninety_step_probe),
+                Some((
+                    app(q.clone(), argument86.clone()),
+                    app(arg16.clone(), argument86.clone()),
+                    argument88.clone(),
+                    history84.clone(),
+                )),
+                "S route step-90 state must match the Bq-tag recurrence",
+            );
+            let history92: Vec<Expr> = [
+                app(
+                    app(q.clone(), argument86.clone()),
+                    app(arg16.clone(), argument86.clone()),
+                ),
+                argument88.clone(),
+            ]
+            .into_iter()
+            .chain(history84)
+            .collect();
+            let mut ninety_two_probe = ninety_step_probe;
+            for _ in 0..2 {
+                ninety_two_probe = lo_step(&ninety_two_probe)
+                    .expect("S route step-92 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&ninety_two_probe),
+                Some((
+                    q.clone(),
+                    app(arg16.clone(), argument86.clone()),
+                    app(
+                        b_term.clone(),
+                        app(arg16.clone(), argument86.clone()),
+                    ),
+                    history92.clone(),
+                )),
+                "S route step-92 state must match the stored-spine recurrence",
+            );
+            assert_eq!(history92.len(), 48, "step-92 history length");
+            println!("archive_wrapped_payload_step92\tdecoded=true\thistory_len=48");
+            let continuation92 = app(arg16.clone(), app(
+                app(Expr::S, app(b(), q.clone())),
+                b_term.clone(),
+            ));
+            let argument92 = app(b_term.clone(), continuation92.clone());
+            let history94: Vec<Expr> = [
+                app(
+                    app(q.clone(), continuation92.clone()),
+                    argument92.clone(),
+                ),
+            ]
+            .into_iter()
+            .chain(history92)
+            .collect();
+            let mut ninety_four_probe = ninety_two_probe;
+            for _ in 0..2 {
+                ninety_four_probe = lo_step(&ninety_four_probe)
+                    .expect("S route step-94 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&ninety_four_probe),
+                Some((u.clone(),
+                    app(app(Expr::S, app(b(), q.clone())), b_term.clone()),
+                    argument92.clone(),
+                    history94.clone(),
+                )),
+                "S route step-94 state must match the continuation spine split",
+            );
+            assert_eq!(history94.len(), 49, "step-94 history length");
+            println!("archive_wrapped_payload_step94\tdecoded=true\thistory_len=49");
+            let c94 = app(app(Expr::S, app(b(), q.clone())), b_term.clone());
+            let mut ninety_six_probe = ninety_four_probe;
+            for _ in 0..2 {
+                ninety_six_probe = lo_step(&ninety_six_probe)
+                    .expect("S route step-96 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&ninety_six_probe),
+                Some((
+                    app(q.clone(), c94.clone()),
+                    app(u.clone(), c94.clone()),
+                    argument92.clone(),
+                    history94.clone(),
+                )),
+                "S route step-96 state must match the Bq-tag recurrence",
+            );
+            let history98: Vec<Expr> = [
+                app(app(q.clone(), c94.clone()), app(u.clone(), c94.clone())),
+                argument92.clone(),
+            ]
+            .into_iter()
+            .chain(history94)
+            .collect();
+            let mut ninety_eight_probe = ninety_six_probe;
+            for _ in 0..2 {
+                ninety_eight_probe = lo_step(&ninety_eight_probe)
+                    .expect("S route step-98 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&ninety_eight_probe),
+                Some((
+                    q.clone(),
+                    app(u.clone(), c94.clone()),
+                    app(b_term.clone(), app(u.clone(), c94.clone())),
+                    history98.clone(),
+                )),
+                "S route step-98 state must match the stored-spine tag recurrence",
+            );
+            assert_eq!(history98.len(), 51, "step-98 history length");
+            println!("archive_wrapped_payload_step98\tdecoded=true\thistory_len=51");
+            let continuation98 = app(u.clone(), c94.clone());
+            let argument98 = app(b_term.clone(), continuation98.clone());
+            let history100: Vec<Expr> = [
+                app(
+                    app(q.clone(), continuation98.clone()),
+                    argument98.clone(),
+                ),
+            ]
+            .into_iter()
+            .chain(history98)
+            .collect();
+            let mut one_hundred_probe = ninety_eight_probe;
+            for _ in 0..2 {
+                one_hundred_probe = lo_step(&one_hundred_probe)
+                    .expect("S route step-100 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_probe),
+                Some((
+                    seed.clone(),
+                    c94.clone(),
+                    argument98.clone(),
+                    history100.clone(),
+                )),
+                "S route step-100 state must match the continuation spine split",
+            );
+            let mut one_hundred_two_probe = one_hundred_probe;
+            for _ in 0..2 {
+                one_hundred_two_probe = lo_step(&one_hundred_two_probe)
+                    .expect("S route step-102 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_two_probe),
+                Some((
+                    app(q.clone(), c94.clone()),
+                    app(seed.clone(), c94.clone()),
+                    argument98.clone(),
+                    history100.clone(),
+                )),
+                "S route step-102 state must match the Bq-tag recurrence",
+            );
+            let history104: Vec<Expr> = [
+                app(
+                    app(q.clone(), c94.clone()),
+                    app(seed.clone(), c94.clone()),
+                ),
+                argument98.clone(),
+            ]
+            .into_iter()
+            .chain(history100)
+            .collect();
+            let mut one_hundred_four_probe = one_hundred_two_probe;
+            for _ in 0..2 {
+                one_hundred_four_probe = lo_step(&one_hundred_four_probe)
+                    .expect("S route step-104 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_four_probe),
+                Some((
+                    q.clone(),
+                    app(seed.clone(), c94.clone()),
+                    app(b_term, app(seed.clone(), c94.clone())),
+                    history104.clone(),
+                )),
+                "S route step-104 state must match the stored-spine recurrence",
+            );
+            assert_eq!(history104.len(), 54, "step-104 history length");
+            println!("archive_wrapped_payload_step104\tdecoded=true\thistory_len=54");
             let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
                 |(payload, continuation, argument, history)| (
                     pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),

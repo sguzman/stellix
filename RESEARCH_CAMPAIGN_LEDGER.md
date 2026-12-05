@@ -1,5 +1,51 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 spine ladder through contraction 104 — 2026-12-05
+
+From step 94, the general four-contraction Bq/S(Bq)-cell theorem gives the
+exact step-98 state, and a general six-contraction seeded-cell theorem exposes
+`u c` to `seed c` at step 104 with the complete history suffix. Composed with
+the previous Lean route, this yields 58 contractions from step 46 to step 104.
+The new declarations audit `[propext, Quot.sound]`; the full pinned Lean module
+compiles without errors, `sorryAx`, or `trustCompiler`. Rust asserts exact
+readbacks at steps 94, 96, 98, 100, 102, and 104, with 54 history entries at
+104. The updated seven-page manuscript passes pinned LaTeX draft compilation.
+This finite spine ladder suggests descent only along the sampled route; no
+general recurrence, termination result, or universal computation is proved.
+Next inspect the exact successor after step 104. Evidence:
+`search/results/b06-94-104-spine-ladder-2026-12-05.txt`.
+
+### B06 continuation through contraction 94 — 2026-12-05
+
+At step 92 the continuation `a c` has exact spine `[Bq,u,c]`. The new
+general three-argument continuation-spine lemma gives the exact step-94
+readback `(u,c,b(a c);H94)`, where
+`H94=(q(a c))(b(a c))::H92`. Composing with the prior segment gives an exact
+48-contraction theorem from the step-46 input. Both new Lean declarations
+audit `[propext, Quot.sound]`; the focused Rust replay matches all fields and
+the 49-entry history. The full module compiles locally with no errors,
+`sorryAx`, or `trustCompiler`, and the updated manuscript passes local LaTeX
+draft compilation. Next use the generic Bq recurrence and inspect the
+resulting stored-spine tag. Details:
+`search/results/b06-92-94-continuation-spine-2026-12-05.txt`.
+
+### B06 stored-spine macro through contractions 84--92 — 2026-12-05
+
+At step 82 the continuation `P b`, where `P=(BS)(Bq)` and `b=S(Bq)a`, has
+spine `[S,S,Bq,b]`. A general continuation-spine lemma proves the exact
+step-84 state and appends its two generated items to history. From the
+step-84 shape `C(S,S,Bq,b;H84)`, four exact two-step rules compose into an
+eight-contraction macro ending at `C(S,q,a c,b(a c);H92)`, with
+`c=S(Bq)b`, `e=(qb)c`, and `H92=(qc)(ac)::e::H84`. The route-specific
+46-contraction theorem from step 46 through step 92, the local continuation
+split, and the eight-step macro all audit `[propext, Quot.sound]`. Rust
+asserts exact states at steps 84, 86, 88, 90, and 92; the concrete history
+lengths are 46 at step 84 and 48 at step 92. The updated seven-page paper
+passes pinned LaTeX draft-mode compilation. This is a finite trace; the outer
+tag returns to S but the active fields and suffix change. Next analyze the
+step-92 continuation spine and check step 94. Evidence:
+`search/results/b06-82-92-stored-spine-macro-2026-12-05.txt`.
+
 ### B06 continuation through contractions 78, 80, and 82 — 2026-12-05
 
 Extended the S-seed route two strict-LO contractions after the Lean-verified
@@ -790,7 +836,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (82-step Lean route; successor closure open) | `B06ArchiveDispatch.lean` proves the seven/twelve-step recurrence family, a 22-step arbitrary-seed decoded endpoint, a 32-step return for `q=B(BS)`, seed `BAq`, and continuation through exact states at contractions 46, 54, 56, 58, 60, 62, 70, 72, 74, 76, 78, and 82 with exact history. New declarations audit `[propext, Quot.sound]`; focused Rust matches the exact tuples and suffixes through step 82. No repeated macro induction, machine semantics, or halting observer is proved. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; this does not refute the sampled wrapped-payload orbit. | Analyze the step-82 active `S` tag with continuation spine `p b`. |
+| B06 | active (104-step Lean route; successor closure open) | `B06ArchiveDispatch.lean` proves the seven/twelve-step recurrence family, a 22-step arbitrary-seed decoded endpoint, a 32-step return for `q=B(BS)`, seed `BAq`, and continuation through exact states at contractions 46, 54, 56, 58, 60, 62, 70, 72, 74, 76, 78, 82, 92, 94, 98, and 104 with exact history. The full step-104 endpoint is a 58-contraction Lean theorem; new declarations audit `[propext, Quot.sound]`. Focused Rust matches exact tuples at 94, 96, 98, 100, 102, and 104. No general inductive orbit, machine semantics, or halting observer is proved. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; this does not refute the sampled wrapped-payload orbit. | Inspect the exact continuation and successor after step 104; derive a quantified spine transition or a concrete decoder, without broadening the bounded scan. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

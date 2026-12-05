@@ -1,0 +1,61 @@
+# B06 stored-spine macro through contraction 92 — 2026-12-05
+
+## Exact route extension
+
+At contraction 82, the concrete route is in decoder state
+
+```text
+C(S, q, P b, a(P b); H82)
+P = (B S)(B q)
+b = S(B q)a
+```
+
+The continuation `P b` has exact S-spine `[S,S,Bq,b]`. The general Lean
+theorem `b06NestedTaggedDispatch_continuation_four_arg_spine_two_contractions`
+uses that split to derive the step-84 state
+`C(S,S,Bq,b;H84)`, where
+`H84 = a(Pb) :: (q(Pb))(a(Pb)) :: H82`.
+
+From a general state `C(S,S,Bq,b;H84)` with `b=S(Bq)a`, four exact two-step
+rules compose into the eight-contraction theorem
+`b06NestedTaggedDispatch_S_Bq_stored_spine_eight_contractions`. Defining
+`c=S(Bq)b` and `e=(q b)c`, it proves
+
+```text
+C(S,S,Bq,b;H84) ->LO^8 C(S,q,a c,b(a c); H92)
+H92 = (q c)(a c) :: e :: H84
+```
+
+The route-specific theorem
+`b06NestedTaggedDispatch_archived_seed_forty_six_contractions` composes the
+step-82 result, the step-84 spine split, and the eight-step macro. It proves
+the exact contraction-92 endpoint from the step-46 input with its complete
+symbolic history. The new theorems audit to `[propext, Quot.sound]`.
+
+## Reproduction
+
+The focused Rust example asserts the exact decoder tuples at steps 84, 86, 88,
+90, and 92. The retained history lengths at steps 84 and 92 are respectively
+46 and 48 in the concrete trace; intervening Bq and stored-continuation rules
+preserve the suffix. Pinned Nix run exited 0; output is
+`/tmp/lemora-b06-92-rust.log`.
+
+The full B06 Lean module compiled with exit 0 using the installed pinned Lean
+4.33.1 toolchain and the existing Formal Conjectures Lake environment. The
+audit log is `/tmp/lemora-b06-92-lean.log`; it contains no Lean errors,
+`sorryAx`, or `trustCompiler`. The ordinary `lemora prepare` path returned
+upstream HTTP 429 while refreshing checker files, so verification reused the
+existing local toolchain and caches without repeating those downloads.
+
+The updated seven-page manuscript passed a pinned LaTeX draft-mode build with
+`-halt-on-error`; the log contains no warnings or overfull/underfull boxes at
+`/tmp/lemora-b06-92-paper/b06-archive-dispatch.log`.
+
+## Scope and next step
+
+The outer tag is `S` again at step 92, but the payload, continuation,
+argument, and history differ from earlier S-tagged states. This proves a
+finite exact segment, not an orbit cycle or universality. Next derive the
+continuation spine for `a c` at step 92 and test the exact step-94 readback;
+preserve the first state where the decoder ceases to apply. Frontier 15
+remains closed.
