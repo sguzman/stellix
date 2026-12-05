@@ -4125,6 +4125,33 @@ theorem b06TaggedCallInput_two_step_explicit
         (applyLOArguments (app (app x z) (app y z)) (rest ++ history))))
   simpa using h
 
+/-- The two-step macro induces an exact update of the full S-spine argument
+list. If `x,y,z` are the first redex operands, the new spine consists of the
+old spine of `x`, then `z` and `y z`, followed by the untouched redex suffix
+and caller history. The output head is the head of `x`. -/
+theorem b06TaggedCallInput_two_step_spine_transition
+    (tag payload continuation argument x y z : Tpl)
+    (history rest : List Tpl)
+    (hhead : spineHead tag = s)
+    (hsplit : spineArgs tag ++
+      [continuation, app payload continuation, argument] = x :: y :: z :: rest) :
+    LOStepsExact 2
+      (b06TaggedCallInput tag payload continuation argument history)
+      (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) ∧
+    spineHead (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) =
+      spineHead x ∧
+    spineArgs (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) =
+      spineArgs x ++ [z, app y z] ++ rest ++ history := by
+  have hsteps := b06TaggedCallInput_two_step_explicit tag payload continuation
+    argument x y z history rest hhead hsplit
+  constructor
+  · exact hsteps
+  constructor
+  · rw [archiveQueue_spineHead_applyLOArguments]
+    rfl
+  · rw [archiveQueue_spineArgs_applyLOArguments]
+    simp [spineArgs, List.append_assoc]
+
 /-- Package the exact two-step call formula with its next decoder readback.
 The input S-redex split determines the rewritten core; an explicit S-headed
 output spine split then determines the next decoded fields and history. This
@@ -4138,9 +4165,8 @@ theorem b06TaggedCallInput_two_step_explicit_readback
     (hhead : spineHead tag = s)
     (hsplit : spineArgs tag ++
       [continuation, app payload continuation, argument] = x :: y :: z :: rest)
-    (hnextHead : spineHead (app (app x z) (app y z)) = s)
-    (hnextSplit : spineArgs (app (app x z) (app y z)) ++
-      (rest ++ history) =
+    (hnextHead : spineHead x = s)
+    (hnextSplit : spineArgs x ++ [z, app y z] ++ rest ++ history =
       nextTag :: nextPayload :: nextContinuation :: nextArgument :: nextHistory) :
     LOStepsExact 2
       (b06TaggedCallInput tag payload continuation argument history)
@@ -4148,13 +4174,14 @@ theorem b06TaggedCallInput_two_step_explicit_readback
     decodeB06TaggedCallInput
       (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) =
       some (nextPayload, nextContinuation, nextArgument, nextHistory) := by
+  have hspine := b06TaggedCallInput_two_step_spine_transition tag payload
+    continuation argument x y z history rest hhead hsplit
   constructor
-  · exact b06TaggedCallInput_two_step_explicit tag payload continuation
-      argument x y z history rest hhead hsplit
+  · exact hspine.1
   · unfold decodeB06TaggedCallInput
-    rw [archiveQueue_spineHead_applyLOArguments,
-      archiveQueue_spineArgs_applyLOArguments]
-    simp [hnextHead, hnextSplit, List.append_assoc]
+    rw [hspine.2.1, hspine.2.2]
+    rw [hnextSplit]
+    simp [hnextHead]
 
 /-- Even a closed S-headed tag can leave the widened parser in two LO steps.
 For tag `B = S S` and closed fields all equal to `S`, the result has only
@@ -4432,7 +4459,7 @@ theorem b06NestedTaggedDispatch_seed_S
     c (app q c) (app seed c) w history
     (by simp [spineHead, B])
     (by simp [spineArgs, B, List.append_assoc])
-    (by simp [spineHead])
+    (by rfl)
     (by simp [spineArgs, List.append_assoc])
   simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
     List.append_assoc] using h
@@ -4462,7 +4489,7 @@ theorem b06NestedTaggedDispatch_seed_B
     (by
       have hsargs : spineArgs seed = [s, A, q] := by
         simp [seed, tower, spineArgs, B]
-      change spineArgs seed ++ [argument, computed] ++ (w :: history) =
+      change spineArgs seed ++ [argument, computed] ++ [] ++ (w :: history) =
         s :: A :: q :: argument :: computed :: w :: history
       rw [hsargs]
       simp [List.append_assoc])
@@ -4488,7 +4515,7 @@ theorem b06NestedTaggedDispatch_seed_T0
     (w :: history)
     (by simp [spineHead, B])
     (by simp [spineArgs, B, List.append_assoc])
-    (by simp [spineHead])
+    (by rfl)
     (by simp [spineArgs, B, List.append_assoc])
   simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
     List.append_assoc] using h
@@ -4785,6 +4812,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06TaggedCallInput_first_step_lo
 #print axioms b06TaggedCallInput_second_step_s_head
 #print axioms b06TaggedCallInput_two_step_explicit
+#print axioms b06TaggedCallInput_two_step_spine_transition
 #print axioms b06TaggedCallInput_two_step_explicit_readback
 #print axioms b06TaggedCallInput_s_head_grammar_counterexample
 #print axioms b06CallInput_two_step

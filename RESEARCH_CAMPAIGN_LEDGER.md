@@ -34,15 +34,18 @@ passed the pinned `.#paper` draft-mode build with no errors or layout warnings.
 
 Added `b06TaggedCallInput_two_step_explicit_readback`, combining the exact
 two-step core rewrite with an arbitrary explicit output-spine split. It audits
-to `[propext, Quot.sound]`. The S-, B-, and T₀-seed sixth-dispatch theorems
-now use this general theorem; only their input and output spine decompositions
-are route-specific. Thus exact local reduction and decoding are reusable, and
-the active orbit task is proving those output decompositions inductively.
-Complete pinned Lean compilation passed; no Rust rerun was needed because the
-three concrete term formulas are unchanged and their focused assertions
-already passed. The LaTeX manuscript was updated to distinguish the generic
-transition lemma from the still-open orbit-specific output split; its pinned
-draft-mode build passed without layout warnings.
+`[propext, Quot.sound]`. Added `b06TaggedCallInput_two_step_spine_transition`,
+which proves the exact successor spine formula
+`spineArgs x ++ [z, y z] ++ rest ++ history` and head preservation to
+`spineHead x`. The decoder theorem now assumes this full-list split, so the
+remaining obligation is to prove the active orbit recursively supplies it.
+The S-, B-, and T₀-seed sixth-dispatch theorems use the generic transition
+and readback results; their input/output list splits are route-specific.
+Both new theorems audit `[propext, Quot.sound]`. Complete pinned Lean
+compilation passed. No Rust rerun was needed: the concrete term formulas are
+unchanged and the focused assertions already passed. The manuscript now
+states the exact list update; its pinned draft-mode build passed without
+layout warnings.
 
 Next derive a symbolic grammar indexed by the seed-spine decomposition that
 predicts these exact readbacks and their history updates, then prove or refute

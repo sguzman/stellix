@@ -700,15 +700,17 @@ B   & (A,\,q,\,\mathit{argument},\,d::w::H)\\
 T_0 & ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H).
 \end{array}
 \]
-Lean's general theorem \texttt{b06TaggedCallInput\_two\_step\_explicit\_readback}
-packages the two-contraction formula with an arbitrary explicit S-headed
-output-spine split; it audits to \texttt{[propext, Quot.sound]}. The three
-seed-specific dispatch/readback theorems are now instances of this result and
-have the same audit. Focused Rust assertions match their formulas for the
-three concrete seeds. The parser accepts all three successors, but the
-payload, continuation, and history slots shift differently by seed. Proving
-the required output-spine splits inductively remains open; these finite cases
-do not establish a common instruction semantics or an unbounded orbit
-invariant.
+Lean's general theorem \texttt{b06TaggedCallInput\_two\_step\_spine\_transition}
+proves that when the selected operands are $x,y,z$, the successor spine is
+$\operatorname{spineArgs}(x)++[z,yz]++R++H$ and its head is the head of $x$.
+The theorem \texttt{b06TaggedCallInput\_two\_step\_explicit\_readback}
+combines this exact list update with a decoder split; both audit to
+\texttt{[propext, Quot.sound]}. The three seed-specific dispatch/readback
+theorems now instantiate this pair of general results and have the same
+audit. Focused Rust assertions match their formulas for the three concrete
+seeds. The parser accepts all three successors, but the payload, continuation,
+and history slots shift differently by seed. Proving the required output
+spine splits inductively remains open; these finite cases do not establish a
+common instruction semantics or an unbounded orbit invariant.
 
 \end{document}
