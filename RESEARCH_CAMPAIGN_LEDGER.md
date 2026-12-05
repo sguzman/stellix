@@ -1,5 +1,25 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 seventh dispatches and exact Rust readbacks — 2026-12-05
+
+Lean now proves one additional two-contraction dispatch after each of the
+three sixth-state routes. For S, under the actual tag shape `c=T₀ q u`, the
+next decoded tuple is `(q, B q, u, seed c :: (q c)(seed c) :: w :: H)`. For
+B, with `q=B r`, it is `(r, argument, (A q) argument, d :: w :: H)`. For T₀,
+it is `((B q) seed, ((B q)(B(B q))) seed, c, w :: H)`. Each theorem carries
+arbitrary symbolic fields/history under its stated route shape and audits to
+`[propext, Quot.sound]`.
+
+The focused pinned Rust option `--b06-reentry-through-fifth-only` now executes
+two more strict-LO steps from each sixth term and asserts exact equality with
+these tuples. All three seventh terms pass the widened parser. Their observed
+history lengths are 11, 10, and 9 for S/B/T₀. Existing compiler warnings are
+two unrelated unused-code warnings in `src/symbolic.rs`; the example compiled
+and the assertions passed. This extends each sampled route by one dispatch
+but does not prove closure for any infinite family. Next prove or refute a
+branch-specific spine recurrence beyond these states; do not enlarge a bounded
+signature table in place of that invariant. No Frontier15.
+
 ### B06 sixth dispatch and seed-indexed decoder shifts — 2026-12-05
 
 Added `b06NestedTaggedDispatch_seed_S`, `_seed_B`, and `_seed_T0`. Each
@@ -652,7 +672,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; sixth dispatch; seed-indexed readback) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, exact two-step macro/readback, and a ten-step path to a fifth decoded state under the S-head condition. It now also proves three exact next two-step dispatch/readback formulas for seeds S/B/T₀; focused Rust matches the transitions and decoded tuples. All three sixth states decode, but payload, continuation, and history slots shift with seed shape. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; the three fixed orbits are not refuted. Bounded signature relations remain nondeterministic; no common instruction semantics, unbounded invariant, or halting observer is proved. | Derive a symbolic grammar indexed by seed-spine decomposition that predicts the readback and history update, then prove or refute closure under the next dispatch. |
+| B06 | active (repeatable tower-pair queue orbit; seventh dispatch; route-specific decoder shifts) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, the exact spine-list update, generic two-step transition/readback, and routes through seventh decoded states. Focused Rust matches the seventh tuples for seeds S/B/T₀; all parse, with history lengths 11/10/9. The routes remain seed-indexed and no infinite closure/instruction semantics/halting observer is proved. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; that does not refute the three sampled wrapped-payload orbits. | Derive a branch-specific recurrence beyond the seventh states from the exact spine update; test for a shared instruction/history invariant or a precise route obstruction. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

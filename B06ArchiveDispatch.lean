@@ -4043,7 +4043,7 @@ theorem b06TaggedCallInput_first_step_lo
         (argument :: history)) := by
   have h := s_continuation_push_suffix_lo_exact tag payload continuation
     (argument :: history)
-  simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
     List.append_assoc] using h
 
 /-- If the decoded tag has an S-headed application spine, the next LO step
@@ -4520,6 +4520,91 @@ theorem b06NestedTaggedDispatch_seed_T0
   simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
     List.append_assoc] using h
 
+/-- From the sixth S-seed state with its exact `T₀ q u` tag, another two-step
+dispatch is accepted and exposes the next S-spine block. -/
+theorem b06NestedTaggedDispatch_seventh_seed_S
+    (q u seed w : Tpl) (history : List Tpl) :
+    let c := app (app (tower 0) q) u
+    let payload := app q c
+    let continuation := app seed c
+    let event := app payload continuation
+    LOStepsExact 2
+      (b06TaggedCallInput c payload continuation w history)
+      (b06TaggedCallInput s q (app B q) u
+        (continuation :: event :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app B q) u
+        (continuation :: event :: w :: history)) =
+      some (q, app B q, u, continuation :: event :: w :: history) := by
+  dsimp only
+  let c := app (app (tower 0) q) u
+  let payload := app q c
+  let continuation := app seed c
+  let event := app payload continuation
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    c payload continuation w B B q
+    history [u, continuation, event, w]
+    s q (app B q) u (continuation :: event :: w :: history)
+    (by simp [c, spineHead, tower, A, B])
+    (by simp [c, spineArgs, tower, A, B, event, List.append_assoc])
+    (by rfl)
+    (by simp [spineArgs, B, event, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
+    List.append_assoc] using h
+
+/-- A B-depth tag `q = B r` exposes `r` after one more decoded dispatch. -/
+theorem b06NestedTaggedDispatch_seventh_seed_B
+    (r argument d w : Tpl) (history : List Tpl) :
+    let q := app B r
+    let computed := app (app A q) argument
+    LOStepsExact 2
+      (b06TaggedCallInput s A q argument (d :: w :: history))
+      (b06TaggedCallInput s r argument computed (d :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s r argument computed (d :: w :: history)) =
+      some (r, argument, computed, d :: w :: history) := by
+  dsimp only
+  let q := app B r
+  let computed := app (app A q) argument
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s A q argument q (app A q) argument (d :: w :: history) []
+    s r argument computed (d :: w :: history)
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [q, spineHead, B])
+    (by simp [computed, q, spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, computed, q, applyLOArguments,
+    B, List.cons_append, List.append_assoc] using h
+
+/-- The T₀-seed sixth state dispatches once more; the generated seed becomes
+the new tag while the prior suffix remains passive history. -/
+theorem b06NestedTaggedDispatch_seventh_seed_T0
+    (q seed c w : Tpl) (history : List Tpl) :
+    let tag := app B (app B q)
+    let payload := app (app B q) tag
+    let continuation := app payload seed
+    LOStepsExact 2
+      (b06TaggedCallInput tag payload seed c (w :: history))
+      (b06TaggedCallInput seed (app (app B q) seed) continuation c
+        (w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput seed (app (app B q) seed) continuation c
+        (w :: history)) =
+      some (app (app B q) seed, continuation, c, w :: history) := by
+  dsimp only
+  let tag := app B (app B q)
+  let payload := app (app B q) tag
+  let continuation := app payload seed
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    tag payload seed c s (app B q) seed (w :: history) [continuation, c]
+    seed (app (app B q) seed) continuation c (w :: history)
+    (by simp [tag, spineHead, B])
+    (by simp [tag, spineArgs, continuation, B, List.append_assoc])
+    (by rfl)
+    (by simp [spineArgs, continuation, List.append_assoc])
+  simpa [b06TaggedCallInput, tag, payload, continuation,
+    applyLOArguments, List.cons_append, List.append_assoc] using h
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4832,6 +4917,9 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_seed_S
 #print axioms b06NestedTaggedDispatch_seed_B
 #print axioms b06NestedTaggedDispatch_seed_T0
+#print axioms b06NestedTaggedDispatch_seventh_seed_S
+#print axioms b06NestedTaggedDispatch_seventh_seed_B
+#print axioms b06NestedTaggedDispatch_seventh_seed_T0
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint

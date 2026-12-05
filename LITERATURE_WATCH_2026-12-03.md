@@ -1,5 +1,19 @@
 # Literature watch — 2026-12-03
 
+## B06 seventh-dispatch refresh — 2026-12-05
+
+The focused public check revisited cstrawberry's construction overview. It
+continues to describe a root-restarted finite controller selecting a path and
+explicitly distinguishes that model from an unrestricted reduction result;
+the page also reports a very large, not yet materialized universal seed. This
+is the same author-reported line of work already tracked above, not a new
+independent construction or committee adjudication. No source evidence found
+in this check changes B06's question: whether our particular retained-history
+LO routes admit an inductive orbit grammar and fixed readout. The seventh
+route-specific readbacks below are unrelated to that controller architecture.
+
+Source checked: [cstrawberry construction overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## Public research refresh — 2026-12-05
 
 Search on Dec. 5 found no new independent S-combinator universality result

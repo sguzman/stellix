@@ -713,4 +713,27 @@ and history slots shift differently by seed. Proving the required output
 spine splits inductively remains open; these finite cases do not establish a
 common instruction semantics or an unbounded orbit invariant.
 
+Each of these sixth states admits one more two-contraction dispatch in its
+stated route family. For the S route, put $c=T_0qu$; for the B route assume
+$q=Br$; the T$_0$ route has arbitrary $q,\mathit{seed},c$. The exact next
+decoder readbacks are
+\[
+\begin{array}{c|c}
+\text{route and sixth tuple} & \text{seventh tuple}\\
+\hline
+S:\ (qc,\,\mathit{seed}c,\,w,\,H) &
+(q,\,Bq,\,u,\,\mathit{seed}c::(qc)(\mathit{seed}c)::w::H)\\
+B:\ (A,\,q,\,a,\,d::w::H) &
+(r,\,a,\,(Aq)a,\,d::w::H)\\
+T_0:\ ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H) &
+((Bq)\mathit{seed},\,((Bq)(B(Bq)))\mathit{seed},\,c,\,w::H).
+\end{array}
+\]
+The three Lean theorems audit to \texttt{[propext, Quot.sound]}. The focused
+Rust replay executes both contractions and matches the tuples for the three
+concrete wrapped-payload seeds; each term is accepted by the widened parser.
+The observed history lengths are 11, 10, and 9. These route-specific seventh
+states extend the finite trace but give no induction principle for subsequent
+dispatches.
+
 \end{document}

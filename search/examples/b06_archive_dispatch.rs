@@ -5133,6 +5133,12 @@ fn archive_wrapped_payload_reentry_probe() {
             });
         let (sixth_payload, sixth_continuation, sixth_argument, sixth_history) =
             sixth_parse.clone().expect("sixth term must pass the widened decoder");
+        let sixth_fields_for_seventh = (
+            sixth_payload.clone(),
+            sixth_continuation.clone(),
+            sixth_argument.clone(),
+            sixth_history.clone(),
+        );
         match label {
             "S" => assert_eq!(
                 (sixth_payload, sixth_continuation, sixth_argument, sixth_history),
@@ -5180,14 +5186,78 @@ fn archive_wrapped_payload_reentry_probe() {
             }
             _ => unreachable!(),
         }
+        let seventh_mid = lo_step(&sixth_state).expect("sixth state must take its first LO step");
+        let seventh_state = lo_step(&seventh_mid).expect("seventh state needs its second LO step");
+        let (seventh_payload, seventh_continuation, seventh_argument, seventh_history) =
+            decode_b06_call_input_any_tag(&seventh_state)
+                .expect("seventh state must pass the widened decoder");
+        let seventh_history_len = seventh_history.len();
+        let (sixth_payload, sixth_continuation, sixth_argument, sixth_history) =
+            sixth_fields_for_seventh;
+        match label {
+            "S" => assert_eq!(
+                (
+                    seventh_payload,
+                    seventh_continuation,
+                    seventh_argument,
+                    seventh_history
+                ),
+                (
+                    q.clone(),
+                    app(b(), q.clone()),
+                    second_arg.clone(),
+                    [
+                        sixth_continuation.clone(),
+                        app(sixth_payload.clone(), sixth_continuation),
+                        sixth_argument,
+                    ]
+                    .into_iter()
+                    .chain(sixth_history)
+                    .collect(),
+                ),
+                "seed S seventh readback must match Lean",
+            ),
+            "B" => assert_eq!(
+                (
+                    seventh_payload,
+                    seventh_continuation,
+                    seventh_argument,
+                    seventh_history
+                ),
+                (
+                    payload.clone(),
+                    sixth_argument.clone(),
+                    app(app(tower(0), q.clone()), sixth_argument),
+                    sixth_history,
+                ),
+                "seed B seventh readback must match Lean",
+            ),
+            "T0" => assert_eq!(
+                (
+                    seventh_payload,
+                    seventh_continuation,
+                    seventh_argument,
+                    seventh_history
+                ),
+                (
+                    app(app(b(), q.clone()), seed.clone()),
+                    app(sixth_payload, seed.clone()),
+                    sixth_argument,
+                    sixth_history,
+                ),
+                "seed T0 seventh readback must match Lean",
+            ),
+            _ => unreachable!(),
+        }
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),
             fifth_history.len(),
             fifth_history.first().map(|term| leaves(term)),
             sixth_parse.is_some(),
+            seventh_history_len,
         );
 
         let mut current = initial.clone();
