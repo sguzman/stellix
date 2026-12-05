@@ -1,5 +1,20 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 fifth successor — retained zero history — 2026-12-04
+
+Added `archiveActive_zero_endpoint_BP_fifth_step_lo`, the exact LO step that
+contracts the embedded seed `T₁ q = S S T₀ q` to `S q (T₀ q)` inside the left
+call of `fourthTail`. It is uniform in payload and caller suffix. The pinned
+Lean 4.33.1 compile exits 0; the axiom audit is `[propext, Quot.sound]`.
+
+Extended the Rust exact-tree assertions to compare the fourth and fifth
+successors against the Lean formulas for `S` and `B`; both payload cases pass
+and continue through the same 32-step bounded traces. This exposes a tower
+layer being consumed inside the retained history, but no repeatable machine
+configuration or decoder has been identified. Next derive the sixth
+successor and test whether this exposed relation generalizes over the
+history state. No Frontier15.
+
 ### B06 formal fourth successor and concrete trace agreement — 2026-12-04
 
 Added Lean theorem `archiveActive_zero_endpoint_BP_fourth_step_lo`, extending

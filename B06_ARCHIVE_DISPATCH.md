@@ -1250,12 +1250,13 @@ nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-co
 Next formalize the exact first LO successor of this endpoint and test a
 history-expanded grammar with an explicit decoder. No Frontier15.
 
-## Exact first successor of the retained zero-history endpoint — 2026-12-04
+## First five exact successors of the retained zero-history endpoint — 2026-12-04
 
 Theorems `archiveActive_zero_endpoint_BP_first_step_lo`,
 `archiveActive_zero_endpoint_BP_second_step_lo`, and
-`archiveActive_zero_endpoint_BP_third_step_lo`, and
-`archiveActive_zero_endpoint_BP_fourth_step_lo` now prove the first four exact
+`archiveActive_zero_endpoint_BP_third_step_lo`,
+`archiveActive_zero_endpoint_BP_fourth_step_lo`, and
+`archiveActive_zero_endpoint_BP_fifth_step_lo` now prove the first five exact
 strict-LO steps from that endpoint for arbitrary payload and any finite caller
 suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
 `tail = q (B q) (T_1 q)`. The first redex is the saturated prefix
@@ -1265,14 +1266,17 @@ applied to the seed. The second step reduces this to
 `(B q) seed` to `S seed (q seed)`, retaining the payload call to its right.
 The fourth contracts `S seed (q seed) payloadCall` to
 `(seed payloadCall) ((q seed) payloadCall)`.
+The fifth reduces the embedded seed `T_1 q = S S T_0 q` to
+`S q (T_0 q)` in that left call, keeping the payload call and all outer history
+arguments.
 Each theorem carries the remaining middle, copied-middle, event, and caller
 suffix unchanged. The first explains the observed initial redex address
-`LLLLL`; all four steps are uniform over payloads and suffixes.
+`LLLLL`; all five steps are uniform over payloads and suffixes.
 
-Pinned Lean 4.33.1 compilation of the whole module exits 0. All four explicit
+Pinned Lean 4.33.1 compilation of the whole module exits 0. All five explicit
 `#print axioms` audits are `[propext, Quot.sound]`. A focused Rust replay
-checks exact equality with this fourth residual for payloads `S` and `B`; both
-pass before continuing each example for 32 steps. This does not yet prove the
-fifth contraction, a closed recurrence, a decoded control state, or dispatcher
-closure. Next formalize that fifth successor and see whether the expanded
-history admits a decoder-bearing grammar.
+checks exact equality with the fourth and fifth residuals for payloads `S` and
+`B`; all assertions pass before continuing each example for 32 steps. This
+does not yet prove a sixth contraction, a closed recurrence, a decoded control
+state, or dispatcher closure. Next formalize that sixth successor and see
+whether the expanded history admits a decoder-bearing grammar.

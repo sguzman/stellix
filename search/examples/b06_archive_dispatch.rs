@@ -4796,6 +4796,17 @@ fn archive_zero_history_follow_on_probe() {
             fourth_tail,
             [middle.clone(), copied_middle.clone(), event.clone(), Expr::Var(77)],
         );
+        let fifth_tail = app(
+            app(
+                app(app(Expr::S, q.clone()), app(tower(0), q.clone())),
+                payload_call.clone(),
+            ),
+            apply(app(q.clone(), seed.clone()), [payload_call.clone()]),
+        );
+        let expected_fifth = apply(
+            fifth_tail,
+            [middle.clone(), copied_middle.clone(), event.clone(), Expr::Var(77)],
+        );
         let endpoint = apply(
             app(app(app(tail, middle), copied_middle), event),
             [Expr::Var(77)],
@@ -4819,6 +4830,12 @@ fn archive_zero_history_follow_on_probe() {
                 assert_eq!(
                     current, expected_fourth,
                     "the first four strict-LO steps must match the formalized residual for payload={label}"
+                );
+            }
+            if addresses.len() == 5 {
+                assert_eq!(
+                    current, expected_fifth,
+                    "the first five strict-LO steps must match the formalized residual for payload={label}"
                 );
             }
             max_spine = max_spine.max(spine_arity(&current));
