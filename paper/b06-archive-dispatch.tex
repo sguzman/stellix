@@ -864,4 +864,26 @@ Rust matches the exact step-74 decoder tuple and suffix. This is still a
 finite route-specific segment; step 74 has not been shown to follow a repeated
 macro.
 
+Two further contractions from step 74 expose the exact step-76 tuple
+$(qd,ad,e;H_{70})$, with $d=(q(Bq))b$ and $e=(qb)d$. The tag $d$ has spine
+$[S,BS,Bq,b]$, so its next two leftmost-outermost contractions give
+\[
+  C(d,qd,ad,e;H_{70})\longrightarrow_{\rm LO}^{2}
+  C(Bq,(BS)(Bq),b,ad;(qd)(ad)::e::H_{70}).
+\]
+This is the exact step-78 state; the history gains two entries and has length
+42. Both the local readback and the composed 32-contraction route from the
+initial state are Lean checked, with axiom audit
+\texttt{[propext, Quot.sound]}. Rust independently matches the decoded fields.
+The generic Bq-tag recurrence then predicts and the focused Rust trace checks
+the step-80 tuple
+\[
+  C(Bq,(BS)(Bq),b,ad;H_{78})\longrightarrow_{\rm LO}^{2}
+  C(b,qb,((BS)(Bq))b,ad;H_{78}).
+\]
+This second transition preserves the 42-entry history. The route-specific
+34-contraction composition and the successor from this new stored-spine tag
+remain open; these finite readbacks do not establish repeated control or
+universality.
+
 \end{document}

@@ -5275,6 +5275,7 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut s_seed_seventy_step = false;
         let mut s_seed_seventy_two_step = false;
         let mut s_seed_seventy_four_step = false;
+        let mut s_seed_seventy_six_step = false;
         if label == "S" {
             let (_, _, _, seventh_history) =
                 decode_b06_call_input_any_tag(&seventh_state).unwrap();
@@ -5657,13 +5658,76 @@ fn archive_wrapped_payload_reentry_probe() {
                     argument72.clone(),
                     app(
                         app(q.clone(), next_next_seed.clone()),
-                        argument72,
+                        argument72.clone(),
                     ),
                     history74,
                 )),
                 "S route step-74 state must match the stored S(Bq)a continuation rule",
             );
             s_seed_seventy_four_step = true;
+            let argument74 = app(
+                app(q.clone(), next_next_seed.clone()),
+                argument72.clone(),
+            );
+            let mut seventy_six_probe = seventy_four_probe;
+            for _ in 0..2 {
+                seventy_six_probe = lo_step(&seventy_six_probe)
+                    .expect("S route step-76 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&seventy_six_probe),
+                Some((
+                    app(q.clone(), argument72.clone()),
+                    app(arg16.clone(), argument72.clone()),
+                    argument74,
+                    history70.clone(),
+                )),
+                "S route step-76 state must match the Bq-tag recurrence",
+            );
+            s_seed_seventy_six_step = true;
+            let mut seventy_eight_probe = seventy_six_probe;
+            for _ in 0..2 {
+                seventy_eight_probe = lo_step(&seventy_eight_probe)
+                    .expect("S route step-78 probe");
+            }
+            let step78_fields = decode_b06_call_input_any_tag(&seventy_eight_probe)
+                .expect("S route step-78 state must remain decodable");
+            assert_eq!(
+                step78_fields,
+                (
+                    app(app(app(Expr::S, Expr::S), Expr::S), app(b(), q.clone())),
+                    app(app(Expr::S, app(b(), q.clone())), arg16.clone()),
+                    app(
+                        arg16.clone(),
+                        app(
+                            app(q.clone(), app(b(), q.clone())),
+                            app(app(Expr::S, app(b(), q.clone())), arg16.clone()),
+                        ),
+                    ),
+                    step78_fields.3.clone(),
+                ),
+                "S route step-78 state must match the symbolic readback",
+            );
+            assert_eq!(step78_fields.3.len(), 42, "step-78 history length");
+            let continuation78 = app(app(Expr::S, app(b(), q.clone())), arg16.clone());
+            let payload78 = app(app(b(), Expr::S), app(b(), q.clone()));
+            let mut eighty_step_probe = seventy_eight_probe;
+            for _ in 0..2 {
+                eighty_step_probe = lo_step(&eighty_step_probe)
+                    .expect("S route step-80 probe");
+            }
+            let history80 = step78_fields.3.clone();
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eighty_step_probe),
+                Some((
+                    app(q.clone(), continuation78.clone()),
+                    app(payload78, continuation78),
+                    step78_fields.2.clone(),
+                    history80,
+                )),
+                "S route step-80 state must match the Bq-tag recurrence",
+            );
+            println!("archive_wrapped_payload_step80\tdecoded=true\thistory_len=42");
             let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
                 |(payload, continuation, argument, history)| (
                     pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),
@@ -5691,7 +5755,7 @@ fn archive_wrapped_payload_reentry_probe() {
             },
         );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}\ts_seed_fifty_six_step={s_seed_fifty_six_step}\ts_seed_fifty_eight_step={s_seed_fifty_eight_step}\ts_seed_sixty_step={s_seed_sixty_step}\ts_seed_sixty_two_step={s_seed_sixty_two_step}\ts_seed_seventy_step={s_seed_seventy_step}\ts_seed_seventy_two_step={s_seed_seventy_two_step}\ts_seed_seventy_four_step={s_seed_seventy_four_step}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}\ts_seed_fifty_six_step={s_seed_fifty_six_step}\ts_seed_fifty_eight_step={s_seed_fifty_eight_step}\ts_seed_sixty_step={s_seed_sixty_step}\ts_seed_sixty_two_step={s_seed_sixty_two_step}\ts_seed_seventy_step={s_seed_seventy_step}\ts_seed_seventy_two_step={s_seed_seventy_two_step}\ts_seed_seventy_four_step={s_seed_seventy_four_step}\ts_seed_seventy_six_step={s_seed_seventy_six_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),

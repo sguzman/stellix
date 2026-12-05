@@ -1,0 +1,69 @@
+# B06 step-78 continuation probe — 2026-12-05
+
+## Result
+
+The exact Lean step-76 endpoint was replayed for the S-seed route, then two
+additional leftmost-outermost contractions were executed. The existing Rust
+decoder successfully reads the resulting step-78 state. Let `q = B(BS)` and
+`a = S(Bq)u`, with `u = S(Bq)(BAq)` as in the preceding step-74/76 note. The
+step-78 decoded fields are:
+
+```text
+payload      = ((S S) S) (B q)
+continuation = S (B q) a
+argument     = a (q (B q) (S (B q) a))
+history length = 42
+```
+
+The step-76 decoded state had fields `(q d, a d, e)` and history length 40,
+where `d = q (Bq) b`, `e = (q b) d`, and `b = S(Bq)a`. This probe confirms
+another two-contraction exact readback at the concrete seed. It does not show
+that the 40-to-42 history update repeats, nor that the parser remains closed
+after step 78.
+
+## Verification
+
+The focused Rust example asserts all three step-78 fields against the symbolic
+expressions above and checks the decoded history length is 42. It also asserts
+the exact step-80 fields and verifies the history remains length 42. The run
+exited 0 in the pinned Nix shell; captured output is
+`/tmp/lemora-b06-80-rust.log`:
+
+```sh
+nix develop .#search -c cargo run --locked \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+```
+
+The new theorem `b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions`
+proves the local exact readback and history update. It composes with
+`b06NestedTaggedDispatch_archived_seed_thirty_contractions` into
+`b06NestedTaggedDispatch_archived_seed_thirty_two_contractions`, which proves
+the full route from the initial state through step 78, including the exact
+history expression. Both new theorems audit to `[propext, Quot.sound]`. The
+full B06 module compiled locally with exit 0 and no errors, `sorryAx`, or
+`trustCompiler`; the captured log is `/tmp/lemora-b06-78-lean.log`. The pinned
+Lean 4.33.1 executable and existing Formal Conjectures Lake environment were
+reused directly after the ordinary preparation command encountered upstream
+HTTP 429 responses.
+
+The revised manuscript draft also passed a pinned `.#paper` LaTeX draft-mode
+build with `-halt-on-error`; the log contains no warning, error, or overfull /
+underfull box (`/tmp/lemora-b06-78-paper/b06-archive-dispatch.log`).
+
+The same Rust replay also executes two more contractions and asserts the exact
+step-80 fields `(q c, p c, a d; H78)`, where `c=S(Bq)a`, `p=(BS)(Bq)`, and
+`d=q(Bq)c`; the 42-entry history is unchanged. This agrees with the existing
+generic Bq-tag recurrence. Step 80 is checked by Rust and that general Lean
+lemma, but it is not yet composed into a 34-contraction route theorem. Next
+compose that exact step-80 endpoint and inspect the next spine; do not infer
+unbounded closure from these two finite transitions.
+
+## Scope and next experiment
+
+This is a finite route-specific trace, not an infinite recurrence or machine
+simulation. The step-80 active tag is the stored `S(Bq)a` term; its next
+transition needs an exact spine decomposition. Test that transition with Rust
+and Lean. If the next state leaves the decoder, preserve that state as evidence
+and analyze the changing spine grammar instead of extending a guessed
+recurrence. Frontier 15 remains closed.
