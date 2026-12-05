@@ -4605,6 +4605,241 @@ theorem b06NestedTaggedDispatch_seventh_seed_T0
   simpa [b06TaggedCallInput, tag, payload, continuation,
     applyLOArguments, List.cons_append, List.append_assoc] using h
 
+/-- The S-tagged state with payload `q` and continuation `B q` has a
+seed-independent next-spine recurrence: two LO contractions retain `q`, move
+the old argument into the continuation slot, and append `q (B q) argument`.
+-/
+theorem b06NestedTaggedDispatch_Bq_spine_recurrence
+    (q argument : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput s q (app B q) argument history)
+      (b06TaggedCallInput s q argument
+        (app (app q (app B q)) argument) history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q argument
+        (app (app q (app B q)) argument) history) =
+      some (q, argument, app (app q (app B q)) argument, history) := by
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s q (app B q) argument (app B q) (app q (app B q)) argument
+    history [] s q argument (app (app q (app B q)) argument) history
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
+    List.append_assoc] using h
+
+/-- If the continuation itself has spine `S (B q) seed`, the next two
+contractions expose that stored pair as the new tag and payload. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_recurrence
+    (q seed argument : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput s q (app (app s (app B q)) seed)
+        argument history)
+      (b06TaggedCallInput (app B q) seed argument
+        (app (app q (app (app s (app B q)) seed)) argument) history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) seed argument
+        (app (app q (app (app s (app B q)) seed)) argument) history) =
+      some (seed, argument,
+        app (app q (app (app s (app B q)) seed)) argument, history) := by
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s q (app (app s (app B q)) seed) argument
+    (app (app s (app B q)) seed)
+    (app q (app (app s (app B q)) seed)) argument history []
+    (app B q) seed argument
+    (app (app q (app (app s (app B q)) seed)) argument) history
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
+    List.append_assoc] using h
+
+/-- A tag with two stored S-spine arguments has an exact two-step decoder
+recurrence. For tag `B q = S S q`, the continuation becomes the next tag. -/
+theorem b06NestedTaggedDispatch_Bq_tag_recurrence
+    (q payload continuation argument : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput (app B q) payload continuation argument history)
+      (b06TaggedCallInput continuation (app q continuation)
+        (app payload continuation) argument history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput continuation (app q continuation)
+        (app payload continuation) argument history) =
+      some (app q continuation, app payload continuation, argument, history) := by
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    (app B q) payload continuation argument s q continuation history
+    [app payload continuation, argument]
+    continuation (app q continuation) (app payload continuation) argument history
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, List.append_assoc])
+    (by rfl)
+    (by simp [spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
+    List.append_assoc] using h
+
+/-- A state whose tag is the two-argument S-spine `S (B q) seed` advances
+by exposing its stored pair; the generated suffix is retained in order. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_tag_recurrence
+    (q seed payload continuation argument : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput (app (app s (app B q)) seed)
+        payload continuation argument history)
+      (b06TaggedCallInput s q continuation (app seed continuation)
+        (app payload continuation :: argument :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q continuation (app seed continuation)
+        (app payload continuation :: argument :: history)) =
+      some (q, continuation, app seed continuation,
+        app payload continuation :: argument :: history) := by
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    (app (app s (app B q)) seed) payload continuation argument
+    (app B q) seed continuation
+    history [app payload continuation, argument]
+    s q continuation (app seed continuation)
+    (app payload continuation :: argument :: history)
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by rfl)
+    (by simp [spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, B, List.cons_append,
+    List.append_assoc] using h
+
+/-- Compose the three exact spine recurrences along the S-seed corridor.
+This gives a six-contraction transition for arbitrary `q`, `seed`, and
+history; further closure still depends on the new tag's spine. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_three_recurrences
+    (q seed : Tpl) (history : List Tpl) :
+    let u := app (app s (app B q)) seed
+    let v := app (app q (app B q)) u
+    let w := app (app q u) v
+    LOStepsExact 6
+      (b06TaggedCallInput s q (app B q) u history)
+      (b06TaggedCallInput v (app q v) (app seed v) w history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput v (app q v) (app seed v) w history) =
+      some (app q v, app seed v, w, history) := by
+  dsimp only
+  let u := app (app s (app B q)) seed
+  let v := app (app q (app B q)) u
+  let w := app (app q u) v
+  have h₁ := b06NestedTaggedDispatch_Bq_spine_recurrence q u history
+  have h₂ := b06NestedTaggedDispatch_S_Bq_seed_recurrence q seed v history
+  have h₃ := b06NestedTaggedDispatch_Bq_tag_recurrence q seed v w history
+  constructor
+  · exact loStepsExact_trans (loStepsExact_trans h₁.1 h₂.1) h₃.1
+  · simpa [u, v, w, b06TaggedCallInput] using h₃.2
+
+/-- The composed S-seed corridor has an exact fourth transition when its
+initial payload index is `q = B (B x)`. The new tag's four stored spine
+arguments determine the next decoder tuple without enumerating `x`. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_fourth_recurrence
+    (x seed w : Tpl) (history : List Tpl) :
+    let q := app B (app B x)
+    let u := app (app s (app B q)) seed
+    let v := app (app q (app B q)) u
+    let p := app (app B x) (app B q)
+    LOStepsExact 2
+      (b06TaggedCallInput v (app q v) (app seed v) w history)
+      (b06TaggedCallInput (app B q) p u (app seed v)
+        (app (app q v) (app seed v) :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) p u (app seed v)
+        (app (app q v) (app seed v) :: w :: history)) =
+      some (p, u, app seed v,
+        app (app q v) (app seed v) :: w :: history) := by
+  dsimp only
+  let q := app B (app B x)
+  let u := app (app s (app B q)) seed
+  let v := app (app q (app B q)) u
+  let p := app (app B x) (app B q)
+  have hhead : spineHead v = s := by
+    simp [v, q, u, spineHead, B]
+  have hargs : spineArgs v = [s, app B x, app B q, u] := by
+    simp [v, q, u, spineArgs, B, List.append_assoc]
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    v (app q v) (app seed v) w
+    s (app B x) (app B q) history
+    [u, app seed v, app (app q v) (app seed v), w]
+    (app B q) p u (app seed v)
+    (app (app q v) (app seed v) :: w :: history)
+    hhead
+    (by rw [hargs]; simp [List.append_assoc])
+    (by simp [spineHead])
+    (by simp [spineArgs, B, p, List.append_assoc])
+  simpa [b06TaggedCallInput, q, u, v, p, applyLOArguments, B,
+    List.cons_append, List.append_assoc] using h
+
+/-- From the seventh S-seed state with the actual tower-free index shape
+`q=B(B x)`, the three generic recurrences plus the derived fourth transition
+give an exact eight-contraction path. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_eight_contractions
+    (x seed : Tpl) (history : List Tpl) :
+    let q := app B (app B x)
+    let u := app (app s (app B q)) seed
+    let v := app (app q (app B q)) u
+    let w := app (app q u) v
+    let p := app (app B x) (app B q)
+    LOStepsExact 8
+      (b06TaggedCallInput s q (app B q) u history)
+      (b06TaggedCallInput (app B q) p u (app seed v)
+        (app (app q v) (app seed v) :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) p u (app seed v)
+        (app (app q v) (app seed v) :: w :: history)) =
+      some (p, u, app seed v,
+        app (app q v) (app seed v) :: w :: history) := by
+  dsimp only
+  let q := app B (app B x)
+  let u := app (app s (app B q)) seed
+  let v := app (app q (app B q)) u
+  let w := app (app q u) v
+  let p := app (app B x) (app B q)
+  have h₁ := b06NestedTaggedDispatch_S_Bq_seed_three_recurrences q seed history
+  have h₂ := b06NestedTaggedDispatch_S_Bq_seed_fourth_recurrence x seed w history
+  constructor
+  · exact loStepsExact_trans h₁.1 h₂.1
+  · simpa [q, u, v, w, p, b06TaggedCallInput] using h₂.2
+
+/-- The eight-step S-seed recurrence continues through the `B q` tag and
+the stored `S (B q) seed` tag, returning to an S-tagged call after twelve
+contractions while retaining the exact generated history prefix. -/
+theorem b06NestedTaggedDispatch_S_Bq_seed_twelve_contractions
+    (x seed : Tpl) (history : List Tpl) :
+    let q := app B (app B x)
+    let u := app (app s (app B q)) seed
+    let v := app (app q (app B q)) u
+    let w := app (app q u) v
+    let p := app (app B x) (app B q)
+    LOStepsExact 12
+      (b06TaggedCallInput s q (app B q) u history)
+      (b06TaggedCallInput s q (app p u) (app seed (app p u))
+        (app (app q u) (app p u) :: app seed v ::
+          app (app q v) (app seed v) :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app p u) (app seed (app p u))
+        (app (app q u) (app p u) :: app seed v ::
+          app (app q v) (app seed v) :: w :: history)) =
+      some (q, app p u, app seed (app p u),
+        app (app q u) (app p u) :: app seed v ::
+          app (app q v) (app seed v) :: w :: history) := by
+  dsimp only
+  let q := app B (app B x)
+  let u := app (app s (app B q)) seed
+  let v := app (app q (app B q)) u
+  let w := app (app q u) v
+  let p := app (app B x) (app B q)
+  let history₈ := app (app q v) (app seed v) :: w :: history
+  have h₈ := b06NestedTaggedDispatch_S_Bq_seed_eight_contractions x seed history
+  have h₉ := b06NestedTaggedDispatch_Bq_tag_recurrence q p u
+    (app seed v) history₈
+  have h₁₀ := b06NestedTaggedDispatch_S_Bq_seed_tag_recurrence q seed
+    (app q u) (app p u) (app seed v) history₈
+  constructor
+  · exact loStepsExact_trans (loStepsExact_trans h₈.1 h₉.1) h₁₀.1
+  · simpa [q, u, v, w, p, history₈, b06TaggedCallInput] using h₁₀.2
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4920,6 +5155,14 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_seventh_seed_S
 #print axioms b06NestedTaggedDispatch_seventh_seed_B
 #print axioms b06NestedTaggedDispatch_seventh_seed_T0
+#print axioms b06NestedTaggedDispatch_Bq_spine_recurrence
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_recurrence
+#print axioms b06NestedTaggedDispatch_Bq_tag_recurrence
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_tag_recurrence
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_three_recurrences
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_fourth_recurrence
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_eight_contractions
+#print axioms b06NestedTaggedDispatch_S_Bq_seed_twelve_contractions
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint

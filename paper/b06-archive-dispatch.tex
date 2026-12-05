@@ -736,4 +736,54 @@ The observed history lengths are 11, 10, and 9. These route-specific seventh
 states extend the finite trace but give no induction principle for subsequent
 dispatches.
 
+For the S-seed branch, the next three dispatches admit a parameterized spine
+description. Write $C(t,p,c,a;H)$ for the left-associated term
+$S\;t\;p\;c\;a$ followed by the argument suffix $H$. Lean proves the
+following two-step transitions for arbitrary displayed terms and suffixes:
+\[
+\begin{aligned}
+C(S,q,Bq,u;H)&\longrightarrow_{\rm LO}^{2}
+  C(S,q,u,q(Bq)u;H),\\
+C(S,q,S(Bq)\,s,u';H)&\longrightarrow_{\rm LO}^{2}
+  C(Bq,s,u',(q(S(Bq)s))u';H),\\
+C(Bq,p,c,a;H)&\longrightarrow_{\rm LO}^{2}
+  C(c,qc,pc,a;H).
+\end{aligned}
+\]
+Here the middle line uses the continuation $S(Bq)s$. Composing the three
+lemmas, with $u=S(Bq)s$, $v=q(Bq)u$, and $w=(qu)v$, gives
+\[
+C(S,q,Bq,u;H)\longrightarrow_{\rm LO}^{6}
+  C(v,qv,sv,w;H).
+\]
+When $q=B(Bx)$, its next tag has the exact stored spine
+\[
+  \operatorname{spineArgs}(v)=[S,Bx,Bq,u].
+\]
+The resulting two-step update is
+\[
+C(v,qv,sv,w;H)\longrightarrow_{\rm LO}^{2}
+  C(Bq,(Bx)(Bq),u,sv;(qv)(sv)::w::H),
+\]
+so Lean proves an eight-contraction path from the seventh S-seed state for
+arbitrary $x$, $s$, and suffix $H$. The next two generic rules are
+\[
+\begin{aligned}
+C(Bq,p,u,sv;H_8)&\longrightarrow_{\rm LO}^{2}
+  C(u,qu,pu,sv;H_8),\\
+C(S(Bq)s,qu,pu,sv;H_8)&\longrightarrow_{\rm LO}^{2}
+  C(S,q,pu,s(pu);qu(pu)::sv::H_8).
+\end{aligned}
+\]
+Combining these with the eight-step theorem gives a twelve-contraction
+transition back to an S-tagged state, with exact history
+\[
+  (qu)(pu)::sv::(qv)(sv)::w::H.
+\]
+All eight recurrence and composition declarations audit to
+\texttt{[propext, Quot.sound]}. A focused Rust replay matches the exact
+eighth-state tuple and the six-, eight-, and twelve-step endpoints on the
+concrete S-seed orbit, preserving its suffix. The twelve-step return has not
+yet been shown to repeat; its new continuation spine remains to be analyzed.
+
 \end{document}

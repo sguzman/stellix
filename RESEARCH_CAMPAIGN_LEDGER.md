@@ -1,5 +1,39 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### S-seed twelve-contraction B06 spine recurrence — 2026-12-05
+
+Formalized three exact two-step transitions for the S-seed branch. With
+`C(t,p,c,a;H) = S t p c a H`, they are
+`C(S,q,Bq,u;H) ->² C(S,q,u,q(Bq)u;H)`,
+`C(S,q,S(Bq)seed,a;H) ->² C(Bq,seed,a,(q(S(Bq)seed))a;H)`, and
+`C(Bq,p,c,a;H) ->² C(c,qc,pc,a;H)`. Their Lean proofs compose into an
+arbitrary-parameter six-contraction theorem from
+`C(S,q,Bq,S(Bq)seed;H)` to `C(v,qv,seed v,w;H)`, where
+`v=q(Bq)S(Bq)seed` and `w=(q(S(Bq)seed))v`. These first four declarations
+audit to `[propext, Quot.sound]`. For `q=B(Bx)`, the resulting tag `v` has exact
+spine `[S,Bx,Bq,S(Bq)seed]`; a fourth parameterized transition advances it
+to tag `Bq`. Lean composes this with the six-step corridor into
+`b06NestedTaggedDispatch_S_Bq_seed_eight_contractions`, uniform in `x`, seed,
+and history. The latter two declarations also audit to
+`[propext, Quot.sound]`.
+
+The focused pinned Rust replay matches the S-route eighth-state tuple, the
+six-step endpoint, and the specialized eight-step endpoint exactly on the
+concrete wrapped-payload trace; history growth matches the theorem. The B and
+T₀ eighth states also parse but are outside this composition. This is a
+symbolic finite corridor, not an infinite orbit invariant. Two more general
+rules now cover `C(Bq,p,u,seed v;H₈) ->² C(u,q u,p u,seed v;H₈)` and the
+following `S(Bq)seed` tag. Their composition with the eight-step theorem gives
+`b06NestedTaggedDispatch_S_Bq_seed_twelve_contractions`, whose endpoint is
+`C(S,q,p u,seed(p u); (q u)(p u) :: seed v :: (q v)(seed v) :: w :: H)`.
+All eight recurrence/composition declarations audit to
+`[propext, Quot.sound]`. The concrete Rust S-seed trace matches the exact
+twelve-step endpoint; B and T₀ are not covered by this longer recurrence.
+This is a symbolic finite corridor, not an infinite orbit invariant: analyze
+the returned S-tagged state's continuation spine and accumulated history next.
+Evidence:
+`search/results/b06-seventh-spine-recurrence-2026-12-05.txt`.
+
 ### B06 seventh dispatches and exact Rust readbacks — 2026-12-05
 
 Lean now proves one additional two-contraction dispatch after each of the
@@ -672,7 +706,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; seventh dispatch; route-specific decoder shifts) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, the exact spine-list update, generic two-step transition/readback, and routes through seventh decoded states. Focused Rust matches the seventh tuples for seeds S/B/T₀; all parse, with history lengths 11/10/9. The routes remain seed-indexed and no infinite closure/instruction semantics/halting observer is proved. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; that does not refute the three sampled wrapped-payload orbits. | Derive a branch-specific recurrence beyond the seventh states from the exact spine update; test for a shared instruction/history invariant or a precise route obstruction. |
+| B06 | active (repeatable tower-pair queue orbit; S-seed twelve-step recurrence) | `B06ArchiveDispatch.lean` proves the three seventh-state readbacks, three generic two-step recurrences, a fourth transition from the exact `v=q(Bq)S(Bq)seed` spine for `q=B(Bx)`, and two further rules through tags `Bq` and `S(Bq)seed`. These compose into a twelve-contraction transition uniform in `x`, seed, and retained history. Rust matches the eighth tuple and six-, eight-, and twelve-step endpoints on the concrete S orbit; B/T₀ eighth states parse but are outside the longer composition. No infinite closure, instruction semantics, or halting observer is proved. Uniform arbitrary-tag closure still fails on `S B S S S ->LO^2 S B (S B) S`; this does not refute the sampled wrapped-payload orbits. | Analyze the returned S-tagged state's continuation spine and history update for a repeatable symbolic family. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

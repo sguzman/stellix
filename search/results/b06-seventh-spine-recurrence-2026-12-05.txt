@@ -1,0 +1,59 @@
+B06 seventh-state spine recurrence check — 2026-12-05
+
+Lean source:
+  problems/wolfram-s-combinator/B06ArchiveDispatch.lean
+  b06NestedTaggedDispatch_Bq_spine_recurrence
+  b06NestedTaggedDispatch_S_Bq_seed_recurrence
+  b06NestedTaggedDispatch_Bq_tag_recurrence
+  b06NestedTaggedDispatch_S_Bq_seed_three_recurrences
+  b06NestedTaggedDispatch_S_Bq_seed_fourth_recurrence
+  b06NestedTaggedDispatch_S_Bq_seed_eight_contractions
+  b06NestedTaggedDispatch_S_Bq_seed_tag_recurrence
+  b06NestedTaggedDispatch_S_Bq_seed_twelve_contractions
+
+The first three two-step recurrences compose, for arbitrary q, seed, and H:
+  u = S (B q) seed
+  v = q (B q) u
+  w = (q u) v
+  C(S,q,B q,u;H) ->LO^6 C(v,q v,seed v,w;H)
+where C(t,p,c,a;H) is the S-headed call input with decoded fields p,c,a
+and passive suffix H. If q=B(B x), the next tag has spine
+  spineArgs v = [S, B x, B q, u]
+and one more two-step recurrence yields
+  C(v,q v,seed v,w;H) ->LO^2
+    C(B q,(B x)(B q),u,seed v; (q v)(seed v) :: w :: H).
+The composed eight-contraction theorem is uniform in x, seed, and H.
+The next generic two-step updates are
+  C(B q,p,u,seed v;H8) ->LO^2 C(u,q u,p u,seed v;H8)
+and
+  C(S (B q) seed,q u,p u,seed v;H8)
+    ->LO^2 C(S,q,p u,seed(p u);q u (p u) :: seed v :: H8).
+They compose into a twelve-contraction theorem uniform in x, seed, and H.
+All eight declarations audit to [propext, Quot.sound]. The complete pinned
+B06 module compiled successfully; captured target audits contain no error,
+sorryAx, or trustCompiler.
+
+Pinned Lean invocation (from the Lemora worktree):
+  nix develop .#default -c bash -lc 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'\''
+
+Focused local replay command:
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+Concrete replay output (B is S S; q, seed are the S-seed trace terms):
+  seed=S  eighth_head=S eighth_arity=15
+    eighth_fields=(q, S (B q) seed, q (B q) (S (B q) seed), history_len=11)
+    s_seed_twelve_step=true
+  seed=B  eighth_head=S eighth_arity=16
+    eighth_fields=(B, q, B (B q) seed, history_len=12)
+  seed=T0 eighth_head=S eighth_arity=14
+    eighth_fields=((S (S S) (S S)) q,
+      (B q) (B (B q)) seed,
+      ((B q) seed) (((B q) (B (B q))) seed), history_len=10)
+
+The Rust code asserts the exact S-route eighth tuple and the six-, eight-, and
+twelve-step composition endpoints; all pass. The B and T0 rows only record
+parser acceptance and decoded shapes. Existing compiler warnings concern
+unrelated unused items in src/symbolic.rs. No universal simulation or
+infinite-orbit closure follows: the twelve-step endpoint returns to an
+S-tagged state whose continuation spine and history recurrence remain to be
+analyzed.

@@ -5249,8 +5249,109 @@ fn archive_wrapped_payload_reentry_probe() {
             ),
             _ => unreachable!(),
         }
+        let eighth_mid = lo_step(&seventh_state).expect("seventh state must take its first LO step");
+        let eighth_state = lo_step(&eighth_mid).expect("eighth state needs its second LO step");
+        let eighth_spine = spine_arguments(&eighth_state);
+        let eighth_head = {
+            let mut head = &eighth_state;
+            while let Expr::App(left, _) = head {
+                head = left;
+            }
+            match head {
+                Expr::S => "S",
+                Expr::Var(_) => "variable",
+                Expr::App(_, _) => unreachable!(),
+            }
+        };
+        let eighth_decoded = decode_b06_call_input_any_tag(&eighth_state);
+        let mut s_seed_twelve_step = false;
+        if label == "S" {
+            let (_, _, _, seventh_history) =
+                decode_b06_call_input_any_tag(&seventh_state).unwrap();
+            assert_eq!(
+                eighth_decoded.clone(),
+                Some((
+                    q.clone(),
+                    second_arg.clone(),
+                    app(app(q.clone(), app(b(), q.clone())), second_arg.clone()),
+                    seventh_history.clone(),
+                )),
+                "S route eighth readback must match the general Bq recurrence",
+            );
+            let u = second_arg.clone();
+            let v = app(app(q.clone(), app(b(), q.clone())), u.clone());
+            let w = app(app(q.clone(), u.clone()), v.clone());
+            let mut six_step_state = eighth_state.clone();
+            for _ in 0..4 {
+                six_step_state = lo_step(&six_step_state).expect("S route six-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&six_step_state),
+                Some((
+                    app(q.clone(), v.clone()),
+                    app(seed.clone(), v.clone()),
+                    w.clone(),
+                    seventh_history.clone(),
+                )),
+                "S route six-step endpoint must match the composed Lean recurrence",
+            );
+            let p = app(app(b(), Expr::S), app(b(), q.clone()));
+            let seed_v = app(seed.clone(), v.clone());
+            let history8: Vec<Expr> =
+                [app(app(q.clone(), v.clone()), seed_v.clone()), w]
+                .into_iter()
+                .chain(seventh_history.clone())
+                .collect();
+            let mut eight_step_state = six_step_state;
+            for _ in 0..2 {
+                eight_step_state =
+                    lo_step(&eight_step_state).expect("S route eight-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&eight_step_state),
+                Some((
+                    p.clone(),
+                    u.clone(),
+                    seed_v.clone(),
+                    history8.clone(),
+                )),
+                "S route eight-step endpoint must match the indexed-spine Lean recurrence",
+            );
+            let pu = app(p.clone(), u.clone());
+            let qu = app(q.clone(), u);
+            let history12 = [app(qu, pu.clone()), seed_v]
+                .into_iter()
+                .chain(history8)
+                .collect();
+            let mut twelve_step_state = eight_step_state;
+            for _ in 0..4 {
+                twelve_step_state =
+                    lo_step(&twelve_step_state).expect("S route twelve-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&twelve_step_state),
+                Some((
+                    q.clone(),
+                    pu.clone(),
+                    app(seed.clone(), pu),
+                    history12,
+                )),
+                "S route twelve-step endpoint must match the composed Lean recurrence",
+            );
+            s_seed_twelve_step = true;
+        }
+        let eighth_summary = eighth_decoded.as_ref().map(
+            |(payload, continuation, argument, history)| {
+                (
+                    pretty_labeled(&payload, &[("q", &q), ("seed", &seed)], 8),
+                    pretty_labeled(&continuation, &[("q", &q), ("seed", &seed)], 8),
+                    pretty_labeled(&argument, &[("q", &q), ("seed", &seed)], 8),
+                    history.len(),
+                )
+            },
+        );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twelve_step={s_seed_twelve_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),
@@ -5258,6 +5359,7 @@ fn archive_wrapped_payload_reentry_probe() {
             fifth_history.first().map(|term| leaves(term)),
             sixth_parse.is_some(),
             seventh_history_len,
+            eighth_spine.len(),
         );
 
         let mut current = initial.clone();
