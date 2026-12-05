@@ -678,4 +678,24 @@ readback declarations audit to \texttt{[propext]}; the focused Rust run now
 asserts exact tuple equality for all three cases. This resolves the seed
 readback calculation, not the search for a uniform instruction decoder.
 
+Each fifth state also has an exact two-step successor which remains accepted
+by the widened decoder. Write $A$ for the fixed combinator and
+$d=((Bq)\,\mathit{seed})\,\mathit{argument}$. The next decoded tuples are
+\[
+\begin{array}{c|c}
+x & (\text{payload},\text{continuation},\text{argument},\text{history})\\
+\hline
+S   & (q c,\,\mathit{seed}\,c,\,w,\,H)\\
+B   & (A,\,q,\,\mathit{argument},\,d::w::H)\\
+T_0 & ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H).
+\end{array}
+\]
+Lean proves each route-specific two-contraction formula and readback for
+arbitrary symbolic fields and retained history; the dispatch theorems audit
+to \texttt{[propext, Quot.sound]}. Focused Rust assertions match the formulas
+for the three concrete seeds. The parser accepts all three successors, but
+the payload, continuation, and history slots shift differently by seed.
+This extends a finite case table only; a common instruction semantics or
+inductive orbit invariant remains open.
+
 \end{document}

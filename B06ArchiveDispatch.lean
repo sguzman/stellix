@@ -4348,6 +4348,76 @@ theorem b06NestedTaggedReadback_seed_T0
   · simp [spineHead, tower, A, B]
   · simp [spineArgs, spineHead, tower, A, B, List.append_assoc]
 
+/-- The arbitrary-tag macro dispatches the S-seed readback into another
+tagged state. The decoded output fields are exact and retain the history. -/
+theorem b06NestedTaggedDispatch_seed_S
+    (q seed c w : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput (app B q) seed c w history)
+      (b06TaggedCallInput c (app q c) (app seed c) w history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput c (app q c) (app seed c) w history) =
+      some (app q c, app seed c, w, history) := by
+  constructor
+  · have h := b06TaggedCallInput_two_step_explicit
+      (app B q) seed c w s q c history [app seed c, w]
+      (by simp [spineHead, B])
+      (by simp [spineArgs, B, List.append_assoc])
+    simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+      List.append_assoc] using h
+  · exact decodeB06TaggedCallInput_roundtrip
+      c (app q c) (app seed c) w history
+
+/-- The B-seed readback advances to the exact next tagged state. The iterator
+seed exposes its stored S/A/q spine and prepends the computed value to history.
+-/
+theorem b06NestedTaggedDispatch_seed_B
+    (q argument w : Tpl) (history : List Tpl) :
+    let seed := app (tower 1) q
+    let computed := app (app (app B q) seed) argument
+    LOStepsExact 2
+      (b06TaggedCallInput s (app B q) seed argument (w :: history))
+      (b06TaggedCallInput s A q argument (computed :: w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s A q argument (computed :: w :: history)) =
+      some (A, q, argument, computed :: w :: history) := by
+  dsimp only
+  let seed := app (tower 1) q
+  let computed := app (app (app B q) seed) argument
+  constructor
+  · have h := b06TaggedCallInput_two_step_explicit
+      s (app B q) seed argument seed (app (app B q) seed) argument
+      (w :: history) [] (by simp [spineHead])
+      (by simp [spineArgs, List.append_assoc])
+    simpa [b06TaggedCallInput, computed, seed, tower, A, B,
+      applyLOArguments, List.cons_append, List.append_assoc] using h
+  · exact decodeB06TaggedCallInput_roundtrip
+      s A q argument (computed :: w :: history)
+
+/-- The T₀-seed readback also dispatches exactly; the active payload is
+`B (B q)` and the first old history item is carried as the next argument. -/
+theorem b06NestedTaggedDispatch_seed_T0
+    (q seed c w : Tpl) (history : List Tpl) :
+    LOStepsExact 2
+      (b06TaggedCallInput B B (app B q) seed (c :: w :: history))
+      (b06TaggedCallInput (app B (app B q))
+        (app (app B q) (app B (app B q))) seed c (w :: history)) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B (app B q))
+        (app (app B q) (app B (app B q))) seed c (w :: history)) =
+      some (app (app B q) (app B (app B q)), seed, c, w :: history) := by
+  constructor
+  · have h := b06TaggedCallInput_two_step_explicit
+      B B (app B q) seed s (app B q) (app B (app B q))
+      (c :: w :: history) [seed]
+      (by simp [spineHead, B])
+      (by simp [spineArgs, B, List.append_assoc])
+    simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+      List.append_assoc] using h
+  · exact decodeB06TaggedCallInput_roundtrip
+      (app B (app B q)) (app (app B q) (app B (app B q))) seed c
+      (w :: history)
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4654,6 +4724,9 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedReadback_seed_S
 #print axioms b06NestedTaggedReadback_seed_B
 #print axioms b06NestedTaggedReadback_seed_T0
+#print axioms b06NestedTaggedDispatch_seed_S
+#print axioms b06NestedTaggedDispatch_seed_B
+#print axioms b06NestedTaggedDispatch_seed_T0
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint

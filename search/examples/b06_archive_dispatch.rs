@@ -5085,13 +5085,109 @@ fn archive_wrapped_payload_reentry_probe() {
             ),
             _ => unreachable!(),
         }
+        let (decoded_payload, decoded_continuation, decoded_argument, decoded_history) =
+            decode_b06_call_input_any_tag(&state_five).unwrap();
+        let tag = spine_arguments(&state_five)[0].clone();
+        let tag_head = {
+            let mut head = &tag;
+            while let Expr::App(left, _) = head {
+                head = left;
+            }
+            head.clone()
+        };
+        assert_eq!(tag_head, Expr::S, "the sixth macro requires an S-headed tag");
+        let mut redex_operands = spine_arguments(&tag)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        redex_operands.extend([
+            decoded_continuation.clone(),
+            app(decoded_payload.clone(), decoded_continuation.clone()),
+            decoded_argument.clone(),
+        ]);
+        assert!(redex_operands.len() >= 3);
+        let x_operand = redex_operands[0].clone();
+        let y_operand = redex_operands[1].clone();
+        let z_operand = redex_operands[2].clone();
+        let expected_sixth = apply(
+            app(app(x_operand.clone(), z_operand.clone()), app(y_operand.clone(), z_operand)),
+            redex_operands.into_iter().skip(3).chain(decoded_history.clone()),
+        );
+        let first_sixth = lo_step(&state_five).expect("fifth state must take its first LO step");
+        let sixth_state = lo_step(&first_sixth).expect("first LO result must take a second step");
+        assert_eq!(
+            sixth_state, expected_sixth,
+            "two-step arbitrary-tag formula must match the sixth state for x={label}"
+        );
+        let sixth_parse = decode_b06_call_input_any_tag(&sixth_state);
+        let sixth_summary = sixth_parse
+            .as_ref()
+            .map(|(payload, continuation, argument, history)| {
+                (
+                    leaves(payload),
+                    leaves(continuation),
+                    leaves(argument),
+                    history.len(),
+                    history.first().map(|term| leaves(term)),
+                )
+            });
+        let (sixth_payload, sixth_continuation, sixth_argument, sixth_history) =
+            sixth_parse.clone().expect("sixth term must pass the widened decoder");
+        match label {
+            "S" => assert_eq!(
+                (sixth_payload, sixth_continuation, sixth_argument, sixth_history),
+                (
+                    app(q.clone(), fourth_arg.clone()),
+                    app(seed.clone(), fourth_arg.clone()),
+                    computed_four.clone(),
+                    call_history.clone(),
+                ),
+                "seed S sixth readback must match Lean"
+            ),
+            "B" => {
+                let computed = apply(
+                    app(b(), q.clone()),
+                    [seed.clone(), fourth_arg.clone()],
+                );
+                assert_eq!(
+                    (sixth_payload, sixth_continuation, sixth_argument, sixth_history),
+                    (
+                        tower(0),
+                        q.clone(),
+                        fourth_arg.clone(),
+                        [computed, computed_four.clone()]
+                            .into_iter()
+                            .chain(call_history.clone())
+                            .collect(),
+                    ),
+                    "seed B sixth readback must match Lean"
+                );
+            }
+            "T0" => {
+                let z = app(b(), app(b(), q.clone()));
+                assert_eq!(
+                    (sixth_payload, sixth_continuation, sixth_argument, sixth_history),
+                    (
+                        app(app(b(), q.clone()), z),
+                        seed.clone(),
+                        fourth_arg.clone(),
+                        std::iter::once(computed_four.clone())
+                            .chain(call_history.clone())
+                            .collect(),
+                    ),
+                    "seed T0 sixth readback must match Lean"
+                );
+            }
+            _ => unreachable!(),
+        }
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),
             fifth_history.len(),
-            fifth_history.first().map(|term| leaves(term))
+            fifth_history.first().map(|term| leaves(term)),
+            sixth_parse.is_some(),
         );
 
         let mut current = initial.clone();
