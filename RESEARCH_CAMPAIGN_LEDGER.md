@@ -1,6 +1,6 @@
 # Research campaign ledger — initialized 2026-12-01
 
-### B06 arbitrary finite-depth cell ladder; trace through step 316 — 2026-12-05
+### B06 arbitrary finite-depth cell ladder through step 234; concrete trace to 364 — 2026-12-05
 
 Generalized the six-contraction cell return to a natural-number depth. The
 Lean definitions `b06CellNest` and `b06CellLadderRunData` encode the nested
@@ -10,15 +10,25 @@ Lean definitions `b06CellNest` and `b06CellLadderRunData` encode the nested
 `[propext, Quot.sound]`; the full pinned Lean module exits 0 without errors,
 `sorryAx`, or `trustCompiler`.
 
-Rust matches exact raw terms and decoded tuples at steps 312, 314, and 316
-from the concrete step-310 continuation, with history lengths 146, 146, and
-148. These checks instantiate the existing local ladder schema but are not a
-Lean composition theorem for the full concrete route through 316. The revised
-nine-page manuscript builds and its final page was visually checked. Evidence:
+Composing with the existing tower-one seed return and step-218-to-234 route
+proves `b06NestedTaggedDispatch_cell_ladder_n_to_step234`, an exact
+`6*n+24` contraction result into the S-headed step-234 state, uniform in
+depth, tail, argument, and history; it has the same axiom audit.
+The intermediate `b06NestedTaggedDispatch_cell_ladder_n_then_seed_eight`
+packages the ladder followed by the seed return in exactly `6*n+8` steps.
+
+The step-310 concrete continuation is a depth-five nest over the seed. Rust
+matches exact raw terms and decoded tuples at 312, 314, 316, 340, 348, and
+364; history lengths are 146, 146, 148, 160, 162, and 171. This matches the
+finite-depth Lean schema and its endpoint; it is not one Lean composition
+from the original step-278 input through step 364. The revised nine-page
+manuscript builds and its final page was visually checked at
+`/tmp/lemora-b06-paper/page9-ladder-final.png`. Evidence:
 `search/results/b06-finite-cell-ladder-n-and-step316-2026-12-05.txt`.
 Arbitrary finite nesting depth does not establish that one fixed finite seed
 regenerates an unbounded stack or computes. Frontier15 remains closed.
-Next inspect the base case reached after peeling this finite stack.
+Next inspect the step-364/base-cell continuation for another rule or a precise
+closure obstruction.
 
 ### B06 stored-spine dispatch through step 310 — 2026-12-05
 

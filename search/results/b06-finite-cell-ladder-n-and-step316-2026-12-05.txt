@@ -1,4 +1,4 @@
-B06 arbitrary-depth cell ladder and concrete step-316 trace
+B06 arbitrary-depth cell ladder and concrete trace through step 364
 Date: 2026-12-05
 
 Lean result
@@ -18,15 +18,23 @@ Each layer changes `a` to `d (N_k(c) tail)` and prepends
 theorem audits `[propext, Quot.sound]`. Full pinned Lean 4.33.1 compilation
 exits 0, with no errors, `sorryAx`, or `trustCompiler`.
 
+Composing the ladder with the existing seed return gives
+`b06NestedTaggedDispatch_cell_ladder_n_then_seed_eight`, an exact `6*n+8`
+theorem. Composing through step 234 gives
+`b06NestedTaggedDispatch_cell_ladder_n_to_step234`, exactly `6*n+24`, uniform
+in finite depth, tail, caller argument, and history. Both audit
+`[propext, Quot.sound]`.
+
 Concrete replay
 ================
 
 The focused Rust trace asserts exact raw terms and decoded fields/history at
-steps 312, 314, and 316, following the step-310 state. History lengths are
-146, 146, and 148. These are exact empirical checks of the local spine split
-and two existing tag rules; the new Lean theorem is the general finite-depth
-ladder schema, not a full Lean composition from the earlier route through
-step 316.
+steps 312, 314, 316, 340, 348, and 364. It checks that the concrete step-310
+continuation is a five-layer nest over the tower-one seed, then follows the
+five six-contraction peels, the eight-contraction seed return, and the
+24-contraction step-234 route. History lengths are 146, 146, 148, 160, 162,
+and 171. These concrete checks pass; there is not a single Lean composition
+from the original step-278 input through step 364.
 
 Rust command:
 
@@ -46,4 +54,4 @@ Manuscript
 The updated note builds with pinned `.#paper` using
 `pdflatex -halt-on-error -interaction=nonstopmode` as a nine-page PDF. The
 final page was rendered and visually checked at
-`/tmp/lemora-b06-paper/page9-ladder.png`.
+`/tmp/lemora-b06-paper/page9-ladder-final.png`.

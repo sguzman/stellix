@@ -7655,6 +7655,51 @@ theorem b06NestedTaggedDispatch_step210_to_step218
       nextArgument, b06TaggedCallInput, B, applyLOArguments,
       List.append_assoc] using h₄.2
 
+/-- After any finite nest is peeled to the archived tower-one seed, the
+existing eight-contraction seed rule applies. This packages the finite
+stack-peeling schema with the known seed activation macro. -/
+theorem b06NestedTaggedDispatch_cell_ladder_n_then_seed_eight
+    (tailCell argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let q := app B (app B s)
+    let seed := app (app B (tower 0)) q
+    let tail := app (app s (app B q)) tailCell
+    let run := b06CellLadderRunData q seed tailCell depth argument history
+    let continuation := app seed tail
+    let computed := app (app (tower 0) q) tail
+    let firstHistory := run.1 :: app (app q continuation) run.1 :: run.2
+    let nextArgument := app (app (app B s) tail) computed
+    LOStepsExact (6 * depth + 8)
+      (b06TaggedCallInput s q (app (b06CellNest q depth seed) tail)
+        argument history)
+      (b06TaggedCallInput computed (app q computed)
+        (app tailCell computed) nextArgument firstHistory) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput computed (app q computed)
+        (app tailCell computed) nextArgument firstHistory) =
+      some (app q computed, app tailCell computed, nextArgument, firstHistory) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let tail := app (app s (app B q)) tailCell
+  let run := b06CellLadderRunData q seed tailCell depth argument history
+  let continuation := app seed tail
+  let computed := app (app (tower 0) q) tail
+  let firstHistory := run.1 :: app (app q continuation) run.1 :: run.2
+  let nextArgument := app (app (app B s) tail) computed
+  have hLadder := b06NestedTaggedDispatch_cell_ladder_n_six_contractions
+    q seed tailCell argument history depth
+  have hSeed := b06NestedTaggedDispatch_step210_to_step218
+    tailCell run.1 run.2
+  constructor
+  · simpa [q, seed, tail, run, continuation, computed, firstHistory,
+      nextArgument, b06CellNest, b06CellLadderRunData, tower,
+      b06TaggedCallInput, B, applyLOArguments, List.append_assoc]
+      using loStepsExact_trans hLadder.1 hSeed.1
+  · simpa [q, seed, tail, run, continuation, computed, firstHistory,
+      nextArgument, b06CellNest, b06CellLadderRunData, tower,
+      b06TaggedCallInput, B, applyLOArguments, List.append_assoc]
+      using hSeed.2
+
 /-- The step-218 `T₀` tag opens to the archived nested-q cell, then composes
 the Bq recurrence, stored-cell readback, and archive-spine split. This gives
 a uniform sixteen-contraction route to a new S-headed state. -/
@@ -7827,6 +7872,83 @@ theorem b06NestedTaggedDispatch_step210_to_step234
       argument224, p, argument228, history228, history232, argument234,
       history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
       List.append_assoc] using h₂.2
+
+/-- Peel any finite stored-cell nest to the tower-one seed, then follow the
+existing 24-contraction route to the S-headed step-234 state. -/
+theorem b06NestedTaggedDispatch_cell_ladder_n_to_step234
+    (tailCell argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let q := app B (app B s)
+    let seed := app (app B (tower 0)) q
+    let inner := app (app s (app B q)) tailCell
+    let run := b06CellLadderRunData q seed tailCell depth argument history
+    let continuation := app seed inner
+    let computed := app (app (tower 0) q) inner
+    let argument218 := app (app (app B s) inner) computed
+    let history218 := run.1 :: app (app q continuation) run.1 :: run.2
+    let payload218 := app q computed
+    let continuation218 := app tailCell computed
+    let history220 := continuation218 ::
+      app payload218 continuation218 :: argument218 :: history218
+    let argument222 := app (app q (app B q)) inner
+    let argument224 := app (app q inner) argument222
+    let p := app (app B s) (app B q)
+    let argument228 := app tailCell argument222
+    let history228 := app (app q argument222) argument228 ::
+      argument224 :: history220
+    let history232 := app (app q inner) (app p inner) ::
+      argument228 :: history228
+    let argument234 := app tailCell (app p inner)
+    let history234 := argument234 ::
+      app (app q (app p inner)) argument234 :: history232
+    LOStepsExact (6 * depth + 24)
+      (b06TaggedCallInput s q (app (b06CellNest q depth seed) inner)
+        argument history)
+      (b06TaggedCallInput s s (app B q) inner history234) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s s (app B q) inner history234) =
+      some (s, app B q, inner, history234) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let inner := app (app s (app B q)) tailCell
+  let run := b06CellLadderRunData q seed tailCell depth argument history
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let argument218 := app (app (app B s) inner) computed
+  let history218 := run.1 :: app (app q continuation) run.1 :: run.2
+  let payload218 := app q computed
+  let continuation218 := app tailCell computed
+  let history220 := continuation218 ::
+    app payload218 continuation218 :: argument218 :: history218
+  let argument222 := app (app q (app B q)) inner
+  let argument224 := app (app q inner) argument222
+  let p := app (app B s) (app B q)
+  let argument228 := app tailCell argument222
+  let history228 := app (app q argument222) argument228 ::
+    argument224 :: history220
+  let history232 := app (app q inner) (app p inner) ::
+    argument228 :: history228
+  let argument234 := app tailCell (app p inner)
+  let history234 := argument234 ::
+    app (app q (app p inner)) argument234 :: history232
+  have hLadder := b06NestedTaggedDispatch_cell_ladder_n_six_contractions
+    q seed tailCell argument history depth
+  have hRoute := b06NestedTaggedDispatch_step210_to_step234
+    tailCell run.1 run.2
+  constructor
+  · have hpath := loStepsExact_trans hLadder.1 hRoute.1
+    simpa [q, seed, inner, run, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06CellNest, b06CellLadderRunData, tower,
+      b06TaggedCallInput, B, applyLOArguments, List.append_assoc]
+      using hpath
+  · simpa [q, seed, inner, run, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06CellNest, b06CellLadderRunData, tower,
+      b06TaggedCallInput, B, applyLOArguments, List.append_assoc]
+      using hRoute.2
 
 /-- From the S-headed step-234 state, an explicit two-step spine split and
 three existing readbacks yield a uniform eight-contraction step to 242. -/
@@ -9297,6 +9419,8 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step170_to_step186
 #print axioms b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
 #print axioms b06NestedTaggedDispatch_cell_ladder_n_six_contractions
+#print axioms b06NestedTaggedDispatch_cell_ladder_n_then_seed_eight
+#print axioms b06NestedTaggedDispatch_cell_ladder_n_to_step234
 #print axioms b06NestedTaggedDispatch_step210_to_step218
 #print axioms b06NestedTaggedDispatch_step218_to_step234
 #print axioms b06NestedTaggedDispatch_step210_to_step234

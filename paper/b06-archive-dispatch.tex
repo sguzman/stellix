@@ -1133,8 +1133,7 @@ uniform 24-step theorem from the step-210 input to
 The full theorem carries the exact history list; in the concrete case its
 length is 112 at step 234. The bounded Rust trace prints widened-parser
 fields at intermediate steps, but these are diagnostics rather than a closed
-state grammar. This finite route does not prove an orbit invariant or
-universality.
+state grammar.
 
 At step 234 the call has fields $C(S,S,Bq,u;H_{234})$, where
 $u=S(Bq)t$. For arbitrary control $q$, tail cell $t$, and history, an
@@ -1151,7 +1150,6 @@ The exact history update is recorded in the Lean theorem
 $[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the concrete raw term
 and decoded tuple, with history length 114 at step 242. Combined with the
 24-step result from step 210, this gives composable readbacks through 242.
-It remains a finite route, not an inductive orbit or universality proof.
 
 The step-244 state admits a second uniform cell-peeling rule. Write
 $t=S(Bq)c$ and $v'=S(Bq)v$. For arbitrary caller argument $a$ and history
@@ -1178,8 +1176,7 @@ Thus the selected trace peels
 $c_{94}\to b\to a_{16}\to u\to\mathit{seed}$ while retaining $t$ and
 prepending three history terms at each return. Rust checks the exact raw terms
 and complete decoded states at steps 244, 250, 256, 262, and 268; the final
-history has 127 entries. This finite chain is not an inductive orbit rule,
-machine instruction, or universality proof.
+history has 127 entries.
 
 For the concrete tower-one seed, the next four contractions after the cell
 peel expose a second short readback. From
@@ -1197,8 +1194,7 @@ These pieces compose as the exact ten-step Lean theorem
 \texttt{b06NestedTaggedDispatch\_step268\_to\_step278}, uniform in the tail
 cell, caller argument, and history for the concrete seed $T_1q$. Rust matches
 the exact raw terms and complete decoded fields at steps 270, 272, 274, 276,
-and 278; history grows from 127 to 131 entries. This remains a finite
-selected route and yields no inductive orbit or universality result.
+and 278; history grows from 127 to 131 entries.
 
 At step 278 the active tag is $(T_0q)t$, where $t=S(Bq)c$. Its four-argument
 S-spine has an exact two-contraction readback, uniform in the remaining call
@@ -1207,9 +1203,7 @@ $C(S,q,Bq,t;H_{282})$; the existing six-step Bq-cell return then yields a
 uniform ten-contraction route to step 288. The complete Lean theorem
 \texttt{b06NestedTaggedDispatch\_step278\_to\_step288} preserves all history
 terms and audits to $[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the
-exact raw term and decoded tuple there, with 134 history entries. The extension
-is still a finite route and supplies no inductive orbit or universality
-result.
+exact raw term and decoded tuple there, with 134 history entries.
 
 The exact step-288 tag is $q(Bq)t$, where $q=B(BS)$ and $t=S(Bq)c$.
 Two further readbacks give
@@ -1229,8 +1223,7 @@ unchanged. Lean proves both readbacks uniformly and composes them with the
 step-278 route into the 14-contraction theorem
 \texttt{b06NestedTaggedDispatch\_step278\_to\_step292}. Rust matches exact
 raw terms and decoded tuples at steps 290 and 292, with history length 136.
-This advances the verified finite path only and adds no orbit-closure or
-universality claim.
+This advances the verified finite path.
 
 From this step-292 state, let $t=S(Bq)c$, $d=((BS)(Bq))t$, and
 $a_{292}=ca$. Four contractions give
@@ -1287,5 +1280,11 @@ change by the explicit recursive update recorded in
 \texttt{b06CellLadderRunData}. The theorem covers arbitrarily large finite
 $n$ by changing the initial term; it does not show one fixed seed regenerates
 an unbounded nest, nor establish an instruction system or universality.
+Composing this ladder with the existing 24-contraction seed route gives a
+uniform $6n+24$-contraction theorem to the S-headed step-234 state. In the
+concrete trace, the step-310 continuation is a five-layer nest, and Rust
+matches the exact endpoint at step 364 after those 54 contractions; its
+history has length 171. This concrete match does not yet appear as one Lean
+composition from the original step-278 input through step 364.
 
 \end{document}

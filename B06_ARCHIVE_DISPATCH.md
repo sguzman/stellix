@@ -2,7 +2,7 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest readback: arbitrary finite cell ladder; concrete trace through step 316 — 2026-12-05
+## Latest readback: arbitrary finite cell ladder; concrete trace through step 364 — 2026-12-05
 
 The uniform stored-cell rule peels the concrete nested sequence through step
 268. The tower-one continuation then gives a uniform ten-contraction route to
@@ -70,14 +70,22 @@ argument and ordered-history update. The theorem
 with continuation `N_n(c)(S(Bq)d)` reaches `c(S(Bq)d)` in exactly `6n`
 strict-LO contractions. It audits `[propext, Quot.sound]`.
 
-The Rust trace from the step-310 endpoint asserts exact raw terms and decoded
-states at 312, 314, and 316, with history sizes 146, 146, and 148. These
-instantiate the local ladder shape empirically; there is not yet a Lean
-composition of the step-278 route through 316. Evidence:
+Composing the ladder with the existing seed-to-step-234 route proves
+`b06NestedTaggedDispatch_cell_ladder_n_to_step234`, exactly `6n+24`
+contractions, uniform in depth, tail, argument, and history. It also audits
+`[propext, Quot.sound]`.
+The intermediate `b06NestedTaggedDispatch_cell_ladder_n_then_seed_eight`
+packages the seed return in exactly `6n+8` contractions.
+
+The Rust trace from step 310 confirms that its continuation is a five-layer
+nest over the tower-one seed and asserts exact raw terms and decoded states at
+312, 314, 316, 340, 348, and 364. History sizes are 146, 146, 148, 160, 162,
+and 171. The depth-five schema matches the trace; one Lean composition from
+the original step-278 input through step 364 has not been added. Evidence:
 `search/results/b06-finite-cell-ladder-n-and-step316-2026-12-05.txt`.
-Arbitrary finite nesting depth changes the starting term; it does not prove
-that one fixed term regenerates an unbounded stack or simulates computation.
-Next characterize the base case after the finite nest is exhausted.
+Arbitrary finite depth changes the starting term; it does not prove one fixed
+term regenerates an unbounded stack or simulates computation. Frontier15
+remains closed. Next inspect the step-364/base-cell continuation.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 

@@ -1,5 +1,23 @@
 # Literature watch — 2026-12-03
 
+## Public-source spot-check — 2026-12-05
+
+Rechecked the Nov. 26/28 Forage409 announcement, its public Lean repository,
+and the cstrawberry explanatory article. Forage409 reports 202 Lean modules,
+a controlled Turing-machine simulation and a program-free cyclic-tag
+simulation under explicit controllers. It also advertises a four-state
+finite algebra in which an 11-leaf Rule 110 polynomial evolves in zero native
+reduction steps; this is an algebraic representation claim, not evidence of
+an intrinsic S-reduction orbit implementing Rule 110. The cstrawberry article
+describes the selected-controller model and reports a very large universal
+seed whose full instance has not been materialized. These are author-reported
+claims from related public projects, not independent confirmation of one
+another, independent replay, or challenge adjudication. They reinforce the
+need to state the scheduler and observer in any universality claim; they do
+not establish closure of B06's fixed strict-LO orbit.
+
+Sources: [Forage409 announcement and author exchange](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 public repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry explanatory article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## Morning primary-source check — 2026-12-05
 
 Re-read the primary sources most relevant to the active B06 framing. Vatan's
