@@ -1,5 +1,21 @@
 # Literature watch — 2026-12-03
 
+## Public research refresh — 2026-12-05
+
+Search on Dec. 5 found no new independent S-combinator universality result
+beyond the Forage409 v2 announcement (Nov. 26/28) and cstrawberry's detailed
+reply already recorded below. The authors report substantial Lean work on
+selected-controller universality, program-free cyclic-tag simulation, and
+separate intrinsic algebraic/tree-language results. Those statements remain
+author-reported; this refresh did not independently fetch and replay either
+repository or establish acceptance by the challenge committee. The claims
+reinforce the portfolio's separation of selected-path/controller results
+from intrinsic fixed-strategy or unrestricted-reduction universality, but do
+not overlap the specific B06 question of orbit-specific closure for our
+retained-history tower-pair route.
+
+Sources checked: [Forage409 v2 public discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 Lean repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), and [Wolfram's challenge statement](https://prizeproblems.org/problems/004/).
+
 ## Follow-on public research spot-check — 2026-12-04
 
 Rechecked the active Forage409/cstrawberry discussion and the public

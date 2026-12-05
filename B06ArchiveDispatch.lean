@@ -4079,6 +4079,90 @@ theorem b06TaggedCallInput_second_step_s_head
     simp [args, applyLOArguments]
   exact ⟨x, y, z, rest, hsame ▸ hstep⟩
 
+/-- Exact two-step form of an arbitrary-tag call whenever the tag's spine
+plus the three incoming call arguments supplies the next saturated S redex.
+The caller chooses the first three spine operands explicitly; all remaining
+tag arguments and the frame history are preserved in the output suffix. -/
+theorem b06TaggedCallInput_two_step_explicit
+    (tag payload continuation argument x y z : Tpl)
+    (history rest : List Tpl)
+    (hhead : spineHead tag = s)
+    (hsplit : spineArgs tag ++
+      [continuation, app payload continuation, argument] = x :: y :: z :: rest) :
+    LOStepsExact 2
+      (b06TaggedCallInput tag payload continuation argument history)
+      (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) := by
+  let mid := applyLOArguments
+    (app (app tag continuation) (app payload continuation))
+    (argument :: history)
+  have hfirst : LOStepsExact 1
+      (b06TaggedCallInput tag payload continuation argument history) mid := by
+    exact b06TaggedCallInput_first_step_lo
+      tag payload continuation argument history
+  have hmid : mid = applyLOArguments tag
+      (continuation :: app payload continuation :: argument :: history) := by
+    simp [mid, applyLOArguments]
+  have hargs : spineArgs tag ++
+      (continuation :: app payload continuation :: argument :: history) =
+        x :: y :: z :: (rest ++ history) := by
+    calc
+      spineArgs tag ++
+          (continuation :: app payload continuation :: argument :: history)
+          = (spineArgs tag ++
+              [continuation, app payload continuation, argument]) ++ history := by
+                simp [List.append_assoc]
+      _ = (x :: y :: z :: rest) ++ history := by rw [hsplit]
+      _ = x :: y :: z :: (rest ++ history) := by simp [List.append_assoc]
+  have hsecond : LOStep mid
+      (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) := by
+    rw [hmid]
+    exact archiveQueue_s_control_application_exact_lo tag
+      (continuation :: app payload continuation :: argument :: history)
+      x y z (rest ++ history) hhead hargs
+  have h := loStepsExact_trans hfirst
+    (LOStepsExact.next hsecond
+      (LOStepsExact.refl
+        (applyLOArguments (app (app x z) (app y z)) (rest ++ history))))
+  simpa using h
+
+/-- Even a closed S-headed tag can leave the widened parser in two LO steps.
+For tag `B = S S` and closed fields all equal to `S`, the result has only
+three spine arguments, while the decoder requires four. This refutes uniform
+closure of the arbitrary-tag grammar on closed pure-S terms; it says nothing
+about the three specific wrapped-payload orbits. -/
+theorem b06TaggedCallInput_s_head_grammar_counterexample :
+    let tag := app s s
+    let result := applyLOArguments
+      (app (app s (app s s)) (app s (app s s))) [s]
+    LOStepsExact 2 (b06TaggedCallInput tag s s s []) result ∧
+      decodeB06TaggedCallInput result = none := by
+  dsimp only
+  let tag := app s s
+  let mid := applyLOArguments
+    (app (app tag s) (app s s)) [s]
+  let result := applyLOArguments
+    (app (app s (app s s)) (app s (app s s))) [s]
+  have hfirst : LOStepsExact 1
+      (b06TaggedCallInput tag s s s []) mid := by
+    exact b06TaggedCallInput_first_step_lo tag s s s []
+  have hsecond : LOStep mid result := by
+    have hmid : mid = applyLOArguments tag [s, app s s, s] := by
+      simp [mid, tag, applyLOArguments]
+    rw [hmid]
+    apply archiveQueue_s_control_application_exact_lo tag [s, app s s, s]
+      s s (app s s) [s]
+    · simp [tag, spineHead]
+    · simp [tag, spineArgs]
+  have hpath : LOStepsExact 2
+      (b06TaggedCallInput tag s s s []) result := by
+    have h := loStepsExact_trans hfirst
+      (LOStepsExact.next hsecond (LOStepsExact.refl result))
+    simpa using h
+  constructor
+  · exact hpath
+  · simp [decodeB06TaggedCallInput, result, archiveQueue_spineHead_applyLOArguments,
+      spineHead, spineArgs, applyLOArguments]
+
 theorem b06CallInput_spineArgs (payload continuation argument : Tpl)
     (history : List Tpl) :
     spineArgs (b06CallInput payload continuation argument history) =
@@ -4325,6 +4409,8 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms decodeB06TaggedCallInput_roundtrip
 #print axioms b06TaggedCallInput_first_step_lo
 #print axioms b06TaggedCallInput_second_step_s_head
+#print axioms b06TaggedCallInput_two_step_explicit
+#print axioms b06TaggedCallInput_s_head_grammar_counterexample
 #print axioms b06CallInput_two_step
 #print axioms b06CallInput_two_step_tagged_closure
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters

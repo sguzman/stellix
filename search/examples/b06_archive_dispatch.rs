@@ -374,6 +374,31 @@ fn spine_arguments(term: &Expr) -> Vec<&Expr> {
     arguments
 }
 
+/// Summarize the head and arity along repeated first-spine-argument descent.
+/// This is a compact invariant-discovery diagnostic, not a decoder.
+fn first_argument_spine_signature(term: &Expr, depth: usize) -> String {
+    let mut cursor = term;
+    let mut signature = Vec::new();
+    for _ in 0..depth {
+        let mut head = cursor;
+        while let Expr::App(left, _) = head {
+            head = left;
+        }
+        let kind = match head {
+            Expr::S => 'S',
+            Expr::Var(_) => 'V',
+            Expr::App(_, _) => unreachable!("spine head cannot be an application"),
+        };
+        let arguments = spine_arguments(cursor);
+        signature.push(format!("{kind}{}", arguments.len()));
+        let Some(first) = arguments.first() else {
+            break;
+        };
+        cursor = first;
+    }
+    signature.join("/")
+}
+
 fn replace_spine_argument(term: &Expr, index: usize, replacement: Expr) -> Expr {
     let arguments = spine_arguments(term);
     assert!(index < arguments.len(), "spine argument index out of range");
@@ -4927,6 +4952,7 @@ fn decode_b06_call_input_any_tag(
 /// reporting where each grammar stops recognizing a term. This is bounded
 /// empirical evidence; Lean states only the quantified macro lemmas.
 fn archive_wrapped_payload_reentry_probe() {
+    let trace_tag_shapes = std::env::args().any(|arg| arg == "--archive-wrapped-payload-tag-shape-only");
     for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
         let payload = app(b(), x.clone());
         let q = app(b(), payload.clone());
@@ -5071,6 +5097,8 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut second_at_s_head_expected_prefix = 0usize;
         let mut second_at_tag_prefix = 0usize;
         let mut second_below_tag_prefix = 0usize;
+        let mut signature_state_counts = BTreeMap::<String, usize>::new();
+        let mut signature_transition_counts = BTreeMap::<String, usize>::new();
         for transition in 0..1024 {
             let Some((_, continuation, _, history)) = decode_b06_call_input_any_tag(&widened) else {
                 widened_failure = Some(transition);
@@ -5078,6 +5106,24 @@ fn archive_wrapped_payload_reentry_probe() {
             };
             let arguments = spine_arguments(&widened);
             let tag = arguments[0];
+            let tag_signature = first_argument_spine_signature(tag, 10);
+            let continuation_signature = first_argument_spine_signature(&continuation, 10);
+            if trace_tag_shapes {
+                *signature_state_counts
+                    .entry(format!("{tag_signature} | {continuation_signature}"))
+                    .or_default() += 1;
+            }
+            if trace_tag_shapes && transition < 24 {
+                println!(
+                    "archive_wrapped_payload_tag_shape\tseed={label}\ttransition={transition}\thistory={}",
+                    history.len()
+                );
+                println!(
+                    "  tag={} continuation={}",
+                    first_argument_spine_signature(tag, 10),
+                    first_argument_spine_signature(&continuation, 10)
+                );
+            }
             let mut tag_head = tag;
             while let Expr::App(left, _) = tag_head {
                 tag_head = left;
@@ -5160,6 +5206,19 @@ fn archive_wrapped_payload_reentry_probe() {
                     Expr::Var(_) => 2,
                 };
                 tag_transition_counts[tag_kind][next_tag_kind] += 1;
+                if trace_tag_shapes {
+                    let (_, next_continuation, _, _) =
+                        decode_b06_call_input_any_tag(&widened).unwrap();
+                    let next_tag_signature =
+                        first_argument_spine_signature(next_arguments[0], 10);
+                    let next_continuation_signature =
+                        first_argument_spine_signature(&next_continuation, 10);
+                    *signature_transition_counts
+                        .entry(format!(
+                            "({tag_signature} | {continuation_signature}) -> ({next_tag_signature} | {next_continuation_signature})"
+                        ))
+                        .or_default() += 1;
+                }
             }
             widened_transitions += 1;
             widened_max_leaves = widened_max_leaves.max(leaves(&widened));
@@ -5173,6 +5232,10 @@ fn archive_wrapped_payload_reentry_probe() {
             tag_transition_counts,
             occurrences(&widened, 77)
         );
+        if trace_tag_shapes {
+            println!("archive_wrapped_payload_signature_states\tseed={label}\t{signature_state_counts:?}");
+            println!("archive_wrapped_payload_signature_transitions\tseed={label}\t{signature_transition_counts:?}");
+        }
     }
 }
 

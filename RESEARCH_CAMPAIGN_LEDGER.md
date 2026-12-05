@@ -1,5 +1,42 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 closed-term counterexample to widened grammar closure — 2026-12-05
+
+Lean theorem `b06TaggedCallInput_s_head_grammar_counterexample` proves that
+the closed pure-S state `S B S S S`, with `B = S S`, takes exactly two LO
+steps to `S B (S B) S`. Its final spine has three arguments; the widened
+decoder requires four and rejects it. The complete pinned B06 module
+compiles, and this theorem audits to `[propext, Quot.sound]` (no `sorryAx` or
+`trustCompiler`). Therefore arbitrary-tag grammar closure is false even on
+closed terms, despite the S-headedness observed in the 3,072 bounded windows.
+This witness does not occur in the three fixed wrapped-payload traces and
+does not refute their possible orbit-specific invariant or universality.
+
+Next: derive a stronger invariant for the fixed S/B/T₀ orbits, tracking
+continuation arity and tag-spine structure, then formalize another dispatch
+only if the invariant predicts the exact next state.
+
+### B06 explicit second-step formula and bounded shape-pair abstraction — 2026-12-05
+
+Added `b06TaggedCallInput_two_step_explicit`. Under an explicit split of
+`spineArgs tag ++ [continuation, payload continuation, argument]` into the
+first saturated S-redex operands `x,y,z` and residual `rest`, Lean proves the
+exact two-step result `(x z) (y z)` with `rest ++ history` retained. It audits
+to `[propext, Quot.sound]`; the full pinned B06 module compiles.
+
+Rust optionally records the first-argument spine signatures of the tag and
+decoded continuation. The 1,024-window replay per seed produced 14, 13, and
+12 distinct signature pairs for S, B, and T₀; all observed chains ended
+within depth 3 of the depth-10 diagnostic. The coarse pair transition map is
+not deterministic, so it is a candidate invariant vocabulary rather than a
+machine state. Full filtered output is preserved in
+`search/results/b06-tag-shape-2026-12-05.txt`. Next refine with exact payload
+and operand roles to obtain an inductive orbit grammar.
+
+Focused public search on 2026-12-05 found no newer independent result than
+the Nov. 26/28 Forage409 v2 and cstrawberry exchange already summarized in
+`LITERATURE_WATCH_2026-12-03.md`; see today's watch entry for claim scope.
+
 ### B06 S-headed second-step lemma and widened probe diagnostics — 2026-12-04
 
 Lean now proves `b06TaggedCallInput_second_step_s_head`: when an arbitrary
@@ -494,7 +531,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, round-trip recovery, a general two-step strict B-call LO transition preserving full history, S-headed continuation closure, arbitrary-tag first LO step, and an S-headed arbitrary-tag second-step lemma. The widened Rust parser accepted 1,024 windows per seed S/B/T₀; every decoded tag was S-headed, and both redex prefixes matched in all 3,072 windows. Spine-arity buckets and leaf maxima are recorded in the 2026-12-04 checkpoint above. This remains bounded evidence: no proof that every next decoded tag is S-headed, no unbounded grammar invariant, machine, or universality result. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Prove or refute the S-headedness invariant for widened decoded tags; derive a complete second-step case split before continuing machine semantics. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, round-trip recovery, a general explicit two-step formula for S-headed tags with preserved history, and a closed-term counterexample to uniform widened-grammar closure (`S B S S S ->LO^2 S B (S B) S`, whose spine is too short to decode). The widened Rust parser accepted 1,024 windows per seed S/B/T₀; every sampled tag was S-headed, and both redex prefixes matched in all 3,072 windows. The bounded shape abstraction had 14/13/12 tag-continuation pairs; its coarse transition relation is nondeterministic. The counterexample is outside the fixed traces, so orbit-specific closure remains open. No machine or universality result. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Refine the orbit grammar to include exact payload/operand roles; prove tag and continuation arity conditions inductively, then test a further data-bearing dispatch. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

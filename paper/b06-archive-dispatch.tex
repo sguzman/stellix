@@ -567,6 +567,28 @@ with all remaining tag arguments and caller history returned as the suffix.
 This theorem does not handle a variable-headed tag or prove that every
 subsequent decoded tag remains S-headed.
 
+Uniform closure of the widened parser nevertheless fails for closed terms.
+With $B=SS$, the closed state $S\;B\;S\;S\;S$ takes the exact two-step
+leftmost-outermost path
+\[
+  S\;B\;S\;S\;S
+  \longrightarrow_{\rm LO}
+  B\;S\;(S\;S)\;S
+  \longrightarrow_{\rm LO}
+  S\;B\;(S\;B)\;S.
+\]
+The final term has three spine arguments, while the decoder requires four.
+Lean proves the exact path and rejection. This refutes closure for arbitrary
+tags in the widened grammar; the witness is not one of the three sampled
+wrapped-payload orbits, whose possible orbit-specific invariants remain open.
+
+More generally, Lean proves an exact two-step formula whenever an S-headed
+tag's stored spine together with the incoming continuation, payload call, and
+argument supplies a split $x,y,z$ and residual list. The output is
+$(x\;z)\;(y\;z)$, with the unconsumed tag spine and all caller history
+retained. This theorem makes the tag-shape dependency explicit but does not
+by itself characterize the decoded fields or their next-step invariant.
+
 The widened Rust probe decoded 1,024 successive two-contraction windows from
 each wrapped-payload seed $S$, $B$, and $T_0$, without a parser failure. All
 3,072 tags were S-headed, and both redexes occurred at their predicted
@@ -580,7 +602,10 @@ halting observer, or universality result. Reproduce them with
 nix develop .#search -c cargo run --locked \\
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
   --example b06_archive_dispatch -- \\
-  --archive-wrapped-payload-reentry-only
+  --archive-wrapped-payload-reentry-only \\
+  --archive-wrapped-payload-tag-shape-only
 \end{verbatim}
+The filtered signature-state and transition output is preserved in
+`search/results/b06-tag-shape-2026-12-05.txt`.
 
 \end{document}
