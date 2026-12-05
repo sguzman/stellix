@@ -4236,6 +4236,38 @@ theorem b06CallInput_two_step_tagged_closure
       | nil => simp
       | cons nextNext rest => simp
 
+/-- The nested control `x (B q) seed` is S-headed whenever `x` is. Its
+spine contains the two arguments `B q` and `seed`, so the general two-step
+macro is accepted by the widened tagged decoder after dispatch. -/
+theorem b06CallInput_nested_control_two_step_tagged_closure
+    (payload x q seed argument : Tpl) (history : List Tpl)
+    (hx : spineHead x = .s) :
+    (decodeB06TaggedCallInput
+      (applyLOArguments
+        (app (app (app (app x (app B q)) seed) argument)
+          (app (app payload (app (app x (app B q)) seed)) argument))
+        history)).isSome = true := by
+  let continuation := app (app x (app B q)) seed
+  have hhead : spineHead continuation = .s := by
+    simp [continuation, spineHead, hx]
+  have hargs : spineArgs continuation = spineArgs x ++ [app B q, seed] := by
+    simp [continuation, spineArgs, List.append_assoc]
+  have hlen : 2 ≤ (spineArgs continuation).length := by
+    rw [hargs]
+    simp
+  have hsplit : ∃ tag field rest,
+      spineArgs continuation = tag :: field :: rest := by
+    cases hshape : spineArgs continuation with
+    | nil => simp [hshape] at hlen
+    | cons tag tail =>
+      cases htail : tail with
+      | nil => simp [hshape, htail] at hlen
+      | cons field rest => exact ⟨tag, field, rest, by simp [hshape, htail]⟩
+  rcases hsplit with ⟨tag, field, rest, hsplit⟩
+  simpa [continuation] using
+    b06CallInput_two_step_tagged_closure payload continuation argument
+      history tag field rest hhead hsplit
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4380,6 +4412,118 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
   have h₁₂₃ := loStepsExact_trans h₁₂ h₃'
   exact h₁₂₃
 
+/-- The third re-entered state dispatches once more: its continuation is
+`B payload`, so the generic B-continuation equation exposes another decoded
+call state. This gives an exact eight-contraction, data-bearing path from the
+wrapped-payload endpoint while retaining every older history item. -/
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
+    (x : Tpl) (suffix : List Tpl) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+      rightCall :: middle :: copiedMiddle :: event :: suffix
+    let secondArg := app (app x (app B q)) seed
+    let fourthArg := app (app (tower 0) q) secondArg
+    let callHistory := app (app q seed) secondArg :: retained
+    LOStepsExact 8
+      (applyLOArguments (app (app q payloadCall) payloadArg)
+        (rightCall :: middle :: copiedMiddle :: event :: suffix))
+      (b06CallInput payload secondArg fourthArg callHistory) := by
+  dsimp only
+  let payload := app B x
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let payloadArg := app (app (tower 0) q) payloadCall
+  let rightCall := app (app q seed) payloadCall
+  let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+    rightCall :: middle :: copiedMiddle :: event :: suffix
+  let secondArg := app (app x (app B q)) seed
+  let fourthArg := app (app (tower 0) q) secondArg
+  let callHistory := app (app q seed) secondArg :: retained
+  have h₆ := archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
+    x suffix
+  have h₂ := b06CallInput_B_continuation_reenters
+    (tower 0) payload secondArg callHistory
+  have h₂' : LOStepsExact 2
+      (b06CallInput (tower 0) q secondArg callHistory)
+      (b06CallInput payload secondArg fourthArg callHistory) := by
+    simpa [q, fourthArg, B, applyLOArguments, List.cons_append,
+      List.append_assoc] using h₂
+  have h₈ := loStepsExact_trans h₆ h₂'
+  simpa [tail] using h₈
+
+/-- Whenever the payload seed `x` is S-headed, the fourth state's nested
+continuation is S-headed. A further two-step dispatch therefore returns to the widened
+tagged grammar, giving a fifth decoded state. This is a ten-contraction
+selected path; closure remains conditional on the payload's S head and does
+not establish an unbounded invariant. -/
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
+    (x : Tpl) (suffix : List Tpl) (hx : spineHead x = .s) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+      rightCall :: middle :: copiedMiddle :: event :: suffix
+    let secondArg := app (app x (app B q)) seed
+    let fourthArg := app (app (tower 0) q) secondArg
+    let callHistory := app (app q seed) secondArg :: retained
+    let fifth := applyLOArguments
+      (app (app secondArg fourthArg)
+        (app (app payload secondArg) fourthArg)) callHistory
+    LOStepsExact 10
+      (applyLOArguments (app (app q payloadCall) payloadArg)
+        (rightCall :: middle :: copiedMiddle :: event :: suffix)) fifth ∧
+      (decodeB06TaggedCallInput fifth).isSome = true := by
+  dsimp only
+  let payload := app B x
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let payloadArg := app (app (tower 0) q) payloadCall
+  let rightCall := app (app q seed) payloadCall
+  let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+    rightCall :: middle :: copiedMiddle :: event :: suffix
+  let secondArg := app (app x (app B q)) seed
+  let fourthArg := app (app (tower 0) q) secondArg
+  let callHistory := app (app q seed) secondArg :: retained
+  let fifth := applyLOArguments
+    (app (app secondArg fourthArg)
+      (app (app payload secondArg) fourthArg)) callHistory
+  have h8 := archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
+    x suffix
+  have h2 := b06CallInput_two_step payload secondArg fourthArg callHistory
+  have h10 := loStepsExact_trans h8 h2
+  have hdecode := b06CallInput_nested_control_two_step_tagged_closure
+    payload x q seed fourthArg callHistory hx
+  constructor
+  · simpa [fifth, b06CallInput, List.cons_append,
+      List.append_assoc] using h10
+  · simpa [fifth] using hdecode
+
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
     (x : Tpl) (suffix : List Tpl) :
     let payload := app B x
@@ -4418,6 +4562,9 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06CallInput_B_continuation_reenters
 #print axioms b06CallInput_towerOne_continuation_reenters
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
+#print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
+#print axioms b06CallInput_nested_control_two_step_tagged_closure
+#print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint
 

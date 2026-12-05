@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 fifth data-bearing re-entry — 2026-12-05
+
+Added `b06CallInput_nested_control_two_step_tagged_closure`: if `x` is
+S-headed, the nested continuation `x (B q) seed` has at least two spine
+arguments, so the generic two-step macro is accepted by the widened tagged
+decoder. Composing this with the fourth-state theorem gives
+`archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged`, an
+exact ten-contraction path from the wrapped-payload endpoint to a fifth
+data-bearing state, uniformly in `x` and the passive suffix under the explicit
+S-head hypothesis. Both declarations audit to `[propext, Classical.choice,
+Quot.sound]`; the full pinned module compiles, with no `sorryAx`,
+`trustCompiler`, or Lean errors.
+
+The focused Rust replay checked exact equality with all five Lean state
+formulas for payload seeds S, B, and T₀, then confirmed the fifth state passes
+the widened decoder in all three cases. The inert marker occurs once at each
+bounded trace endpoint. Output is preserved in
+`search/results/b06-fifth-reentry-2026-12-05.txt`. This proves one additional
+route-specific dispatch, not recursive semantics or universality. Next
+derive the fifth decoded fields symbolically and search for a stable observer
+or repeated control invariant; retain the arbitrary-suffix parameter.
+
 ### B06 closed-term counterexample to widened grammar closure — 2026-12-05
 
 Lean theorem `b06TaggedCallInput_s_head_grammar_counterexample` proves that
@@ -32,6 +54,41 @@ not deterministic, so it is a candidate invariant vocabulary rather than a
 machine state. Full filtered output is preserved in
 `search/results/b06-tag-shape-2026-12-05.txt`. Next refine with exact payload
 and operand roles to obtain an inductive orbit grammar.
+
+The next refinement included each stored tag/continuation spine operand's
+first-argument signature. The same bounded traces yielded 24/22/16 refined
+state signatures and 37/34/21 distinct edges for S/B/T₀, so every empirical
+graph has at least one state with multiple successors. Full aggregate output
+is in `search/results/b06-tag-operands-2026-12-05.txt`. This rules out using
+that finite descriptor as a deterministic controller on the observed data;
+it is not a theorem about all possible decoders. Next add payload-role
+signatures once, and if the abstraction remains nondeterministic, move to a
+symbolic orbit invariant instead of expanding the shape table indefinitely.
+The updated manuscript source compiled under `nix develop .#paper` to a
+temporary 5-page PDF (227,028 bytes); the tracked PDF was left at its prior
+checkpoint.
+
+### B06 fourth data-bearing re-entry — 2026-12-05
+
+`archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry` extends the
+wrapped-payload route from six to eight exact LO contractions for arbitrary
+`x` and caller suffix. After the third decoded state, its continuation is
+`q = B (B x)`; the generic B-continuation theorem exposes a fourth decoded
+state with payload `B x`, continuation `secondArg`, and argument
+`T₀ q secondArg`. All earlier history is preserved. The theorem audits to
+`[propext, Quot.sound]`, and pinned full-module Lean compilation passes.
+The focused Rust option `--b06-fourth-reentry-only` checked all four exact
+states for seeds S/B/T₀; output is preserved in
+`search/results/b06-fourth-reentry-2026-12-05.txt`. This does not supply
+recursive instruction semantics or a halting observer.
+
+The bounded payload-aware signature refinement produced 52/44/27 states and
+56/58/29 edges and remains nondeterministic. Its limitations and reopening
+criterion are in `dead-ends/B06-bounded-spine-signature-state.md`. Next
+derive a symbolic invariant for the fourth state's continuation before
+testing another dispatch.
+The updated manuscript compiled in the pinned paper shell to a temporary
+5-page PDF (237,541 bytes); the tracked PDF remains at the prior checkpoint.
 
 Focused public search on 2026-12-05 found no newer independent result than
 the Nov. 26/28 Forage409 v2 and cstrawberry exchange already summarized in
@@ -531,7 +588,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, round-trip recovery, a general explicit two-step formula for S-headed tags with preserved history, and a closed-term counterexample to uniform widened-grammar closure (`S B S S S ->LO^2 S B (S B) S`, whose spine is too short to decode). The widened Rust parser accepted 1,024 windows per seed S/B/T₀; every sampled tag was S-headed, and both redex prefixes matched in all 3,072 windows. The bounded shape abstraction had 14/13/12 tag-continuation pairs; its coarse transition relation is nondeterministic. The counterexample is outside the fixed traces, so orbit-specific closure remains open. No machine or universality result. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Refine the orbit grammar to include exact payload/operand roles; prove tag and continuation arity conditions inductively, then test a further data-bearing dispatch. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; fourth data-bearing re-entry) | `B06ArchiveDispatch.lean` proves strict and arbitrary-tag call decoders, round-trip recovery, the explicit two-step formula, and an exact eight-step wrapped-payload path to a fourth decoded call state preserving the full history. Rust matches all four states for seeds S/B/T₀. Uniform arbitrary-tag closure fails on the closed witness `S B S S S ->LO^2 S B (S B) S`, outside the sampled orbits. The 1,024-window traces remain bounded: all tags S-headed and expected redex prefixes matched. Coarse, operand-refined, and payload-aware signature relations each have observed multiple successors (respectively 14/13/12 states, 24/22/16 states with 37/34/21 edges, and 52/44/27 states with 56/58/29 edges). These are abstraction diagnostics, not machine semantics. No halting observer or universality result. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, and public literature comparison. | Derive a symbolic invariant for the fourth state's continuation, then test a further data-bearing dispatch and observer under arbitrary suffixes; probe unrestricted-reduction spurious events after that. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

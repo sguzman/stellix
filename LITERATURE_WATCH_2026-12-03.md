@@ -496,3 +496,18 @@ search, and no sponsor adjudication appeared. I did not replay either proof
 suite. This check does not affect the B06 bounded alternate-history result.
 
 Sources: [Forage409 v2 announcement](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
+## Focused monitor during fifth B06 re-entry checkpoint — 2026-12-05
+
+The current search/open pass again surfaced Wen's November 26 announcement and
+November 28 v2 update in the Forage409 community thread. The v2 is described as
+202 Lean modules and claims selected-controller TM/CTS simulation; the thread
+also contains cstrawberry's November 28 reply describing a separate
+fixed-root-restarted-controller construction and contrasting its encoder
+cost. A current companion article restates the latter claim but is not a new
+formal result. These remain author-reported, externally controlled models;
+this pass did not rebuild either project or find a later independent intrinsic
+fixed-reduction construction or sponsor adjudication. No change to the B06
+intrinsic strict-LO objective follows.
+
+Sources: [Forage409 v2 thread](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html).

@@ -606,6 +606,50 @@ nix develop .#search -c cargo run --locked \\
   --archive-wrapped-payload-tag-shape-only
 \end{verbatim}
 The filtered signature-state and transition output is preserved in
-`search/results/b06-tag-shape-2026-12-05.txt`.
+\texttt{search/results/b06-tag-shape-2026-12-05.txt}.
+Including each stored spine operand's first-argument signature gave 24, 22,
+and 16 distinct states, with 37, 34, and 21 distinct transitions for the
+three seeds. Each edge count exceeds its state count, so this refined bounded
+abstraction also has at least one state with multiple successors. It does not
+serve as a deterministic machine encoding; the aggregate output is preserved
+in \texttt{search/results/b06-tag-operands-2026-12-05.txt}.
+Adding bounded payload and argument role signatures still produced 52, 44,
+and 27 states with 56, 58, and 29 transitions. This descriptor also has
+multiple successors in each trace, so we stop expanding this finite shape
+table and retain it only as bounded negative evidence.
+
+Independently, the B-wrapped payload route now has a fourth exact decoded
+state. After the six-step endpoint relay, the continuation has the form
+$B\,(B\,x)$; two more LO steps expose payload $B\,x$, continuation
+$\mathit{secondArg}$, and argument $T_0\,q\,\mathit{secondArg}$, retaining
+the entire caller history. Lean proves this eight-step path uniformly in
+$x$ and the suffix, and the focused Rust replay matches all four states for
+seeds $S$, $B$, and $T_0$. This extends one data-bearing macro, not a
+recursive machine or a halting observer. Reproduce the focused check with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- --b06-fourth-reentry-only
+\end{verbatim}
+The three output lines are preserved in
+\texttt{search/results/b06-fourth-reentry-2026-12-05.txt}.
+
+Whenever the payload seed $x$ is S-headed, the fourth state's
+continuation $x(Bq)Y_1$ has at least two spine arguments. The general
+two-step lemma therefore returns a term accepted by the widened tagged
+decoder, yielding a fifth data-bearing state after ten contractions in total.
+Lean proves this route uniformly in $x$ and the passive suffix; its axiom
+audit is \texttt{[propext, Classical.choice, Quot.sound]}. The focused Rust
+replay matches all five state formulas for seeds $S$, $B$, and $T_0$, and the
+fifth term passes the widened decoder in each case. Reproduce with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+\end{verbatim}
+The output is preserved in
+\texttt{search/results/b06-fifth-reentry-2026-12-05.txt}. The S-head
+hypothesis is essential to this closure lemma; this is still one selected
+macro route, not an unbounded machine invariant or a universality result.
 
 \end{document}

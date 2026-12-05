@@ -399,6 +399,30 @@ fn first_argument_spine_signature(term: &Expr, depth: usize) -> String {
     signature.join("/")
 }
 
+/// Record each stored spine operand's first-argument signature. This
+/// refinement tests whether the active spine carries enough control shape to
+/// predict the next coarse state without inspecting the full payload trees.
+fn spine_operand_signature(term: &Expr) -> String {
+    let arguments = spine_arguments(term);
+    let operands = arguments
+        .iter()
+        .map(|argument| first_argument_spine_signature(argument, 4))
+        .collect::<Vec<_>>();
+    format!("{}[{}]", arguments.len(), operands.join(","))
+}
+
+/// Bound the role signature for potentially large payloads while retaining
+/// total spine arity and the first eight operand classes.
+fn bounded_spine_operand_signature(term: &Expr) -> String {
+    let arguments = spine_arguments(term);
+    let operands = arguments
+        .iter()
+        .take(8)
+        .map(|argument| first_argument_spine_signature(argument, 4))
+        .collect::<Vec<_>>();
+    format!("{}[{}]", arguments.len(), operands.join(","))
+}
+
 fn replace_spine_argument(term: &Expr, index: usize, replacement: Expr) -> Expr {
     let arguments = spine_arguments(term);
     assert!(index < arguments.len(), "spine argument index out of range");
@@ -4952,6 +4976,9 @@ fn decode_b06_call_input_any_tag(
 /// reporting where each grammar stops recognizing a term. This is bounded
 /// empirical evidence; Lean states only the quantified macro lemmas.
 fn archive_wrapped_payload_reentry_probe() {
+    let reentry_through_fifth_only = std::env::args().any(|arg| {
+        arg == "--b06-reentry-through-fifth-only" || arg == "--b06-fourth-reentry-only"
+    });
     let trace_tag_shapes = std::env::args().any(|arg| arg == "--archive-wrapped-payload-tag-shape-only");
     for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
         let payload = app(b(), x.clone());
@@ -4992,14 +5019,56 @@ fn archive_wrapped_payload_reentry_probe() {
                 .chain(history_one.clone()),
         );
         let computed_two = apply(q.clone(), [seed.clone(), second_arg.clone()]);
+        let fourth_arg = app(app(tower(0), q.clone()), second_arg.clone());
         let state_three = apply(
             b(),
-            [tower(0), q.clone(), second_arg]
+            [tower(0), q.clone(), second_arg.clone()]
                 .into_iter()
+                .chain(std::iter::once(computed_two.clone()))
+                .chain(history_one.clone()),
+        );
+        let state_four = apply(
+            b(),
+            [payload.clone(), second_arg.clone(), fourth_arg.clone()]
+                .into_iter()
+                .chain(std::iter::once(computed_two.clone()))
+                .chain(history_one.clone()),
+        );
+        let computed_four = apply(
+            payload.clone(),
+            [second_arg.clone(), fourth_arg.clone()],
+        );
+        let state_five = apply(
+            second_arg.clone(),
+            [fourth_arg, computed_four].into_iter()
                 .chain(std::iter::once(computed_two))
                 .chain(history_one),
         );
-        let formal_states = [state_one, state_two, state_three];
+        let formal_states = [state_one, state_two, state_three, state_four, state_five.clone()];
+        let fifth_head = spine_arguments(&state_five);
+        assert!(
+            fifth_head.len() >= 4,
+            "the widened decoder needs a tag plus three fields for x={label}"
+        );
+        let mut fifth_spine_head = &state_five;
+        while let Expr::App(left, _) = fifth_spine_head {
+            fifth_spine_head = left;
+        }
+        assert_eq!(fifth_spine_head, &Expr::S, "fifth state must be S-headed");
+        assert!(
+            decode_b06_call_input_any_tag(&state_five).is_some(),
+            "the fifth state must pass the widened Rust decoder for x={label}"
+        );
+        let (fifth_payload, fifth_continuation, fifth_argument, fifth_history) =
+            decode_b06_call_input_any_tag(&state_five).unwrap();
+        println!(
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}",
+            leaves(&fifth_payload),
+            leaves(&fifth_continuation),
+            leaves(&fifth_argument),
+            fifth_history.len(),
+            fifth_history.first().map(|term| leaves(term))
+        );
 
         let mut current = initial.clone();
         let mut transitions = 0usize;
@@ -5074,6 +5143,9 @@ fn archive_wrapped_payload_reentry_probe() {
             "archive_wrapped_payload_reentry\tinitial_payload={label}\tdecoded_transitions={transitions}\tfirst_decode_failure={failed_at:?}\tfailure_signature={failure_signature}\tmax_leaves={max_leaves}\tmarker_occurrences={retained_marker}\tstates={}",
             snapshots.join(",")
         );
+        if reentry_through_fifth_only {
+            continue;
+        }
 
         let mut widened = initial;
         let mut widened_transitions = 0usize;
@@ -5099,8 +5171,14 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut second_below_tag_prefix = 0usize;
         let mut signature_state_counts = BTreeMap::<String, usize>::new();
         let mut signature_transition_counts = BTreeMap::<String, usize>::new();
+        let mut refined_state_counts = BTreeMap::<String, usize>::new();
+        let mut refined_transition_counts = BTreeMap::<String, usize>::new();
+        let mut payload_state_counts = BTreeMap::<String, usize>::new();
+        let mut payload_transition_counts = BTreeMap::<String, usize>::new();
         for transition in 0..1024 {
-            let Some((_, continuation, _, history)) = decode_b06_call_input_any_tag(&widened) else {
+            let Some((payload, continuation, argument, history)) =
+                decode_b06_call_input_any_tag(&widened)
+            else {
                 widened_failure = Some(transition);
                 break;
             };
@@ -5108,9 +5186,37 @@ fn archive_wrapped_payload_reentry_probe() {
             let tag = arguments[0];
             let tag_signature = first_argument_spine_signature(tag, 10);
             let continuation_signature = first_argument_spine_signature(&continuation, 10);
+            let tag_operands_signature = if trace_tag_shapes {
+                spine_operand_signature(tag)
+            } else {
+                String::new()
+            };
+            let continuation_operands_signature = if trace_tag_shapes {
+                spine_operand_signature(&continuation)
+            } else {
+                String::new()
+            };
+            let payload_role_signature = if trace_tag_shapes {
+                bounded_spine_operand_signature(&payload)
+            } else {
+                String::new()
+            };
+            let argument_role_signature = if trace_tag_shapes {
+                bounded_spine_operand_signature(&argument)
+            } else {
+                String::new()
+            };
             if trace_tag_shapes {
                 *signature_state_counts
                     .entry(format!("{tag_signature} | {continuation_signature}"))
+                    .or_default() += 1;
+                *refined_state_counts
+                    .entry(format!("{tag_operands_signature} | {continuation_operands_signature}"))
+                    .or_default() += 1;
+                *payload_state_counts
+                    .entry(format!(
+                        "{tag_operands_signature} | P:{payload_role_signature} | C:{continuation_operands_signature} | A:{argument_role_signature}"
+                    ))
                     .or_default() += 1;
             }
             if trace_tag_shapes && transition < 24 {
@@ -5207,7 +5313,7 @@ fn archive_wrapped_payload_reentry_probe() {
                 };
                 tag_transition_counts[tag_kind][next_tag_kind] += 1;
                 if trace_tag_shapes {
-                    let (_, next_continuation, _, _) =
+                    let (next_payload, next_continuation, next_argument, _) =
                         decode_b06_call_input_any_tag(&widened).unwrap();
                     let next_tag_signature =
                         first_argument_spine_signature(next_arguments[0], 10);
@@ -5216,6 +5322,22 @@ fn archive_wrapped_payload_reentry_probe() {
                     *signature_transition_counts
                         .entry(format!(
                             "({tag_signature} | {continuation_signature}) -> ({next_tag_signature} | {next_continuation_signature})"
+                        ))
+                        .or_default() += 1;
+                    *refined_transition_counts
+                        .entry(format!(
+                            "({tag_operands_signature} | {continuation_operands_signature}) -> ({} | {})",
+                            spine_operand_signature(next_arguments[0]),
+                            spine_operand_signature(&next_continuation)
+                        ))
+                        .or_default() += 1;
+                    *payload_transition_counts
+                        .entry(format!(
+                            "({tag_operands_signature} | P:{payload_role_signature} | C:{continuation_operands_signature} | A:{argument_role_signature}) -> ({} | P:{} | C:{} | A:{})",
+                            spine_operand_signature(next_arguments[0]),
+                            bounded_spine_operand_signature(&next_payload),
+                            spine_operand_signature(&next_continuation),
+                            bounded_spine_operand_signature(&next_argument)
                         ))
                         .or_default() += 1;
                 }
@@ -5235,11 +5357,19 @@ fn archive_wrapped_payload_reentry_probe() {
         if trace_tag_shapes {
             println!("archive_wrapped_payload_signature_states\tseed={label}\t{signature_state_counts:?}");
             println!("archive_wrapped_payload_signature_transitions\tseed={label}\t{signature_transition_counts:?}");
+            println!("archive_wrapped_payload_refined_states\tseed={label}\tcount={}", refined_state_counts.len());
+            println!("archive_wrapped_payload_refined_transitions\tseed={label}\tcount={}", refined_transition_counts.len());
+            println!("archive_wrapped_payload_payload_states\tseed={label}\tcount={}", payload_state_counts.len());
+            println!("archive_wrapped_payload_payload_transitions\tseed={label}\tcount={}", payload_transition_counts.len());
         }
     }
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--b06-reentry-through-fifth-only") {
+        archive_wrapped_payload_reentry_probe();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--three-state-dispatch-synthesis-only") {
         b06_three_state_dispatch_synthesis_probe();
         return;
@@ -5296,7 +5426,9 @@ fn main() {
         archive_zero_history_follow_on_probe();
         return;
     }
-    if std::env::args().any(|arg| arg == "--archive-wrapped-payload-reentry-only") {
+    if std::env::args().any(|arg| {
+        arg == "--archive-wrapped-payload-reentry-only" || arg == "--b06-fourth-reentry-only"
+    }) {
         archive_wrapped_payload_reentry_probe();
         return;
     }
