@@ -4125,6 +4125,37 @@ theorem b06TaggedCallInput_two_step_explicit
         (applyLOArguments (app (app x z) (app y z)) (rest ++ history))))
   simpa using h
 
+/-- Package the exact two-step call formula with its next decoder readback.
+The input S-redex split determines the rewritten core; an explicit S-headed
+output spine split then determines the next decoded fields and history. This
+separates the universal local rewrite calculation from the orbit-specific
+obligation of proving that the output has the required split. -/
+theorem b06TaggedCallInput_two_step_explicit_readback
+    (tag payload continuation argument x y z : Tpl)
+    (history rest : List Tpl)
+    (nextTag nextPayload nextContinuation nextArgument : Tpl)
+    (nextHistory : List Tpl)
+    (hhead : spineHead tag = s)
+    (hsplit : spineArgs tag ++
+      [continuation, app payload continuation, argument] = x :: y :: z :: rest)
+    (hnextHead : spineHead (app (app x z) (app y z)) = s)
+    (hnextSplit : spineArgs (app (app x z) (app y z)) ++
+      (rest ++ history) =
+      nextTag :: nextPayload :: nextContinuation :: nextArgument :: nextHistory) :
+    LOStepsExact 2
+      (b06TaggedCallInput tag payload continuation argument history)
+      (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) ∧
+    decodeB06TaggedCallInput
+      (applyLOArguments (app (app x z) (app y z)) (rest ++ history)) =
+      some (nextPayload, nextContinuation, nextArgument, nextHistory) := by
+  constructor
+  · exact b06TaggedCallInput_two_step_explicit tag payload continuation
+      argument x y z history rest hhead hsplit
+  · unfold decodeB06TaggedCallInput
+    rw [archiveQueue_spineHead_applyLOArguments,
+      archiveQueue_spineArgs_applyLOArguments]
+    simp [hnextHead, hnextSplit, List.append_assoc]
+
 /-- Even a closed S-headed tag can leave the widened parser in two LO steps.
 For tag `B = S S` and closed fields all equal to `S`, the result has only
 three spine arguments, while the decoder requires four. This refutes uniform
@@ -4396,15 +4427,15 @@ theorem b06NestedTaggedDispatch_seed_S
     decodeB06TaggedCallInput
       (b06TaggedCallInput c (app q c) (app seed c) w history) =
       some (app q c, app seed c, w, history) := by
-  constructor
-  · have h := b06TaggedCallInput_two_step_explicit
-      (app B q) seed c w s q c history [app seed c, w]
-      (by simp [spineHead, B])
-      (by simp [spineArgs, B, List.append_assoc])
-    simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
-      List.append_assoc] using h
-  · exact decodeB06TaggedCallInput_roundtrip
-      c (app q c) (app seed c) w history
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    (app B q) seed c w s q c history [app seed c, w]
+    c (app q c) (app seed c) w history
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, List.append_assoc])
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+    List.append_assoc] using h
 
 /-- The B-seed readback advances to the exact next tagged state. The iterator
 seed exposes its stored S/A/q spine and prepends the computed value to history.
@@ -4422,15 +4453,21 @@ theorem b06NestedTaggedDispatch_seed_B
   dsimp only
   let seed := app (tower 1) q
   let computed := app (app (app B q) seed) argument
-  constructor
-  · have h := b06TaggedCallInput_two_step_explicit
-      s (app B q) seed argument seed (app (app B q) seed) argument
-      (w :: history) [] (by simp [spineHead])
-      (by simp [spineArgs, List.append_assoc])
-    simpa [b06TaggedCallInput, computed, seed, tower, A, B,
-      applyLOArguments, List.cons_append, List.append_assoc] using h
-  · exact decodeB06TaggedCallInput_roundtrip
-      s A q argument (computed :: w :: history)
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s (app B q) seed argument seed (app (app B q) seed) argument
+    (w :: history) [] s A q argument (computed :: w :: history)
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [seed, tower, spineHead, A, B])
+    (by
+      have hsargs : spineArgs seed = [s, A, q] := by
+        simp [seed, tower, spineArgs, B]
+      change spineArgs seed ++ [argument, computed] ++ (w :: history) =
+        s :: A :: q :: argument :: computed :: w :: history
+      rw [hsargs]
+      simp [List.append_assoc])
+  simpa [b06TaggedCallInput, computed, seed, tower, A, B,
+    applyLOArguments, List.cons_append, List.append_assoc] using h
 
 /-- The T₀-seed readback also dispatches exactly; the active payload is
 `B (B q)` and the first old history item is carried as the next argument. -/
@@ -4444,17 +4481,17 @@ theorem b06NestedTaggedDispatch_seed_T0
       (b06TaggedCallInput (app B (app B q))
         (app (app B q) (app B (app B q))) seed c (w :: history)) =
       some (app (app B q) (app B (app B q)), seed, c, w :: history) := by
-  constructor
-  · have h := b06TaggedCallInput_two_step_explicit
-      B B (app B q) seed s (app B q) (app B (app B q))
-      (c :: w :: history) [seed]
-      (by simp [spineHead, B])
-      (by simp [spineArgs, B, List.append_assoc])
-    simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
-      List.append_assoc] using h
-  · exact decodeB06TaggedCallInput_roundtrip
-      (app B (app B q)) (app (app B q) (app B (app B q))) seed c
-      (w :: history)
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    B B (app B q) seed s (app B q) (app B (app B q))
+    (c :: w :: history) [seed]
+    (app B (app B q)) (app (app B q) (app B (app B q))) seed c
+    (w :: history)
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, List.append_assoc])
+    (by simp [spineHead])
+    (by simp [spineArgs, B, List.append_assoc])
+  simpa [b06TaggedCallInput, applyLOArguments, List.cons_append,
+    List.append_assoc] using h
 
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
@@ -4748,6 +4785,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06TaggedCallInput_first_step_lo
 #print axioms b06TaggedCallInput_second_step_s_head
 #print axioms b06TaggedCallInput_two_step_explicit
+#print axioms b06TaggedCallInput_two_step_explicit_readback
 #print axioms b06TaggedCallInput_s_head_grammar_counterexample
 #print axioms b06CallInput_two_step
 #print axioms b06CallInput_two_step_tagged_closure

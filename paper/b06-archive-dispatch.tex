@@ -700,12 +700,15 @@ B   & (A,\,q,\,\mathit{argument},\,d::w::H)\\
 T_0 & ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H).
 \end{array}
 \]
-Lean proves each route-specific two-contraction formula and readback for
-arbitrary symbolic fields and retained history; the dispatch theorems audit
-to \texttt{[propext, Quot.sound]}. Focused Rust assertions match the formulas
-for the three concrete seeds. The parser accepts all three successors, but
-the payload, continuation, and history slots shift differently by seed.
-This extends a finite case table only; a common instruction semantics or
-inductive orbit invariant remains open.
+Lean's general theorem \texttt{b06TaggedCallInput\_two\_step\_explicit\_readback}
+packages the two-contraction formula with an arbitrary explicit S-headed
+output-spine split; it audits to \texttt{[propext, Quot.sound]}. The three
+seed-specific dispatch/readback theorems are now instances of this result and
+have the same audit. Focused Rust assertions match their formulas for the
+three concrete seeds. The parser accepts all three successors, but the
+payload, continuation, and history slots shift differently by seed. Proving
+the required output-spine splits inductively remains open; these finite cases
+do not establish a common instruction semantics or an unbounded orbit
+invariant.
 
 \end{document}
