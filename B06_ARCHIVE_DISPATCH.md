@@ -4,18 +4,20 @@ Status: **verified restricted macro; machine closure open**.
 
 ## Latest wrapped-payload readbacks — 2026-12-05
 
-The concrete S-seed route now has Lean readbacks through contraction 170. The
-18-step composition reaches step 158; a six-step `Aq` tag return reaches 164;
-and a uniform six-step rule for `C(S,q,Bq,S(Bq)c;H)` reaches the step-170
-frame. The new rules audit `[propext, Quot.sound]` and the full pinned Lean
-module compiles. Focused Rust replay asserts exact raw terms and complete
-decoded fields at every even step 142–170. History length is 81 at step 164
-and remains 81 through 170. See
-`search/results/b06-140-170-seed-spine-return-2026-12-05.txt`.
+The concrete S-seed route now has Lean readbacks through contraction 186. From
+step 170, a 16-contraction composition performs an active-tag spine split,
+the `Bq` recurrence, an `S(Bq)c` cell readback, a four-argument continuation
+readback, and the existing eight-step stored-spine macro. The composition
+reaches its required stored-spine input at step 178 and ends at 186. Its new
+Lean theorem audits `[propext, Quot.sound]`; the full pinned module compiles.
+Focused Rust replay asserts exact raw terms and complete decoded tuples at
+every even step 142–178 and the step-186 endpoint. History grows to 89 entries
+at step 186. See
+`search/results/b06-140-186-seed-spine-return-2026-12-05.txt`.
 
-These are finite route segments and one uniform local transition; they do
-not establish an inductive orbit, machine instruction, or universality. Next
-inspect the step-170 argument tag for a successor family or grammar
+This is a finite route with local uniform macros, not an inductive orbit,
+machine instruction, or universality proof. Next inspect the step-186
+continuation and cell shapes for another composable return or a closure
 obstruction.
 
 ## All-index tower-pair terminal return — 2026-12-04

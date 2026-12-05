@@ -1063,4 +1063,33 @@ uniform rule preserves the history suffix. The step-170 tag is not yet shown
 to return to an inductively closed family; no machine semantics or
 universality follows.
 
+For the concrete step-170 state, put $a_{166}=(q(Bq))t$,
+$a_{168}=(qt)a_{166}$, $p_{170}=qa_{166}$, and $k_{170}=ca_{166}$. The
+active tag has spine $[S,BS,Bq,t]$. Four local readbacks then expose the
+step-178 input to the stored-spine macro. With $p_{172}=(BS)(Bq)$, the exact
+16-contraction segment is
+\[
+ C(a_{166},p_{170},k_{170},a_{168};H_{170})
+ \longrightarrow_{\rm LO}^{16}
+ C(S,q,p_{186},a_{186};H_{186}),
+\]
+where
+\[
+ H_{172}=(p_{170}k_{170})::a_{168}::H_{170},\qquad
+ H_{176}=(qt)(p_{172}t)::k_{170}::H_{172},
+\]
+\[
+ H_{178}=c(p_{172}t)::(q(p_{172}t))(c(p_{172}t))::H_{176},
+ \quad c_{178}=S(Bq)t,
+ \quad p_{186}=cc_{178},\quad a_{186}=tp_{186},
+\]
+\[
+ H_{186}=(qc_{178})p_{186}::(qt)c_{178}::H_{178}.
+\]
+The Rust replay checks exact raw terms and complete decodings at every even
+step 158--178 and at step 186; the retained history has 89 entries there.
+This finite route composes several local macros but does not prove that the
+step-186 state belongs to an inductively closed orbit or implements a
+machine instruction.
+
 \end{document}
