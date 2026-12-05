@@ -5979,13 +5979,51 @@ fn archive_wrapped_payload_reentry_probe() {
                 Some((
                     q.clone(),
                     app(seed.clone(), c94.clone()),
-                    app(b_term, app(seed.clone(), c94.clone())),
+                    app(b_term.clone(), app(seed.clone(), c94.clone())),
                     history104.clone(),
                 )),
                 "S route step-104 state must match the stored-spine recurrence",
             );
             assert_eq!(history104.len(), 54, "step-104 history length");
-            println!("archive_wrapped_payload_step104\tdecoded=true\thistory_len=54");
+            let exact_step104 = apply(
+                Expr::S,
+                [Expr::S, q.clone(), app(seed.clone(), c94.clone()), app(b_term.clone(), app(seed.clone(), c94.clone()))]
+                    .into_iter()
+                    .chain(history104.clone()),
+            );
+            assert_eq!(one_hundred_four_probe, exact_step104, "step-104 raw term must match Lean endpoint");
+            println!("archive_wrapped_payload_step104\tdecoded=true\thistory_len=54\traw_exact=true");
+            let mut one_hundred_six_probe = one_hundred_four_probe.clone();
+            for _ in 0..2 {
+                one_hundred_six_probe = lo_step(&one_hundred_six_probe)
+                    .expect("S route step-106 probe");
+            }
+            let step106 = decode_b06_call_input_any_tag(&one_hundred_six_probe);
+            let continuation104 = app(seed.clone(), c94.clone());
+            let argument104 = app(b_term.clone(), continuation104.clone());
+            let computed106 = app(app(q.clone(), continuation104), argument104.clone());
+            let history106: Vec<Expr> = [argument104.clone(), computed106.clone()]
+                .into_iter()
+                .chain(history104.clone())
+                .collect();
+            assert_eq!(
+                step106,
+                Some((tower(0), q.clone(), c94.clone(), history106.clone())),
+                "S route step-106 decoder fields and history must match Lean",
+            );
+            let exact_step106 = apply(
+                Expr::S,
+                [Expr::S, tower(0), q.clone(), c94.clone()]
+                    .into_iter()
+                    .chain(history106.clone()),
+            );
+            assert_eq!(one_hundred_six_probe, exact_step106, "step-106 raw term must match Lean endpoint");
+            println!("archive_wrapped_payload_step106\tdecoded={}\tfields={:?}", step106.is_some(), step106.as_ref().map(|(payload, continuation, argument, history)| (
+                pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
+                pretty_labeled(continuation, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
+                pretty_labeled(argument, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
+                history.len(),
+            )));
             let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
                 |(payload, continuation, argument, history)| (
                     pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),

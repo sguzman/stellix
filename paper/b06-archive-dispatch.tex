@@ -954,4 +954,16 @@ from $ac$ to $uc$ and then to $\mathit{seed}\,c$ as the spine layers are
 exposed. This suggests a stack descent on the sampled route, but does not
 prove its continuation or termination in general.
 
+For a continuation of the form $(\mathrm{tower}_1(q))c$, a separate uniform
+two-contraction Lean lemma proves the exact next tagged readback
+\[
+ C(S,q,(\mathrm{tower}_1(q))c,a;H)\longrightarrow_{\rm LO}^{2}
+ C(S,A,q,c; a::(q((\mathrm{tower}_1(q))c))a::H).
+\]
+Composing with the step-104 theorem gives an exact 60-contraction Lean route
+from step 46 through step 106. Rust confirms the full raw endpoint and 56
+retained history entries, including both newly exposed items. The
+lemma is uniform in $q,c,a,H$, while the preceding route is a finite sampled
+trajectory; neither result supplies an inductive orbit or a machine decoder.
+
 \end{document}
