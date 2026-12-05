@@ -4981,6 +4981,8 @@ fn archive_wrapped_payload_reentry_probe() {
     });
     let trace_step210_successor = std::env::args()
         .any(|arg| arg == "--b06-step210-successor-trace");
+    let trace_step364_tail = std::env::args()
+        .any(|arg| arg == "--b06-step364-tail-window");
     let trace_tag_shapes = std::env::args().any(|arg| arg == "--archive-wrapped-payload-tag-shape-only");
     for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
         let payload = app(b(), x.clone());
@@ -6913,7 +6915,7 @@ fn archive_wrapped_payload_reentry_probe() {
                 ladder_argument = next_argument;
                 ladder_history = next_history;
             }
-            if trace_step210_successor {
+            if trace_step210_successor || trace_step364_tail {
                 let labels = [
                     ("q", &q), ("c178", &c178), ("t", &argument130),
                     ("c94", &c94), ("b_term", &b_term), ("arg16", &arg16),
@@ -7854,6 +7856,33 @@ fn archive_wrapped_payload_reentry_probe() {
                         spine_arguments(&followup).len(),
                         pretty_labeled(&followup, &labels, 6),
                     );
+                }
+                if trace_step364_tail {
+                    let mut tail_state = followup.clone();
+                    for step in 365..=452 {
+                        tail_state = lo_step(&tail_state)
+                            .expect("step-364 continuation remains reducible");
+                        if step % 2 != 0 {
+                            continue;
+                        }
+                        let args = spine_arguments(&tail_state);
+                        let state = decode_b06_call_input_any_tag(&tail_state)
+                            .map(|(tag, continuation, argument, history)| format!(
+                                "tag={};continuation={};argument={};history={}",
+                                pretty_labeled(&tag, &labels, 4),
+                                pretty_labeled(&continuation, &labels, 4),
+                                pretty_labeled(&argument, &labels, 4),
+                                history.len(),
+                            ))
+                            .unwrap_or_else(|| "not-a-widened-B06-call".to_string());
+                        let prefix = args.iter().take(5)
+                            .map(|arg| pretty_labeled(arg, &labels, 3))
+                            .collect::<Vec<_>>().join("|");
+                        println!(
+                            "b06_step364_tail\tstep={step}\tspine_arity={}\t{state}\tprefix={prefix}",
+                            args.len(),
+                        );
+                    }
                 }
             }
             println!("archive_wrapped_payload_step106\tdecoded={}\tfields={:?}", step106.is_some(), step106.as_ref().map(|(payload, continuation, argument, history)| (

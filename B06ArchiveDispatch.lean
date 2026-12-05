@@ -8082,6 +8082,58 @@ theorem b06NestedTaggedDispatch_step244_to_step250
   · simpa [stored, tailCell, payload246, continuation246, history248,
       argument248, history250, b06TaggedCallInput] using h₃.2
 
+/-- The argument and history after repeatedly peeling stored `S(Bq)` cells
+from a Bq-tagged call. Each iteration uses the exact local step-244 return. -/
+def b06BqCellLadderRunData (q cell base : Tpl) :
+    Nat → Tpl → List Tpl → Tpl × List Tpl
+  | 0, argument, history => (argument, history)
+  | n + 1, argument, history =>
+      let tailCell := app (app s (app B q)) cell
+      let continuation := app (b06CellNest q (n + 1) base) tailCell
+      let argumentNext := app cell continuation
+      let history248 := app (app q tailCell) continuation :: argument :: history
+      let historyNext := app (app q continuation) argumentNext :: history248
+      b06BqCellLadderRunData q cell base n argumentNext historyNext
+
+/-- Any finite stored `S(Bq)` nest in the Bq payload can be peeled with six
+strict-LO contractions per layer, while preserving the fixed tail and
+recording the exact argument/history update. -/
+theorem b06NestedTaggedDispatch_bq_cell_ladder_n_six_contractions
+    (q cell base argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let tailCell := app (app s (app B q)) cell
+    let run := b06BqCellLadderRunData q cell base depth argument history
+    LOStepsExact (6 * depth)
+      (b06TaggedCallInput (app B q) (b06CellNest q depth base)
+        tailCell argument history)
+      (b06TaggedCallInput (app B q) base tailCell run.1 run.2) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) base tailCell run.1 run.2) =
+      some (base, tailCell, run.1, run.2) := by
+  induction depth generalizing argument history with
+  | zero =>
+      constructor
+      · exact LOStepsExact.refl _
+      · simpa [b06BqCellLadderRunData, b06CellNest] using
+          decodeB06TaggedCallInput_roundtrip (app B q) base
+            (app (app s (app B q)) cell) argument history
+  | succ depth ih =>
+      let tailCell := app (app s (app B q)) cell
+      let continuation := app (b06CellNest q (depth + 1) base) tailCell
+      let argumentNext := app cell continuation
+      let history248 := app (app q tailCell) continuation :: argument :: history
+      let historyNext := app (app q continuation) argumentNext :: history248
+      have hstep := b06NestedTaggedDispatch_step244_to_step250
+        q cell (b06CellNest q depth base) argument history
+      have hrest := ih argumentNext historyNext
+      constructor
+      · have hpath := loStepsExact_trans hstep.1 hrest.1
+        simpa [b06CellNest, b06BqCellLadderRunData, tailCell,
+          continuation, argumentNext, history248, historyNext,
+          Nat.mul_succ, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+          using hpath
+      · simpa [b06CellNest, b06BqCellLadderRunData, tailCell,
+          continuation, argumentNext, history248, historyNext] using hrest.2
+
 /-- Four applications of the six-step stored-cell rule peel the concrete
 four-cell S(Bq) prefix, uniformly in the remaining tail base, caller
 argument, and history. This gives one exact 24-contraction composition. -/
@@ -8309,6 +8361,55 @@ theorem b06NestedTaggedDispatch_step268_to_step278
   · simpa [q, tailCell, seed, continuation270, argument272, history272,
       computed274, history274, argument276, argument278, tower, A, B,
       b06TaggedCallInput] using h₃.2
+
+/-- After peeling any finite Bq-tagged cell nest to the tower-one seed, the
+known ten-step seed readback reaches the step-278 configuration. -/
+theorem b06NestedTaggedDispatch_bq_cell_ladder_n_to_step278
+    (cell argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let q := app B (app B s)
+    let seed := app (tower 1) q
+    let tailCell := app (app s (app B q)) cell
+    let run := b06BqCellLadderRunData q cell seed depth argument history
+    let continuation270 := app seed tailCell
+    let argument272 := app cell continuation270
+    let history272 := app (app q tailCell) continuation270 :: run.1 :: run.2
+    let computed274 := app (app q continuation270) argument272
+    let history274 := argument272 :: computed274 :: history272
+    let argument276 := app (app (tower 0) q) tailCell
+    let argument278 := app (app (app B s) tailCell) argument276
+    LOStepsExact (6 * depth + 10)
+      (b06TaggedCallInput (app B q) (b06CellNest q depth seed)
+        tailCell argument history)
+      (b06TaggedCallInput (app B q) cell argument276 argument278 history274) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) cell argument276 argument278 history274) =
+      some (cell, argument276, argument278, history274) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (tower 1) q
+  let tailCell := app (app s (app B q)) cell
+  let run := b06BqCellLadderRunData q cell seed depth argument history
+  let continuation270 := app seed tailCell
+  let argument272 := app cell continuation270
+  let history272 := app (app q tailCell) continuation270 :: run.1 :: run.2
+  let computed274 := app (app q continuation270) argument272
+  let history274 := argument272 :: computed274 :: history272
+  let argument276 := app (app (tower 0) q) tailCell
+  let argument278 := app (app (app B s) tailCell) argument276
+  have hLadder := b06NestedTaggedDispatch_bq_cell_ladder_n_six_contractions
+    q cell seed argument history depth
+  have hSeed := b06NestedTaggedDispatch_step268_to_step278
+    cell run.1 run.2
+  constructor
+  · have hpath := loStepsExact_trans hLadder.1 hSeed.1
+    simpa [q, seed, tailCell, run, continuation270, argument272,
+      history272, computed274, history274, argument276, argument278,
+      b06CellNest, b06BqCellLadderRunData, tower, b06TaggedCallInput,
+      B, applyLOArguments, List.append_assoc] using hpath
+  · simpa [q, seed, tailCell, run, continuation270, argument272,
+      history272, computed274, history274, argument276, argument278,
+      b06CellNest, b06BqCellLadderRunData, tower, b06TaggedCallInput,
+      B, applyLOArguments, List.append_assoc] using hSeed.2
 
 /-- A `T₀ q tailCell` tag exposes the stored B,B,q,tailCell prefix in two
 contractions, retaining the remaining call fields in history order. -/
@@ -9427,11 +9528,13 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step234_to_step242
 #print axioms b06NestedTaggedDispatch_step242_to_step244
 #print axioms b06NestedTaggedDispatch_step244_to_step250
+#print axioms b06NestedTaggedDispatch_bq_cell_ladder_n_six_contractions
 #print axioms b06NestedTaggedDispatch_step244_to_step268
 #print axioms b06NestedTaggedDispatch_step268_to_step272
 #print axioms b06NestedTaggedDispatch_step272_to_step274
 #print axioms b06NestedTaggedDispatch_step274_to_step278
 #print axioms b06NestedTaggedDispatch_step268_to_step278
+#print axioms b06NestedTaggedDispatch_bq_cell_ladder_n_to_step278
 #print axioms b06NestedTaggedDispatch_T0_tag_two_contractions
 #print axioms b06NestedTaggedDispatch_step278_to_step282
 #print axioms b06NestedTaggedDispatch_step278_to_step288

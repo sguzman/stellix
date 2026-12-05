@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 arbitrary-depth Bq ladder and bounded continuation through step 452 — 2026-12-05
+
+Added `b06NestedTaggedDispatch_bq_cell_ladder_n_six_contractions`, an exact
+`6*n` strict-LO proof for peeling any finite Bq-tagged stored-cell nest, and
+`b06NestedTaggedDispatch_bq_cell_ladder_n_to_step278`, its exact `6*n+10`
+composition through the tower-one seed route. Both audit to
+`[propext, Quot.sound]`. The complete pinned Lean 4.33.1 module compiled
+locally without `sorryAx` or `trustCompiler`.
+
+The cached Rust replay extends the step-364 orbit by 88 strict-LO contractions
+through step 452. It confirms the step-364 raw term and decoded state;
+intermediate decoded tags include `c178`, `t`, `c94`, `b_term`, and `arg16`,
+and history length grows from 171 to 210. The bounded trace does not prove an
+infinite orbit. Evidence and reproduction command:
+`search/results/b06-step364-tail-to-452-2026-12-05.txt`.
+
+A proposed same-frame `12*n+82` composition failed exact state alignment and
+was removed. No cycle or depth-raising macro theorem is claimed. Next formalize
+the concrete step-364-to-452 frame transition, track exact cell depth and
+history growth, and test whether that family composes inductively. Frontier15
+remains closed.
+
 ### B06 arbitrary finite-depth cell ladder through step 234; concrete trace to 364 — 2026-12-05
 
 Generalized the six-contraction cell return to a natural-number depth. The

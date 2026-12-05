@@ -1,0 +1,27 @@
+B06 bounded strict-LO continuation from step 364
+Date: 2026-12-05
+
+Reproduction command (pinned local Nix shell; Rust build cache reused):
+
+    nix develop .#search -c bash -c 'set -o pipefail; cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace --b06-step364-tail-window 2>&1 | rg "^b06_step364_(tail|route_endpoint)"'
+
+The executable verified `raw_term=true` and `decoded=true` at the step-364
+route endpoint, then advanced the predetermined strict leftmost-outermost
+orbit for 88 further contractions, reporting every even step through 452.
+History length grew from 171 at step 364 to 210 at step 452. The decoded tag
+sequence in the readback windows includes `c178` at 374, `t` at 380, `c94` at
+386, `b_term` at 392, `arg16` at 398, and the next `S`-headed seed route at
+step 420. At 452 the term is still in a nested continuation; this trace does
+not itself prove a recurrence or an infinite orbit.
+
+Formal local results supporting this trace are the arbitrary-depth six-step
+Bq-cell ladder and the composition through the step-278 seed route in
+`B06ArchiveDispatch.lean`. Pinned Lean 4.33.1 compiled that full module with
+exit 0. The two new theorem audits are `[propext, Quot.sound]`; the build log
+contains no `sorryAx` or `trustCompiler`.
+
+Exploratory composition note: a proposed same-frame `12n+82` theorem did not
+typecheck and was removed. State matching showed the downstream route's
+continuation does not line up with the proposed return ladder. No same-depth
+cycle, depth-raising macro theorem, infinite orbit, machine semantics, or
+universality claim is established by this checkpoint.
