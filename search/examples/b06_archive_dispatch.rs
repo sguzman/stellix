@@ -4776,6 +4776,52 @@ fn archive_relay_distinct_payload_probe() {
     );
 }
 
+/// Continue the retained zero-boundary history endpoint under strict LO.
+/// This is deliberately a follow-on probe: previous checks stopped exactly
+/// at the four-step `B payload` endpoint.
+fn archive_zero_history_follow_on_probe() {
+    for (label, payload) in [("S", Expr::S), ("B", b())] {
+        let q = app(b(), payload.clone());
+        let seed = app(tower(1), q.clone());
+        let tail = apply(q.clone(), [app(b(), q.clone()), seed.clone()]);
+        let event = apply(q.clone(), [seed.clone(), tail.clone()]);
+        let middle = app(app(tower(0), q), tail.clone());
+        let copied_middle = app(app(payload, tail.clone()), middle.clone());
+        let endpoint = apply(
+            app(app(app(tail, middle), copied_middle), event),
+            [Expr::Var(77)],
+        );
+        let marker_start = occurrences(&endpoint, 77);
+        let mut current = endpoint;
+        let start_leaves = leaves(&current);
+        let start_spine = spine_arity(&current);
+        let mut addresses = Vec::new();
+        let mut max_spine = start_spine;
+        let mut max_leaves = start_leaves;
+        let mut normal = false;
+        for _ in 0..32 {
+            let Some((next, address)) = lo_step_with_address(&current) else {
+                normal = true;
+                break;
+            };
+            addresses.push(address);
+            current = next;
+            max_spine = max_spine.max(spine_arity(&current));
+            max_leaves = max_leaves.max(leaves(&current));
+        }
+        println!(
+            "archive_zero_history_follow_on\tpayload={label}\tsteps={}\tnormal={normal}\tall_redexes_below_left={}\tfirst_address={}\tstart_spine={start_spine}\tend_spine={}\tmax_spine={max_spine}\tstart_leaves={start_leaves}\tend_leaves={}\tmax_leaves={max_leaves}\tmarker_start={}\tmarker_end={}",
+            addresses.len(),
+            addresses.iter().all(|address| address.starts_with('L')),
+            addresses.first().map_or("none", String::as_str),
+            spine_arity(&current),
+            leaves(&current),
+            marker_start,
+            occurrences(&current, 77),
+        );
+    }
+}
+
 fn main() {
     if std::env::args().any(|arg| arg == "--three-state-dispatch-synthesis-only") {
         b06_three_state_dispatch_synthesis_probe();
@@ -4827,6 +4873,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-relay-distinct-payloads-only") {
         archive_relay_distinct_payload_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-zero-history-follow-on-only") {
+        archive_zero_history_follow_on_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--full-trace-zero-positive-observer-synthesis-only") {

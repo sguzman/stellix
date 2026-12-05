@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 zero-history endpoint — next strict-LO segment — 2026-12-04
+
+Added and ran `--archive-zero-history-follow-on-only` in the pinned local
+Rust shell. Starting at the exact four-step endpoint from
+`archiveActive_zero_endpoint_BP_four_lo`, with caller suffix `[Var 77]`, both
+payloads `S` and `B` remain reducible through 32 further strict-LO steps. All
+selected redex addresses begin with `L`; the marker remains once. The outer
+spine arity grows from 8 to 18 (maximum 19); leaf counts finish at 711 and 692
+from starts 121 and 141. This suggests continued activity in the retained
+history, not a decoded next configuration or a proof of unbounded growth.
+The experiment makes the closure gap concrete: these outputs need a grammar
+and decoder before they can count as repeated machine dispatch. Reproduce:
+
+```sh
+nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-history-follow-on-only
+```
+
+The first attempt inside the sandbox failed before Cargo because it could not
+reach the active Lix socket; the same command succeeded outside the sandbox.
+Next formalize the exact first successor and search for a decoder-bearing
+configuration grammar. No Frontier15.
+
 ### B06 payload preservation — second active tower-pair dispatch — 2026-12-04
 
 Formalized named zero and positive endpoints for `archiveActive` and proved

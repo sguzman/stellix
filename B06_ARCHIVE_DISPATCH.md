@@ -1223,3 +1223,29 @@ continues the `B P` endpoint. The next task is to define a
 history-expanded configuration grammar containing these exact terms, then
 test its closure and control/payload decoder under the following dispatch
 with arbitrary suffixes. No Frontier15.
+
+## Zero-history endpoint follow-on — bounded strict-LO probe — 2026-12-04
+
+The exact endpoint of `archiveActive_zero_endpoint_BP_four_lo` is
+`(((tail middle) copiedMiddle) event)` before the caller suffix. A new focused
+Rust probe appends one inert marker `Var 77` and follows the next 32 strict-LO
+steps for payloads `S` and `B`. Both traces remain reducible at step 32; every
+selected redex address begins with `L`, so the marker remains exactly once.
+The initial outer spine arity is 8 and the final arity is 18 (maximum 19).
+Leaf counts go from 121 to 711 for `S` and 141 to 692 for `B`.
+
+This is a bounded replay, not a theorem of divergence, an unbounded-growth
+claim, or a machine transition. In particular, the experiment supplies no
+decoder that turns any later term into `(control, payload, history)`. It shows
+why simply treating the retained zero endpoint as a fresh `archiveActive`
+configuration is not justified: its next activity must first be parsed and
+proved to re-enter a specified grammar.
+
+Reproduce the probe in the pinned local environment:
+
+```sh
+nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-history-follow-on-only
+```
+
+Next formalize the exact first LO successor of this endpoint and test a
+history-expanded grammar with an explicit decoder. No Frontier15.

@@ -1,5 +1,25 @@
 # Literature watch — 2026-12-03
 
+## Follow-on public research spot-check — 2026-12-04
+
+Rechecked the active Forage409/cstrawberry discussion and the public
+Forage409 repository while working on B06 history closure. The thread's
+November 28 reply attributes the protected-frame/generator-opening approach
+in Forage409's selected-path sections to cstrawberry Appendix C.4, and points
+to exact checkpoint readback plus an unrestricted set-valued result with
+shortcuts. These are useful proof-audit leads, but the thread and repository
+are author-controlled sources; I did not independently replay their Lean or
+verify challenge acceptance. This is not a newly independent construction
+from those already tracked here. The current B06 question remains distinct:
+whether native LO evolution from our retained-history endpoint re-enters a
+configuration grammar with a decoder, without a tree-walking selector.
+
+The focused search found no new independent work beyond that discussion.
+The bounded B06 follow-on trace recorded in the campaign ledger does not
+change the status of these external claims or resolve the intrinsic question.
+
+Sources: [Forage409 discussion and reply](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry construction overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html).
+
 ## B06 stable-observer milestone and public research refresh — 2026-12-04
 
 A fresh public search surfaced the November 26/28 Forage409 v2 announcement
