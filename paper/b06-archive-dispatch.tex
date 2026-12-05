@@ -971,11 +971,23 @@ further contractions have a uniform Lean proof. The first two expose the
 stored $(Bq,b)$ pair, the Bq tag dispatch relays the argument, and the final
 two contractions split the $((Aq)c)$ spine. The result is
 \[
- C(S,B S,c,(Aq)c;H)\longrightarrow_{m LO}^{6}
+ C(S,B S,c,(Aq)c;H)\longrightarrow_{\rm LO}^{6}
  C(S,q,Bq,c; b((Aq)c)::(q((Aq)c))(b((Aq)c))::((B S)c)((Aq)c)::H).
 \]
 The concrete Rust route matches this readback at step 114 with 59 history
 entries. These lemmas describe local transitions under explicit spine shapes;
 they do not prove an infinite recurrence or universal computation.
+
+From the exact step-114 state, four existing two-contraction rules and a new
+nested-tag split compose to step 122. Put $r=q(Bq)c$,
+$t=(qc)r$, and $v=br$. The endpoint is
+\[
+ C(S,q,Bq,c;H_{114})\longrightarrow_{\rm LO}^{8}
+ C(Bq,(BS)(Bq),c,v;(qr)(br)::t::H_{114}).
+\]
+Lean proves this segment uniformly in the stored cell argument $b$ and history
+$H_{114}$ (with $q=B(BS)$); Rust matches the concrete readback with 61 history
+entries. This is a finite route segment plus a local grammar rule, not an
+inductive orbit theorem.
 
 \end{document}

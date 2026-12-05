@@ -1,0 +1,43 @@
+# B06 nested-tag readback from contraction 114 through 122 — 2026-12-05
+
+## Lean segment
+
+For fixed `q = B(B S)` and `cell = S(B q)b`, the exact step-114 state has
+readback `(q,B q,cell;H)`. Four existing two-contraction rules compose with a
+new uniform nested-tag theorem to give
+
+```text
+argument116 = q (B q) cell
+argument118 = (q cell) argument116
+continuation120 = b argument116
+history122 = (q argument116) continuation120 :: argument118 :: H
+
+C(S,q,Bq,cell;H)
+  ->LO^8 C(Bq,(B S)(B q),cell,continuation120;history122)
+```
+
+The new theorem
+`b06NestedTaggedDispatch_nested_q_cell_two_contractions` formalizes the
+`q(Bq)c` spine split. The composed
+`b06NestedTaggedDispatch_archived_seed_step114_to_step122` theorem reuses the
+Bq payload/tag and stored-cell lemmas. New declarations audit
+`[propext, Quot.sound]`; the full pinned Lean module compiles without errors,
+`sorryAx`, or `trustCompiler`. Log:
+`/tmp/lemora-b06-122-lean.log`.
+
+## Rust cross-check
+
+The focused Rust replay asserts exact raw terms and decoded fields at steps 116,
+118, 120, and 122. History remains 59 through step 120, then grows to 61 at
+step 122; the parsed tuple is `((B S)(B q), cell, continuation120, history122)`.
+The pinned command exited 0; output:
+`/tmp/lemora-b06-122-rust.log`.
+
+## Scope and next step
+
+This is a composable finite continuation of the concrete seed path plus a
+uniform local tag rule. It is not a general orbit grammar, machine semantics,
+halting detector, or universality proof. Next derive the exact successor of the
+step-122 Bq-tagged state and determine whether the new continuation admits a
+uniform symbolic family. Keep the work restricted to this route; Frontier 15
+remains closed.
