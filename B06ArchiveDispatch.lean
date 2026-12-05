@@ -7501,6 +7501,271 @@ theorem b06NestedTaggedDispatch_step170_to_step186
       argument176, history178, c178, e178, payload186, argument186,
       b06TaggedCallInput, B, applyLOArguments, List.append_assoc] using h186.2
 
+/-- A six-contraction cell-spine return that is uniform in the payload,
+history, and the two successive stored cells. It peels one `S(Bq)` layer
+from the call continuation while retaining the fixed tail cell. -/
+theorem b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
+    (q cell tailCell argument : Tpl) (history : List Tpl) :
+    let cellTag := app (app s (app B q)) cell
+    let tail := app (app s (app B q)) tailCell
+    let continuation := app cellTag tail
+    let firstHistory := app (app q continuation) argument :: history
+    let continuedCell := app cell tail
+    let argumentNext := app tailCell continuedCell
+    let historyNext := app (app q tail) continuedCell ::
+      argument :: firstHistory
+    LOStepsExact 6
+      (b06TaggedCallInput s q continuation argument history)
+      (b06TaggedCallInput s q continuedCell argumentNext historyNext) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q continuedCell argumentNext historyNext) =
+      some (q, continuedCell, argumentNext, historyNext) := by
+  dsimp only
+  let cellTag := app (app s (app B q)) cell
+  let tail := app (app s (app B q)) tailCell
+  let continuation := app cellTag tail
+  let firstHistory := app (app q continuation) argument :: history
+  let continuedCell := app cell tail
+  let argumentNext := app tailCell continuedCell
+  let historyNext := app (app q tail) continuedCell ::
+    argument :: firstHistory
+  have h₁ := b06NestedTaggedDispatch_continuation_three_arg_spine_two_contractions
+    q (app B q) cell tail continuation argument history
+    (by simp [spineHead, continuation, cellTag, tail, B])
+    (by simp [spineArgs, continuation, cellTag, tail, B, List.append_assoc])
+  have h₂ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q cell tail argument firstHistory
+  have h₃ := b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions
+    q tailCell (app q tail) (app cell tail) argument firstHistory
+  constructor
+  · simpa [cellTag, tail, continuation, firstHistory, continuedCell,
+      argumentNext, historyNext, b06TaggedCallInput, B,
+      applyLOArguments, List.append_assoc] using
+      loStepsExact_trans h₁.1 (loStepsExact_trans h₂.1 h₃.1)
+  · simpa [cellTag, tail, continuation, firstHistory, continuedCell,
+      argumentNext, historyNext, b06TaggedCallInput, B,
+      applyLOArguments, List.append_assoc] using h₃.2
+
+/-- A tower-one continuation starts a second exact readback ladder after the
+cell sequence in `b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions`
+has reached its seed. The eight-step rule is uniform in the tail cell,
+caller argument, and history. -/
+theorem b06NestedTaggedDispatch_step210_to_step218
+    (tailCell argument : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let seed := app (app B (tower 0)) q
+    let inner := app (app s (app B q)) tailCell
+    let continuation := app seed inner
+    let computed := app (app (tower 0) q) inner
+    let firstHistory := argument :: app (app q continuation) argument :: history
+    let nextArgument := app (app (app B s) inner) computed
+    LOStepsExact 8
+      (b06TaggedCallInput s q continuation argument history)
+      (b06TaggedCallInput computed (app q computed)
+        (app tailCell computed) nextArgument firstHistory) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput computed (app q computed)
+        (app tailCell computed) nextArgument firstHistory) =
+      some (app q computed, app tailCell computed, nextArgument, firstHistory) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let inner := app (app s (app B q)) tailCell
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let firstHistory := argument :: app (app q continuation) argument :: history
+  let nextArgument := app (app (app B s) inner) computed
+  have h₁ := b06NestedTaggedDispatch_towerOne_continuation_two_contractions
+    q inner argument history
+  have h₂ := b06NestedTaggedDispatch_B_BS_control_two_contractions
+    inner firstHistory
+  have h₃ := b06NestedTaggedDispatch_S_control_seed_recurrence
+    (app B s) q tailCell computed firstHistory
+  have h₄ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q tailCell computed nextArgument firstHistory
+  constructor
+  · simpa [q, seed, inner, continuation, computed, firstHistory,
+      nextArgument, b06TaggedCallInput, B, applyLOArguments,
+      List.append_assoc] using
+      loStepsExact_trans h₁.1
+        (loStepsExact_trans h₂.1 (loStepsExact_trans h₃.1 h₄.1))
+  · simpa [q, seed, inner, continuation, computed, firstHistory,
+      nextArgument, b06TaggedCallInput, B, applyLOArguments,
+      List.append_assoc] using h₄.2
+
+/-- The step-218 `T₀` tag opens to the archived nested-q cell, then composes
+the Bq recurrence, stored-cell readback, and archive-spine split. This gives
+a uniform sixteen-contraction route to a new S-headed state. -/
+theorem b06NestedTaggedDispatch_step218_to_step234
+    (tailCell argument : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let inner := app (app s (app B q)) tailCell
+    let seed := app (app B (tower 0)) q
+    let continuation := app seed inner
+    let computed := app (app (tower 0) q) inner
+    let argument218 := app (app (app B s) inner) computed
+    let history218 := argument :: app (app q continuation) argument :: history
+    let payload218 := app q computed
+    let continuation218 := app tailCell computed
+    let history220 := continuation218 ::
+      app payload218 continuation218 :: argument218 :: history218
+    let argument222 := app (app q (app B q)) inner
+    let argument224 := app (app q inner) argument222
+    let p := app (app B s) (app B q)
+    let argument228 := app tailCell argument222
+    let history228 :=
+      app (app q argument222) argument228 :: argument224 :: history220
+    let history232 :=
+      app (app q inner) (app p inner) ::
+        argument228 :: history228
+    let argument234 := app tailCell (app p inner)
+    let history234 :=
+      argument234 :: app (app q (app p inner)) argument234 :: history232
+    LOStepsExact 16
+      (b06TaggedCallInput computed payload218 continuation218
+        argument218 history218)
+      (b06TaggedCallInput s s (app B q) inner history234) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s s (app B q) inner history234) =
+      some (s, app B q, inner, history234) := by
+  dsimp only
+  let q := app B (app B s)
+  let inner := app (app s (app B q)) tailCell
+  let seed := app (app B (tower 0)) q
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let argument218 := app (app (app B s) inner) computed
+  let history218 := argument :: app (app q continuation) argument :: history
+  let payload218 := app q computed
+  let continuation218 := app tailCell computed
+  let history220 := continuation218 ::
+    app payload218 continuation218 :: argument218 :: history218
+  let argument222 := app (app q (app B q)) inner
+  let argument224 := app (app q inner) argument222
+  let p := app (app B s) (app B q)
+  let argument228 := app tailCell argument222
+  let history228 :=
+    app (app q argument222) argument228 :: argument224 :: history220
+  let history232 :=
+    app (app q inner) (app p inner) ::
+      argument228 :: history228
+  let argument234 := app tailCell (app p inner)
+  let history234 :=
+    argument234 :: app (app q (app p inner)) argument234 :: history232
+  have h₁ := b06NestedTaggedDispatch_Aq_cell_tag_two_contractions
+    q inner payload218 continuation218 argument218 history218
+  have h₂ := b06NestedTaggedDispatch_Bq_spine_recurrence
+    q inner history220
+  have h₃ := b06NestedTaggedDispatch_S_control_seed_recurrence
+    q q tailCell argument222 history220
+  have h₄ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q tailCell argument222 argument224 history220
+  have h₅ := b06NestedTaggedDispatch_nested_q_cell_two_contractions
+    inner (app q argument222) argument228 argument224 history220
+  have h₆ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q (app (app B s) (app B q)) inner argument228 history228
+  have h₇ := b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions
+    q tailCell (app q inner) (app p inner) argument228 history228
+  have h₈ := b06NestedTaggedDispatch_archive_spine_two_contractions
+    q inner argument234 history232
+  have h₈' :
+      LOStepsExact 2
+        (b06TaggedCallInput s q (app p inner)
+          (app tailCell (app p inner))
+          (app (app q inner) (app p inner) ::
+            argument228 :: history228))
+        (b06TaggedCallInput s s (app B q) inner history234) := by
+    simpa [history232, argument234] using h₈.1
+  constructor
+  · simpa [q, inner, seed, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
+      List.append_assoc] using
+      loStepsExact_trans h₁.1
+        (loStepsExact_trans h₂.1
+          (loStepsExact_trans h₃.1
+            (loStepsExact_trans h₄.1
+              (loStepsExact_trans h₅.1
+                (loStepsExact_trans h₆.1
+                  (loStepsExact_trans h₇.1 h₈'))))))
+  · simpa [q, inner, seed, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
+      List.append_assoc] using h₈.2
+
+/-- Compose the second ladder's two segments into one exact 24-contraction
+route from a tower-one continuation to the S-headed step-234 state. -/
+theorem b06NestedTaggedDispatch_step210_to_step234
+    (tailCell argument : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let inner := app (app s (app B q)) tailCell
+    let seed := app (app B (tower 0)) q
+    let continuation := app seed inner
+    let computed := app (app (tower 0) q) inner
+    let argument218 := app (app (app B s) inner) computed
+    let history218 := argument :: app (app q continuation) argument :: history
+    let payload218 := app q computed
+    let continuation218 := app tailCell computed
+    let history220 := continuation218 ::
+      app payload218 continuation218 :: argument218 :: history218
+    let argument222 := app (app q (app B q)) inner
+    let argument224 := app (app q inner) argument222
+    let p := app (app B s) (app B q)
+    let argument228 := app tailCell argument222
+    let history228 := app (app q argument222) argument228 ::
+      argument224 :: history220
+    let history232 := app (app q inner) (app p inner) ::
+      argument228 :: history228
+    let argument234 := app tailCell (app p inner)
+    let history234 := argument234 ::
+      app (app q (app p inner)) argument234 :: history232
+    LOStepsExact 24
+      (b06TaggedCallInput s q continuation argument history)
+      (b06TaggedCallInput s s (app B q) inner history234) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s s (app B q) inner history234) =
+      some (s, app B q, inner, history234) := by
+  dsimp only
+  let q := app B (app B s)
+  let inner := app (app s (app B q)) tailCell
+  let seed := app (app B (tower 0)) q
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let argument218 := app (app (app B s) inner) computed
+  let history218 := argument :: app (app q continuation) argument :: history
+  let payload218 := app q computed
+  let continuation218 := app tailCell computed
+  let history220 := continuation218 ::
+    app payload218 continuation218 :: argument218 :: history218
+  let argument222 := app (app q (app B q)) inner
+  let argument224 := app (app q inner) argument222
+  let p := app (app B s) (app B q)
+  let argument228 := app tailCell argument222
+  let history228 := app (app q argument222) argument228 ::
+    argument224 :: history220
+  let history232 := app (app q inner) (app p inner) ::
+    argument228 :: history228
+  let argument234 := app tailCell (app p inner)
+  let history234 := argument234 ::
+    app (app q (app p inner)) argument234 :: history232
+  have h₁ := b06NestedTaggedDispatch_step210_to_step218
+    tailCell argument history
+  have h₂ := b06NestedTaggedDispatch_step218_to_step234
+    tailCell argument history
+  constructor
+  · simpa [q, inner, seed, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
+      List.append_assoc] using loStepsExact_trans h₁.1 h₂.1
+  · simpa [q, inner, seed, continuation, computed, argument218,
+      history218, payload218, continuation218, history220, argument222,
+      argument224, p, argument228, history228, history232, argument234,
+      history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
+      List.append_assoc] using h₂.2
+
 /-- The output tree in the wrapped-payload case is syntactically a new B06
 call state, before making any reduction claim. -/
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call
@@ -7851,6 +8116,10 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step158_to_step164
 #print axioms b06NestedTaggedDispatch_Bq_cell_return_six_contractions
 #print axioms b06NestedTaggedDispatch_step170_to_step186
+#print axioms b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions
+#print axioms b06NestedTaggedDispatch_step210_to_step218
+#print axioms b06NestedTaggedDispatch_step218_to_step234
+#print axioms b06NestedTaggedDispatch_step210_to_step234
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

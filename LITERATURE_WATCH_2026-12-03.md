@@ -607,3 +607,29 @@ the distinction between controlled selected-path claims and the intrinsic
 fixed-LO B06 route; it supplies no new B06 transition rule.
 
 Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [official challenge guidelines](https://www.combinatorprize.org/), [Vatan 2026 revised paper](https://arxiv.org/abs/2210.12893).
+
+## Focused source check during B06 step-186/210 cell-ladder work — 2026-12-05
+
+The current cstrawberry article makes the selected-path construction more
+explicit: one fixed finite root-restarted tree walker chooses a legal S-redex
+on each invocation, while its navigation address can grow with the tree. Its
+authors report that the accompanying paper and verification record formalize
+the compiler, controller, readers, and halting correspondence. The Forage409
+v2 thread independently describes a separate construction, reports its
+submission to the Wolfram challenge, and discusses overlap in protected
+frames and cell-opening techniques. These are author reports; neither suite
+was independently rebuilt here. The official challenge page still says
+submissions are open until a satisfactory solution, with no adjudication
+listed.
+
+This clarifies the scope boundary for B06: the current work fixes deterministic
+leftmost-outermost reduction and proves local exact readbacks, rather than
+designing a selector for each computation. The generic six-step cell ladder
+reaches its seed at step 210; a separate eight-step Lean composition reaches
+218, and a widened-parser Rust trace continues through 234. These are local
+readback results and finite diagnostic evidence, not a new universality
+construction or a general orbit invariant. Continue testing for a closed
+strict-LO family; do not replicate the externally controlled tree-walking
+architecture without a specific mathematical gap to address.
+
+Sources: [cstrawberry companion article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Forage409 v2 discussion and author replies](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).

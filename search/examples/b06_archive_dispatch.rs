@@ -4979,6 +4979,8 @@ fn archive_wrapped_payload_reentry_probe() {
     let reentry_through_fifth_only = std::env::args().any(|arg| {
         arg == "--b06-reentry-through-fifth-only" || arg == "--b06-fourth-reentry-only"
     });
+    let trace_step210_successor = std::env::args()
+        .any(|arg| arg == "--b06-step210-successor-trace");
     let trace_tag_shapes = std::env::args().any(|arg| arg == "--archive-wrapped-payload-tag-shape-only");
     for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
         let payload = app(b(), x.clone());
@@ -6831,6 +6833,115 @@ fn archive_wrapped_payload_reentry_probe() {
             );
             assert_eq!(one_hundred_eighty_six_probe, exact_step186, "step-186 raw term must match the stored-spine macro");
             println!("archive_wrapped_payload_step186\\tdecoded=true\\thistory_len={}", history186.len());
+            let mut cell_ladder_state = one_hundred_eighty_six_probe.clone();
+            let mut ladder_cell = c94.clone();
+            let mut ladder_history = history186.clone();
+            let mut ladder_argument = argument186.clone();
+            for (next_cell, endpoint) in [
+                (b_term.clone(), 192usize),
+                (arg16.clone(), 198usize),
+                (u.clone(), 204usize),
+                (seed.clone(), 210usize),
+            ] {
+                let continuation = app(ladder_cell.clone(), c178.clone());
+                let first_history = [app(app(q.clone(), continuation.clone()), ladder_argument.clone())]
+                    .into_iter().chain(ladder_history.clone()).collect::<Vec<_>>();
+                let mut intermediate = cell_ladder_state.clone();
+                for _ in 0..2 {
+                    intermediate = lo_step(&intermediate).expect("cell ladder first readback");
+                }
+                assert_eq!(
+                    decode_b06_call_input_any_tag(&intermediate),
+                    Some((next_cell.clone(), c178.clone(), ladder_argument.clone(), first_history.clone())),
+                    "cell ladder Bq exposure",
+                );
+                let exact_first = apply(
+                    Expr::S,
+                    [app(b(), q.clone()), next_cell.clone(), c178.clone(), ladder_argument.clone()]
+                        .into_iter().chain(first_history.clone()),
+                );
+                assert_eq!(intermediate, exact_first, "cell ladder first readback raw term");
+
+                let payload_at_tail = app(q.clone(), c178.clone());
+                let continued_cell = app(next_cell.clone(), c178.clone());
+                let mut recurrence = intermediate;
+                for _ in 0..2 {
+                    recurrence = lo_step(&recurrence).expect("cell ladder Bq recurrence");
+                }
+                assert_eq!(
+                    decode_b06_call_input_any_tag(&recurrence),
+                    Some((payload_at_tail.clone(), continued_cell.clone(), ladder_argument.clone(), first_history.clone())),
+                    "cell ladder Bq recurrence",
+                );
+                let exact_recurrence = apply(
+                    Expr::S,
+                    [c178.clone(), payload_at_tail, continued_cell.clone(), ladder_argument.clone()]
+                        .into_iter().chain(first_history.clone()),
+                );
+                assert_eq!(recurrence, exact_recurrence, "cell ladder recurrence raw term");
+
+                let next_argument = app(argument130.clone(), continued_cell.clone());
+                let next_history: Vec<Expr> = [
+                    app(app(q.clone(), c178.clone()), continued_cell.clone()),
+                    ladder_argument.clone(),
+                ].into_iter().chain(first_history.clone()).collect();
+                let mut returned = recurrence;
+                for _ in 0..2 {
+                    returned = lo_step(&returned).expect("cell ladder stored-cell return");
+                }
+                let decoded_return = decode_b06_call_input_any_tag(&returned).unwrap();
+                println!("ladder_endpoint={endpoint}\\tfield_matches={}/{}/{}/{}\\tactual_history_len={}",
+                    decoded_return.0 == q,
+                    decoded_return.1 == continued_cell,
+                    decoded_return.2 == next_argument,
+                    decoded_return.3 == next_history,
+                    decoded_return.3.len());
+                assert_eq!(
+                    Some(decoded_return),
+                    Some((q.clone(), continued_cell.clone(), next_argument.clone(), next_history.clone())),
+                    "cell ladder six-step return",
+                );
+                let exact_return = apply(
+                    Expr::S,
+                    [Expr::S, q.clone(), continued_cell.clone(), next_argument.clone()]
+                        .into_iter().chain(next_history.clone()),
+                );
+                assert_eq!(returned, exact_return, "cell ladder return raw term");
+                println!("archive_wrapped_payload_step{endpoint}\\tdecoded=true\\thistory_len={}", next_history.len());
+                cell_ladder_state = returned;
+                ladder_cell = next_cell;
+                ladder_argument = next_argument;
+                ladder_history = next_history;
+            }
+            if trace_step210_successor {
+                let labels = [
+                    ("q", &q), ("c178", &c178), ("t", &argument130),
+                    ("c94", &c94), ("b_term", &b_term), ("arg16", &arg16),
+                    ("u", &u), ("seed", &seed),
+                ];
+                let mut successor = cell_ladder_state.clone();
+                for offset in 1..=24 {
+                    successor = lo_step(&successor)
+                        .expect("step-210 successor remains reducible");
+                    let spine_arity = spine_arguments(&successor).len();
+                    let decoded = decode_b06_call_input_any_tag(&successor)
+                        .map(|(tag, continuation, argument, history)| format!(
+                            "tag={};continuation={};argument={};history={}",
+                            pretty_labeled(&tag, &labels, 5),
+                            pretty_labeled(&continuation, &labels, 5),
+                            pretty_labeled(&argument, &labels, 5),
+                            history.len(),
+                        ))
+                        .unwrap_or_else(|| "not-a-widened-B06-call".to_string());
+                    println!(
+                        "b06_step210_successor\tstep={}\tspine_arity={}\t{}\tshape={}",
+                        210 + offset,
+                        spine_arity,
+                        decoded,
+                        pretty_labeled(&successor, &labels, 6),
+                    );
+                }
+            }
             println!("archive_wrapped_payload_step106\tdecoded={}\tfields={:?}", step106.is_some(), step106.as_ref().map(|(payload, continuation, argument, history)| (
                 pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
                 pretty_labeled(continuation, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),

@@ -2,7 +2,52 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest wrapped-payload readbacks — 2026-12-05
+## Latest second readback ladder through step 234 — 2026-12-05
+
+The six-step stored-cell ladder reaches its seed at step 210. From the exact
+step-210 shape with continuation `T_1(q) inner`, existing tower-one, fixed
+`B(BS)` control, stored `S(Bq)` continuation, and `Bq` tag rules compose into
+the uniform theorem `b06NestedTaggedDispatch_step210_to_step218`. It proves
+eight strict-LO contractions for arbitrary tail cell, caller argument, and
+history. It audits `[propext, Quot.sound]`; the full pinned Lean module
+compiled without errors, `sorryAx`, or `trustCompiler`.
+
+The eight-step theorem to 218 composes with a uniform sixteen-step theorem
+from 218 to 234, giving `b06NestedTaggedDispatch_step210_to_step234`, a single
+Lean-verified 24-contraction route uniform in tail cell, caller argument, and
+history. On the concrete route history grows from 101 to 112 entries. The
+Rust probe prints widened S-headed parser fields at each intermediate
+contraction; this parser accepts any S-headed spine with at least four
+arguments, so those diagnostics do not establish a closed grammar. Evidence:
+`search/results/b06-210-234-second-ladder-2026-12-05.txt`.
+
+This extends only a finite selected path and a uniform local theorem. It is
+not an inductive orbit, machine instruction, or universality proof. Next
+derive a symbolic successor from step 234. Frontier15 remains closed.
+
+## Prior cell-ladder replay through step 210 — 2026-12-05
+
+From the exact step-186 S-seed state, Lean proves the reusable theorem
+`b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions`. For arbitrary
+payload, history, and successive stored cells, it replaces continuation
+`((S(Bq))cell)((S(Bq))tailCell)` with `cell((S(Bq))tailCell)` in six
+leftmost-outermost contractions, updates the argument, and prepends three
+history terms. The theorem audits `[propext, Quot.sound]`, and the full
+pinned Lean module compiles without `sorryAx` or `trustCompiler`.
+
+The focused Rust replay applies this shape four times with the concrete cells
+`c94 -> b_term -> arg16 -> u -> seed`, holding `c178` fixed. Exact raw terms
+and decoded tuples match at steps 192, 198, 204, and 210; history grows from
+89 entries at 186 to 101 at 210. This is four empirical applications of the
+generic six-step rule, not a single Lean 24-step composition theorem. Evidence:
+`search/results/b06-186-210-cell-ladder-2026-12-05.txt`.
+
+The result remains a finite route with a uniform local macro. It proves no
+inductive orbit closure, machine instruction, or universality theorem. Next
+inspect the step-210 continuation/cell for another successor macro or a
+precise closure obstruction. Frontier15 remains closed.
+
+## Prior wrapped-payload readbacks through step 186 — 2026-12-05
 
 The concrete S-seed route now has Lean readbacks through contraction 186. From
 step 170, a 16-contraction composition performs an active-tag spine split,

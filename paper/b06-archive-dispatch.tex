@@ -1092,4 +1092,48 @@ This finite route composes several local macros but does not prove that the
 step-186 state belongs to an inductively closed orbit or implements a
 machine instruction.
 
+At step 186, the concrete continuation has the nested form
+$c_{178}=S(Bq)t$, with $t=S(Bq)c_{94}$. A uniform six-contraction theorem
+handles the more general pattern
+\[
+ C(S,q,((S(Bq))c)((S(Bq))d),a;H)
+ \longrightarrow_{\rm LO}^{6}
+ C(S,q,c((S(Bq))d),d(c((S(Bq))d));H'),
+\]
+where $H'$ prepends three computed terms to $H$. Its Lean audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. The focused Rust replay applies
+this local rule four times, with cells $c_{94},b_{\rm term},a_{16},u,$ and
+$\mathrm{seed}$, holding $c_{178}$ fixed. It matches the exact raw terms and
+decoded fields at steps 192, 198, 204, and 210; history lengths are 92, 95,
+98, and 101. The fourfold composition has not been packaged as one Lean
+24-step theorem. This remains a finite seed route and a uniform local rule,
+not an inductive orbit theorem or universality proof.
+
+At the step-210 seed, the continuation has the form $T_1(q)c_{178}$.
+The six-step cell ladder no longer applies, but four existing two-step
+readbacks compose. For $q=B(BS)$, $u=S(Bq)d$, and arbitrary caller argument
+$a$ and history $H$, let
+\[
+ f=(q(T_1(q)u))a,\quad H'=a::f::H,\quad
+ g=(T_0q)u,\quad a'=(BS)u g.
+\]
+Lean proves the uniform eight-step route
+\[
+ C(S,q,T_1(q)u,a;H)\longrightarrow_{\rm LO}^{8}
+ C(g,qg,dg,a';H').
+\]
+The theorem audits $[\mathrm{propext},\mathrm{Quot.sound}]$. In the concrete
+trace it reaches step 218, with history length 103. Eight further existing
+readbacks compose into a uniform sixteen-step Lean theorem, and hence a
+uniform 24-step theorem from the step-210 input to
+\[
+ C(S,q,T_1(q)u;a,H)\longrightarrow_{\rm LO}^{24}
+ C(S,S,Bq,u;H_{234}).
+\]
+The full theorem carries the exact history list; in the concrete case its
+length is 112 at step 234. The bounded Rust trace prints widened-parser
+fields at intermediate steps, but these are diagnostics rather than a closed
+state grammar. This finite route does not prove an orbit invariant or
+universality.
+
 \end{document}
