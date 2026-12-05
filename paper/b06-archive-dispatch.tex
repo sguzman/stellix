@@ -1153,4 +1153,32 @@ and decoded tuple, with history length 114 at step 242. Combined with the
 24-step result from step 210, this gives composable readbacks through 242.
 It remains a finite route, not an inductive orbit or universality proof.
 
+The step-244 state admits a second uniform cell-peeling rule. Write
+$t=S(Bq)c$ and $v'=S(Bq)v$. For arbitrary caller argument $a$ and history
+$H$, six contractions give
+\[
+ C(Bq,v',t,a;H)\longrightarrow_{\rm LO}^{6}
+ C(Bq,v,t,c(v't);H'),
+\]
+where
+\[
+ H'=(q(v't))(c(v't))::(qt)(v't)::a::H.
+\]
+The proof composes the Bq-tag recurrence, the S(Bq)-cell tag readback, and a
+three-argument continuation split. Its axiom audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$.
+
+Four instances compose into one exact 24-step Lean theorem. In the concrete
+route the stored cells are
+\[
+ c_{94}=S(Bq)b,\quad b=S(Bq)a_{16},\quad
+ a_{16}=S(Bq)u,\quad u=S(Bq)\mathit{seed}.
+\]
+Thus the selected trace peels
+$c_{94}\to b\to a_{16}\to u\to\mathit{seed}$ while retaining $t$ and
+prepending three history terms at each return. Rust checks the exact raw terms
+and complete decoded states at steps 244, 250, 256, 262, and 268; the final
+history has 127 entries. This finite chain is not an inductive orbit rule,
+machine instruction, or universality proof.
+
 \end{document}

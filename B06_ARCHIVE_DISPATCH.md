@@ -2,25 +2,32 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest successor readback through step 242 — 2026-12-05
+## Latest stored-cell readback through step 268 — 2026-12-05
 
-From the exact S-headed step-234 state
-`C(S,S,B control,S(B control)tailCell;H)`, the new theorem
-`b06NestedTaggedDispatch_step234_to_step242` proves eight exact
-leftmost-outermost contractions for arbitrary `control`, `tailCell`, and
-history. It composes a generic two-step S-spine split with the stored-seed,
-Bq-tag, and S(Bq)-cell rules. The audit is `[propext, Quot.sound]`; the full
-pinned Lean module compiles without errors, `sorryAx`, or `trustCompiler`.
+From the exact step-244 Bq-tagged state, the theorem
+`b06NestedTaggedDispatch_step244_to_step250` proves a uniform six-step peel
+when the payload is `S(Bq) storedCell` and the continuation is `S(Bq) cell`.
+It composes the Bq-tag recurrence, the stored S(Bq)-cell rule, and the
+three-argument continuation split. The transition preserves the caller
+argument and history suffix while prepending three explicit history terms.
+Its axiom audit is `[propext, Quot.sound]`.
 
-Rust asserts the exact decoded endpoint and raw step-242 term. In the concrete
-route, history grows from 112 to 114 entries. Together with the 24-step Lean
-composition from 210 to 234, this gives composable Lean readbacks through
-242. The wider intermediate parser trace is diagnostic only. Evidence:
-`search/results/b06-234-242-successor-2026-12-05.txt`.
+Four applications are packaged as the uniform 24-contraction theorem
+`b06NestedTaggedDispatch_step244_to_step268`. It peels
+`c94 -> b_term -> arg16 -> u -> seed` with fixed tail cell and arbitrary
+control, tail base, caller argument, and initial history. The composed theorem
+also audits `[propext, Quot.sound]`; the full pinned Lean module compiled with
+no errors, `sorryAx`, or `trustCompiler`.
 
-This is still a finite route with local uniform transitions; it proves no
-inductive orbit, machine instruction, or universality. Next inspect the exact
-step-242 continuation. Frontier15 remains closed.
+Rust asserts the complete decoded tuples and exact raw terms at steps 242,
+244, 250, 256, 262, and 268. The ladder histories have lengths 115, 118, 121,
+124, and 127. Evidence:
+`search/results/b06-244-268-cell-peel-2026-12-05.txt`.
+
+This is a finite selected route plus a uniform local macro and its finite
+composition. It proves no inductive orbit, machine instruction, or
+universality. Next inspect the exact step-268 continuation. Frontier15 remains
+closed.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 

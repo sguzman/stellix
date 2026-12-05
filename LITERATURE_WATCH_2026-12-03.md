@@ -17,6 +17,20 @@ controlled-universality claims remain as recorded below and in A00.
 
 Sources: [Vatan, *On Universality of the S Combinator*, revised 2026-03-22](https://arxiv.org/abs/2210.12893), [Waldmann, *The Combinator S*](https://doi.org/10.1006/inco.2000.2874).
 
+## Supplemental spot check — 2026-12-05
+
+A focused primary-source search during the step-268 readback work surfaced no
+new independent S-only universality result. The opened Vatan revision is dated
+March 22, 2026 and states its non-definability result for a combinator that
+reduces `Σ x` to `x`; Wolfram's 2021 overview frames ongoing computation as a
+possible route. Neither source addresses this fixed B06 strict-LO trace with
+retained history. The previous distinction between extensional
+combinator-definability, selected-controller simulation, and our route-specific
+orbit question remains unchanged.
+
+Sources: [Vatan, revised 2026-03-22](https://arxiv.org/abs/2210.12893),
+[Wolfram, *Combinators: A Centennial View*](https://arxiv.org/abs/2103.12811).
+
 ## A00/A01 resume gate — 2026-12-05
 
 Reopened the official challenge page and the existing primary-source reports.

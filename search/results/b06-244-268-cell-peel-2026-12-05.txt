@@ -1,0 +1,83 @@
+B06 step-244 to step-268 stored-cell peel
+Date: 2026-12-05
+
+Claim
+=====
+
+The theorem `b06NestedTaggedDispatch_step244_to_step250` gives a uniform
+six-contraction transition. For arbitrary q, tail base c, stored cell v,
+argument a, and history H, define
+
+  t  = S (B q) c
+  v' = S (B q) v
+
+Then
+
+  C (B q) v' t a;H
+    ->LO^6
+  C (B q) v t (c (v' t));
+    (q (v' t)) (c (v' t)) :: (q t) (v' t) :: a :: H.
+
+The theorem composes `b06NestedTaggedDispatch_Bq_tag_recurrence`,
+`b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions`, and
+`b06NestedTaggedDispatch_continuation_three_arg_spine_two_contractions`.
+Its kernel axiom audit is `[propext, Quot.sound]`.
+
+The uniform fourfold composition
+`b06NestedTaggedDispatch_step244_to_step268` peels the concrete nested cells
+
+  c94 = S(Bq) b_term
+  b_term = S(Bq) arg16
+  arg16 = S(Bq) u
+  u = S(Bq) seed
+
+while keeping the same tail cell and arbitrary initial argument/history. It
+has 24 exact LO contractions, prepends 12 history terms, and audits
+`[propext, Quot.sound]`.
+
+Lean verification
+=================
+
+Pinned Lean: 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6.
+The full `B06ArchiveDispatch.lean` module compiled in the pinned Nix/Lake
+environment. The full output had no errors, `sorryAx`, or `trustCompiler`;
+both theorem audits above contain only `[propext, Quot.sound]`.
+
+Command (the Lake environment is extended with the local B06 module directory):
+
+  nix develop -c bash -c 'cd .workspace/formal-conjectures; lake env bash -c "export LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:\$LEAN_PATH; lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean"'
+
+The linked worktree reused the existing pinned Lean toolchain and shared Lake
+cache; no new Lean toolchain installation was needed.
+
+The updated manuscript also built with the pinned `.#paper` shell using
+`pdflatex -halt-on-error -interaction=nonstopmode`; output was a nine-page PDF
+at `/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
+
+Concrete Rust verification
+==========================
+
+Command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Exit status: 0. The focused replay asserts both the complete decoded tuple and
+the exact raw term at steps 242, 244, 250, 256, 262, and 268. The corresponding
+history lengths are 114, 115, 118, 121, 124, and 127. Output markers:
+
+  b06_step242_exact decoded=true raw_term=true history_len=114
+  b06_step244_exact decoded=true raw_term=true history_len=115
+  b06_step250_exact decoded=true raw_term=true history_len=118
+  b06_step256_exact decoded=true raw_term=true history_len=121
+  b06_step262_exact decoded=true raw_term=true history_len=124
+  b06_step268_exact decoded=true raw_term=true history_len=127
+
+Limitations and next step
+=========================
+
+This is a finite selected route plus a uniform local macro and a finite
+fourfold composition. Intermediate per-contraction widened-parser output is
+diagnostic only. No inductive orbit grammar, machine semantics, conditional
+instruction, halting observer, or universality result follows. Next inspect
+the exact step-268 continuation for a successor rule or a structural blocker.
+Frontier15 remains closed.
