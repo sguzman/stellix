@@ -6962,6 +6962,72 @@ theorem b06NestedTaggedDispatch_archived_seed_step114_to_step122
   · simpa [q, cell, argument116, argument118, continuation120,
       history122, b06TaggedCallInput] using h₄.2
 
+/-- A Bq tag over a stored `S(Bq)b` continuation composes the generic Bq
+relay and cell-tag recurrence into a four-contraction readback. -/
+theorem b06NestedTaggedDispatch_Bq_stored_cell_four_contractions
+    (q b payload argument : Tpl) (history : List Tpl) :
+    let cell := app (app s (app B q)) b
+    let continuationNext := app payload cell
+    let historyNext := app (app q cell) continuationNext :: argument :: history
+    LOStepsExact 4
+      (b06TaggedCallInput (app B q) payload cell argument history)
+      (b06TaggedCallInput s q continuationNext (app b continuationNext)
+        historyNext) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q continuationNext (app b continuationNext)
+        historyNext) =
+      some (q, continuationNext, app b continuationNext, historyNext) := by
+  dsimp only
+  let cell := app (app s (app B q)) b
+  let continuationNext := app payload cell
+  let historyNext := app (app q cell) continuationNext :: argument :: history
+  have h₁ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q payload cell argument history
+  have h₂ := b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions
+    q b (app q cell) continuationNext argument history
+  constructor
+  · simpa [cell, continuationNext, historyNext] using
+      loStepsExact_trans h₁.1 h₂.1
+  · simpa [cell, continuationNext, historyNext] using h₂.2
+
+/-- When the Bq relay leaves continuation `(B S)(B q)c`, its exposed
+`S S (B q)c` spine composes with the four-step cell macro to reach step 128. -/
+theorem b06NestedTaggedDispatch_Bq_stored_cell_continuation_six_contractions
+    (q b argument : Tpl) (history : List Tpl) :
+    let cell := app (app s (app B q)) b
+    let payload := app (app B s) (app B q)
+    let continuation := app payload cell
+    let nextArgument := app b continuation
+    let historyMiddle := app (app q cell) continuation :: argument :: history
+    let historyNext := nextArgument ::
+      app (app q continuation) nextArgument :: historyMiddle
+    LOStepsExact 6
+      (b06TaggedCallInput (app B q) payload cell argument history)
+      (b06TaggedCallInput s s (app B q) cell historyNext) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s s (app B q) cell historyNext) =
+      some (s, app B q, cell, historyNext) := by
+  dsimp only
+  let cell := app (app s (app B q)) b
+  let payload := app (app B s) (app B q)
+  let continuation := app payload cell
+  let nextArgument := app b continuation
+  let historyMiddle := app (app q cell) continuation :: argument :: history
+  let historyNext := nextArgument ::
+    app (app q continuation) nextArgument :: historyMiddle
+  have h₄ := b06NestedTaggedDispatch_Bq_stored_cell_four_contractions
+    q b payload argument history
+  have h₂ := b06NestedTaggedDispatch_continuation_four_arg_spine_two_contractions
+    q cell continuation nextArgument historyMiddle
+    (by simp [spineHead, continuation, payload, cell, B])
+    (by simp [spineArgs, continuation, payload, cell, B,
+      List.append_assoc])
+  constructor
+  · simpa [cell, payload, continuation, nextArgument, historyMiddle,
+      historyNext] using loStepsExact_trans h₄.1 h₂.1
+  · simpa [cell, payload, continuation, nextArgument, historyMiddle,
+      historyNext] using h₂.2
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -7327,6 +7393,8 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_archived_seed_step108_to_step114
 #print axioms b06NestedTaggedDispatch_nested_q_cell_two_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_step114_to_step122
+#print axioms b06NestedTaggedDispatch_Bq_stored_cell_four_contractions
+#print axioms b06NestedTaggedDispatch_Bq_stored_cell_continuation_six_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

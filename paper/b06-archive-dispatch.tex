@@ -990,4 +990,16 @@ $H_{114}$ (with $q=B(BS)$); Rust matches the concrete readback with 61 history
 entries. This is a finite route segment plus a local grammar rule, not an
 inductive orbit theorem.
 
+From the step-122 Bq-tagged state with payload $(BS)(Bq)$ and continuation
+$c=S(Bq)b$, the stored-cell four-step macro is followed by the
+$S S (Bq)c$ continuation-spine rule. This gives six further contractions.
+Writing $u=((BS)(Bq))c$, the exact endpoint is
+\[
+ C(Bq,(BS)(Bq),c,a;H_{122})\longrightarrow_{\rm LO}^{6}
+ C(S,S,Bq,c; b u::(q u)(b u)::(q c)u::a::H_{122}).
+\]
+The Rust replay matches this readback at step 128 with 65 history entries.
+This proves another local segment; whether the resulting tag and retained
+suffix form a general family remains open.
+
 \end{document}

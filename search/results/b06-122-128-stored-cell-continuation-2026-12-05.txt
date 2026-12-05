@@ -1,0 +1,26 @@
+# B06 stored-cell continuation from contraction 122 through 128 — 2026-12-05
+
+## Lean segment
+
+The step-122 state has tag `B q`, payload `(B S)(B q)`, and continuation
+`cell = S(B q)b`. The four-contraction theorem
+`b06NestedTaggedDispatch_Bq_stored_cell_four_contractions` exposes the cell
+and relays the payload. Its result has continuation `((B S)(B q))cell`, whose
+spine is `[S,S,B q,cell]`. The existing continuation-spine theorem then gives
+an exact two-step readback, yielding a uniform six-contraction theorem through
+step 128. New declarations audit `[propext, Quot.sound]`; the full pinned Lean
+module compiles without errors, `sorryAx`, or `trustCompiler`. Log:
+`/tmp/lemora-b06-128-lean.log`.
+
+## Rust cross-check
+
+The focused Rust replay checks exact raw terms and decoded fields at steps 124,
+126, and 128. History has 63 entries at step 126 and 65 at step 128. The
+pinned run exited 0; output: `/tmp/lemora-b06-128-rust.log`.
+
+## Scope and next step
+
+This is a composable local segment along the current finite seed route. It does
+not prove the continuation repeats, define machine instructions, or establish
+universality. Next inspect the step-128 readback and derive a symbolic
+successor/history rule or a precise obstruction. Frontier 15 remains closed.
