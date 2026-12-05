@@ -1085,9 +1085,141 @@ closed-term history-sensitive divergence plus a bounded branch detector,
 not a machine or universality proof. The precise source comparison is in
 `LITERATURE_WATCH_2026-12-03.md`.
 
+## Synthesized stable zero-positive readout — 2026-12-04
+
+The fork observer does not transfer to the archive dispatcher. A second
+exhaustive search covered all 59,049 three-state tables on the exact `F0`
+continuation and `F0` suffix, using the zero callback and positive levels
+`0..4` and all 33 states of each 32-step LO trace. It found 906 tables whose
+state is constant along each branch and different between zero and every
+tested positive level. The first table has `S` state 0 and row-major table
+`[2,0,1,1,0,1,0,0,0]`; call it the stable table below.
+
+The selected table passed an expanded Rust replay for positive levels
+`0..128`, each with 32 LO steps, for each suffix list `[]`, `[F0]`, `[F1]`,
+`[S]`, and `[F0,F1]`, always with continuation `F0`: 645 branch traces all
+preserved distinct constant states. The values vary with suffix. For those
+five suffixes, respectively, zero states are `2,0,0,0,2` and positive states
+are `0,1,2,2,1`. Thus this table does not define one accepting-state set that
+works uniformly across arbitrary caller suffixes. A broader finite check at
+continuations `S`, `B`, and `F0..F8`, the same five suffixes, and levels
+`0..4` found stable separation on 25/275 branch traces, all at continuation
+`F0`. This is a context-specific selector primitive, not a uniform zero
+test, machine instruction, or universality result.
+
+Lean formalizes the table as `b06StableDispatchObserver`. The theorem
+`b06StableDispatchObserver_boundary_samples` verifies the exact boundary
+states through level 128 for all five suffix lists, with axiom audit
+`[propext, Classical.choice, Quot.sound]`. Theorems
+`b06StablePositiveResume_first_lo` and `b06StableZeroResume_first_lo` prove
+the first LO contraction of each branch; the suffix-lifted versions prove
+these remain LO steps for every finite caller suffix. The two core-step
+audits are `[propext]`; both suffix-lifted audits are
+`[propext, Quot.sound]`. The finite theorem
+`b06StableDispatchObserver_first_step_suffix_samples` verifies exact observer
+values after that step for levels through 128 and the five suffix lists; its
+audit is `[propext, Classical.choice, Quot.sound]`. The full 32-step stability
+extension remains Rust evidence, not a Lean theorem.
+
+Reproduce the release probes with:
+
+```sh
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --full-trace-zero-positive-observer-synthesis-only
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --stable-candidate-trace-only
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --dispatch-candidate-positive-growth-only
+```
+
+Next prove observer stability over the full selected macro for arbitrary
+payload levels and quantify the carried suffix; then check whether the output
+returns to a representable next dispatcher configuration. Do not extrapolate
+from the fixed `F0` continuation. No Frontier15.
+
 Recompile the Lean module in the pinned local environment (the existing pinned
 Mathlib checkout is reused):
 
 ```sh
-nix develop -c bash -c 'cd /home/sguzman/Code/Math/open-math-agents/.oma/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$lake_path" lean --root=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator -o /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.olean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean'
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.olean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean'
 ```
+
+## Caller-suffix counterexample and observer-family refinement — 2026-12-04
+
+The selected table `[2,0,1,1,0,1,0,0,0]` has a direct suffix collision.
+For `A = S B B`, its observer state is 1, so both prior boundary states 2
+(zero) and 0 (positive) map to 0 after appending `A`. Lean theorem
+`b06StableObserver_A_suffix_collision` proves both values for every positive
+level `k`; its audit is `[propext, Classical.choice, Quot.sound]`. The pinned
+Lean 4.33.1 module compile exits 0, and the compile log has no `sorryAx` or
+`trustCompiler`. Rust reports 0/129 stable separators under this suffix for
+the 32-step traces.
+
+A bounded replacement synthesis over all 59,049 three-state bottom-up
+observers found 90 tables stable and separating on the 33 snapshots for zero
+and positive levels `0..4` across six suffixes: empty, `[F0]`, `[F1]`, `[S]`,
+`[F0,F1]`, and `[A]`. The first table
+`[1,0,0,1,2,2,0,0,0]` extended to levels `0..128` and retained stable
+separation on all 129 positive levels for each of those six suffixes. It
+collides stably at all 129 levels with `[S,S]`. Including `[S,S]` in the
+bounded synthesis leaves 60 candidates; this does not show that the wider
+three-state class is exhausted.
+
+We also tested a structural sufficient condition for arbitrary finite suffix
+preservation. Compute reachable observer states from the S-state and hole
+state 0 under the table, then require each reachable right-argument action to
+be injective on that reachable set. Exhausting all 59,049 tables yields 9,981
+tables satisfying suffix injectivity, of which 7,653 keep constant states on
+all six bare 32-step traces (zero and levels `0..4`); none separates zero from
+all five positive traces. This is an exact finite Rust classification, not a
+Lean theorem or an obstruction beyond the stated three-state observer class
+and trace family. The old and replacement tables are not S-algebra models.
+
+Reproduce the new searches with:
+
+```sh
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --cross-suffix-stable-observer-synthesis-only
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --cross-suffix-candidate-growth-only
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --injective-context-observer-synthesis-only
+```
+
+Park this finite observer subroute. The next B06 task is to track two distinct
+relayed payloads through a second active tower-pair dispatch, with arbitrary
+caller suffixes retained, and check whether control and payload return to a
+representable dispatcher configuration. None of these observer results
+establishes a machine or universality. No Frontier15.
+
+## Payload-injective second dispatch — 2026-12-04
+
+The observer subroute did not yield a suffix-uniform 3-state readout, so B06
+returned to its data-preservation objective. Named the positive endpoint as
+`archiveActivePositiveIteratorNext k payload` and the zero endpoint as
+`archiveActiveZeroIteratorNext payload`. These match the endpoints in
+`archiveActive_positive_iterator_suffix_lo` and
+`archiveActive_zero_iterator_suffix_lo`, which give the selected LO paths for
+arbitrary payloads and arbitrary finite suffixes.
+
+The endpoints are injective in the payload. In particular,
+`applyLOArguments_suffix_left_injective` strips a common caller suffix by
+constructor injectivity, and the zero and positive endpoint maps each have
+explicit injectivity theorems. All five new declarations audit with no axioms.
+Therefore two distinct payload terms cannot become the same endpoint after a
+second dispatch, even with a common arbitrary suffix. This proves data
+retention at this macro boundary; it does not show that a payload controls the
+next branch or that the result belongs to a closed machine configuration
+grammar.
+
+The focused Rust replay used payloads `S` and `B`, controls 0 through 3, and
+suffixes `[Var 7]`, `[Var 7, Var 8]`, and `[F1, Var 9]`. Its 12 paired cases
+matched the exact 5-step zero or 2-step positive endpoints, remained distinct
+between payloads, and retained each marker once. Reproduce with:
+
+```sh
+nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-relay-distinct-payloads-only
+```
+
+The relay-generated payload is already covered by
+`archiveActive_positive_frame_second_dispatch_lo`; the selected path continues
+for 20 more steps in `archiveActive_positive_frame_two_endpoint_shifts_lo`,
+retaining its generated history, and `archiveActive_zero_endpoint_BP_four_lo`
+continues the `B P` endpoint. The next task is to define a
+history-expanded configuration grammar containing these exact terms, then
+test its closure and control/payload decoder under the following dispatch
+with arbitrary suffixes. No Frontier15.

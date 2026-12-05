@@ -4,7 +4,7 @@
 //! T_n (S x) (T_(n+1) (S x)). The A02 selector then gives a distinct
 //! zero/positive head residual under strict leftmost-outermost reduction.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
 enum Expr {
@@ -15,6 +15,8 @@ enum Expr {
 
 const B06_THREE_STATE_SELECTED_TABLE: [u8; 9] = [1, 0, 2, 2, 1, 1, 2, 0, 2];
 const B06_THREE_STATE_DISPATCH_TABLE: [u8; 9] = [2, 1, 1, 1, 0, 0, 0, 0, 0];
+const B06_THREE_STATE_STABLE_DISPATCH_TABLE: [u8; 9] = [2, 0, 1, 1, 0, 1, 0, 0, 0];
+const B06_THREE_STATE_CONTEXT_STABLE_TABLE: [u8; 9] = [1, 0, 0, 1, 2, 2, 0, 0, 0];
 
 #[derive(Clone, Copy)]
 enum ObserverNode {
@@ -261,6 +263,33 @@ fn lo_step_with_address(term: &Expr) -> Option<(Expr, String)> {
     }
     lo_step_with_address(right)
         .map(|(next_right, address)| (app((**left).clone(), next_right), format!("R{address}")))
+}
+
+fn redex_arguments_at<'a>(term: &'a Expr, address: &str) -> Option<(&'a Expr, &'a Expr, &'a Expr)> {
+    let mut redex = term;
+    for direction in address.chars() {
+        let Expr::App(left, right) = redex else {
+            return None;
+        };
+        redex = match direction {
+            'L' => left,
+            'R' => right,
+            _ => return None,
+        };
+    }
+    let Expr::App(function, z) = redex else {
+        return None;
+    };
+    let Expr::App(function, y) = function.as_ref() else {
+        return None;
+    };
+    let Expr::App(head, x) = function.as_ref() else {
+        return None;
+    };
+    if **head != Expr::S {
+        return None;
+    }
+    Some((x, y, z))
 }
 
 fn leaves(term: &Expr) -> usize {
@@ -1354,6 +1383,702 @@ fn b06_dispatch_resumed_transition_probe() {
             );
         }
     }
+}
+
+fn b06_stable_first_step_observer_synthesis_probe() {
+    let continuation = archive_frame(0);
+    let suffix = archive_frame(0);
+    let zero_start = app(expected_zero_callback(continuation.clone()), suffix.clone());
+    let positive_start = app(expected_positive(0, continuation), suffix);
+    let zero_next = lo_step(&zero_start).expect("zero LO successor");
+    let positive_next = lo_step(&positive_start).expect("positive LO successor");
+    let samples = [&zero_start, &zero_next, &positive_start, &positive_next].map(|term| {
+        let mut nodes = Vec::new();
+        let root = observer_postorder(term, &mut nodes);
+        (nodes, root)
+    });
+
+    let mut states = Vec::new();
+    let mut stable_separators = Vec::new();
+    let mut zero_stable_tables = 0usize;
+    let mut positive_stable_tables = 0usize;
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let values: [u8; 4] = std::array::from_fn(|index| {
+                observer_eval_postorder(
+                    &samples[index].0,
+                    samples[index].1,
+                    s_state,
+                    &table,
+                    &mut states,
+                )
+            });
+            let zero_stable = values[0] == values[1];
+            let positive_stable = values[2] == values[3];
+            zero_stable_tables += usize::from(zero_stable);
+            positive_stable_tables += usize::from(positive_stable);
+            if zero_stable && positive_stable && values[0] != values[2] {
+                stable_separators.push((s_state, table, values));
+            }
+        }
+    }
+    println!(
+        "stable_first_step_observer_synthesis\tclass_size={}	zero_stable_tables={zero_stable_tables}	positive_stable_tables={positive_stable_tables}	stable_separators={}	first={:?}	continuation=F0	suffix=F0",
+        3usize.pow(10),
+        stable_separators.len(),
+        stable_separators.first(),
+    );
+}
+
+fn b06_stable_candidate_trace_probe() {
+    let mut contexts = vec![("S".to_string(), Expr::S), ("B".to_string(), b())];
+    for level in 0..=8 {
+        contexts.push((format!("F{level}"), archive_frame(level)));
+    }
+    let suffixes = [
+        ("bare", vec![]),
+        ("F0", vec![archive_frame(0)]),
+        ("F1", vec![archive_frame(1)]),
+        ("S", vec![Expr::S]),
+        ("F0_F1", vec![archive_frame(0), archive_frame(1)]),
+        // A = S (S S) (S S) has observer state 1 and collapses the
+        // boundary distinction between zero-state 2 and positive-state 0.
+        ("A", vec![apply(Expr::S, [b(), b()])]),
+    ];
+    let mut stable_separating_traces = 0usize;
+    let mut total_traces = 0usize;
+    for (context_name, continuation) in contexts {
+        for (suffix_name, suffix) in &suffixes {
+            let zero = expected_zero_callback(continuation.clone());
+            let zero = suffix.iter().cloned().fold(zero, app);
+            let mut zero_states = vec![observer_eval_expr(
+                &zero,
+                0,
+                &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+            )];
+            let mut zero_term = zero;
+            for _ in 0..32 {
+                let Some(next) = lo_step(&zero_term) else {
+                    break;
+                };
+                zero_term = next;
+                zero_states.push(observer_eval_expr(
+                    &zero_term,
+                    0,
+                    &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+                ));
+            }
+            for k in 0..=4 {
+                let positive = expected_positive(k, continuation.clone());
+                let positive = suffix.iter().cloned().fold(positive, app);
+                let mut positive_states = vec![observer_eval_expr(
+                    &positive,
+                    0,
+                    &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+                )];
+                let mut positive_term = positive;
+                for _ in 0..32 {
+                    let Some(next) = lo_step(&positive_term) else {
+                        break;
+                    };
+                    positive_term = next;
+                    positive_states.push(observer_eval_expr(
+                        &positive_term,
+                        0,
+                        &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+                    ));
+                }
+                let common = zero_states.len().min(positive_states.len());
+                let equal_at_each_time = (0..common)
+                    .filter(|&i| zero_states[i] != positive_states[i])
+                    .count();
+                let zero_stable = zero_states.iter().all(|&state| state == zero_states[0]);
+                let positive_stable = positive_states
+                    .iter()
+                    .all(|&state| state == positive_states[0]);
+                let separated = zero_states[0] != positive_states[0]
+                    && (0..common).all(|i| zero_states[i] != positive_states[i]);
+                total_traces += 1;
+                stable_separating_traces +=
+                    usize::from(zero_stable && positive_stable && separated && common == 33);
+                println!(
+                    "stable_candidate_trace\tcontinuation={context_name}\tsuffix={suffix_name}\tpositive_level={k}\tzero_start={}\tpositive_start={}\tzero_stable={zero_stable}\tpositive_stable={positive_stable}\tseparated_times={equal_at_each_time}/{common}",
+                    zero_states[0], positive_states[0],
+                );
+            }
+        }
+    }
+    println!(
+        "stable_candidate_trace_summary\tstable_separating_traces={stable_separating_traces}/{total_traces}\tcontexts=S,B,F0..F8\tsuffixes=bare,F0,F1,S,F0_F1\tpositive_levels=0..4\tsteps=32"
+    );
+}
+
+fn b06_dispatch_candidate_positive_growth_probe() {
+    let continuation = archive_frame(0);
+    let suffixes = [
+        ("bare", vec![]),
+        ("F0", vec![archive_frame(0)]),
+        ("F1", vec![archive_frame(1)]),
+        ("S", vec![Expr::S]),
+        ("F0_F1", vec![archive_frame(0), archive_frame(1)]),
+        ("A", vec![apply(Expr::S, [b(), b()])]),
+        ("S_S", vec![Expr::S, Expr::S]),
+    ];
+    let mut redex_triples = BTreeMap::<[u8; 3], usize>::new();
+    let mut local_observer_identity_failures = 0usize;
+    for (suffix_name, suffix) in suffixes {
+        let mut successful = 0usize;
+        let mut failures = Vec::new();
+        let mut positive_start_state_counts = [0usize; 3];
+        let mut zero_start_state = None;
+        for k in 0..=128 {
+            let zero = suffix
+                .iter()
+                .cloned()
+                .fold(expected_zero_callback(continuation.clone()), app);
+            let positive = suffix
+                .iter()
+                .cloned()
+                .fold(expected_positive(k, continuation.clone()), app);
+            let mut zero_states = vec![observer_eval_expr(
+                &zero,
+                0,
+                &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+            )];
+            let mut positive_states = vec![observer_eval_expr(
+                &positive,
+                0,
+                &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+            )];
+            positive_start_state_counts[usize::from(positive_states[0])] += 1;
+            let current_zero_state = zero_states[0];
+            if zero_start_state.is_some_and(|state| state != current_zero_state) {
+                failures.push(k);
+            }
+            zero_start_state = Some(current_zero_state);
+            let mut zero_term = zero;
+            let mut positive_term = positive;
+            for _ in 0..32 {
+                let (Some((z_next, z_address)), Some((p_next, p_address))) = (
+                    lo_step_with_address(&zero_term),
+                    lo_step_with_address(&positive_term),
+                ) else {
+                    break;
+                };
+                for (term, address) in [(&zero_term, z_address), (&positive_term, p_address)] {
+                    let (x, y, z) = redex_arguments_at(term, &address)
+                        .expect("the LO address points to an S redex");
+                    let states = [x, y, z].map(|arg| {
+                        observer_eval_expr(arg, 0, &B06_THREE_STATE_STABLE_DISPATCH_TABLE)
+                    });
+                    *redex_triples.entry(states).or_default() += 1;
+                    let table = &B06_THREE_STATE_STABLE_DISPATCH_TABLE;
+                    let app_state =
+                        |left: u8, right: u8| table[usize::from(left) * 3 + usize::from(right)];
+                    let before =
+                        app_state(app_state(app_state(0, states[0]), states[1]), states[2]);
+                    let after = app_state(
+                        app_state(states[0], states[2]),
+                        app_state(states[1], states[2]),
+                    );
+                    local_observer_identity_failures += usize::from(before != after);
+                }
+                zero_term = z_next;
+                positive_term = p_next;
+                zero_states.push(observer_eval_expr(
+                    &zero_term,
+                    0,
+                    &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+                ));
+                positive_states.push(observer_eval_expr(
+                    &positive_term,
+                    0,
+                    &B06_THREE_STATE_STABLE_DISPATCH_TABLE,
+                ));
+            }
+            let valid = zero_states.len() == 33
+                && positive_states.len() == 33
+                && zero_states.iter().all(|&state| state == zero_states[0])
+                && positive_states
+                    .iter()
+                    .all(|&state| state == positive_states[0])
+                && zero_states[0] != positive_states[0];
+            if valid {
+                successful += 1;
+            } else {
+                failures.push(k);
+            }
+        }
+        println!(
+            "dispatch_candidate_positive_growth\tsuffix={suffix_name}\tzero_start_state={zero_start_state:?}\tpositive_start_state_counts={positive_start_state_counts:?}\tstable_separating_levels={successful}/129\tfailure_levels={failures:?}\tframe=F0\tsteps=32"
+        );
+    }
+    println!(
+        "dispatch_candidate_redex_state_analysis\tunique_argument_state_triples={}\tlocal_observer_identity_failures={local_observer_identity_failures}\ttriple_counts={redex_triples:?}",
+        redex_triples.len(),
+    );
+}
+
+fn b06_full_trace_stable_observer_synthesis_probe() {
+    let continuation = archive_frame(0);
+    let suffix = archive_frame(0);
+    let mut branches = [
+        app(expected_zero_callback(continuation.clone()), suffix.clone()),
+        app(expected_positive(0, continuation), suffix),
+    ];
+    let mut snapshots: [Vec<Vec<ObserverNode>>; 2] = std::array::from_fn(|_| Vec::new());
+    let mut roots: [Vec<usize>; 2] = std::array::from_fn(|_| Vec::new());
+    for step in 0..=32 {
+        for branch in 0..2 {
+            let mut nodes = Vec::new();
+            let root = observer_postorder(&branches[branch], &mut nodes);
+            snapshots[branch].push(nodes);
+            roots[branch].push(root);
+        }
+        if step < 32 {
+            for branch in 0..2 {
+                branches[branch] = lo_step(&branches[branch])
+                    .expect("both selected LO traces continue through 32 steps");
+            }
+        }
+    }
+
+    let mut states = Vec::new();
+    let mut zero_stable_tables = 0usize;
+    let mut positive_stable_tables = 0usize;
+    let mut full_stable_separators = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let zero_state = observer_eval_postorder(
+                &snapshots[0][0],
+                roots[0][0],
+                s_state,
+                &table,
+                &mut states,
+            );
+            let zero_stable = (1..snapshots[0].len()).all(|index| {
+                observer_eval_postorder(
+                    &snapshots[0][index],
+                    roots[0][index],
+                    s_state,
+                    &table,
+                    &mut states,
+                ) == zero_state
+            });
+            let positive_state = observer_eval_postorder(
+                &snapshots[1][0],
+                roots[1][0],
+                s_state,
+                &table,
+                &mut states,
+            );
+            let positive_stable = (1..snapshots[1].len()).all(|index| {
+                observer_eval_postorder(
+                    &snapshots[1][index],
+                    roots[1][index],
+                    s_state,
+                    &table,
+                    &mut states,
+                ) == positive_state
+            });
+            zero_stable_tables += usize::from(zero_stable);
+            positive_stable_tables += usize::from(positive_stable);
+            if zero_stable && positive_stable && zero_state != positive_state {
+                full_stable_separators.push((s_state, table, zero_state, positive_state));
+            }
+        }
+    }
+    println!(
+        "full_trace_stable_observer_synthesis\tclass_size={}	steps=32	zero_stable_tables={zero_stable_tables}	positive_stable_tables={positive_stable_tables}	full_stable_separators={}	first={:?}	continuation=F0	suffix=F0",
+        3usize.pow(10),
+        full_stable_separators.len(),
+        full_stable_separators.first(),
+    );
+}
+
+fn b06_cross_suffix_stable_observer_synthesis_probe() {
+    let continuation = archive_frame(0);
+    let suffixes = [
+        ("bare", vec![]),
+        ("F0", vec![archive_frame(0)]),
+        ("F1", vec![archive_frame(1)]),
+        ("S", vec![Expr::S]),
+        ("F0_F1", vec![archive_frame(0), archive_frame(1)]),
+        ("A", vec![apply(Expr::S, [b(), b()])]),
+        ("S_S", vec![Expr::S, Expr::S]),
+    ];
+    let traces: Vec<Vec<Vec<(Vec<ObserverNode>, usize)>>> = suffixes
+        .iter()
+        .map(|(_, suffix)| {
+            let mut initial_terms = vec![suffix
+                .iter()
+                .cloned()
+                .fold(expected_zero_callback(continuation.clone()), app)];
+            for level in 0..=4 {
+                initial_terms.push(
+                    suffix
+                        .iter()
+                        .cloned()
+                        .fold(expected_positive(level, continuation.clone()), app),
+                );
+            }
+            initial_terms
+                .into_iter()
+                .map(|mut term| {
+                    let mut snapshots = Vec::new();
+                    for step in 0..=32 {
+                        let mut nodes = Vec::new();
+                        let root = observer_postorder(&term, &mut nodes);
+                        snapshots.push((nodes, root));
+                        if step < 32 {
+                            term =
+                                lo_step(&term).expect("cross-suffix trace continues for 32 steps");
+                        }
+                    }
+                    snapshots
+                })
+                .collect()
+        })
+        .collect();
+
+    let mut states = Vec::new();
+    let mut stable_tables = 0usize;
+    let mut joint_separators = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let mut stable = true;
+            let mut separated = true;
+            let mut endpoint_states = Vec::new();
+            for suffix_traces in &traces {
+                let endpoints: Vec<u8> = suffix_traces
+                    .iter()
+                    .map(|trace| {
+                        let (nodes, root) = &trace[0];
+                        observer_eval_postorder(nodes, *root, s_state, &table, &mut states)
+                    })
+                    .collect();
+                let zero_state = endpoints[0];
+                separated &= endpoints[1..].iter().all(|&state| state != zero_state);
+                endpoint_states.push(endpoints);
+                for trace in suffix_traces {
+                    let (nodes, root) = &trace[0];
+                    let initial =
+                        observer_eval_postorder(nodes, *root, s_state, &table, &mut states);
+                    stable &= trace[1..].iter().all(|(nodes, root)| {
+                        observer_eval_postorder(nodes, *root, s_state, &table, &mut states)
+                            == initial
+                    });
+                }
+            }
+            stable_tables += usize::from(stable);
+            if stable && separated {
+                joint_separators.push((s_state, table, endpoint_states));
+            }
+        }
+    }
+    println!(
+        "cross_suffix_stable_observer_synthesis\tclass_size={}\tsteps=32\tpositive_levels=0..4\tsuffixes=bare,F0,F1,S,F0_F1,A,S_S\tstable_tables={stable_tables}\tjoint_separators={}\tfirst={:?}",
+        3usize.pow(10),
+        joint_separators.len(),
+        joint_separators.first(),
+    );
+}
+
+fn b06_injective_context_observer_synthesis_probe() {
+    let continuation = archive_frame(0);
+    let mut initial_terms = vec![expected_zero_callback(continuation.clone())];
+    for level in 0..=4 {
+        initial_terms.push(expected_positive(level, continuation.clone()));
+    }
+    let traces: Vec<Vec<(Vec<ObserverNode>, usize)>> = initial_terms
+        .into_iter()
+        .map(|mut term| {
+            let mut snapshots = Vec::new();
+            for step in 0..=32 {
+                let mut nodes = Vec::new();
+                let root = observer_postorder(&term, &mut nodes);
+                snapshots.push((nodes, root));
+                if step < 32 {
+                    term = lo_step(&term).expect("core trace continues for 32 LO steps");
+                }
+            }
+            snapshots
+        })
+        .collect();
+
+    let mut states = Vec::new();
+    let mut suffix_injective_tables = 0usize;
+    let mut stable_tables = 0usize;
+    let mut separators = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            // Closed suffix arguments are generated from the S state and
+            // arbitrary hole state 0. Require every reachable right argument
+            // to act injectively on all reachable left states.
+            let mut reachable = [false; 3];
+            reachable[usize::from(s_state)] = true;
+            reachable[0] = true;
+            loop {
+                let previous = reachable;
+                for left in 0..3 {
+                    for right in 0..3 {
+                        if previous[left] && previous[right] {
+                            reachable[usize::from(table[left * 3 + right])] = true;
+                        }
+                    }
+                }
+                if reachable == previous {
+                    break;
+                }
+            }
+            let reachable_states: Vec<usize> = (0..3).filter(|&i| reachable[i]).collect();
+            let suffix_injective = reachable_states.iter().all(|&right| {
+                let mut image = [false; 3];
+                reachable_states.iter().all(|&left| {
+                    let output = usize::from(table[left * 3 + right]);
+                    let unique = !image[output];
+                    image[output] = true;
+                    unique
+                })
+            });
+            if !suffix_injective {
+                continue;
+            }
+            suffix_injective_tables += 1;
+            let initial_states: Vec<u8> = traces
+                .iter()
+                .map(|trace| {
+                    let (nodes, root) = &trace[0];
+                    observer_eval_postorder(nodes, *root, s_state, &table, &mut states)
+                })
+                .collect();
+            let stable = traces.iter().enumerate().all(|(trace_index, trace)| {
+                let initial = initial_states[trace_index];
+                trace[1..].iter().all(|(nodes, root)| {
+                    observer_eval_postorder(nodes, *root, s_state, &table, &mut states) == initial
+                })
+            });
+            let separated = initial_states[1..]
+                .iter()
+                .all(|&state| state != initial_states[0]);
+            stable_tables += usize::from(stable);
+            if stable && separated {
+                separators.push((s_state, table, initial_states));
+            }
+        }
+    }
+    println!(
+        "injective_context_observer_synthesis\tfull_class={}\tsuffix_injective_tables={suffix_injective_tables}\tpositive_levels=0..4\tsteps=32\tstable_tables={stable_tables}\tstable_separators={}\tfirst={:?}",
+        3usize.pow(10),
+        separators.len(),
+        separators.first(),
+    );
+}
+
+fn b06_cross_suffix_candidate_growth_probe() {
+    let continuation = archive_frame(0);
+    let suffixes = [
+        ("bare", vec![]),
+        ("F0", vec![archive_frame(0)]),
+        ("F1", vec![archive_frame(1)]),
+        ("S", vec![Expr::S]),
+        ("F0_F1", vec![archive_frame(0), archive_frame(1)]),
+        ("A", vec![apply(Expr::S, [b(), b()])]),
+        ("S_S", vec![Expr::S, Expr::S]),
+    ];
+    for (suffix_name, suffix) in suffixes {
+        let trace_states = |mut term: Expr| {
+            let mut values = Vec::new();
+            for step in 0..=32 {
+                values.push(observer_eval_expr(
+                    &term,
+                    0,
+                    &B06_THREE_STATE_CONTEXT_STABLE_TABLE,
+                ));
+                if step < 32 {
+                    term = lo_step(&term).expect("trace continues for 32 LO steps");
+                }
+            }
+            values
+        };
+        let zero_states = trace_states(
+            suffix
+                .iter()
+                .cloned()
+                .fold(expected_zero_callback(continuation.clone()), app),
+        );
+        let mut stable_separating = 0usize;
+        let mut stable_colliding = 0usize;
+        let mut unstable = Vec::new();
+        for k in 0..=128 {
+            let positive_states = trace_states(
+                suffix
+                    .iter()
+                    .cloned()
+                    .fold(expected_positive(k, continuation.clone()), app),
+            );
+            let zero_stable = zero_states.iter().all(|&state| state == zero_states[0]);
+            let positive_stable = positive_states
+                .iter()
+                .all(|&state| state == positive_states[0]);
+            if zero_stable && positive_stable {
+                if zero_states[0] == positive_states[0] {
+                    stable_colliding += 1;
+                } else {
+                    stable_separating += 1;
+                }
+            } else {
+                unstable.push(k);
+            }
+        }
+        println!(
+            "cross_suffix_candidate_growth\tsuffix={suffix_name}\tzero_states={zero_states:?}\tstable_separating={stable_separating}/129\tstable_colliding={stable_colliding}/129\tunstable_levels={unstable:?}\tsteps=32"
+        );
+    }
+}
+
+fn b06_full_trace_zero_positive_observer_synthesis_probe() {
+    let continuation = archive_frame(0);
+    let suffix = archive_frame(0);
+    let mut branch_terms = vec![app(
+        expected_zero_callback(continuation.clone()),
+        suffix.clone(),
+    )];
+    for k in 0..=4 {
+        branch_terms.push(app(
+            expected_positive(k, continuation.clone()),
+            suffix.clone(),
+        ));
+    }
+    let mut snapshots: Vec<Vec<Vec<ObserverNode>>> =
+        (0..branch_terms.len()).map(|_| Vec::new()).collect();
+    let mut roots: Vec<Vec<usize>> = (0..branch_terms.len()).map(|_| Vec::new()).collect();
+    for step in 0..=32 {
+        for branch in 0..branch_terms.len() {
+            let mut nodes = Vec::new();
+            let root = observer_postorder(&branch_terms[branch], &mut nodes);
+            snapshots[branch].push(nodes);
+            roots[branch].push(root);
+        }
+        if step < 32 {
+            for term in &mut branch_terms {
+                *term = lo_step(term).expect("all selected traces continue through step 32");
+            }
+        }
+    }
+
+    let mut states = Vec::new();
+    let mut first_step_decoders = 0usize;
+    let mut full_trace_decoders = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let zero_state = observer_eval_postorder(
+                &snapshots[0][0],
+                roots[0][0],
+                s_state,
+                &table,
+                &mut states,
+            );
+            let zero_next = observer_eval_postorder(
+                &snapshots[0][1],
+                roots[0][1],
+                s_state,
+                &table,
+                &mut states,
+            );
+            if zero_state != zero_next {
+                continue;
+            }
+            let mut positive_state = None;
+            let mut first_step_ok = true;
+            for branch in 1..snapshots.len() {
+                let initial = observer_eval_postorder(
+                    &snapshots[branch][0],
+                    roots[branch][0],
+                    s_state,
+                    &table,
+                    &mut states,
+                );
+                let next = observer_eval_postorder(
+                    &snapshots[branch][1],
+                    roots[branch][1],
+                    s_state,
+                    &table,
+                    &mut states,
+                );
+                if initial != next || initial == zero_state {
+                    first_step_ok = false;
+                    break;
+                }
+                if positive_state.is_some_and(|state| state != initial) {
+                    first_step_ok = false;
+                    break;
+                }
+                positive_state = Some(initial);
+            }
+            if !first_step_ok {
+                continue;
+            }
+            first_step_decoders += 1;
+            let zero_full = (2..snapshots[0].len()).all(|index| {
+                observer_eval_postorder(
+                    &snapshots[0][index],
+                    roots[0][index],
+                    s_state,
+                    &table,
+                    &mut states,
+                ) == zero_state
+            });
+            if !zero_full {
+                continue;
+            }
+            let positive_full = (1..snapshots.len()).all(|branch| {
+                (2..snapshots[branch].len()).all(|index| {
+                    observer_eval_postorder(
+                        &snapshots[branch][index],
+                        roots[branch][index],
+                        s_state,
+                        &table,
+                        &mut states,
+                    ) == positive_state.unwrap()
+                })
+            });
+            if positive_full {
+                full_trace_decoders.push((s_state, table, zero_state, positive_state.unwrap()));
+            }
+        }
+    }
+    println!(
+        "full_trace_zero_positive_observer_synthesis\tclass_size={}	steps=32	positive_levels=0..4	first_step_decoders={first_step_decoders}	full_trace_decoders={}	first={:?}	continuation=F0	suffix=F0",
+        3usize.pow(10),
+        full_trace_decoders.len(),
+        full_trace_decoders.first(),
+    );
 }
 
 fn reduce_exactly(mut term: Expr, steps: usize) -> Expr {
@@ -3998,6 +4723,59 @@ fn zero_cell_control_tree_probe() {
     );
 }
 
+fn archive_relay_distinct_payload_probe() {
+    let payloads = [("S", Expr::S), ("B", b())];
+    let suffixes = [
+        ("var", vec![Expr::Var(7)]),
+        ("two_vars", vec![Expr::Var(7), Expr::Var(8)]),
+        ("frame_var", vec![archive_frame(1), Expr::Var(9)]),
+    ];
+    let mut paired_cases = 0usize;
+    for control in 0..=3 {
+        for (suffix_name, suffix) in &suffixes {
+            let mut outputs = Vec::new();
+            for (payload_name, payload) in &payloads {
+                let (steps, next) = if control == 0 {
+                    let seed = app(tower(1), payload.clone());
+                    let tail = app(
+                        app(payload.clone(), app(b(), payload.clone())),
+                        seed.clone(),
+                    );
+                    let next = app(
+                        app(seed, tail.clone()),
+                        app(app(payload.clone(), app(tower(1), payload.clone())), tail),
+                    );
+                    (5, next)
+                } else {
+                    let seed = app(tower(control + 1), payload.clone());
+                    let predecessor = app(app(tower(control - 1), payload.clone()), seed.clone());
+                    (2, app(app(payload.clone(), seed), predecessor))
+                };
+                let actual = reduce_exactly(
+                    apply(archive_active(control, payload.clone()), suffix.clone()),
+                    steps,
+                );
+                let expected = apply(next, suffix.clone());
+                assert_eq!(actual, expected, "control={control} payload={payload_name}");
+                for marker in suffix {
+                    if let Expr::Var(index) = marker {
+                        assert_eq!(occurrences(&actual, *index), 1);
+                    }
+                }
+                outputs.push(actual);
+            }
+            assert_ne!(
+                outputs[0], outputs[1],
+                "distinct relayed payloads collapsed at control={control}, suffix={suffix_name}"
+            );
+            paired_cases += 1;
+        }
+    }
+    println!(
+        "archive_relay_distinct_payloads\tpaired_cases={paired_cases}\tpayloads=S,B\tcontrols=zero,positive-1..3\tsuffixes=var,two_vars,frame_var\tzero_steps=5\tpositive_steps=2\tpayload_outputs_distinct=true"
+    );
+}
+
 fn main() {
     if std::env::args().any(|arg| arg == "--three-state-dispatch-synthesis-only") {
         b06_three_state_dispatch_synthesis_probe();
@@ -4017,6 +4795,42 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--dispatch-resumed-transition-only") {
         b06_dispatch_resumed_transition_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--stable-first-step-observer-synthesis-only") {
+        b06_stable_first_step_observer_synthesis_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--stable-candidate-trace-only") {
+        b06_stable_candidate_trace_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--dispatch-candidate-positive-growth-only") {
+        b06_dispatch_candidate_positive_growth_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--full-trace-stable-observer-synthesis-only") {
+        b06_full_trace_stable_observer_synthesis_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--cross-suffix-stable-observer-synthesis-only") {
+        b06_cross_suffix_stable_observer_synthesis_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--cross-suffix-candidate-growth-only") {
+        b06_cross_suffix_candidate_growth_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--injective-context-observer-synthesis-only") {
+        b06_injective_context_observer_synthesis_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-relay-distinct-payloads-only") {
+        archive_relay_distinct_payload_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--full-trace-zero-positive-observer-synthesis-only") {
+        b06_full_trace_zero_positive_observer_synthesis_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--retained-zero-history-alternates-only") {

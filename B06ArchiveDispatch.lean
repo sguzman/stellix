@@ -874,6 +874,70 @@ theorem terminalPositiveMacroState_spine_arity (k : Nat) (x : Tpl)
   simp [terminalPositiveMacroCoreArgs, spineArgs, List.length_append,
     List.append_assoc]
 
+/-- The exact next state of a positive active tower-pair dispatch. -/
+def archiveActivePositiveIteratorNext (k : Nat) (payload : Tpl) : Tpl :=
+  app
+    (app payload (app (tower (k + 2)) payload))
+    (app (app (tower k) payload) (app (tower (k + 2)) payload))
+
+/-- The exact next state at the zero boundary of an active tower-pair dispatch. -/
+def archiveActiveZeroIteratorNext (payload : Tpl) : Tpl :=
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  app (app seed tail) (app (app payload seed) tail)
+
+theorem applyLOArguments_suffix_left_injective (left right : Tpl)
+    (suffix : List Tpl)
+    (h : applyLOArguments left suffix = applyLOArguments right suffix) :
+    left = right := by
+  induction suffix generalizing left right with
+  | nil => exact h
+  | cons argument rest ih =>
+      have h' :
+          applyLOArguments (app left argument) rest =
+            applyLOArguments (app right argument) rest := by
+        simpa [applyLOArguments] using h
+      exact (Tpl.app.inj (ih (app left argument) (app right argument) h')).1
+
+/-- The positive second-dispatch result retains the payload injectively. -/
+theorem archiveActivePositiveIteratorNext_injective (k : Nat)
+    {left right : Tpl}
+    (h : archiveActivePositiveIteratorNext k left =
+      archiveActivePositiveIteratorNext k right) :
+    left = right := by
+  exact (Tpl.app.inj (Tpl.app.inj h).1).1
+
+/-- The zero-boundary second-dispatch result also retains the payload
+injectively. -/
+theorem archiveActiveZeroIteratorNext_injective
+    {left right : Tpl}
+    (h : archiveActiveZeroIteratorNext left =
+      archiveActiveZeroIteratorNext right) :
+    left = right := by
+  have hRoot := Tpl.app.inj h
+  have hSeeds := Tpl.app.inj hRoot.1
+  exact (Tpl.app.inj hSeeds.1).2
+
+/-- Equal positive dispatch results after any common caller suffix imply equal
+payloads. -/
+theorem archiveActivePositiveIteratorNext_suffix_injective (k : Nat)
+    (suffix : List Tpl) {left right : Tpl}
+    (h : applyLOArguments (archiveActivePositiveIteratorNext k left) suffix =
+      applyLOArguments (archiveActivePositiveIteratorNext k right) suffix) :
+    left = right := by
+  apply archiveActivePositiveIteratorNext_injective k
+  exact applyLOArguments_suffix_left_injective _ _ suffix h
+
+/-- Equal zero-boundary dispatch results after any common caller suffix imply
+equal payloads. -/
+theorem archiveActiveZeroIteratorNext_suffix_injective (suffix : List Tpl)
+    {left right : Tpl}
+    (h : applyLOArguments (archiveActiveZeroIteratorNext left) suffix =
+      applyLOArguments (archiveActiveZeroIteratorNext right) suffix) :
+    left = right := by
+  apply archiveActiveZeroIteratorNext_injective
+  exact applyLOArguments_suffix_left_injective _ _ suffix h
+
 /-- The positive second counter iteration uses the relayed payload as its
 step and leaves every outer argument available after the recursive result. -/
 theorem archiveActive_positive_iterator_suffix_lo (k : Nat)
@@ -5239,6 +5303,276 @@ def b06DispatchObserver : Tpl → Fin 3
         (b06DispatchObserver left)
         (b06DispatchObserver right)
 
+/-- Three-state table `[2,0,1,1,0,1,0,0,0]`, synthesized to remain
+constant on the two selected 32-step dispatcher traces. -/
+def b06StableDispatchObserverApply (leftState rightState : Fin 3) : Fin 3 :=
+  if leftState.val == 0 then
+    if rightState.val == 0 then 2
+    else if rightState.val == 1 then 0 else 1
+  else if leftState.val == 1 then
+    if rightState.val == 1 then 0 else 1
+  else 0
+
+def b06StableDispatchObserver : Tpl → Fin 3
+  | .s => 0
+  | .hole _ => 0
+  | .app left right =>
+      b06StableDispatchObserverApply
+        (b06StableDispatchObserver left)
+        (b06StableDispatchObserver right)
+
+private theorem b06StableObserver_tower (n : Nat) :
+    b06StableDispatchObserver (tower n) = if n = 0 then 1 else 0 := by
+  cases n <;> simp [tower, B, b06StableDispatchObserver,
+    b06StableDispatchObserverApply, A]
+
+private theorem b06StableObserver_frame_zero :
+    b06StableDispatchObserver (archiveFrame 0) = 2 := by
+  decide
+
+private theorem b06StableObserver_frame_succ (n : Nat) :
+    b06StableDispatchObserver (archiveFrame (n + 1)) = 0 := by
+  simp [archiveFrame, b06StableObserver_tower, b06StableDispatchObserver,
+    b06StableDispatchObserverApply]
+
+/-- The synthesized three-state table collides on the zero and every
+positive dispatcher branch when the caller supplies suffix `A = S B B`.
+This exactly refutes suffix-uniform separation for this observer/context. -/
+theorem b06StableObserver_A_suffix_collision (k : Nat) :
+    b06StableDispatchObserver
+        (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0)) [A]) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archivePositiveResidual k (archiveFrame 0)) [A]) = 0 := by
+  constructor
+  · decide
+  · simp [applyLOArguments, archivePositiveResidual, archiveSeed,
+      b06StableObserver_tower, b06StableObserver_frame_zero,
+      b06StableDispatchObserver, b06StableDispatchObserverApply, A, B]
+
+/-- Finite formal check of the synthesized readout at the dispatcher boundary
+for positive levels 0 through 128 and five explicit suffix lists. It says
+nothing about arbitrary contexts or all subsequent reductions. -/
+theorem b06StableDispatchObserver_boundary_samples :
+    ∀ k : Fin 129,
+      b06StableDispatchObserver
+        (archiveZeroCallbackResidual (archiveFrame 0)) = 2 ∧
+      b06StableDispatchObserver
+        (archivePositiveResidual k.val (archiveFrame 0)) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0))
+          [archiveFrame 0]) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archivePositiveResidual k.val (archiveFrame 0))
+          [archiveFrame 0]) = 1 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0))
+          [archiveFrame 1]) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archivePositiveResidual k.val (archiveFrame 0))
+          [archiveFrame 1]) = 2 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0))
+          [s]) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archivePositiveResidual k.val (archiveFrame 0))
+          [s]) = 2 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0))
+          [archiveFrame 0, archiveFrame 1]) = 2 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (archivePositiveResidual k.val (archiveFrame 0))
+          [archiveFrame 0, archiveFrame 1]) = 1 := by
+  intro k
+  fin_cases k <;> decide
+
+def b06DispatchZeroResumeStart : Tpl :=
+  app (archiveZeroCallbackResidual (archiveFrame 0)) (archiveFrame 0)
+
+def b06StableZeroResumeNext : Tpl :=
+  let x := archiveFrame 0
+  let step := app s x
+  let seed := archiveSeed 0 x
+  let tail := towerZeroIteratorTail step seed
+  let copiedTail := app (app step seed) tail
+  let predecessor := app (app (tower 0) step) tail
+  let tailPredecessor := app tail predecessor
+  let reducedFrame := app (app (tower 0) predecessor)
+    (app (tower 1) predecessor)
+  app (app reducedFrame tailPredecessor) copiedTail
+
+def b06DispatchZeroResumeNext : Tpl :=
+  let x := archiveFrame 0
+  let step := app s x
+  let seed := archiveSeed 0 x
+  let tail := towerZeroIteratorTail step seed
+  let copiedTail := app (app step seed) tail
+  let predecessor := app (app (tower 0) step) tail
+  let tailPredecessor := app tail predecessor
+  let reducedFrame := app (app (tower 0) predecessor)
+    (app (tower 1) predecessor)
+  app (app (app reducedFrame tailPredecessor) copiedTail) (archiveFrame 0)
+
+def b06DispatchPositiveResumeStart : Tpl :=
+  app (archivePositiveResidual 0 (archiveFrame 0)) (archiveFrame 0)
+
+def b06DispatchPositiveResumeNext : Tpl :=
+  let x := archiveFrame 0
+  let step := app s x
+  let seed := archiveSeed 1 x
+  let predecessor := app (app (tower 0) step) seed
+  let reducedFrame := app (app (tower 0) predecessor)
+    (app (tower 1) predecessor)
+  let seedPredecessor := app seed predecessor
+  app (app reducedFrame seedPredecessor) (archiveFrame 0)
+
+def b06StablePositiveResumeNext (k : Nat) : Tpl :=
+  let x := archiveFrame 0
+  let step := app s x
+  let seed := archiveSeed (k + 1) x
+  let predecessor := app (app (tower k) step) seed
+  let reducedFrame := app (app (tower 0) predecessor)
+    (app (tower 1) predecessor)
+  app reducedFrame (app seed predecessor)
+
+/-- The first resumed leftmost-outermost contraction of the zero callback
+reduces the embedded `F₀` head, while retaining the surrounding callback and
+suffix. -/
+theorem b06Dispatch_zero_resume_first_lo :
+    LOStep b06DispatchZeroResumeStart b06DispatchZeroResumeNext := by
+  unfold b06DispatchZeroResumeStart b06DispatchZeroResumeNext
+  apply LOStep.left
+  · intro a b c h
+    simp [archiveFrame, archiveZeroCallbackResidual, archiveSeed,
+      towerZeroIteratorTail] at h
+  · apply LOStep.left
+    · intro a b c h
+      simp [archiveFrame, archiveZeroCallbackResidual, archiveSeed,
+        towerZeroIteratorTail] at h
+    · apply LOStep.left
+      · intro a b c h
+        simp [archiveFrame, archiveZeroCallbackResidual, archiveSeed,
+          towerZeroIteratorTail] at h
+      · exact LOStep.root (tower 0) (tower 1)
+          (app (app (tower 0) (app s (archiveFrame 0)))
+            (towerZeroIteratorTail (app s (archiveFrame 0))
+              (archiveSeed 0 (archiveFrame 0))))
+/-
+The positive zero-level residual has the same embedded `F₀` head reduction,
+with its distinct seed/predecessor arrangement retained around it.
+-/
+theorem b06Dispatch_positive_resume_first_lo :
+    LOStep b06DispatchPositiveResumeStart b06DispatchPositiveResumeNext := by
+  unfold b06DispatchPositiveResumeStart b06DispatchPositiveResumeNext
+  apply LOStep.left
+  · intro a b c h
+    simp [archiveFrame, archivePositiveResidual, archiveSeed] at h
+  · apply LOStep.left
+    · intro a b c h
+      simp [archiveFrame, archivePositiveResidual, archiveSeed] at h
+    · exact LOStep.root (tower 0) (tower 1)
+        (app (app (tower 0) (app s (archiveFrame 0)))
+          (archiveSeed 1 (archiveFrame 0)))
+
+/-- For every counter payload level, the first resumed contraction of the
+positive callback reduces the same embedded `F₀` redex, leaving the level-
+indexed predecessor and seed in the surrounding term. -/
+theorem b06StablePositiveResume_first_lo (k : Nat) :
+    LOStep (archivePositiveResidual k (archiveFrame 0))
+      (b06StablePositiveResumeNext k) := by
+  unfold archivePositiveResidual b06StablePositiveResumeNext
+  apply LOStep.left
+  · intro a b c h
+    simp [archiveFrame, archiveSeed] at h
+  · exact LOStep.root (tower 0) (tower 1)
+      (app (app (tower k) (app s (archiveFrame 0)))
+        (archiveSeed (k + 1) (archiveFrame 0)))
+
+/-- The zero callback performs the same first embedded-frame contraction
+before any finite caller suffix. -/
+theorem b06StableZeroResume_first_lo :
+    LOStep (archiveZeroCallbackResidual (archiveFrame 0))
+      b06StableZeroResumeNext := by
+  unfold archiveZeroCallbackResidual b06StableZeroResumeNext
+  apply LOStep.left
+  · intro a b c h
+    simp [archiveFrame, archiveSeed, towerZeroIteratorTail] at h
+  · apply LOStep.left
+    · intro a b c h
+      simp [archiveFrame, archiveSeed, towerZeroIteratorTail] at h
+    · exact LOStep.root (tower 0) (tower 1)
+        (app (app (tower 0) (app s (archiveFrame 0)))
+          (towerZeroIteratorTail (app s (archiveFrame 0))
+            (archiveSeed 0 (archiveFrame 0))))
+
+/-- Both first dispatcher contractions lift over every finite caller suffix. -/
+theorem b06StablePositiveResume_first_lo_suffix (k : Nat)
+    (suffix : List Tpl) :
+    LOStep
+      (applyLOArguments (archivePositiveResidual k (archiveFrame 0)) suffix)
+      (applyLOArguments (b06StablePositiveResumeNext k) suffix) := by
+  apply loStep_lift_over_argument_suffix
+  · exact b06StablePositiveResume_first_lo k
+  · simp [archivePositiveResidual, archiveFrame, spineArgs]
+
+theorem b06StableZeroResume_first_lo_suffix (suffix : List Tpl) :
+    LOStep
+      (applyLOArguments (archiveZeroCallbackResidual (archiveFrame 0)) suffix)
+      (applyLOArguments b06StableZeroResumeNext suffix) := by
+  apply loStep_lift_over_argument_suffix
+  · exact b06StableZeroResume_first_lo
+  · simp [archiveZeroCallbackResidual, archiveFrame, spineArgs]
+
+/-- The synthesized observer's positive state is preserved by that first
+contraction for every tested payload level 0 through 128. -/
+theorem b06StablePositiveResume_observer_first_step_samples :
+    ∀ k : Fin 129,
+      b06StableDispatchObserver
+        (archivePositiveResidual k.val (archiveFrame 0)) = 0 ∧
+      b06StableDispatchObserver (b06StablePositiveResumeNext k.val) = 0 := by
+  intro k
+  fin_cases k <;> decide
+
+/-- Exact observer values after the proved first LO contraction, for the same
+five suffix lists used in the Rust stability experiment. -/
+theorem b06StableDispatchObserver_first_step_suffix_samples :
+    (∀ k : Fin 129,
+      b06StableDispatchObserver
+        (b06StablePositiveResumeNext k.val) = 0 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (b06StablePositiveResumeNext k.val)
+          [archiveFrame 0]) = 1 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (b06StablePositiveResumeNext k.val)
+          [archiveFrame 1]) = 2 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (b06StablePositiveResumeNext k.val) [s]) = 2 ∧
+      b06StableDispatchObserver
+        (applyLOArguments (b06StablePositiveResumeNext k.val)
+          [archiveFrame 0, archiveFrame 1]) = 1) ∧
+    b06StableDispatchObserver b06StableZeroResumeNext = 2 ∧
+    b06StableDispatchObserver
+      (applyLOArguments b06StableZeroResumeNext [archiveFrame 0]) = 0 ∧
+    b06StableDispatchObserver
+      (applyLOArguments b06StableZeroResumeNext [archiveFrame 1]) = 0 ∧
+    b06StableDispatchObserver
+      (applyLOArguments b06StableZeroResumeNext [s]) = 0 ∧
+    b06StableDispatchObserver
+      (applyLOArguments b06StableZeroResumeNext
+        [archiveFrame 0, archiveFrame 1]) = 2 := by
+  constructor
+  · intro k
+    fin_cases k <;> decide
+  · decide
+
+/-- The selected finite observer is not preserved by either first resumed
+contraction in this concrete zero/positive pair. -/
+theorem b06Dispatch_resumed_observer_changes :
+    b06DispatchObserver b06DispatchZeroResumeStart = 1 ∧
+    b06DispatchObserver b06DispatchZeroResumeNext = 2 ∧
+    b06DispatchObserver b06DispatchPositiveResumeStart = 2 ∧
+    b06DispatchObserver b06DispatchPositiveResumeNext = 1 := by
+  decide
+
 /-- Exact bounded transfer table on the two simple continuations. This is a
 finite sample theorem, not a universal zero test. -/
 theorem b06DispatchObserver_small_continuations :
@@ -5311,6 +5645,17 @@ theorem b06DispatchObserver_archive_frame_samples :
 #print axioms b06Probe_three_state_observer_archive_dispatch_collision
 #print axioms b06DispatchObserver_small_continuations
 #print axioms b06DispatchObserver_archive_frame_samples
+#print axioms b06StableDispatchObserver_boundary_samples
+#print axioms b06StableObserver_A_suffix_collision
+#print axioms b06Dispatch_zero_resume_first_lo
+#print axioms b06Dispatch_positive_resume_first_lo
+#print axioms b06StablePositiveResume_first_lo
+#print axioms b06StableZeroResume_first_lo
+#print axioms b06StablePositiveResume_first_lo_suffix
+#print axioms b06StableZeroResume_first_lo_suffix
+#print axioms b06StablePositiveResume_observer_first_step_samples
+#print axioms b06StableDispatchObserver_first_step_suffix_samples
+#print axioms b06Dispatch_resumed_observer_changes
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo
@@ -6005,6 +6350,11 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveQueue_S_control_call_spine_arity
 #print axioms archiveQueue_S_control_call_not_root_redex
 #print axioms archiveActive_positive_payload_decrement_lo
+#print axioms applyLOArguments_suffix_left_injective
+#print axioms archiveActivePositiveIteratorNext_injective
+#print axioms archiveActiveZeroIteratorNext_injective
+#print axioms archiveActivePositiveIteratorNext_suffix_injective
+#print axioms archiveActiveZeroIteratorNext_suffix_injective
 #print axioms archiveActive_positive_zero_payload_unfold_lo
 #print axioms archiveActive_positive_zero_frame_handoff_lo
 #print axioms archiveActive_handoff_tail_relay_lo

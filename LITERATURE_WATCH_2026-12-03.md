@@ -1,5 +1,35 @@
 # Literature watch — 2026-12-03
 
+## B06 stable-observer milestone and public research refresh — 2026-12-04
+
+A fresh public search surfaced the November 26/28 Forage409 v2 announcement
+and the detailed reply by cstrawberry. Forage409 reports a 202-module Lean
+4.33.1 development and an 82-page monograph, claiming selected-path Turing
+simulation under a fixed stateless root-restarted finite-state controller.
+The same post describes a separate program-free cyclic-tag construction
+under a two-pass contextual tree transducer; the authors explicitly distinguish
+that stronger controller from the single-pass tree walker. cstrawberry's
+reply says its selected-path construction was submitted on September 14 and
+describes a distinct unrestricted set-valued history theorem. The public
+discussion is evidence that these approaches are active; it is not an
+independent replay or confirmation of prize acceptance. GitHub rendered the
+Forage409 repository as public with the v2 monograph and module inventory,
+but the retrieved page did not expose a verifiable commit SHA; API commit
+endpoints were inaccessible to this browser check.
+
+The new B06 stable observer is narrower than those claimed constructions: a
+three-state readout is experimentally stable on a fixed `F0` continuation
+through 32 resumed LO contractions for positive levels through 128 and five
+suffix shapes, but its labels vary with suffix and it does not generalize to
+other continuation frames in the tested sample. Lean verifies the boundary
+values and first positive LO step, not the 32-step invariant. This does not
+improve the external universality status or settle the distinction between
+selected-path, fixed-strategy, and unrestricted models. Next compare any
+future B06 macro invariant against the data-bearing duplication and observer
+requirements raised in that discussion.
+
+Sources: [Forage409 v2 post and author exchange](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 repository](https://github.com/Forage409/pure-s-combinator-universality-lean4), [cstrawberry's construction overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Vatan's revised paper](https://arxiv.org/abs/2210.12893).
+
 ## Regular-observer checkpoint refresh — 2026-12-04
 
 The B06 local result now exhausts the 32 deterministic two-state bottom-up
