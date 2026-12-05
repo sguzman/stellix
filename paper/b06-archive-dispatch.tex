@@ -5,7 +5,7 @@
 \newtheorem{theorem}{Theorem}
 \title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
 \author{Lemora research note}
-\date{4 December 2026}
+\date{5 December 2026}
 \begin{document}
 \fontsize{9}{9.7}\selectfont
 \maketitle
@@ -785,5 +785,33 @@ All eight recurrence and composition declarations audit to
 eighth-state tuple and the six-, eight-, and twelve-step endpoints on the
 concrete S-seed orbit, preserving its suffix. The twelve-step return has not
 yet been shown to repeat; its new continuation spine remains to be analyzed.
+
+For the concrete control $q=B(BS)$, the continuation can be followed through
+another two-step spine exposure when the stored seed is $B A q$. Four further
+two-step rules then return to the same outer parser shape. Define
+\[
+  u=S(Bq)(BAq),\qquad a=S(Bq)u.
+\]
+Lean proves the route-specific transition
+\[
+  C(S,q,Bq,u;H)\longrightarrow_{\rm LO}^{32}
+    C(S,q,Bq,a;H_{32}),
+\]
+with the exact suffix update
+\begin{align*}
+  c&=(BAq)a, & d&=uc,\\
+  H_{22}&=(qa)c::(qu)a::H_{16},\\
+  H_{24}&=d::(qc)d::H_{22},\\
+  f&=(Aq)a, & g&=((BS)a)f,\\
+  H_{32}&=(uf)::(qf)(uf)::g::H_{24}.
+\end{align*}
+Here $H_{16}$ is the suffix from the preceding sixteen-contraction theorem.
+The Lean declarations audit to \texttt{[propext, Quot.sound]}, and a focused
+Rust run matches both the intermediate 24-step state and the complete
+32-step endpoint on the concrete orbit. This is a finite return to a parser
+shape, not an inductive orbit theorem: the seed used to prove the segment is
+$BAq$, and the updated seed is $u$. No rule has yet been proved to reproduce
+the full 32-step segment from that updated seed. In particular, this result
+does not provide a machine simulation or a zero/nonzero readout.
 
 \end{document}

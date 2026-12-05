@@ -1,5 +1,35 @@
 # Literature watch — 2026-12-03
 
+## cstrawberry article refresh — 2026-12-05
+
+Today's focused search surfaced a recently crawled, expanded article by
+cstrawberry, “S Combinator and the Predictive Universe.” It explicitly claims
+an all-program pure-S construction under a fixed finite root-restarted
+controller, with fixed readers and answers detectable during continued
+rewriting. The text describes a finite-state instruction table plus an
+address that can grow while navigating the current tree; each finite-tree
+selection terminates, while continuing computation uses successive trees.
+It also reports a 1,239-module/319-declaration verification package. The
+author's own article identifies the related pure-S companion paper and
+repository. This is a detailed public author claim and a major prior-art lead,
+but this refresh did not fetch and independently replay that theorem package,
+check the submitted artifact against the latest Lean source, or find a
+challenge adjudication. Treat its scope as selected contextual reduction with
+a fixed selector/reader, not as a proof about the predetermined strict-LO
+orbit studied by B06. The official challenge description explicitly allows a
+weaker “some path” interpretation, so the distinction alone does not dispose
+of its relevance to the challenge; B04's recorded sponsor-scope review still
+applies.
+
+The Forage409 November 26/28 author report and cstrawberry September
+submission were already tracked, so this is not a new independent work
+identity. No change was found in the B06 result from this source check. Next
+research work remains analysis of whether the concrete B06 32-step parser
+return extends from its updated seed; compare any broader claim against the
+published controller model before making a novelty or prize-scope statement.
+
+Sources: [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [public Predictive Universe repository](https://github.com/cstrawberry/predictive-universe), [official challenge statement](https://writings.stephenwolfram.com/2021/06/1920-2020-and-a-20000-prize-announcing-the-s-combinator-challenge/), [Forage409 report](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).
+
 ## B06 seventh-dispatch refresh — 2026-12-05
 
 The focused public check revisited cstrawberry's construction overview. It

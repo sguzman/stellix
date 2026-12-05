@@ -5264,7 +5264,8 @@ fn archive_wrapped_payload_reentry_probe() {
             }
         };
         let eighth_decoded = decode_b06_call_input_any_tag(&eighth_state);
-        let mut s_seed_twelve_step = false;
+        let mut s_seed_twenty_two_step = false;
+        let mut s_seed_thirty_two_step = false;
         if label == "S" {
             let (_, _, _, seventh_history) =
                 decode_b06_call_input_any_tag(&seventh_state).unwrap();
@@ -5318,8 +5319,8 @@ fn archive_wrapped_payload_reentry_probe() {
                 "S route eight-step endpoint must match the indexed-spine Lean recurrence",
             );
             let pu = app(p.clone(), u.clone());
-            let qu = app(q.clone(), u);
-            let history12 = [app(qu, pu.clone()), seed_v]
+            let qu = app(q.clone(), u.clone());
+            let history12: Vec<Expr> = [app(qu, pu.clone()), seed_v]
                 .into_iter()
                 .chain(history8)
                 .collect();
@@ -5334,11 +5335,97 @@ fn archive_wrapped_payload_reentry_probe() {
                     q.clone(),
                     pu.clone(),
                     app(seed.clone(), pu),
-                    history12,
+                    history12.clone(),
                 )),
                 "S route twelve-step endpoint must match the composed Lean recurrence",
             );
-            s_seed_twelve_step = true;
+            let c = app(p.clone(), u.clone());
+            let a = app(seed.clone(), c.clone());
+            let history16: Vec<Expr> = [a.clone(), app(app(q.clone(), c), a)]
+                .into_iter()
+                .chain(history12)
+                .collect();
+            let arg16 = app(app(Expr::S, app(b(), q.clone())), u.clone());
+            let mut sixteen_step_state = twelve_step_state;
+            for _ in 0..4 {
+                sixteen_step_state =
+                    lo_step(&sixteen_step_state).expect("S route sixteen-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&sixteen_step_state),
+                Some((q.clone(), u.clone(), arg16.clone(), history16.clone())),
+                "S route sixteen-step endpoint must match the composed Lean recurrence",
+            );
+            let arg22 = app(seed.clone(), arg16.clone());
+            let history22: Vec<Expr> = [
+                app(app(q.clone(), arg16.clone()), arg22.clone()),
+                app(app(q.clone(), u.clone()), arg16.clone()),
+            ]
+            .into_iter()
+            .chain(history16)
+            .collect();
+            let mut twenty_two_step_state = sixteen_step_state;
+            for _ in 0..6 {
+                twenty_two_step_state =
+                    lo_step(&twenty_two_step_state).expect("S route twenty-two-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&twenty_two_step_state),
+                Some((
+                    q.clone(),
+                    arg22.clone(),
+                    app(u.clone(), arg22.clone()),
+                    history22.clone(),
+                )),
+                "S route twenty-two-step endpoint must match the composed Lean recurrence",
+            );
+            let c24 = arg22.clone();
+            let d24 = app(u.clone(), c24.clone());
+            let history24: Vec<Expr> = [
+                d24.clone(),
+                app(app(q.clone(), c24.clone()), d24.clone()),
+            ]
+            .into_iter()
+            .chain(history22)
+            .collect();
+            let mut twenty_four_step_state = twenty_two_step_state;
+            for _ in 0..2 {
+                twenty_four_step_state = lo_step(&twenty_four_step_state)
+                    .expect("S route twenty-four-step endpoint");
+            }
+            let a_combinator = app(app(Expr::S, b()), b());
+            assert_eq!(
+                decode_b06_call_input_any_tag(&twenty_four_step_state),
+                Some((a_combinator.clone(), q.clone(), arg16.clone(), history24.clone())),
+                "S route twenty-four-step endpoint must expose the A,q spine",
+            );
+            let f = app(app(a_combinator, q.clone()), arg16.clone());
+            let g = app(app(app(b(), Expr::S), arg16.clone()), f.clone());
+            let history32: Vec<Expr> = [
+                app(u.clone(), f.clone()),
+                app(app(q.clone(), f.clone()), app(u.clone(), f.clone())),
+                g,
+            ]
+            .into_iter()
+            .chain(history24)
+            .collect();
+            let mut thirty_two_step_state = twenty_four_step_state;
+            for _ in 0..8 {
+                thirty_two_step_state = lo_step(&thirty_two_step_state)
+                    .expect("S route thirty-two-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&thirty_two_step_state),
+                Some((
+                    q.clone(),
+                    app(b(), q.clone()),
+                    arg16.clone(),
+                    history32,
+                )),
+                "S route thirty-two-step return must match Lean",
+            );
+            s_seed_twenty_two_step = true;
+            s_seed_thirty_two_step = true;
         }
         let eighth_summary = eighth_decoded.as_ref().map(
             |(payload, continuation, argument, history)| {
@@ -5351,7 +5438,7 @@ fn archive_wrapped_payload_reentry_probe() {
             },
         );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twelve_step={s_seed_twelve_step}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),
