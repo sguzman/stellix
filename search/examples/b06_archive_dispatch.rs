@@ -4785,8 +4785,17 @@ fn archive_zero_history_follow_on_probe() {
         let seed = app(tower(1), q.clone());
         let tail = apply(q.clone(), [app(b(), q.clone()), seed.clone()]);
         let event = apply(q.clone(), [seed.clone(), tail.clone()]);
-        let middle = app(app(tower(0), q), tail.clone());
-        let copied_middle = app(app(payload, tail.clone()), middle.clone());
+        let middle = app(app(tower(0), q.clone()), tail.clone());
+        let copied_middle = app(app(payload.clone(), tail.clone()), middle.clone());
+        let payload_call = apply(payload, [app(b(), q.clone()), seed.clone()]);
+        let fourth_tail = app(
+            app(seed.clone(), payload_call.clone()),
+            app(app(q.clone(), seed.clone()), payload_call.clone()),
+        );
+        let expected_fourth = apply(
+            fourth_tail,
+            [middle.clone(), copied_middle.clone(), event.clone(), Expr::Var(77)],
+        );
         let endpoint = apply(
             app(app(app(tail, middle), copied_middle), event),
             [Expr::Var(77)],
@@ -4806,6 +4815,12 @@ fn archive_zero_history_follow_on_probe() {
             };
             addresses.push(address);
             current = next;
+            if addresses.len() == 4 {
+                assert_eq!(
+                    current, expected_fourth,
+                    "the first four strict-LO steps must match the formalized residual for payload={label}"
+                );
+            }
             max_spine = max_spine.max(spine_arity(&current));
             max_leaves = max_leaves.max(leaves(&current));
         }

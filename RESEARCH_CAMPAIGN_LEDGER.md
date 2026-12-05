@@ -1,5 +1,20 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 formal fourth successor and concrete trace agreement — 2026-12-04
+
+Added Lean theorem `archiveActive_zero_endpoint_BP_fourth_step_lo`, extending
+the arbitrary-payload, arbitrary-suffix selected path through the saturated
+redex `S seed (q seed) payloadCall`. Full pinned Lean 4.33.1 compilation
+exits 0; its axiom audit is `[propext, Quot.sound]`.
+
+The Rust probe now checks the exact residual after four LO contractions
+against the symbolic formula for payloads `S` and `B`; both exact tree-equality
+assertions pass. The same examples continue for 32 steps without normalizing;
+the inert caller marker remains once and every selected redex stays below the
+left branch. This cross-check supports the local trace only; it does not show
+that these later terms encode a machine configuration. Next formalize the
+fifth successor and seek a decoder-bearing history grammar. No Frontier15.
+
 ### B06 formal first three successors — retained zero history — 2026-12-04
 
 Lean theorems `archiveActive_zero_endpoint_BP_first_step_lo`,

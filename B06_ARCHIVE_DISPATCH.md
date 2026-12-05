@@ -1254,7 +1254,8 @@ history-expanded grammar with an explicit decoder. No Frontier15.
 
 Theorems `archiveActive_zero_endpoint_BP_first_step_lo`,
 `archiveActive_zero_endpoint_BP_second_step_lo`, and
-`archiveActive_zero_endpoint_BP_third_step_lo` now prove the first three exact
+`archiveActive_zero_endpoint_BP_third_step_lo`, and
+`archiveActive_zero_endpoint_BP_fourth_step_lo` now prove the first four exact
 strict-LO steps from that endpoint for arbitrary payload and any finite caller
 suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
 `tail = q (B q) (T_1 q)`. The first redex is the saturated prefix
@@ -1262,12 +1263,16 @@ suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
 applied to the seed. The second step reduces this to
 `((B q) seed) ((payload (B q)) seed)`. The third contracts its left component
 `(B q) seed` to `S seed (q seed)`, retaining the payload call to its right.
+The fourth contracts `S seed (q seed) payloadCall` to
+`(seed payloadCall) ((q seed) payloadCall)`.
 Each theorem carries the remaining middle, copied-middle, event, and caller
 suffix unchanged. The first explains the observed initial redex address
-`LLLLL`; all three steps are uniform over payloads and suffixes.
+`LLLLL`; all four steps are uniform over payloads and suffixes.
 
-Pinned Lean 4.33.1 compilation of the whole module exits 0. All three explicit
-`#print axioms` audits are `[propext, Quot.sound]`. This does not yet prove
-the fourth contraction, a closed recurrence, a decoded control state, or
-dispatcher closure. Next formalize that fourth successor and see whether the
-expanded history admits a decoder-bearing grammar.
+Pinned Lean 4.33.1 compilation of the whole module exits 0. All four explicit
+`#print axioms` audits are `[propext, Quot.sound]`. A focused Rust replay
+checks exact equality with this fourth residual for payloads `S` and `B`; both
+pass before continuing each example for 32 steps. This does not yet prove the
+fifth contraction, a closed recurrence, a decoded control state, or dispatcher
+closure. Next formalize that fifth successor and see whether the expanded
+history admits a decoder-bearing grammar.
