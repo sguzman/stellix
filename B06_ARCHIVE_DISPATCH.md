@@ -4,20 +4,20 @@ Status: **verified restricted macro; machine closure open**.
 
 ## Latest wrapped-payload readbacks — 2026-12-05
 
-The concrete S-seed route now has composable Lean readbacks through
-contraction 140. An eight-step composition advances the step-128 state to
-136, prepending two exact history entries. From a step-136 state with stored
-continuation `S(Bq)a`, two contractions yield a Bq-tagged state; composing its
-local recurrence gives a four-step readback through 140. The full pinned Lean
-module compiles, and each new declaration audits `[propext, Quot.sound]`.
-Focused Rust replay matches exact raw terms and decoded fields at 130, 132,
-134, 136, 138, and 140. History lengths are 65 through 134, 67 at 136, and
-68 at 138/140. See
-`search/results/b06-128-140-stored-continuation-2026-12-05.txt`.
+The concrete S-seed route now has Lean readbacks through contraction 158. An
+eight-step composition advances the step-128 state to 136; a displayed
+`S(Bq)a` continuation shape then gives readbacks through 140. Three new local
+rules compose with existing Bq-tag recurrences into an exact 18-contraction
+route from the step-140 nested S(Bq) state to `C(S,BS,c,(T₀q)c;H158)`. The
+full pinned Lean module compiles, and the new declarations audit
+`[propext, Quot.sound]`. Focused Rust replay matches exact raw terms and
+decoded fields at 142, 146, 148, 150, 152, 154, 156, and 158; history lengths
+are 70, 71, 73, 74, 74, 76, 78, and 78. See
+`search/results/b06-140-158-seed-spine-return-2026-12-05.txt`.
 
-These are finite route segments. The 136-to-140 result requires the displayed
-continuation shape; no general orbit, machine instruction, or universality
-claim follows. Next analyze the exact step-140 continuation/history shape.
+These are finite route segments with explicit continuation shapes and fixed
+control. They do not establish a general orbit, machine instruction, or
+universality. Next inspect the step-158 `BS`-tagged state.
 
 ## All-index tower-pair terminal return — 2026-12-04
 

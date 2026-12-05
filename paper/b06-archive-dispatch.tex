@@ -1026,4 +1026,17 @@ history entries at each. This readback is conditional on the displayed stored
 continuation shape; it does not give an inductive orbit, machine semantics,
 or universality.
 
+For the step-140 nested state, let $q=B(BS)$, $c=S(Bq)d$, and
+$u=S(Bq)T_1q$. Its payload is $qc$ and its continuation is $S(Bq)u c$.
+An exact 18-contraction Lean composition reads this state through the local
+Bq-tag, stored-continuation, and tower-one spine rules, ending at
+\[
+ C(S,BS,c,(T_0q)c;H_{158}).
+\]
+The theorem carries the full history list through every intermediate state;
+Rust independently matches the raw terms and decoded fields at steps 142,
+146, 148, 150, 152, 154, 156, and 158. The history lengths are respectively
+70, 71, 73, 74, 74, 76, 78, and 78. This is a finite route under the stated
+nested-continuation shape and fixed control, not a universal computation.
+
 \end{document}
