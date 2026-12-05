@@ -2,7 +2,7 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest exact readback through step 300 — 2026-12-05
+## Latest exact readback through step 304 — 2026-12-05
 
 The uniform stored-cell rule peels the concrete nested sequence through step
 268. The tower-one continuation then gives a uniform ten-contraction route to
@@ -34,15 +34,22 @@ the prior segment is the 22-contraction theorem
 `b06NestedTaggedDispatch_step278_to_step300`, uniform in stored cell, caller
 argument, and history; its audit is `[propext, Quot.sound]`.
 
+At step 300, the Bq-tag dispatch and stored-cell tag split compose into four
+more contractions. `b06NestedTaggedDispatch_step300_to_step304` is uniform in
+stored cell and history, adds the exact terms `(q argument298)(cell
+argument298)` and `argument300` to history, and returns to an S-tagged call.
+Composing with the preceding segment gives
+`b06NestedTaggedDispatch_step278_to_step304`, a uniform 26-contraction
+theorem; both new declarations audit `[propext, Quot.sound]`.
+
 The full pinned Lean module compiled without errors, `sorryAx`, or
 `trustCompiler`. Rust asserts exact raw terms and complete decoded tuples at
-steps 294, 296, 298, and 300. History lengths are 138 at step 294 and 140 at
-296, 298, and 300. Evidence:
-`search/results/b06-292-300-tag-return-2026-12-05.txt`.
+steps 302 and 304. History is 140 at 302 and 142 at 304. Evidence:
+`search/results/b06-300-304-bq-cell-return-2026-12-05.txt`.
 
 This remains a finite selected route plus uniform local rules, not an
 inductive orbit, machine instruction, or universality result. Next inspect
-the exact step-300 continuation. Frontier15 remains closed.
+the exact step-304 continuation. Frontier15 remains closed.
 
 ## Prior second readback ladder through step 234 — 2026-12-05
 

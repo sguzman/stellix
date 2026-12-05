@@ -1,5 +1,23 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 exact readback through step 304 — 2026-12-05
+
+From step 300, the existing Bq-tag recurrence and stored-cell tag split
+compose into the uniform four-contraction theorem
+`b06NestedTaggedDispatch_step300_to_step304`. It adds two retained history
+terms and reaches an S-tagged call. Composing with the previous route gives
+`b06NestedTaggedDispatch_step278_to_step304`, a uniform 26-contraction
+readback. Both theorem audits are `[propext, Quot.sound]`; the full pinned
+Lean module compiled without errors, `sorryAx`, or `trustCompiler`.
+
+Rust matches exact raw terms and full decoded states at steps 302 and 304;
+history grows from 140 to 142. The revised paper builds to nine pages.
+Evidence: `search/results/b06-300-304-bq-cell-return-2026-12-05.txt`. This
+remains a finite selected route, not an inductive orbit, machine semantics,
+or universality result. Next inspect step 304. Frontier15 remains closed.
+
+### B06 exact readback through step 300 — 2026-12-05
+
 ### B06 exact readback through step 300 — 2026-12-05
 
 From the step-292 state, a uniform four-step stored-cell tag readback reaches

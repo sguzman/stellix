@@ -1253,4 +1253,19 @@ terms in the first local macro and none in the second. Rust matches the exact
 raw terms and decoder states at 294, 296, 298, and 300. This is still a finite
 path and does not give orbit closure or computational universality.
 
+At step 300, the Bq-tag recurrence and stored-cell split compose directly:
+\[
+ C(Bq,c,a_{298},a_{300};H)
+ \longrightarrow_{\rm LO}^{4}
+ C(S,q,c a_{298},t(c a_{298});
+   (q a_{298})(c a_{298})::a_{300}::H),
+\]
+where $t=S(Bq)c$,
+$a_{298}=(S(Bq))t$, and $a_{300}=(qt)a_{298}$. Lean proves this
+four-contraction return uniformly in $c$ and $H$, then composes it with the
+step-278 route into a 26-contraction theorem to step 304. Rust matches exact
+raw terms and decoder states at steps 302 and 304; history grows from 140 to
+142. The result is still a finite route, with no orbit-closure or universality
+claim.
+
 \end{document}
