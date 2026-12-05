@@ -82,3 +82,18 @@ current `#print axioms` output again gives `[propext]` for
 captured log contains no `sorryAx`, `trustCompiler`, or Lean errors. The
 arbitrary-index theorem and existing bounded Rust corroboration remain the
 scope of A01; no broader continuation or machine claim follows.
+
+## Resume gate recheck — 2026-12-05
+
+Recompiled `A01Selector.lean` using the pinned `nix develop` and `lake env`
+environment; exit status was 0. In `/tmp/lemora-a01-current-lean.log`, the
+core `selector_positive_trace` and `selector_zero_trace` report no axioms;
+the tower iterator and dispatch lemmas retain their previously reported
+`[propext]` dependency, and the log contains no `sorryAx`, `trustCompiler`, or
+Lean errors. The focused Rust example
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example tower_dispatch`
+also exited 0 and reported `D=S`, with the zero trace taking six head steps
+and the positive trace taking three in its sampled runs. This rechecks A01's
+proved selector and bounded implementation evidence; it does not promote the
+selector to a complete counter-machine instruction.

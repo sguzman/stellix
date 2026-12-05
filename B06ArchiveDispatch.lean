@@ -5615,6 +5615,250 @@ theorem b06NestedTaggedDispatch_archived_seed_fourteen_contractions
   · simpa [u, nextSeed, nextNextSeed, e, continuation, argument,
       history54, history56, argument60, history60, b06TaggedCallInput] using h₁₄.2
 
+/-- The step-60 continuation is the first tower over `q`, so its next
+two-step spine dispatch reaches the `A` tag at contraction 62. -/
+theorem b06NestedTaggedDispatch_archived_seed_sixteen_contractions
+    (q : Tpl) (history : List Tpl) :
+    let seed := app (tower 1) q
+    let u := app (app s (app B q)) seed
+    let nextSeed := app (app s (app B q)) u
+    let nextNextSeed := app (app s (app B q)) nextSeed
+    let e := app (app q nextSeed) nextNextSeed
+    let continuation := app u nextNextSeed
+    let argument := app nextSeed continuation
+    let history54 := app (app q nextNextSeed) continuation :: e :: history
+    let history56 := app (app q continuation) argument :: history54
+    let argument60 := app nextSeed (app seed nextNextSeed)
+    let history60 := app (app q nextNextSeed) (app seed nextNextSeed) ::
+      argument :: history56
+    let continuation60 := app seed nextNextSeed
+    let history62 := argument60 ::
+      app (app q continuation60) argument60 :: history60
+    LOStepsExact 16
+      (b06TaggedCallInput s s (app B q) nextSeed history)
+      (b06TaggedCallInput s A q nextNextSeed history62) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s A q nextNextSeed history62) =
+      some (A, q, nextNextSeed, history62) := by
+  dsimp only
+  let seed := app (tower 1) q
+  let u := app (app s (app B q)) seed
+  let nextSeed := app (app s (app B q)) u
+  let nextNextSeed := app (app s (app B q)) nextSeed
+  let e := app (app q nextSeed) nextNextSeed
+  let continuation := app u nextNextSeed
+  let argument := app nextSeed continuation
+  let history54 := app (app q nextNextSeed) continuation :: e :: history
+  let history56 := app (app q continuation) argument :: history54
+  let argument60 := app nextSeed (app seed nextNextSeed)
+  let history60 := app (app q nextNextSeed) (app seed nextNextSeed) ::
+    argument :: history56
+  let continuation60 := app seed nextNextSeed
+  let history62 := argument60 ::
+    app (app q continuation60) argument60 :: history60
+  have h₁₄ := b06NestedTaggedDispatch_archived_seed_fourteen_contractions
+    q seed history
+  have h₁₆ := b06NestedTaggedDispatch_tower_seed_next_spine
+    q nextNextSeed argument60 history60
+  constructor
+  · exact loStepsExact_trans h₁₄.1 h₁₆.1
+  · simpa [seed, u, nextSeed, nextNextSeed, e, continuation, argument,
+      history54, history56, argument60, history60, continuation60, history62,
+      b06TaggedCallInput] using h₁₆.2
+
+/-- The step-62 `A` state enters the existing eight-step `A,q` corridor.
+For the concrete tower seed, this extends the route through step 70. -/
+theorem b06NestedTaggedDispatch_archived_seed_twenty_four_contractions
+    (history : List Tpl) :
+    let q := app B (app B s)
+    let seed := app (tower 1) q
+    let u := app (app s (app B q)) seed
+    let a := app (app s (app B q)) u
+    let b := app (app s (app B q)) a
+    let e := app (app q a) b
+    let continuation := app u b
+    let argument54 := app a continuation
+    let history54 := app (app q b) continuation :: e :: history
+    let history56 := app (app q continuation) argument54 :: history54
+    let argument60 := app a (app seed b)
+    let history60 := app (app q b) (app seed b) :: argument54 :: history56
+    let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+    let f := app (app A q) b
+    let r := app B s
+    let g := app (app r b) f
+    let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+    LOStepsExact 24
+      (b06TaggedCallInput s s (app B q) a history)
+      (b06TaggedCallInput s q (app B q) b history70) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app B q) b history70) =
+      some (q, app B q, b, history70) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (tower 1) q
+  let u := app (app s (app B q)) seed
+  let a := app (app s (app B q)) u
+  let b := app (app s (app B q)) a
+  let e := app (app q a) b
+  let continuation := app u b
+  let argument54 := app a continuation
+  let history54 := app (app q b) continuation :: e :: history
+  let history56 := app (app q continuation) argument54 :: history54
+  let argument60 := app a (app seed b)
+  let history60 := app (app q b) (app seed b) :: argument54 :: history56
+  let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+  let f := app (app A q) b
+  let r := app B s
+  let g := app (app r b) f
+  let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+  have h₁₆ := b06NestedTaggedDispatch_archived_seed_sixteen_contractions
+    q history
+  have h₂₄ := b06NestedTaggedDispatch_A_q_eight_contractions a history62
+  constructor
+  · exact loStepsExact_trans h₁₆.1 h₂₄.1
+  · simpa [q, seed, u, a, b, e, continuation, argument54, history54,
+      history56, argument60, history60, history62, f, r, g, history70,
+      b06TaggedCallInput] using h₂₄.2
+
+/-- After the eight-step `A,q` corridor, the `B q` continuation exposes its
+payload in two more contractions without changing the accumulated history. -/
+theorem b06NestedTaggedDispatch_archived_seed_twenty_six_contractions
+    (history : List Tpl) :
+    let q := app B (app B s)
+    let seed := app (tower 1) q
+    let u := app (app s (app B q)) seed
+    let a := app (app s (app B q)) u
+    let b := app (app s (app B q)) a
+    let e := app (app q a) b
+    let continuation := app u b
+    let argument54 := app a continuation
+    let history54 := app (app q b) continuation :: e :: history
+    let history56 := app (app q continuation) argument54 :: history54
+    let argument60 := app a (app seed b)
+    let history60 := app (app q b) (app seed b) :: argument54 :: history56
+    let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+    let f := app (app A q) b
+    let r := app B s
+    let g := app (app r b) f
+    let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+    LOStepsExact 26
+      (b06TaggedCallInput s s (app B q) a history)
+      (b06TaggedCallInput s q b (app (app q (app B q)) b) history70) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q b (app (app q (app B q)) b) history70) =
+      some (q, b, app (app q (app B q)) b, history70) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (tower 1) q
+  let u := app (app s (app B q)) seed
+  let a := app (app s (app B q)) u
+  let b := app (app s (app B q)) a
+  let e := app (app q a) b
+  let continuation := app u b
+  let argument54 := app a continuation
+  let history54 := app (app q b) continuation :: e :: history
+  let history56 := app (app q continuation) argument54 :: history54
+  let argument60 := app a (app seed b)
+  let history60 := app (app q b) (app seed b) :: argument54 :: history56
+  let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+  let f := app (app A q) b
+  let r := app B s
+  let g := app (app r b) f
+  let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+  have h₂₄ := b06NestedTaggedDispatch_archived_seed_twenty_four_contractions history
+  have h₂₆ := b06NestedTaggedDispatch_Bq_payload_recurrence q q b history70
+  constructor
+  · exact loStepsExact_trans h₂₄.1 h₂₆.1
+  · simpa [q, seed, u, a, b, e, continuation, argument54, history54,
+      history56, argument60, history60, history62, f, r, g, history70,
+      b06TaggedCallInput] using h₂₆.2
+
+/-- If a decoded argument is `S (B q) cell`, its two-step use exposes the
+stored `B q, cell` prefix while retaining the history. -/
+theorem b06NestedTaggedDispatch_S_control_continuation_spine_two_contractions
+    (q cell argument : Tpl) (history : List Tpl) :
+    let continuation := app (app s (app B q)) cell
+    LOStepsExact 2
+      (b06TaggedCallInput s q continuation argument history)
+      (b06TaggedCallInput (app B q) cell argument
+        (app (app q continuation) argument) history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) cell argument
+        (app (app q continuation) argument) history) =
+      some (cell, argument, app (app q continuation) argument, history) := by
+  dsimp only
+  let continuation := app (app s (app B q)) cell
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s q continuation argument continuation (app q continuation) argument
+    history [] (app B q) cell argument
+    (app (app q continuation) argument) history
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, continuation, B])
+    (by simp [spineArgs, continuation, B, List.append_assoc])
+  simpa [continuation, b06TaggedCallInput, applyLOArguments, B,
+    List.cons_append, List.append_assoc] using h
+
+/-- The step-72 state feeds the stored-spine continuation rule, yielding the
+exact Bq-tagged parser state at step 74 without changing its history. -/
+theorem b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
+    (history : List Tpl) :
+    let q := app B (app B s)
+    let seed := app (tower 1) q
+    let u := app (app s (app B q)) seed
+    let a := app (app s (app B q)) u
+    let b := app (app s (app B q)) a
+    let e := app (app q a) b
+    let continuation := app u b
+    let argument54 := app a continuation
+    let history54 := app (app q b) continuation :: e :: history
+    let history56 := app (app q continuation) argument54 :: history54
+    let argument60 := app a (app seed b)
+    let history60 := app (app q b) (app seed b) :: argument54 :: history56
+    let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+    let f := app (app A q) b
+    let r := app B s
+    let g := app (app r b) f
+    let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+    let argument72 := app (app q (app B q)) b
+    LOStepsExact 28
+      (b06TaggedCallInput s s (app B q) a history)
+      (b06TaggedCallInput (app B q) a argument72
+        (app (app q b) argument72) history70) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) a argument72
+        (app (app q b) argument72) history70) =
+      some (a, argument72, app (app q b) argument72, history70) := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (tower 1) q
+  let u := app (app s (app B q)) seed
+  let a := app (app s (app B q)) u
+  let b := app (app s (app B q)) a
+  let e := app (app q a) b
+  let continuation := app u b
+  let argument54 := app a continuation
+  let history54 := app (app q b) continuation :: e :: history
+  let history56 := app (app q continuation) argument54 :: history54
+  let argument60 := app a (app seed b)
+  let history60 := app (app q b) (app seed b) :: argument54 :: history56
+  let history62 := argument60 :: app (app q (app seed b)) argument60 :: history60
+  let f := app (app A q) b
+  let r := app B s
+  let g := app (app r b) f
+  let history70 := app a f :: app (app q f) (app a f) :: g :: history62
+  let argument72 := app (app q (app B q)) b
+  have h₂₆ := b06NestedTaggedDispatch_archived_seed_twenty_six_contractions
+    history
+  have h₂₈ :=
+    b06NestedTaggedDispatch_S_control_continuation_spine_two_contractions
+      q a argument72 history70
+  constructor
+  · exact loStepsExact_trans h₂₆.1 h₂₈.1
+  · simpa [q, seed, u, a, b, e, continuation, argument54, history54,
+      history56, argument60, history60, history62, f, r, g, history70,
+      argument72, b06TaggedCallInput] using h₂₈.2
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -5957,6 +6201,11 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_archived_seed_ten_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_twelve_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_fourteen_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_sixteen_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_twenty_four_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_twenty_six_contractions
+#print axioms b06NestedTaggedDispatch_S_control_continuation_spine_two_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint

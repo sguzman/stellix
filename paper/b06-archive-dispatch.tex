@@ -848,7 +848,20 @@ At step 58 the tag itself has spine $[Bq,a]$. Its two-step readback gives
 $(q,\mathrm{seed}\,b,a(\mathrm{seed}\,b))$ and adds exactly
 $(qb)(\mathrm{seed}\,b)::a(ub)$ to the preserved history. Lean proves this
 fourteen-contraction corridor from step 46, and Rust matches the complete
-step-60 tuple and suffix. This still supplies only a finite route-specific
-segment; the step-60 state has not been shown to follow a repeated macro.
+step-60 tuple and suffix. At step 60 the stored continuation is
+$\mathrm{seed}\,b=(T_1q)b$, so the tower-seed spine lemma applies again. The
+next two contractions decode $(A,q,b)$ and prepend exactly
+$a(\mathrm{seed}\,b)::(q(\mathrm{seed}\,b))(a(\mathrm{seed}\,b))$ to the
+history. Lean proves the resulting sixteen-contraction corridor from step 46,
+and Rust matches the complete step-62 tuple and history. The existing
+eight-contraction $A,q$ corridor then reaches step 70, adding the exact three
+items $af::(qf)(af)::g$ to the history, with $f=(Aq)b$ and $g=(BS)bf$.
+At step 70, the two-step $Bq$ payload recurrence yields $(q,b,d)$, where
+$d=(q(Bq))b$, without changing the 40-entry history. Since $b=S(Bq)a$, the
+stored-spine lemma takes two more contractions to $(a,d,(qb)d)$ with that
+same full history. Lean proves the 28-contraction corridor from step 46, and
+Rust matches the exact step-74 decoder tuple and suffix. This is still a
+finite route-specific segment; step 74 has not been shown to follow a repeated
+macro.
 
 \end{document}

@@ -1,0 +1,54 @@
+B06 updated-seed continuation through contraction 74 — 2026-12-05
+
+The concrete route has q=B(BS), initial seed=BAq, and successive seeds
+u=S(Bq)seed, a=S(Bq)u, b=S(Bq)a. From the step-46 parser state, Lean proves
+an exact 28-contraction corridor through step 74, uniformly in the retained
+initial history H46.
+
+At step 62 the decoded tuple is (A,q,b; H62). The existing eight-step A,q
+corridor reaches step 70 with decoded fields (q,Bq,b) and
+
+  f = (Aq)b,  g = (BS)b f,
+  H70 = a f :: (q f)(a f) :: g :: H62.
+
+The new composed theorem `b06NestedTaggedDispatch_archived_seed_twenty_four_contractions`
+records the route through this state. The existing generic Bq-payload
+recurrence gives step 72 with fields (q,b,d; H70), where
+`d=(q(Bq))b`; history remains unchanged. The theorem
+`b06NestedTaggedDispatch_archived_seed_twenty_six_contractions` composes the
+path through that state.
+
+Since b has exact spine `S (B q) a`, a generic two-step continuation-spine
+lemma exposes the stored Bq,a prefix. Step 74 decodes to
+`(a,d,(q b)d; H70)`, again preserving the complete 40-entry history. The new
+helper `b06NestedTaggedDispatch_S_control_continuation_spine_two_contractions`
+and the composed 28-step theorem
+`b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions` audit to
+`[propext, Quot.sound]`.
+
+The focused Rust replay asserts exact tuples and full histories through steps
+62, 70, 72, and 74. The S-route status flags through `s_seed_seventy_four_step`
+are true; B and T0 do not use this continuation. Captured output is
+`/tmp/b06-74-rust.log`. The full B06 Lean module compiled with exit status 0;
+`/tmp/b06-74-lean.log` contains no errors, `sorryAx`, or `trustCompiler` and
+records the new declarations' axiom audits.
+
+Lean command:
+
+  nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/b06-74-lean.log 2>&1'\''
+
+Rust command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+The updated paper source compiles with:
+
+  nix develop .#paper -c pdflatex -halt-on-error -output-directory=/tmp/lemora-b06-62-paper problems/wolfram-s-combinator/paper/b06-archive-dispatch.tex
+
+The resulting PDF has seven Letter pages; the updated final page was rendered
+and visually checked. It is readable but sparse, so typography cleanup remains
+before publication. The LaTeX log has no layout or reference warnings.
+
+The route remains a finite, seed-specific orbit segment, not a repeated macro,
+machine simulation, or universality result. Next analyze the step-74
+continuation and suffix for a new successor invariant. No Frontier15.

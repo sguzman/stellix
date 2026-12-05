@@ -5271,6 +5271,10 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut s_seed_fifty_six_step = false;
         let mut s_seed_fifty_eight_step = false;
         let mut s_seed_sixty_step = false;
+        let mut s_seed_sixty_two_step = false;
+        let mut s_seed_seventy_step = false;
+        let mut s_seed_seventy_two_step = false;
+        let mut s_seed_seventy_four_step = false;
         if label == "S" {
             let (_, _, _, seventh_history) =
                 decode_b06_call_input_any_tag(&seventh_state).unwrap();
@@ -5566,6 +5570,100 @@ fn archive_wrapped_payload_reentry_probe() {
                 "S route sixty-step state must match the stored-spine readback",
             );
             s_seed_sixty_step = true;
+            let continuation60 = app(seed.clone(), next_next_seed.clone());
+            let argument60 = app(arg16.clone(), continuation60.clone());
+            let history62: Vec<Expr> = [
+                argument60.clone(),
+                app(app(q.clone(), continuation60.clone()), argument60.clone()),
+            ]
+            .into_iter()
+            .chain(
+                decode_b06_call_input_any_tag(&sixty_step_state)
+                    .expect("S route sixty-step decoder")
+                    .3,
+            )
+            .collect();
+            let mut sixty_two_step_state = sixty_step_state;
+            for _ in 0..2 {
+                sixty_two_step_state = lo_step(&sixty_two_step_state)
+                    .expect("S route sixty-two-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&sixty_two_step_state),
+                Some((
+                    tower(0),
+                    q.clone(),
+                    next_next_seed.clone(),
+                    history62.clone(),
+                )),
+                "S route sixty-two-step state must match the tower-seed spine readback",
+            );
+            s_seed_sixty_two_step = true;
+            let f70 = app(app(tower(0), q.clone()), next_next_seed.clone());
+            let r70 = app(b(), Expr::S);
+            let g70 = app(app(r70, next_next_seed.clone()), f70.clone());
+            let a_f70 = app(arg16.clone(), f70.clone());
+            let history70: Vec<Expr> = [
+                a_f70.clone(),
+                app(app(q.clone(), f70), a_f70),
+                g70,
+            ]
+            .into_iter()
+            .chain(history62.clone())
+            .collect();
+            let mut seventy_step_state = sixty_two_step_state;
+            for _ in 0..8 {
+                seventy_step_state = lo_step(&seventy_step_state)
+                    .expect("S route seventy-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&seventy_step_state),
+                Some((
+                    q.clone(),
+                    app(b(), q.clone()),
+                    next_next_seed.clone(),
+                    history70.clone(),
+                )),
+                "S route seventy-step state must match the A/q eight-step corridor",
+            );
+            s_seed_seventy_step = true;
+            let mut seventy_two_probe = seventy_step_state;
+            for _ in 0..2 {
+                seventy_two_probe = lo_step(&seventy_two_probe)
+                    .expect("S route step-72 probe");
+            }
+            let argument72 = app(app(q.clone(), app(b(), q.clone())), next_next_seed.clone());
+            assert_eq!(
+                decode_b06_call_input_any_tag(&seventy_two_probe),
+                Some((
+                    q.clone(),
+                    next_next_seed.clone(),
+                    argument72.clone(),
+                    history70.clone(),
+                )),
+                "S route step-72 state must match the Bq payload recurrence",
+            );
+            s_seed_seventy_two_step = true;
+            let history74 = history70.clone();
+            let mut seventy_four_probe = seventy_two_probe;
+            for _ in 0..2 {
+                seventy_four_probe = lo_step(&seventy_four_probe)
+                    .expect("S route step-74 probe");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&seventy_four_probe),
+                Some((
+                    arg16.clone(),
+                    argument72.clone(),
+                    app(
+                        app(q.clone(), next_next_seed.clone()),
+                        argument72,
+                    ),
+                    history74,
+                )),
+                "S route step-74 state must match the stored S(Bq)a continuation rule",
+            );
+            s_seed_seventy_four_step = true;
             let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
                 |(payload, continuation, argument, history)| (
                     pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),
@@ -5593,7 +5691,7 @@ fn archive_wrapped_payload_reentry_probe() {
             },
         );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}\ts_seed_fifty_six_step={s_seed_fifty_six_step}\ts_seed_fifty_eight_step={s_seed_fifty_eight_step}\ts_seed_sixty_step={s_seed_sixty_step}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}\ts_seed_fifty_six_step={s_seed_fifty_six_step}\ts_seed_fifty_eight_step={s_seed_fifty_eight_step}\ts_seed_sixty_step={s_seed_sixty_step}\ts_seed_sixty_two_step={s_seed_sixty_two_step}\ts_seed_seventy_step={s_seed_seventy_step}\ts_seed_seventy_two_step={s_seed_seventy_two_step}\ts_seed_seventy_four_step={s_seed_seventy_four_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),

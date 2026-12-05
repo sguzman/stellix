@@ -1,5 +1,18 @@
 # Literature watch — 2026-12-03
 
+## A00/A01 resume gate — 2026-12-05
+
+Reopened the official challenge page and the existing primary-source reports.
+The official page still invites a proof or disproof and says submissions remain
+open until a satisfactory solution; it does not announce an adjudication. The
+Forage409 author report and cstrawberry project article continue to claim
+universality under specified external controllers/selected paths, alongside
+separate broader-reduction results. Their exact proof suites were not rebuilt
+in this check. The two repository heads match the pins in
+`A00_PRIOR_ART_RECONCILIATION.md`; no independent new construction surfaced in
+this focused check. This does not alter the local A01 strict-LO theorem or
+upgrade either external claim from author-reported status.
+
 ## cstrawberry article refresh — 2026-12-05
 
 Today's focused search surfaced a recently crawled, expanded article by

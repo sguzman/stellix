@@ -148,3 +148,15 @@ continues to show the November 28 v2 update and the author's distinction
 between controller-driven paths and unrestricted reduction. These checks
 revalidate scope and identity only; neither competing formalization was
 rebuilt, and no sponsor adjudication was found. A00 remains verified-restricted.
+
+## Resume gate recheck — 2026-12-05
+
+Repeated direct `git ls-remote ... HEAD` checks returned the same pinned
+Forage409 and cstrawberry commits. The official challenge page was reopened:
+it still frames the problem as proving or disproving pure-S universality and
+says submissions remain open until a satisfactory solution is achieved. The
+Forage409 post and cstrawberry article continue to state selected-path,
+controller-qualified universality claims; these are author reports and were
+not independently rebuilt or adjudicated here. No distinct new primary-source
+claim changed the U1/U2/U3 comparison. A00 remains a scoped literature gate,
+not independent verification of either competing proof.
