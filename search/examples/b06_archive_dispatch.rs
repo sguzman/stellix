@@ -5040,9 +5040,9 @@ fn archive_wrapped_payload_reentry_probe() {
         );
         let state_five = apply(
             second_arg.clone(),
-            [fourth_arg, computed_four].into_iter()
-                .chain(std::iter::once(computed_two))
-                .chain(history_one),
+            [fourth_arg.clone(), computed_four.clone()].into_iter()
+                .chain(std::iter::once(computed_two.clone()))
+                .chain(history_one.clone()),
         );
         let formal_states = [state_one, state_two, state_three, state_four, state_five.clone()];
         let fifth_head = spine_arguments(&state_five);
@@ -5061,6 +5061,30 @@ fn archive_wrapped_payload_reentry_probe() {
         );
         let (fifth_payload, fifth_continuation, fifth_argument, fifth_history) =
             decode_b06_call_input_any_tag(&state_five).unwrap();
+        let call_history = std::iter::once(computed_two.clone())
+            .chain(history_one.clone())
+            .collect::<Vec<_>>();
+        match label {
+            "S" => assert_eq!(
+                (fifth_payload.clone(), fifth_continuation.clone(), fifth_argument.clone(), fifth_history.clone()),
+                (seed.clone(), fourth_arg.clone(), computed_four.clone(), call_history.clone()),
+                "seed S exact decoder readback must match Lean"
+            ),
+            "B" => assert_eq!(
+                (fifth_payload.clone(), fifth_continuation.clone(), fifth_argument.clone(), fifth_history.clone()),
+                (app(b(), q.clone()), seed.clone(), fourth_arg.clone(),
+                    std::iter::once(computed_four.clone()).chain(call_history.clone()).collect()),
+                "seed B exact decoder readback must match Lean"
+            ),
+            "T0" => assert_eq!(
+                (fifth_payload.clone(), fifth_continuation.clone(), fifth_argument.clone(), fifth_history.clone()),
+                (b(), app(b(), q.clone()), seed.clone(),
+                    [fourth_arg.clone(), computed_four.clone()].into_iter()
+                        .chain(call_history.clone()).collect()),
+                "seed T0 exact decoder readback must match Lean"
+            ),
+            _ => unreachable!(),
+        }
         println!(
             "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}",
             leaves(&fifth_payload),

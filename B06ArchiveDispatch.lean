@@ -4290,6 +4290,64 @@ theorem b06CallInput_two_step_tagged_decode_exact
     archiveQueue_spineArgs_applyLOArguments]
   simp [spineHead, spineArgs, hhead, hargs, List.append_assoc]
 
+/-- Exact widened-decoder fields for the fifth-state macro when `x = S`.
+The new B-layer and seed occupy the first three decoded slots after the tag. -/
+theorem b06NestedTaggedReadback_seed_S
+    (payload q seed argument : Tpl) (history : List Tpl) :
+    decodeB06TaggedCallInput
+      (applyLOArguments
+        (app
+          (app (app (app s (app B q)) seed) argument)
+          (app (app payload (app (app s (app B q)) seed)) argument))
+        history) =
+      some (seed, argument,
+        app (app payload (app (app s (app B q)) seed)) argument, history) := by
+  apply b06CallInput_two_step_tagged_decode_exact payload
+    (app (app s (app B q)) seed) argument history
+    (app B q) seed argument
+    (app (app payload (app (app s (app B q)) seed)) argument)
+    history
+  · rfl
+  · simp [spineArgs, spineHead, B, List.append_assoc]
+
+/-- Exact widened-decoder fields for the fifth-state macro when `x = B`. -/
+theorem b06NestedTaggedReadback_seed_B
+    (payload q seed argument : Tpl) (history : List Tpl) :
+    decodeB06TaggedCallInput
+      (applyLOArguments
+        (app
+          (app (app (app B (app B q)) seed) argument)
+          (app (app payload (app (app B (app B q)) seed)) argument))
+        history) =
+      some (app B q, seed, argument,
+        app (app payload (app (app B (app B q)) seed)) argument :: history) := by
+  apply b06CallInput_two_step_tagged_decode_exact payload
+    (app (app B (app B q)) seed) argument history
+    s (app B q) seed argument
+    (app (app payload (app (app B (app B q)) seed)) argument :: history)
+  · simp [spineHead, B]
+  · simp [spineArgs, spineHead, B, List.append_assoc]
+
+/-- Exact widened-decoder fields for the fifth-state macro when `x = T₀`. -/
+theorem b06NestedTaggedReadback_seed_T0
+    (payload q seed argument : Tpl) (history : List Tpl) :
+    decodeB06TaggedCallInput
+      (applyLOArguments
+        (app
+          (app (app (app (tower 0) (app B q)) seed) argument)
+          (app (app payload (app (app (tower 0) (app B q)) seed)) argument))
+        history) =
+      some (B, app B q, seed,
+        argument ::
+          app (app payload (app (app (tower 0) (app B q)) seed)) argument :: history) := by
+  apply b06CallInput_two_step_tagged_decode_exact payload
+    (app (app (tower 0) (app B q)) seed) argument history
+    B B (app B q) seed
+    (argument ::
+      app (app payload (app (app (tower 0) (app B q)) seed)) argument :: history)
+  · simp [spineHead, tower, A, B]
+  · simp [spineArgs, spineHead, tower, A, B, List.append_assoc]
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4593,6 +4651,9 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
 #print axioms b06CallInput_nested_control_two_step_tagged_closure
 #print axioms b06CallInput_two_step_tagged_decode_exact
+#print axioms b06NestedTaggedReadback_seed_S
+#print axioms b06NestedTaggedReadback_seed_B
+#print axioms b06NestedTaggedReadback_seed_T0
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint

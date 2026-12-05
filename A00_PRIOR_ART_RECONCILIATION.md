@@ -135,3 +135,16 @@ See the dated literature-watch entry for links and exact source pins. A01
 already supplies a different all-index strict-LO selector theorem in
 `A01Selector.lean`; the external claims neither establish nor refute that
 local result.
+
+## Initial portfolio gate refresh — 2026-12-05
+
+Direct `git ls-remote ... HEAD` checks again returned Forage409
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1` and cstrawberry
+`47edfaa400209dee85837e032dec0620915004e5`, exactly matching the pinned
+source identities above. A fresh open of the official challenge page still
+states that submissions are accepted until a satisfactory solution is
+achieved; it does not announce a winner. The current Forage409 thread view
+continues to show the November 28 v2 update and the author's distinction
+between controller-driven paths and unrestricted reduction. These checks
+revalidate scope and identity only; neither competing formalization was
+rebuilt, and no sponsor adjudication was found. A00 remains verified-restricted.

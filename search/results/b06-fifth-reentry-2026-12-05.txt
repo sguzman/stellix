@@ -18,7 +18,7 @@ warning: Git tree '/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-re
 
 [1m[33mwarning[0m: `lemora-pure-s` (lib) generated 2 warnings (run `cargo fix --lib -p lemora-pure-s` to apply 1 suggestion)
 [1m[92m   Compiling[0m lemora-pure-s v0.1.0 (/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/search)
-[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 0.99s
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
 [1m[92m     Running[0m `problems/wolfram-s-combinator/search/target/debug/examples/b06_archive_dispatch --b06-reentry-through-fifth-only`
 archive_wrapped_payload_fifth_fields	seed=S	payload_leaves=12	continuation_leaves=30	argument_leaves=53	history_len=8	history_head_leaves=Some(37)
 archive_wrapped_payload_reentry	initial_payload=S	decoded_transitions=5	first_decode_failure=Some(5)	failure_signature=head=S,arity=12,prefix=["App", "App", "App", "App"]	max_leaves=405	marker_occurrences=1	states=0:3/22/32:h5,1:1/7/12:h7,2:5/12/20:h7,3:5/5/20:h8,4:3/20/30:h8

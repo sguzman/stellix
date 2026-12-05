@@ -635,7 +635,7 @@ The three output lines are preserved in
 \texttt{search/results/b06-fourth-reentry-2026-12-05.txt}.
 
 Whenever the payload seed $x$ is S-headed, the fourth state's
-continuation $x(Bq)Y_1$ has at least two spine arguments. The general
+continuation $x(Bq)\,\mathit{seed}$ has at least two spine arguments. The general
 two-step lemma therefore returns a term accepted by the widened tagged
 decoder, yielding a fifth data-bearing state after ten contractions in total.
 Lean proves this route uniformly in $x$ and the passive suffix; its axiom
@@ -653,13 +653,29 @@ hypothesis is essential to this closure lemma; this is still one selected
 macro route, not an unbounded machine invariant or a universality result.
 Lean also proves that the fifth spine is
 \[
-  \operatorname{spineArgs}(x) ++ [Bq,\,Y_1,\,\mathit{fourthArg},\,
+  \operatorname{spineArgs}(x) ++ [Bq,\,\mathit{seed},\,\mathit{fourthArg},\,
   (Bx)\,\mathit{secondArg}\,\mathit{fourthArg}] ++ \mathit{callHistory}.
 \]
 Consequently the widened decoder's payload and control slots depend on the
 pre-existing spine of $x$; acceptance alone does not give a uniform decoded
 instruction. The bounded Rust summaries report different decoded-field leaf
-counts for $S$, $B$, and $T_0$. The next formal step is to calculate those
-three tuples as instances of the spine identity.
+counts for $S$, $B$, and $T_0$. Exact Lean readback theorems now give the
+three tuples. Write $u=x(Bq)\,\mathit{seed}$, $c=T_0qu$,
+$w=(Bx)uc$, and let $H$ be
+the retained history. For the corresponding fifth call term, decoding gives
+\[
+\begin{array}{c|c}
+x & (\text{payload},\text{continuation},\text{argument},\text{history})\\
+\hline
+S   & (\mathit{seed},c,w,H)\\
+B   & (Bq,\mathit{seed},c,w::H)\\
+T_0 & (B,Bq,\mathit{seed},c::w::H).
+\end{array}
+\]
+These tuples differ by how many arguments from the original seed spine the
+decoder consumes before reaching the newly appended fields. The three Lean
+readback declarations audit to \texttt{[propext]}; the focused Rust run now
+asserts exact tuple equality for all three cases. This resolves the seed
+readback calculation, not the search for a uniform instruction decoder.
 
 \end{document}

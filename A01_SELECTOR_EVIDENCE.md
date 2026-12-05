@@ -71,3 +71,14 @@ reproduced: the selector traces and substitution paths remain free of
 nonstandard axioms, while the stated `propext`, `Quot.sound`, and
 `Classical.choice` dependencies remain confined to the same later lemmas.
 This is a source recheck, not a new A01 theorem.
+
+## Initial portfolio gate refresh — 2026-12-05
+
+Recompiled the complete `A01Selector.lean` module locally through the pinned
+Nix/Lean 4.33.1 and cached Mathlib environment. The command exited 0. The
+current `#print axioms` output again gives `[propext]` for
+`tower_positive_iterator_lo`, `tower_zero_iterator_lo`,
+`tower_positive_s_dispatch_lo`, and `tower_zero_s_dispatch_residual_lo`; the
+captured log contains no `sorryAx`, `trustCompiler`, or Lean errors. The
+arbitrary-index theorem and existing bounded Rust corroboration remain the
+scope of A01; no broader continuation or machine claim follows.
