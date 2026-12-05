@@ -1297,4 +1297,6 @@ finite path but proves no repeated macro from step 54 and no machine or
 halting observer. Next analyze the step-54 continuation spine and preserve
 the full history while deriving a successor rule or counterexample. The
 updated B06 paper compiled in the pinned `.#paper` shell with
-`-halt-on-error` and no LaTeX errors.
+`-halt-on-error` and no LaTeX errors. Checkpoint
+`c2abe64f196f33f8b4c4032547bc1ce57ccb7a19` is pushed to
+`origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
