@@ -25,6 +25,10 @@ the parser-success result does not identify a fixed tuple: decoded slots
 depend on the existing `x` spine. Rust's bounded field-size summaries differ
 across S/B/T₀. Next formalize those three parsed tuples, then search for a
 stable observer or repeated control invariant; retain the arbitrary suffix.
+The reusable Lean lemma `b06CallInput_two_step_tagged_decode_exact` now proves
+that an explicit four-field split yields exactly those fields and residual
+history; it audits to `[propext]`. The next step is to supply the three
+seed-specific spine splits.
 The updated paper source passed the pinned `.#paper` draft-mode LaTeX check
 with no warnings or errors; draft mode emitted no PDF.
 

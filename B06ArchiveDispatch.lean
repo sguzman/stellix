@@ -4268,6 +4268,28 @@ theorem b06CallInput_nested_control_two_step_tagged_closure
     b06CallInput_two_step_tagged_closure payload continuation argument
       history tag field rest hhead hsplit
 
+/-- Exact parser readback for a two-step B06 macro: whenever the continuation
+spine followed by the new argument, computed payload, and old history has an
+explicit four-field split, the widened decoder returns precisely those three
+fields and the residual suffix. -/
+theorem b06CallInput_two_step_tagged_decode_exact
+    (payload continuation argument : Tpl) (history : List Tpl)
+    (tag decodedPayload decodedContinuation decodedArgument : Tpl)
+    (rest : List Tpl)
+    (hhead : spineHead continuation = .s)
+    (hargs : spineArgs continuation ++
+      [argument, app (app payload continuation) argument] ++ history =
+        tag :: decodedPayload :: decodedContinuation :: decodedArgument :: rest) :
+    decodeB06TaggedCallInput
+      (applyLOArguments
+        (app (app continuation argument)
+          (app (app payload continuation) argument)) history) =
+      some (decodedPayload, decodedContinuation, decodedArgument, rest) := by
+  unfold decodeB06TaggedCallInput
+  rw [archiveQueue_spineHead_applyLOArguments,
+    archiveQueue_spineArgs_applyLOArguments]
+  simp [spineHead, spineArgs, hhead, hargs, List.append_assoc]
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4570,6 +4592,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fourth_reentry
 #print axioms b06CallInput_nested_control_two_step_tagged_closure
+#print axioms b06CallInput_two_step_tagged_decode_exact
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
 
 /-! ### Concrete retained-history fork from the level-zero endpoint
