@@ -4029,6 +4029,24 @@ theorem decodeB06CallInput_roundtrip (payload continuation argument : Tpl)
     archiveQueue_spineArgs_applyLOArguments]
   simp [B, spineArgs, spineHead]
 
+/-- The two-contraction call macro is defined for an arbitrary continuation.
+It rotates the old continuation and argument into the first two call fields;
+the third field is the old payload applied to those same two terms. The
+history remains a passive suffix. This formula makes the grammar's closure
+condition explicit: a subsequent state is decoded exactly when the new
+continuation has the required `B = S S` spine prefix. -/
+theorem b06CallInput_two_step (payload continuation argument : Tpl)
+    (history : List Tpl) :
+    LOStepsExact 2
+      (b06CallInput payload continuation argument history)
+      (applyLOArguments
+        (app (app continuation argument)
+          (app (app payload continuation) argument)) history) := by
+  have h := bIter_positive_iterator_suffix_lo_exact 0 payload
+    continuation argument history
+  simpa [b06CallInput, bIter, B, applyLOArguments, List.cons_append,
+    List.append_assoc] using h
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -4038,9 +4056,8 @@ theorem b06CallInput_B_continuation_reenters (payload control argument : Tpl)
       (b06CallInput payload (app B control) argument history)
       (b06CallInput control argument
         (app (app payload (app B control)) argument) history) := by
-  have h := bIter_positive_iterator_suffix_lo_exact 0 payload
-    (app B control) argument history
-  simpa [b06CallInput, bIter, B, applyLOArguments, List.cons_append,
+  have h := b06CallInput_two_step payload (app B control) argument history
+  simpa [b06CallInput, B, applyLOArguments, List.cons_append,
     List.append_assoc] using h
 
 /-- A continuation `T₁ control = B A control` exposes a call state with
@@ -4052,9 +4069,9 @@ theorem b06CallInput_towerOne_continuation_reenters (payload control argument : 
       (b06CallInput payload (app (tower 1) control) argument history)
       (b06CallInput (tower 0) control argument
         (app (app payload (app (tower 1) control)) argument :: history)) := by
-  have h := bIter_positive_iterator_suffix_lo_exact 0 payload
-    (app (tower 1) control) argument history
-  simpa [b06CallInput, bIter, B, tower, A, applyLOArguments,
+  have h := b06CallInput_two_step payload (app (tower 1) control)
+    argument history
+  simpa [b06CallInput, B, tower, A, applyLOArguments,
     List.cons_append, List.append_assoc] using h
 
 /-- The output tree in the wrapped-payload case is syntactically a new B06
@@ -4199,6 +4216,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 
 #print axioms b06CallInput_spineArgs
 #print axioms decodeB06CallInput_roundtrip
+#print axioms b06CallInput_two_step
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters
 #print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06CallInput_B_continuation_reenters
