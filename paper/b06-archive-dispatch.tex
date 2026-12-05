@@ -1232,4 +1232,25 @@ raw terms and decoded tuples at steps 290 and 292, with history length 136.
 This advances the verified finite path only and adds no orbit-closure or
 universality claim.
 
+From this step-292 state, let $t=S(Bq)c$, $d=((BS)(Bq))t$, and
+$a_{292}=ca$. Four contractions give
+\[
+ C(t,qt,d,a_{292};H)\longrightarrow_{\rm LO}^{4}
+ C(S,S,Bq,t;H_{296}),
+\]
+where
+\[
+ H_{296}=cd\;::\;(qd)(cd)\;::\;(qt)d\;::\;a_{292}\;::\;H.
+\]
+The next four contractions yield
+\[
+ C(S,S,Bq,t;H_{296})\longrightarrow_{\rm LO}^{4}
+ C(Bq,c,(S(Bq))t,(qt)((S(Bq))t);H_{296}).
+\]
+Both rules are uniform in $c$ and the initial history. Their composition with
+the step-278 route proves 22 contractions to step 300, with four new history
+terms in the first local macro and none in the second. Rust matches the exact
+raw terms and decoder states at 294, 296, 298, and 300. This is still a finite
+path and does not give orbit closure or computational universality.
+
 \end{document}

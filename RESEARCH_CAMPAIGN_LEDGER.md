@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 exact readback through step 300 — 2026-12-05
+
+From the step-292 state, a uniform four-step stored-cell tag readback reaches
+`C(S,S,Bq,tailCell;H)` and adds four history terms. A second four-step
+bare-S-tag split reaches a Bq-tagged call and leaves history unchanged. The
+new composite `b06NestedTaggedDispatch_step278_to_step300` proves a uniform
+22-contraction path from step 278 for arbitrary stored cell, caller argument,
+and history. All new theorems audit `[propext, Quot.sound]`; the full pinned
+Lean module compiled without errors, `sorryAx`, or `trustCompiler`.
+
+Rust asserts exact raw terms and full decoded states at 294, 296, 298, and
+300; history lengths are 138, 140, 140, and 140. The updated paper builds to
+nine pages. Evidence:
+`search/results/b06-292-300-tag-return-2026-12-05.txt`. This remains a finite
+selected route, not an inductive orbit, machine semantics, or universality
+result. Next inspect step 300. Frontier15 remains closed.
+
+The cstrawberry primary-source audit is recorded in
+`LITERATURE_WATCH_2026-12-03.md`; its author claim uses a fixed root-reset
+selector and read-only regular observer. Its independent rebuild and prize
+adjudication remain unknown.
+
 ### B06 exact readback through step 292 — 2026-12-05
 
 From the step-288 call, `b06NestedTaggedDispatch_step288_to_step292` proves
