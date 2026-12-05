@@ -5160,6 +5160,56 @@ theorem b06Probe_closed_regular_observer_values :
     b06ProbeRootSpineOdd b06ProbeClosedForkRightAfterSixteenth = false := by
   decide
 
+/-- A closed two-state bottom-up tree observer, parametrized by the state of
+`S` and the four-entry truth table for application. The hole case is
+irrelevant on the closed probe terms. -/
+def b06ProbeTwoStateObserver (sState : Bool) (table : Fin 16) : Tpl → Bool
+  | .s => sState
+  | .hole _ => false
+  | .app left right =>
+      let leftState := b06ProbeTwoStateObserver sState table left
+      let rightState := b06ProbeTwoStateObserver sState table right
+      let index := (if leftState then 2 else 0) + (if rightState then 1 else 0)
+      Nat.testBit table.val index
+
+set_option maxRecDepth 10000
+
+/-- Exhaustive finite classification: no deterministic two-state bottom-up
+observer on the closed signature `{S, app}` distinguishes these two endpoints.
+This is a restricted statement about this pair, not about larger automata or
+other reduction paths. -/
+theorem b06Probe_no_two_state_observer_separates_fork_outputs :
+    ∀ (sState : Bool) (table : Fin 16),
+      b06ProbeTwoStateObserver sState table b06ProbeClosedForkLeftAfterSixteenth =
+        b06ProbeTwoStateObserver sState table b06ProbeClosedForkRightAfterSixteenth := by
+  decide
+
+/-- A three-state bottom-up observer found by minimizing early acceptance
+over the 1,590 tables that separate the two outputs. Its transition table,
+indexed by `3 * leftState + rightState`, is
+`[1,0,2,2,1,1,2,0,2]`; `S` starts in state zero. -/
+def b06ProbeThreeStateApply (leftState rightState : Fin 3) : Fin 3 :=
+  if leftState.val == 0 then
+    if rightState.val == 0 then 1
+    else if rightState.val == 1 then 0
+    else 2
+  else if leftState.val == 1 then
+    if rightState.val == 0 then 2 else 1
+  else if rightState.val == 1 then 0 else 2
+
+def b06ProbeThreeStateObserver : Tpl → Fin 3
+  | .s => 0
+  | .hole _ => 0
+  | .app left right =>
+      b06ProbeThreeStateApply
+        (b06ProbeThreeStateObserver left)
+        (b06ProbeThreeStateObserver right)
+
+theorem b06Probe_three_state_observer_separates_fork_outputs :
+    b06ProbeThreeStateObserver b06ProbeClosedForkLeftAfterSixteenth = 1 ∧
+    b06ProbeThreeStateObserver b06ProbeClosedForkRightAfterSixteenth = 2 := by
+  decide
+
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
@@ -5175,6 +5225,8 @@ theorem b06Probe_closed_regular_observer_values :
 #print axioms b06Probe_closed_baseline_and_left_output_reachable
 #print axioms b06Probe_closed_baseline_and_right_output_reachable
 #print axioms b06Probe_closed_regular_observer_values
+#print axioms b06Probe_no_two_state_observer_separates_fork_outputs
+#print axioms b06Probe_three_state_observer_separates_fork_outputs
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo

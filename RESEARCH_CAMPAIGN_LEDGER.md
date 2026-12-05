@@ -1,6 +1,6 @@
 # Research campaign ledger — initialized 2026-12-01
 
-### B06 follow-on — finite regular observer screen — 2026-12-04
+### B06 follow-on — finite observer synthesis and branch readout — 2026-12-04
 
 Lean defines two fixed two-state bottom-up tree automata: odd leaf count
 (application combines child states by XOR) and odd root-spine depth (each
@@ -10,19 +10,26 @@ baseline and both 16-step outputs: baseline is rejected by both, both outputs
 are accepted by leaf parity and rejected by spine parity. Therefore these
 small observers do not separate the fork outputs.
 
-The pinned Rust scan enumerated all 109 S-redexes in the entire closed
-baseline, contracted each once, then ran 32 LO steps (cap 250,000 leaves).
-Every case completed all 32 steps; none normalized or hit the cap. Leaf parity
-accepted 31 forks immediately and the other 78 after one LO step. Spine-depth
-parity accepted one fork immediately and the other 108 after one LO step.
-Maximum sampled size was 4,149 leaves. All 109 first resumed LO addresses
-matched the corresponding baseline address, with a one-step shift when the
-forced contraction was itself the baseline's first LO step. The exact left
-and right 16-step outputs occur only on their matching fork paths, at resumed
-step 16. The two observers are too coarse for this state; absent an encoded
-halting semantics this is not a false-positive theorem. Next synthesize a
-richer bounded regular observer only after stating the event it should
-represent, and test it over this full redex cone. No Frontier15.
+Rust exhaustively tested all 32 two-state bottom-up observers on the closed
+signature `{S, app}`; none separates the outputs. Lean theorem
+`b06Probe_no_two_state_observer_separates_fork_outputs` formalizes this finite
+classification (axioms `[propext]`). Rust enumerated all 59,049 three-state
+observers; 1,590 separate the endpoints. It ranked them by early acceptance
+over the fork and first resumed step for all 109 baseline redex alternatives.
+A minimizing table starts `S` in state 0 and uses row-major application table
+`[1,0,2,2,1,1,2,0,2]`; Lean proves the exact left and right output states are
+1 and 2 in `b06Probe_three_state_observer_separates_fork_outputs` (axioms
+`[propext]`).
+
+On the full Rust cone, all 109 alternatives completed 32 LO steps with no
+normal forms or leaf-cap hits (cap 250,000; maximum 4,149 leaves). State 1
+occurs on only one trace, the `LLLLLLLLRL` fork at time zero; the other 108
+traces never enter it within the horizon. The two-state impossibility is
+exact for this endpoint pair; the three-state result is a bounded branch
+identity detector for this single closed baseline cone, not a general event
+or halting detector. No universality conclusion follows. Next test whether
+this readout can transfer to a data-bearing B06 dispatcher transition with
+an explicit event semantics. No Frontier15.
 
 ### B06 follow-on — closed retained-history fork divergence — 2026-12-04
 
@@ -274,7 +281,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, two 16-step LO continuations from a closed baseline, and axiom-free values for two simple regular observers. Pinned Lean module compile exits 0. The pinned Rust scan enumerated all 109 redexes in the closed baseline; all completed 32 LO steps, none normalized or hit the leaf cap, and both candidate parity observers accepted by the fork or first resumed step on all cases. The earlier 75-history-redex scan is a subset result. This rejects these two coarse observers for the local probe, not all regular observers or universality. Literature comparison is refreshed in `LITERATURE_WATCH_2026-12-03.md`. | State an event semantics for this architecture, then synthesize a richer bounded regular observer and test its acceptance over the 109-redex cone; keep finite separation distinct from a halting detector. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, two 16-step LO continuations, exhaustive two-state observer failure, and a three-state endpoint separator. Lean audits the two observer theorems to `[propext]`. Pinned Rust scanned all 109 redexes for 32 LO steps; the selected three-state observer accepted only the `LLLLLLLLRL` fork trace (at time zero) among them, with no normal or cap stops and max size 4,149. This is bounded branch identity only, not a machine event or universality. Literature comparison is refreshed in `LITERATURE_WATCH_2026-12-03.md`. | Transfer the observer to a specified data-bearing B06 dispatcher event, or derive a closure theorem for its acceptance class; retain all-path scope and halting reflection obligations. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

@@ -405,6 +405,20 @@ predicates for this probe; without a source-machine halting semantics they do
 not establish false positives or an obstruction to regular detectors. In the
 32-step all-redex scan, each exact 16-step output occurred only along its
 matching fork path, at resumed step 16.
+We exhaustively evaluated all 32 deterministic two-state bottom-up observers
+on the closed signature $\{S,\mathrm{app}\}$; none separates the endpoints.
+Lean proves this finite statement, with axiom audit $[\mathrm{propext}]$.
+Among all $3\cdot3^9=59{,}049$ three-state observers, 1,590 separate them.
+Ranking these by acceptance at the fork or after its first resumed step over
+the 109 alternatives gives a minimum of one accepting trace. One minimizing
+table starts $S$ in state 0 and uses row-major application table
+$[1,0,2,2,1,1,2,0,2]$. Lean proves the left and right endpoints have states 1
+and 2, respectively, with the same axiom audit. Across the full 32-step scan,
+state 1 occurs on only one trace: the left fork at address
+\texttt{LLLLLLLLRL}, already at time 0; the other 108 traces never reach it
+within the horizon. This is a bounded branch-identity detector for one
+closed-term redex cone, not a halting detector, global event theorem, or
+universality result.
 
 The Lean source, full axiom audit, Rust cross-checks, and reproduction
 commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.

@@ -13,6 +13,59 @@ enum Expr {
     App(Box<Expr>, Box<Expr>),
 }
 
+#[derive(Clone, Copy)]
+enum ObserverNode {
+    S,
+    App(usize, usize),
+}
+
+fn observer_postorder(term: &Expr, nodes: &mut Vec<ObserverNode>) -> usize {
+    let node = match term {
+        Expr::S => ObserverNode::S,
+        Expr::Var(_) => panic!("closed observer input"),
+        Expr::App(left, right) => {
+            let left = observer_postorder(left, nodes);
+            let right = observer_postorder(right, nodes);
+            ObserverNode::App(left, right)
+        }
+    };
+    let index = nodes.len();
+    nodes.push(node);
+    index
+}
+
+fn observer_eval_postorder(
+    nodes: &[ObserverNode],
+    root: usize,
+    s_state: u8,
+    table: &[u8; 9],
+    states: &mut Vec<u8>,
+) -> u8 {
+    states.clear();
+    for node in nodes {
+        let state = match *node {
+            ObserverNode::S => s_state,
+            ObserverNode::App(left, right) => {
+                table[(usize::from(states[left]) * 3) + usize::from(states[right])]
+            }
+        };
+        states.push(state);
+    }
+    states[root]
+}
+
+fn observer_eval_expr(term: &Expr, s_state: u8, table: &[u8; 9]) -> u8 {
+    match term {
+        Expr::S => s_state,
+        Expr::Var(_) => panic!("closed observer input"),
+        Expr::App(left, right) => {
+            let left = observer_eval_expr(left, s_state, table);
+            let right = observer_eval_expr(right, s_state, table);
+            table[(usize::from(left) * 3) + usize::from(right)]
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Shape {
     S,
@@ -804,12 +857,111 @@ fn retained_zero_history_all_redex_scan(state: &Expr, left_target: &Expr, right_
 
     const HORIZON: usize = 32;
     const LEAF_CAP: usize = 250_000;
+    fn two_state_tree_observer(term: &Expr, s_state: bool, app_table: u8) -> bool {
+        match term {
+            Expr::S => s_state,
+            Expr::Var(_) => panic!("closed two-state observer input"),
+            Expr::App(left, right) => {
+                let left_state = two_state_tree_observer(left, s_state, app_table);
+                let right_state = two_state_tree_observer(right, s_state, app_table);
+                let row = (usize::from(left_state) << 1) | usize::from(right_state);
+                ((app_table >> row) & 1) != 0
+            }
+        }
+    }
+    let separators: Vec<_> = (0u8..32)
+        .filter_map(|code| {
+            let s_state = (code & 0b1_0000) != 0;
+            let app_table = code & 0b0_1111;
+            let left_state = two_state_tree_observer(left_target, s_state, app_table);
+            let right_state = two_state_tree_observer(right_target, s_state, app_table);
+            (left_state != right_state).then_some((code, s_state, app_table, left_state))
+        })
+        .collect();
+    let mut left_nodes = Vec::new();
+    let left_root = observer_postorder(left_target, &mut left_nodes);
+    let mut right_nodes = Vec::new();
+    let right_root = observer_postorder(right_target, &mut right_nodes);
+    let mut observer_states = Vec::new();
+    let mut three_state_separators = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let left_state = observer_eval_postorder(
+                &left_nodes,
+                left_root,
+                s_state,
+                &table,
+                &mut observer_states,
+            );
+            let right_state = observer_eval_postorder(
+                &right_nodes,
+                right_root,
+                s_state,
+                &table,
+                &mut observer_states,
+            );
+            if left_state != right_state {
+                three_state_separators.push((s_state, table, left_state, right_state));
+            }
+        }
+    }
     let baseline_address = lo_step_with_address(state).map(|(_, address)| address);
     let baseline_after_first = lo_step(state).expect("baseline has an LO step");
     let baseline_after_first_address =
         lo_step_with_address(&baseline_after_first).map(|(_, address)| address);
     let mut addresses = Vec::new();
     collect_redex_addresses(state, "", &mut addresses);
+    let mut training_pairs = Vec::with_capacity(addresses.len());
+    for address in &addresses {
+        let redex = at_address(state, address);
+        let contractum = root_contract(redex).expect("enumerated training redex");
+        let fork = replace_at_address(state, address, contractum);
+        let resumed = lo_step(&fork).expect("each training fork has a resumed LO step");
+        let mut fork_nodes = Vec::new();
+        let fork_root = observer_postorder(&fork, &mut fork_nodes);
+        let mut resumed_nodes = Vec::new();
+        let resumed_root = observer_postorder(&resumed, &mut resumed_nodes);
+        training_pairs.push((fork_nodes, fork_root, resumed_nodes, resumed_root));
+    }
+    let mut best_three_state: Option<((u8, [u8; 9], u8, u8), usize)> = None;
+    let mut observer_states = Vec::new();
+    for candidate_observer in &three_state_separators {
+        let (s_state, table, accepting_state, _) = *candidate_observer;
+        let mut accepting_paths = 0usize;
+        for (fork_nodes, fork_root, resumed_nodes, resumed_root) in &training_pairs {
+            let fork_state = observer_eval_postorder(
+                fork_nodes,
+                *fork_root,
+                s_state,
+                &table,
+                &mut observer_states,
+            );
+            let resumed_state = observer_eval_postorder(
+                resumed_nodes,
+                *resumed_root,
+                s_state,
+                &table,
+                &mut observer_states,
+            );
+            if fork_state == accepting_state || resumed_state == accepting_state {
+                accepting_paths += 1;
+            }
+        }
+        if best_three_state.is_none_or(|(_, best_count)| accepting_paths < best_count) {
+            best_three_state = Some((*candidate_observer, accepting_paths));
+        }
+    }
+    let first_three_state_separator = three_state_separators.first().copied();
+    let (three_state_witness, minimum_early_accepting_paths) =
+        best_three_state.expect("finite observer synthesis has a separator");
+    let mut observer_trace_hits = vec![0usize; separators.len()];
+    let mut three_state_accepting_traces = 0usize;
+    let mut three_state_first_accepts = Vec::new();
     let mut completed = 0usize;
     let mut normal_stops = 0usize;
     let mut leaf_cap_stops = 0usize;
@@ -857,6 +1009,15 @@ fn retained_zero_history_all_redex_scan(state: &Expr, left_target: &Expr, right_
         if first_spine_odd == Some(0) {
             spine_odd_at_fork += 1;
         }
+        let mut observer_seen = vec![false; separators.len()];
+        for (index, (_, s_state, app_table, accepting_state)) in separators.iter().enumerate() {
+            observer_seen[index] =
+                two_state_tree_observer(&candidate, *s_state, *app_table) == *accepting_state;
+        }
+        let (three_s_state, three_table, three_accepting_state, _) = three_state_witness;
+        let mut three_state_first_accept =
+            (observer_eval_expr(&candidate, three_s_state, &three_table) == three_accepting_state)
+                .then_some(0usize);
 
         let mut resumed_steps = 0usize;
         let mut stopped = false;
@@ -881,6 +1042,17 @@ fn retained_zero_history_all_redex_scan(state: &Expr, left_target: &Expr, right_
             }
             candidate = next;
             resumed_steps += 1;
+            for (index, (_, s_state, app_table, accepting_state)) in separators.iter().enumerate() {
+                if two_state_tree_observer(&candidate, *s_state, *app_table) == *accepting_state {
+                    observer_seen[index] = true;
+                }
+            }
+            if three_state_first_accept.is_none()
+                && observer_eval_expr(&candidate, three_s_state, &three_table)
+                    == three_accepting_state
+            {
+                three_state_first_accept = Some(resumed_steps);
+            }
             if !left_target_seen && &candidate == left_target {
                 left_target_hits.push((address.clone(), resumed_steps));
                 left_target_seen = true;
@@ -919,10 +1091,27 @@ fn retained_zero_history_all_redex_scan(state: &Expr, left_target: &Expr, right_
         } else {
             spine_odd_never += 1;
         }
+        for (index, seen) in observer_seen.into_iter().enumerate() {
+            if seen {
+                observer_trace_hits[index] += 1;
+            }
+        }
+        if let Some(first_accept) = three_state_first_accept {
+            three_state_accepting_traces += 1;
+            three_state_first_accepts.push((address.clone(), first_accept));
+        }
     }
     println!(
         "retained_zero_history_all_redex_scan\tclosed=true\tredexes={}\tcompleted_32_lo={completed}\tnormal_stops={normal_stops}\tleaf_cap_stops={leaf_cap_stops}\tfirst_lo_address_mismatches={first_address_mismatches}\tfirst_lo_address_mismatch={first_address_mismatch:?}\tleft_target_hits={left_target_hits:?}\tright_target_hits={right_target_hits:?}\tleaf_odd_at_fork={leaf_odd_at_fork}\tleaf_odd_seen_within_horizon={leaf_odd_seen}\tleaf_odd_never={leaf_odd_never}\tleaf_odd_first_times={leaf_odd_first_times:?}\troot_spine_odd_at_fork={spine_odd_at_fork}\troot_spine_odd_seen_within_horizon={spine_odd_seen}\troot_spine_odd_never={spine_odd_never}\troot_spine_odd_first_times={spine_odd_first_times:?}\tmax_leaves={max_leaves}\tleaf_cap={LEAF_CAP}\tbaseline_first_address={baseline_address:?}",
         addresses.len(),
+    );
+    println!(
+        "retained_zero_history_two_state_observers\tclass_size=32\tseparators={separators:?}\taccepting_trace_counts={observer_trace_hits:?}"
+    );
+    println!(
+        "retained_zero_history_three_state_observers\tclass_size={}\tseparator_count={}\tfirst_separator={first_three_state_separator:?}\tminimum_early_accepting_paths={minimum_early_accepting_paths}\tselected_separator={three_state_witness:?}\taccepting_traces_within_32_lo={three_state_accepting_traces}\tfirst_accepts={three_state_first_accepts:?}",
+        3usize.pow(10),
+        three_state_separators.len(),
     );
 }
 

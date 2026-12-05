@@ -1,5 +1,19 @@
 # Literature watch — 2026-12-03
 
+## Regular-observer checkpoint refresh — 2026-12-04
+
+The B06 local result now exhausts the 32 deterministic two-state bottom-up
+observers on one closed endpoint pair and synthesizes a three-state observer
+that isolates one branch within a bounded 109-redex cone. The current Forage409
+v2 discussion makes a related but distinct author-reported claim: Appendix
+F.1 gives an obstruction to exact fixed-regular-language halting detection
+along every maximal reduction for its specified outer-clock architecture.
+That does not settle B06's local branch observer: our result is for a finite
+cone and a different encoding, and says nothing about machine halting or all
+maximal reductions. The Forage report remains unindependently replayed here.
+
+Sources: [Forage409 v2 discussion and author reply](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [Forage409 source repository](https://github.com/Forage409/pure-s-combinator-universality-lean4).
+
 ## Focused refresh for the closed B06 fork result — 2026-12-04
 
 A fresh search reopened the November 26 Forage409 announcement and its

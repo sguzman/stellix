@@ -1008,7 +1008,7 @@ The run reported `closed=true`, `redexes=75`, `completed=75`,
 two component-6 changes listed above. This is bounded evidence for this
 specific closed state and suffix grammar.
 
-## Two-state regular observer screen (2026-12-04)
+## Finite-state observer synthesis on the closed fork cone (2026-12-04)
 
 Lean defines and evaluates two explicit bottom-up tree automata in
 `b06Probe_closed_regular_observer_values`:
@@ -1036,9 +1036,40 @@ This screens out these two coarse predicates as useful detectors for this
 particular state; no source-machine halt semantics has been attached to the
 state, so this is not a general false-positive result.
 
-The same `--retained-zero-history-closed-replay-only` command above now runs
-the full scan and prints both observer timing histograms. Lean compilation
-audits `b06Probe_closed_regular_observer_values` as axiom-free.
+The two hand-picked predicates above fail to separate the endpoints. We then
+exhausted the full 32-element class of deterministic two-state bottom-up
+observers on the closed signature `{S, app}`: there are two choices for the
+state of `S` and 16 binary transition tables. No table separates the two
+outputs. Lean formalizes the complete finite assertion as
+`b06Probe_no_two_state_observer_separates_fork_outputs`; its audit is
+`[propext]`.
+
+For three states, Rust enumerated all `3 * 3^9 = 59,049` deterministic
+observers. Exactly 1,590 separate these endpoints. We ranked them by how many
+of the 109 fork traces enter the left output's observer state at the fork or
+after one resumed LO step. The minimum is one trace. One minimizing table
+starts `S` in state 0 and has row-major application table
+`[1,0,2,2,1,1,2,0,2]` (index `3*left+right`). Lean defines this observer as
+`b06ProbeThreeStateObserver` and proves the two output states are 1 and 2 in
+`b06Probe_three_state_observer_separates_fork_outputs`; its audit is
+`[propext]`.
+
+Running the selected observer over all 109 forced redex alternatives and
+their 32-step LO continuations, state 1 occurs on exactly one of the 109
+traces: the fork at `LLLLLLLLRL`, already at resumed time zero. The other 108
+traces never enter state 1 within this horizon. All 109 continuations complete
+32 steps, none normalizes or hits the 250,000-leaf cap, and the largest term
+has 4,149 leaves. This gives a bounded branch-identity detector for this
+specific closed baseline and cone. It is not a machine halting detector or a
+global no-false-positive theorem. The exact endpoints are reached only at
+step 16 along their respective selected fork paths.
+
+The same `--retained-zero-history-closed-replay-only` command above runs the
+closed baseline, enumerates both observer classes, ranks the 3-state
+separators, and screens the selected table over the full cone. Lean audits
+the two-state impossibility and three-state endpoint declarations with only
+`[propext]`; the earlier odd-leaf and odd-spine values are axiom-free. The
+full module compile exits 0 in the pinned Lean 4.33.1 environment.
 
 The pinned Lean source is `B06ArchiveDispatch.lean`; the new declarations are
 `b06Probe_closed_baseline_closed`,
@@ -1046,10 +1077,12 @@ The pinned Lean source is `B06ArchiveDispatch.lean`; the new declarations are
 `b06Probe_closed_baseline_reaches_right_fork`,
 `b06Probe_closed_fork_left_sixteen_resumed_lo`,
 `b06Probe_closed_fork_right_sixteen_resumed_lo`,
-`b06Probe_closed_fork_outputs_closed`, and
-`b06Probe_closed_fork_outputs_distinct`. This is finite closed-term
-history-sensitive divergence, not an observer construction, event result, or
-universality proof. The precise source comparison is in
+`b06Probe_closed_fork_outputs_closed`,
+`b06Probe_closed_fork_outputs_distinct`,
+`b06Probe_no_two_state_observer_separates_fork_outputs`, and
+`b06Probe_three_state_observer_separates_fork_outputs`. This is finite
+closed-term history-sensitive divergence plus a bounded branch detector,
+not a machine or universality proof. The precise source comparison is in
 `LITERATURE_WATCH_2026-12-03.md`.
 
 Recompile the Lean module in the pinned local environment (the existing pinned
