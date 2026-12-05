@@ -5268,6 +5268,8 @@ fn archive_wrapped_payload_reentry_probe() {
         let mut s_seed_thirty_two_step = false;
         let mut s_seed_forty_six_step = false;
         let mut s_seed_fifty_four_step = false;
+        let mut s_seed_fifty_six_step = false;
+        let mut s_seed_fifty_eight_step = false;
         if label == "S" {
             let (_, _, _, seventh_history) =
                 decode_b06_call_input_any_tag(&seventh_state).unwrap();
@@ -5472,7 +5474,7 @@ fn archive_wrapped_payload_reentry_probe() {
             let continuation54 = app(u.clone(), next_next_seed.clone());
             let argument54 = app(arg16.clone(), continuation54.clone());
             let history54: Vec<Expr> = [
-                app(app(q.clone(), next_next_seed), continuation54.clone()),
+                app(app(q.clone(), next_next_seed.clone()), continuation54.clone()),
                 e54,
             ]
             .into_iter()
@@ -5485,13 +5487,72 @@ fn archive_wrapped_payload_reentry_probe() {
             }
             assert_eq!(
                 decode_b06_call_input_any_tag(&fifty_four_step_state),
-                Some((q.clone(), continuation54, argument54, history54)),
+                Some((q.clone(), continuation54.clone(), argument54.clone(), history54.clone())),
                 "S route fifty-four-step state must match the generic archived-seed recurrence",
             );
+            let mut fifty_six_step_state = fifty_four_step_state;
+            for _ in 0..2 {
+                fifty_six_step_state = lo_step(&fifty_six_step_state)
+                    .expect("S route fifty-six-step endpoint");
+            }
+            let history56: Vec<Expr> = [
+                app(app(q.clone(), app(u.clone(), next_next_seed.clone())), argument54.clone()),
+            ]
+            .into_iter()
+            .chain(history54)
+            .collect();
+            assert_eq!(
+                decode_b06_call_input_any_tag(&fifty_six_step_state),
+                Some((seed.clone(), next_next_seed.clone(), argument54.clone(), history56.clone())),
+                "S route fifty-six-step state must match the exact B06 spine readback",
+            );
+            let mut fifty_eight_step_state = fifty_six_step_state;
+            for _ in 0..2 {
+                fifty_eight_step_state = lo_step(&fifty_eight_step_state)
+                    .expect("S route fifty-eight-step endpoint");
+            }
+            let fifty_eight_decoded = decode_b06_call_input_any_tag(&fifty_eight_step_state);
+            assert_eq!(
+                fifty_eight_decoded,
+                Some((
+                    app(q.clone(), next_next_seed.clone()),
+                    app(seed.clone(), next_next_seed.clone()),
+                    argument54.clone(),
+                    history56.clone(),
+                )),
+                "S route fifty-eight-step state must preserve the exact step-56 suffix",
+            );
+            assert_eq!(
+                fifty_eight_decoded.as_ref().map(|(payload, continuation, argument, _)| (
+                    payload.clone(), continuation.clone(), argument.clone(),
+                )),
+                Some((
+                    app(q.clone(), next_next_seed.clone()),
+                    app(seed.clone(), next_next_seed.clone()),
+                    app(arg16.clone(), app(u.clone(), next_next_seed.clone())),
+                )),
+                "S route fifty-eight-step state must match its observed decoded fields",
+            );
+            assert_eq!(
+                fifty_eight_decoded.as_ref().map(|(_, _, _, history)| history.len()),
+                Some(33),
+                "S route fifty-eight-step state must retain the 33-entry decoded history",
+            );
+            let fifty_eight_summary = fifty_eight_decoded.as_ref().map(
+                |(payload, continuation, argument, history)| (
+                    pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),
+                    pretty_labeled(continuation, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),
+                    pretty_labeled(argument, &[("q", &q), ("seed", &seed), ("a", &arg16)], 8),
+                    history.len(),
+                ),
+            );
+            println!("archive_wrapped_payload_s_seed_step58\tdecoded={}\tfields={fifty_eight_summary:?}", fifty_eight_decoded.is_some());
             s_seed_twenty_two_step = true;
             s_seed_thirty_two_step = true;
             s_seed_forty_six_step = true;
             s_seed_fifty_four_step = true;
+            s_seed_fifty_six_step = true;
+            s_seed_fifty_eight_step = fifty_eight_decoded.is_some();
         }
         let eighth_summary = eighth_decoded.as_ref().map(
             |(payload, continuation, argument, history)| {
@@ -5504,7 +5565,7 @@ fn archive_wrapped_payload_reentry_probe() {
             },
         );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}\ts_seed_fifty_six_step={s_seed_fifty_six_step}\ts_seed_fifty_eight_step={s_seed_fifty_eight_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),

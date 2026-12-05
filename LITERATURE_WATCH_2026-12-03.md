@@ -10,7 +10,12 @@ rewriting. The text describes a finite-state instruction table plus an
 address that can grow while navigating the current tree; each finite-tree
 selection terminates, while continuing computation uses successive trees.
 It also reports a 1,239-module/319-declaration verification package. The
-author's own article identifies the related pure-S companion paper and
+current article gives a concrete cost warning: one small two-step queue
+example expands from 171 to 339,285 nodes and takes 1,324,894 elementary
+controller actions with root restarts; the full padded universal seed is
+claimed to require at least $2^{57,207}$ literal bits and has not been
+materialized. These are reported resource costs of the selected-controller
+construction, not evidence about B06's fixed LO route. The author's own article identifies the related pure-S companion paper and
 repository. This is a detailed public author claim and a major prior-art lead,
 but this refresh did not fetch and independently replay that theorem package,
 check the submitted artifact against the latest Lean source, or find a
@@ -24,9 +29,9 @@ applies.
 The Forage409 November 26/28 author report and cstrawberry September
 submission were already tracked, so this is not a new independent work
 identity. No change was found in the B06 result from this source check. Next
-research work remains analysis of whether the concrete B06 32-step parser
-return extends from its updated seed; compare any broader claim against the
-published controller model before making a novelty or prize-scope statement.
+research work is to formalize the actual B06 step-56-to-58 tag dispatch and
+its full retained suffix; compare broader claims against the published
+controller model before making a novelty or prize-scope statement.
 
 Sources: [cstrawberry article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [public Predictive Universe repository](https://github.com/cstrawberry/predictive-universe), [official challenge statement](https://writings.stephenwolfram.com/2021/06/1920-2020-and-a-20000-prize-announcing-the-s-combinator-challenge/), [Forage409 report](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682).
 

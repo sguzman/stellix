@@ -1,0 +1,54 @@
+B06 updated-seed continuation through contraction 58 — 2026-12-05
+
+The previously recorded S-seed path reaches contraction 54 at
+
+  C(S,q,u b,a(u b);H54),
+
+where q=B(BS), seed=BAq, u=S(Bq)seed, a=S(Bq)u, and b=S(Bq)a.
+
+The new Lean theorem `b06NestedTaggedDispatch_archived_seed_ten_contractions`
+extends the relevant step-46 state through the eight-step corridor and two
+further strict-LO contractions, with exact decoder readback
+
+  (tag,payload,continuation,argument,history)
+    = (Bq,seed,b,a(u b),(q(u b))(a(u b)) :: H54).
+
+The composed ten- and twelve-step theorems, together with helpers
+`b06NestedTaggedDispatch_S_control_seed_cell_spine` and
+`b06NestedTaggedDispatch_Bq_tag_two_contractions`, audit to
+`[propext, Quot.sound]`. The twelve-step theorem includes the exact Bq-tag
+dispatch at step 56 and proves the step-58 decoder tuple and unchanged suffix.
+The whole pinned B06 module compiles successfully in the local Nix shell. This compile exposed and fixed
+three stale references to out-of-scope simp names `continuation` and `p` in
+older seed readback proofs; the corrected full module exits successfully.
+Its captured log contains no `sorryAx` or `trustCompiler`.
+
+Two more strict-LO contractions were then replayed locally. Rust asserts that
+the widened decoder returns the fields
+
+  (q b, seed b, a(u b))
+
+and the entire unchanged step-56 history, whose length is 33. The formal
+readback uses the `Bq` tag's own dispatch during these contractions; it does
+not assume the continuation alone controls the next state.
+
+Rust output reports `s_seed_fifty_six_step=true` and
+`s_seed_fifty_eight_step=true`; B and T0 seeds do not use this S-specific
+continuation. Existing unused-item warnings in `src/symbolic.rs` are
+unchanged.
+
+The updated manuscript source passes both draft-mode and full pinned
+`.#paper` LaTeX builds with `-halt-on-error`. The full PDF has six pages; page
+6 was rendered and visually reviewed after the addition.
+
+Lean command:
+
+  nix develop .#default -c bash -lc 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/b06-56-lean.log 2>&1'\''
+
+Rust command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+Next: analyze the step-58 continuation and suffix for a reusable successor
+rule. This remains a finite trace, not a repeated macro, a machine simulation,
+or a universality result. No Frontier15.

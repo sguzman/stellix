@@ -833,4 +833,15 @@ specific to $q=B(BS)$ and seed $BAq$. No successor theorem from the step-54
 state is established, so these longer traces still do not prove a repeating
 orbit or encode computation.
 
+For this same concrete route, a new Lean theorem composes the eight-step
+corridor from step 46 with two further contractions, giving the exact decoded tuple
+$(Bq,\mathrm{seed},b,a(ub); (q(ub))(a(ub))::H_{54})$, at step 56. The full
+module compiles locally in the pinned Lean environment; the theorem's axiom
+audit is \texttt{[propext, Quot.sound]}. A Bq-tag dispatch theorem proves the
+step-58 fields $(qb,\mathrm{seed}\,b,a(ub))$ and preserves the exact step-56
+suffix. Rust matches the full tuple, including its 33 entries. Both new Lean
+declarations audit to \texttt{[propext, Quot.sound]}. The step-56 tag $Bq$
+participates in the dispatch, so the next successor rule still requires
+separate analysis.
+
 \end{document}
