@@ -1,5 +1,21 @@
 # Literature watch — 2026-12-03
 
+## B06 depth-raising result scope check — 2026-12-05
+
+Checked the primary literature before describing the new B06 iteration result.
+Infinite reductions in pure S are established well before this project:
+Waldmann's *The Combinator S* discusses explicit infinite reductions while
+proving decidability of normalizability, and *Dance of the Starlings* records
+classical infinite S reductions. Therefore the fixed-term arbitrarily-long
+prefix theorem in B06 is not presented as a discovery of nontermination or
+evidence for universality. Its narrower content is the explicit Lean-checked
+depth-raising frame schema and its exact contraction count; novelty of that
+schema has not been established. These normalizability results do not by
+themselves characterize this particular selected LO orbit or provide its
+archive-update invariant.
+
+Sources: [Waldmann, *The Combinator S*](https://core.ac.uk/download/pdf/82822105.pdf), [Barendregt, Endrullis, Klop, and Waldmann, *Dance of the Starlings*](https://www.cs.ru.nl/~henk/BEKW.pdf).
+
 ## Public-source spot-check — 2026-12-05
 
 Rechecked the Nov. 26/28 Forage409 announcement, its public Lean repository,

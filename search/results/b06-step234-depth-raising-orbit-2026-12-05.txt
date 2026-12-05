@@ -1,0 +1,48 @@
+B06 strict-LO depth-raising frame family
+Date: 2026-12-05
+
+Lean definitions and theorems are in `../B06ArchiveDispatch.lean`:
+
+- `b06Step234Frame(n,H)` is a closed S-term when `H=[]`; it consists of the
+  step-234 call frame with three `S(Bq)` layers above `N_n(seed)`.
+- `b06Step234Frame_depth_raise` proves that for every finite `n` and history
+  `H`, there is a history `H'` such that
+  `F_n(H) ->LO^(12*n+94) F_(n+2)(H')`.
+- `b06Step234Frame_iterated_depth_raise` proves, from the single fixed term
+  `F_0(H)`, an exact prefix of `12*k^2+82*k` contractions ending at
+  `F_(2*k)(H_k)` for every natural `k`. The output archive grows by exactly
+  `6*k^2+35*k` entries relative to the initial history.
+
+The archive formula is also kernel checked. `b06CellLadderRunData_history_length`
+and `b06BqCellLadderRunData_history_length` prove that each stored cell in
+either ladder contributes exactly three history entries. The step-278
+composition adds `3*n+25` entries at depth `n`; the full depth-raising macro
+therefore adds `6*n+41`. The iterated history formula follows by induction.
+Each of these declarations has an explicit `#print axioms` audit; the helper
+lemmas report `[propext]`, and the macro/iteration theorems report
+`[propext, Quot.sound]`. The additional
+`b06CellLadderRunData_appends_history` and
+`b06BqCellLadderRunData_appends_history` lemmas prove the original history is
+an unchanged suffix of either ladder's output; each also audits to
+`[propext]`.
+
+Both new theorems audit `[propext, Quot.sound]`. The complete pinned Lean
+4.33.1 module compiled locally with exit 0; its log contains no `sorryAx` or
+`trustCompiler`.
+
+The bounded Rust command
+
+    nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-depth-raise-iterations=3
+
+independently matches three consecutive macro returns. Passes end at depths
+2, 4, and 6 after 94, 118, and 142 contractions respectively. Retained
+history lengths are 41, 94, and 159, matching `6*k^2+35*k`; the Rust runner
+asserts this formula on each pass. The largest checked term has 29,362 leaves.
+These finite replays corroborate the Lean theorem but do not replace it.
+
+The result proves arbitrarily long strict-LO prefixes from one finite closed
+term and unbounded growth in this specific active spine. It does not provide
+program/input encoding, data-dependent instructions, halting reflection, or
+universality. Infinite S reductions are already known in the literature; see
+the focused note in `../LITERATURE_WATCH_2026-12-03.md`. No novelty claim is
+made for the general fact of nontermination.

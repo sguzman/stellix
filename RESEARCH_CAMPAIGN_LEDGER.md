@@ -1,5 +1,49 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 Lean-proved depth-raising orbit schema — 2026-12-05
+
+The new `b06Step234Frame_depth_raise` theorem proves a uniform strict-LO
+transition from depth `n` to `n+2` in `12*n+94` contractions, with an
+existential retained-history update. `b06Step234Frame_iterated_depth_raise`
+then proves exact prefixes of length `12*k^2+82*k` from one fixed closed term
+at depth zero to depth `2*k`, for every `k`. Both audit
+`[propext, Quot.sound]`; the full pinned Lean 4.33.1 module compiled locally
+with no `sorryAx` or `trustCompiler`. The archive update is now quantified:
+each depth-`n` macro pass adds exactly `6*n+41` entries, so after `k` passes
+the retained history has length `6*k^2+35*k` above its initial length. The
+two ladder helper lemmas prove exactly three history entries per cell.
+The ladder update lemmas also prove that each output archive is a generated
+prefix followed by the unchanged input history.
+
+Rust independently matched three passes: depths 2/4/6, pass lengths 94/118/142,
+history lengths 41/94/159, maximum 29,362 leaves; the runner asserts the
+closed history formula. The updated B06 paper built twice to ten pages in the
+pinned `.#paper` shell. The final page was rendered and reviewed; the build
+log has no overfull/underfull box warnings. Evidence:
+`search/results/b06-step234-depth-raising-orbit-2026-12-05.txt`.
+
+Prior work already establishes infinite S reductions; this result's bounded
+claim is the explicit B06 depth-raising family and exact prefix formula. It
+proves neither a machine instruction nor universality. Next test a finite
+state/register branch over the growing spine, or formalize a precise family
+obstruction. Frontier15 remains closed.
+
+### B06 exact composition from step 278 through the arbitrary-depth cell return — 2026-12-05
+
+Added `b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234`, which
+composes the verified 32-contraction step-278-to-310 route with the generic
+S-cell ladder. For the matched stored-cell/tag family it proves `6*n+56`
+strict-LO contractions into the step-234 frame with the exact history carried
+through. The theorem audit is `[propext, Quot.sound]`; the full pinned Lean
+4.33.1 module compiles locally without `sorryAx` or `trustCompiler`. At depth
+five this is 86 contractions, matching the existing Rust checkpoints from
+278 through 364. The B06 LaTeX note now records this exact composition.
+
+This is a finite path schema, not a proof that the returned step-234 state
+regenerates a member of the starting step-278 family. Next compare that exact
+frame and history with the next step-278 input family. Frontier15 remains
+closed.
+
 ### B06 arbitrary-depth Bq ladder and bounded continuation through step 452 — 2026-12-05
 
 Added `b06NestedTaggedDispatch_bq_cell_ladder_n_six_contractions`, an exact
@@ -1117,7 +1161,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (composable Lean readbacks through step 288; general orbit open) | `B06ArchiveDispatch.lean` includes the uniform six-step S(Bq)-cell ladder, exact 16-step route from step 170 to 186, 24-step composition from 210 to 234, eight-step theorem from 234 to 242, fourfold 24-step peel from 244 to 268, ten-step composition from 268 to 278, and ten-step composition from 278 to 288. New component/composite theorems audit `[propext, Quot.sound]`; full module compiles locally without `sorryAx` or `trustCompiler`. Rust asserts exact raw terms and full tuples at steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, 278, 280, 282, and 288. Wider intermediate parser output remains diagnostic, not a closed grammar. No inductive orbit, machine semantics, conditional instruction, halting observer, or universality theorem is proved. | Derive a symbolic successor from the exact step-288 state; avoid broad enumeration. |
+| B06 | active (Lean-proved depth-raising strict-LO orbit schema; universality open) | `B06ArchiveDispatch.lean` proves `F_n(H) ->LO^(12*n+94) F_(n+2)(H')`, exact per-pass history growth `6*n+41`, and iteration from fixed closed `F_0([])` with prefix length `12*k^2+82*k` and history growth `6*k^2+35*k`. Both ladder data recurrences add exactly three entries per cell and preserve their original history as an unchanged suffix. New path theorems audit `[propext, Quot.sound]`; ladder length/suffix lemmas audit `[propext]`. Full module compiles locally without `sorryAx` or `trustCompiler`. Rust matches three passes at depths 2/4/6, with lengths 94/118/142, histories 41/94/159, and max 29,362 leaves. This establishes a depth-growing nonterminating LO family, not a machine instruction or universality. | Test finite-state branching/register use over the growing spine, preserving data and history; otherwise formalize the obstruction for this exact frame family. No Frontier15. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

@@ -4972,6 +4972,58 @@ fn decode_b06_call_input_any_tag(
     ))
 }
 
+fn b06_step234_frame(depth: usize, history: &[Expr]) -> Expr {
+    let q = app(b(), app(b(), Expr::S));
+    let seed = app(app(b(), tower(0)), q.clone());
+    let cell = app(Expr::S, app(b(), q.clone()));
+    let inner = (0..depth + 3).fold(seed, |term, _| app(cell.clone(), term));
+    let mut args = vec![Expr::S, Expr::S, app(b(), q), inner];
+    args.extend_from_slice(history);
+    apply(Expr::S, args)
+}
+
+/// Bounded concrete replay of the Lean-proved depth-raising frame macro.
+fn b06_step234_depth_raise_trace(iterations: usize) {
+    let mut depth = 0usize;
+    let history = Vec::new();
+    let mut term = b06_step234_frame(depth, &history);
+    for pass in 0..iterations {
+        let expected_steps = 12 * depth + 94;
+        for _ in 0..expected_steps {
+            term = lo_step(&term).expect("depth-raising macro remains reducible");
+            assert!(leaves(&term) <= 500_000, "trace exceeded leaf guard");
+        }
+        depth += 2;
+        let (payload, continuation, argument, next_history) =
+            decode_b06_call_input_any_tag(&term).expect("returned frame decodes");
+        let q = app(b(), app(b(), Expr::S));
+        assert_eq!(payload, Expr::S);
+        assert_eq!(continuation, app(b(), q.clone()));
+        assert_eq!(argument, b06_cell_nest(depth + 3, &q));
+        assert_eq!(term, b06_step234_frame(depth, &next_history));
+        let completed_passes = pass + 1;
+        assert_eq!(
+            next_history.len(),
+            6 * completed_passes * completed_passes + 35 * completed_passes,
+            "history growth disagrees with the Lean recurrence",
+        );
+        println!(
+            "b06_step234_depth_raise\tpass={}\tdepth={}\tsteps={}\thistory_len={}\tleaves={}",
+            pass + 1,
+            depth,
+            expected_steps,
+            next_history.len(),
+            leaves(&term),
+        );
+    }
+}
+
+fn b06_cell_nest(depth: usize, q: &Expr) -> Expr {
+    let seed = app(app(b(), tower(0)), q.clone());
+    let cell = app(Expr::S, app(b(), q.clone()));
+    (0..depth).fold(seed, |term, _| app(cell.clone(), term))
+}
+
 /// Follow strict-parser B-call macros and then widened two-step LO windows,
 /// reporting where each grammar stops recognizing a term. This is bounded
 /// empirical evidence; Lean states only the quantified macro lemmas.
@@ -8225,6 +8277,17 @@ fn archive_wrapped_payload_reentry_probe() {
 }
 
 fn main() {
+    if let Some(iterations) = std::env::args()
+        .find_map(|arg| {
+            arg.strip_prefix("--b06-depth-raise-iterations=")
+                .map(str::to_owned)
+        })
+    {
+        b06_step234_depth_raise_trace(
+            iterations.parse().expect("iteration count is a natural number"),
+        );
+        return;
+    }
     if std::env::args().any(|arg| arg == "--b06-reentry-through-fifth-only") {
         archive_wrapped_payload_reentry_probe();
         return;

@@ -7551,6 +7551,15 @@ def b06CellNest (q : Tpl) : Nat → Tpl → Tpl
   | 0, base => base
   | n + 1, base => app (app s (app B q)) (b06CellNest q n base)
 
+/-- The step-234 active frame with three stored `S(Bq)` layers above the
+depth-indexed seed nest. -/
+def b06Step234Frame (depth : Nat) (history : List Tpl) : Tpl :=
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let cell := app (app s (app B q))
+  b06TaggedCallInput s s (app B q)
+    (cell (cell (cell (b06CellNest q depth seed)))) history
+
 /-- The argument and history after peeling `depth` stored cells by the
 six-contraction ladder. -/
 def b06CellLadderRunData (q base tailCell : Tpl) :
@@ -7565,6 +7574,42 @@ def b06CellLadderRunData (q base tailCell : Tpl) :
         app (app q tail) continuationNext :: argument ::
           app (app q continuation) argument :: history
       b06CellLadderRunData q base tailCell n argumentNext historyNext
+
+/-- Each peeled `S(Bq)` cell contributes exactly three entries to the
+retained history, independent of the payload and existing archive. -/
+theorem b06CellLadderRunData_history_length (q base tailCell : Tpl)
+    (depth : Nat) (argument : Tpl) (history : List Tpl) :
+    (b06CellLadderRunData q base tailCell depth argument history).2.length =
+      history.length + 3 * depth := by
+  induction depth generalizing argument history with
+  | zero => simp [b06CellLadderRunData]
+  | succ depth ih =>
+      simp [b06CellLadderRunData, ih, Nat.mul_succ, Nat.add_assoc,
+        Nat.add_left_comm, Nat.add_comm]
+
+/-- The cell ladder only prepends generated entries: the caller's original
+history remains an unchanged suffix of the returned archive. -/
+theorem b06CellLadderRunData_appends_history (q base tailCell : Tpl)
+    (depth : Nat) (argument : Tpl) (history : List Tpl) :
+    ∃ archivedPrefix : List Tpl,
+      (b06CellLadderRunData q base tailCell depth argument history).2 =
+        archivedPrefix ++ history ∧ archivedPrefix.length = 3 * depth := by
+  induction depth generalizing argument history with
+  | zero => exact ⟨[], by simp [b06CellLadderRunData], by simp⟩
+  | succ depth ih =>
+      let tail := app (app s (app B q)) tailCell
+      let continuation := app (b06CellNest q (depth + 1) base) tail
+      let continuationNext := app (b06CellNest q depth base) tail
+      let argumentNext := app tailCell continuationNext
+      let e₁ := app (app q tail) continuationNext
+      let e₂ := argument
+      let e₃ := app (app q continuation) argument
+      let historyNext := e₁ :: e₂ :: e₃ :: history
+      obtain ⟨archivedPrefix, hRun, hLen⟩ := ih argumentNext historyNext
+      refine ⟨archivedPrefix ++ [e₁, e₂, e₃], ?_, ?_⟩
+      · simpa [b06CellLadderRunData, tail, continuation, continuationNext,
+          argumentNext, e₁, e₂, e₃, historyNext, List.append_assoc] using hRun
+      · simp [hLen, Nat.mul_succ]
 
 /-- Peeling an arbitrary finite nest of `S (B q)` cells takes exactly six
 strict-LO contractions per layer. The active tag/payload convention returns
@@ -8094,6 +8139,40 @@ def b06BqCellLadderRunData (q cell base : Tpl) :
       let history248 := app (app q tailCell) continuation :: argument :: history
       let historyNext := app (app q continuation) argumentNext :: history248
       b06BqCellLadderRunData q cell base n argumentNext historyNext
+
+/-- Each Bq-tagged stored cell contributes exactly three entries to the
+retained history. -/
+theorem b06BqCellLadderRunData_history_length (q cell base : Tpl)
+    (depth : Nat) (argument : Tpl) (history : List Tpl) :
+    (b06BqCellLadderRunData q cell base depth argument history).2.length =
+      history.length + 3 * depth := by
+  induction depth generalizing argument history with
+  | zero => simp [b06BqCellLadderRunData]
+  | succ depth ih =>
+      simp [b06BqCellLadderRunData, ih, Nat.mul_succ, Nat.add_assoc,
+        Nat.add_left_comm, Nat.add_comm] <;> omega
+
+/-- The Bq-cell ladder also preserves its input history as a suffix. -/
+theorem b06BqCellLadderRunData_appends_history (q cell base : Tpl)
+    (depth : Nat) (argument : Tpl) (history : List Tpl) :
+    ∃ archivedPrefix : List Tpl,
+      (b06BqCellLadderRunData q cell base depth argument history).2 =
+        archivedPrefix ++ history ∧ archivedPrefix.length = 3 * depth := by
+  induction depth generalizing argument history with
+  | zero => exact ⟨[], by simp [b06BqCellLadderRunData], by simp⟩
+  | succ depth ih =>
+      let tailCell := app (app s (app B q)) cell
+      let continuation := app (b06CellNest q (depth + 1) base) tailCell
+      let argumentNext := app cell continuation
+      let e₁ := app (app q continuation) argumentNext
+      let e₂ := app (app q tailCell) continuation
+      let e₃ := argument
+      let historyNext := e₁ :: e₂ :: e₃ :: history
+      obtain ⟨archivedPrefix, hRun, hLen⟩ := ih argumentNext historyNext
+      refine ⟨archivedPrefix ++ [e₁, e₂, e₃], ?_, ?_⟩
+      · simpa [b06BqCellLadderRunData, tailCell, continuation,
+          argumentNext, e₁, e₂, e₃, historyNext, List.append_assoc] using hRun
+      · simp [hLen, Nat.mul_succ]
 
 /-- Any finite stored `S(Bq)` nest in the Bq payload can be peeled with six
 strict-LO contractions per layer, while preserving the fixed tail and
@@ -9168,6 +9247,233 @@ theorem b06NestedTaggedDispatch_step278_to_step310
       history304, history306, history310, tower, A, B, b06TaggedCallInput]
       using h₃.2
 
+/-- Compose the exact step-278 readback with an arbitrary-depth stored-cell
+return. This proves one finite path to the step-234 frame for each depth; it
+does not assert that the returned frame regenerates the starting state. -/
+theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
+    (argument : Tpl) (history : List Tpl) (depth : Nat) :
+    let q := app B (app B s)
+    let seed := app (app B (tower 0)) q
+    let base := b06CellNest q depth seed
+    let storedCell := app (app s (app B q)) base
+    let routeTail := app (app s (app B q)) storedCell
+    let tag := app (app (tower 0) q) routeTail
+    let history282 := app storedCell tag :: app (app q tag) (app storedCell tag) ::
+      argument :: history
+    let argument286 := app (app q (app B q)) routeTail
+    let payload288 := app q argument286
+    let continuation288 := app storedCell argument286
+    let argument288 := app (app q routeTail) argument286
+    let payload290 := app (app B s) (app B q)
+    let history290 := app payload288 continuation288 :: argument288 :: history282
+    let payload292 := app q routeTail
+    let continuation292 := app payload290 routeTail
+    let history294 := app payload292 continuation292 :: continuation288 :: history290
+    let argument294 := app storedCell continuation292
+    let history296 := argument294 :: app (app q continuation292) argument294 :: history294
+    let argument298 := app (app s (app B q)) routeTail
+    let argument300 := app (app q routeTail) argument298
+    let payload302 := app q argument298
+    let continuation302 := app storedCell argument298
+    let argument304 := app routeTail continuation302
+    let history304 := app payload302 continuation302 :: argument300 :: history296
+    let history306 := app (app q continuation302) argument304 :: history304
+    let history310 := app (app q argument298) (app base argument298) ::
+      argument304 :: history306
+    let argument310 := app routeTail (app base argument298)
+    let run := b06CellLadderRunData q seed routeTail depth argument310 history310
+    let inner := app (app s (app B q)) routeTail
+    let continuation := app seed inner
+    let computed := app (app (tower 0) q) inner
+    let argument218 := app (app (app B s) inner) computed
+    let history218 := run.1 :: app (app q continuation) run.1 :: run.2
+    let payload218 := app q computed
+    let continuation218 := app routeTail computed
+    let history220 := continuation218 :: app payload218 continuation218 ::
+      argument218 :: history218
+    let argument222 := app (app q (app B q)) inner
+    let argument224 := app (app q inner) argument222
+    let p := app (app B s) (app B q)
+    let argument228 := app routeTail argument222
+    let history228 := app (app q argument222) argument228 ::
+      argument224 :: history220
+    let history232 := app (app q inner) (app p inner) ::
+      argument228 :: history228
+    let argument234 := app routeTail (app p inner)
+    let history234 := argument234 :: app (app q (app p inner)) argument234 :: history232
+    ∃ historyOut,
+      LOStepsExact (6 * depth + 56)
+        (b06TaggedCallInput (app B q) storedCell tag argument history)
+        (b06Step234Frame depth historyOut) ∧
+      historyOut.length = history.length + 3 * depth + 25 := by
+  dsimp only
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let base := b06CellNest q depth seed
+  let storedCell := app (app s (app B q)) base
+  let routeTail := app (app s (app B q)) storedCell
+  let tag := app (app (tower 0) q) routeTail
+  let history282 := app storedCell tag :: app (app q tag) (app storedCell tag) ::
+    argument :: history
+  let argument286 := app (app q (app B q)) routeTail
+  let payload288 := app q argument286
+  let continuation288 := app storedCell argument286
+  let argument288 := app (app q routeTail) argument286
+  let payload290 := app (app B s) (app B q)
+  let history290 := app payload288 continuation288 :: argument288 :: history282
+  let payload292 := app q routeTail
+  let continuation292 := app payload290 routeTail
+  let history294 := app payload292 continuation292 :: continuation288 :: history290
+  let argument294 := app storedCell continuation292
+  let history296 := argument294 :: app (app q continuation292) argument294 :: history294
+  let argument298 := app (app s (app B q)) routeTail
+  let argument300 := app (app q routeTail) argument298
+  let payload302 := app q argument298
+  let continuation302 := app storedCell argument298
+  let argument304 := app routeTail continuation302
+  let history304 := app payload302 continuation302 :: argument300 :: history296
+  let history306 := app (app q continuation302) argument304 :: history304
+  let history310 := app (app q argument298) (app base argument298) ::
+    argument304 :: history306
+  let argument310 := app routeTail (app base argument298)
+  let run := b06CellLadderRunData q seed routeTail depth argument310 history310
+  let inner := app (app s (app B q)) routeTail
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let argument218 := app (app (app B s) inner) computed
+  let history218 := run.1 :: app (app q continuation) run.1 :: run.2
+  let payload218 := app q computed
+  let continuation218 := app routeTail computed
+  let history220 := continuation218 :: app payload218 continuation218 ::
+    argument218 :: history218
+  let argument222 := app (app q (app B q)) inner
+  let argument224 := app (app q inner) argument222
+  let p := app (app B s) (app B q)
+  let argument228 := app routeTail argument222
+  let history228 := app (app q argument222) argument228 ::
+    argument224 :: history220
+  let history232 := app (app q inner) (app p inner) ::
+    argument228 :: history228
+  let argument234 := app routeTail (app p inner)
+  let history234 := argument234 :: app (app q (app p inner)) argument234 :: history232
+  have hRoute := b06NestedTaggedDispatch_step278_to_step310
+    base argument history
+  have hReturn := b06NestedTaggedDispatch_cell_ladder_n_to_step234
+    routeTail argument310 history310 depth
+  have hpath := loStepsExact_trans hRoute.1 hReturn.1
+  refine ⟨history234, ?_, ?_⟩
+  · simpa [q, seed, base, storedCell, routeTail, tag, history282,
+      argument286, payload288, continuation288, argument288, payload290,
+      history290, payload292, continuation292, history294, argument294,
+      history296, argument298, argument300, payload302, continuation302,
+      argument304, history304, history306, history310, argument310, run,
+      inner, continuation, computed, argument218, history218, payload218,
+      continuation218, history220, argument222, argument224, p, argument228,
+      history228, history232, argument234, history234, b06CellNest,
+      b06CellLadderRunData, b06Step234Frame, tower, B, A,
+      b06TaggedCallInput, applyLOArguments, List.append_assoc,
+      Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hpath
+  · simp [history234, history232, history228, history220, history218,
+      run, history310, history306, history304, history296, history294,
+      history290, history282, b06CellLadderRunData_history_length,
+      b06CellLadderRunData, Nat.mul_add, Nat.add_assoc, Nat.add_comm,
+      Nat.add_left_comm] <;> omega
+
+/-- One B06 macro pass raises the stored-cell depth by two. It follows the
+step-234 split, peels the Bq-tagged nest to step 278, then uses the verified
+step-278/cell-ladder composition. The history is retained explicitly as an
+existential output list; this is still a selected LO path, not a machine. -/
+theorem b06Step234Frame_depth_raise
+    (history : List Tpl) (depth : Nat) :
+    ∃ historyNext,
+      LOStepsExact (12 * depth + 94)
+        (b06Step234Frame depth history)
+        (b06Step234Frame (depth + 2) historyNext) ∧
+      historyNext.length = history.length + (6 * depth + 41) := by
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let cell := app (app s (app B q))
+  let c0 := b06CellNest q depth seed
+  let c1 := cell c0
+  let c2 := cell c1
+  let c3 := cell c2
+  let c4 := cell c3
+  let c5 := cell c4
+  let argument236 := c4
+  let argument238 := app (app q c3) argument236
+  let continuation240 := app c2 argument236
+  let argument240 := app q argument236
+  let argument242 := app c3 continuation240
+  let history242 := app argument240 continuation240 :: argument238 :: history
+  let computed244 := app (app q continuation240) argument242
+  let history244 := computed244 :: history242
+  let runBq := b06BqCellLadderRunData q c3 seed (depth + 1)
+    argument242 history244
+  let continuation270 := app seed c4
+  let argument272 := app c3 continuation270
+  let history272 := app (app q c4) continuation270 :: runBq.1 :: runBq.2
+  let computed274 := app (app q continuation270) argument272
+  let history274 := argument272 :: computed274 :: history272
+  let argument276 := app (app (tower 0) q) c4
+  let argument278 := app (app (app B s) c4) argument276
+  have hStart := b06NestedTaggedDispatch_step234_to_step242 q c2 history
+  have hSplit := b06NestedTaggedDispatch_step242_to_step244 q c1 history242
+  have hBq := b06NestedTaggedDispatch_bq_cell_ladder_n_to_step278
+    c3 argument242 history244 (depth + 1)
+  obtain ⟨historyNext, hRoute⟩ :=
+    b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
+      argument278 history274 (depth + 2)
+  have hPath := loStepsExact_trans hStart.1
+    (loStepsExact_trans hSplit.1 (loStepsExact_trans hBq.1 hRoute.1))
+  refine ⟨historyNext, ?_, ?_⟩
+  · convert hPath using 1 <;> simp [q, seed, cell, c0, c1, c2, c3, c4, c5, argument236,
+      argument238, continuation240, argument240, argument242, history242,
+      computed244, history244, runBq, continuation270, argument272,
+      history272, computed274, history274, argument276, argument278,
+      b06Step234Frame, b06CellNest, b06BqCellLadderRunData,
+      b06CellLadderRunData, tower, B, A, b06TaggedCallInput,
+      applyLOArguments, List.append_assoc, Nat.mul_add, Nat.add_assoc,
+      Nat.add_comm, Nat.add_left_comm] <;> omega
+  · calc
+      historyNext.length = history274.length + (3 * (depth + 2) + 25) := hRoute.2
+      _ = history.length + (6 * depth + 41) := by
+        simp [history274, history272, runBq, history244, history242,
+          b06BqCellLadderRunData_history_length, Nat.mul_add,
+          Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+        omega
+
+/-- Iterating the depth-raising macro gives a single finite S term whose
+predetermined LO orbit has arbitrarily long exact prefixes. After `k` passes
+the depth is `2*k` and the contraction count is `12*k^2+82*k`. -/
+theorem b06Step234Frame_iterated_depth_raise
+    (history : List Tpl) (iterations : Nat) :
+    ∃ historyNext,
+      LOStepsExact (12 * iterations ^ 2 + 82 * iterations)
+        (b06Step234Frame 0 history)
+        (b06Step234Frame (2 * iterations) historyNext) ∧
+      historyNext.length = history.length +
+        (6 * iterations ^ 2 + 35 * iterations) := by
+  induction iterations with
+  | zero =>
+      refine ⟨history, ?_, ?_⟩
+      · change LOStepsExact 0 (b06Step234Frame 0 history)
+          (b06Step234Frame 0 history)
+        exact LOStepsExact.refl _
+      · simp
+  | succ iterations ih =>
+      obtain ⟨historyMid, hPrefix⟩ := ih
+      obtain ⟨historyNext, hCycle⟩ :=
+        b06Step234Frame_depth_raise historyMid (2 * iterations)
+      refine ⟨historyNext, ?_, ?_⟩
+      · have hPath := loStepsExact_trans hPrefix.1 hCycle.1
+        convert hPath using 1 <;> simp [Nat.mul_succ, Nat.pow_succ] <;> ring
+      · calc
+          historyNext.length = historyMid.length + (6 * (2 * iterations) + 41) := hCycle.2
+          _ = history.length + (6 * iterations ^ 2 + 35 * iterations) +
+                (12 * iterations + 41) := by rw [hPrefix.2]; ring
+          _ = history.length +
+                (6 * (iterations + 1) ^ 2 + 35 * (iterations + 1)) := by ring
+
 /-- The output tree in the wrapped-payload case is syntactically a new B06
 call state, before making any reduction claim. -/
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call
@@ -9549,6 +9855,13 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_S_tag_stored_cell_tail_two_contractions
 #print axioms b06NestedTaggedDispatch_step278_to_step306
 #print axioms b06NestedTaggedDispatch_step278_to_step310
+#print axioms b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
+#print axioms b06Step234Frame_depth_raise
+#print axioms b06Step234Frame_iterated_depth_raise
+#print axioms b06CellLadderRunData_history_length
+#print axioms b06BqCellLadderRunData_history_length
+#print axioms b06CellLadderRunData_appends_history
+#print axioms b06BqCellLadderRunData_appends_history
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions
