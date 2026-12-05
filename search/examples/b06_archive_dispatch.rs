@@ -5266,6 +5266,8 @@ fn archive_wrapped_payload_reentry_probe() {
         let eighth_decoded = decode_b06_call_input_any_tag(&eighth_state);
         let mut s_seed_twenty_two_step = false;
         let mut s_seed_thirty_two_step = false;
+        let mut s_seed_forty_six_step = false;
+        let mut s_seed_fifty_four_step = false;
         if label == "S" {
             let (_, _, _, seventh_history) =
                 decode_b06_call_input_any_tag(&seventh_state).unwrap();
@@ -5420,12 +5422,76 @@ fn archive_wrapped_payload_reentry_probe() {
                     q.clone(),
                     app(b(), q.clone()),
                     arg16.clone(),
-                    history32,
+                    history32.clone(),
                 )),
                 "S route thirty-two-step return must match Lean",
             );
+            let v1 = app(app(q.clone(), app(b(), q.clone())), arg16.clone());
+            let w1 = app(app(q.clone(), arg16.clone()), v1.clone());
+            let p1 = app(app(b(), Expr::S), app(b(), q.clone()));
+            let c44 = app(p1.clone(), arg16.clone());
+            let d44 = app(u.clone(), c44.clone());
+            let history44: Vec<Expr> = [
+                app(app(q.clone(), arg16.clone()), c44.clone()),
+                app(u.clone(), v1.clone()),
+                app(app(q.clone(), v1.clone()), app(u.clone(), v1.clone())),
+                w1,
+            ]
+            .into_iter()
+            .chain(history32)
+            .collect();
+            let mut forty_four_step_state = thirty_two_step_state;
+            for _ in 0..12 {
+                forty_four_step_state = lo_step(&forty_four_step_state)
+                    .expect("S route forty-four-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&forty_four_step_state),
+                Some((q.clone(), c44.clone(), d44.clone(), history44.clone())),
+                "S route forty-four-step state must match the generic twelve-step recurrence",
+            );
+            let history46: Vec<Expr> = [
+                d44.clone(),
+                app(app(q.clone(), c44), d44),
+            ]
+            .into_iter()
+            .chain(history44)
+            .collect();
+            let mut forty_six_step_state = forty_four_step_state;
+            for _ in 0..2 {
+                forty_six_step_state = lo_step(&forty_six_step_state)
+                    .expect("S route forty-six-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&forty_six_step_state),
+                Some((Expr::S, app(b(), q.clone()), arg16.clone(), history46.clone())),
+                "S route forty-six-step state must match the archived-spine readback",
+            );
+            let next_next_seed = app(app(Expr::S, app(b(), q.clone())), arg16.clone());
+            let e54 = app(app(q.clone(), arg16.clone()), next_next_seed.clone());
+            let continuation54 = app(u.clone(), next_next_seed.clone());
+            let argument54 = app(arg16.clone(), continuation54.clone());
+            let history54: Vec<Expr> = [
+                app(app(q.clone(), next_next_seed), continuation54.clone()),
+                e54,
+            ]
+            .into_iter()
+            .chain(history46)
+            .collect();
+            let mut fifty_four_step_state = forty_six_step_state;
+            for _ in 0..8 {
+                fifty_four_step_state = lo_step(&fifty_four_step_state)
+                    .expect("S route fifty-four-step endpoint");
+            }
+            assert_eq!(
+                decode_b06_call_input_any_tag(&fifty_four_step_state),
+                Some((q.clone(), continuation54, argument54, history54)),
+                "S route fifty-four-step state must match the generic archived-seed recurrence",
+            );
             s_seed_twenty_two_step = true;
             s_seed_thirty_two_step = true;
+            s_seed_forty_six_step = true;
+            s_seed_fifty_four_step = true;
         }
         let eighth_summary = eighth_decoded.as_ref().map(
             |(payload, continuation, argument, history)| {
@@ -5438,7 +5504,7 @@ fn archive_wrapped_payload_reentry_probe() {
             },
         );
         println!(
-            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}",
+            "archive_wrapped_payload_fifth_fields\tseed={label}\tpayload_leaves={}\tcontinuation_leaves={}\targument_leaves={}\thistory_len={}\thistory_head_leaves={:?}\tsixth_decode={}\tsixth_fields={sixth_summary:?}\tseventh_decode=true\tseventh_history_len={}\teighth_head={eighth_head}\teighth_arity={}\teighth_fields={eighth_summary:?}\ts_seed_twenty_two_step={s_seed_twenty_two_step}\ts_seed_thirty_two_step={s_seed_thirty_two_step}\ts_seed_forty_six_step={s_seed_forty_six_step}\ts_seed_fifty_four_step={s_seed_fifty_four_step}",
             leaves(&fifth_payload),
             leaves(&fifth_continuation),
             leaves(&fifth_argument),

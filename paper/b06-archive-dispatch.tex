@@ -814,4 +814,23 @@ $BAq$, and the updated seed is $u$. No rule has yet been proved to reproduce
 the full 32-step segment from that updated seed. In particular, this result
 does not provide a machine simulation or a zero/nonzero readout.
 
+The updated-seed state still admits the general twelve-step S-seed corridor.
+For the fixed route above, this reaches contraction 44 with continuation
+$((BS)(Bq))a$. That continuation has exact spine
+$[S,S,Bq,a]$, so two more contractions decode the state
+\[
+  C(S,S,Bq,a;H_{46}).
+\]
+Writing $b=S(Bq)a$ and $e=(qa)b$, four further two-step rules prove
+\[
+  C(S,S,Bq,a;H_{46})\longrightarrow_{\rm LO}^{8}
+    C(S,q,u b,a(u b);(qb)(ub)::e::H_{46}).
+\]
+The focused Rust trace matches the exact retained suffix and decoded states
+at contractions 44, 46, and 54. The local eight-step rule is uniform in its
+displayed parameters, while the preceding route into its starting state is
+specific to $q=B(BS)$ and seed $BAq$. No successor theorem from the step-54
+state is established, so these longer traces still do not prove a repeating
+orbit or encode computation.
+
 \end{document}
