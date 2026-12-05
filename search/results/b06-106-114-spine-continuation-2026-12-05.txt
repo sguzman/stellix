@@ -1,0 +1,39 @@
+# B06 composable spine readbacks through contraction 114 — 2026-12-05
+
+## Lean rules
+
+The exact 60-contraction theorem reaches step 106. The uniform
+`b06NestedTaggedDispatch_archived_seed_step106_to_step108` rule exposes the
+`(tower 1 q)c` spine in two contractions. For a continuation cell
+`c = S(Bq)b` and argument `(Aq)c`, the six-contraction theorem
+`b06NestedTaggedDispatch_archived_seed_step108_to_step114` composes:
+
+1. the stored `(Bq,b)` cell exposure;
+2. the existing Bq-tag dispatch; and
+3. the general two-step split of the `((Aq)c)` tag spine.
+
+It reaches the exact tagged readback
+
+```text
+C(S, B S, c, (Aq)c; H)
+  ->LO^6 C(S, q, Bq, c;
+     b((Aq)c) :: (q((Aq)c))(b((Aq)c)) :: ((B S)c)((Aq)c) :: H)
+```
+
+The local Lean declarations audit `[propext, Quot.sound]`. The full pinned
+module compiles without errors, `sorryAx`, or `trustCompiler`. Log:
+`/tmp/lemora-b06-114-lean.log`.
+
+## Concrete replay
+
+Rust checks the exact raw terms and decoded fields at steps 108, 110, 112, and
+114. History has 56 entries at steps 108, 110, and 112, then 59 at step 114.
+The pinned Rust run exited 0; output:
+`/tmp/lemora-b06-114-rust.log`.
+
+## Scope
+
+These local rules compose along the current seed route, but they do not give a
+general successor grammar, machine semantics, halting observer, or universality
+proof. Next inspect the exact continuation and history structure at step 114,
+then derive or refute a symbolic family. Do not resume broad leaf-count search.

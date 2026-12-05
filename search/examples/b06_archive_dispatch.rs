@@ -6018,6 +6018,90 @@ fn archive_wrapped_payload_reentry_probe() {
                     .chain(history106.clone()),
             );
             assert_eq!(one_hundred_six_probe, exact_step106, "step-106 raw term must match Lean endpoint");
+            let mut one_hundred_eight_probe = one_hundred_six_probe.clone();
+            for _ in 0..2 {
+                one_hundred_eight_probe = lo_step(&one_hundred_eight_probe)
+                    .expect("S route step-108 probe");
+            }
+            let argument108 = app(app(tower(0), q.clone()), c94.clone());
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_eight_probe),
+                Some((app(b(), Expr::S), c94.clone(), argument108.clone(), history106.clone())),
+                "S route step-108 decoder fields and history",
+            );
+            let exact_step108 = apply(
+                Expr::S,
+                [Expr::S, app(b(), Expr::S), c94.clone(), argument108.clone()]
+                    .into_iter()
+                    .chain(history106.clone()),
+            );
+            assert_eq!(one_hundred_eight_probe, exact_step108, "step-108 raw term must match derived endpoint");
+            println!("archive_wrapped_payload_step108\tdecoded=true\thistory_len={}", history106.len());
+            let mut one_hundred_ten_probe = one_hundred_eight_probe.clone();
+            for _ in 0..2 {
+                one_hundred_ten_probe = lo_step(&one_hundred_ten_probe)
+                    .expect("S route step-110 probe");
+            }
+            let argument110 = app(app(app(b(), Expr::S), c94.clone()), argument108.clone());
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_ten_probe),
+                Some((b_term.clone(), argument108.clone(), argument110.clone(), history106.clone())),
+                "S route step-110 decoder fields and history",
+            );
+            let exact_step110 = apply(
+                Expr::S,
+                [app(b(), q.clone()), b_term.clone(), argument108.clone(), argument110.clone()]
+                    .into_iter()
+                    .chain(history106.clone()),
+            );
+            assert_eq!(one_hundred_ten_probe, exact_step110, "step-110 raw term must match derived endpoint");
+            println!("archive_wrapped_payload_step110\\tdecoded=true\\thistory_len={}", history106.len());
+            let mut one_hundred_twelve_probe = one_hundred_ten_probe.clone();
+            for _ in 0..2 {
+                one_hundred_twelve_probe = lo_step(&one_hundred_twelve_probe)
+                    .expect("S route step-112 probe");
+            }
+            let payload112 = app(q.clone(), argument108.clone());
+            let continuation112 = app(b_term.clone(), argument108.clone());
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_twelve_probe),
+                Some((payload112.clone(), continuation112.clone(), argument110.clone(), history106.clone())),
+                "S route step-112 decoder fields and history",
+            );
+            let exact_step112 = apply(
+                Expr::S,
+                [argument108.clone(), payload112.clone(), continuation112.clone(), argument110.clone()]
+                    .into_iter()
+                    .chain(history106.clone()),
+            );
+            assert_eq!(one_hundred_twelve_probe, exact_step112, "step-112 raw term must match Bq recurrence");
+            println!("archive_wrapped_payload_step112\\tdecoded=true\\thistory_len={}", history106.len());
+            let mut one_hundred_fourteen_probe = one_hundred_twelve_probe.clone();
+            for _ in 0..2 {
+                one_hundred_fourteen_probe = lo_step(&one_hundred_fourteen_probe)
+                    .expect("S route step-114 probe");
+            }
+            let history114: Vec<Expr> = [
+                continuation112.clone(),
+                app(payload112.clone(), continuation112.clone()),
+                argument110.clone(),
+            ]
+            .into_iter()
+            .chain(history106.clone())
+            .collect();
+            assert_eq!(
+                decode_b06_call_input_any_tag(&one_hundred_fourteen_probe),
+                Some((q.clone(), app(b(), q.clone()), c94.clone(), history114.clone())),
+                "S route step-114 decoder fields and history",
+            );
+            let exact_step114 = apply(
+                Expr::S,
+                [Expr::S, q.clone(), app(b(), q.clone()), c94.clone()]
+                    .into_iter()
+                    .chain(history114.clone()),
+            );
+            assert_eq!(one_hundred_fourteen_probe, exact_step114, "step-114 raw term must match A-spine rule");
+            println!("archive_wrapped_payload_step114\\tdecoded=true\\thistory_len={}", history114.len());
             println!("archive_wrapped_payload_step106\tdecoded={}\tfields={:?}", step106.is_some(), step106.as_ref().map(|(payload, continuation, argument, history)| (
                 pretty_labeled(payload, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),
                 pretty_labeled(continuation, &[("q", &q), ("seed", &seed), ("c", &c94)], 8),

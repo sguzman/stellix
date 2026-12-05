@@ -6743,6 +6743,147 @@ theorem b06NestedTaggedDispatch_archived_seed_sixty_contractions
       List.append_assoc] using loStepsExact_trans h₅₈.1 h₁₀₆.1
   · exact decodeB06TaggedCallInput_roundtrip s A q c history106
 
+/-- The step-106 readback `(A,q,c)` has an exact two-contraction continuation:
+the stored `B(B S)` spine exposes `B S` and the next argument. -/
+theorem b06NestedTaggedDispatch_archived_seed_step106_to_step108
+    (c : Tpl) (history : List Tpl) :
+    let q := app B (app B s)
+    let argument := app (app A q) c
+    LOStepsExact 2
+      (b06TaggedCallInput s A q c history)
+      (b06TaggedCallInput s (app B s) c argument history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s (app B s) c argument history) =
+      some (app B s, c, argument, history) := by
+  dsimp only
+  let q := app B (app B s)
+  let argument := app (app A q) c
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s A q c q (app A q) c history []
+    s (app B s) c argument history
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, q, B])
+    (by simp [spineArgs, q, B, A, argument, List.append_assoc])
+  constructor
+  · simpa [q, argument, b06TaggedCallInput, B, A, applyLOArguments,
+      List.append_assoc] using h.1
+  · exact decodeB06TaggedCallInput_roundtrip s (app B s) c argument history
+
+/-- If the continuation is the stored cell `S (B q) b`, the step-108
+readback exposes its `(B q,b)` spine after two contractions. -/
+theorem b06NestedTaggedDispatch_archived_seed_step108_to_step110
+    (q b argument : Tpl) (history : List Tpl) :
+    let cell := app (app s (app B q)) b
+    let nextArgument := app (app (app B s) cell) argument
+    LOStepsExact 2
+      (b06TaggedCallInput s (app B s) cell argument history)
+      (b06TaggedCallInput (app B q) b argument nextArgument history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput (app B q) b argument nextArgument history) =
+      some (b, argument, nextArgument, history) := by
+  dsimp only
+  let cell := app (app s (app B q)) b
+  let nextArgument := app (app (app B s) cell) argument
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    s (app B s) cell argument cell (app (app B s) cell) argument
+    history []
+    (app B q) b argument nextArgument history
+    (by simp [spineHead])
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, cell])
+    (by simp [spineArgs, cell, B, nextArgument, List.append_assoc])
+  constructor
+  · simpa [cell, nextArgument, b06TaggedCallInput, B,
+      applyLOArguments, List.append_assoc] using h.1
+  · exact decodeB06TaggedCallInput_roundtrip (app B q) b argument nextArgument history
+
+/-- Package the stored-cell exposure and the following Bq dispatch. The
+resulting tag is the incoming argument, while both payload applications are
+retained as the next decoded fields. -/
+theorem b06NestedTaggedDispatch_archived_seed_step108_to_step112
+    (q b argument : Tpl) (history : List Tpl) :
+    let cell := app (app s (app B q)) b
+    let nextArgument := app (app (app B s) cell) argument
+    LOStepsExact 4
+      (b06TaggedCallInput s (app B s) cell argument history)
+      (b06TaggedCallInput argument (app q argument) (app b argument)
+        nextArgument history) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput argument (app q argument) (app b argument)
+        nextArgument history) =
+      some (app q argument, app b argument, nextArgument, history) := by
+  dsimp only
+  let cell := app (app s (app B q)) b
+  let nextArgument := app (app (app B s) cell) argument
+  have h₁ := b06NestedTaggedDispatch_archived_seed_step108_to_step110
+    q b argument history
+  have h₂ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    q b argument nextArgument history
+  constructor
+  · simpa [cell, nextArgument] using loStepsExact_trans h₁.1 h₂.1
+  · simpa [cell, nextArgument] using h₂.2
+
+/-- A tag with the stored `((A q)c)` spine exposes `(q,Bq,c)` in two
+contractions and moves the three untouched frame operands into history. -/
+theorem b06NestedTaggedDispatch_Aq_cell_tag_two_contractions
+    (q c payload continuation argument : Tpl) (history : List Tpl) :
+    let tag := app (app A q) c
+    let historyNext := continuation ::
+      app payload continuation :: argument :: history
+    LOStepsExact 2
+      (b06TaggedCallInput tag payload continuation argument history)
+      (b06TaggedCallInput s q (app B q) c historyNext) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app B q) c historyNext) =
+      some (q, app B q, c, historyNext) := by
+  dsimp only
+  let tag := app (app A q) c
+  let historyNext := continuation ::
+    app payload continuation :: argument :: history
+  let rest := [c, continuation, app payload continuation, argument]
+  have h := b06TaggedCallInput_two_step_explicit_readback
+    tag payload continuation argument B B q history rest
+    s q (app B q) c historyNext
+    (by simp [spineHead, tag, A, B])
+    (by simp [spineArgs, tag, A, B, rest, List.append_assoc])
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, rest, historyNext, List.append_assoc])
+  constructor
+  · simpa [tag, historyNext, rest, b06TaggedCallInput, B,
+      applyLOArguments, List.append_assoc] using h.1
+  · exact decodeB06TaggedCallInput_roundtrip s q (app B q) c historyNext
+
+/-- With continuation `S (B q) b` and argument `(A q)c`, the stored-cell
+and A-spine rules compose into a six-contraction readback at `(q,Bq,c)`. -/
+theorem b06NestedTaggedDispatch_archived_seed_step108_to_step114
+    (q b c : Tpl) (history : List Tpl) :
+    let cell := app (app s (app B q)) b
+    let argument := app (app A q) c
+    let nextArgument := app (app (app B s) cell) argument
+    let historyNext := app b argument ::
+      app (app q argument) (app b argument) :: nextArgument :: history
+    LOStepsExact 6
+      (b06TaggedCallInput s (app B s) cell argument history)
+      (b06TaggedCallInput s q (app B q) c historyNext) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s q (app B q) c historyNext) =
+      some (q, app B q, c, historyNext) := by
+  dsimp only
+  let cell := app (app s (app B q)) b
+  let argument := app (app A q) c
+  let nextArgument := app (app (app B s) cell) argument
+  let historyNext := app b argument ::
+    app (app q argument) (app b argument) :: nextArgument :: history
+  have h₁ := b06NestedTaggedDispatch_archived_seed_step108_to_step112
+    q b argument history
+  have h₂ := b06NestedTaggedDispatch_Aq_cell_tag_two_contractions
+    q c (app q argument) (app b argument) nextArgument history
+  constructor
+  · simpa [cell, argument, nextArgument, historyNext] using
+      loStepsExact_trans h₁.1 h₂.1
+  · simpa [cell, argument, nextArgument, historyNext] using h₂.2
+
 /-- If a decoded continuation itself has one leading B layer, the generic
 two-step B06 call reduction returns another decoded call state and retains
 the full existing history. -/
@@ -7101,6 +7242,11 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_archived_seed_fifty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_step104_to_step106
 #print axioms b06NestedTaggedDispatch_archived_seed_sixty_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_step106_to_step108
+#print axioms b06NestedTaggedDispatch_archived_seed_step108_to_step110
+#print axioms b06NestedTaggedDispatch_archived_seed_step108_to_step112
+#print axioms b06NestedTaggedDispatch_Aq_cell_tag_two_contractions
+#print axioms b06NestedTaggedDispatch_archived_seed_step108_to_step114
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

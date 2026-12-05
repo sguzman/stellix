@@ -966,4 +966,16 @@ retained history entries, including both newly exposed items. The
 lemma is uniform in $q,c,a,H$, while the preceding route is a finite sampled
 trajectory; neither result supplies an inductive orbit or a machine decoder.
 
+From the step-108 state with cell $c=S(Bq)b$ and argument $(Aq)c$, six
+further contractions have a uniform Lean proof. The first two expose the
+stored $(Bq,b)$ pair, the Bq tag dispatch relays the argument, and the final
+two contractions split the $((Aq)c)$ spine. The result is
+\[
+ C(S,B S,c,(Aq)c;H)\longrightarrow_{m LO}^{6}
+ C(S,q,Bq,c; b((Aq)c)::(q((Aq)c))(b((Aq)c))::((B S)c)((Aq)c)::H).
+\]
+The concrete Rust route matches this readback at step 114 with 59 history
+entries. These lemmas describe local transitions under explicit spine shapes;
+they do not prove an infinite recurrence or universal computation.
+
 \end{document}

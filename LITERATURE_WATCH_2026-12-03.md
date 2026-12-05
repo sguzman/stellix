@@ -1,5 +1,22 @@
 # Literature watch — 2026-12-03
 
+## Morning primary-source check — 2026-12-05
+
+Re-read the primary sources most relevant to the active B06 framing. Vatan's
+March 22, 2026 arXiv revision states in Theorem 4.2 that no S-only combinator
+uniformly reduces `Σ x` to `x`; the introduction explains the resulting
+non-definability of K (since S-only definability of K would also define I).
+This excludes ordinary combinator-definability of erasure/identity, not an
+operational encoding with retained history and a separate fixed reader.
+Waldmann's 2000 paper proves no ground cycles/loops and decidable
+normalizability, with a regular language of normalizing S-terms. Those results
+constrain ordinary S reduction but do not decide the exact B06 selected
+readbacks or the event/readout question. No new independent universality
+construction or scope adjudication surfaced in this focused check; the recent
+controlled-universality claims remain as recorded below and in A00.
+
+Sources: [Vatan, *On Universality of the S Combinator*, revised 2026-03-22](https://arxiv.org/abs/2210.12893), [Waldmann, *The Combinator S*](https://doi.org/10.1006/inco.2000.2874).
+
 ## A00/A01 resume gate — 2026-12-05
 
 Reopened the official challenge page and the existing primary-source reports.
