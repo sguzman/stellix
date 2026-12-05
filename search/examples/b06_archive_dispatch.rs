@@ -13,6 +13,9 @@ enum Expr {
     App(Box<Expr>, Box<Expr>),
 }
 
+const B06_THREE_STATE_SELECTED_TABLE: [u8; 9] = [1, 0, 2, 2, 1, 1, 2, 0, 2];
+const B06_THREE_STATE_DISPATCH_TABLE: [u8; 9] = [2, 1, 1, 1, 0, 0, 0, 0, 0];
+
 #[derive(Clone, Copy)]
 enum ObserverNode {
     S,
@@ -1146,6 +1149,147 @@ fn expected_positive(k: usize, x: Expr) -> Expr {
     let seed = app(tower(k + 2), step.clone());
     let predecessor = apply(tower(k), [step, seed.clone()]);
     app(app(x, predecessor.clone()), app(seed, predecessor))
+}
+
+fn b06_three_state_dispatch_transfer_probe() {
+    let passive_suffix = archive_frame(0);
+    let contexts = [
+        ("S", Expr::S),
+        ("B", b()),
+        ("F0", archive_frame(0)),
+        ("F1", archive_frame(1)),
+    ];
+    for (name, continuation) in contexts {
+        let zero = expected_zero_callback(continuation.clone());
+        println!(
+            "three_state_dispatch_transfer\tcontinuation={name}\tbranch=zero\tstate={}	state_with_F0_suffix={}	leaves={}",
+            observer_eval_expr(&zero, 0, &B06_THREE_STATE_SELECTED_TABLE),
+            observer_eval_expr(
+                &app(zero.clone(), passive_suffix.clone()),
+                0,
+                &B06_THREE_STATE_SELECTED_TABLE
+            ),
+            leaves(&zero),
+        );
+        for k in 0..=8 {
+            let positive = expected_positive(k, continuation.clone());
+            println!(
+                "three_state_dispatch_transfer\tcontinuation={name}\tbranch=positive_{k}\tstate={}	state_with_F0_suffix={}	leaves={}",
+                observer_eval_expr(&positive, 0, &B06_THREE_STATE_SELECTED_TABLE),
+                observer_eval_expr(
+                    &app(positive.clone(), passive_suffix.clone()),
+                    0,
+                    &B06_THREE_STATE_SELECTED_TABLE
+                ),
+                leaves(&positive),
+            );
+        }
+    }
+}
+
+fn b06_three_state_dispatch_synthesis_probe() {
+    let passive_suffix = archive_frame(0);
+    let mut zero_samples = Vec::new();
+    let mut positive_samples = Vec::new();
+    for frame_level in 0..=3 {
+        let continuation = archive_frame(frame_level);
+        let zero = expected_zero_callback(continuation.clone());
+        let mut nodes = Vec::new();
+        let root = observer_postorder(&zero, &mut nodes);
+        zero_samples.push((nodes, root));
+        let zero_with_suffix = app(zero, passive_suffix.clone());
+        let mut nodes = Vec::new();
+        let root = observer_postorder(&zero_with_suffix, &mut nodes);
+        zero_samples.push((nodes, root));
+        for k in 0..=8 {
+            let positive = expected_positive(k, continuation.clone());
+            let mut nodes = Vec::new();
+            let root = observer_postorder(&positive, &mut nodes);
+            positive_samples.push((nodes, root));
+            let positive_with_suffix = app(positive, passive_suffix.clone());
+            let mut nodes = Vec::new();
+            let root = observer_postorder(&positive_with_suffix, &mut nodes);
+            positive_samples.push((nodes, root));
+        }
+    }
+
+    let mut states = Vec::new();
+    let mut zero_consistent_tables = 0usize;
+    let mut perfect_tables = Vec::new();
+    for s_state in 0u8..3 {
+        for mut table_code in 0u32..3u32.pow(9) {
+            let mut table = [0u8; 9];
+            for value in &mut table {
+                *value = (table_code % 3) as u8;
+                table_code /= 3;
+            }
+            let zero_state = observer_eval_postorder(
+                &zero_samples[0].0,
+                zero_samples[0].1,
+                s_state,
+                &table,
+                &mut states,
+            );
+            let zeros_agree = zero_samples.iter().skip(1).all(|(nodes, root)| {
+                observer_eval_postorder(nodes, *root, s_state, &table, &mut states) == zero_state
+            });
+            if !zeros_agree {
+                continue;
+            }
+            zero_consistent_tables += 1;
+            let positive_collision = positive_samples.iter().any(|(nodes, root)| {
+                observer_eval_postorder(nodes, *root, s_state, &table, &mut states) == zero_state
+            });
+            if !positive_collision {
+                perfect_tables.push((s_state, table, zero_state));
+            }
+        }
+    }
+    println!(
+        "three_state_dispatch_synthesis\tclass_size={}\tzero_consistent_tables={zero_consistent_tables}\tperfect_zero_nonzero_decoders={}\tfirst={:?}\tcontinuations=F0..F3\tpositive_levels=0..8\tpassive_suffix=F0",
+        3usize.pow(10),
+        perfect_tables.len(),
+        perfect_tables.first(),
+    );
+}
+
+fn b06_synthesized_dispatch_transfer_probe() {
+    let mut contexts = vec![("S".to_string(), Expr::S), ("B".to_string(), b())];
+    for level in 0..=8 {
+        contexts.push((format!("F{level}"), archive_frame(level)));
+    }
+    let suffixes = [
+        ("bare", None),
+        ("F0", Some(archive_frame(0))),
+        ("F1", Some(archive_frame(1))),
+    ];
+    for (name, continuation) in contexts {
+        let zero = expected_zero_callback(continuation.clone());
+        for (suffix_name, suffix) in &suffixes {
+            let zero_term = match suffix {
+                Some(suffix) => app(zero.clone(), suffix.clone()),
+                None => zero.clone(),
+            };
+            let zero_state = observer_eval_expr(&zero_term, 0, &B06_THREE_STATE_DISPATCH_TABLE);
+            let mut positive_collisions = Vec::new();
+            let mut positive_states = [0usize; 3];
+            for k in 0..=32 {
+                let positive = expected_positive(k, continuation.clone());
+                let positive_term = match suffix {
+                    Some(suffix) => app(positive, suffix.clone()),
+                    None => positive,
+                };
+                let state = observer_eval_expr(&positive_term, 0, &B06_THREE_STATE_DISPATCH_TABLE);
+                positive_states[usize::from(state)] += 1;
+                if state == zero_state {
+                    positive_collisions.push(k);
+                }
+            }
+            println!(
+                "synthesized_three_state_dispatch_transfer\tcontinuation={name}\tsuffix={suffix_name}\tzero_state={zero_state}\tpositive_state_counts={positive_states:?}\tpositive_collision_levels={positive_collisions:?}"
+            );
+        }
+    }
 }
 
 fn reduce_exactly(mut term: Expr, steps: usize) -> Expr {
@@ -3791,6 +3935,18 @@ fn zero_cell_control_tree_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--three-state-dispatch-synthesis-only") {
+        b06_three_state_dispatch_synthesis_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--three-state-dispatch-transfer-only") {
+        b06_three_state_dispatch_transfer_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--synthesized-three-state-dispatch-transfer-only") {
+        b06_synthesized_dispatch_transfer_probe();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--retained-zero-history-alternates-only") {
         retained_zero_history_alternate_probe_only();
         return;

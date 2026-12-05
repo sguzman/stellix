@@ -5210,6 +5210,19 @@ theorem b06Probe_three_state_observer_separates_fork_outputs :
     b06ProbeThreeStateObserver b06ProbeClosedForkRightAfterSixteenth = 2 := by
   decide
 
+/-- The fork observer does not transfer as a zero/nonzero decoder for the
+archive dispatcher: at continuation `F_0`, both the zero callback and the
+level-zero positive residual evaluate to state 2. Appending `F_0` as a
+passive argument sends both to state 0. -/
+theorem b06Probe_three_state_observer_archive_dispatch_collision :
+    b06ProbeThreeStateObserver (archiveZeroCallbackResidual (archiveFrame 0)) = 2 ∧
+    b06ProbeThreeStateObserver (archivePositiveResidual 0 (archiveFrame 0)) = 2 ∧
+    b06ProbeThreeStateObserver
+      (app (archiveZeroCallbackResidual (archiveFrame 0)) (archiveFrame 0)) = 0 ∧
+    b06ProbeThreeStateObserver
+      (app (archivePositiveResidual 0 (archiveFrame 0)) (archiveFrame 0)) = 0 := by
+  decide
+
 #print axioms b06Probe_history0_escape_left_step
 #print axioms b06Probe_history0_escape_right_step
 #print axioms b06Probe_history0_forks_distinct
@@ -5227,6 +5240,7 @@ theorem b06Probe_three_state_observer_separates_fork_outputs :
 #print axioms b06Probe_closed_regular_observer_values
 #print axioms b06Probe_no_two_state_observer_separates_fork_outputs
 #print axioms b06Probe_three_state_observer_separates_fork_outputs
+#print axioms b06Probe_three_state_observer_archive_dispatch_collision
 #print axioms b06Probe_endpoint_selected_path
 #print axioms b06Probe_first_resumed_lo
 #print axioms b06Probe_history0_escape_left_resumed_lo
