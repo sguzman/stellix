@@ -3668,6 +3668,87 @@ theorem archiveActive_zero_endpoint_BP_four_lo (payload : Tpl)
     List.cons_append, List.append_assoc] using
       loSteps_trans hiterate' (loSteps_trans hfirst' hsecond')
 
+/-- The first strict-LO contraction after the four-step zero `B payload`
+endpoint reduces the leftmost saturated prefix `S S payload (B q)` inside
+the retained iterator tail. The seed, all history fields, event, and any
+caller suffix remain to its right. -/
+theorem archiveActive_zero_endpoint_BP_first_step_lo (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    let event := app (app q seed) tail
+    let firstTail :=
+      app (app (app s (app B q)) (app payload (app B q))) seed
+    LOStep
+      (applyLOArguments (app (app (app tail middle) copiedMiddle) event)
+        suffix)
+      (applyLOArguments (app (app (app firstTail middle) copiedMiddle)
+        event) suffix) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let firstTail :=
+    app (app (app s (app B q)) (app payload (app B q))) seed
+  have hroot :
+      LOStep (app q (app B q))
+        (app (app s (app B q)) (app payload (app B q))) := by
+    change LOStep (app (app (app s s) payload) (app B q)) _
+    exact LOStep.root s payload (app B q)
+  have hargs : 3 ≤ (spineArgs (app q (app B q))).length := by
+    simp [q, B, spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    (seed :: middle :: copiedMiddle :: event :: suffix)
+  simpa [q, seed, tail, middle, copiedMiddle, event, firstTail,
+    towerZeroIteratorTail, applyLOArguments, List.cons_append,
+    List.append_assoc] using hlift
+
+/-- The following strict-LO step contracts the newly exposed `S` redex in
+`firstTail`; its result is `((B q) seed) ((payload (B q)) seed)`. -/
+theorem archiveActive_zero_endpoint_BP_second_step_lo (payload : Tpl)
+    (suffix : List Tpl) :
+    let q := app B payload
+    let seed := app (tower 1) q
+    let tail := towerZeroIteratorTail q seed
+    let middle := app (app (tower 0) q) tail
+    let copiedMiddle := app (app payload tail) middle
+    let event := app (app q seed) tail
+    let firstTail :=
+      app (app (app s (app B q)) (app payload (app B q))) seed
+    let secondTail :=
+      app (app (app B q) seed) (app (app payload (app B q)) seed)
+    LOStep
+      (applyLOArguments (app (app (app firstTail middle) copiedMiddle)
+        event) suffix)
+      (applyLOArguments (app (app (app secondTail middle) copiedMiddle)
+        event) suffix) := by
+  dsimp only
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let firstTail :=
+    app (app (app s (app B q)) (app payload (app B q))) seed
+  let secondTail :=
+    app (app (app B q) seed) (app (app payload (app B q)) seed)
+  have hroot : LOStep firstTail secondTail := by
+    dsimp [firstTail, secondTail]
+    exact LOStep.root (app B q) (app payload (app B q)) seed
+  have hargs : 3 ≤ (spineArgs firstTail).length := by
+    simp [firstTail, spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    (middle :: copiedMiddle :: event :: suffix)
+  simpa [q, seed, tail, middle, copiedMiddle, event, firstTail, secondTail,
+    applyLOArguments, List.cons_append, List.append_assoc] using hlift
+
 /-! ### Concrete retained-history fork from the level-zero endpoint
 
 The Rust bounded search found two arbitrary contractions in the first of the
@@ -6366,6 +6447,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_positive_frame_nested_endpoint_shift_lo
 #print axioms archiveActive_positive_frame_two_endpoint_shifts_lo
 #print axioms archiveActive_zero_endpoint_BP_four_lo
+#print axioms archiveActive_zero_endpoint_BP_first_step_lo
+#print axioms archiveActive_zero_endpoint_BP_second_step_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo

@@ -1,5 +1,23 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 formal first two successors — retained zero history — 2026-12-04
+
+Lean theorems `archiveActive_zero_endpoint_BP_first_step_lo` and
+`archiveActive_zero_endpoint_BP_second_step_lo` give the first two exact
+`LOStep` contractions from the endpoint of
+`archiveActive_zero_endpoint_BP_four_lo`, uniformly for arbitrary payload and
+finite caller suffix. They contract `S S payload (B q)` and then
+`S (B q) (payload (B q)) seed`, respectively, while carrying all remaining
+history fields, event and suffix. The pinned Lean 4.33.1 module compile exits
+0; both `#print axioms` reports are `[propext, Quot.sound]`. The Rust 32-step
+trace remains bounded evidence and is not a recurrence theorem. The initial
+compile attempt used the wrong Lean root; proof drafting also exposed a
+duplicate helper and malformed application. The final module-root compile
+succeeded.
+
+Next formalize the third LO successor, then define and test an explicit
+history-expanded configuration grammar and decoder. No Frontier15.
+
 ### B06 zero-history endpoint — next strict-LO segment — 2026-12-04
 
 Added and ran `--archive-zero-history-follow-on-only` in the pinned local

@@ -1249,3 +1249,23 @@ nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-co
 
 Next formalize the exact first LO successor of this endpoint and test a
 history-expanded grammar with an explicit decoder. No Frontier15.
+
+## Exact first successor of the retained zero-history endpoint — 2026-12-04
+
+Theorems `archiveActive_zero_endpoint_BP_first_step_lo` and
+`archiveActive_zero_endpoint_BP_second_step_lo` now prove the first two exact
+strict-LO steps from that endpoint for arbitrary payload and any finite caller
+suffix. Write `q = B payload`, with seed `T_1 q` and the existing tail
+`tail = q (B q) (T_1 q)`. The first redex is the saturated prefix
+`S S payload (B q)` inside `tail`; the step replaces it by
+`S (B q) (payload (B q))`, still applied to the seed. The second step reduces
+that newly exposed S term to `((B q) seed) ((payload (B q)) seed)`. Each
+theorem carries the middle, copied-middle, event, and arbitrary suffix along
+unchanged. The first explains the observed initial redex address `LLLLL`; both
+steps are uniform over payloads and suffixes.
+
+Pinned Lean 4.33.1 compilation of the whole module exits 0. Both explicit
+`#print axioms` audits are `[propext, Quot.sound]`. This does not yet prove
+the third contraction, a closed recurrence, a decoded control state, or
+dispatcher closure. Next formalize that third successor and see whether the
+expanded history admits a decoder-bearing grammar.
