@@ -3984,6 +3984,227 @@ theorem archiveActive_zero_endpoint_BP_payload_call_exact (payload : Tpl)
   simpa [q, bIter, applyLOArguments, List.cons_append,
     List.append_assoc] using hbody
 
+/-! ### A spine grammar for B06 call states
+
+The call tag is the exact `B = S S` prefix. The three fields and the passive
+history are read from fixed positions on the S-spine, so arbitrary field
+terms and arbitrary suffixes are allowed without a delimiter convention.
+This grammar is intentionally narrower than all reachable terms.
+-/
+
+/-- A B06 call state with payload, continuation, argument, and retained
+history. -/
+def b06CallInput (payload continuation argument : Tpl)
+    (history : List Tpl) : Tpl :=
+  applyLOArguments B (payload :: continuation :: argument :: history)
+
+/-- Decode only the exact S-spine prefix `S S payload continuation argument`.
+The remaining spine arguments are returned as passive history. -/
+def decodeB06CallInput (term : Tpl) :
+    Option (Tpl × Tpl × Tpl × List Tpl) :=
+  match spineHead term, spineArgs term with
+  | .s, .s :: payload :: continuation :: argument :: history =>
+      some (payload, continuation, argument, history)
+  | _, _ => none
+
+theorem b06CallInput_spineArgs (payload continuation argument : Tpl)
+    (history : List Tpl) :
+    spineArgs (b06CallInput payload continuation argument history) =
+      s :: payload :: continuation :: argument :: history := by
+  change spineArgs
+    (applyLOArguments B (payload :: continuation :: argument :: history)) = _
+  rw [archiveQueue_spineArgs_applyLOArguments]
+  simp [B, spineArgs]
+
+/-- The parser recovers all three fields and the complete suffix exactly. -/
+theorem decodeB06CallInput_roundtrip (payload continuation argument : Tpl)
+    (history : List Tpl) :
+    decodeB06CallInput
+      (b06CallInput payload continuation argument history) =
+        some (payload, continuation, argument, history) := by
+  change decodeB06CallInput
+    (applyLOArguments B (payload :: continuation :: argument :: history)) = _
+  unfold decodeB06CallInput
+  rw [archiveQueue_spineHead_applyLOArguments,
+    archiveQueue_spineArgs_applyLOArguments]
+  simp [B, spineArgs, spineHead]
+
+/-- If a decoded continuation itself has one leading B layer, the generic
+two-step B06 call reduction returns another decoded call state and retains
+the full existing history. -/
+theorem b06CallInput_B_continuation_reenters (payload control argument : Tpl)
+    (history : List Tpl) :
+    LOStepsExact 2
+      (b06CallInput payload (app B control) argument history)
+      (b06CallInput control argument
+        (app (app payload (app B control)) argument) history) := by
+  have h := bIter_positive_iterator_suffix_lo_exact 0 payload
+    (app B control) argument history
+  simpa [b06CallInput, bIter, B, applyLOArguments, List.cons_append,
+    List.append_assoc] using h
+
+/-- A continuation `T₁ control = B A control` exposes a call state with
+payload `A`, continuation `control`, and the old argument, while retaining
+the computed result as the first history item. -/
+theorem b06CallInput_towerOne_continuation_reenters (payload control argument : Tpl)
+    (history : List Tpl) :
+    LOStepsExact 2
+      (b06CallInput payload (app (tower 1) control) argument history)
+      (b06CallInput (tower 0) control argument
+        (app (app payload (app (tower 1) control)) argument :: history)) := by
+  have h := bIter_positive_iterator_suffix_lo_exact 0 payload
+    (app (tower 1) control) argument history
+  simpa [b06CallInput, bIter, B, tower, A, applyLOArguments,
+    List.cons_append, List.append_assoc] using h
+
+/-- The output tree in the wrapped-payload case is syntactically a new B06
+call state, before making any reduction claim. -/
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call
+    (x : Tpl) (suffix : List Tpl) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    applyLOArguments
+      (app (app payloadCall payloadArg)
+        (app (app payload payloadCall) payloadArg))
+      (rightCall :: middle :: copiedMiddle :: event :: suffix) =
+    b06CallInput x (app B q) seed
+      (payloadArg :: app (app payload payloadCall) payloadArg ::
+        rightCall :: middle :: copiedMiddle :: event :: suffix) := by
+  dsimp only
+  rfl
+
+/-- On the B-wrapped payload subfamily, the retained-history payload call
+returns to the same call grammar. One outer B layer is peeled from the
+payload; the next continuation and argument are exposed, while the old
+argument, computed payload result, and entire caller history are appended.
+This is a selected two-step closure result for this subfamily, not a complete
+machine transition system. -/
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters
+    (x : Tpl) (suffix : List Tpl) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    LOStepsExact 2
+      (applyLOArguments (app (app q payloadCall) payloadArg)
+        (rightCall :: middle :: copiedMiddle :: event :: suffix))
+      (b06CallInput x (app B q) seed
+        (payloadArg :: app (app payload payloadCall) payloadArg ::
+          rightCall :: middle :: copiedMiddle :: event :: suffix)) := by
+  dsimp only
+  let payload := app B x
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let payloadArg := app (app (tower 0) q) payloadCall
+  let rightCall := app (app q seed) payloadCall
+  have h := archiveActive_zero_endpoint_BP_payload_call_exact payload suffix
+  simpa [b06CallInput, payload, q, seed, tail, middle, copiedMiddle,
+    event, payloadCall, payloadArg, rightCall, B, applyLOArguments,
+    List.cons_append, List.append_assoc] using h
+
+/-- The wrapped-payload B06 endpoint re-enters twice more while the exposed
+continuation has the B-prefix shape. Together with the initial two-step
+payload call, this is a six-contraction, three-state selected-path closure
+for every `x`; it still makes no claim about the later arbitrary continuation.
+-/
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
+    (x : Tpl) (suffix : List Tpl) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+      rightCall :: middle :: copiedMiddle :: event :: suffix
+    let secondArg := app (app x (app B q)) seed
+    LOStepsExact 6
+      (applyLOArguments (app (app q payloadCall) payloadArg)
+        (rightCall :: middle :: copiedMiddle :: event :: suffix))
+      (b06CallInput (tower 0) q secondArg
+        (app (app q seed) secondArg :: retained)) := by
+  dsimp only
+  let payload := app B x
+  let q := app B payload
+  let seed := app (tower 1) q
+  let tail := towerZeroIteratorTail q seed
+  let middle := app (app (tower 0) q) tail
+  let copiedMiddle := app (app payload tail) middle
+  let event := app (app q seed) tail
+  let payloadCall := app (app payload (app B q)) seed
+  let payloadArg := app (app (tower 0) q) payloadCall
+  let rightCall := app (app q seed) payloadCall
+  let retained := payloadArg :: app (app payload payloadCall) payloadArg ::
+    rightCall :: middle :: copiedMiddle :: event :: suffix
+  let secondArg := app (app x (app B q)) seed
+  have h₁ := archiveActive_zero_endpoint_BP_wrapped_payload_reenters
+    x suffix
+  have h₂ := b06CallInput_B_continuation_reenters x q seed retained
+  have h₃ := b06CallInput_towerOne_continuation_reenters q q
+    secondArg retained
+  have h₃' : LOStepsExact 2
+      (b06CallInput q seed secondArg retained)
+      (b06CallInput (tower 0) q secondArg
+        (app (app q seed) secondArg :: retained)) := by
+    simpa [seed] using h₃
+  have h₁₂ := loStepsExact_trans h₁ h₂
+  have h₁₂₃ := loStepsExact_trans h₁₂ h₃'
+  exact h₁₂₃
+
+theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
+    (x : Tpl) (suffix : List Tpl) :
+    let payload := app B x
+    let q := app B payload
+    let seed := app (tower 1) q
+    let middle := app (app (tower 0) q)
+      (towerZeroIteratorTail q seed)
+    let copiedMiddle := app (app payload (towerZeroIteratorTail q seed)) middle
+    let event := app (app q seed) (towerZeroIteratorTail q seed)
+    let payloadCall := app (app payload (app B q)) seed
+    let payloadArg := app (app (tower 0) q) payloadCall
+    let rightCall := app (app q seed) payloadCall
+    decodeB06CallInput
+      (applyLOArguments
+        (app (app payloadCall payloadArg)
+          (app (app payload payloadCall) payloadArg))
+        (rightCall :: middle :: copiedMiddle :: event :: suffix)) =
+      some (x, app B q, seed,
+        payloadArg :: app (app payload payloadCall) payloadArg ::
+          rightCall :: middle :: copiedMiddle :: event :: suffix) := by
+  simpa only [archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call,
+    decodeB06CallInput_roundtrip]
+
+#print axioms b06CallInput_spineArgs
+#print axioms decodeB06CallInput_roundtrip
+#print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters
+#print axioms archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
+#print axioms b06CallInput_B_continuation_reenters
+#print axioms b06CallInput_towerOne_continuation_reenters
+#print axioms archiveActive_zero_endpoint_BP_wrapped_payload_three_reentries
+
 /-! ### Concrete retained-history fork from the level-zero endpoint
 
 The Rust bounded search found two arbitrary contractions in the first of the

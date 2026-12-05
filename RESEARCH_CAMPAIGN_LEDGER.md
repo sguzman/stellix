@@ -1,5 +1,30 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 decoded call grammar and three-state re-entry — 2026-12-04
+
+Added the fixed-prefix grammar `b06CallInput := B payload continuation
+argument ++ history` and `decodeB06CallInput`. Lean proves full round-trip
+recovery for arbitrary fields/suffixes. For every `x`, the retained-history
+endpoint with payload `B x` returns to a decoded call state; two generic
+continuation lemmas then give three successive decoded states in six exact LO
+contractions. New declaration audits are `[propext]` or
+`[propext, Quot.sound]`, with no `sorryAx` or `trustCompiler`; the complete
+B06 module compiled under pinned Lean 4.33.1.
+
+The focused Rust mode `--archive-wrapped-payload-reentry-only` asserts the
+first three exact states against those Lean formulas for seeds `S`, `B`, and
+`T₀`. Continuing selected two-contraction transitions reaches 5, 8, and 5
+decoded states, respectively (maximum leaf counts 405, 619, 621); the marker
+survives once. This does not establish an unbounded grammar invariant. For
+the `B` seed the eighth output fails the current decoder. Next prove the
+general tagged-continuation closure conditions and the exact bounded failure
+for this encoding, then test a distinct continuation grammar. No Frontier15.
+
+Focused public search on 2026-12-04 found no new independent result beyond the
+Forage409/cstrawberry work already recorded in
+`LITERATURE_WATCH_2026-12-03.md`; its selected-controller claims remain
+author-reported and were not independently replayed or accepted here.
+
 ### B06 retained-history call interface — sixth and eighth residuals — 2026-12-04
 
 Lean theorem `archiveActive_zero_endpoint_BP_sixth_step_lo` contracts the
@@ -425,7 +450,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness) | `B06ArchiveDispatch.lean` proves the all-index terminal return, arbitrary-base B-cell countdown, exact cycle and iterated-cycle paths, closed contraction-count formula, contextual escape from the canonical-cell grammar, exact retained-history forks, two 16-step LO continuations, exhaustive two-state observer failure, and a three-state endpoint separator. Lean audits the two observer theorems to `[propext]`. Pinned Rust scanned all 109 redexes for 32 LO steps; the selected three-state observer accepted only the `LLLLLLLLRL` fork trace (at time zero) among them, with no normal or cap stops and max size 4,149. This is bounded branch identity only, not a machine event or universality. Literature comparison is refreshed in `LITERATURE_WATCH_2026-12-03.md`. | Transfer the observer to a specified data-bearing B06 dispatcher event, or derive a closure theorem for its acceptance class; retain all-path scope and halting reflection obligations. |
+| B06 | active (repeatable tower-pair queue orbit; closed fork divergence witness; bounded decoded call re-entry) | `B06ArchiveDispatch.lean` additionally proves a round-trip spine decoder for `B payload continuation argument ++ history`, three successive decoded states in six exact LO contractions for every wrapped payload `B x`, and generic closure lemmas for one-argument B and `T₁` continuations. Rust matches these first three states and reports 5/8/5 decoded transitions for seeds S/B/T₀ before the current parser fails (max leaves 405/619/621). This is bounded evidence, not an unbounded machine invariant, alternative-decoder exclusion, or universality. Earlier evidence: all-index terminal return, arbitrary-base B-cell countdown, exact cycle/count formulas, retained-history forks, bounded observer results, and public literature comparison in `LITERATURE_WATCH_2026-12-03.md`. | Prove the general tagged-continuation closure and exact current-grammar failure boundary; use the retained history to synthesize a different finite grammar, then test a state-complete transition/observation invariant. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

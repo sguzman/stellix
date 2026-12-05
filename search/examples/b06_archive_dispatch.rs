@@ -4876,6 +4876,132 @@ fn archive_zero_history_follow_on_probe() {
     }
 }
 
+/// Parse the exact B06 spine frame `S S payload continuation argument ...`.
+/// The residual spine is returned verbatim as passive history.
+fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
+    let mut head = term;
+    while let Expr::App(left, _) = head {
+        head = left;
+    }
+    let arguments = spine_arguments(term);
+    if *head != Expr::S || arguments.len() < 4 || *arguments[0] != Expr::S {
+        return None;
+    }
+    Some((
+        arguments[1].clone(),
+        arguments[2].clone(),
+        arguments[3].clone(),
+        arguments[4..]
+            .iter()
+            .map(|argument| (*argument).clone())
+            .collect(),
+    ))
+}
+
+/// Follow selected two-contraction B-call macros and report when the exact
+/// spine grammar stops recognizing the resulting term. This is bounded
+/// empirical evidence; Lean states the quantified subfamily theorem.
+fn archive_wrapped_payload_reentry_probe() {
+    for (label, x) in [("S", Expr::S), ("B", b()), ("T0", tower(0))] {
+        let payload = app(b(), x.clone());
+        let q = app(b(), payload.clone());
+        let seed = app(tower(1), q.clone());
+        let tail = apply(q.clone(), [app(b(), q.clone()), seed.clone()]);
+        let middle = app(app(tower(0), q.clone()), tail.clone());
+        let copied_middle = app(app(payload.clone(), tail.clone()), middle.clone());
+        let event = app(app(q.clone(), seed.clone()), tail);
+        let payload_call = apply(payload.clone(), [app(b(), q.clone()), seed.clone()]);
+        let payload_arg = app(app(tower(0), q.clone()), payload_call.clone());
+        let right_call = app(app(q.clone(), seed.clone()), payload_call.clone());
+        let marker = Expr::Var(77);
+        let initial_history = vec![right_call, middle, copied_middle, event, marker];
+        let initial = apply(
+            q.clone(),
+            std::iter::once(payload_call.clone())
+                .chain(std::iter::once(payload_arg.clone()))
+                .chain(initial_history.clone()),
+        );
+
+        let computed_one = apply(payload.clone(), [payload_call.clone(), payload_arg.clone()]);
+        let history_one = std::iter::once(payload_arg.clone())
+            .chain(std::iter::once(computed_one))
+            .chain(initial_history.clone())
+            .collect::<Vec<_>>();
+        let second_arg = apply(x.clone(), [app(b(), q.clone()), seed.clone()]);
+        let state_one = apply(
+            b(),
+            [x.clone(), app(b(), q.clone()), seed.clone()]
+                .into_iter()
+                .chain(history_one.clone()),
+        );
+        let state_two = apply(
+            b(),
+            [q.clone(), seed.clone(), second_arg.clone()]
+                .into_iter()
+                .chain(history_one.clone()),
+        );
+        let computed_two = apply(q.clone(), [seed.clone(), second_arg.clone()]);
+        let state_three = apply(
+            b(),
+            [tower(0), q.clone(), second_arg]
+                .into_iter()
+                .chain(std::iter::once(computed_two))
+                .chain(history_one),
+        );
+        let formal_states = [state_one, state_two, state_three];
+
+        let mut current = initial;
+        let mut transitions = 0usize;
+        let mut max_leaves = leaves(&current);
+        let mut failed_at = None;
+        let mut snapshots = Vec::new();
+        for transition in 0..24 {
+            let Some((state_payload, continuation, argument, history)) =
+                decode_b06_call_input(&current)
+            else {
+                failed_at = Some(transition);
+                break;
+            };
+            if transition < 12 {
+                snapshots.push(format!(
+                    "{}:{}/{}/{}:h{}",
+                    transition,
+                    leaves(&state_payload),
+                    leaves(&continuation),
+                    leaves(&argument),
+                    history.len()
+                ));
+            }
+            let Some(first) = lo_step(&current) else {
+                failed_at = Some(transition);
+                break;
+            };
+            let Some(next) = lo_step(&first) else {
+                failed_at = Some(transition);
+                break;
+            };
+            current = next;
+            transitions += 1;
+            if let Some(expected) = formal_states.get(transitions - 1) {
+                assert_eq!(
+                    &current, expected,
+                    "the first three re-entry states must match the Lean formulas for x={label}"
+                );
+            }
+            max_leaves = max_leaves.max(leaves(&current));
+            if leaves(&current) > 500_000 {
+                failed_at = Some(transition + 1);
+                break;
+            }
+        }
+        let retained_marker = occurrences(&current, 77);
+        println!(
+            "archive_wrapped_payload_reentry\tinitial_payload={label}\tdecoded_transitions={transitions}\tfirst_decode_failure={failed_at:?}\tmax_leaves={max_leaves}\tmarker_occurrences={retained_marker}\tstates={}",
+            snapshots.join(",")
+        );
+    }
+}
+
 fn main() {
     if std::env::args().any(|arg| arg == "--three-state-dispatch-synthesis-only") {
         b06_three_state_dispatch_synthesis_probe();
@@ -4931,6 +5057,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-zero-history-follow-on-only") {
         archive_zero_history_follow_on_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-wrapped-payload-reentry-only") {
+        archive_wrapped_payload_reentry_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--full-trace-zero-positive-observer-synthesis-only") {
