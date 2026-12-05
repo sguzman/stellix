@@ -4493,7 +4493,10 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
     LOStepsExact 10
       (applyLOArguments (app (app q payloadCall) payloadArg)
         (rightCall :: middle :: copiedMiddle :: event :: suffix)) fifth ∧
-      (decodeB06TaggedCallInput fifth).isSome = true := by
+      (decodeB06TaggedCallInput fifth).isSome = true ∧
+      spineArgs fifth = spineArgs x ++
+        [app B q, seed, fourthArg,
+          app (app payload secondArg) fourthArg] ++ callHistory := by
   dsimp only
   let payload := app B x
   let q := app B payload
@@ -4522,7 +4525,10 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_fifth_reentry_tagged
   constructor
   · simpa [fifth, b06CallInput, List.cons_append,
       List.append_assoc] using h10
+  constructor
   · simpa [fifth] using hdecode
+  · rw [archiveQueue_spineArgs_applyLOArguments]
+    simp [spineArgs, secondArg, List.append_assoc]
 
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
     (x : Tpl) (suffix : List Tpl) :

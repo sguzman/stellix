@@ -19,8 +19,12 @@ the widened decoder in all three cases. The inert marker occurs once at each
 bounded trace endpoint. Output is preserved in
 `search/results/b06-fifth-reentry-2026-12-05.txt`. This proves one additional
 route-specific dispatch, not recursive semantics or universality. Next
-derive the fifth decoded fields symbolically and search for a stable observer
-or repeated control invariant; retain the arbitrary-suffix parameter.
+the exact Lean spine formula records
+`spineArgs x ++ [B q, seed, fourthArg, payloadResult] ++ callHistory`. Thus
+the parser-success result does not identify a fixed tuple: decoded slots
+depend on the existing `x` spine. Rust's bounded field-size summaries differ
+across S/B/T₀. Next formalize those three parsed tuples, then search for a
+stable observer or repeated control invariant; retain the arbitrary suffix.
 The updated paper source passed the pinned `.#paper` draft-mode LaTeX check
 with no warnings or errors; draft mode emitted no PDF.
 

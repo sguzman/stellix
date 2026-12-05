@@ -651,5 +651,15 @@ The output is preserved in
 \texttt{search/results/b06-fifth-reentry-2026-12-05.txt}. The S-head
 hypothesis is essential to this closure lemma; this is still one selected
 macro route, not an unbounded machine invariant or a universality result.
+Lean also proves that the fifth spine is
+\[
+  \operatorname{spineArgs}(x) ++ [Bq,\,Y_1,\,\mathit{fourthArg},\,
+  (Bx)\,\mathit{secondArg}\,\mathit{fourthArg}] ++ \mathit{callHistory}.
+\]
+Consequently the widened decoder's payload and control slots depend on the
+pre-existing spine of $x$; acceptance alone does not give a uniform decoded
+instruction. The bounded Rust summaries report different decoded-field leaf
+counts for $S$, $B$, and $T_0$. The next formal step is to calculate those
+three tuples as instances of the spine identity.
 
 \end{document}
