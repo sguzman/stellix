@@ -1,5 +1,20 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 successor readback through step 242 — 2026-12-05
+
+From the exact step-234 state, the uniform theorem
+`b06NestedTaggedDispatch_step234_to_step242` composes an explicit S-spine
+readback with three existing recurrences, for eight contractions. It is
+uniform in control, tail cell, and history, and audits `[propext, Quot.sound]`.
+The full pinned Lean module compiles without errors, `sorryAx`, or
+`trustCompiler`. Rust independently asserts the exact raw step-242 term and
+all decoded fields; history grows from 112 to 114 entries. Together with
+`b06NestedTaggedDispatch_step210_to_step234`, formal readbacks compose from
+210 through 242. Evidence:
+`search/results/b06-234-242-successor-2026-12-05.txt`. Next analyze the
+step-242 continuation. The updated LaTeX draft builds in the pinned `.#paper`
+shell as a nine-page PDF under `/tmp/lemora-b06-paper`.
+
 ### B06 second readback ladder through step 234 — 2026-12-05
 
 From the step-210 state with continuation `T_1(q) inner`, four existing
@@ -961,7 +976,7 @@ Authoritative portfolio: RESEARCH_PORTFOLIO.md. Baseline: 3a84ef5e55dccbe9afa980
 | B03 | parked (bounded direct appender adapter screened) | `B03_TAG_SYSTEMS.md`, `B03_STEP_SYNTHESIS.json`, and `dead-ends/B03-small-step-appender.md`; all 2,056 pure-S step trees through 9 leaves screened for `T0/T1` under `Cell(tag,tail)=S tag tail`. Of 11,221 emitted suffix contexts probed, 9,370 replayed the old tag, 101 reached the new tail, 1,750 were inconclusive; no candidate had every context in both branches reach the new tail. The previous exact A02 relative contexts also replay the old head by Lean theorem `b03_relative_queue_context_replays_old_head`. | Reopen only for a different decoder, tag pair, queue representation, or materially new step grammar. Do not rerun the identical bounded scan. |
 | B04 | candidate-breakthrough (scope unresolved; independent work continues) | `FORAGE409_V2_LOCAL_REPLAY.md`; at pinned Forage409 commit `fd31dfb`, locally compiled the full CTS Lean module and imports under Lean 4.33.1. `program_free_cts_halting_iff` audits `[propext, Quot.sound]`; it proves universal CTS halting equivalence along a fixed term-aware selected path of valid S contractions. This is a credible solution candidate under the sponsor's weaker selected-path interpretation. B04's own fixed-LO queue theorem and bounded handler screens remain separate and do not test that controller. | Preserve as a scope candidate; obtain owner review before any public solution claim or submission. The intrinsic portfolio continues under B06 while the scope question is unresolved. |
 | B05 | verified-restricted (published polynomial and exact adapter re-entry routes) | `B05_RULE110_GATE.md`, `B05SpineObstruction.lean`, `search/examples/b05_rule110_gate_probe.rs`, and `search/examples/b05_adapter_reentry.rs`. Rust replay checks all eight Boolean neighborhoods: outputs match `D_NAND` states d1/d2 and Rule 110, but every output has zero LO contractions. Lean proves spine-at-least-two preservation, impossibility of reducing `G x y z` to the polynomial's `S w` output, and absence of a spine-at-least-two d2 representative in this algebra. Six A02 adapter traces (old bit 0/1/2 × next bit 0/1) remain active for 96 LO steps with 2,074–2,485 leaves and no exact tower-selector re-entry. These are two scoped route results, not general obstructions. | Reopen only with a different state encoding or a structure-based multi-component decoder at spine arity at least two. Any finite-algebra evaluation is an invariant, not a changing runtime state. |
-| B06 | active (composable Lean readbacks through step 234; general orbit open) | `B06ArchiveDispatch.lean` now includes the uniform six-step S(Bq)-cell ladder, the exact 16-step route from step 170 to 186, and `b06NestedTaggedDispatch_step210_to_step234`, a uniform 24-step composition from the tower-one continuation at 210 to the S-headed state at 234. The component and composite theorems audit `[propext, Quot.sound]`; the full module compiles locally with no `sorryAx` or `trustCompiler`. Rust matches the fourfold 186-210 cell ladder and records widened-parser diagnostics through 234, with 112 history entries at the endpoint. The widened parser is not a closed grammar. No inductive orbit, machine semantics, conditional instruction, halting observer, or universality theorem is proved. | Derive a symbolic successor from the exact step-234 state and test composition with existing macros; avoid broad enumeration. |
+| B06 | active (composable Lean readbacks through step 242; general orbit open) | `B06ArchiveDispatch.lean` includes the uniform six-step S(Bq)-cell ladder, the exact 16-step route from step 170 to 186, the 24-step composition from 210 to 234, and the uniform eight-step theorem `b06NestedTaggedDispatch_step234_to_step242`. The new and prior component/composite theorems audit `[propext, Quot.sound]`; the full module compiles locally with no `sorryAx` or `trustCompiler`. Rust matches the fourfold 186-210 cell ladder and asserts the exact step-242 raw term and decoded fields, with 114 retained history entries. Wider intermediate parser output remains diagnostic, not a closed grammar. No inductive orbit, machine semantics, conditional instruction, halting observer, or universality theorem is proved. | Derive a symbolic successor from the exact step-242 state; avoid broad enumeration. |
 | B07 | queued | A00 | Audit controller power and unary-splitting comparison |
 | B08 | queued | none | Finite S-algebra table plus realizability requirement |
 | B09 | queued | none | Exact regular-event decidability on expanded grammar |

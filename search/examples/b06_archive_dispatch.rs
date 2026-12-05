@@ -6920,11 +6920,53 @@ fn archive_wrapped_payload_reentry_probe() {
                     ("u", &u), ("seed", &seed),
                 ];
                 let mut successor = cell_ladder_state.clone();
-                for offset in 1..=24 {
+                let mut state234: Option<(Expr, Expr, Expr, Vec<Expr>)> = None;
+                for offset in 1..=32 {
                     successor = lo_step(&successor)
                         .expect("step-210 successor remains reducible");
                     let spine_arity = spine_arguments(&successor).len();
-                    let decoded = decode_b06_call_input_any_tag(&successor)
+                    let decoded_state = decode_b06_call_input_any_tag(&successor);
+                    if offset == 24 {
+                        state234 = decoded_state.clone();
+                    }
+                    if offset == 32 {
+                        let (_, _, _, history234) = state234
+                            .clone()
+                            .expect("step-234 widened state");
+                        let argument236 = app(
+                            app(Expr::S, app(b(), q.clone())),
+                            c178.clone(),
+                        );
+                        let argument238 = app(
+                            app(q.clone(), c178.clone()),
+                            argument236.clone(),
+                        );
+                        let continuation240 = app(
+                            argument130.clone(),
+                            argument236.clone(),
+                        );
+                        let argument240 = app(q.clone(), argument236);
+                        let argument242 = app(c178.clone(), continuation240.clone());
+                        let history242: Vec<Expr> = [
+                            app(argument240, continuation240.clone()),
+                            argument238,
+                        ].into_iter().chain(history234).collect();
+                        assert_eq!(
+                            decoded_state,
+                            Some((q.clone(), continuation240.clone(), argument242.clone(), history242.clone())),
+                            "step-242 exact fields and history",
+                        );
+                        let exact_step242 = apply(
+                            Expr::S,
+                            [Expr::S, q.clone(), continuation240, argument242]
+                                .into_iter()
+                                .chain(history242),
+                        );
+                        assert_eq!(successor, exact_step242, "step-242 raw term");
+                        println!("b06_step242_exact\tdecoded=true\traw_term=true\thistory_len={}",
+                            decode_b06_call_input_any_tag(&successor).unwrap().3.len());
+                    }
+                    let decoded = decoded_state
                         .map(|(tag, continuation, argument, history)| format!(
                             "tag={};continuation={};argument={};history={}",
                             pretty_labeled(&tag, &labels, 5),

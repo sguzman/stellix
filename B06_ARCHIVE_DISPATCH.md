@@ -2,7 +2,27 @@
 
 Status: **verified restricted macro; machine closure open**.
 
-## Latest second readback ladder through step 234 — 2026-12-05
+## Latest successor readback through step 242 — 2026-12-05
+
+From the exact S-headed step-234 state
+`C(S,S,B control,S(B control)tailCell;H)`, the new theorem
+`b06NestedTaggedDispatch_step234_to_step242` proves eight exact
+leftmost-outermost contractions for arbitrary `control`, `tailCell`, and
+history. It composes a generic two-step S-spine split with the stored-seed,
+Bq-tag, and S(Bq)-cell rules. The audit is `[propext, Quot.sound]`; the full
+pinned Lean module compiles without errors, `sorryAx`, or `trustCompiler`.
+
+Rust asserts the exact decoded endpoint and raw step-242 term. In the concrete
+route, history grows from 112 to 114 entries. Together with the 24-step Lean
+composition from 210 to 234, this gives composable Lean readbacks through
+242. The wider intermediate parser trace is diagnostic only. Evidence:
+`search/results/b06-234-242-successor-2026-12-05.txt`.
+
+This is still a finite route with local uniform transitions; it proves no
+inductive orbit, machine instruction, or universality. Next inspect the exact
+step-242 continuation. Frontier15 remains closed.
+
+## Prior second readback ladder through step 234 — 2026-12-05
 
 The six-step stored-cell ladder reaches its seed at step 210. From the exact
 step-210 shape with continuation `T_1(q) inner`, existing tower-one, fixed

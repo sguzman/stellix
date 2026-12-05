@@ -7766,6 +7766,56 @@ theorem b06NestedTaggedDispatch_step210_to_step234
       history234, b06TaggedCallInput, B, tower, A, applyLOArguments,
       List.append_assoc] using h₂.2
 
+/-- From the S-headed step-234 state, an explicit two-step spine split and
+three existing readbacks yield a uniform eight-contraction step to 242. -/
+theorem b06NestedTaggedDispatch_step234_to_step242
+    (control tailCell : Tpl) (history : List Tpl) :
+    let inner := app (app s (app B control)) tailCell
+    let argument236 := app (app s (app B control)) inner
+    let argument238 := app (app control inner) argument236
+    let continuation240 := app tailCell argument236
+    let argument240 := app control argument236
+    let argument242 := app inner continuation240
+    let history242 :=
+      app argument240 continuation240 :: argument238 :: history
+    LOStepsExact 8
+      (b06TaggedCallInput s s (app B control) inner history)
+      (b06TaggedCallInput s control continuation240 argument242 history242) ∧
+    decodeB06TaggedCallInput
+      (b06TaggedCallInput s control continuation240 argument242 history242) =
+      some (control, continuation240, argument242, history242) := by
+  dsimp only
+  let inner := app (app s (app B control)) tailCell
+  let argument236 := app (app s (app B control)) inner
+  let argument238 := app (app control inner) argument236
+  let continuation240 := app tailCell argument236
+  let argument240 := app control argument236
+  let argument242 := app inner continuation240
+  let history242 := app argument240 continuation240 :: argument238 :: history
+  have h₁ := b06TaggedCallInput_two_step_explicit_readback
+    s s (app B control) inner (app B control)
+    (app s (app B control)) inner history []
+    s control inner argument236 history
+    (by rfl)
+    (by simp [spineArgs, List.append_assoc])
+    (by simp [spineHead, B])
+    (by simp [spineArgs, B, argument236, List.append_assoc])
+  have h₂ := b06NestedTaggedDispatch_S_control_seed_recurrence
+    control control tailCell argument236 history
+  have h₃ := b06NestedTaggedDispatch_Bq_tag_recurrence
+    control tailCell argument236 argument238 history
+  have h₄ := b06NestedTaggedDispatch_S_Bq_cell_tag_two_contractions
+    control inner (app control argument236) continuation240 argument238 history
+  constructor
+  · simpa [inner, argument236, argument238, continuation240,
+      argument240, argument242, history242, b06TaggedCallInput,
+      B, applyLOArguments, List.append_assoc] using
+      loStepsExact_trans h₁.1
+        (loStepsExact_trans h₂.1 (loStepsExact_trans h₃.1 h₄.1))
+  · simpa [inner, argument236, argument238, continuation240,
+      argument240, argument242, history242, b06TaggedCallInput,
+      B, applyLOArguments, List.append_assoc] using h₄.2
+
 /-- The output tree in the wrapped-payload case is syntactically a new B06
 call state, before making any reduction claim. -/
 theorem archiveActive_zero_endpoint_BP_wrapped_payload_output_is_call
@@ -8120,6 +8170,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step210_to_step218
 #print axioms b06NestedTaggedDispatch_step218_to_step234
 #print axioms b06NestedTaggedDispatch_step210_to_step234
+#print axioms b06NestedTaggedDispatch_step234_to_step242
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

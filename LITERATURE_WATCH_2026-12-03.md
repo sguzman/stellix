@@ -625,9 +625,10 @@ listed.
 This clarifies the scope boundary for B06: the current work fixes deterministic
 leftmost-outermost reduction and proves local exact readbacks, rather than
 designing a selector for each computation. The generic six-step cell ladder
-reaches its seed at step 210; a separate eight-step Lean composition reaches
-218, and a widened-parser Rust trace continues through 234. These are local
-readback results and finite diagnostic evidence, not a new universality
+reaches its seed at step 210; a 24-step Lean composition reaches 234, and a
+new uniform eight-step theorem reaches 242. Rust matches the exact step-242
+raw term and decoded tuple; widened-parser prints at intermediate steps remain
+diagnostic. These are local readback results, not a new universality
 construction or a general orbit invariant. Continue testing for a closed
 strict-LO family; do not replicate the externally controlled tree-walking
 architecture without a specific mathematical gap to address.

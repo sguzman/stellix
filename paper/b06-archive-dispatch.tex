@@ -1105,8 +1105,8 @@ $[\mathrm{propext},\mathrm{Quot.sound}]$. The focused Rust replay applies
 this local rule four times, with cells $c_{94},b_{\rm term},a_{16},u,$ and
 $\mathrm{seed}$, holding $c_{178}$ fixed. It matches the exact raw terms and
 decoded fields at steps 192, 198, 204, and 210; history lengths are 92, 95,
-98, and 101. The fourfold composition has not been packaged as one Lean
-24-step theorem. This remains a finite seed route and a uniform local rule,
+98, and 101. The fourfold composition from step 186 through 210 has not been
+packaged as one Lean theorem. This remains a finite seed route and a uniform local rule,
 not an inductive orbit theorem or universality proof.
 
 At the step-210 seed, the continuation has the form $T_1(q)c_{178}$.
@@ -1135,5 +1135,22 @@ length is 112 at step 234. The bounded Rust trace prints widened-parser
 fields at intermediate steps, but these are diagnostics rather than a closed
 state grammar. This finite route does not prove an orbit invariant or
 universality.
+
+At step 234 the call has fields $C(S,S,Bq,u;H_{234})$, where
+$u=S(Bq)t$. For arbitrary control $q$, tail cell $t$, and history, an
+explicit two-step S-spine split followed by three stored-cell readbacks gives
+the uniform eight-step endpoint
+\[
+ C(S,S,Bq,S(Bq)t;H)
+ \longrightarrow_{\rm LO}^{8}
+ C(S,q,t a_{236},u(t a_{236});H_{242}),
+ \qquad a_{236}=S(Bq)u.
+\]
+The exact history update is recorded in the Lean theorem
+\texttt{b06NestedTaggedDispatch\_step234\_to\_step242}; its axiom audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the concrete raw term
+and decoded tuple, with history length 114 at step 242. Combined with the
+24-step result from step 210, this gives composable readbacks through 242.
+It remains a finite route, not an inductive orbit or universality proof.
 
 \end{document}
