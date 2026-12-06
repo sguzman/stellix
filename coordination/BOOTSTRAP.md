@@ -30,4 +30,6 @@ Each agent runs `bash scripts/agent-bootstrap.sh constructive` or `bash scripts/
 
 The chat coordinator works on GitHub, not your local filesystem; it can inspect pushed branches, review mathematical arguments, propose independent strategies and merge reviewed PRs. It cannot see unpushed changes or control local Codex processes. Agents push evidence before asking for integration.
 
+For the first push of a lane, use `git push -u origin HEAD:refs/heads/agent/constructive` or `git push -u origin HEAD:refs/heads/agent/negative` (matching your lane). Never use `git push origin main` from a research lane. Later pushes use the established tracking branch.
+
 No agent starts automatically. No assumption of local smoke success until the agents execute it.

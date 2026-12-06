@@ -29,3 +29,7 @@ Reusable controllable increment/decrement or equivalent primitives, two independ
 ## Next parallel lanes
 
 C-B06: continue the indexed recurrence. N-B09: independent exact regular-event reachability on a nontrivial infinite class (no B06 derivations, no new global census). See coordination queue. Neither lane may overwrite the other. Chat coordinator owns strategic review, cross-lane integration and main dashboard updates, not incremental edits to either lane. See coordination/prompts/coordinator.md. All inherited verification is historical until replayed in Stellix.
+
+## Bootstrap validation — 2026-12-06 UTC
+
+Exact migration and six archived proof variants verified in Stellix. The worktree and cache-link scripts were exercised in an isolated local Git fixture using the exact remote blob versions (see [validation record](coordination/BOOTSTRAP_VALIDATION.md)). The actual owner's worktrees and Mathlib cache have not been accessed; agent smoke gates remain pending. Setup can be delegated using coordination/prompts/setup.md. No research agent has started and no new mathematical result is claimed.

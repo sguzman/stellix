@@ -11,6 +11,7 @@ git merge --ff-only origin/main
 git merge-base --is-ancestor 6ba3ac428b22883dffd7b87fd4d57b9ff758a6d6 HEAD || { echo 'Missing verified import commit' >&2; exit 1; }
 arg="${1:-}"
 if [[ "$arg" == --fresh ]]; then
+  [[ ! -L .workspace ]] || { echo "Existing shared workspace link; refusing fresh setup over it" >&2; exit 1; }
   echo 'Preparing one shared workspace using inherited pins (may download dependencies).'
   bash scripts/locked-lean.sh setup
   cache="$(realpath -e .workspace)"
