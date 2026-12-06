@@ -1616,3 +1616,18 @@ Both sequences match the candidate quadratic formulas on all ten checked
 cases. The Rust probe asserts these finite observations, but no general
 recurrence theorem is yet proved. The next task is a depth-indexed transition
 with exact history update, or a counterexample to this candidate family.
+
+A further pinned run checks the actual suffix vectors at consecutive active
+checkpoints. For each B-depth `n=1..9`, the depth-`n+1` suffix ends in the
+entire depth-`n` suffix, with a new leading block of `3n+4` arguments. This is
+stronger than a length comparison but remains a bounded observation. The
+candidate Lean statement is `H_(n+1) = P_n ++ H_n` with the active transition
+costing `8n+10` contractions; the `n=1` transition is the existing 18-step
+theorem and has a distinct base block.
+For `n>=2`, the current candidate definition is now in `B06ArchiveDispatch.lean`:
+`P_n` starts with `s=T1 q`, where `q=B^n(frame0)`, then for `j=0..n` appends
+`[T0 q r_j, (B^(n-1) frame0) r_j (T0 q r_j), q s r_j]`, with
+`r_0=frame0 (B^(n+1)frame0) s` and
+`r_j=(B^j frame0) (B^(n+1)frame0) s` for `j>0`. The exact term blocks were
+checked in the Rust run for `n=2..9`; Lean proves only the block length
+`3n+4`, not the LO transition itself.

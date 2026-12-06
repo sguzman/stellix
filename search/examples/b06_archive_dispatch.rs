@@ -5055,6 +5055,7 @@ fn archive_zero_frame_self_probe() {
         let mut max_leaves = start_leaves;
         let mut addresses = Vec::new();
         let mut snapshots = Vec::new();
+        let mut previous_nested_checkpoint: Option<(usize, Vec<Expr>)> = None;
         let mut leaf_guard_stopped = false;
         let step_cap = if frame_level == 0 { 500 } else { 80 };
         for _ in 0..step_cap {
@@ -5361,11 +5362,89 @@ fn archive_zero_frame_self_probe() {
                             trailing_args, expected_trailing,
                             "retained suffix length must match the observed quadratic formula",
                         );
+                        let current_suffix = current_args[target_prefix.len()..].to_vec();
+                        if let Some((previous_power, previous_suffix)) =
+                            &previous_nested_checkpoint
+                        {
+                            assert_eq!(power, *previous_power + 1);
+                            assert!(
+                                current_suffix.ends_with(previous_suffix),
+                                "each new B-depth checkpoint must retain the full previous suffix",
+                            );
+                            let added_prefix_len =
+                                current_suffix.len() - previous_suffix.len();
+                            assert_eq!(added_prefix_len, 3 * *previous_power + 4);
+                            if *previous_power >= 2 {
+                                let frame = archive_frame(0);
+                                let current_payload = b_iter(*previous_power, frame.clone());
+                                let next_payload = b_iter(power, frame.clone());
+                                let current_seed = app(tower(1), current_payload.clone());
+                                let initial_relay = apply(
+                                    archive_frame(0),
+                                    [next_payload.clone(), current_seed.clone()],
+                                );
+                                let mut expected_prefix = vec![current_seed.clone()];
+                                for relay_depth in 0..=*previous_power {
+                                    let relay = if relay_depth == 0 {
+                                        initial_relay.clone()
+                                    } else {
+                                        apply(
+                                            b_iter(relay_depth, archive_frame(0)),
+                                            [next_payload.clone(), current_seed.clone()],
+                                        )
+                                    };
+                                    let generated = app(
+                                        app(tower(0), current_payload.clone()),
+                                        relay.clone(),
+                                    );
+                                    let nested_call = apply(
+                                        b_iter(
+                                            *previous_power - 1,
+                                            archive_frame(0),
+                                        ),
+                                        [relay.clone(), generated.clone()],
+                                    );
+                                    let seed_call = apply(
+                                        current_payload.clone(),
+                                        [current_seed.clone(), relay],
+                                    );
+                                    expected_prefix.extend([generated, nested_call, seed_call]);
+                                }
+                                if let Some((index, (actual, expected))) = current_suffix
+                                    [..added_prefix_len]
+                                    .iter()
+                                    .zip(expected_prefix.iter())
+                                    .enumerate()
+                                    .find(|(_, (actual, expected))| actual != expected)
+                                {
+                                    let labels = [
+                                        ("frame0", &frame),
+                                        ("payload", &current_payload),
+                                        ("next_payload", &next_payload),
+                                        ("seed", &current_seed),
+                                    ];
+                                    eprintln!(
+                                        "history block mismatch at index {index}: actual={}, expected={}",
+                                        pretty_labeled(actual, &labels, 32),
+                                        pretty_labeled(expected, &labels, 32),
+                                    );
+                                }
+                                assert_eq!(
+                                    &current_suffix[..added_prefix_len],
+                                    expected_prefix.as_slice(),
+                                    "new history block must match the indexed B-power pattern",
+                                );
+                            }
+                            println!(
+                                "archive_zero_frame_nested_history\tfrom_depth={previous_power}\tto_depth={power}\tadded_prefix_len={added_prefix_len}\tprior_suffix_retained=true"
+                            );
+                        }
                         println!(
                             "archive_zero_frame_nested_active\tstep={}\tactive_payload=B^{power}(frame0)\ttrailing_args={}",
                             addresses.len(),
                             trailing_args,
                         );
+                        previous_nested_checkpoint = Some((power, current_suffix));
                     }
                 }
             }

@@ -221,6 +221,46 @@ with the exact retained-history prefix and a `3n+7` increment to its length.
 Here `n >= 0`; the observed transition from depth `m` to `m+1` has step
 increment `8m+10` and history-prefix increment `3m+4` for `m >= 1`.
 
+Suffix-chain probe
+==================
+The next focused Rust run compared the whole retained suffix at every
+consecutive checkpoint through B-depth 10. For each `n=1..9`, the suffix at
+depth `n+1` ends with the exact suffix at depth `n`; the new leading history
+block has length `3n+4`. All nine exact vector comparisons passed. Log:
+`/tmp/lemora-b06-nested-history-recurrence-2026-12-06.log`.
+
+For `n>=2`, set `q=B^n(frame0)`, `q'=B^(n+1)(frame0)`, and `s=T1 q`.
+Define `r_0=frame0 q' s`, and `r_j=(B^j frame0) q' s` for `1<=j<=n`.
+For each `j`, let `a_j=T0 q r_j`; the candidate block is
+
+  P_n = [s] ++ concat_{j=0}^n
+        [a_j, (B^(n-1) frame0) r_j a_j, q s r_j].
+
+The focused Rust assertion compares this exact vector with the newly prepended
+suffix entries for every `n=2..9`; all eight comparisons pass. Lean now defines
+`archiveBPowerHistoryBlock` and proves its length is `3n+4` (entry length
+lemma axiom-free; block-length audit `[propext, Quot.sound]`). This only proves
+the candidate list's length, not that every orbit transition emits it. The
+`n=1` transition has a separate base block and remains proved by
+`archiveActive_zero_BFrame_eighteen_lo`. Fresh Rust log:
+`/tmp/lemora-b06-indexed-history-blocks-2026-12-06.log`; Lean log:
+`/tmp/lemora-b06-history-block-lean-2026-12-06.log`.
+
 The updated manuscript source was built twice in the pinned `.#paper` shell.
 Both passes exited 0 without LaTeX warnings/errors; the PDF remains 10 Letter
-pages. Temporary output: `/tmp/lemora-b06-bpower-ten-paper-2026-12-06/`.
+pages. Page 10 was rendered and visually reviewed; temporary output:
+`/tmp/lemora-b06-history-block-paper-2026-12-06/`.
+
+Exact generic nine-contraction prefix (2026-12-07)
+====================================================
+The generic continuation theorem now records its path length in Lean:
+`archiveActive_zero_BPower_nine_lo` proves `LOStepsExact 9` for every
+`B (B^k (archiveFrame 0))` payload. The proof composes the exact five-step
+zero iterator, two-step positive tower iterator and two-step saturated-B
+expansion while preserving the generated event and arbitrary caller suffix.
+The helper and composed theorem audit to `[propext, Quot.sound]`. Full pinned
+module log:
+`/tmp/lemora-b06-exact-bpower-nine-2026-12-07.log`.
+
+This only makes the nine-step count explicit. It does not prove the general
+indexed history-block transition or the observed `8n+10` cost for `n>=2`.

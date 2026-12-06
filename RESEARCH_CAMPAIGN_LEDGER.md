@@ -1,5 +1,41 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 generic nested-B prefix now records its exact cost — 2026-12-07 UTC
+
+`archiveActive_zero_BPower_nine_lo` now has type `LOStepsExact 9` for every
+payload `B (B^k (archiveFrame 0))`, preserving the newly generated event and
+arbitrary caller suffix. Its path composes an exact five-step zero iterator,
+the exact two-step positive tower iterator, and an exact two-step B expansion.
+All three audit to `[propext, Quot.sound]`. The full pinned Lean module
+compiled successfully with no `error`, `sorryAx`, or `Lean.trustCompiler`:
+`/tmp/lemora-b06-exact-bpower-nine-2026-12-07.log`.
+
+This formalizes only the local nine-contraction prefix. The Rust-matched
+history blocks `P_n` for `n=2..9` remain candidate formulas; the indexed
+transition `H_(n+1)=P_n ++ H_n` and its `8n+10` cost are still unproved.
+Frontier15 remains closed. Next attempt that transition by deriving the
+post-prefix residual grammar for arbitrary `n`, or record the first precise
+failure in the proposed grammar.
+
+### B06 nested history is a suffix chain through depth 10 — 2026-12-06 UTC
+
+The focused pinned Rust run compares the full retained suffixes at consecutive
+active `B^n(frame0)` checkpoints for `n=1..9`. Each later suffix ends in the
+entire previous suffix, and each new prefix has exactly `3n+4` arguments; all
+nine checks pass. Log:
+`/tmp/lemora-b06-nested-history-recurrence-2026-12-06.log`.
+
+This sharpens the Lean target to an explicit block `P_n` satisfying
+`H_(n+1)=P_n ++ H_n`, `length(P_n)=3n+4`, and an `8n+10`-step active
+transition for `n>=2`. The Lean file now defines the candidate explicitly:
+with `q=B^n(frame0)`, `q'=B^(n+1)(frame0)`, `s=T1 q`, take `r_0=frame0 q' s`
+and `r_j=(B^j frame0) q' s` for `1<=j<=n`; then
+`P_n=[s] ++ concat_{j=0}^n [T0 q r_j, (B^(n-1) frame0) r_j (T0 q r_j), q s r_j]`.
+Rust confirms these exact block terms against the observed history for
+`n=2..9`. Lean proves only the definitional list length (`3n+4`), audited to
+`[propext, Quot.sound]`; it does not yet prove that reduction emits the block.
+The `n=1` transition remains a separately proved base case.
+
 ### B06 nested B-power trace extended through depth 10 — 2026-12-06 UTC
 
 The focused pinned Rust probe now asserts the predicted active prefix and

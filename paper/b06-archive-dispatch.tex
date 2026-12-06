@@ -1424,11 +1424,11 @@ $\mathrm{archiveTowerStack}$: the frame has 13 leaves, $B(\mathrm{frame}_0)$
 has 15, and every nonempty stack has at least 18.
 From $p=B(\mathrm{frame}_0)$, Lean proves exact residuals at 9, 13, and 17
 steps; the 18-step path re-enters active state with payload $B^2(\mathrm{frame}_0)$.
-Rust identifies active payloads $B^n(\mathrm{frame}_0)$ for $n=1,\ldots,10$
-at total steps $16,34,60,94,136,186,244,310,384,466$, with suffix lengths
+In a bounded 500-step Rust run, $B^n(\mathrm{frame}_0)$ for $n=1,\ldots,10$
+appears at steps $16,34,60,94,136,186,244,310,384,466$; suffix lengths are
 $7,14,24,37,53,72,94,119,147,178$. These fit $4n^2+6n+6$ and
-$(3n^2+5n+6)/2$ on the ten checked cases, suggesting increments $8n+10$
-and $3n+4$. The induction and exact history recurrence remain open; these
-finite paths do not give a computation encoding.
+$(3n^2+5n+6)/2$. Consecutive suffixes retain the full earlier suffix and add
+$3n+4$ terms. The block terms and general LO transition remain unproved; the
+bounded paths do not give a computation encoding.
 
 \end{document}

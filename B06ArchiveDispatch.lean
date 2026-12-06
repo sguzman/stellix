@@ -215,6 +215,57 @@ def bIter : Nat → Tpl → Tpl
   | 0, base => base
   | k + 1, base => app B (bIter k base)
 
+/-- Candidate relay at index `j` in the empirically observed nested-B history
+block. The `j=0` relay uses the archived frame; subsequent relays use the
+corresponding B-iterate of that frame. This definition is a formal target,
+not yet a theorem that the LO orbit emits this block. -/
+def archiveBPowerHistoryRelay (n j : Nat) : Tpl :=
+  let frame := archiveFrame 0
+  let current := bIter n frame
+  let next := bIter (n + 1) frame
+  let seed := app (tower 1) current
+  if j = 0 then app (app frame next) seed
+  else app (app (bIter j frame) next) seed
+
+/-- Three entries contributed by relay index `j` in the candidate history
+block for the transition from B-depth `n` to B-depth `n+1`. -/
+def archiveBPowerHistoryEntry (n j : Nat) : List Tpl :=
+  let frame := archiveFrame 0
+  let current := bIter n frame
+  let seed := app (tower 1) current
+  let relay := archiveBPowerHistoryRelay n j
+  let generated := app (app (tower 0) current) relay
+  [generated,
+    app (app (bIter (n - 1) frame) relay) generated,
+    app (app current seed) relay]
+
+/-- Empirical candidate prefix P_n: one seed followed by three entries for
+each relay index `0..n`. The raw traces verified this exact list structure
+for `2 <= n <= 9`; the n=1 transition has a separate base shape. -/
+def archiveBPowerHistoryBlock (n : Nat) : List Tpl :=
+  let frame := archiveFrame 0
+  let seed := app (tower 1) (bIter n frame)
+  seed :: (List.range (n + 1)).flatMap (archiveBPowerHistoryEntry n)
+
+theorem archiveBPowerHistoryEntry_length (n j : Nat) :
+    (archiveBPowerHistoryEntry n j).length = 3 := by
+  rfl
+
+theorem archiveBPowerHistoryBlock_length (n : Nat) :
+    (archiveBPowerHistoryBlock n).length = 3 * n + 4 := by
+  have hflat (xs : List Nat) :
+      (xs.flatMap (archiveBPowerHistoryEntry n)).length = 3 * xs.length := by
+    induction xs with
+    | nil => simp
+    | cons j xs ih =>
+        simp [archiveBPowerHistoryEntry_length, ih, Nat.mul_add, Nat.add_comm]
+  simp only [archiveBPowerHistoryBlock, List.length_cons, hflat,
+    List.length_range]
+  omega
+
+#print axioms archiveBPowerHistoryEntry_length
+#print axioms archiveBPowerHistoryBlock_length
+
 theorem bIter_positive_iterator_suffix_lo (k : Nat) (base step seed : Tpl)
     (suffix : List Tpl) :
     LOSteps
@@ -285,6 +336,63 @@ theorem loStep_lift_over_argument_suffix {a b : Tpl}
         simp [spineArgs]
         omega
       simpa [applyLOArguments] using ih hstep' hargs'
+
+/-- Exact-length five-step zero iterator path, with arbitrary caller arguments
+preserved. This sits beside the exact-path relation used by B06 macros. -/
+theorem tower_zero_iterator_suffix_lo_exact (step seed : Tpl)
+    (suffix : List Tpl) :
+    LOStepsExact 5
+      (applyLOArguments (app (app (tower 0) step) seed) suffix)
+      (applyLOArguments
+        (app (app seed (towerZeroIteratorTail step seed))
+          (app (app step seed) (towerZeroIteratorTail step seed))) suffix) := by
+  let b1 := app (app (app B step) (app B step)) seed
+  let b2 := app (app (app s (app B step)) (app step (app B step))) seed
+  let b3 := app (app (app B step) seed) (towerZeroIteratorTail step seed)
+  let b4 := app (app (app s seed) (app step seed))
+    (towerZeroIteratorTail step seed)
+  have h1 : LOStep (app (app (tower 0) step) seed) b1 := by
+    apply LOStep.left seed
+    · exact appended_term_not_root_redex (by simp [spineArgs, tower, A, B])
+    · exact LOStep.root B B step
+  have h1Args : 3 ≤ (spineArgs (app (app (tower 0) step) seed)).length := by
+    simp [spineArgs, tower, A, B]
+  have h1' := loStep_lift_over_argument_suffix h1 h1Args suffix
+  have h2 : LOStep b1 b2 := by
+    apply LOStep.left seed
+    · exact appended_term_not_root_redex (by simp [spineArgs, B])
+    · exact LOStep.root s step (app B step)
+  have h2Args : 3 ≤ (spineArgs b1).length := by
+    simp [b1, spineArgs, B]
+  have h2' := loStep_lift_over_argument_suffix h2 h2Args suffix
+  have h3 : LOStep b2 b3 :=
+    LOStep.root (app B step) (app step (app B step)) seed
+  have h3Args : 3 ≤ (spineArgs b2).length := by
+    simp [b2, spineArgs]
+  have h3' := loStep_lift_over_argument_suffix h3 h3Args suffix
+  have h4 : LOStep b3 b4 := by
+    apply LOStep.left (towerZeroIteratorTail step seed)
+    · exact appended_term_not_root_redex (by simp [spineArgs, B])
+    · exact LOStep.root s step seed
+  have h4Args : 3 ≤ (spineArgs b3).length := by
+    simp [b3, spineArgs, B]
+  have h4' := loStep_lift_over_argument_suffix h4 h4Args suffix
+  have h5 : LOStep b4
+      (app (app seed (towerZeroIteratorTail step seed))
+        (app (app step seed) (towerZeroIteratorTail step seed))) :=
+    LOStep.root seed (app step seed) (towerZeroIteratorTail step seed)
+  have h5Args : 3 ≤ (spineArgs b4).length := by
+    simp [b4, spineArgs]
+  have h5' := loStep_lift_over_argument_suffix h5 h5Args suffix
+  simpa [applyLOArguments, b1, b2, b3, b4, towerZeroIteratorTail,
+    tower, A, B] using
+      LOStepsExact.next h1'
+        (LOStepsExact.next h2'
+          (LOStepsExact.next h3'
+            (LOStepsExact.next h4'
+              (LOStepsExact.next h5' (LOStepsExact.refl _)))))
+
+#print axioms tower_zero_iterator_suffix_lo_exact
 
 theorem s_continuation_push_suffix_lo_exact (a b payload : Tpl)
     (suffix : List Tpl) :
@@ -12780,6 +12888,52 @@ theorem B_application_suffix_lo (x y z : Tpl) (suffix : List Tpl) :
   simpa [B, applyLOArguments, List.cons_append] using
     loSteps_trans hfirst hsecond
 
+/-- Exact-length form of saturated `B` expansion with caller arguments. -/
+theorem B_application_suffix_lo_exact (x y z : Tpl) (suffix : List Tpl) :
+    LOStepsExact 2
+      (applyLOArguments (app (app (app B x) y) z) suffix)
+      (applyLOArguments (app (app y z) (app (app x y) z)) suffix) := by
+  have hfirst := s_continuation_push_suffix_lo_exact s x y (z :: suffix)
+  have hsecond := s_continuation_push_suffix_lo_exact y (app x y) z suffix
+  simpa [B, applyLOArguments, List.cons_append] using
+    loStepsExact_trans hfirst hsecond
+
+#print axioms B_application_suffix_lo_exact
+
+/-- Uniform nine-contraction prefix for every positive B-iterate payload.
+After the zero iterator and positive tower pair, the payload's outer B layer
+exposes its predecessor applied to the generated argument. -/
+theorem archiveActive_zero_BPower_nine_lo (k : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let previous := bIter k frame
+    let payload := app B previous
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    LOStepsExact 9
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments
+        (app (app tail generated) (app (app previous tail) generated))
+        (event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let previous := bIter k frame
+  let payload := app B previous
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  have hzero := tower_zero_iterator_suffix_lo_exact payload seed suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo_exact 0 payload tail
+    (event :: suffix)
+  have hB := B_application_suffix_lo_exact previous tail generated
+    (event :: suffix)
+  simpa [archiveActive, archiveFrame, frame, previous, payload, seed, tail,
+    event, generated, bIter, towerZeroIteratorTail, B, applyLOArguments,
+    List.append_assoc] using loStepsExact_trans hzero
+      (loStepsExact_trans hpositive hB)
+
 /-- From the returned B-frame payload, the next nine contractions expose an
 exact continuation residual. This identifies the first post-return state
 without assuming that it belongs to the old tower-stack grammar. -/
@@ -12796,20 +12950,8 @@ theorem archiveActive_zero_BFrame_nine_lo (suffix : List Tpl) :
       (applyLOArguments (app (app tail generated) callback)
         (event :: suffix)) := by
   dsimp only
-  let frame := archiveFrame 0
-  let payload := app B frame
-  let seed := app (tower 1) payload
-  let tail := towerZeroIteratorTail payload seed
-  let event := app (app payload seed) tail
-  let generated := app (app (tower 0) payload) tail
-  let callback := app (app frame tail) generated
-  have hzero := archiveActive_zero_iterator_suffix_lo payload suffix
-  have hpositive := archiveTower_positive_iterator_suffix_lo 0 payload tail
-    (event :: suffix)
-  have hB := B_application_suffix_lo frame tail generated (event :: suffix)
-  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
-    generated, callback, towerZeroIteratorTail, B, applyLOArguments,
-    List.append_assoc] using loSteps_trans hzero (loSteps_trans hpositive hB)
+  have h := archiveActive_zero_BPower_nine_lo 0 suffix
+  simpa [bIter] using loStepsExact_to_loSteps h
 
 /-- Four further contractions expose one more nested B layer in the exact
 step-25 residual. The generated event and all earlier caller data remain
@@ -13624,6 +13766,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_archiveFrame_two_rounds_lo
 #print axioms B_application_suffix_lo
 #print axioms archiveActive_zero_BFrame_nine_lo
+#print axioms archiveActive_zero_BPower_nine_lo
 #print axioms archiveActive_zero_BFrame_thirteen_lo
 #print axioms archiveActive_zero_BFrame_seventeen_lo
 #print axioms archiveActive_zero_BFrame_eighteen_lo
