@@ -1,0 +1,36 @@
+name: Publish Frontier14 draft PDF
+on:
+  push:
+    branches: [research/frontier14-proof-resume]
+    paths: [.github/workflows/publish-frontier14-pdf.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/frontier14-proof-resume
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46695999818'
+          name: lemora-research-drafts
+          path: artifact
+      - name: Verify and commit exact compiled draft
+        run: |
+          set -euo pipefail
+          src=problems/wolfram-s-combinator/paper/frontier14-protection.tex
+          dst=problems/wolfram-s-combinator/paper/frontier14-protection.pdf
+          test "$(git hash-object "$src")" = '5f3941fc729852b8a31b1ae255626fd74ca95531'
+          echo '0afd3bea48d6a9f8b6ea341d88c6ce8ce04d403777edcf7c7fef746d8508248c  artifact/frontier14-protection.pdf' | sha256sum -c -
+          cp artifact/frontier14-protection.pdf "$dst"
+          git add -f "$dst"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish CI-built Frontier14 research draft PDF'
+          git push origin HEAD:research/frontier14-proof-resume

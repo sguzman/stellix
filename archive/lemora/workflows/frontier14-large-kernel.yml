@@ -1,0 +1,138 @@
+name: Frontier14 large witness kernel verification
+on:
+  push:
+    branches: ['research/frontier14-proof-resume']
+    paths:
+      - 'problems/wolfram-s-combinator/compact-witnesses/Case7*.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactArg*.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactBase.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactCoverage.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactFinal.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactHead*.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactRoot*.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactLargePilot.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/compile.sh'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/assemble-data.sh'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/assemble-check.sh'
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/compile-shard.sh'
+      - '.github/workflows/frontier14-large-kernel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        case_id: [74, 75]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Import verified certificate modules
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46283958333
+          pattern: compact-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - run: nix develop -c bash problems/wolfram-s-combinator/kernel-batches/compact-modules/assemble-data.sh ${{ matrix.case_id }}
+      - name: Upload bound graph, proof rows, and label data
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-large-data-${{ matrix.case_id }}
+          path: |
+            .workspace/compact-modules/CompactCase${{ matrix.case_id }}Data.olean
+            .workspace/compact-modules/CompactCase${{ matrix.case_id }}Data.log
+  checks:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Import verified certificate modules
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46283958333
+          pattern: compact-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: compact-large-data-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - run: nix develop -c bash problems/wolfram-s-combinator/kernel-batches/compact-modules/compile-shard.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-large-checks-${{ matrix.shard }}
+          path: |
+            .workspace/compact-modules/CompactCase*Checks*.olean
+            .workspace/compact-modules/CompactCase*Checks*.log
+  final:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Import verified certificate modules
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46283958333
+          pattern: compact-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: compact-large-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - run: nix develop -c bash problems/wolfram-s-combinator/kernel-batches/compact-modules/assemble-proof.sh 74
+      - run: nix develop -c bash problems/wolfram-s-combinator/kernel-batches/compact-modules/assemble-proof.sh 75
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-large-protection-proofs
+          path: |
+            .workspace/compact-modules/CompactCase74Proof.olean
+            .workspace/compact-modules/CompactCase74Proof.log
+            .workspace/compact-modules/CompactCase75Proof.olean
+            .workspace/compact-modules/CompactCase75Proof.log

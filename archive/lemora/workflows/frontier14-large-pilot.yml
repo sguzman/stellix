@@ -1,0 +1,44 @@
+name: Frontier14 large compressed witness pilot
+on:
+  push:
+    branches: ['research/frontier14-compact']
+    paths:
+      - 'problems/wolfram-s-combinator/kernel-batches/compact-modules/CompactLargePilot.lean.txt'
+      - '.github/workflows/frontier14-large-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Import verified machine modules from pinned successful run
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46283958333
+          pattern: compact-*
+          merge-multiple: true
+          path: .workspace/compact-modules
+      - run: nix develop -c bash problems/wolfram-s-combinator/kernel-batches/compact-modules/large-pilot.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-large-pilot
+          path: |
+            .workspace/compact-modules/CompactLargeData.olean
+            .workspace/compact-modules/CompactLargeData.log
+            .workspace/compact-modules/CompactLargePilot.olean
+            .workspace/compact-modules/CompactLargePilot.log

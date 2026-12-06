@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\title{A Two-Argument Iterator Exposed by Pure S}
+\author{Lemora research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We record exact leftmost-outermost traces for the tower terms \(T_0=A\),
+\(T_{k+1}=BT_k\), where \(B=SS\) and \(A=SBB\). Positive and zero towers
+produce distinct two-continuation residuals; one additional contraction
+pushes the selected continuation to the active left edge while retaining the
+other branch as a trailing argument. Lean checks the traces for arbitrary
+terms, and a Rust evaluator checks small closed instances. The trailing branch
+is not proved inert, so these results are not yet a machine instruction or a
+universality proof.
+\end{abstract}
+
+Applications associate to the left. Let \(s,x\) be arbitrary terms and put
+\[
+  R_s(x) = (s(Bs))x.
+\]
+\begin{proposition}[Positive tower]
+For every \(k\ge 0\),
+\[
+  T_{k+1}\,s\,x \;\longrightarrow_{\mathrm{LO}}^2\;
+  s\,x\,(T_k\,s\,x).
+\]
+\end{proposition}
+\begin{proof}
+Expanding \(T_{k+1}=BT_k=(SS)T_k\), the first leftmost-outermost
+contraction is the redex \(SS T_k s\) in the left child of the outer
+application. It gives \(S s (T_k s) x\). Contracting that root redex gives
+\(s x ((T_k s)x)\), as claimed. The remainder \(T_k s x\) is retained as
+an argument; the proposition does not assert that it is evaluated or that
+\(s x\) is inert.
+\end{proof}
+
+\begin{proposition}[Zero tower]
+For every \(s,x\),
+\[
+\begin{aligned}
+  T_0\,s\,x
+  &\longrightarrow_{\mathrm{LO}}
+    B s (B s) x\\
+  &\longrightarrow_{\mathrm{LO}}
+    S(Bs)(s(Bs))x\\
+  &\longrightarrow_{\mathrm{LO}}
+    (Bs)x((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    Sx(sx)((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    x((s(Bs))x)((sx)((s(Bs))x)).
+\end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+These are five root contractions in the active left spine. At the first and
+second stages the term has an extra outer argument, so the leftmost redex is
+inside that spine. The fourth step contracts \(Bsx\), and the fifth contracts
+the resulting root.
+\end{proof}
+
+\begin{proposition}[Two-continuation dispatch]
+Let $x,y$ be inert continuation markers, put $s_x=Sx$, and define
+$p_k=T_k s_x y$ and $q=s_x(Bs_x)y$. Then
+\[
+  T_{k+1}s_x y \longrightarrow_{\mathrm{LO}}^3 x p_k (y p_k),
+  \qquad
+  T_0s_x y \longrightarrow_{\mathrm{LO}}^5 y q (s_x y q).
+\]
+Both residuals have two arguments at their heads: the positive residual is
+headed by $x$, and the zero residual by $y$. The positive predecessor is
+duplicated into both continuation positions.
+\end{proposition}
+\begin{proof}
+The two-step positive iterator theorem exposes $s_x y p_k$; one root
+contraction gives $x p_k (y p_k)$. The zero equation is the five-step base
+trace above with $s=s_x$ and seed $y$. The Lean development also lifts the
+positive trace through the passive outer register frame for every normal
+register; the generic zero frame theorem gives the analogous preservation.
+\end{proof}
+
+\begin{proposition}[Pushing a selected continuation to the active frontier]
+For arbitrary terms $a,b,c,d$, put
+\[
+  s = S(Sab), \qquad z=S c d, \qquad
+  p_k=T_k s z, \qquad q=s(Bs)z.
+\]
+Then strict leftmost-outermost reduction gives
+\[
+  T_{k+1}s z \longrightarrow_{\mathrm{LO}}^4
+    a p_k (b p_k) (z p_k), \qquad
+  T_0s z \longrightarrow_{\mathrm{LO}}^6
+    c q (d q) (s z q).
+\]
+\end{proposition}
+\begin{proof}
+The first three positive contractions and first five zero contractions are
+the two-continuation dispatch above, instantiated with continuation terms
+$S a b$ and $S c d$. Each residual has the selected continuation $S a b$ or
+$S c d$ applied to its payload and then to the trailing branch term. That
+subterm is a root redex in the active left spine, and one final contraction
+produces the displayed active-frontier form.
+\end{proof}
+
+The trailing terms $z p_k$ and $s z q$ are retained as arguments, not proved
+inert; a later leftmost-outermost reduction may enter them. The proposition
+does not give a machine transition, counter update, or universality result.
+The Lean file `A01Selector.lean` audits these trace declarations with only
+`propext` and no `sorryAx`. A pinned Rust check independently matched the exact
+residual trees in 1,024 positive and 256 zero closed-control cases.
+
+The Lean declarations in `A01Selector.lean` include:
+\par\noindent\texttt{tower\_positive\_iterator\_lo}
+\par\noindent\texttt{tower\_zero\_iterator\_lo}
+\par\noindent\texttt{tower\_positive\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_zero\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_s\_dispatch\_selects\_marker}
+\par These selector theorem audits report \texttt{propext}, with no
+\texttt{sorryAx}. The separate all-level nesting theorem reports only
+\texttt{propext} and \texttt{Quot.sound}. Rust tests
+check 16 zero and 80 positive iterator cases, the two-continuation formula
+for 80 closed control pairs, and the wrapped residual at levels 0 through 8.
+The tree evaluator selects the first leftmost-outermost redex at each step.
+Lean proves the all-level wrapped output for $s=\text{seed}=S$ has no redex
+anywhere.
+
+The positive equation exposes a recursive predecessor, then the chosen step
+prefix routes it to two continuations. This gives a quantified branch-head
+signal with equal call arity, but it does not isolate the branches: the
+positive predecessor occurs twice. A machine encoding still needs an
+effective state decoder, mutable control/register updates, a garbage policy,
+and a halting observation. These traces establish none of those obligations.
+
+\end{document}

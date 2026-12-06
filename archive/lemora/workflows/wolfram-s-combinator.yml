@@ -1,0 +1,68 @@
+name: Wolfram pure S
+on:
+  push:
+    paths:
+      - 'problems/wolfram-s-combinator/search/**'
+      - 'problems/wolfram-s-combinator/*.lean'
+      - 'config/**'
+      - 'scripts/lemora.sh'
+      - '.github/workflows/wolfram-s-combinator.yml'
+      - 'flake.nix'
+      - 'flake.lock'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'problems/wolfram-s-combinator/**'
+      - 'config/**'
+      - 'scripts/lemora.sh'
+      - '.github/workflows/wolfram-s-combinator.yml'
+      - 'flake.nix'
+      - 'flake.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verifier:
+    if: github.ref != 'refs/heads/research/frontier14'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
+
+  lean:
+    if: github.ref != 'refs/heads/research/frontier14'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Check pure S and leaf-split invariants
+        run: |
+          set -euo pipefail
+          nix develop -c lemora lean problems/wolfram-s-combinator/Foundation.lean | tee pure-s-axioms.txt
+          for theorem in leaves_pos root_leaf_delta step_leaves_mono steps_leaves_mono intermediate_bound split_adds_one splits_trans splits_left splits_right split_leaf_reaches_all state_step_sound state_step_complete regular_invariant step_spine_under_three steps_spine_under_three normal_leaf normal_one normal_two ztower_normal ztower_grow ztower_countdown normal_args_root_unique zconfig_step_closed zconfig_has_step steps_trans steps_left steps_right independent_pair duplicator_independent activate_first activate_second activation_two_steps erase_symbolic_step equal_size_depth_decreases symbolic_source_not_hole symbolic_unsafe_persists symbolic_unsafe_steps protected_common_descendant parallel_refl symbolic_step_parallel symbolic_steps_trans symbolic_steps_left symbolic_steps_right parallel_sequential head_step_symbolic head_steps_left parallel_head_factor spine_parallel_argument spine_parallel_bad spine_parallel_head observation_safe_closed observation_head_steps observation_parallel_closed observation_safe_left observation_safe_not_unsafe bad_head_unsafe spine_argument_unsafe_lift permanently_protected_observation_closed observation_safe_steps observation_safe_iff_permanently_protected certificate_step certificate_unsafe certificate_steps symbolic_certificate_sound f3Certificate f3_permanently_protected symbolic_eval_hom f3_core_closed f3_core_steps exclusion_project_op exclusion_project_f_op exclusion_project_eval exclusion_project_f_eval exclusion_disjoint f3_no_g_table_descendant gHeadProjection_op gHeadProjection_accept gMapHead_op gFullEval_project gFastJoin_correct gSummaryOp_checked gSummaryOp_hom gSummary_eval gSummaryProjection_op gSummaryProjection_eval gSummary_accept g_high_level_correspondence f3_no_g_compositional_descendant gHeadShape_op gHeadShape_eval gHeadRel_root gHeadRel_left gHeadRel_right gHeadRel_sound gHeadRel_accept gHeadKernel_closed gHeadKernel_arity gHeadWitness_3_2 gHeadWitness_6_9 gHeadWitness_7_6 gHeadWitness_10_5 gHeadWitness_11_9 gHeadWitness_12_17 gHeadWitness_15_3 gHeadWitness_17_6 gHeadWitness_19_11 gHeadWitness_20_17 gHeadWitness_24_7 gHeadWitness_17_7 gHeadWitness_17_3 gHeadWitness_27_7 gHeadKernel_greatest head_steps_trans head_steps_sequential spine_parallel_pull_head spine_steps_refl spine_parallel_spine_steps spine_steps_trans spine_steps_sequential symbolic_steps_head_factor symbolic_steps_iff_head_factor observation_certificate_head observation_certificate_arg observation_certificate_bad observation_certificate_closed observation_certificate_sound t14Certificate t14_seed_step t14_reduct_protected development_nonroot parallel_two_prefix parallel_development_triangle parallel_diamond parallel_steps_sequential symbolic_steps_parallel_steps parallel_strip parallel_steps_confluent symbolic_steps_confluent permanently_protected_predecessor t14_seed_protected d13Family1Certificate frontier13T1_entry frontier13T1_protected frontier13T7_entry frontier13T7_protected d13Family2Certificate frontier13T2_entry frontier13T2_protected d13Family3Certificate frontier13T3_entry frontier13T3_protected d13Family4Certificate frontier13T4_entry frontier13T4_protected frontier13T6_entry frontier13T6_protected d13Family5Certificate frontier13T5_entry frontier13T5_protected d13Family8Certificate frontier13T8_entry frontier13T8_protected frontier13T9_entry frontier13T9_protected d13Family10Certificate frontier13T10_entry frontier13T10_protected frontier13T11_entry frontier13T11_protected frontier13T12_entry frontier13T12_protected frontier13T13_entry frontier13T13_protected; do grep -q "Lemora.PureS.$theorem" pure-s-axioms.txt; done
+          if grep -E 'sorryAx|Lean.ofReduceBool|trustCompiler' pure-s-axioms.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pure-s-axioms
+          path: pure-s-axioms.txt
+
+  frontier14:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/research/frontier14'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Exhaustive fourteen-leaf origin frontier
+        run: nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml fourteen_leaf_extended_frontier -- --ignored --nocapture

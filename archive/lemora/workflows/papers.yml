@@ -1,0 +1,36 @@
+name: Research manuscripts
+on:
+  push:
+    paths:
+      - 'problems/**/paper/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/papers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  latex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Compile draft manuscripts twice
+        run: |
+          set -euo pipefail
+          mkdir -p paper-build
+          for tex in problems/*/paper/*.tex; do
+            for pass in 1 2; do
+              nix develop .#paper -c pdflatex -halt-on-error -interaction=nonstopmode -output-directory=paper-build "$tex"
+            done
+          done
+          test -s paper-build/one-exception.pdf
+          test -s paper-build/two-exceptions.pdf
+          test -s paper-build/interval-score.pdf
+          test -s paper-build/odd-core-extensions.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lemora-research-drafts
+          path: paper-build/*.pdf
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+{
+  "oma": {
+    "url": "https://github.com/GuillaumeBAUD-coder/open-math-agents.git",
+    "commit": "b9ceef03138564e41762133bc47d9577a8d17610"
+  },
+  "formalConjectures": {
+    "url": "https://github.com/google-deepmind/formal-conjectures.git",
+    "commitSource": "data/catalog.json:meta.upstreamCommit"
+  },
+  "site": "https://lefttosolve.com"
+}

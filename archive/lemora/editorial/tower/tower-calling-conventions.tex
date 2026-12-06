@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\setlength{\emergencystretch}{2em}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{Exact tower selectors, passive frames and iterator traces in pure $S$}
+\author{Salvador Guzman}
+\date{December 2, 2026 --- preparation draft, not independently reviewed}
+\begin{document}
+\maketitle
+\begin{abstract}
+We consolidate three restricted calling conventions for the pure $S$ rewrite system.
+A symbolic selector distinguishes zero and positive towers but returns unequal argument lists.
+A fixed adapter gives distinct syntactic payload codes and permits an unchanged normal register in an outer frame.
+A second iterator interface exposes a predecessor under strict leftmost-outermost reduction and gives an equal-arity branch signal.
+An additional contraction pushes a selected continuation to the active frontier, but the trailing continuation is not proved inert.
+These are finite macro paths, not a machine simulation or a universality theorem.
+\end{abstract}
+
+\section{Syntax and evidence}
+Application associates to the left; the only contraction is $Sxyz\to xz(yz)$.
+We use the tower family credited to Zachos \cite{zachos} in Waldmann's Example 1 \cite{waldmann}. In Waldmann's notation, $T=SS$, $X_0=STT$, and $X_{n+1}=TX_n$. Our notation is
+\[
+ B=SS,\quad A=SBB,\quad T_0=A,\quad T_{k+1}=BT_k.
+\]
+Thus $B=T$ and $T_n=X_n$ in that example. The family and its basic upward and downward transitions are inherited, not new constructions. We investigate particular calling-convention traces and frames built from them. See also \cite{starlings,wolfram} for background.
+Inert markers are symbolic leaves distinct from $S$. A head step contracts at the root or along the left spine.
+Strict leftmost-outermost (LO) reduction prioritizes a root redex, then the left child, and enters the right child only when the left child is normal.
+The pinned Lean development uses unindexed reflexive-transitive relations \texttt{HeadSteps} and \texttt{LOSteps}.
+Superscript counts below describe explicit derivations, not a separate length-indexed Lean theorem.
+Historical local kernel checks and finite Rust controls are distinguished from a fresh kernel replay, which remains outstanding for this preparation draft.
+
+\section{Unequal-arity selector}
+For distinct inert markers $a,b$, put $U=ab$ and $Z=b(Bb)U$.
+\begin{proposition}
+For every $k\geq0$, there are head paths
+\[
+ ST_0ab\to_h^6 UZ((bU)Z),\qquad
+ ST_{k+1}ab\to_h^3 bU((T_kb)U).
+\]
+The output marker multiplicities $(a,b)$ are $(4,9)$ and $(2,4)$, respectively.
+\end{proposition}
+\begin{proof}
+The positive path is
+\[
+ ST_{k+1}ab\to T_{k+1}bU\to Sb(T_kb)U\to bU((T_kb)U).
+\]
+The zero path is
+\begin{align*}
+ SAab&\to AbU\to (Bb)(Bb)U\to S(Bb)(b(Bb))U\\
+ &\to (Bb)UZ\to SU(bU)Z\to UZ((bU)Z).
+\end{align*}
+All arrows are root contractions or left-spine lifts. Counting the markers in the displayed trees gives the formulas since $T_k$ is closed.
+\end{proof}
+The head signatures are $a[b,Z,(bU)Z]$ and $b[U,(T_kb)U]$: three versus two arguments.
+Arbitrary substitution for the markers preserves the specified head paths, not necessarily the chosen reduction strategy after substitution.
+Replacing $a,b$ by $ar,br$ gives thirteen and six copies of a third marker $r$.
+The specified paths do not contract inside the plugged register subtree; duplication is not a semantic register invariant.
+
+\section{Adapter and passive register}
+For the fixed continuations $S,B$, redefine $U=SB$, $Z=B(BB)U$, $W=(BU)Z$, and $V_k=(T_kB)U$.
+The adapter outputs are
+\[
+ C_0=S(ZW)(W(ZW)),\qquad C_{k+1}=SV_k(UV_k).
+\]
+Both have two spine arguments; their leaf counts are $61$ and $24+4k$.
+The two residue classes modulo four differ, and distinct positive indices have distinct counts.
+The fixed substitution gives the original six- and three-step paths, followed by two and one additional contractions, respectively. Thus the complete adapter paths use eight and four contractions.
+This is an injective syntactic code, not a claim of stability under later reduction.
+
+Define the passive frame $F_R(t)=(SR)t$.
+\begin{proposition}
+Every contextual body path $t\to^*u$ lifts to $F_R(t)\to^*F_R(u)$.
+If $R$ is normal, every strict LO body path also lifts as strict LO.
+The map $(R,j)\mapsto F_R(C_j)$ is injective on the encoded configurations.
+\end{proposition}
+\begin{proof}
+Contextual lifting follows by induction on the path. The outer $S$ has only two arguments.
+For normal $R$, its left child $SR$ is normal, so the LO right-child rule applies at each body step.
+The fixed adapter's head paths satisfy the root-priority guards preserved by the adapter substitution, as checked in the Lean development.
+Frame syntax is injective in both fields, and the leaf-count formulas distinguish payloads.
+\end{proof}
+This closes the strategy gap for this restricted macro with a normal register, not for arbitrary instruction composition.
+Historical Rust checks of the nine pairs $R=T_m$, body $ST_nSB$, $m,n=0,1,2$, reached the corresponding framed outputs in eight or four steps.
+
+\section{Iterator and equal-arity dispatch}
+For arbitrary terms $s,x$, let $R_s(x)=(s(Bs))x$.
+\begin{proposition}
+The following strict LO paths exist:
+\[
+ T_{k+1}sx\to_{\rm LO}^2 sx(T_ksx),\qquad
+ T_0sx\to_{\rm LO}^5 xR_s(x)((sx)R_s(x)).
+\]
+\end{proposition}
+\begin{proof}
+The positive path goes through $Ss(T_ks)x$.
+The zero path goes successively through
+\begin{align*}
+ Bs(Bs)x,\quad &S(Bs)(s(Bs))x,\quad (Bs)xR_s(x),\\
+ &Sx(sx)R_s(x),\quad xR_s(x)((sx)R_s(x)).
+\end{align*}
+At each step the root or left-spine redex has priority independently of reductions inside the supplied terms.
+\end{proof}
+With inert markers $x,y$, put $s_x=Sx$, $p_k=T_ks_xy$, $q=s_x(Bs_x)y$.
+Then
+\[
+ T_{k+1}s_xy\to_{\rm LO}^3 xp_k(yp_k),\qquad
+ T_0s_xy\to_{\rm LO}^5 yq(s_xyq).
+\]
+The heads are $x,y$ respectively, both with two arguments. Marker counts $(x,y)$ are $(3,3)$ and $(5,4)$.
+The predecessor is duplicated. Normal-register frame lifting applies to these paths.
+
+\section{Active-frontier push and one normalizing orbit}
+For arbitrary $a,b,c,d$, set $s=S(Sab)$, $z=Scd$, $p_k=T_ksz$, $q=s(Bs)z$.
+The iterator paths followed by the indicated continuation contractions give
+\[
+ T_{k+1}sz\to_{\rm LO}^4 ap_k(bp_k)(zp_k),\qquad
+ T_0sz\to_{\rm LO}^6 cq(dq)(szq).
+\]
+Indeed the positive iterator exposes $szp_k$, which contracts to $(Sab)p_k(zp_k)$ and then to the stated residual.
+The zero iterator exposes $zq(szq)$, whose root contracts to the stated zero residual.
+Neither trailing argument is established to be inert.
+
+For the particular orbit $s=x=S$, let $Q=S(BS)S$ and $E_0=SQ(SSQ)$, $E_{n+1}=BE_n$.
+The base iterator gives $E_0$; the positive iterator gives $B(T_kSS)$.
+LO lifting through the normal left child $B$ proves reachability of $E_n$ by induction.
+The Lean development also proves $E_n$ has no redex for every $n$.
+The explicit derivation has $2n+5$ contractions; the Rust regression checks this count through level eight.
+This particular orbit does not establish termination of arbitrary pure-$S$ terms.
+
+\section{Verification boundary and reproducibility}
+The source \texttt{A01Selector.lean} contains the selector, substitution, occurrence, adapter, frame, iterator and active-frontier declarations.
+The accompanying release preparation record maps the principal claims to exact theorem names.
+The historical local audit reports only standard Lean axioms in the relevant statements; no new kernel run is claimed here.
+Historical Rust controls include 16 zero and 80 positive iterator cases, 80 positive dispatch cases, and 1,024 positive and 256 zero active-frontier cases.
+These finite controls corroborate the explicit formulas rather than proving the quantified results.
+
+Use a clean checkout of the pinned Lemora source and its pinned Nix environment; prepare the formal-conjectures workspace using the repository instructions.
+From the checkout root:
+\begin{verbatim}
+root="$PWD"
+nix develop -c bash -c \
+  'cd "$1/.workspace/formal-conjectures" &&
+   lake env lean "$1/problems/wolfram-s-combinator/A01Selector.lean"' \
+  bash "$root"
+\end{verbatim}
+Use the pinned search shell and locked manifest to run these Rust examples:
+\begin{itemize}
+\item \texttt{tower\_dispatch}
+\item \texttt{b02\_tower\_iterator}
+\item \texttt{a03\_garbage\_frontier}
+\end{itemize}
+These portable reproduction instructions remain to be executed and checked.
+
+\section{Limitations, disclosure and rights}
+No machine instruction, general state decoder, garbage-isolation theorem, instruction composition, halting reflection, or universality result follows.
+The attribution to Zachos is through Waldmann's Example 1; the original dissertation was not directly inspected. A comprehensive literature-overlap review remains outstanding. No novelty or priority claim is made.
+The three original notes are retained for provenance.
+This work was developed with substantial AI assistance in mathematical exploration, drafting, implementation and verification support under human direction.
+The author is responsible for the content. Automated checks and AI-assisted review do not constitute independent mathematical review or peer review.
+
+Original manuscript content is intended for release under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0},
+subject to final artifact approval and third-party rights. Existing software and formal source retain their applicable licenses.
+
+\begin{thebibliography}{9}
+\bibitem{zachos} E. Zachos, \emph{Kombinatorische Logik und S-Terme},
+ETH Z\"urich, 1978, Berichte des Instituts f\"ur Informatik 26.
+\url{https://doi.org/10.3929/ethz-a-000136021}. Attribution via Waldmann, Example 1.
+\bibitem{waldmann} J. Waldmann, The Combinator S,
+\emph{Information and Computation} 159 (2000), 2--21.
+DOI: 10.1006/inco.2000.2874.
+\bibitem{starlings} H. Barendregt, J. Endrullis, J. W. Klop and J. Waldmann,
+Dance of the Starlings, in \emph{Raymond Smullyan on Self Reference} (2017).
+DOI: 10.1007/978-3-319-68732-2\_5.
+\bibitem{wolfram} S. Wolfram, Announcing the S Combinator Challenge (2021).
+\url{https://www.combinatorprize.org/}.
+\end{thebibliography}
+\end{document}
