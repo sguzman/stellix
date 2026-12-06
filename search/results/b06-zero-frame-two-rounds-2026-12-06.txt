@@ -123,9 +123,24 @@ ending at 3303 leaves. Log:
 `/tmp/lemora-b06-bframe-thirteen-rust-2026-12-06.log`. This extends the exact
 finite residual sequence; no closed family, cycle, or machine instruction is
 proved. Next derive an indexed nested-B grammar or identify where this
-expansion ceases to admit a closed decoder. The updated paper was not rebuilt
-after this latest theorem was first added; it has now been rebuilt twice in
-the pinned `.#paper` shell with no LaTeX warnings or errors. It remains 10
-Letter pages, and page 10 was rendered and reviewed after compressing the new
-discussion so it fits without a nearly blank spill page. Temporary output:
+expansion ceases to admit a closed decoder.
+
+Positive relay continuation to total step 33
+============================================
+The 13-step endpoint begins with `T_1 payload` applied to a relay. Two
+positive-tower contractions expose `payload relay nextGenerated`; two B
+contractions then yield `relay nextGenerated ((frame relay) nextGenerated)`.
+Theorem `archiveActive_zero_BFrame_seventeen_lo` proves this 17-step path from
+`archiveActive 0 (B (archiveFrame 0))`, retaining the dispatch argument,
+earlier generated argument, callback, event and full caller history. Its audit
+is `[propext, Quot.sound]`; full-module log:
+`/tmp/lemora-b06-bframe-seventeen-2026-12-06.log`.
+
+Rust asserts the endpoint at total step 33 from the original frame-zero
+input; the run passes and continues through step 80. Log:
+`/tmp/lemora-b06-bframe-seventeen-rust-2026-12-06.log`. This is a third exact
+finite residual in the sequence, with no closed decoder or computation proved.
+The revised manuscript was built twice without LaTeX warnings or errors. It
+remains 10 Letter pages; page 10 was rendered and reviewed after condensing the
+new discussion. Output is under
 `/tmp/lemora-b06-bframe-thirteen-paper-2026-12-06/`.

@@ -1422,12 +1422,12 @@ with payload $B(\mathrm{frame}_0)$ after 16 contractions, retaining both
 history blocks and every caller argument. This payload is outside
 $\mathrm{archiveTowerStack}$: the frame has 13 leaves, $B(\mathrm{frame}_0)$
 has 15, and every nonempty stack has at least 18.
-From $p=B(\mathrm{frame}_0)$, the next nine LO steps yield
-$v g ((\mathrm{frame}_0\,v)g)$, followed by $e$ and prior history, where
-$u=T_1p$, $v=p(Bp)u$, $e=puv$, and $g=T_0pv$. Rust checks this at step 25.
-Two more B expansions prove the 13-step residual $u r ((p u)r)$, where
-$r=(\mathrm{frame}_0\,(Bp))u$; the generated argument, callback, event and
-prior history remain in order. Rust checks this at step 29. These exact finite
-transitions give no closed state grammar or computation encoding.
+From $p=B(\mathrm{frame}_0)$, the 9-, 13-, and 17-step theorems expose
+$v g ((\mathrm{frame}_0\,v)g)$, then $u r ((pu)r)$, then
+$r q ((\mathrm{frame}_0\,r)q)$, where $u=T_1p$, $v=p(Bp)u$,
+$r=(\mathrm{frame}_0(Bp))u$, and $q=T_0 p r$. Rust matches these states at
+total steps 25, 29, and 33. Each theorem preserves the generated arguments,
+callback, event, and prior history. They give no closed state grammar or
+computation encoding.
 
 \end{document}

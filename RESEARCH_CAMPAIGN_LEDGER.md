@@ -1,5 +1,17 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 positive-relay continuation through total step 33 — 2026-12-06 UTC
+
+`archiveActive_zero_BFrame_seventeen_lo` extends the exact residual path from
+13 to 17 contractions: two positive tower steps expose the relay, and two B
+steps expose the next frame. Lean audits the theorem to
+`[propext, Quot.sound]` in the complete pinned module; log:
+`/tmp/lemora-b06-bframe-seventeen-2026-12-06.log`. Rust asserts the endpoint
+at total step 33 from the raw frame-zero input and continues through step 80.
+The resulting state remains a finite residual; no closed decoder or machine
+semantics is proved. No external submission was made. Next characterize the
+nested-B family or prove a precise closure obstruction.
+
 ### B06 nested zero-frame residual through total step 29 — 2026-12-06 UTC
 
 Extended `archiveActive_zero_BFrame_nine_lo` by two generic saturated-B

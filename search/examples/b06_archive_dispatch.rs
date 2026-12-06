@@ -5213,6 +5213,66 @@ fn archive_zero_frame_self_probe() {
                     "the step-29 residual must match the thirteen-step Lean theorem",
                 );
             }
+            if addresses.len() == 33 && frame_level == 0 {
+                let frame = archive_frame(0);
+                let payload = app(b(), frame.clone());
+                let next_seed = app(tower(1), payload.clone());
+                let next_tail = apply(
+                    payload.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let event_next =
+                    apply(payload.clone(), [next_seed.clone(), next_tail.clone()]);
+                let generated =
+                    apply(app(tower(0), payload.clone()), [next_tail.clone()]);
+                let callback =
+                    apply(frame.clone(), [next_tail, generated.clone()]);
+                let relay = apply(
+                    frame.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let dispatch_arg =
+                    apply(payload.clone(), [next_seed.clone(), relay.clone()]);
+                let next_generated =
+                    apply(app(tower(0), payload.clone()), [relay.clone()]);
+                let first_generated =
+                    apply(app(tower(0), archive_frame(0)), [tail.clone()]);
+                let second_seed = app(tower(1), tail.clone());
+                let second_tail = apply(
+                    tail.clone(),
+                    [app(b(), tail.clone()), second_seed.clone()],
+                );
+                let second_event =
+                    apply(tail.clone(), [second_seed, second_tail.clone()]);
+                let second_generated =
+                    apply(app(tower(0), tail.clone()), [second_tail.clone()]);
+                let expected_seventeen_step_residual = apply(
+                    app(
+                        app(relay.clone(), next_generated.clone()),
+                        apply(
+                            app(frame, relay),
+                            [next_generated],
+                        ),
+                    ),
+                    [
+                        dispatch_arg,
+                        generated,
+                        callback,
+                        event_next,
+                        seed.clone(),
+                        second_tail,
+                        second_generated,
+                        second_event,
+                        first_generated,
+                        event.clone(),
+                        marker.clone(),
+                    ],
+                );
+                assert_eq!(
+                    current, expected_seventeen_step_residual,
+                    "the step-33 residual must match the seventeen-step Lean theorem",
+                );
+            }
             if frame_level == 0 && (17..=27).contains(&addresses.len()) {
                 let base = archive_frame(0);
                 let b_frame = app(b(), base.clone());
@@ -5244,7 +5304,7 @@ fn archive_zero_frame_self_probe() {
             }
         }
         println!(
-            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_prefix_steps=5,8,16(frame_level=0)\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
+            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_total_steps=5,8,16(frame_level=0),25,29,33(frame_level=0)\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
             addresses.len(),
             addresses.iter().all(|address| address.starts_with('L')),
             leaves(&current),

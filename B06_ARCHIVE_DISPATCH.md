@@ -1596,3 +1596,11 @@ the original frame-zero input. The audit remains `[propext, Quot.sound]` and
 the bounded assertion passes. This reveals another finite layer only; no
 inductively closed grammar or computation is proved. The step-29 evidence and
 the next decoder question are recorded in the result file.
+
+Applying the positive tower iterator to the step-29 leading term and then
+expanding its next B frame gives the 17-contraction theorem
+`archiveActive_zero_BFrame_seventeen_lo`. Its endpoint is
+`relay nextGenerated ((frame relay) nextGenerated)`, followed by the next
+dispatch argument and retained history. Rust asserts this at total step 33 of
+the raw frame-zero trace. The longer prefix is still a finite transition, not
+a closed grammar or computation encoding.
