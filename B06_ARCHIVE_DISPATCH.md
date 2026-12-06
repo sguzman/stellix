@@ -1604,3 +1604,14 @@ expanding its next B frame gives the 17-contraction theorem
 dispatch argument and retained history. Rust asserts this at total step 33 of
 the raw frame-zero trace. The longer prefix is still a finite transition, not
 a closed grammar or computation encoding.
+
+The 18-step theorem `archiveActive_zero_BFrame_eighteen_lo` appends the frame
+activation and returns to `archiveActive 0 (B (B (archiveFrame 0)))` with all
+intermediate arguments retained. In the bounded raw trace, exact active
+prefixes `archiveActive 0 (B^n (archiveFrame 0))` appear for `n=1..6` at steps
+`16,34,60,94,136,186`; their retained suffix lengths are
+`7,14,24,37,53,72`. Both sequences match simple quadratic formulas on these
+six cases. The Rust probe asserts the finite observations, but no general
+recurrence theorem is yet proved. The next task is an inductive depth
+transition with exact history update, or a counterexample to this candidate
+family.

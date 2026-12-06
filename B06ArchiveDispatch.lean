@@ -12886,6 +12886,46 @@ theorem archiveActive_zero_BFrame_seventeen_lo (suffix : List Tpl) :
     towerZeroIteratorTail, B, applyLOArguments, List.append_assoc] using
     loSteps_trans h13 (loSteps_trans hpositive hB)
 
+/-- The final relay contraction re-enters the active grammar with one more B
+wrapper around the frame payload, preserving every intermediate argument. -/
+theorem archiveActive_zero_BFrame_eighteen_lo (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app B frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    let callback := app (app frame tail) generated
+    let relay := app (app frame (app B payload)) seed
+    let dispatchArg := app (app payload seed) relay
+    let nextGenerated := app (app (tower 0) payload) relay
+    let callbackNext := app (app frame relay) nextGenerated
+    LOSteps
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 (app B payload))
+        (seed :: nextGenerated :: callbackNext :: dispatchArg :: generated ::
+          callback :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app B frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  let callback := app (app frame tail) generated
+  let relay := app (app frame (app B payload)) seed
+  let dispatchArg := app (app payload seed) relay
+  let nextGenerated := app (app (tower 0) payload) relay
+  let callbackNext := app (app frame relay) nextGenerated
+  have h17 := archiveActive_zero_BFrame_seventeen_lo suffix
+  have hactivate := archiveFrame_activate_suffix_lo 0 (app B payload) seed
+    (nextGenerated :: callbackNext :: dispatchArg :: generated :: callback ::
+      event :: suffix)
+  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
+    generated, callback, relay, dispatchArg, nextGenerated, callbackNext,
+    towerZeroIteratorTail, B, applyLOArguments, List.append_assoc] using
+    loSteps_trans h17 hactivate
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -13586,6 +13626,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_BFrame_nine_lo
 #print axioms archiveActive_zero_BFrame_thirteen_lo
 #print axioms archiveActive_zero_BFrame_seventeen_lo
+#print axioms archiveActive_zero_BFrame_eighteen_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

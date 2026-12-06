@@ -1,5 +1,22 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 nested B-power checkpoint formula — 2026-12-06 UTC
+
+`archiveActive_zero_BFrame_eighteen_lo` proves the exact active re-entry from
+`B(frame0)` to `B^2(frame0)` in 18 contractions with suffix data retained;
+the complete Lean module audits it to `[propext, Quot.sound]`. Rust extends
+the raw trace to step 200 and asserts active prefixes `B^n(frame0)` and suffix
+lengths for `n=1..6`. Observed steps are `16,34,60,94,136,186`; suffix lengths
+are `7,14,24,37,53,72`. They match `4n^2+6n+6` and
+`(3n^2+5n+6)/2` on those six samples. Evidence logs are
+`/tmp/lemora-b06-bframe-eighteen-2026-12-06.log` and
+`/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
+
+The quadratic formulas and increment `8n+10` remain empirical. Next prove an
+inductive depth transition with its exact history-prefix recurrence, or
+identify a closure failure. This remains internal research; no external
+submission was made.
+
 ### B06 positive-relay continuation through total step 33 — 2026-12-06 UTC
 
 `archiveActive_zero_BFrame_seventeen_lo` extends the exact residual path from

@@ -5056,7 +5056,8 @@ fn archive_zero_frame_self_probe() {
         let mut addresses = Vec::new();
         let mut snapshots = Vec::new();
         let mut leaf_guard_stopped = false;
-        for _ in 0..80 {
+        let step_cap = if frame_level == 0 { 200 } else { 80 };
+        for _ in 0..step_cap {
             let Some((next, address)) = lo_step_with_address(&current) else {
                 break;
             };
@@ -5273,23 +5274,132 @@ fn archive_zero_frame_self_probe() {
                     "the step-33 residual must match the seventeen-step Lean theorem",
                 );
             }
-            if frame_level == 0 && (17..=27).contains(&addresses.len()) {
+            if addresses.len() == 34 && frame_level == 0 {
+                let frame = archive_frame(0);
+                let payload = app(b(), frame.clone());
+                let next_seed = app(tower(1), payload.clone());
+                let next_tail = apply(
+                    payload.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let event_next =
+                    apply(payload.clone(), [next_seed.clone(), next_tail.clone()]);
+                let generated =
+                    apply(app(tower(0), payload.clone()), [next_tail.clone()]);
+                let callback =
+                    apply(frame.clone(), [next_tail, generated.clone()]);
+                let relay = apply(
+                    frame.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let dispatch_arg =
+                    apply(payload.clone(), [next_seed.clone(), relay.clone()]);
+                let next_generated =
+                    apply(app(tower(0), payload.clone()), [relay.clone()]);
+                let callback_next = apply(
+                    frame,
+                    [relay.clone(), next_generated.clone()],
+                );
+                let first_generated =
+                    apply(app(tower(0), archive_frame(0)), [tail.clone()]);
+                let second_seed = app(tower(1), tail.clone());
+                let second_tail = apply(
+                    tail.clone(),
+                    [app(b(), tail.clone()), second_seed.clone()],
+                );
+                let second_event =
+                    apply(tail.clone(), [second_seed, second_tail.clone()]);
+                let second_generated =
+                    apply(app(tower(0), tail.clone()), [second_tail.clone()]);
+                let expected_active_reentry = apply(
+                    archive_active(0, app(b(), payload)),
+                    [
+                        next_seed,
+                        next_generated,
+                        callback_next,
+                        dispatch_arg,
+                        generated,
+                        callback,
+                        event_next,
+                        seed.clone(),
+                        second_tail,
+                        second_generated,
+                        second_event,
+                        first_generated,
+                        event.clone(),
+                        marker.clone(),
+                    ],
+                );
+                assert_eq!(
+                    current, expected_active_reentry,
+                    "the step-34 active B-depth increment must match the Lean theorem",
+                );
+            }
+            if frame_level == 0 {
+                let current_args = spine_arguments(&current)
+                    .into_iter()
+                    .cloned()
+                    .collect::<Vec<_>>();
+                let mut payload_power = archive_frame(0);
+                for power in 1..=6 {
+                    payload_power = app(b(), payload_power);
+                    let target = archive_active(0, payload_power.clone());
+                    let target_prefix = spine_arguments(&target)
+                        .into_iter()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    if current_args.starts_with(&target_prefix) {
+                        let trailing_args = current_args.len() - target_prefix.len();
+                        let expected_step = 4 * power * power + 6 * power + 6;
+                        let expected_trailing =
+                            (3 * power * power + 5 * power + 6) / 2;
+                        assert_eq!(
+                            addresses.len(), expected_step,
+                            "B-depth checkpoint must match the observed quadratic step formula",
+                        );
+                        assert_eq!(
+                            trailing_args, expected_trailing,
+                            "retained suffix length must match the observed quadratic formula",
+                        );
+                        println!(
+                            "archive_zero_frame_nested_active\tstep={}\tactive_payload=B^{power}(frame0)\ttrailing_args={}",
+                            addresses.len(),
+                            trailing_args,
+                        );
+                    }
+                }
+            }
+            if frame_level == 0
+                && ((17..=27).contains(&addresses.len())
+                    || (50..=60).contains(&addresses.len()))
+            {
                 let base = archive_frame(0);
                 let b_frame = app(b(), base.clone());
+                let b2_frame = app(b(), b_frame.clone());
                 println!(
                     "archive_zero_frame_follow_on\tstep={}\taddress={address}\tleaves={}\tshape={}",
                     addresses.len(),
                     leaves(&current),
                     pretty_labeled(
                         &current,
-                        &[("frame0", &base), ("Bframe0", &b_frame), ("seed0", &seed)],
-                        7,
+                        &[
+                            ("frame0", &base),
+                            ("Bframe0", &b_frame),
+                            ("B2frame0", &b2_frame),
+                            ("seed0", &seed),
+                        ],
+                        8,
                     ),
                 );
             }
             let current_leaves = leaves(&current);
             max_leaves = max_leaves.max(current_leaves);
-            if [1, 2, 3, 4, 6, 8, 12, 16, 24, 40, 80].contains(&addresses.len()) {
+            if [
+                1, 2, 3, 4, 6, 8, 12, 16, 24, 40, 80, 96, 112, 128, 144, 160,
+                176, 186, 200,
+            ]
+                .contains(&addresses.len())
+            {
                 snapshots.push(format!(
                     "{}:{}:{}:{}",
                     addresses.len(),
@@ -5303,8 +5413,10 @@ fn archive_zero_frame_self_probe() {
                 break;
             }
         }
+        let frame_zero_verified_steps =
+            if frame_level == 0 { "16,25,29,33,34" } else { "none" };
         println!(
-            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_total_steps=5,8,16(frame_level=0),25,29,33(frame_level=0)\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
+            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_steps=5,8\tframe_zero_extra_steps={frame_zero_verified_steps}\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
             addresses.len(),
             addresses.iter().all(|address| address.starts_with('L')),
             leaves(&current),

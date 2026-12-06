@@ -1422,12 +1422,13 @@ with payload $B(\mathrm{frame}_0)$ after 16 contractions, retaining both
 history blocks and every caller argument. This payload is outside
 $\mathrm{archiveTowerStack}$: the frame has 13 leaves, $B(\mathrm{frame}_0)$
 has 15, and every nonempty stack has at least 18.
-From $p=B(\mathrm{frame}_0)$, the 9-, 13-, and 17-step theorems expose
-$v g ((\mathrm{frame}_0\,v)g)$, then $u r ((pu)r)$, then
-$r q ((\mathrm{frame}_0\,r)q)$, where $u=T_1p$, $v=p(Bp)u$,
-$r=(\mathrm{frame}_0(Bp))u$, and $q=T_0 p r$. Rust matches these states at
-total steps 25, 29, and 33. Each theorem preserves the generated arguments,
-callback, event, and prior history. They give no closed state grammar or
-computation encoding.
+From $p=B(\mathrm{frame}_0)$, Lean proves exact residuals at 9, 13, and 17
+steps; the 18-step path re-enters active state with payload $B^2(\mathrm{frame}_0)$.
+Rust identifies active payloads $B^n(\mathrm{frame}_0)$ for $n=1,\ldots,6$
+at total steps $16,34,60,94,136,186$, with suffix lengths
+$7,14,24,37,53,72$. These fit $4n^2+6n+6$ and
+$(3n^2+5n+6)/2$ on the six checked cases, suggesting increments $8n+10$.
+The induction and exact history recurrence remain open; these finite paths do
+not give a computation encoding.
 
 \end{document}

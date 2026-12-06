@@ -144,3 +144,56 @@ The revised manuscript was built twice without LaTeX warnings or errors. It
 remains 10 Letter pages; page 10 was rendered and reviewed after condensing the
 new discussion. Output is under
 `/tmp/lemora-b06-bframe-thirteen-paper-2026-12-06/`.
+
+## Nested B-power active states — bounded formula check
+
+The new theorem `archiveActive_zero_BFrame_eighteen_lo` includes the final
+frame activation after the step-33 relay. In 18 contractions from
+`archiveActive 0 (B (archiveFrame 0))`, the selected path re-enters at
+`archiveActive 0 (B^2 (archiveFrame 0))`, preserving the new seed, generated
+terms, event, and prior suffix. It audits to `[propext, Quot.sound]` in the
+complete pinned Lean module; log:
+`/tmp/lemora-b06-bframe-eighteen-2026-12-06.log`.
+
+The focused Rust trace now checks the 18-step endpoint and continues to 200
+contractions for frame level zero (the existing 80-step runs for levels 1 and
+2 remain). It recognizes exact active prefixes with payload `B^n(frame0)` for
+`n=1..6` at total steps
+
+  16, 34, 60, 94, 136, 186
+
+and retained suffix lengths
+
+  7, 14, 24, 37, 53, 72.
+
+For these six samples, the counts match
+`steps(n)=4n^2+6n+6` and
+`suffix_length(n)=(3n^2+5n+6)/2`. The corresponding increments are
+`8n+10` for transitions from depth `n` to `n+1`. The Rust probe asserts the
+step and suffix formulas at each detected checkpoint; all six assertions
+pass. The suffix formula predicts a new history-prefix length `3n+4` at each
+depth increment. The n=6 point is a bounded observation, not a universal
+recurrence proof. Output:
+`/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
+
+This is a candidate depth-indexed state family. The next mathematical task is
+to prove an inductive transition for arbitrary `n`, including its exact
+history-prefix recurrence, or find the first closure failure. The observed
+quadratic counts alone do not establish an infinite orbit or computation.
+The B06 manuscript was rebuilt twice after adding this result with no LaTeX
+warnings or errors; it remains 10 Letter pages, and page 10 was visually
+reviewed. Temporary output:
+`/tmp/lemora-b06-bpower-checkpoints-paper-2026-12-06/`.
+
+Resume verification — 2026-12-06
+================================
+The full pinned Lean module was recompiled locally using the existing
+Formal Conjectures/Mathlib search path; exit status was 0, and the new theorem
+still audits to `[propext, Quot.sound]`. Fresh log:
+`/tmp/lemora-b06-nested-power-lean-2026-12-06.log`.
+
+The focused Rust replay was rerun with the pinned `.#search` shell. All exact
+checkpoint assertions passed through step 200; the frame-zero trace ended at
+9,206 leaves, below the 500,000-leaf guard, with the marker retained. The
+frame-one and frame-two comparison traces each passed through step 80. Fresh
+log: `/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
