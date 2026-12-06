@@ -14,17 +14,11 @@ Dedicated research into the computational universality of the pure S combinator.
 
 The original directory layout is deliberately retained to preserve working relative paths, Lean namespaces, and reproducibility. Historical Lemora documents are evidence, not current instructions.
 
-## Local bootstrap — delegate to Codex
+## Local bootstrap — one clone, on-demand agents
 
-The source import is complete. Read [local agent setup](coordination/BOOTSTRAP.md). From the primary checkout, one command creates both worktrees and reuses the existing pinned cache:
+Create a common parent folder and clone Stellix once inside it (reuse existing clone if available). Start each Codex session in that parent folder, tell it its lane, and point it to [agent bootstrap](coordination/BOOTSTRAP.md). The agent creates or resumes only its own worktree using `bash scripts/start-agent.sh <lane>` from the original checkout. Worktree creation is local; no additional clone or fetch required. The agent locates the existing pinned Lemora Mathlib workspace, verifies its own environment, and works in its own directory. No dedicated setup session needed.
 
-```sh
-git clone https://github.com/sguzman/stellix.git
-cd stellix
-bash scripts/setup-agents.sh
-```
-
-If already cloned, do not clone again. The setup agent can locate the existing Lemora workspace if necessary. Each research agent performs its own pinned smoke checks before work. The inherited `lemora` command and Lean namespaces are preserved for compatibility; no new Mathlib download by default. Use [coordinator prompt](coordination/prompts/coordinator.md) for chat-based research review.
+Use [coordinator prompt](coordination/prompts/coordinator.md) for strategic chat-based research. See [queue](coordination/QUEUE.md) for exclusive lane assignments.
 
 ## Research maturity at handoff
 

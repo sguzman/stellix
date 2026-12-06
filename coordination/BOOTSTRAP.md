@@ -2,24 +2,22 @@
 
 Stellix contains the verified source import. The local computer is the only place where your existing Mathlib workspace and Codex sessions exist. A worktree is another checked-out directory of the same Git repository, on its own branch. Shared Git object database and Nix store; independent working files, branch, Rust build directory, and generated Lean modules.
 
-## One-time setup (delegate to a Codex session in the primary Stellix checkout)
+## Default: start each agent from a common parent folder
 
-Read this file and AGENTS.md; run:
+Choose a parent directory such as stellix-workspace. Clone Stellix once inside it, as stellix. If an existing clone is available, reuse it instead of cloning again. Start every Codex session in the parent folder. Give each session a distinct assigned lane (constructive or negative).
+
+The agent, not the owner, runs from the original checkout:
 
 ```sh
-bash scripts/setup-agents.sh
+cd stellix
+bash scripts/start-agent.sh constructive
 ```
 
-Auto-discovers the existing Lemora workspace at the sibling checkout or the path recorded in prior research ($HOME/Code/Math/lemora/.workspace). An explicit path to Lemora or its .workspace is accepted if needed. No duplicate Mathlib download is started by default. If discovery fails, locate the existing checkout before asking the owner; only use --fresh with explicit authorization if no reusable workspace exists. Do not remove, relocate or overwrite caches. The script creates or validates both sibling worktrees and links the same pinned workspace. Stop on mismatches, do not reset local branches.
+For the other agent use negative. Read the printed WORKTREE path, change into it and read the matching coordination/prompts/<lane>.md. The script creates or resumes only the requested worktree, using local Git objects and serializing worktree operations. It performs no fetch or clone and tries to link the matching existing Mathlib workspace. The agent can pass an explicit Lemora checkout or .workspace as the second argument if necessary. Never download another cache without owner approval.
 
-## Launch each agent
+Each agent runs its own `bash scripts/agent-bootstrap.sh <lane>` in its worktree. Record exact smoke results and baseline. If connectivity fails, preserve local checkpoints and continue already assigned work only on a verified local baseline, recording remote reconciliation pending; retry fetch/push at substantive checkpoints when connectivity returns. Do not assume a failed push reached GitHub. No repeated polling, duplicate clones, or second setup session.
 
-Open a separate terminal in each printed directory and start Codex. Give the corresponding prompt:
-
-- constructive: `coordination/prompts/constructive.md`
-- negative: `coordination/prompts/negative.md`
-
-Each agent runs `bash scripts/agent-bootstrap.sh constructive` or `bash scripts/agent-bootstrap.sh negative` itself. It checks branch, import ancestry, cache pins, Mathlib smoke, and the Rust library tests. It records a local receipt under .stellix/bootstrap; agents commit a concise verification record to their own lane file. Existing local Mathlib cache is reused; setup does not run a new exhaustive census. If the pinned smoke fails, agents preserve the log and fix only the diagnosed issue; no blind repeated downloads or bypassing the verification gate.
+The previous setup-agents.sh remains available but is optional. Additional agents are possible using distinct branches and worktrees; allocate a non-overlapping queue package first. Never have two active sessions on the same lane.
 
 ## Verification during iteration
 

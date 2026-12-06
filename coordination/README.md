@@ -4,7 +4,7 @@ Two independent local research lanes, one integration authority (owner/chat coor
 
 ## Start and cache
 
-Follow [BOOTSTRAP.md](BOOTSTRAP.md). Run `bash scripts/setup-agents.sh` in the primary main checkout, or give a setup Codex session [this prompt](prompts/setup.md). It creates and validates both worktrees, links the matching existing pinned Lemora workspace and prints their paths. Each research agent runs its own smoke gate and uses per-worktree Rust/Lean outputs. No duplicate large downloads by default. For strategic chat work, see [coordinator prompt](prompts/coordinator.md).
+Follow [BOOTSTRAP.md](BOOTSTRAP.md). Clone once in a common parent folder, launch each Codex session in that parent, and assign a lane. Each agent runs `bash scripts/start-agent.sh <lane>` in the original checkout, then changes into its own printed worktree. No mandatory setup session or fetch during worktree creation. Reuse existing pinned cache; local smoke checks remain required. Additional lanes need non-overlapping queue assignments. For strategic chat work see [coordinator prompt](prompts/coordinator.md).
 
 ## Coordination rules
 

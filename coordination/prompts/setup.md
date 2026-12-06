@@ -1,3 +1,3 @@
-# One-time local setup prompt
+# Optional setup instructions (superseded default)
 
-Read coordination/BOOTSTRAP.md and AGENTS.md. Execute bash scripts/setup-agents.sh in the primary Stellix main checkout. Locate and reuse the existing pinned Lemora Mathlib workspace if auto-discovery fails, preserving the cache and all existing work. Do not download a fresh Mathlib cache without explicit owner approval. Verify the two worktree paths, branches, and shared-cache links. Report their absolute paths and the two agent prompt files. Do not launch concurrent agents or start mathematical work yourself in main.
+Do not require a separate setup session. The owner launches each research agent from a common parent directory containing the original Stellix clone. Reuse that clone, run its scripts/start-agent.sh for the assigned lane, change into the printed worktree, and read that lane's prompt. See coordination/BOOTSTRAP.md. Never duplicate the clone or download Mathlib unnecessarily. The older setup-agents.sh is optional, not the default.

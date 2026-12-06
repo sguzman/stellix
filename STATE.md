@@ -33,3 +33,7 @@ C-B06: continue the indexed recurrence. N-B09: independent exact regular-event r
 ## Bootstrap validation — 2026-12-06 UTC
 
 Exact migration and six archived proof variants verified in Stellix. The worktree and cache-link scripts were exercised in an isolated local Git fixture using the exact remote blob versions (see [validation record](coordination/BOOTSTRAP_VALIDATION.md)). The actual owner's worktrees and Mathlib cache have not been accessed; agent smoke gates remain pending. Setup can be delegated using coordination/prompts/setup.md. No research agent has started and no new mathematical result is claimed.
+
+## Local workflow simplification — 2026-12-06 UTC
+
+Owner prefers one common parent directory, one clone, and each Codex session creating/resuming its own worktree on demand. Default entrypoint is scripts/start-agent.sh <lane>, no fetch or extra clone for worktree creation. Separate setup session no longer required; older helper optional. Existing cache and lane allocations unchanged. Local setup/smoke pending; no agents assumed started. Network failures may defer remote reconciliation, never fabricate remote persistence.
