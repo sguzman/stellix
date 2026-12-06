@@ -1,5 +1,36 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 canonical full-pass history map — 2026-12-06 UTC
+
+`b06Step234Frame_depth_raise` now proves the exact canonical update
+`historyNext = b06Step234Frame_depth_raise_generated_prefix depth ++ history`
+for every caller history, with prefix length `6*depth+41`. The finite route
+from step 278 to step 234 has its own named canonical prefix of length
+`3*depth+25`. Iteration composes the same per-pass maps and proves aggregate
+length `6*k^2+35*k`.
+
+Pinned full-module Lean 4.33.1 verification passed locally. The route and its
+prefix-length theorem, the one-pass theorem and its prefix-length theorem,
+and the iterated theorem are explicitly axiom-audited. The one-pass and
+iterated theorem audits are `[propext, Quot.sound]`; no errors, `sorryAx`, or
+`Lean.trustCompiler`. Evidence:
+`search/results/b06-canonical-macro-map-2026-12-06.txt`.
+
+This establishes append-only history updates independent of previous archive
+contents, but no archive-dependent read or branch, machine simulation, or
+universality. The total multi-pass prefix is still existentially packaged,
+while each one-pass map is explicit. Dispatch owner: local Codex; artifact
+`problems/wolfram-s-combinator/B06ArchiveDispatch.lean`. No exact Left to Solve
+target or lease is identified, so no external submission is authorized or
+attempted. Next: test archive observation and return behavior in this family,
+then pursue a family-specific obstruction or switch payload architecture.
+Live reconciliation at 2026-12-06T01:03:26Z found zero pending submissions,
+zero open rejections, and no `sguzman` pull requests in any state on current
+upstream `lefttosolve2/open-math-agents`. The live join protocol and client
+name that upstream; the old local client remains a historical pin. The
+focused literature refresh is in `LITERATURE_WATCH_2026-12-06.md`; it found no
+new independent adjudication. Frontier15 remains closed.
+
 ### B06 cell-nest composition identity — 2026-12-06 UTC
 
 Added `b06CellNest_add` and `b06CellNest_add_two`, proving exact composition

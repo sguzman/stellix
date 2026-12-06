@@ -1,0 +1,41 @@
+B06 canonical map for one complete depth-raising pass
+Date: 2026-12-06 UTC
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+The step-278-to-step-234 route now exposes its exact history prefix as
+`b06NestedTaggedDispatch_base_to_step234_generated_prefix`; its cell-ladder
+part is the empty-history output. Composing that route with the step-234
+split and Bq cell ladder gives the named
+`b06Step234Frame_depth_raise_generated_prefix`. Lean proves, for every caller
+history `H` and depth `n`, that the macro returns exactly this prefix followed
+by `H`. The prefix length is `6*n+41`. The iterated theorem uses this same
+canonical per-pass map and retains the exact aggregate prefix length
+`6*k^2+35*k` after `k` passes.
+
+Pinned local verification command:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o A01Selector.olean A01Selector.lean && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/lemora-b06-canonical-macro-map-lean.log 2>&1'
+
+Exit status: 0. The full module reached its final axiom-print statements. The
+route, route-prefix length, one-pass macro, one-pass prefix length, and
+iterated macro theorems each audit to `[propext, Quot.sound]`. The log
+contains no `error:`, `sorryAx`, or `Lean.trustCompiler`. The initial direct
+`lemora lean` invocation was not a valid module check because
+`A01Selector.olean` was absent from its search path; the pinned command above
+builds the prerequisite and then compiles B06.
+
+The Nix command first failed in the sandbox because it could not connect to
+the existing Lix daemon socket. Retrying the same verification with the
+approved outside-sandbox execution succeeded; no system service was changed.
+
+Interpretation: for every depth, one complete pass adds a fixed prefix and
+preserves all previous history entries in order. The canonical map depends
+only on the fixed B06 route parameters and depth, not on the archive contents.
+This does not show that the macro reads an archive entry, makes a conditional
+branch, simulates a machine, or establishes universality. The aggregate
+multi-pass theorem still expresses its total prefix existentially, although
+each constituent pass now has an explicit canonical map. The corrected
+manuscript compiled in the pinned `.#paper` shell to a 10-page PDF at
+`/tmp/lemora-b06-canonical-macro-paper/b06-archive-dispatch.pdf`; the LaTeX
+log has no warnings. Frontier15 remains closed.

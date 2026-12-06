@@ -1320,10 +1320,14 @@ returned argument is independent of the caller history. This gives a
 canonical state transformer for each ladder. The step-278-to-step-234
 composition now also exhibits a canonical generated prefix: its ladder portion
 and returned argument come from the empty-history run, and the entire route
-prefix has length $3n+25$ before the original history. The full depth-raising
-pass still uses existential path composition, and its whole-map independence
-has not yet been proved. No stored archive entry is shown to select a branch;
-this is not a counter-machine simulation, halting observer, or universality
-proof.
+prefix has length $3n+25$ before the original history. The complete
+depth-raising pass now has the same property: for each depth $n$, its history
+update is an explicit canonical prefix of length $6n+41$ followed by the
+unchanged caller history. The iterated theorem composes these per-pass maps
+and still states the total generated prefix existentially, with length
+$6k^2+35k$. Thus the complete one-pass update is independent of old archive
+contents, while a named closed form for the aggregate $k$-pass prefix has not
+been introduced. No stored archive entry is shown to select a branch; this is
+not a counter-machine simulation, halting observer, or universality proof.
 
 \end{document}

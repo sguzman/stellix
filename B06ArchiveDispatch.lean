@@ -9407,6 +9407,64 @@ theorem b06NestedTaggedDispatch_step278_to_step310
 /-- Compose the exact step-278 readback with an arbitrary-depth stored-cell
 return. This proves one finite path to the step-234 frame for each depth; it
 does not assert that the returned frame regenerates the starting state. -/
+def b06NestedTaggedDispatch_base_to_step234_generated_prefix
+    (argument q seed base : Tpl) (depth : Nat) : List Tpl :=
+  let storedCell := app (app s (app B q)) base
+  let routeTail := app (app s (app B q)) storedCell
+  let tag := app (app (tower 0) q) routeTail
+  let argument286 := app (app q (app B q)) routeTail
+  let payload288 := app q argument286
+  let continuation288 := app storedCell argument286
+  let argument288 := app (app q routeTail) argument286
+  let payload290 := app (app B s) (app B q)
+  let payload292 := app q routeTail
+  let continuation292 := app payload290 routeTail
+  let argument294 := app storedCell continuation292
+  let argument298 := app (app s (app B q)) routeTail
+  let argument300 := app (app q routeTail) argument298
+  let payload302 := app q argument298
+  let continuation302 := app storedCell argument298
+  let argument304 := app routeTail continuation302
+  let argument310 := app routeTail (app base argument298)
+  let inner := app (app s (app B q)) routeTail
+  let continuation := app seed inner
+  let computed := app (app (tower 0) q) inner
+  let argument218 := app (app (app B s) inner) computed
+  let payload218 := app q computed
+  let continuation218 := app routeTail computed
+  let argument222 := app (app q (app B q)) inner
+  let argument224 := app (app q inner) argument222
+  let p := app (app B s) (app B q)
+  let argument228 := app routeTail argument222
+  let argument234 := app routeTail (app p inner)
+  let runEmpty :=
+    b06CellLadderRunData q seed routeTail depth argument310 []
+  let prefixReturn : List Tpl :=
+    [argument234, app (app q (app p inner)) argument234,
+      app (app q inner) (app p inner), argument228,
+      app (app q argument222) argument228, argument224,
+      continuation218, app payload218 continuation218, argument218,
+      runEmpty.1, app (app q continuation) runEmpty.1]
+  let prefix310 : List Tpl :=
+    [app (app q argument298) (app base argument298), argument304,
+      app (app q continuation302) argument304,
+      app payload302 continuation302, argument300, argument294,
+      app (app q continuation292) argument294,
+      app payload292 continuation292, continuation288,
+      app payload288 continuation288, argument288, app storedCell tag,
+      app (app q tag) (app storedCell tag), argument]
+  prefixReturn ++
+    b06CellLadderRunData_generated_prefix q seed routeTail depth argument310 ++
+    prefix310
+
+def b06NestedTaggedDispatch_step278_to_step234_generated_prefix
+    (argument : Tpl) (depth : Nat) : List Tpl :=
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let base := b06CellNest q depth seed
+  b06NestedTaggedDispatch_base_to_step234_generated_prefix
+    argument q seed base depth
+
 theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
     (argument : Tpl) (history : List Tpl) (depth : Nat) :
     let q := app B (app B s)
@@ -9463,9 +9521,9 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
         (b06TaggedCallInput (app B q) storedCell tag argument history)
         (b06Step234Frame depth historyOut) ∧
       historyOut.length = history.length + 3 * depth + 25 ∧
-      ∃ generatedPrefix : List Tpl,
-        historyOut = generatedPrefix ++ history ∧
-          generatedPrefix.length = 3 * depth + 25 := by
+      historyOut =
+        b06NestedTaggedDispatch_base_to_step234_generated_prefix
+          argument q seed base depth ++ history := by
   dsimp only
   let q := app B (app B s)
   let seed := app (app B (tower 0)) q
@@ -9539,10 +9597,6 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
   have hRunSuffix : run.2 = runGeneratedPrefix ++ history310 := by
     exact b06CellLadderRunData_eq_generated_prefix_append_history
       q seed routeTail depth argument310 history310
-  have hRunGeneratedLength : runGeneratedPrefix.length = 3 * depth := by
-    dsimp [runGeneratedPrefix, b06CellLadderRunData_generated_prefix]
-    simpa using b06CellLadderRunData_history_length q seed routeTail
-      depth argument310 []
   have hHistory310 : history310 = prefix310 ++ history := by
     simp [prefix310, history310, history306, history304, history296,
       history294, history290, history282, List.append_assoc]
@@ -9553,6 +9607,11 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
       prefixReturn ++ runGeneratedPrefix ++ prefix310 ++ history := by
     simp [prefixReturn, history234, history232, history228, history220,
       history218, run, hRunArgument, hRunSuffix', List.append_assoc]
+  have hCanonicalPrefix :
+      b06NestedTaggedDispatch_base_to_step234_generated_prefix
+        argument q seed base depth =
+          prefixReturn ++ runGeneratedPrefix ++ prefix310 := by
+    rfl
   have hRoute := b06NestedTaggedDispatch_step278_to_step310
     base argument history
   have hReturn := b06NestedTaggedDispatch_cell_ladder_n_to_step234
@@ -9575,15 +9634,59 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
       history290, history282, b06CellLadderRunData_history_length,
       b06CellLadderRunData, Nat.mul_add, Nat.add_assoc, Nat.add_comm,
       Nat.add_left_comm] <;> omega
-  · refine ⟨prefixReturn ++ runGeneratedPrefix ++ prefix310, hHistoryOut, ?_⟩
-    simp [prefixReturn, prefix310, b06CellLadderRunData_generated_prefix,
-      hRunGeneratedLength, Nat.mul_add, Nat.add_assoc, Nat.add_comm,
-      Nat.add_left_comm] <;> omega
+  · calc
+      history234 = prefixReturn ++ runGeneratedPrefix ++ prefix310 ++ history :=
+        hHistoryOut
+      _ = b06NestedTaggedDispatch_base_to_step234_generated_prefix
+          argument q seed base depth ++ history := by rw [← hCanonicalPrefix]
+
+theorem b06NestedTaggedDispatch_step278_to_step234_generated_prefix_length
+    (argument : Tpl) (depth : Nat) :
+    let q := app B (app B s)
+    let seed := app (app B (tower 0)) q
+    let base := b06CellNest q depth seed
+    (b06NestedTaggedDispatch_base_to_step234_generated_prefix
+      argument q seed base depth).length = 3 * depth + 25 := by
+  obtain ⟨historyOut, _, hLength, hMap⟩ :=
+    b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
+      argument [] depth
+  rw [hMap] at hLength
+  simp at hLength
+  omega
+
+def b06Step234Frame_depth_raise_generated_prefix (depth : Nat) : List Tpl :=
+  let q := app B (app B s)
+  let seed := app (app B (tower 0)) q
+  let cell := app (app s (app B q))
+  let c0 := b06CellNest q depth seed
+  let c2 := cell (cell c0)
+  let c3 := cell c2
+  let c4 := cell c3
+  let argument236 := c4
+  let argument238 := app (app q c3) argument236
+  let continuation240 := app c2 argument236
+  let argument240 := app q argument236
+  let argument242 := app c3 continuation240
+  let computed244 := app (app q continuation240) argument242
+  let runBqEmpty :=
+    b06BqCellLadderRunData q c3 seed (depth + 1) argument242 []
+  let continuation270 := app seed c4
+  let argument272 := app c3 continuation270
+  let computed274 := app (app q continuation270) argument272
+  let argument276 := app (app (tower 0) q) c4
+  let argument278 := app (app (app B s) c4) argument276
+  b06NestedTaggedDispatch_base_to_step234_generated_prefix
+      argument278 q seed c2 (depth + 2) ++
+    [argument272, computed274, app (app q c4) continuation270, runBqEmpty.1] ++
+    b06BqCellLadderRunData_generated_prefix q c3 seed (depth + 1)
+      argument242 ++
+    [computed244, app argument240 continuation240, argument238]
 
 /-- One B06 macro pass raises the stored-cell depth by two. It follows the
 step-234 split, peels the Bq-tagged nest to step 278, then uses the verified
-step-278/cell-ladder composition. The history is retained explicitly as an
-existential output list; this is still a selected LO path, not a machine. -/
+step-278/cell-ladder composition. Its history update is the displayed
+canonical prefix followed by the unchanged caller history; this is still a
+selected LO path, not a machine. -/
 theorem b06Step234Frame_depth_raise
     (history : List Tpl) (depth : Nat) :
     ∃ historyNext,
@@ -9591,9 +9694,8 @@ theorem b06Step234Frame_depth_raise
         (b06Step234Frame depth history)
         (b06Step234Frame (depth + 2) historyNext) ∧
       historyNext.length = history.length + (6 * depth + 41) ∧
-      ∃ generatedPrefix : List Tpl,
-        historyNext = generatedPrefix ++ history ∧
-          generatedPrefix.length = 6 * depth + 41 := by
+      historyNext = b06Step234Frame_depth_raise_generated_prefix depth ++
+        history := by
   let q := app B (app B s)
   let seed := app (app B (tower 0)) q
   let cell := app (app s (app B q))
@@ -9613,6 +9715,10 @@ theorem b06Step234Frame_depth_raise
   let history244 := computed244 :: history242
   let runBq := b06BqCellLadderRunData q c3 seed (depth + 1)
     argument242 history244
+  let runBqEmpty := b06BqCellLadderRunData q c3 seed (depth + 1)
+    argument242 []
+  let bqPrefix := b06BqCellLadderRunData_generated_prefix q c3 seed
+    (depth + 1) argument242
   let continuation270 := app seed c4
   let argument272 := app c3 continuation270
   let history272 := app (app q c4) continuation270 :: runBq.1 :: runBq.2
@@ -9620,14 +9726,17 @@ theorem b06Step234Frame_depth_raise
   let history274 := argument272 :: computed274 :: history272
   let argument276 := app (app (tower 0) q) c4
   let argument278 := app (app (app B s) c4) argument276
-  obtain ⟨bqPrefix, hBqSuffix, hBqPrefixLength⟩ :=
-    b06BqCellLadderRunData_appends_history q c3 seed (depth + 1)
-      argument242 history244
+  have hBqArgument : runBq.1 = runBqEmpty.1 := by
+    exact b06BqCellLadderRunData_argument_independent q c3 seed
+      (depth + 1) argument242 history244 []
+  have hBqSuffix : runBq.2 = bqPrefix ++ history244 := by
+    exact b06BqCellLadderRunData_eq_generated_prefix_append_history
+      q c3 seed (depth + 1) argument242 history244
   have hHistory274 : history274 =
-      [argument272, computed274, app (app q c4) continuation270, runBq.1] ++
+      [argument272, computed274, app (app q c4) continuation270, runBqEmpty.1] ++
         bqPrefix ++ [computed244, app argument240 continuation240, argument238] ++ history := by
-    simp [history274, history272, hBqSuffix, runBq, history244, history242,
-      List.append_assoc]
+    simp [history274, history272, runBq, hBqArgument, hBqSuffix,
+      history244, history242, List.append_assoc]
   have hStart := b06NestedTaggedDispatch_step234_to_step242 q c2 history
   have hSplit := b06NestedTaggedDispatch_step242_to_step244 q c1 history242
   have hBq := b06NestedTaggedDispatch_bq_cell_ladder_n_to_step278
@@ -9637,7 +9746,28 @@ theorem b06Step234Frame_depth_raise
       argument278 history274 (depth + 2)
   have hPath := loStepsExact_trans hStart.1
     (loStepsExact_trans hSplit.1 (loStepsExact_trans hBq.1 hRoute.1))
-  refine ⟨historyNext, ?_, ?_, ?_⟩
+  have hHistoryNext : historyNext =
+      b06Step234Frame_depth_raise_generated_prefix depth ++ history := by
+    have hBase : b06CellNest q (depth + 2) seed = c2 := by
+      simpa [c2, c1, c0, cell] using b06CellNest_add_two q depth seed
+    calc
+      historyNext =
+          b06NestedTaggedDispatch_base_to_step234_generated_prefix
+            argument278 q seed (b06CellNest q (depth + 2) seed)
+              (depth + 2) ++ history274 := hRoute.2.2
+      _ = b06NestedTaggedDispatch_base_to_step234_generated_prefix
+            argument278 q seed c2 (depth + 2) ++ history274 := by
+        rw [hBase]
+      _ = b06Step234Frame_depth_raise_generated_prefix depth ++ history := by
+        rw [hHistory274]
+        unfold b06Step234Frame_depth_raise_generated_prefix
+        simp [q, seed, cell, c0, c1, c2, c3, c4, bqPrefix,
+          hBase, argument236,
+          argument238, continuation240, argument240, argument242,
+          computed244, runBqEmpty, continuation270, argument272,
+          computed274, argument276, argument278, b06CellNest,
+          List.append_assoc]
+  refine ⟨historyNext, ?_, ?_, hHistoryNext⟩
   · convert hPath using 1 <;> simp [q, seed, cell, c0, c1, c2, c3, c4, c5, argument236,
       argument238, continuation240, argument240, argument242, history242,
       computed244, history244, runBq, continuation270, argument272,
@@ -9653,19 +9783,20 @@ theorem b06Step234Frame_depth_raise
           b06BqCellLadderRunData_history_length, Nat.mul_add,
           Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
         omega
-  · obtain ⟨routePrefix, hRouteSuffix, hRoutePrefixLength⟩ := hRoute.2.2
-    let generatedPrefix :=
-      routePrefix ++ [argument272, computed274, app (app q c4) continuation270,
-        runBq.1] ++ bqPrefix ++ [computed244, app argument240 continuation240, argument238]
-    refine ⟨generatedPrefix, ?_, ?_⟩
-    · rw [hRouteSuffix, hHistory274]
-      simp [generatedPrefix, List.append_assoc]
-    · simp [generatedPrefix, hRoutePrefixLength, hBqPrefixLength,
-        Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] <;> omega
+
+theorem b06Step234Frame_depth_raise_generated_prefix_length (depth : Nat) :
+    (b06Step234Frame_depth_raise_generated_prefix depth).length =
+      6 * depth + 41 := by
+  obtain ⟨historyNext, _, hLength, hMap⟩ :=
+    b06Step234Frame_depth_raise [] depth
+  rw [hMap] at hLength
+  simp at hLength
+  omega
 
 /-- Iterating the depth-raising macro gives a single finite S term whose
 predetermined LO orbit has arbitrarily long exact prefixes. After `k` passes
-the depth is `2*k` and the contraction count is `12*k^2+82*k`. -/
+the depth is `2*k` and the contraction count is `12*k^2+82*k`; each pass uses
+its canonical generated history prefix. -/
 theorem b06Step234Frame_iterated_depth_raise
     (history : List Tpl) (iterations : Nat) :
     ∃ historyNext,
@@ -9699,7 +9830,10 @@ theorem b06Step234Frame_iterated_depth_raise
           _ = history.length +
                 (6 * (iterations + 1) ^ 2 + 35 * (iterations + 1)) := by ring
       · obtain ⟨prefixMid, hMidSuffix, hMidLength⟩ := hPrefix.2.2
-        obtain ⟨prefixCycle, hCycleSuffix, hCycleLength⟩ := hCycle.2.2
+        let prefixCycle := b06Step234Frame_depth_raise_generated_prefix (2 * iterations)
+        have hCycleSuffix : historyNext = prefixCycle ++ historyMid := hCycle.2.2
+        have hCycleLength : prefixCycle.length = 6 * (2 * iterations) + 41 := by
+          exact b06Step234Frame_depth_raise_generated_prefix_length (2 * iterations)
         refine ⟨prefixCycle ++ prefixMid, ?_, ?_⟩
         · rw [hCycleSuffix, hMidSuffix]
           simp [List.append_assoc]
@@ -10088,7 +10222,9 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step278_to_step306
 #print axioms b06NestedTaggedDispatch_step278_to_step310
 #print axioms b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
+#print axioms b06NestedTaggedDispatch_step278_to_step234_generated_prefix_length
 #print axioms b06Step234Frame_depth_raise
+#print axioms b06Step234Frame_depth_raise_generated_prefix_length
 #print axioms b06Step234Frame_iterated_depth_raise
 #print axioms b06CellLadderRunData_history_length
 #print axioms b06BqCellLadderRunData_history_length
