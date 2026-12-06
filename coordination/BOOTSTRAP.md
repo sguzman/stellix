@@ -21,6 +21,8 @@ The previous setup-agents.sh remains available but is optional. Additional agent
 
 ## Verification during iteration
 
+Local-first verification: run targeted pinned Rust tests, Lean kernel/axiom checks, and relevant manuscript builds using the existing local Nix tools and caches. Local CI/check scripts are the normal iteration gate. GitHub is primarily durable storage and coordination; remote Actions are supplementary only, used when a specific independent verification or release need justifies them. Do not trigger or poll remote CI routinely, wait for unrelated CI, or block verified local research on GitHub connectivity. Preserve local commits and exact test evidence and reconcile remote persistence when connected.
+
 - Lean: `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` (module dependencies in order; choose relevant modules only, not all by default). For the negative lane, use `bash scripts/check-lean.sh Foundation NewB09Module` if importing Foundation. Audit exact theorem names and axiom lines; compilation alone is not full proof verification.
 - Rust: `nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml TEST_FILTER`. Keep target directory per worktree, do not point CARGO_TARGET_DIR into shared .workspace.
 - Manuscripts: pinned paper shell, outputs under the lane's own .stellix/ directory.
