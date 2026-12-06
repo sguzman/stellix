@@ -21,7 +21,10 @@ using other term components or establish any global impossibility for pure S.
 Dispatch owner: local Codex. No exact LTS target or lease exists for this
 internal result; no external submission. Next: retain this obstruction and
 probe a different payload family with state in the active term. Frontier15
-remains closed; checkpoint commit pending.
+remains closed. Proof/manuscript commit
+`c8e95f368665fcf9ba15e0bfc6e3f062030f644a` and contribution-ledger commit
+`fee545a0d29551d24c936e74112e4d2f506d3647` are pushed, with the latter
+confirmed as the remote branch head.
 
 ### B06 canonical one-pass history map — 2026-12-06 UTC
 
