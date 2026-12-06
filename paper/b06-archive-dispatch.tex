@@ -573,6 +573,13 @@ composed selected-LO path. It formalizes indefinitely repeatable finite
 behavior, but is not itself an infinite-run theorem or a computational
 simulation.
 
+For a fixed initial level list, this progress is syntactically recoverable:
+the payload leaf count after $k$ rounds is its initial leaf count plus
+$k(7+2n)$. Lean proves that equal active payloads in this family have equal
+round counts. The active index remains the same $n$ throughout. This is a
+unary progress counter for this selected route, but no decrement or zero test
+has been established.
+
 Two small Rust traces checked the 15-step handoff against the explicit Lean
 endpoint formula and then replayed 96 further LO contractions. Both retained
 a marker, reached spine arity 56, and stayed under a 500,000-leaf guard. These
@@ -580,6 +587,20 @@ finite traces are exploratory consistency checks; the general one-step
 closure claim and finite history recurrence come from Lean, not extrapolation
 from the traces. The zero branch and computational interpretation remain
 open.
+
+We also probed the raw zero-index states $archiveActive\ 0\ F_r$ for
+$r=0,1,2$, with one passive marker. In each case, Rust checked that the
+five-step prefix reaches the exact Lean formula
+$archiveActiveZeroIteratorNext(F_r)$, then continued for 75 additional
+leftmost-outermost contractions. The marker remained once, and the respective
+leaf counts grew from $39,47,55$ to $3303,3605,4226$, below the fixed
+500{,}000-leaf guard. This is bounded evidence only: no normal form or cap was
+observed, but no recurrent grammar or infinite run has been proved. The
+frame label at the five-step endpoint is syntactically decodable: Lean proves
+that equal zero-iterator results under a common caller suffix force equal
+frame levels. That decoder does not establish closure under the following 75
+sampled steps. The frame-zero continuation is a focused candidate for a next
+closure theorem.
 
 \section{An arbitrary-tag call grammar}
 

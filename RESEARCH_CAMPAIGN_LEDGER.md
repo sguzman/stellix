@@ -1,5 +1,22 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 zero-frame decoder and bounded self probe — 2026-12-07 UTC
+
+Lean now proves `archiveActiveZeroIteratorNext_frame_injective`: if two
+five-step zero-iterator endpoint terms are equal after the same arbitrary
+suffix, their archived frame labels are equal. The declaration audits
+`[propext, Quot.sound]` in the complete pinned Lean 4.33.1 B06 module, exit 0;
+no error, `sorryAx`, or `Lean.trustCompiler`. Evidence:
+`search/results/b06-zero-frame-self-trace-2026-12-07.txt`.
+
+The Rust probe starts with `archiveActive 0 (archiveFrame r)`, `r=0,1,2`,
+asserts the first five steps against the Lean endpoint, then checks 75 more
+strict-LO contractions. The marker remains once and leaf counts grow
+39/47/55 to 3303/3605/4226. The traces are bounded evidence and do not prove
+closure or nontermination. Next prove or refute closure of the zero-result
+term under a named symbolic grammar; compare only after deriving the exact
+positive-frame variants.
+
 ### B06 positive tower-stack closure — 2026-12-07 UTC
 
 Resumed at the active B06 package after the owner requested continuation. The
@@ -12,7 +29,10 @@ argument, prior history and caller suffix remain in exact order. The helper
 induction. `archiveActive_positive_tower_stack_iterated_lo` composes the
 macro for every finite round count. Levels gain one `n+1` entry per round;
 exact histories obey `H_0=[]` and
-`H_(k+1)=roundHistory(levels_k) ++ H_k`. All three declarations audit
+`H_(k+1)=roundHistory(levels_k) ++ H_k`. The follow-up leaf-count identity
+`leaves(payload_k)=leaves(payload_0)+k*(7+2*n)` and
+`archiveActive_positive_tower_stack_rounds_injective` show that the fixed
+family's payload uniquely encodes its round count. All five declarations audit
 `[propext, Quot.sound]` in the complete pinned Lean 4.33.1 module, exit 0; no errors, `sorryAx` or
 `Lean.trustCompiler`. Durable evidence:
 `search/results/b06-positive-stack-reentry-2026-12-07.txt`.
@@ -23,8 +43,9 @@ sampled traces for 96 further strict-LO contractions (575/697 start leaves,
 Those bounded runs are consistency checks only. This is a closed positive
 stack grower under one macro, not a Minsky instruction, full computation
 encoding, or universality result. Dispatch owner: local Codex. No external
-candidate or submission is implicated. Next: inspect whether any decoded
-control component changes across iterations and analyze the zero branch.
+candidate or submission is implicated. The positive route carries a unary
+progress count but no proven decrement or zero test. Next: analyze the
+zero-level return family and test whether it couples to this counter grammar.
 
 ### B06 positive re-entry after two-frame handoff — 2026-12-06 UTC
 

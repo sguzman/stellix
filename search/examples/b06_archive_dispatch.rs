@@ -5040,6 +5040,63 @@ fn archive_positive_reentry_follow_on_probe() {
     }
 }
 
+/// Explore strict-LO behavior from the raw zero-index/frame payload state,
+/// which is adjacent to but not identical with the proved handoff tail state.
+fn archive_zero_frame_self_probe() {
+    for frame_level in 0usize..=2 {
+        let marker = Expr::Var(78);
+        let payload = archive_frame(frame_level);
+        let seed = app(tower(1), payload.clone());
+        let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
+        let event = apply(payload.clone(), [seed.clone(), tail.clone()]);
+        let expected_zero_iterator = apply(seed, [tail, event]);
+        let mut current = apply(archive_active(0, payload.clone()), [marker.clone()]);
+        let start_leaves = leaves(&current);
+        let mut max_leaves = start_leaves;
+        let mut addresses = Vec::new();
+        let mut snapshots = Vec::new();
+        let mut leaf_guard_stopped = false;
+        for _ in 0..80 {
+            let Some((next, address)) = lo_step_with_address(&current) else {
+                break;
+            };
+            current = next;
+            addresses.push(address.clone());
+            if addresses.len() == 5 {
+                assert_eq!(
+                    current,
+                    apply(expected_zero_iterator.clone(), [marker.clone()]),
+                    "the five-step zero iterator must match the Lean endpoint for frame level {frame_level}",
+                );
+            }
+            let current_leaves = leaves(&current);
+            max_leaves = max_leaves.max(current_leaves);
+            if [1, 2, 3, 4, 6, 8, 12, 16, 24, 40, 80].contains(&addresses.len()) {
+                snapshots.push(format!(
+                    "{}:{}:{}:{}",
+                    addresses.len(),
+                    current_leaves,
+                    spine_arity(&current),
+                    address,
+                ));
+            }
+            if current_leaves > 500_000 {
+                leaf_guard_stopped = true;
+                break;
+            }
+        }
+        println!(
+            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_prefix_steps=5\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
+            addresses.len(),
+            addresses.iter().all(|address| address.starts_with('L')),
+            leaves(&current),
+            occurrences(&current, 78),
+            snapshots.join(","),
+            pretty_labeled(&current, &[("payload", &payload), ("marker", &marker)], 7),
+        );
+    }
+}
+
 /// Parse the exact B06 spine frame `S S payload continuation argument ...`.
 /// The residual spine is returned verbatim as passive history.
 fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
@@ -8465,6 +8522,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-positive-reentry-follow-on-only") {
         archive_positive_reentry_follow_on_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-zero-frame-self-only") {
+        archive_zero_frame_self_probe();
         return;
     }
     if std::env::args().any(|arg| {

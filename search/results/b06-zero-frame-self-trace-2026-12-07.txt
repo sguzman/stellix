@@ -1,0 +1,52 @@
+B06 direct zero-frame return probe — 2026-12-07
+
+Model
+=====
+Initial terms were `archiveActive 0 (archiveFrame r)` with one passive marker
+argument, for `r = 0,1,2`. The first five strict-LO contractions were asserted
+equal in Rust to the general Lean endpoint
+`archiveActiveZeroIteratorNext (archiveFrame r)` with the marker suffix. The
+Lean path is `archiveActive_zero_iterator_suffix_lo`, built from A01's
+five-contraction `tower_zero_iterator_suffix_lo`.
+
+Then the local strict-LO reducer continued for 75 further steps (80 total).
+No leaf guard (500,000) triggered. All three runs retained the marker exactly
+once. Exact bounded output:
+
+archive_zero_frame_self_probe frame_level=0 verified_prefix_steps=5 total_steps=80 leaf_guard_stopped=false all_addresses_left=true start_leaves=39 max_leaves=3303 end_leaves=3303 marker_start=1 marker_end=1 snapshots=1:51:5:LL,2:65:4:LL,3:84:5:L,4:103:4:LL,6:162:5:LLL,8:256:7:LLL,12:460:6:LLLL,16:825:11:LLLLLLL,24:1070:11:LLLLLLLLL,40:1610:18:LLLLLLLLLLLLLLLL,80:3303:33:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+archive_zero_frame_self_probe frame_level=1 verified_prefix_steps=5 total_steps=80 leaf_guard_stopped=false all_addresses_left=true start_leaves=47 max_leaves=3605 end_leaves=3605 marker_start=1 marker_end=1 snapshots=1:63:5:LL,2:81:4:LL,3:104:5:L,4:127:4:LL,6:202:5:LLL,8:320:7:LLL,12:483:9:LLLLLLL,16:606:10:LLLLLLLL,24:944:14:LLLLLLLLL,40:1665:19:LLLLLLLLLLLLLLLLL,80:3605:36:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+archive_zero_frame_self_probe frame_level=2 verified_prefix_steps=5 total_steps=80 leaf_guard_stopped=false all_addresses_left=true start_leaves=55 max_leaves=4226 end_leaves=4226 marker_start=1 marker_end=1 snapshots=1:75:5:LL,2:97:4:LL,3:124:5:L,4:151:4:LL,6:242:5:LLL,8:384:7:LLL,12:581:9:LLLLLLL,16:732:10:LLLLLLLL,24:1124:13:LLLLLLLLLLL,40:1998:20:LLLLLLLLLLLLLLL,80:4226:35:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+
+Interpretation
+==============
+The checked prefix preserves the arbitrary frame label inside the exact
+zero-iterator result. For these three seeds the subsequent 75 contractions
+continue to grow the tree; the bounded run found no normal form or leaf-cap
+stop. It does not prove an infinite orbit, return to `archiveActive`, a branch
+test, or a computational invariant. The frame-0 case is the relevant one for
+testing closure of the zero-active grammar, but its 80-step trace alone does
+not establish closure.
+
+Reproduce with:
+  nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
+
+Build emitted two existing warnings in `src/symbolic.rs` (unused `n` and dead
+`frontier_side`).
+
+Formal decoder follow-up
+=======================
+Lean now also proves `archiveActiveZeroIteratorNext_frame_injective`: after
+the five-step zero iterator, equal residuals with the same arbitrary caller
+suffix force equality of the archived frame labels. The complete pinned Lean
+4.33.1 B06 module exited 0; this declaration audits to `[propext, Quot.sound]`.
+The full log contains no errors, `sorryAx`, or `Lean.trustCompiler`:
+  /tmp/lemora-b06-zero-frame-decoder-2026-12-07.log
+
+This decodes the carried frame label at the immediate zero-iterator endpoint;
+it does not prove closure under the subsequent 75 sampled steps.
+
+The B06 manuscript with this discussion built twice in the pinned `.#paper`
+shell with pdflatex `-halt-on-error`; both builds exited 0. The second TeX
+log has no LaTeX warnings/errors. `pdfinfo` reports 10 Letter pages, and the
+updated page 5 was visually checked without clipping or awkward breaks. The
+PDF is a temporary QA artifact under `/tmp/lemora-b06-paper-2026-12-07/`.

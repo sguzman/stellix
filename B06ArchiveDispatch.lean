@@ -12646,6 +12646,19 @@ theorem archiveFrame_injective {n m : Nat}
   rw [tower_tpl_leaves, tower_tpl_leaves] at hleaves
   omega
 
+/-- The zero iterator's full result syntactically preserves the archived
+frame label, even after any common caller suffix is applied. -/
+theorem archiveActiveZeroIteratorNext_frame_injective (suffix : List Tpl)
+    {left right : Nat}
+    (h : applyLOArguments
+          (archiveActiveZeroIteratorNext (archiveFrame left)) suffix =
+        applyLOArguments
+          (archiveActiveZeroIteratorNext (archiveFrame right)) suffix) :
+    left = right := by
+  apply archiveFrame_injective
+  apply archiveActiveZeroIteratorNext_injective
+  exact applyLOArguments_suffix_left_injective _ _ suffix h
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -12776,6 +12789,39 @@ theorem archiveActive_positive_tower_stack_iterated_lo (n : Nat)
         archiveTowerStackRoundHistory, currentLevels, archiveActive,
         archiveTowerStack, applyLOArguments, List.append_assoc] using
         loSteps_trans hprev hstep
+
+/-- Each positive-stack round adds the exact leaf count of one new tower. -/
+theorem archiveTowerStack_iterated_leaves (n : Nat) (levels : List Nat)
+    (frame : Tpl) (rounds : Nat) :
+    tplLeaves (archiveTowerStack
+      (archiveTowerStackIterLevels n levels rounds) frame) =
+      tplLeaves (archiveTowerStack levels frame) +
+        rounds * tplLeaves (tower (n + 1)) := by
+  induction rounds with
+  | zero => simp [archiveTowerStackIterLevels]
+  | succ rounds ih =>
+      simp only [archiveTowerStackIterLevels, archiveTowerStack, tplLeaves]
+      rw [ih]
+      rw [Nat.succ_mul]
+      omega
+
+/-- With the starting stack fixed, the visible endpoint payload uniquely
+determines how many positive re-entry rounds have occurred. -/
+theorem archiveActive_positive_tower_stack_rounds_injective (n : Nat)
+    (levels : List Nat) (frame : Tpl) {left right : Nat}
+    (h : archiveActive n
+          (archiveTowerStack (archiveTowerStackIterLevels n levels left) frame) =
+        archiveActive n
+          (archiveTowerStack (archiveTowerStackIterLevels n levels right) frame)) :
+    left = right := by
+  have hpayload := (archiveActive_injective h).2
+  have hleaves := congrArg tplLeaves hpayload
+  rw [archiveTowerStack_iterated_leaves, archiveTowerStack_iterated_leaves] at hleaves
+  have hmul := Nat.add_left_cancel hleaves
+  have hstride : 0 < tplLeaves (tower (n + 1)) := by
+    rw [tower_tpl_leaves]
+    omega
+  exact Nat.mul_right_cancel hstride hmul
 
 /-- The positive re-entry state still uniquely encodes both levels: its
 active index stores `nextLevel`, and the tower nested in the payload stores
@@ -13266,11 +13312,14 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_positive_frame_payload_step_lo
 #print axioms archiveActive_positive_tower_stack_reentry_lo
 #print axioms archiveActive_positive_tower_stack_iterated_lo
+#print axioms archiveTowerStack_iterated_leaves
+#print axioms archiveActive_positive_tower_stack_rounds_injective
 #print axioms archiveTwoFramePositiveReentryState_injective
 #print axioms archiveActive_positive_zero_two_frame_positive_reentry_lo
 #print axioms archiveActive_injective
 #print axioms archiveFrame_injective
 #print axioms archiveTwoFrameCycleState_injective
+#print axioms archiveActiveZeroIteratorNext_frame_injective
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

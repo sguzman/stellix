@@ -5,6 +5,8 @@ and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). The owner resumed the
 campaign on 2026-12-07; B06 is active, with current evidence in
 [B06_ARCHIVE_DISPATCH.md](B06_ARCHIVE_DISPATCH.md) and
 [the 2026-12-07 verification record](search/results/b06-positive-stack-reentry-2026-12-07.txt).
+The latest zero-frame probe and frame-label decoder are recorded in
+[its evidence file](search/results/b06-zero-frame-self-trace-2026-12-07.txt).
 B04 evidence remains in
 [B04_ACTIVE_CURSOR.md](B04_ACTIVE_CURSOR.md). A00 source reconciliation is in
 [A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md), and A01/A02

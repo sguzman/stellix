@@ -1495,8 +1495,41 @@ the exact history satisfies `H_0=[]` and
 `archiveActive_positive_tower_stack_iterated_lo` is also
 `[propext, Quot.sound]`.
 
+The progress count is syntactically decodable for a fixed starting stack.
+`archiveTowerStack_iterated_leaves` gives payload size
+`leaves(initialPayload) + k*(7+2*n)`, and
+`archiveActive_positive_tower_stack_rounds_injective` proves equal active
+payloads force equal round counts. Thus the route carries a recoverable unary
+progress counter while its active index stays fixed. There is no demonstrated
+decrement or zero test in this grammar; the result narrows the machine-building
+question rather than answering it. Full Lean evidence is in
+`search/results/b06-positive-stack-count-decoder-2026-12-07.txt`.
+
 Two bounded Rust runs replayed the 15-step handoff and then 96 more strict-LO
 steps. They retained a marker and reached spine arity 56, but finite traces do
 not prove an infinite run or a computation encoding. The zero-index branch,
 mutable control state, machine simulation, and universality remain open.
 Frontier15 stays closed.
+
+## Direct zero-index frame probe — 2026-12-07
+
+To test the zero side from the same raw syntax family, the bounded Rust
+reducer started at `archiveActive 0 (archiveFrame r)` for `r=0,1,2`, with one
+passive marker. In every case the first five contractions matched the Lean
+formula `archiveActiveZeroIteratorNext (archiveFrame r)` from
+`archiveActive_zero_iterator_suffix_lo`. The reducer then took 75 more steps.
+All three traces retained the marker, grew from 39/47/55 leaves to
+3303/3605/4226 leaves, and remained below the 500,000-leaf guard. Exact
+snapshots and command are in
+`search/results/b06-zero-frame-self-trace-2026-12-07.txt`.
+
+Lean also proves `archiveActiveZeroIteratorNext_frame_injective`: with any
+common caller suffix, equal immediate zero-iterator results force equal
+archived frame labels. The full-module audit is `[propext, Quot.sound]`.
+Thus the frame label is syntactically decoded at the first zero-iterator
+endpoint.
+
+This is a bounded probe, not proof of a zero-index recurrence or return to an
+active decoder. The next proof target is to determine whether the zero-result
+term belongs to any closed named grammar; do not infer an unbounded orbit from
+these traces.
