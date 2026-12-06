@@ -1,0 +1,79 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\title{A Spine-Arity Obstruction for the Published Pure-S Rule 110 Gate}
+\author{Lemora research note}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The published 11-leaf pure-$S$ Rule 110 polynomial computes its truth table
+inside a finite four-state algebra, while its outputs remain normal forms.
+We formalize the associated reduction obstruction: a pure-$S$ term applied
+to three arguments cannot reduce to a term of the form $S w$. The result
+closes this exact polynomial as a dynamic gate, not other possible encodings
+of computation by $S$.
+\end{abstract}
+
+Let $\operatorname{sp}(t)$ be the number of applications on the left spine
+of $t$. A root contraction
+\[
+  Sxyz \longrightarrow (xz)(yz)
+\]
+has source spine $\operatorname{sp}(x)+3$ and target spine
+$\operatorname{sp}(x)+2$. A reduction under a left context adds the same
+spine offset to source and target; a reduction under a right context does
+not change the spine.
+
+\begin{theorem}
+For every pure-$S$ terms $G,x,y,z,w$, there is no finite reduction sequence
+\[
+  Gxyz \longrightarrow^{*} Sw.
+\]
+\end{theorem}
+\begin{proof}
+Every one-step reduction preserves the predicate $\operatorname{sp}(t)\ge 2$.
+For a root redex the source has spine at least three, and the target has
+spine at least two. Contextual closure preserves the lower bound. Induction
+on a finite reduction sequence gives the same lower bound at every
+descendant. But $\operatorname{sp}(Gxyz)\ge3$ and $\operatorname{sp}(Sw)=1$.
+\end{proof}
+
+The Rule 110 polynomial reported by Wen is
+\[
+  P(x,y,z)=S\bigl(S(yx)\,\bigl(S(yz)\,(S(zy)S)\bigr)\bigr),
+\]
+which has the outer shape $Sw$. Its claimed Boolean action is established
+by evaluation in the finite algebra $D_{\mathrm{NAND}}$; the Lean source
+also proves that the outputs preserve a spine-one normal-form grammar.
+An independent strict-leftmost-outermost Rust replay checked all eight
+Boolean neighborhoods and found zero contractions in every output. The
+corresponding output leaf counts for $000,001,\ldots,111$ are
+$17,21,23,27,19,23,25,29$.
+
+The standalone Lean development in \texttt{B05SpineObstruction.lean}
+formalizes the spine invariant, the theorem above, and the exact polynomial
+shape. It also proves that no term of spine at least two evaluates to the
+true state $d_2$ in this particular $D_{\mathrm{NAND}}$ algebra. Thus neither
+contracting to the published polynomial nor merely thickening its true-state
+representative repairs this encoding. The declarations use only
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+These are restricted negative results. Another finite algebra, another
+state representation, or a simulation architecture beyond a single
+three-input gate remains possible. In particular, an algebraic truth-table
+calculation alone is not a native S-reduction simulation.
+
+\begin{thebibliography}{2}
+\bibitem{wen}
+G. Wen, \emph{Pure S combinator challenge: constructive Lean 4 proofs,
+package, open questions, and Catalan phase transitions}, public source
+repository, inspected at commit \texttt{fd31dfb0f018e41fef08f6d5ddef6344a10d29b1},
+2026.
+\bibitem{wolfram}
+S. Wolfram, \emph{The Wolfram S Combinator Challenge},
+\texttt{https://www.combinatorprize.org/}.
+\end{thebibliography}
+\end{document}

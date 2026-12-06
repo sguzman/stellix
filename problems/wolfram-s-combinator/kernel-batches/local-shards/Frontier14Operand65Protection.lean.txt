@@ -1,0 +1,34 @@
+import Frontier14Operand65Root
+namespace Lemora.PureS
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand65Certificate : ObservationCertificate (Fin 35) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand65Op
+  headRel := f14Operand65HeadRel
+  argRel := f14Operand65ArgRel
+  bad := f14Operand65Bad
+  accept := f14Operand65Accept
+  root := f14Operand65Root
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand65Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
+def f14Operand65Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
+theorem f14Operand65_entry : SymbolicSteps f14Operand65Input f14Operand65Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14Operand65_protected : PermanentlyProtected f14Operand65Input := by
+  apply observation_certificate_sound f14Operand65Certificate
+  change f14Operand65Accept (symbolicEval 0 1 f14Operand65Op f14Operand65Input)
+  decide
+#print axioms f14Operand65Certificate
+#print axioms f14Operand65_entry
+#print axioms f14Operand65_protected
+end Lemora.PureS

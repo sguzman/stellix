@@ -1,0 +1,44 @@
+{
+  "status": "draft; not Lean compiled or staged",
+  "source": "FRONTIER14_BACKLOG_DEVELOPMENT.json + FRONTIER14_PARALLEL_PROOF_CIRCUITS.json",
+  "dataBlockSize": 256,
+  "checkBlockSize": 128,
+  "files": [
+    {
+      "id": 74,
+      "part": "Graph",
+      "bytes": 426443,
+      "commit": "874607485813375690d49e1c5b5ffcd84699965d"
+    },
+    {
+      "id": 74,
+      "part": "Rows",
+      "bytes": 560524,
+      "commit": "79a36ff359e5763c9a4c03de31cd263736878082"
+    },
+    {
+      "id": 74,
+      "part": "Proof",
+      "bytes": 54338,
+      "commit": "4d2ff9bf721f7b507d387ced3845e4cb7e569e62"
+    },
+    {
+      "id": 75,
+      "part": "Graph",
+      "bytes": 339138,
+      "commit": "272dc18a3d6b262f86747a1d1cc00c5c29801eab"
+    },
+    {
+      "id": 75,
+      "part": "Rows",
+      "bytes": 442129,
+      "commit": "8e554a5089807fa34e236acb5be0b1805a161b44"
+    },
+    {
+      "id": 75,
+      "part": "Proof",
+      "bytes": 43993,
+      "commit": "a79ed66bed9a788573d03a4508671d8c3ca495a3"
+    }
+  ]
+}

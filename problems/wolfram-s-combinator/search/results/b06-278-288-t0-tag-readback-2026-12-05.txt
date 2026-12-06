@@ -1,0 +1,47 @@
+B06 step-278 to step-288 T0-tag readback
+Date: 2026-12-05
+
+Lean results
+============
+
+`b06NestedTaggedDispatch_T0_tag_two_contractions` proves that a tag of the
+form `(T0 q) tailCell` exposes its S, B, B, q, tailCell spine in two strict-LO
+contractions. For arbitrary payload, continuation, argument, and history, it
+returns an S-tagged state with payload q, continuation Bq, argument tailCell,
+and the three computed residuals prepended to history.
+
+The exact step-278 state has this tag shape. Its Bq recurrence followed by the
+T0-tag split gives the uniform four-step theorem
+`b06NestedTaggedDispatch_step278_to_step282`. The existing six-step
+`b06NestedTaggedDispatch_Bq_cell_return_six_contractions` then applies to the
+step-282 state. Together they form the uniform ten-contraction theorem
+`b06NestedTaggedDispatch_step278_to_step288`, for arbitrary stored cell,
+caller argument, and history.
+
+The full pinned Lean 4.33.1 `B06ArchiveDispatch.lean` compilation has no
+errors, `sorryAx`, or `trustCompiler`. The new local and composite declarations
+audit `[propext, Quot.sound]`.
+
+Concrete Rust verification
+==========================
+
+The focused trace asserts exact raw terms and complete decoded tuples at steps
+278, 280, 282, and 288. History lengths are 131 at 278 and 280, 134 at 282,
+and 134 at 288. All assertions pass.
+
+Command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Exit status: 0.
+
+The revised LaTeX note also builds in the pinned `.#paper` environment with
+`pdflatex -halt-on-error -interaction=nonstopmode`; output is a nine-page PDF
+at `/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
+
+Scope
+=====
+
+This is a finite selected-route extension and a uniform local composition. It
+does not prove inductive orbit closure, machine semantics, an instruction
+system, or universality. Frontier15 remains closed.

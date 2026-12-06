@@ -1,0 +1,27 @@
+{
+  "checked": true,
+  "method": "independent shape and dependency verification against stored topological DAG; no tree expansion",
+  "stats": [
+    {
+      "line": 14,
+      "rows": 8,
+      "rounds": 1,
+      "rootContractions": 1,
+      "appCongruences": 5
+    },
+    {
+      "line": 74,
+      "rows": 15826,
+      "rounds": 25,
+      "rootContractions": 2732,
+      "appCongruences": 13092
+    },
+    {
+      "line": 75,
+      "rows": 12603,
+      "rounds": 25,
+      "rootContractions": 2312,
+      "appCongruences": 10289
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+B06 cell-nest composition identity
+Date: 2026-12-06 UTC
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+Added `b06CellNest_add`, which proves for all natural depths `outer` and
+`inner` that
+
+    b06CellNest q (outer + inner) base
+      = b06CellNest q outer (b06CellNest q inner base).
+
+Its specialization `b06CellNest_add_two` identifies the depth-`n+2` base with
+two explicit `S(Bq)` cells over the depth-`n` base. This is the index
+conversion needed to compare the macro's visible four-cell prefix with the
+step-278 route's depth-indexed stored-cell base.
+
+Pinned Lean 4.33.1 full-module invocation:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'
+
+Exit status: 0. Audits: `b06CellNest_add` `[propext]`;
+`b06CellNest_add_two` `[propext, Quot.sound]`. The complete module has no
+`error:`, `sorryAx`, `admit`, or `Lean.trustCompiler` in
+`/tmp/lemora-b06-cellnest-composition-lean.log`.
+
+Scope: this is a structural composition identity, not a new reduction path or
+machine result. The full canonical one-pass macro map is still unproved. Next
+use the identity to align the depth-indexed route prefix with the macro's
+visible cells, then compose the Bq-ladder map and verify the whole theorem.
+Frontier15 remains closed.

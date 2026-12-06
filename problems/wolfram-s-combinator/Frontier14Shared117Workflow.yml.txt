@@ -1,0 +1,60 @@
+# Draft only: install as .github/workflows/frontier14-shared117.yml on the
+# dedicated shared117 branch when current matrix is drained.
+name: Frontier14 shared certificate batches
+on:
+  push:
+    branches: ['research/frontier14-shared117']
+    paths:
+      - '.github/workflows/frontier14-shared117.yml'
+      - 'problems/wolfram-s-combinator/kernel-batches/Shared117.lean.txt'
+      - 'problems/wolfram-s-combinator/kernel-batches/Shared117Expected.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .workspace/formal-conjectures
+            .workspace/elan
+            .workspace/oma-lite
+          key: lemora-lean-${{ runner.os }}-${{ hashFiles('flake.lock', 'config/upstream.json', 'config/oma-lite.json') }}
+      - run: nix develop -c lemora setup
+      - name: Verify exact shared certificate batch
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          set -euo pipefail
+          base=problems/wolfram-s-combinator/kernel-batches
+          mkdir -p .workspace/frontier14
+          src=".workspace/frontier14/Shared${BATCH}.lean"
+          log=".workspace/frontier14/Shared${BATCH}.log"
+          expected=".workspace/frontier14/Shared${BATCH}.expected"
+          groups=$(jq -er --argjson b "$BATCH" '.batches[] | select(.batch == $b) | .groups | join(",")' "$base/Shared117Expected.json")
+          jq -er --argjson b "$BATCH" '.batches[] | select(.batch == $b) | .axioms[]' "$base/Shared117Expected.json" | sort > "$expected"
+          cat "$base/Core.lean.txt" > "$src"
+          awk -v groups="$groups" 'BEGIN {n=split(groups, a, ","); for(i=1;i<=n;i++) wanted[a[i]]=1} /^-- SHARED_GROUP / {show=($3 in wanted)} show' "$base/Shared117.lean.txt" >> "$src"
+          printf '\nend Lemora.PureS\n' >> "$src"
+          awk '/^#print axioms / {print $3}' "$src" | sort > "$expected.actual"
+          diff -u "$expected" "$expected.actual"
+          nix develop -c lemora lean "$src" | tee "$log"
+          while IFS= read -r theorem; do
+            grep -Fq "'Lemora.PureS.$theorem'" "$log"
+          done < "$expected"
+          if grep -E 'sorryAx|Lean.ofReduceBool|trustCompiler' "$log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontier14-shared-${{ matrix.batch }}
+          path: .workspace/frontier14/Shared${{ matrix.batch }}.*

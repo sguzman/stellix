@@ -1,0 +1,1134 @@
+{
+  "run": 46272274270,
+  "source": "da64198b1017c7a57459288d7dabb8ff0855f7d3",
+  "expected_blob": "1f39a5ae4287270b94380ff9c9db26ac762e5f83",
+  "prior_archive": "cf08580e679fc88bc7d1188a3f6bb3ade5045805",
+  "newProtectionTheorems": 84,
+  "combinedProtectionTheorems": 114,
+  "axiomLines": 181,
+  "batches": [
+    {
+      "batch": 10,
+      "job": 141375617178,
+      "groups": [
+        10,
+        15,
+        18,
+        23,
+        24
+      ],
+      "entries": [
+        {
+          "name": "f14BacklogMachine3Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase3_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase3_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase20_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase20_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase29_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase29_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase38_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase38_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase47_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase47_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase56_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase56_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase80_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase80_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine2Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase2_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase2_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase19_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase19_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase28_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase28_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase37_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase37_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase46_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase46_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase55_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase55_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase79_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase79_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine5Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase5_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase5_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase22_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase22_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase31_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase31_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase40_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase40_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase49_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase49_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase58_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase58_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase82_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase82_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine16Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase10_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase10_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase11_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase11_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase12_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase12_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase13_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase13_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase63_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase63_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase64_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase64_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase65_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase65_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase66_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase66_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase67_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase67_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase68_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase68_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase69_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase69_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase70_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase70_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase71_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase71_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase72_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase72_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase73_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase73_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Operand66Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14Operand66_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Operand66_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Operand67_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Operand67_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Operand68_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Operand68_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Operand69_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Operand69_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Operand70_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14Operand70_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 11,
+      "job": 141375617246,
+      "groups": [
+        11,
+        13,
+        17,
+        22
+      ],
+      "entries": [
+        {
+          "name": "f14Typed74Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14TypedCase74_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase74_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Typed73Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14TypedCase73_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase73_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase77_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase77_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Typed72Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14TypedCase72_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase72_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase76_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase76_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14Typed71Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14TypedCase71_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase71_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase75_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase75_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 12,
+      "job": 141375617123,
+      "groups": [
+        12,
+        14,
+        16,
+        20
+      ],
+      "entries": [
+        {
+          "name": "f14Typed78Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14TypedCase78_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase78_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase79_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase79_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase80_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase80_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase81_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase81_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14TypedCase82_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14TypedCase82_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine1Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase1_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase1_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase7_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase7_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase18_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase18_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase24_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase24_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase27_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase27_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase33_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase33_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase36_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase36_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase42_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase42_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase45_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase45_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase51_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase51_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase54_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase54_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase60_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase60_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase78_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase78_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase84_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase84_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine6Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase8_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase8_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase9_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase9_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase16_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase16_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase17_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase17_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase25_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase25_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase26_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase26_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase34_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase34_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase35_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase35_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase43_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase43_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase44_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase44_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase52_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase52_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase53_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase53_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase61_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase61_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase62_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase62_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase85_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase85_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogCase86_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase86_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "f14BacklogMachine17Certificate",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "f14BacklogCase100_entry",
+          "axioms": []
+        },
+        {
+          "name": "f14BacklogCase100_protected",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    }
+  ]
+}

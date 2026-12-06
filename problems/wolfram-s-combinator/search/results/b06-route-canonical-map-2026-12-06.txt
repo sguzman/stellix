@@ -1,0 +1,36 @@
+B06 canonical finite-route map
+Date: 2026-12-06
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+The step-278-to-step-234 composition now witnesses its generated history
+prefix using the canonical output of the arbitrary-depth cell ladder from
+empty history. The proof uses
+`b06CellLadderRunData_argument_independent` to replace the route's returned
+argument with its empty-history value and
+`b06CellLadderRunData_eq_generated_prefix_append_history` for the history
+suffix. The route prefix length remains `3*depth+25`.
+
+Pinned Lean 4.33.1 full-module invocation:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'
+
+Exit status: 0. The full module reached its final axiom print statements.
+The route theorem audits `[propext, Quot.sound]`. The one-pass and iterated
+macro theorems audit `[propext, Classical.choice, Quot.sound]`; this update
+does not remove those existential choices. The log
+`/tmp/lemora-b06-route-canonical-lean.log` contains no `error:`, `sorryAx`,
+`admit`, `Lean.ofReduceBool`, or `Lean.trustCompiler`.
+
+The revised manuscript source compiled in the pinned `.#paper` shell with
+`pdflatex -halt-on-error -interaction=nonstopmode` to a 10-page, 273,579-byte
+PDF under `/tmp/lemora-b06-route-canonical-paper`. The log has no LaTeX,
+overfull, or underfull warnings.
+
+Interpretation: for fixed argument and depth, the finite route's full
+generated prefix is independent of the caller's old history and is explicitly
+the ladder's empty-history prefix combined with fixed route entries. This is
+not a stored-entry read, conditional branch, machine simulation, or
+universality result. Next compose a canonical map through the complete
+depth-raising pass and test whether old archive content affects control.
+Frontier15 remains closed.

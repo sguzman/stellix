@@ -1,0 +1,36 @@
+B06 seed-spine readback, steps 140 through 158 — 2026-12-05
+
+Input readback at step 140 is the concrete tagged state
+`C(S(Bq)c, q(S(Bq)c), S(Bq)(S(Bq)seed)c, argument; H140)`, with
+`q=B(BS)` and `seed=T₁q`. Here `C(tag,payload,continuation,argument;H)` denotes
+`S tag payload continuation argument H...` using the widened B06 decoder.
+
+Lean adds three reusable local rules: a two-contraction readback for a stored
+`S(Bq)seed` continuation, a two-contraction readback exposing the `T₀,q`
+spine of `T₁q`, and the two-contraction `B(BS)` control split. These compose
+with the already proved Bq-tag and S(Bq)-cell recurrences into
+`b06NestedTaggedDispatch_step140_to_step158`. The endpoint is
+`C(S,BS,c,(T₀q)c;H158)` after exactly 18 contractions. The theorem records
+the full history list; it audits `[propext, Quot.sound]`.
+
+The pinned Rust strict-LO replay asserts exact raw terms and decoded fields
+at 142, 146, 148, 150, 152, 154, 156, and 158. History lengths are 70, 71,
+73, 74, 74, 76, 78, and 78, respectively. The full pinned Lean 4.33.1 module
+compiled locally with exit code 0 and no errors, `sorryAx`, or `trustCompiler`.
+The updated manuscript passed the pinned `.#paper` draft-mode build and
+typeset eight pages; draft mode did not emit a PDF.
+
+This proves another finite seed-specific segment. The composition assumes the
+displayed nested continuation shape and the fixed `B(BS)` control; it does not
+establish the next transition universally, a machine semantics, or
+computational universality.
+
+Reproduction:
+
+```sh
+nix develop -c bash -c "cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c 'export LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:\$LEAN_PATH; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/lemora-b06-158-lean.log 2>&1'"
+nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+```
+
+Prior pushed checkpoint: `2b1b999` (step 140). Next inspect the exact
+step-158 `BS`-tagged readback for another symbolic transition or obstruction.

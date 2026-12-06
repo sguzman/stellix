@@ -1,0 +1,29 @@
+{
+  "date_utc": "2026-11-30",
+  "frontier": 14,
+  "protection_count_before": 142,
+  "protection_count_after": 146,
+  "protection_total": 183,
+  "machine": "f14BacklogMachine15",
+  "machine_states": 38,
+  "protection_theorems": [
+    "f14BacklogCase96_protected",
+    "f14BacklogCase97_protected",
+    "f14BacklogCase98_protected",
+    "f14BacklogCase99_protected"
+  ],
+  "certificate_root_rows": 38,
+  "certificate_root_row_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "certificate_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "predecessor_lemma_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "entry_axioms": [],
+  "protection_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "forbidden_axioms_found": [],
+  "lean_errors_found": false,
+  "lean_version": "4.33.1",
+  "environment": "pinned local Nix dev shell",
+  "source": "Frontier14Machine15Cases96To99.lean.txt",
+  "cache_directory": ".workspace/formal-conjectures",
+  "remote_ci": "not run",
+  "remote_push": "not run"
+}

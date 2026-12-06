@@ -1,0 +1,63 @@
+B06 S-seed route: exact readback through contraction 186
+Date: 2026-12-05
+
+From the step-140 nested state, the existing 18-contraction Lean composition
+reaches
+
+  C(S, BS, t, (T0 q) t; H158),
+
+where q=B(BS), t=S(Bq)c, and H158 has 78 entries. Six contractions reach
+
+  C(S, q, Bq, t; H164),
+
+with u=(T0 q)t, a160=((BS)t)u, p162=qu, k162=cu, and
+H164=k162 :: (p162 k162) :: a160 :: H158. Its history has 81 entries.
+
+A uniform six-contraction theorem gives, for arbitrary q, cell c, and H,
+with t=S(Bq)c,
+
+  C(S, q, Bq, t; H) ->LO^6
+  C(a166, q a166, c a166, a168; H),
+
+where a166=(q(Bq))t and a168=(qt)a166. This is the step-164-to-170 macro.
+
+For the concrete fixed q=B(BS) route, the new uniform composition
+`b06NestedTaggedDispatch_step170_to_step186` uses the active tag's spine,
+then the Bq recurrence, the S(Bq)-cell rule, the four-argument continuation
+spine rule, and the existing eight-contraction stored-spine macro. It proves
+16 exact contractions from
+
+  C(a166, q a166, c a166, a168; H170)
+
+to
+
+  C(S, q, p186, a186; H186).
+
+The intermediate history lists are
+
+  H172=(p170 k170) :: a168 :: H170,
+  H176=(q t)(p172 t) :: k170 :: H172,
+  H178=c(p172 t) :: (q(p172 t))(c(p172 t)) :: H176,
+
+where p170=q a166, k170=c a166, and p172=(BS)(Bq). Put
+c178=S(Bq)t, p186=c c178, and a186=t p186. Then
+
+  H186=(q c178)p186 :: (q t)c178 :: H178.
+
+The complete pinned Lean 4.33.1 module compilation exited 0. The new
+`b06NestedTaggedDispatch_step170_to_step186` theorem audits
+`[propext, Quot.sound]`, with no `sorryAx` or `trustCompiler`.
+
+The focused Rust command was:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+It asserted raw-term equality and full decoded tuples at every even
+contraction 158 through 178 and at 186. History lengths were 78 at 158--162,
+81 at 164--170, 83 at 172--174, 85 at 176, 87 at 178, and 89 at 186.
+
+This is a finite concrete route plus uniform local transition lemmas. It does
+not prove inductive orbit closure, a machine instruction, a halting observer,
+or universality. Next inspect the step-186 continuation and cell shapes for a
+successor family or a precise closure obstruction; do not start a new
+leaf-count sweep.

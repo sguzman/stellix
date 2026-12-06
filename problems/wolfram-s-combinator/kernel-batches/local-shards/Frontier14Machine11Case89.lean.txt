@@ -1,0 +1,34 @@
+import Frontier14Machine11Root
+namespace Lemora.PureS
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14BacklogMachine11Certificate : ObservationCertificate (Fin 49) where
+  s0 := 0
+  h0 := 1
+  op := f14BacklogMachine11Op
+  headRel := f14BacklogMachine11HeadRel
+  argRel := f14BacklogMachine11ArgRel
+  bad := f14BacklogMachine11Bad
+  accept := f14BacklogMachine11Accept
+  root := f14BacklogMachine11Root
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+#print axioms f14BacklogMachine11Certificate
+
+def f14BacklogCase89Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app .s (.app (.app .s .s) .s))) .s)) (.app .s (.app .s (.hole 0)))))
+def f14BacklogCase89Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app .s (.app (.app .s .s) .s))) .s)) (.app .s (.app .s (.hole 0)))))
+theorem f14BacklogCase89_entry : SymbolicSteps f14BacklogCase89Input f14BacklogCase89Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14BacklogCase89_protected : PermanentlyProtected f14BacklogCase89Input := by
+  apply observation_certificate_sound f14BacklogMachine11Certificate
+  change f14BacklogMachine11Accept (symbolicEval 0 1 f14BacklogMachine11Op f14BacklogCase89Input)
+  decide
+#print axioms f14BacklogCase89_entry
+#print axioms f14BacklogCase89_protected
+end Lemora.PureS

@@ -1,0 +1,478 @@
+-- W2-CW: seven pure-operand recurrence certificates, exact finite entry paths.
+-- Insert inside namespace Lemora.PureS after the observation/confluence core.
+-- Not yet Lean-checked.
+
+-- Residual19 line 1; seed long-exit-1
+def f14Operand64Table : Array (Array (Fin 44)) := #[
+  #[2, 4, 6, 3, 3, 7, 8, 7, 9, 7, 12, 7, 7, 14, 14, 14, 3, 14, 14, 14, 14, 14, 14, 14, 14, 3, 14, 14, 14, 14, 35, 14, 14, 14, 14, 14, 3, 14, 14, 14, 42, 14, 14, 14],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 15, 15, 15, 26, 26, 26, 3, 15, 15, 15, 15, 15, 15, 15, 39, 15, 15, 3, 39, 15, 15, 15, 15, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 16, 16, 16, 16, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3, 16, 16, 16, 16, 16, 16, 16],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 10, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 21, 15, 15, 15, 15, 15, 15, 3, 15, 15, 32, 32, 32, 32, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 17, 17, 17, 3, 17, 17, 17, 17, 17, 27, 27, 27, 3, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 11, 7, 7, 7, 18, 18, 18, 3, 18, 18, 18, 18, 18, 18, 18, 18, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3, 18, 18, 18, 18, 18, 18, 18],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19],
+  #[7, 3, 7, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19],
+  #[7, 3, 7, 3, 13, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 15, 15, 15, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 3, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[15, 3, 15, 3, 3, 15, 15, 15, 15, 15, 15, 15, 15, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 24, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 30, 30, 30, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 25, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 31, 31, 31, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 33, 33, 37, 33, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 3, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 33, 33, 37, 33, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 25, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 33, 33, 37, 33, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[25, 3, 25, 3, 3, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 3, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 3, 25, 25, 25, 25, 25, 25, 25],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 38, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 24, 13, 13, 13, 29, 29, 29, 3, 13, 13, 34, 34, 34, 34, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 13],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 40, 20, 20, 3, 40, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 3, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 40, 20, 20, 3, 40, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 36, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 40, 20, 20, 3, 40, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 25, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 40, 20, 20, 3, 40, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 34, 13, 13, 3, 34, 13, 13, 13, 13, 13, 13],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 43, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 36, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[15, 3, 15, 3, 3, 15, 15, 15, 15, 15, 15, 15, 15, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 38, 13, 13, 13, 13, 13, 13],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 25, 3, 3],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 41, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 43, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 20, 20, 20, 25, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 34, 13, 13, 13],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20],
+  #[15, 3, 15, 3, 3, 15, 15, 15, 15, 15, 15, 15, 15, 13, 13, 13, 3, 13, 23, 13, 13, 13, 29, 29, 29, 3, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 3, 13, 13, 13, 13, 13, 13, 34],
+  #[20, 3, 20, 3, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 22, 20, 20, 20, 28, 28, 28, 3, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20]
+]
+def f14Operand64Op (x y : Fin 44) : Fin 44 := (f14Operand64Table[x.val]!)[y.val]!
+def f14Operand64HeadMask : Array Nat := #[0, 0, 0, 12311320240136, 0, 0, 0, 128, 0, 0, 2048, 0, 0, 146034139136, 0, 8429568, 0, 0, 0, 17301504, 12240691396608, 0, 306184192, 1624244224, 2147483648, 12240964026368, 0, 0, 303038464, 810557440, 17179869184, 274877906944, 0, 8624537600, 17179869184, 0, 68720525312, 137473556480, 274877906944, 0, 1099546230784, 2199057858560, 0, 8796127625216]
+def f14Operand64ArgMask : Array Nat := #[0, 0, 1, 17592186044415, 2, 1, 4, 8165, 64, 256, 257, 768, 1024, 17523432947701, 16422847569920, 17523432947685, 17523432939522, 17523403579456, 17523432939776, 17523432940289, 17523433013237, 262148, 17523433013237, 17523432947685, 17523432939584, 17523433013221, 29360129, 29360192, 17523433013237, 17523432947685, 17523432939776, 29622276, 4026531844, 17523433013237, 10045689430085, 1073741824, 17523433005381, 17523433013237, 138542055425, 146028888065, 17523433013237, 17523433013237, 1099511627776, 17523433013237]
+abbrev f14Operand64HeadRel (x y : Fin 44) : Prop := (f14Operand64HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand64ArgRel (x y : Fin 44) : Prop := (f14Operand64ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand64Bad (x : Fin 44) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand64Accept (x : Fin 44) : Prop := (17523466567671 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand64Certificate : ObservationCertificate (Fin 44) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand64Op
+  headRel := f14Operand64HeadRel
+  argRel := f14Operand64ArgRel
+  bad := f14Operand64Bad
+  accept := f14Operand64Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand64Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s (.app .s .s))))) (.app .s (.hole 0))))
+def f14Operand64Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s .s) .s) (.app .s (.app .s (.app .s .s))))) (.app .s (.hole 0))))
+theorem f14Operand64_entry : SymbolicSteps f14Operand64Input f14Operand64Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14Operand64_protected : PermanentlyProtected f14Operand64Input := by
+  apply permanently_protected_predecessor f14Operand64_entry
+  apply observation_certificate_sound f14Operand64Certificate
+  change f14Operand64Accept (symbolicEval 0 1 f14Operand64Op f14Operand64Entry)
+  decide
+#print axioms f14Operand64Certificate
+#print axioms f14Operand64_entry
+#print axioms f14Operand64_protected
+
+-- Residual19 line 2; seed long-exit-2
+def f14Operand65Table : Array (Array (Fin 35)) := #[
+  #[2, 4, 6, 3, 3, 5, 8, 5, 11, 5, 14, 5, 5, 5, 5, 16, 16, 16, 3, 16, 16, 16, 16, 3, 16, 16, 16, 16, 16, 31, 16, 16, 3, 16, 16],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 5, 3, 3, 5, 9, 5, 5, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 28, 28, 28, 17, 17, 17, 17, 3, 17, 17],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 18, 18, 18, 3, 18, 18, 18, 18, 3, 18, 18, 18, 18, 18, 18, 18, 18, 3, 18, 18],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[7, 3, 5, 3, 3, 5, 5, 5, 12, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 24, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[5, 3, 5, 3, 3, 5, 10, 5, 5, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 19, 19, 19, 3, 19, 19, 19, 19, 3, 19, 19, 19, 19, 19, 19, 19, 19, 3, 19, 19],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 13, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 20, 20, 20, 3, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 13, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 21, 21, 21, 3, 21, 21, 21, 21, 3, 21, 21, 21, 21, 21, 21, 21, 21, 3, 21, 21],
+  #[5, 3, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 20, 20, 20, 3, 20, 20, 20, 20, 3, 20, 20, 20, 20, 20, 20, 20, 20, 3, 20, 20],
+  #[5, 3, 5, 3, 15, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 17, 17, 17, 3, 17, 17, 17, 17, 3, 17, 17, 17, 17, 17, 17, 17, 17, 3, 17, 17],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 3, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22],
+  #[17, 3, 17, 3, 3, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 3, 15, 15, 27, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 23, 15, 15, 26, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 29, 29, 29, 15, 15, 15, 15, 3, 15, 15],
+  #[22, 3, 22, 3, 3, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22],
+  #[23, 3, 23, 3, 3, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23, 23, 23, 23, 23, 23, 23, 3, 23, 23],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 30, 30, 30, 15, 15, 15, 15, 3, 15, 15],
+  #[22, 3, 22, 3, 3, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 33, 22, 22, 3, 22, 22],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 3, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 33, 22, 22, 3, 22, 22],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 23, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 33, 22, 22, 3, 22, 22],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 15, 15, 15, 15, 30, 15, 15, 3, 15, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 32, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 22, 22, 22, 23, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22],
+  #[17, 3, 17, 3, 3, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 15, 15, 15, 3, 15, 15, 26, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 3, 30, 15],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 23],
+  #[22, 3, 22, 3, 3, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 34, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22],
+  #[22, 3, 22, 3, 3, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 25, 22, 3, 22, 22, 22, 22, 22, 22, 22, 22, 3, 22, 22]
+]
+def f14Operand65Op (x y : Fin 35) : Fin 35 := (f14Operand65Table[x.val]!)[y.val]!
+def f14Operand65HeadMask : Array Nat := #[0, 0, 0, 30852939784, 0, 32, 0, 0, 0, 0, 8192, 0, 0, 8192, 0, 8627716096, 0, 67272704, 0, 0, 135266304, 32768, 25782386688, 25815941120, 0, 46137344, 641761280, 1073741824, 0, 4194304, 1073741824, 0, 4194304, 8602517504, 17192452096]
+def f14Operand65ArgMask : Array Nat := #[0, 0, 1, 34359738367, 2, 32741, 4, 5, 64, 65, 69, 256, 260, 4417, 1024, 30056120309, 29519216640, 30056120293, 30056087554, 30056087616, 30056091973, 30056087812, 30056382453, 30056382437, 2097156, 30056382453, 30056120293, 30056087616, 234881025, 30056087812, 9363783685, 536870912, 30056349956, 30056382453, 30056382453]
+abbrev f14Operand65HeadRel (x y : Fin 35) : Prop := (f14Operand65HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand65ArgRel (x y : Fin 35) : Prop := (f14Operand65ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand65Bad (x : Fin 35) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand65Accept (x : Fin 35) : Prop := (30064771063 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand65Certificate : ObservationCertificate (Fin 35) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand65Op
+  headRel := f14Operand65HeadRel
+  argRel := f14Operand65ArgRel
+  bad := f14Operand65Bad
+  accept := f14Operand65Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand65Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
+def f14Operand65Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app (.app .s (.app .s .s)) .s) (.app .s (.app .s .s)))) (.app .s (.hole 0))))
+theorem f14Operand65_entry : SymbolicSteps f14Operand65Input f14Operand65Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14Operand65_protected : PermanentlyProtected f14Operand65Input := by
+  apply permanently_protected_predecessor f14Operand65_entry
+  apply observation_certificate_sound f14Operand65Certificate
+  change f14Operand65Accept (symbolicEval 0 1 f14Operand65Op f14Operand65Entry)
+  decide
+#print axioms f14Operand65Certificate
+#print axioms f14Operand65_entry
+#print axioms f14Operand65_protected
+
+-- Residual19 line 3; seed nested-shield
+def f14Operand66Table : Array (Array (Fin 19)) := #[
+  #[2, 4, 6, 3, 3, 7, 6, 6, 9, 6, 11, 11, 11, 3, 11, 11, 11, 11, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 13, 13, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 14, 14, 14, 3, 14, 14, 14, 14, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[8, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 15, 15, 15, 3, 15, 15, 15, 15, 3],
+  #[6, 3, 6, 3, 10, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 3],
+  #[12, 3, 12, 3, 3, 12, 12, 12, 12, 12, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 17, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 18, 10, 10, 10, 10, 3],
+  #[16, 3, 16, 3, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 18, 16, 16, 16, 16, 3],
+  #[18, 3, 18, 3, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3]
+]
+def f14Operand66Op (x y : Fin 19) : Fin 19 := (f14Operand66Table[x.val]!)[y.val]!
+def f14Operand66HeadMask : Array Nat := #[0, 0, 0, 513032, 0, 0, 64, 0, 0, 0, 66560, 0, 5120, 0, 1024, 131072, 327680, 65536, 327680]
+def f14Operand66ArgMask : Array Nat := #[0, 0, 1, 524287, 2, 1, 997, 32, 33, 256, 253941, 252928, 253925, 252930, 252929, 252961, 262133, 252929, 262117]
+abbrev f14Operand66HeadRel (x y : Fin 19) : Prop := (f14Operand66HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand66ArgRel (x y : Fin 19) : Prop := (f14Operand66ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand66Bad (x : Fin 19) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand66Accept (x : Fin 19) : Prop := (524279 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand66Certificate : ObservationCertificate (Fin 19) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand66Op
+  headRel := f14Operand66HeadRel
+  argRel := f14Operand66ArgRel
+  bad := f14Operand66Bad
+  accept := f14Operand66Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand66Input : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s))
+def f14Operand66Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s))
+theorem f14Operand66_entry : SymbolicSteps f14Operand66Input f14Operand66Entry := by
+  exact (SymbolicSteps.refl _)
+theorem f14Operand66_protected : PermanentlyProtected f14Operand66Input := by
+  apply permanently_protected_predecessor f14Operand66_entry
+  apply observation_certificate_sound f14Operand66Certificate
+  change f14Operand66Accept (symbolicEval 0 1 f14Operand66Op f14Operand66Entry)
+  decide
+#print axioms f14Operand66Certificate
+#print axioms f14Operand66_entry
+#print axioms f14Operand66_protected
+
+-- Residual19 line 16; seed nested-shield
+def f14Operand67Table : Array (Array (Fin 19)) := #[
+  #[2, 4, 6, 3, 3, 7, 6, 6, 9, 6, 11, 11, 11, 3, 11, 11, 11, 11, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 13, 13, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 14, 14, 14, 3, 14, 14, 14, 14, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[8, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 15, 15, 15, 3, 15, 15, 15, 15, 3],
+  #[6, 3, 6, 3, 10, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 3],
+  #[12, 3, 12, 3, 3, 12, 12, 12, 12, 12, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 17, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 18, 10, 10, 10, 10, 3],
+  #[16, 3, 16, 3, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 18, 16, 16, 16, 16, 3],
+  #[18, 3, 18, 3, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3]
+]
+def f14Operand67Op (x y : Fin 19) : Fin 19 := (f14Operand67Table[x.val]!)[y.val]!
+def f14Operand67HeadMask : Array Nat := #[0, 0, 0, 513032, 0, 0, 64, 0, 0, 0, 66560, 0, 5120, 0, 1024, 131072, 327680, 65536, 327680]
+def f14Operand67ArgMask : Array Nat := #[0, 0, 1, 524287, 2, 1, 997, 32, 33, 256, 253941, 252928, 253925, 252930, 252929, 252961, 262133, 252929, 262117]
+abbrev f14Operand67HeadRel (x y : Fin 19) : Prop := (f14Operand67HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand67ArgRel (x y : Fin 19) : Prop := (f14Operand67ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand67Bad (x : Fin 19) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand67Accept (x : Fin 19) : Prop := (524279 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand67Certificate : ObservationCertificate (Fin 19) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand67Op
+  headRel := f14Operand67HeadRel
+  argRel := f14Operand67ArgRel
+  bad := f14Operand67Bad
+  accept := f14Operand67Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand67Input : Template := (.app (.app (.app (.app .s .s) .s) (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) (.app .s .s))
+def f14Operand67Entry : Template := (.app (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) (.app .s .s)) (.app (.app .s (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) (.app .s .s)))
+theorem f14Operand67_entry : SymbolicSteps f14Operand67Input f14Operand67Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _)))
+theorem f14Operand67_protected : PermanentlyProtected f14Operand67Input := by
+  apply permanently_protected_predecessor f14Operand67_entry
+  apply observation_certificate_sound f14Operand67Certificate
+  change f14Operand67Accept (symbolicEval 0 1 f14Operand67Op f14Operand67Entry)
+  decide
+#print axioms f14Operand67Certificate
+#print axioms f14Operand67_entry
+#print axioms f14Operand67_protected
+
+-- Residual19 line 17; seed nested-shield
+def f14Operand68Table : Array (Array (Fin 19)) := #[
+  #[2, 4, 6, 3, 3, 7, 6, 6, 9, 6, 11, 11, 11, 3, 11, 11, 11, 11, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 13, 13, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 14, 14, 14, 3, 14, 14, 14, 14, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[8, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 15, 15, 15, 3, 15, 15, 15, 15, 3],
+  #[6, 3, 6, 3, 10, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 3],
+  #[12, 3, 12, 3, 3, 12, 12, 12, 12, 12, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 17, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 18, 10, 10, 10, 10, 3],
+  #[16, 3, 16, 3, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 18, 16, 16, 16, 16, 3],
+  #[18, 3, 18, 3, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3]
+]
+def f14Operand68Op (x y : Fin 19) : Fin 19 := (f14Operand68Table[x.val]!)[y.val]!
+def f14Operand68HeadMask : Array Nat := #[0, 0, 0, 513032, 0, 0, 64, 0, 0, 0, 66560, 0, 5120, 0, 1024, 131072, 327680, 65536, 327680]
+def f14Operand68ArgMask : Array Nat := #[0, 0, 1, 524287, 2, 1, 997, 32, 33, 256, 253941, 252928, 253925, 252930, 252929, 252961, 262133, 252929, 262117]
+abbrev f14Operand68HeadRel (x y : Fin 19) : Prop := (f14Operand68HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand68ArgRel (x y : Fin 19) : Prop := (f14Operand68ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand68Bad (x : Fin 19) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand68Accept (x : Fin 19) : Prop := (524279 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand68Certificate : ObservationCertificate (Fin 19) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand68Op
+  headRel := f14Operand68HeadRel
+  argRel := f14Operand68ArgRel
+  bad := f14Operand68Bad
+  accept := f14Operand68Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand68Input : Template := (.app (.app (.app .s (.app .s (.app .s .s))) (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) .s)
+def f14Operand68Entry : Template := (.app (.app (.app .s (.app .s .s)) .s) (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s))
+theorem f14Operand68_entry : SymbolicSteps f14Operand68Input f14Operand68Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.refl _))
+theorem f14Operand68_protected : PermanentlyProtected f14Operand68Input := by
+  apply permanently_protected_predecessor f14Operand68_entry
+  apply observation_certificate_sound f14Operand68Certificate
+  change f14Operand68Accept (symbolicEval 0 1 f14Operand68Op f14Operand68Entry)
+  decide
+#print axioms f14Operand68Certificate
+#print axioms f14Operand68_entry
+#print axioms f14Operand68_protected
+
+-- Residual19 line 18; seed nested-shield
+def f14Operand69Table : Array (Array (Fin 19)) := #[
+  #[2, 4, 6, 3, 3, 7, 6, 6, 9, 6, 11, 11, 11, 3, 11, 11, 11, 11, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 13, 13, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 14, 14, 14, 3, 14, 14, 14, 14, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[8, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 15, 15, 15, 3, 15, 15, 15, 15, 3],
+  #[6, 3, 6, 3, 10, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 3],
+  #[12, 3, 12, 3, 3, 12, 12, 12, 12, 12, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 17, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 18, 10, 10, 10, 10, 3],
+  #[16, 3, 16, 3, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 18, 16, 16, 16, 16, 3],
+  #[18, 3, 18, 3, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3]
+]
+def f14Operand69Op (x y : Fin 19) : Fin 19 := (f14Operand69Table[x.val]!)[y.val]!
+def f14Operand69HeadMask : Array Nat := #[0, 0, 0, 513032, 0, 0, 64, 0, 0, 0, 66560, 0, 5120, 0, 1024, 131072, 327680, 65536, 327680]
+def f14Operand69ArgMask : Array Nat := #[0, 0, 1, 524287, 2, 1, 997, 32, 33, 256, 253941, 252928, 253925, 252930, 252929, 252961, 262133, 252929, 262117]
+abbrev f14Operand69HeadRel (x y : Fin 19) : Prop := (f14Operand69HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand69ArgRel (x y : Fin 19) : Prop := (f14Operand69ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand69Bad (x : Fin 19) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand69Accept (x : Fin 19) : Prop := (524279 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand69Certificate : ObservationCertificate (Fin 19) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand69Op
+  headRel := f14Operand69HeadRel
+  argRel := f14Operand69ArgRel
+  bad := f14Operand69Bad
+  accept := f14Operand69Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand69Input : Template := (.app (.app (.app (.app .s .s) (.app .s .s)) (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) .s)
+def f14Operand69Entry : Template := (.app (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s) (.app (.app .s .s) (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s)))
+theorem f14Operand69_entry : SymbolicSteps f14Operand69Input f14Operand69Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.right _ (SymbolicStep.root _ _ _)) (SymbolicSteps.refl _))))
+theorem f14Operand69_protected : PermanentlyProtected f14Operand69Input := by
+  apply permanently_protected_predecessor f14Operand69_entry
+  apply observation_certificate_sound f14Operand69Certificate
+  change f14Operand69Accept (symbolicEval 0 1 f14Operand69Op f14Operand69Entry)
+  decide
+#print axioms f14Operand69Certificate
+#print axioms f14Operand69_entry
+#print axioms f14Operand69_protected
+
+-- Residual19 line 19; seed nested-shield
+def f14Operand70Table : Array (Array (Fin 19)) := #[
+  #[2, 4, 6, 3, 3, 7, 6, 6, 9, 6, 11, 11, 11, 3, 11, 11, 11, 11, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[5, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 13, 13, 3, 13, 13, 13, 13, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 14, 14, 14, 3, 14, 14, 14, 14, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[8, 3, 6, 3, 3, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[6, 3, 6, 3, 3, 6, 6, 6, 6, 6, 15, 15, 15, 3, 15, 15, 15, 15, 3],
+  #[6, 3, 6, 3, 10, 6, 6, 6, 6, 6, 12, 12, 12, 3, 12, 12, 12, 12, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 3, 16, 16, 16, 16, 3],
+  #[12, 3, 12, 3, 3, 12, 12, 12, 12, 12, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 17, 10, 3, 10, 10, 10, 10, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 10, 18, 10, 10, 10, 10, 3],
+  #[16, 3, 16, 3, 3, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 3],
+  #[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 16, 16, 16, 18, 16, 16, 16, 16, 3],
+  #[18, 3, 18, 3, 3, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 3]
+]
+def f14Operand70Op (x y : Fin 19) : Fin 19 := (f14Operand70Table[x.val]!)[y.val]!
+def f14Operand70HeadMask : Array Nat := #[0, 0, 0, 513032, 0, 0, 64, 0, 0, 0, 66560, 0, 5120, 0, 1024, 131072, 327680, 65536, 327680]
+def f14Operand70ArgMask : Array Nat := #[0, 0, 1, 524287, 2, 1, 997, 32, 33, 256, 253941, 252928, 253925, 252930, 252929, 252961, 262133, 252929, 262117]
+abbrev f14Operand70HeadRel (x y : Fin 19) : Prop := (f14Operand70HeadMask[x.val]!).testBit y.val = true
+abbrev f14Operand70ArgRel (x y : Fin 19) : Prop := (f14Operand70ArgMask[x.val]!).testBit y.val = true
+abbrev f14Operand70Bad (x : Fin 19) : Prop := (8 : Nat).testBit x.val = true
+abbrev f14Operand70Accept (x : Fin 19) : Prop := (524279 : Nat).testBit x.val = true
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def f14Operand70Certificate : ObservationCertificate (Fin 19) where
+  s0 := 0
+  h0 := 1
+  op := f14Operand70Op
+  headRel := f14Operand70HeadRel
+  argRel := f14Operand70ArgRel
+  bad := f14Operand70Bad
+  accept := f14Operand70Accept
+  root := by decide
+  headLeft := by decide
+  argLast := by decide
+  argEarlier := by decide
+  applied := by decide
+  badLeft := by decide
+  headClosed := by decide
+  argClosed := by decide
+  disjoint := by decide
+
+def f14Operand70Input : Template := (.app (.app (.app (.app (.app .s .s) .s) .s) (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0))))) .s)
+def f14Operand70Entry : Template := (.app (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s) (.app (.app .s .s) (.app (.app .s (.app (.app .s (.app (.app .s (.app (.app .s .s) .s)) .s)) (.app .s (.hole 0)))) .s)))
+theorem f14Operand70_entry : SymbolicSteps f14Operand70Input f14Operand70Entry := by
+  exact (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.left _ (SymbolicStep.root _ _ _))) (SymbolicSteps.next (SymbolicStep.left _ (SymbolicStep.root _ _ _)) (SymbolicSteps.next (SymbolicStep.root _ _ _) (SymbolicSteps.next (SymbolicStep.right _ (SymbolicStep.root _ _ _)) (SymbolicSteps.refl _)))))
+theorem f14Operand70_protected : PermanentlyProtected f14Operand70Input := by
+  apply permanently_protected_predecessor f14Operand70_entry
+  apply observation_certificate_sound f14Operand70Certificate
+  change f14Operand70Accept (symbolicEval 0 1 f14Operand70Op f14Operand70Entry)
+  decide
+#print axioms f14Operand70Certificate
+#print axioms f14Operand70_entry
+#print axioms f14Operand70_protected

@@ -1,0 +1,58 @@
+B06 two-frame handoff state decoder — 2026-12-06 UTC
+
+Lean source:
+  problems/wolfram-s-combinator/B06ArchiveDispatch.lean
+  declarations: archiveTwoFrameCycleHistory,
+    archiveActive_injective, archiveFrame_injective,
+    archiveTwoFrameCycleState_injective,
+    archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state
+
+Command:
+  nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH lake env lean /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator/B06ArchiveDispatch.lean'
+
+Result: full module elaboration exited 0 under pinned Lean 4.33.1 and the
+existing Mathlib checkout. The three injectivity declarations and the
+composed path audit to [propext, Quot.sound]. The log contains no errors,
+sorryAx, or Lean.trustCompiler:
+  /tmp/lemora-b06-two-frame-decoder-lean.log
+
+Exact claim: for arbitrary m, frameLevel, nextLevel and caller suffix, the
+two-frame zero-payload LO path reaches
+  archiveActive frameLevel (archiveFrame (nextLevel + 1))
+with six named generated history entries prepended to that suffix. Equality of
+two such configurations implies equality of both frameLevel and nextLevel.
+
+Scope: this is an injective syntactic decoder at one macro endpoint. It does
+not prove that a subsequent LO dispatch remains in this representation, that
+either decoded level controls a recurrent instruction, or that pure S is
+universal. No leaf-count enumeration was performed.
+
+The updated `paper/b06-archive-dispatch.tex` compiled twice in the pinned
+`.#paper` shell to a 10-page PDF. Both runs completed without LaTeX warnings;
+`pdfinfo` and extracted text confirmed the new scope statement is present.
+The generated PDF is a temporary `/tmp` build artifact; the tracked
+reproducible deliverable is the LaTeX source.
+
+## Follow-up positive re-entry result — 2026-12-06
+
+Added declarations `archiveActive_positive_frame_payload_step_lo`,
+`archiveTwoFramePositiveReentryState_injective`, and
+`archiveActive_positive_zero_two_frame_positive_reentry_lo`.
+
+Command: pinned Lean 4.33.1 through `nix develop`, using the prepared local
+Mathlib search path and cached `A01Selector.olean`. The complete
+`B06ArchiveDispatch.lean` module exited 0. All three new declarations audit to
+`[propext, Quot.sound]`; the complete output is
+`/tmp/lemora-b06-night-final-lean.log`, with no errors, `sorryAx`, or
+`Lean.trustCompiler`.
+
+For positive `frameLevel`, the previous returned state enters the active
+grammar again at active index `nextLevel+1`, carrying the old frame level in
+the tower index of its payload. The newly generated term precedes the
+existing six history entries and caller suffix. Equality of resulting states
+recovers both level values. The zero branch and any recurrent machine
+interpretation remain unproved. The campaign is paused; Frontier15 remains
+closed.
+The updated manuscript compiled in the pinned `.#paper` shell to 10 pages;
+`pdfinfo` confirmed the page count and the LaTeX log contained no warnings or
+errors: `/tmp/lemora-b06-night-paper.log`.

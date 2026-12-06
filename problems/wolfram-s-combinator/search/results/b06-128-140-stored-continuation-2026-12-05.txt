@@ -1,0 +1,48 @@
+B06 stored continuation route, steps 128 through 140 — 2026-12-05
+
+Starting state: the concrete S-seed route's step-128 tagged call has
+`(tag,payload,continuation,argument;history) = (S,S,Bq,cell;H128)`, where
+`cell=S(Bq)b`, `q=B(BS)`, and the Rust instance has `b=S(Bq)a`.
+
+Lean results:
+
+- `b06NestedTaggedDispatch_archived_seed_step128_to_step136` composes four
+  uniform two-contraction rules. With `argument130=S(Bq)cell`,
+  `argument132=(q cell)argument130`, `continuation134=b argument130`, and
+  `argument136=cell continuation134`, the step-136 readback is
+  `(S,q,continuation134,argument136; H136)`, where
+  `H136=(q argument130)continuation134 :: argument132 :: H128`.
+- `b06NestedTaggedDispatch_step136_to_step138` assumes the stored continuation
+  is `S(Bq)a`. Two contractions read back as
+  `(Bq,a,inner,argument; (q continuation)argument :: H)`.
+- `b06NestedTaggedDispatch_step136_to_step140` composes that rule with the
+  Bq-tag recurrence. In four contractions, the decoded fields become
+  `(q inner,a inner,argument; (q continuation)argument :: H)`.
+
+All three new Lean declarations audit to `[propext, Quot.sound]`. The full
+pinned Lean 4.33.1 module compiled locally with exit code 0; its saved log has
+no errors, `sorryAx`, or `trustCompiler`.
+
+The focused pinned Rust replay executes strict LO reduction and asserts the
+exact raw terms and decoder tuples at steps 130, 132, 134, 136, 138, and 140.
+History lengths are 65 at steps 130--134, 67 at 136, and 68 at 138 and 140.
+The step-128-to-136 segment adds two history entries; the 136-to-138 S-control
+readback adds one computed application; the 138-to-140 Bq recurrence retains
+that history. The revised LaTeX source passed the pinned `.#paper` draft-mode
+build and typeset eight pages; as expected, draft mode emitted no PDF.
+
+This is a finite route for the specified wrapped-payload seed, composed from
+uniform local lemmas. The 136-to-140 rule has an explicit continuation-shape
+assumption. No invariant for every future orbit state, machine semantics,
+conditional instruction, halting observer, or universality result follows.
+
+Reproduction (from the Lemora worktree):
+
+```sh
+nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/lemora-b06-140-lean.log 2>&1'\''
+nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+```
+
+Previous pushed checkpoint: `de0552237589d9ecbe1ba1e725a39e3446ea319b`.
+Next: inspect the step-140 S(Bq)-tag readback for a seed-indexed recurrence
+and state precisely which argument/history shapes it requires.

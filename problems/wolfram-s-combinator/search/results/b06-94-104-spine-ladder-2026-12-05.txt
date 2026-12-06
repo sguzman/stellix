@@ -1,0 +1,51 @@
+# B06 spine ladder through contraction 104 — 2026-12-05
+
+## Exact transitions
+
+The 48-contraction route reaches step 94 in state
+`C(Bq,u,c,b(ac);H94)`, with `u=S(Bq)seed` and `c=S(Bq)b`. The general
+four-contraction theorem `b06NestedTaggedDispatch_Bq_S_Bq_cell_four_contractions`
+combines the Bq recurrence with the stored `S(Bq)b` tag rule. It proves the
+step-98 state
+
+```text
+C(S,q,u c,b(u c);H98)
+H98 = (q c)(u c) :: b(a c) :: (q(a c))(b(a c)) :: H92
+```
+
+The general six-contraction theorem
+`b06NestedTaggedDispatch_S_Bq_seeded_cell_six_contractions` then peels the
+`u=S(Bq)seed` continuation spine. It proves
+
+```text
+C(S,q,u c,b(u c);H98)
+  ->LO^6 C(S,q,seed c,b(seed c);H104)
+H104 = (q c)(seed c) :: b(u c) :: (q(u c))(b(u c)) :: H98
+```
+
+Composing with the step-94 route gives the named 58-contraction endpoint
+`b06NestedTaggedDispatch_archived_seed_fifty_eight_contractions` at step 104.
+The new declarations audit to `[propext, Quot.sound]`.
+
+## Verification
+
+The focused Rust example asserts exact tuples at steps 94, 96, 98, 100, 102,
+and 104. History lengths are 49 at step 94, 51 at step 98, 52 at step 100,
+and 54 at step 104. The run exited 0 in the pinned Nix shell; output is
+`/tmp/lemora-b06-104-rust.log`.
+
+The full B06 Lean module compiled with exit 0 in pinned Lean 4.33.1 and the
+existing Formal Conjectures Lake environment. The audit log is
+`/tmp/lemora-b06-104-lean.log`; it contains no errors, `sorryAx`, or
+`trustCompiler`.
+
+The updated seven-page paper passed pinned LaTeX draft-mode compilation with
+`-halt-on-error`; its log is `/tmp/lemora-b06-104-paper/b06-archive-dispatch.log`.
+
+## Scope and next step
+
+Along this sampled route, the continuation changes from `a c` to `u c` to
+`seed c` as the spine layers are exposed. This suggests a structured descent
+for this route, but does not prove a general bound, termination, or a
+computational simulation. Next inspect the exact spine and successor from
+step 104, preserving the full history update. Frontier 15 remains closed.

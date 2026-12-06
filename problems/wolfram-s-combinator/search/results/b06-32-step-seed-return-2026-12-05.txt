@@ -1,0 +1,54 @@
+B06 concrete S-seed 32-step return — 2026-12-05
+
+Lean source: problems/wolfram-s-combinator/B06ArchiveDispatch.lean
+Declarations added/extended:
+  b06NestedTaggedDispatch_S_control_seed_recurrence
+  b06NestedTaggedDispatch_tower_seed_next_spine
+  b06NestedTaggedDispatch_A_q_eight_contractions
+  b06NestedTaggedDispatch_S_Bq_seed_twenty_four_contractions
+  b06NestedTaggedDispatch_S_Bq_seed_thirty_two_contractions
+
+For q = B(B S), seed = B A q, u = S(B q) seed, and
+nextSeed = S(B q) u, Lean proves the concrete 32-step transition
+
+  C(S,q,B q,u;H) ->LO^32 C(S,q,B q,nextSeed;H32),
+
+where the explicit retained suffix is
+
+  c = seed nextSeed
+  d = u c
+  H22 = (q nextSeed)c :: (q u)nextSeed :: H16
+  H24 = d :: (q c)d :: H22
+  f = (A q)nextSeed
+  g = ((B S)nextSeed)f
+  H32 = (u f) :: (q f)(u f) :: g :: H24.
+
+Here H16 is the exact suffix defined by the preceding 22-step theorem. The
+proof composes the 22-step result, a 2-step exposure of the `B A q` seed
+spine, and four exact two-step recurrences. One generalized recurrence allows
+the decoded payload and the control stored inside `S(B control)seed` to vary
+independently. All new recurrence/composition declarations audit to
+`[propext, Quot.sound]`. The complete pinned B06 module compiled successfully;
+the captured audit contains no errors, `sorryAx`, or `trustCompiler`.
+
+The pinned local Lean command was:
+
+  nix develop .#default -c bash -lc 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/b06-32-lean.log 2>&1'\''
+
+Focused pinned Rust replay:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+The concrete reducer asserts both the 24-step A,q decoded state and the exact
+32-step return with its entire suffix; output includes
+`s_seed_twenty_two_step=true` and `s_seed_thirty_two_step=true`. The B and T0
+rows do not run this longer S-specific composition. The only Rust warnings
+are the pre-existing unused `n` and `frontier_side` in `src/symbolic.rs`.
+The updated B06 LaTeX note compiled in the pinned `.#paper` shell with
+`pdflatex -draftmode -halt-on-error`; no LaTeX errors were emitted.
+
+Scope: this is one route-specific finite return to the `S,q,Bq` parser shape.
+Its seed is fixed to `B A q`; the theorem does not establish that the same
+32-step segment applies to the updated seed, does not prove an infinite orbit,
+does not supply a zero/nonzero reader, and does not simulate a universal
+machine. The universal orbit grammar and observer questions remain open.

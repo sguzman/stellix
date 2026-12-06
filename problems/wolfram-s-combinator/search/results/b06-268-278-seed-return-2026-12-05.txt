@@ -1,0 +1,50 @@
+B06 step-268 to step-278 tower-seed readback
+Date: 2026-12-05
+
+Lean results
+============
+
+`b06NestedTaggedDispatch_step268_to_step272` composes the Bq-tag recurrence
+and stored S(Bq)-cell rule in four contractions. It takes an arbitrary seed,
+cell, argument, and history to the next S-tagged state.
+
+For the concrete seed `T1 q`, `b06NestedTaggedDispatch_step272_to_step274`
+uses the continuation spine `S (T0 q) q tailCell` to expose the `T0 q`
+payload in two contractions. The theorem
+`b06NestedTaggedDispatch_step274_to_step278` composes a two-step q-spine
+readback with the independent-payload S-control stored-seed rule. Its four
+contractions preserve the history suffix.
+
+These compose into the uniform ten-contraction theorem
+`b06NestedTaggedDispatch_step268_to_step278`, for arbitrary tail cell,
+caller argument, and history with the concrete seed `T1 q`. The composite and
+component theorems audit `[propext, Quot.sound]`.
+
+The full `B06ArchiveDispatch.lean` module compiled in the pinned Lean 4.33.1
+environment. The compiler output has no errors, `sorryAx`, or `trustCompiler`.
+The new composite audit is `[propext, Quot.sound]`.
+
+Concrete Rust verification
+==========================
+
+The focused `b06_archive_dispatch` trace asserts exact raw terms and complete
+decoded tuples at steps 242, 244, 250, 256, 262, 268, 270, 272, 274, 276, and
+278. History lengths at the final segment are 127 at step 268, 127 at 270,
+129 at 272, 131 at 274, and 131 at 278. All exact assertions pass.
+
+Command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Exit status: 0.
+
+The updated LaTeX note also builds with the pinned `.#paper` environment and
+`pdflatex -halt-on-error -interaction=nonstopmode`; output is a nine-page PDF
+at `/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
+
+Scope
+=====
+
+This extends one finite selected S-seed route and proves local uniform
+readbacks. It proves no inductive orbit closure, machine semantics, conditional
+instruction, halting observer, or universality. Frontier15 remains closed.

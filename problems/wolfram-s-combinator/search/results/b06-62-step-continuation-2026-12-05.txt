@@ -1,0 +1,54 @@
+B06 updated-seed continuation through contraction 62 — 2026-12-05
+
+The concrete route uses q=B(BS), seed=BAq, u=S(Bq)seed,
+a=S(Bq)u, and b=S(Bq)a. From the previously recorded step-46 state,
+Lean proves a uniform 16-contraction corridor with exact decoded fields and
+full retained history through step 62.
+
+The successive composed theorems are
+`b06NestedTaggedDispatch_archived_seed_ten_contractions`,
+`b06NestedTaggedDispatch_archived_seed_twelve_contractions`,
+`b06NestedTaggedDispatch_archived_seed_fourteen_contractions`, and
+`b06NestedTaggedDispatch_archived_seed_sixteen_contractions`. The first
+extends the eight-step corridor; later steps include the Bq-tag dispatch,
+the stored S(Bq)a-tag dispatch, and the tower-seed spine dispatch. The new
+helper `b06NestedTaggedDispatch_S_Bq_tag_two_contractions` and the composed
+corridor audit to `[propext, Quot.sound]`. The step-56 state decodes to
+`(Bq,seed,b,a(u b); (q(u b))(a(u b)) :: H54)`. Step 58 decodes to
+`(q b,seed b,a(u b); H56)` with the exact unchanged 33-entry suffix. Step 60
+decodes to `(q,seed b,a(seed b); (q b)(seed b) :: a(u b) :: H56)`.
+
+At step 60, the continuation is `seed b = (T_1 q)b`. The existing generic
+`b06NestedTaggedDispatch_tower_seed_next_spine` theorem applies and gives the
+step-62 decoder tuple `(A,q,b; H62)`, where
+`H62 = a(seed b) :: (q(seed b))(a(seed b)) :: H60`. The new sixteen-step
+Lean theorem captures that exact composed route. Rust replays eight strict-LO
+contractions after step 54 and asserts exact decoded states and history at
+steps 56, 58, 60, and 62. The run reports
+`s_seed_sixty_two_step=true`; B and T0 seeds do not use this S-specific
+continuation. Captured output is `/tmp/b06-62-rust.log`.
+
+The full pinned B06 module compiled locally with exit status 0. Its audit log
+`/tmp/b06-62-lean.log` contains the new theorem's `[propext, Quot.sound]`
+audit and no `sorryAx` or `trustCompiler`. This compilation also preserves
+three earlier fixes to stale out-of-scope simp references in existing B06
+readback proofs.
+
+Lean command:
+
+  nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/b06-62-lean.log 2>&1'\''
+
+Rust command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+The updated manuscript passed the pinned build:
+
+  nix develop .#paper -c pdflatex -halt-on-error -output-directory=/tmp/lemora-b06-62-paper problems/wolfram-s-combinator/paper/b06-archive-dispatch.tex
+
+The PDF has seven Letter pages and no logged LaTeX/layout/reference warnings.
+Page 7 was rendered and reviewed; it is readable but sparse, so typography can
+be improved before any publication release. This is a finite route-specific
+extension, not a repeated macro, machine simulation, or universality result.
+Next analyze the step-62 continuation and suffix for a reusable successor
+rule. No Frontier15.

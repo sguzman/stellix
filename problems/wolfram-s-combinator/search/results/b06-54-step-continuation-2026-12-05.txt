@@ -1,0 +1,50 @@
+B06 updated-seed continuation through contraction 54 — 2026-12-05
+
+Starting from the concrete 32-step endpoint
+
+  C(S,q,Bq,a;H32),
+
+where q=B(BS), u=S(Bq)(BAq), and a=S(Bq)u, the generic twelve-step
+S-seed theorem and an exact two-step spine readback give at contraction 46
+
+  C(S,S,Bq,a;H46).
+
+For v=q(Bq)a, w=(q a)v, p=(B S)(B q), c=p a, d=u c, and
+
+  H44 = (q a)c :: u v :: (q v)(u v) :: w :: H32
+  H46 = d :: (q c)d :: H44,
+
+Lean proves the complete 46-step initial-to-state path with the full suffix.
+The archive continuation `p a` has spine `[S,S,Bq,a]`; the next two LO steps
+decode it as `C(S,S,Bq,a;H46)`.
+
+Four further generic two-step rules formalize an eight-step recurrence from
+that shape. Put b=S(Bq)a, e=(q a)b. Then
+
+  C(S,S,Bq,a;H46) ->LO^8
+    C(S,q,u b,a(u b); (q b)(u b) :: e :: H46).
+
+Composing this with the 46-step theorem gives the observed 54-contraction
+state. The full B06 module compiled in the pinned Lean shell. The new
+archive-spine, 46-step, and generic eight-step declarations audit to
+`[propext, Quot.sound]`; there were no errors, `sorryAx`, or `trustCompiler`.
+
+The focused pinned Rust replay asserts the exact decoded states and complete
+history at 44, 46, and 54 contractions. The output reports
+`s_seed_forty_six_step=true` and `s_seed_fifty_four_step=true`. The B and T0
+rows do not run this S-specific path. The only Rust warnings remain unused
+items in `src/symbolic.rs`.
+The updated B06 paper compiled in the pinned `.#paper` shell with
+`pdflatex -draftmode -halt-on-error`; no LaTeX errors were emitted.
+
+Commands are unchanged from `b06-32-step-seed-return-2026-12-05.txt`:
+
+  nix develop .#default -c bash -lc 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake env bash -c '\''export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$LEAN_PATH"; cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; lean -o A01Selector.olean A01Selector.lean && lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/b06-54-lean.log 2>&1'\''
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+Scope: the Lean result is a finite segment plus a general local eight-step
+rule. The composed state at step 54 does not itself prove that the next
+segment repeats from its new payload/continuation, nor a computation model,
+halting observer, or universality. The exact data-bearing history and
+successor closure remain open.

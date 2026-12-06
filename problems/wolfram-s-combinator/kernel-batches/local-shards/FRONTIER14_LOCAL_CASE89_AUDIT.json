@@ -1,0 +1,30 @@
+{
+  "frontier": 14,
+  "previousIndividualProtectionCount": 117,
+  "newProtectionCount": 1,
+  "individualProtectionCount": 118,
+  "residualCount": 183,
+  "remainingProtectionCount": 65,
+  "newTheorem": "Lemora.PureS.f14BacklogCase89_protected",
+  "entryTheorem": "Lemora.PureS.f14BacklogCase89_entry",
+  "certificate": "Lemora.PureS.f14BacklogMachine11Certificate",
+  "certificateRootLemma": "Lemora.PureS.f14BacklogMachine11Root",
+  "certificateRootRows": {
+    "first": 0,
+    "last": 48,
+    "rowCasesPerLemma": 2401,
+    "axioms": ["propext", "Classical.choice", "Quot.sound"]
+  },
+  "axiomAudits": {
+    "certificate": ["propext", "Classical.choice", "Quot.sound"],
+    "entry": [],
+    "protection": ["propext", "Classical.choice", "Quot.sound"]
+  },
+  "forbiddenAxioms": [],
+  "leanVersion": "4.33.1",
+  "execution": "local Nix development shell; no CI",
+  "source": "Frontier14Machine11Case89.lean.txt",
+  "sourceSha256": "1d9fa5ffa494e49a87d773d7a81c6a668f44697ad34327146d2d2c1e50badd94",
+  "sampledPeakRssKiB": 13877076,
+  "scopeNote": "One exact residual protection proof is verified. This does not verify all 183 residuals or the remaining 65 proofs."
+}

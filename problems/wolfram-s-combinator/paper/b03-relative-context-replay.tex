@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\newcommand{\app}{\mathbin{\cdot}}
+\newcommand{\Cell}{\operatorname{Cell}}
+\newcommand{\Args}{\operatorname{Args}}
+\title{A Replay Obstruction for Relative Queue Tags in Pure S}
+\author{Research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.}
+This note isolates one failed adapter in the intrinsic cyclic-tag-system
+campaign. It does not establish non-universality of pure $S$.
+Applications associate to the left, and the only reduction rule is
+\[
+  S\app x\app y\app z \longrightarrow x\app z\app(y\app z).
+\]
+Write $\Cell(t,u)=S\app t\app u$ and let
+\[
+  \Args(v;[a_1,\ldots,a_n])=(((v\app a_1)\app a_2)\cdots)\app a_n.
+\]
+Reduction is strict leftmost-outermost (LO).
+
+\begin{theorem}[Relative-context replay]
+For arbitrary terms $a,b,d,s$, lists $P,Q$, and
+$y=\Cell(a,b)\app s$, there is a finite LO reduction
+\[
+ \Args(\Cell(\Args(y;P),d)\app s;Q)
+ \longrightarrow_{\!\mathrm{LO}}^*
+ \Args(a\app s\app(b\app s);\;P\mathbin{+!!+}[s,d\app s]\mathbin{+!!+}Q).
+\]
+\end{theorem}
+
+\begin{proof}
+First contract the new queue cell:
+\[
+ \Cell(\Args(y;P),d)\app s
+ \longrightarrow_{\!\mathrm{LO}}
+ \Args(y;P)\app s\app(d\app s).
+\]
+The old cell $y=\Cell(a,b)\app s$ is now the head redex, even with the
+argument lists $P$, $[s,d\app s]$, and $Q$ attached. Contracting it yields
+$a\app s\app(b\app s)$ with those arguments retained in order. The Lean
+proof formalizes both contractions under arbitrary suffixes and composes
+them.
+\end{proof}
+
+\paragraph{Application to the candidate suffix.}
+In the B03 candidate, set $Y=\Cell(\text{oldTag},\text{oldTail})\app s$.
+Its three positive-branch suffix terms are
+\[
+  Yp,\qquad Yp(B(Yp))r,\qquad Yprq,
+\]
+for terms $p,q,r$. Each is $\Args(Y;P)$ for a finite argument list.
+The theorem therefore shows that using any of these terms directly as a new
+cell's tag replays the old cell's head tag before the new-tail arguments.
+They are not independent cyclic-tag appendants under this interface.
+
+Lean 4.33.1 checks the general theorem in `A01Selector.lean`; its axiom audit
+is `[propext, Quot.sound]`. A Rust exact-syntax trace checks all three
+contexts for both tower tags $T_0,T_1$. These checks establish only the stated
+adapter obstruction. A decoder that interprets context structure differently,
+another queue representation, and other tag encodings remain open.
+
+\end{document}

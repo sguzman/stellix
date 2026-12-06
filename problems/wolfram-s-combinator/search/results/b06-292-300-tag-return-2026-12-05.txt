@@ -1,0 +1,47 @@
+B06 step-292 to step-300 tag return
+Date: 2026-12-05
+
+Lean results
+============
+
+`b06NestedTaggedDispatch_step292_to_step296` proves four strict-LO steps from
+the step-292 call to `C(S,S,Bq,tailCell;H_296)`. The first two-step tag split
+adds `((q tailCell) continuation292)` and the old argument to history; the
+second adds `cell continuation292` and
+`(q continuation292)(cell continuation292)`. Thus four exact history terms
+are retained across this macro.
+
+`b06NestedTaggedDispatch_step296_to_step300` proves four more steps to
+`C(Bq,cell,(S(Bq))tailCell,(q tailCell)((S(Bq))tailCell);H_296)`, with no
+history change. The composite `b06NestedTaggedDispatch_step278_to_step300`
+is uniform in the stored cell, caller argument, and input history, and proves
+22 strict-LO contractions. The pinned Lean 4.33.1 full-module compilation
+succeeds. Each new theorem audits `[propext, Quot.sound]`; no `sorryAx` or
+`trustCompiler` appears.
+
+Rust replay
+===========
+
+The focused replay asserts exact raw terms and complete decoded tuples at
+steps 294, 296, 298, and 300. All assertions pass. History lengths are 138 at
+294 and 140 at 296, 298, and 300.
+
+Command:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only --b06-step210-successor-trace
+
+Exit status: 0.
+
+Paper
+=====
+
+The updated LaTeX note builds in pinned `.#paper` with
+`pdflatex -halt-on-error -interaction=nonstopmode`; output is a nine-page PDF
+at `/tmp/lemora-b06-paper/b06-archive-dispatch.pdf`.
+
+Scope
+=====
+
+This is a finite selected-route extension with uniform local readback rules.
+It does not prove inductive orbit closure, machine semantics, an instruction
+system, or computational universality. Frontier15 remains closed.

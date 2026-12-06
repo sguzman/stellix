@@ -1,0 +1,31 @@
+B06 canonical stored-cell ladder maps
+Date: 2026-12-05
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+The common-prefix results are now constructive. The functions
+`b06CellLadderRunData_generated_prefix` and
+`b06BqCellLadderRunData_generated_prefix` define each generated archive prefix
+as the corresponding ladder output when its caller history is empty.
+`*_eq_generated_prefix_append_history` proves that for every caller history,
+the ladder output is exactly this canonical prefix followed by that history.
+`*_argument_independent` proves that the returned argument is the same for any
+two histories, when the initial argument and depth are fixed.
+
+The four prefix declarations audit `[propext]`; the two returned-argument
+declarations depend on no axioms. The pinned Lean 4.33.1 full B06 module
+compiled with exit status 0. Log: `/tmp/lemora-b06-canonical-prefix-lean.log`.
+It contains no `sorryAx`, `admit`, `Lean.ofReduceBool`, or
+`Lean.trustCompiler`.
+
+Scope: these are exact canonical maps for the recursive cell-ladder data
+functions. They show that those subroutines append a precomputed prefix and
+advance their argument without consulting the earlier history. They do not
+yet provide a canonical map for the finite routes around the ladders in the
+whole B06 macro, nor a branch on old archive contents. Next compose the maps
+through those routes and isolate any dependence on the initial history.
+No machine simulation or universality claim; no Frontier15 enumeration.
+
+The updated `paper/b06-archive-dispatch.tex` compiled in the pinned `.#paper`
+shell to a ten-page, 273,321-byte PDF under `/tmp/lemora-b06-append-only-paper`.
+The LaTeX log has no overfull/underfull box warnings.

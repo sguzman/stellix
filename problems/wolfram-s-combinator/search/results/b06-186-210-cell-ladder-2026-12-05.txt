@@ -1,0 +1,80 @@
+B06 S-seed cell-ladder readback: contractions 186 through 210
+Date: 2026-12-05
+
+Generic Lean rule
+=================
+
+`b06NestedTaggedDispatch_S_Bq_cell_ladder_six_contractions` proves, for
+arbitrary `q`, `cell`, `tailCell`, `argument`, and `history`, that with
+
+  cellTag       = S(Bq) cell
+  tail          = S(Bq) tailCell
+  continuation  = cellTag tail
+  continuedCell = cell tail
+  argumentNext  = tailCell continuedCell
+
+the B06 call state
+
+  C(S,q,continuation,argument;history)
+
+reaches in exactly six strict leftmost-outermost contractions
+
+  C(S,q,continuedCell,argumentNext;historyNext),
+
+where
+
+  firstHistory = (q continuation argument) :: history
+  historyNext  = (q tail continuedCell) :: argument :: firstHistory.
+
+Thus exactly three terms are prepended. The Lean audit is
+`[propext, Quot.sound]`.
+
+Concrete replay
+===============
+
+Starting at the exact step-186 term from
+`b06NestedTaggedDispatch_step170_to_step186`, the Rust replay holds
+`tail=c178=S(Bq)t` fixed and successively uses
+
+  c94 -> b_term -> arg16 -> u -> seed,
+
+with `tailCell=t` and `t=S(Bq)c94`. It checks exact raw terms and decoded
+fields after each six contractions:
+
+  endpoint 192: history length 92
+  endpoint 198: history length 95
+  endpoint 204: history length 98
+  endpoint 210: history length 101
+
+The starting step-186 history has length 89. The Rust code asserts the full
+decoder tuple and reconstructed raw B06 term at all four endpoints. The
+composition from 186 through 210 is empirical Rust evidence; no single Lean
+theorem composes those four applications. A separate Lean 24-contraction
+theorem now covers the next segment, from 210 through 234.
+
+Verification
+============
+
+Pinned Lean 4.33.1 full-module command (exit 0):
+
+  nix develop -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" /home/sguzman/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/lemora-b06-210-lean.log 2>&1'
+
+The full output is `/tmp/lemora-b06-210-lean.log`. The axiom line for the
+generic ladder theorem lists only `propext` and `Quot.sound`; the module output
+contains no `sorryAx` or `trustCompiler`.
+
+Focused Rust command (exit 0):
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+The output is `/tmp/lemora-b06-210-probe.log`. The four ladder endpoints
+reported all four field comparisons as true and histories 92, 95, 98, 101.
+
+Scope
+=====
+
+This is a finite route plus a uniform local six-step macro. It proves no
+inductive orbit closure, machine instruction, halting observer, or
+universality. The next local question is whether the exact step-210
+continuation/cell admits another reusable successor macro or gives a precise
+closure obstruction. Do not resume leaf-count enumeration.

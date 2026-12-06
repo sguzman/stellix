@@ -1,0 +1,30 @@
+B06 exact route from the matched step-278 family through step 364
+Date: 2026-12-05
+
+Formal theorem:
+`b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234` in
+`../B06ArchiveDispatch.lean`.
+
+For `q = B(BS)`, seed `T_1 q`, and `N_0(c)=c`,
+`N_(n+1)(c)=S(Bq)N_n(c)`, the theorem starts from the exact step-278
+stored-cell/tag family with `cell=N_n(T_1 q)` and proves a strict-leftmost-
+outermost path of exactly `6*n+56` contractions into the step-234 frame.
+The theorem states the ordered retained history in full, is uniform in the
+incoming argument and history, and audits to `[propext, Quot.sound]`.
+
+At `n=5`, the route has 86 contractions: 32 contractions from step 278 to
+step 310, followed by the five-layer S-cell return in 54 contractions, ending
+at step 364. Rust's existing exact raw-term and decoded-state checks match
+steps 312, 314, 316, 340, 348, and 364; see
+`b06-finite-cell-ladder-n-and-step316-2026-12-05.txt`. The bounded continuation
+from that same step-364 endpoint through step 452 is recorded in
+`b06-step364-tail-to-452-2026-12-05.txt`.
+
+Pinned verification command used for the full Lean module:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && export LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:$lake_path" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'
+
+The command exited 0. `#print axioms` reports `[propext, Quot.sound]` for
+the new theorem; the captured output contains no Lean errors, `sorryAx`, or
+`trustCompiler`. The proof establishes a parameterized finite route only; it
+does not establish closure from step 234 back to the starting step-278 family.

@@ -1,0 +1,1434 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.4in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\linespread{0.8}
+\newtheorem{theorem}{Theorem}
+\title{An Archived Tower Increment and a Pure-$S$ Dispatch Macro}
+\author{Lemora research note}
+\date{5 December 2026}
+\begin{document}
+\fontsize{9}{9.7}\selectfont
+\maketitle
+
+\begin{abstract}
+We formalize a pure-$S$ tower increment whose normal-form frame retains both
+adjacent values, then compose it with a tower discriminator to route zero and
+positive cases to a shared continuation. This is a scoped selected-path macro,
+not a machine or a universality proof.
+\end{abstract}
+
+Write $B=SS$, $T_0=SBB$, and $T_{n+1}=BT_n$. A direct root contraction gives
+\[
+  SSBT_n \;\longrightarrow_S\; (ST_n)(BT_n)=ST_nT_{n+1}.
+\]
+The output has left-spine arity two and is a normal form. Lean proves this for
+every $n$; Rust checks exact trees for $0\le n\le32$.
+
+Apply the frame to $Sx$ and let $Y_j=T_j(Sx)$. Its first contraction is
+\[
+  (ST_nT_{n+1})(Sx)\longrightarrow_S T_n(Sx)Y_{n+1}.
+\]
+The A02 discriminator supplies the remaining trace. For $n=k+1>0$, set
+$p=T_k(Sx)Y_{k+2}$. Four leftmost-outermost contractions yield
+\[
+  (ST_{k+1}T_{k+2})(Sx)\longrightarrow_{\mathrm{LO}}^4
+  x\,p\,(Y_{k+2}p).
+\]
+For $n=0$, put $q=(Sx)(B(Sx))Y_1$. Six contractions yield
+\[
+  (ST_0T_1)(Sx)\longrightarrow_{\mathrm{LO}}^6
+  Y_1\,q\,((Sx)Y_1q).
+\]
+The zero residual is itself a positive-dispatch input with an explicit
+trailing suffix. Three additional contractions give
+\[
+  Y_1q((Sx)Y_1q)\longrightarrow_{\mathrm{LO}}^3
+  x\,p_0\,(q p_0)\,w,
+\qquad p_0=T_0(Sx)q,\quad w=(Sx)Y_1q.
+\]
+Thus both branches expose the same supplied continuation $x$; their payloads
+differ, and the zero path retains the suffix $w$. Lean formalizes these paths
+for arbitrary $x$ and all positive tower levels. Rust independently matches
+the exact residuals for levels zero through eight.
+
+For a continuation frame $F_m=ST_mT_{m+1}$, one native contraction opens a
+second active pair. The positive relay keeps its recursive argument; the
+zero relay keeps $q p_0$ and suffix $w$. Lean proves both relays; Rust checks
+32 positive and four zero cases with a passive register marker.
+
+The positive and zero callback families are syntactically disjoint: their
+spine arguments are respectively \texttt{spineArgs(x) ++ [p, Y p]} and
+\texttt{spineArgs(x) ++ [p0, q p0, w]}, with relative arities two and three.
+Lean proves these exact list identities; this does not classify arbitrary
+reachable terms.
+
+The strict-LO paths preserve arbitrary suffixes, and Rust checks a passive
+register marker. Alternate reductions and repeated machine transitions remain
+uncovered.
+
+For $P_{k,q}=T_k(SF_q)a$, Lean proves six-step positive-index and eleven-step
+zero-outer decrements, retaining three and four history terms. Rust matches
+12 positive and four zero cases. This restricted countdown is not a closed
+loop.
+
+For a zero payload seeded by another frame, Lean proves an eight-step handoff
+and 4/9-step relays, returning in 12/17 steps with retained history; Rust
+matches 64 handoffs and follow-ups. These are selected paths, not a grammar.
+
+Starting from the positive relay output $\mathrm{archiveActive}(q,F_0)$,
+another eight selected contractions expose a zero-iterator residual. For
+$P=T_{q+1}F_0$, $z=T_1P$, and $u=\mathrm{towerZeroIteratorTail}(P,z)$, its
+core is $(z u)(P z u)$, with predecessor $T_{q-1}F_0P$ retained. This core
+has five left-spine arguments, whereas every archived frame has two; Lean
+proves it cannot immediately re-enter that frame family. Rust matches levels
+1--9 with the passive marker retained. This only blocks the present frame
+decoder, not alternative encodings or later returns.
+
+For $P=T_{q+1}F_0$, two endpoint shifts expose $BP$ in 20 LO steps while
+retaining eight history terms; Lean proves this for every level and suffix,
+and Rust matches four levels. The $Z(BP)$ endpoint then reaches
+$R M ((P R)M)E$ in four steps, with the same Lean audit and four Rust cases.
+A 128-step level-zero LO continuation grows from 1,876 to 9,518 leaves and
+spine arity 16 to 66, keeping its marker once; all redexes stay on the left
+spine, no sampled state repeats, and the 250,000-leaf cap is not reached. Similar
+four-step size patterns have changing operands, so no recurrence is known.
+
+The same trace exposes a generic queue-cell interface. Put $X=BQ$, $Y=T_1X$,
+and $Z=T_0Xc$. For arbitrary cell $c$ and trailing suffix $\sigma$, Lean
+proves the six-step path $SSXYc\sigma\to_{LO}^6 cZ(QcZ)(XYc)\sigma$,
+audited to \texttt{[propext, Quot.sound]}. The suffix is preserved and the
+cell becomes the head of the residual, where its term structure affects the
+next selected path. Rust replays this equation for an inert variable and the
+closed cells $S$, $B$, $T_0$, $T_1$, and an archive frame; their 64-step
+continuations have distinct redex paths and spine profiles. This is a
+candidate dispatch interface, not a closed transition table or universality
+proof.
+
+Lean also checks the next contractions for cells $S$ and $B$: after the
+common prefix, $S$ takes one further contraction and $B$ takes two, with the
+external suffix retained. A bounded closure probe tests the canonical inputs
+$D(Q,c)=SS(BQ)(T_1(BQ))c$ for $Q,c\in\{S,B,T_0,T_1\}$. None of the 16
+inputs returns within 64 further strict-LO steps, after the common prefix,
+to the same dispatcher spine with arbitrary $Q$, cell, and trailing suffix.
+The structural parser has positive controls for all 16 constructors and an
+arbitrary suffix. This rejects only this dispatcher spine along those paths;
+it does not exclude other configuration grammars.
+
+A derived family does close as a unary countdown. For arbitrary $Q$, put
+$X=BQ$, $Y=T_1X$, $A=BX$, and $C_j=T_jAY$. Lean proves
+$SSXYC_{k+1}\sigma\to_{LO}^6 C_{k+1}ZWV\sigma\to_{LO}^2
+SSXYC_kZWV\sigma$, where $Z=T_0XC_{k+1}$,
+$W=QC_{k+1}Z$, and $V=XYC_{k+1}$. Thus the dispatcher parameters persist,
+the cell index drops by one, and three history terms are prepended. An
+induction composes the countdown to $C_0$ with arbitrary suffix. Both Lean
+theorems audit to \texttt{[propext, Quot.sound]}. Rust matches 54 single-step
+instances and 45 exact successive transitions for $Q=BT_n$, $0\le n\le8$,
+with the history and an external suffix preserved. In those nine bounded
+traces, $C_0$ does not re-enter the dispatcher spine within 64 additional
+strict-LO contractions and a 250,000-leaf cap. Zero-cell separation remains
+experimental; the countdown is not yet a complete machine.
+
+For $C_0$, 15 LO steps give $SSXYC_0\sigma\to E R (Q E R)GZWV\sigma$,
+where $E=(A(BA))Y$, $R=T_0XE$, and $G=(AY)E$. Lean proves the 7- and
+15-step equations for arbitrary $Q,\sigma$ (audit
+\texttt{[propext, Quot.sound]}); Rust matches six controls. One 16-step
+$Q=BT_0$ sample grows 261 to 664 leaves on the left spine without a readout;
+it proves no divergence.
+
+One more LO step unfolds $B X (B A)$ inside $E$ to $S (B A) (X (B A))$,
+preserving $QER$, archive terms, and suffix. Lean proves it for arbitrary
+$Q,\sigma$; Rust finds 15 common redex addresses across 13 bounded controls
+before divergence at step 16. No readout is shown.
+
+A hypothesis-directed extension compares controls $Q=Sx_1\cdots x_k$ for
+$k=0,1,2,3,4$, with each $x_i\in\{S,B,T_0,T_1,v\}$. Across 781 bounded cases,
+the next 16 redex addresses agree within each arity class. Against $Q=S$,
+the first 15 addresses agree for all classes, and the final address has depth
+$13+k$. This is metadata of strict-LO selection, not an output carried by the
+term. The general pattern and any term-level decoder remain unproved.
+
+To challenge the restricted S-rooted grammar, a second probe tests all 3,405
+ordered application trees with one to four terminal grammar atoms from
+$\{S,B,T_0,T_1,v\}$ as $Q$, where $v$ is an inert open-term marker and the
+closed pure-$S$ subfamily is included. Every trace shares at least 15 of the next 16
+strict-LO redex addresses with $Q=S$; the first observed split is at the
+16th address for $Q=B$, where the paths are $L^{13}$ and $L^{14}$. The largest
+reduct contains 2,299 expanded syntax leaves. Locally, $B E R$ contracts,
+whereas $S E R$ has only two arguments and is not a root redex. More generally,
+\texttt{archiveQueue\_control\_call\_s\_spine\_step} proves that an S-headed $Q$ with at
+least one stored spine argument yields a leftmost contraction inside $QER$
+(audit $[\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}]$).
+This concerns the isolated call. In the observed $Q=B$ split, the selected
+redex has argument leaf counts $(1,8,11)$ and is not the original $B E R$
+call. The selected redex is exactly $B(BA)Y$. A parallel leaf-origin replay
+checks every one of the 32 steps against ordinary strict LO: addresses agree
+and erasing tags recovers the same tree. Its 21 leaves have 19 distinct input
+origins: 18 are in nine initial copies of $Q=B$, and one is the $Y$-constructor
+leaf. One of those $Q$ copies is duplicated, repeating its two leaves. This is
+a finite provenance account, not a Lean theorem or a general transition rule.
+The full split state has spine arity 17, with $S,BA,Y$ as the first three
+arguments and fourteen trailing history/suffix terms. Their leaf counts are
+$(30,53,38,32,57,40,34,61,42,31,55,37,5,1)$.
+For $Q=S$, exact-subtree matching finds 44 occurrences of $Q$ and two each of
+$A$ and $Y$, but these overlapping matches do not track ancestry. Neither the
+bounded trace nor the isolated-call lemma proves a term-level observer or
+universality.
+
+For the fixed control $Q=B$, Lean now formalizes the 15 strict-LO contractions
+after the zero-cell handoff, uniformly over every caller suffix. The endpoint
+is the exact redex $B(BA)Y$, with generated history and the original suffix
+retained. Its axiom audit is $[\mathrm{propext},\mathrm{Quot.sound}]$ and
+contains no \texttt{sorryAx}. This is a fixed-control trace; the arbitrary-$Q$
+macro and any decoded transition remain open.
+
+For arbitrary $Q$, Lean proves the first five, six, seven, ten, and fifteen
+contractions after the same handoff, uniformly retaining every suffix term.
+At step six the residual exposes $Q$ as $S\,u\,(Q\,u)\,v_1$. At step fifteen
+the term is headed by $Q(BA)Y$, followed by $v_2$ and $Q(BA)Y\,v_2$, then
+the accumulated history. Each theorem audits to
+$[\mathrm{propext},\mathrm{Quot.sound}]$ with no \texttt{sorryAx}. This is a
+quantified selected-path prefix. The next redex still depends on the spine of
+$Q$; no machine transition, fixed readout, or universality follows.
+
+The local spine step is now stated explicitly. Given the first three
+arguments in the concatenation of a control's stored spine and its incoming
+arguments, Lean identifies the exact next reduct and retained suffix. The
+explicit theorems audit to $[\mathrm{propext},\mathrm{Quot.sound}]$, without
+$\mathrm{Classical.choice}$. This exposes a deterministic one-step schema;
+instantiating it into a repeated machine transition remains open. Exact cases
+for zero, one, and two stored arguments show how those operands are drawn from
+the incoming list. The theorem
+\texttt{archiveQueue\_control\_post\_handoff\_fifteen\_exact\_next\_lo}
+composes the explicit split with the arbitrary-control 15-step prefix and
+proves the exact 16-step endpoint. Its audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$, without
+$\mathrm{Classical.choice}$; specializing its split to the three small
+control arities remains the next step. A cached Rust replay asserts the exact
+endpoint spine, selected redex operands, and retained contractum suffix for
+781 controls with leading S arity zero through four, over the terminal set
+$\{S,B,T_0,T_1,v\}$. The largest term has 2,352 leaves under a 250,000 cap.
+This finite replay confirms the formulas on that sample; it does not establish
+a recurrence or readout.
+
+No closed repeated configuration grammar or sound/reflection decoder is
+shown. Retained-history redexes, the outer-zero payload boundary, and behavior
+for other seeds remain open. This note makes no universality or novelty claim.
+
+For $q_i=ST_iT_1$, bounded Rust traces after the 32-step dispatch prefix
+return to the same queue-dispatch parser. The first returned control is
+$q'=B(Bq_i)$, with cell $X'A'Y'$, where $X'=Bq'$, $A'=BX'$, and
+$Y'=T_1X'$. Exact tree assertions check all $i=0,\ldots,8$ and the sampled
+indices $16,32,40,48,56,64$. The first-return delay $8i+3$ was observed
+through $i=32$ and at the four larger samples; this is not an all-index
+theorem. At later parsed returns, sampled paths either retain $q$ or replace
+it by $Bq$ and rebuild the same cell. In the $i=0,1,8,16$ samples, q-changing
+return positions after the initial return are $4,9,15,22$; at $i=32$ the
+250,000-leaf cap is reached after 23 returns. A separate 15-input screen with
+controls $ST_iT_j$, $i=0,\ldots,4$, $j=2,\ldots,4$, finds no return to this
+parser within 512 additional contractions; this is only a bounded,
+grammar-dependent negative result. No counter semantics, zero test, closed
+machine, or universality follows from these experiments.
+
+The search start is kernel-formalized: for any two stored control arguments
+and any suffix, Lean composes the handoff, the next contraction, and the
+arity-specific endpoint into 32 exact strict-LO contractions. The theorem
+audits to $[\mathrm{propext},\mathrm{Quot.sound}]$. It proves the experiment's
+starting point, not the later first-return formula.
+
+The q-preserving part of the observed orbit is covered by a stronger generic
+Lean lemma. Replacing the fixed tower base by any term $u$, the queue cell
+$B^{k+1}u,A,Y$ decrements to $B^ku,A,Y$ in eight exact strict-LO steps,
+retaining the three generated history terms. Induction composes the countdown
+for every index and suffix. At the observed first return, $q_0=ST_iT_1$, the
+outer control is $B^2q_0$ and the cell is $B^3q_0,A,Y$; Lean proves that
+this cell drains to $q_0 A Y$ while q stays fixed.
+
+The preceding bounded Rust experiment was recorded before the terminal-stage
+induction was formalized. Its cases remain useful regression evidence: for
+$i=0,\ldots,32$ and outer B-depth 2, Rust finds the first return from the cell
+$q_0 A Y$ after $8i+10$ contractions, with q changed to $Bq$ and the active
+cell rebuilt. For $i\le8$ the exact-tree test also covers outer depths 3 and
+4, for 51 cases in total. The full selected-address traces at $i=0,1$ (10 and
+18 steps) are on the left spine. The maximum state in this earlier matrix is
+43,257 leaves. The all-index Lean theorem below supersedes the former
+bounded-only status; neither result gives a zero/nonzero machine instruction
+or a universal machine.
+
+A targeted trace comparison suggests the right induction must retain a
+growing history. After canonicalizing control, cell, and adjacent tower
+terms, the states after $6+8i$ contractions for $i=2,\ldots,8$ have a fixed
+seven-argument spine prefix and six-argument suffix. Between them, each layer
+adds a triple. The tested triple for $i\to i+1$ is
+$C_i=T_i a(T_1a)$, $z_i=T_0aC_i$, $w_i=xC_iz_i$, and
+$v_i=x(T_1a)C_i$. Rust asserts this finite schema; no Lean theorem yet
+connects the terminal traces to it, and the earlier fixed-state abstraction
+already fails at $i=1$.
+
+\paragraph{All-index terminal return path.}
+The terminal trace now has an all-index Lean path theorem. For arbitrary
+control $q$, let $x=Bq$, $a=Bx$, $y=T_1x$, and
+$Q_i=ST_iT_1$. Begin at the dispatcher
+\[
+  D(q,c;\sigma)=SS\,(Bq)\,(T_1(Bq))\,c\,\sigma
+\]
+with $c=Q_i a y$. Seven strict-LO steps expose
+$T_i a(T_1a)$; each positive layer then lowers this cell to
+$T_k a(T_1a)$ in eight steps and prepends its three retained history terms.
+After reaching the zero cell $T_0a(T_1a)$, three more steps return to the
+dispatcher with control $x=Bq$ and cell
+\[
+  C'=a(Ba)(T_1a).
+\]
+The full Lean endpoint retains the generated records in order, followed by
+$y$, the prior dispatch records, and the arbitrary suffix. The proof
+constructs the route in $7+8i+3$ contractions. Rust independently checks the
+complete endpoint (including every retained argument) and the observed
+$8i+10$ first-return delay for $i=0,\ldots,32$, with outer B-prefix depths
+2--4 for $i\le8$. The generic arbitrary-base countdown composes with this
+terminal return to give a repeatable cycle. For every $i,m\ge0$, the canonical
+dispatcher with control $B^m(ST_iT_1)$ reaches the same dispatcher shape with
+control $B^{m+1}(ST_iT_1)$. Induction proves any finite number of cycles,
+retaining every countdown record, terminal history term, prior dispatcher
+record, and caller suffix in exact order. The control gains exactly two S
+leaves per cycle. These Lean theorems audit to
+$[\mathrm{propext},\mathrm{Quot.sound}]$.
+
+Rust continues the trace for 512 further LO steps after the first terminal
+return, for each $i=0,\ldots,8$. It checks 46 subsequent control increments
+and complete canonical-cell resets. The exact count is now formalized: a
+cycle starting at B-depth $m$ takes $8m+8i+18$ contractions, from eight steps
+per drained B-layer and the $8i+10$ terminal return. Therefore $n$ cycles
+take
+\[
+  \sum_{j=0}^{n-1}(8(m+j)+8i+18)
+    =4n^2+(8m+8i+14)n.
+\]
+The Lean theorem retains the exact history and arbitrary suffix throughout.
+The Rust trace starts at depth $m=3$, so its observed formula
+$4n^2+(38+8i)n$ is the corresponding instance; all 46 observed returns
+agree. The result is a repeatable growing counter-like orbit with retained
+garbage, not a contrasting branch, machine instruction, or universality
+result.
+
+\paragraph{Positive terminal decrement.}
+There is now a separate kernel-verified positive terminal decrement. Let
+$a=Bx$, $C_k=T_k a(T_1a)$, and
+\[
+  M_{k,x}(\sigma)=S\,C_k\,(xC_k)\,(T_0a\,C_k)\,(x(T_1a)C_k)\,\sigma,
+\]
+where $\sigma$ is any finite left-associated argument suffix. Define the
+three-term history block
+\[
+  H_{k,x}=\bigl[T_0a\,C_k,\;xC_k(T_0a\,C_k),\;x(T_1a)C_k\bigr].
+\]
+Lean proves, for every $k\ge0$, $x$, and suffix $\sigma$,
+\[
+  M_{k+1,x}(\sigma)\longrightarrow_{\mathrm{LO}}^8
+  M_{k,x}(H_{k+1,x}\mathbin{++}\sigma).
+\]
+The proof factors the eight contractions as one outer $S$ expansion, the
+four-step cell expansion, a two-step tower iterator peel, and one $S$
+contraction of the $Bx$ payload. The positive decrement is thus proved
+uniformly, with the generated history and arbitrary suffix retained; its
+Lean axiom audit is $[\mathrm{propext},\mathrm{Quot.sound}]$. The convention
+$a=Bx$ is essential to this theorem as stated: an earlier empirical test with
+unrelated $a,x$ failed. This result does not supply the zero-boundary
+transition, a decoded branch, a closed machine, or universality.
+
+At the zero boundary, put $C_0=T_0a(T_1a)$ and
+$U=a(Ba)(T_1a)$. Six selected LO contractions give
+\[
+\begin{aligned}
+  M_{0,x}(\sigma)&\longrightarrow_{\mathrm{LO}}^6
+  (T_1a\,U)(a(T_1a)U)\,(T_0aC_0)\,(xC_0(T_0aC_0))\\
+  &\qquad (x(T_1a)C_0)\,\sigma.
+\end{aligned}
+\]
+The leading positive tower invocation consumes two more contractions:
+\[
+  (T_1a\,U)(a(T_1a)U)\,\rho
+  \longrightarrow_{\mathrm{LO}}^2
+  (aU)(T_0aU)(a(T_1a)U)\,\rho,
+\]
+where $\rho$ is the three-term history followed by the arbitrary caller
+suffix. Lean proves both paths for every $x$ and suffix; each audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. Rust checks the exact eight-step
+endpoint in four bounded payload/suffix cases. For an inert-variable payload,
+the next 128 redex addresses and leaf increments are invariant under these
+three tested suffix lengths, with one left turn prefixed per added argument.
+A tested S-headed payload has a different trace profile. These finite traces
+do not prove divergence, a readout, or a closed transition system.
+
+For a separate bounded probe, Rust contracts each of the 75 redexes in the
+eight-item retained-history suffix of one level-zero endpoint and follows
+leftmost-outermost reduction for 32 steps. Lean now formalizes the first sixteen
+resumed steps for the two item-0 alternatives that changed the measured
+root-spine component. At resumed step 9 the relayed payload is active; step 10
+forms a call to the stored frame $F_0=ST_0T_1$, and step 11 contracts that
+frame. Writing $x$ for the probe's first argument and $n=Bx$, step 12
+contracts the $T_0n$ prefix of that call, exposing
+$(Bn)(Bn)(T_1n)$ before its saved arguments. Step 13 contracts the exposed
+$SSn(Bn)$ prefix, and step 14 contracts the resulting three-argument S call.
+Steps 15 and 16 continue the opened tower prefix. Lean proves the two fork
+outputs remain syntactically distinct after step 16.
+The finite 32-step scan above used a passive hole. We then replaced it by the
+closed normal-form suffix $SSS$ and rechecked these two exact alternatives.
+The resulting level-zero baseline is closed and has 1,878 leaves. Each
+history contraction is a legal contextual S step; the two closed fork terms
+then have the same respective 16-step strict-LO continuations. Both final
+terms are closed, syntactically distinct, and have 2,603 leaves. Lean proves
+closedness preservation along the LO paths and audits the paths to
+$[\mathrm{propext},\mathrm{Quot.sound}]$; the initial fork steps and final
+distinctness proof are axiom-free. An independent pinned Rust replay confirms
+the addresses, closedness, distinctness, and leaf counts. This is a finite
+closed-term divergence witness for these two choices, not a fixed regular
+observer, event detector, or universality result.
+The 75-redex scan was then rerun on this closed baseline across all eight
+history arguments. Every forced alternative stayed closed and completed 32
+LO steps; none changed the first resumed redex $L^{13}$ or stopped early. The
+largest sampled term had 3,635 leaves. Only the same two history-item-0
+alternatives changed root-spine component 6 after their first resumed step,
+from 44 to 56 leaves. This larger but still bounded scan concerns this
+particular endpoint, not all redexes in all reachable terms.
+We also tested two fixed two-state bottom-up observers. Odd leaf count assigns
+$S$ state $1$ and combines application children by XOR; odd left-spine depth
+assigns a leaf state $0$ and toggles the left child's state at each
+application. Lean proves the first rejects the baseline and accepts both
+16-step outputs, while the second rejects all three; neither separates the
+fork endpoints. Across all 109 redex alternatives in the closed baseline,
+both predicates became true by the first resumed LO step: leaf parity was
+already true at 31 forks, and spine parity at one. All 109 traces continued
+through the 32-step horizon, and their first resumed LO addresses match the
+baseline sequence with the expected one-step offset when the forced step was
+the baseline LO contraction. These observations screen out two coarse local
+predicates for this probe; without a source-machine halting semantics they do
+not establish false positives or an obstruction to regular detectors. In the
+32-step all-redex scan, each exact 16-step output occurred only along its
+matching fork path, at resumed step 16.
+We exhaustively evaluated all 32 deterministic two-state bottom-up observers
+on the closed signature $\{S,\mathrm{app}\}$; none separates the endpoints.
+Lean proves this finite statement, with axiom audit $[\mathrm{propext}]$.
+Among all $3\cdot3^9=59{,}049$ three-state observers, 1,590 separate them.
+Ranking these by acceptance at the fork or after its first resumed step over
+the 109 alternatives gives a minimum of one accepting trace. One minimizing
+table starts $S$ in state 0 and uses row-major application table
+$[1,0,2,2,1,1,2,0,2]$. Lean proves the left and right endpoints have states 1
+and 2, respectively, with the same axiom audit. Across the full 32-step scan,
+state 1 occurs on only one trace: the left fork at address
+\texttt{LLLLLLLLRL}, already at time 0; the other 108 traces never reach it
+within the horizon. This is a bounded branch-identity detector for one
+closed-term redex cone, not a halting detector, global event theorem, or
+universality result.
+
+The Lean source, full axiom audit, Rust cross-checks, and reproduction
+commands are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
+
+\section{A stable bounded zero-positive readout}
+
+The fork observer above does not transfer to the archive residuals. A new
+bounded synthesis used the row-major table
+\[
+  [2,0,1,1,0,1,0,0,0], \qquad S\mapsto 0.
+\]
+For the fixed continuation $F_0$, we enumerated all 59,049 three-state
+observers on the zero callback and positive residuals at levels $0$ through
+$4$, each followed for 32 strict-LO contractions with suffix $F_0$. Of these,
+906 observers assign a constant, distinct state to each complete branch trace.
+The first such table was then tested on five suffix lists: empty, $[F_0]$,
+$[F_1]$, $[S]$, and $[F_0,F_1]$. For every positive level $0$ through $128$,
+the selected table kept the zero and positive states constant and distinct
+through all 32 contractions for each of these suffixes. The state values
+depend on the suffix:
+\[
+\begin{array}{c|cc}
+\text{carried suffix} & \text{zero state} & \text{positive state}\\ \hline
+\text{empty} & 2 & 0\\
+\{F_0\} & 0 & 1\\
+\{F_1\} & 0 & 2\\
+\{S\} & 0 & 2\\
+\{F_0,F_1\} & 2 & 1
+\end{array}
+\]
+The table is a bottom-up observer on the whole term, not a selector that
+receives the suffix separately.
+
+This behavior did not generalize to other continuation frames. On the broader
+finite sample of continuations $S,B,F_0,\ldots,F_8$, the same five suffixes,
+and positive levels $0$ through $4$, the table gave a stable separating
+readout on 25 of 275 branch traces; all 25 used continuation $F_0$. Moreover,
+the changing state labels across suffixes prevent interpreting this table as
+one fixed accepting-state set for arbitrary caller suffixes. Lean verifies
+the boundary values through level 128 and proves the first LO step of both
+branches for every caller suffix. A further finite theorem gives the exact
+observer values after that step for positive levels through 128 and the same
+five suffix lists. The declarations
+\texttt{b06StableDispatchObserver\_boundary\_samples},
+\texttt{b06StablePositiveResume\_first\_lo\_suffix},
+\texttt{b06StableZeroResume\_first\_lo\_suffix}, and
+\texttt{b06StableDispatchObserver\_first\_step\_suffix\_samples} are kernel
+checked and use only standard axioms. The full 32-step stability scan is Rust
+evidence, not a Lean theorem. The result is a context-specific
+finite dispatcher primitive, not a universal zero test or machine
+simulation. The full domain, source table, and exact verification commands
+are recorded in \texttt{B06\_ARCHIVE\_DISPATCH.md}.
+
+The first table is not uniform under caller suffixes. For the closed suffix
+$A=SBB$, its state is 1, and the table sends both boundary states (zero state
+2 and positive state 0) to 0. Lean theorem
+\texttt{b06StableObserver\_A\_suffix\_collision} proves this collision for
+every positive level; its audit is
+$[\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}]$. Thus the
+earlier finite-suffix theorem does not extend to arbitrary suffixes.
+
+A counterexample-guided synthesis over the same 59,049 tables found 90
+alternatives stable and separating across six suffixes (empty, $F_0$, $F_1$,
+$S$, $F_0F_1$, and $A$) and positive levels 0 through 4. The first table,
+$[1,0,0,1,2,2,0,0,0]$, extended to levels 0 through 128 on all six suffixes,
+with 32 contractions per trace. It nevertheless has a stable collision for
+the two-argument suffix $[S,S]$ at every one of those 129 levels. Adding this
+counterexample to the finite synthesis still leaves 60 alternatives.
+
+We then imposed a sufficient structural condition for preservation under
+every finite caller suffix: on the set of states generated by the S-state
+and hole state 0, each reachable right-argument state must induce an
+injective map on left states. Of all 59,049 three-state observers, 9,981 meet
+this condition and 7,653 also remain constant on all six bare 32-step traces
+(zero and positive levels 0 through 4). None separates zero from all five
+positive traces. This is an exhaustive finite Rust result for the stated
+observer class and trace sample, not a Lean theorem and not a general
+obstruction for more states or other computational encodings. The observer
+subroute is parked at this boundary; the next experiment follows distinct
+relayed payloads through another dispatcher cycle.
+
+\section{Payload injectivity at the next dispatch}
+
+The second-dispatch paths have a stronger data-preservation property. For
+arbitrary payload terms, the zero-boundary endpoint
+map and each positive endpoint map determine their payload uniquely. The
+proof uses constructor injectivity on the returned syntax.
+Moreover, applying any common finite argument suffix is itself injective in
+the left input, so it cannot merge two distinct payload endpoints. Lean
+proves these statements without axioms. The selected LO path lemmas already
+establish that the corresponding zero and positive dispatches reach these
+endpoints with arbitrary suffixes.
+
+Writing $T_i=B^iA$ and
+$\tau_x=(x(Bx))(T_1x)$, the endpoint maps are
+\[
+  P_k(x)=(x(T_{k+2}x))((T_kx)(T_{k+2}x)),\qquad
+  Z(x)=((T_1x)\tau_x)((x(T_1x))\tau_x).
+\]
+The positive active pair reaches $P_k(x)$ in two LO contractions, and the
+zero pair reaches $Z(x)$ in five. Equality of positive endpoints exposes
+$x=y$ by injectivity of the left application subtree. Equality of zero
+endpoints first exposes $T_1x=T_1y$, then $x=y$. A common suffix is a
+sequence of app constructors, which can be stripped one at a time.
+
+A focused Rust replay checked payloads $S$ and $B$, controls zero and positive
+levels 1 through 3, and three caller suffixes containing one marker, two
+markers, or a frame and marker. All 12 paired cases matched the exact
+five-step zero or two-step positive endpoint and preserved the markers. This
+is a data-retention result at one macro boundary; it does not show that the
+result lies in a closed machine configuration grammar or implements a
+computation.
+
+For the two-frame zero-payload route, a further Lean theorem names the six
+generated history entries and proves the endpoint is
+\texttt{archiveActive frameLevel (archiveFrame (nextLevel+1))}, followed by
+the original caller suffix. The active-configuration constructor is
+injective in its level and payload, and the frame constructor is injective
+in its label. Hence equality of two returned configurations forces equality
+of both stored levels. This gives an exact decoder for this handoff endpoint;
+it does not establish that a subsequent dispatch remains in the same grammar
+or implements a recurring instruction.
+
+On the positive returned-frame branch, one more selected dispatch is also
+formalized. If $frameLevel>0$, the state re-enters the active grammar at
+$nextLevel+1$, with the former frame level stored as the tower index of the
+new payload. The generated argument is prepended to the six prior history
+terms and the caller suffix, both of which remain ordered. The returned
+syntax again determines both level parameters. This is a conditional
+two-transition path only: the zero branch and closure under further
+transitions remain open.
+
+The positive branch admits a broader closed macro grammar. Let a finite list
+$\ell_1,\ldots,\ell_r$ of positive integers encode a nested stack
+$T_{\ell_1}(T_{\ell_2}(\cdots T_{\ell_r}(F_n)\cdots))$, where
+$F_n=S T_n T_{n+1}$. For every $n>0$, Lean proves that the active term with
+this payload re-enters at the same active index after one selected-LO macro,
+with payload $T_{n+1}$ applied to the old payload. The iterator readbacks for
+the stack appear inner-to-outer, followed by the newly generated argument;
+an arbitrary pre-existing suffix is retained. Thus this positive subgrammar
+is closed under one transition by prepending the level $n+1$. It supplies a
+repeatable grower candidate, but does not yet decode a changing instruction
+state or establish a source-machine simulation.
+
+This macro composes for every finite number $k$ of rounds. The tower-level
+list after $k$ rounds is obtained by prepending $n+1$ exactly $k$ times. If
+$H_k$ denotes the generated history, its exact update is
+$H_0=[]$ and $H_{k+1}=R(L_k)\mathbin{++}H_k$, where $L_k$ is the current level
+list and $R(L_k)$ is the one-round stack-readback prefix followed by that
+round's generated argument. Lean proves this recurrence together with the
+composed selected-LO path. It formalizes indefinitely repeatable finite
+behavior, but is not itself an infinite-run theorem or a computational
+simulation.
+
+For a fixed initial level list, this progress is syntactically recoverable:
+the payload leaf count after $k$ rounds is its initial leaf count plus
+$k(7+2n)$. Lean proves that equal active payloads in this family have equal
+round counts. The active index remains the same $n$ throughout. This is a
+unary progress counter for this selected route, but no decrement or zero test
+has been established.
+
+Two small Rust traces checked the 15-step handoff against the explicit Lean
+endpoint formula and then replayed 96 further LO contractions. Both retained
+a marker, reached spine arity 56, and stayed under a 500,000-leaf guard. These
+finite traces are exploratory consistency checks; the general one-step
+closure claim and finite history recurrence come from Lean, not extrapolation
+from the traces. The zero branch and computational interpretation remain
+open.
+
+We also probed the raw zero-index states $archiveActive\ 0\ F_r$ for
+$r=0,1,2$, with one passive marker. In each case, Rust checked that the
+five-step prefix reaches the exact Lean formula
+$archiveActiveZeroIteratorNext(F_r)$, then continued for 75 additional
+leftmost-outermost contractions. The marker remained once, and the respective
+leaf counts grew from $39,47,55$ to $3303,3605,4226$, below the fixed
+500{,}000-leaf guard. This is bounded evidence only: no normal form or cap was
+observed, but no recurrent grammar or infinite run has been proved. The
+frame label at the five-step endpoint is syntactically decodable: Lean proves
+that equal zero-iterator results under a common caller suffix force equal
+frame levels. That decoder does not establish closure under the following 75
+sampled steps. The frame-zero continuation is a focused candidate for a next
+closure theorem.
+
+\section{An arbitrary-tag call grammar}
+
+The strict call parser above required the first spine argument to be the
+constant $S$. The wrapped-payload trace with seed $B$ leaves that grammar after
+eight two-contraction transitions: the returned term has root $S$ and spine
+arity 16, but its first spine argument is an application. This is a failure of
+that tag convention, not a proof that no decoder exists. Lean proves the
+general rejection rule for this syntactic case; the exact eight-step trace is
+currently cross-checked by Rust rather than linked to a Lean theorem.
+
+We therefore tested the wider grammar
+\[
+  S\;t\;p\;c\;a\;h_1\cdots h_n,
+\]
+where $t$ is an arbitrary first-slot tag and the next three spine arguments
+are the payload, continuation, and argument. The decoder round-trips this
+representation in Lean. More generally, the exact macro
+\[
+  B\;p\;c\;a\;h_1\cdots h_n
+  \;\longrightarrow_{\rm LO}^{2}\;
+  c\;a\;(p\;c\;a)\;h_1\cdots h_n
+\]
+returns to the widened syntax whenever $c$ is S-headed and has at least two
+spine arguments. This is a conditional syntactic closure theorem; it does not
+prove that the condition persists for the newly decoded continuation.
+
+For a decoded tag that is S-headed, Lean also proves the second contraction:
+it is the first saturated S redex along the extended spine
+\[
+  \operatorname{spineArgs}(t) ++ [c, p\,c, a],
+\]
+with all remaining tag arguments and caller history returned as the suffix.
+This theorem does not handle a variable-headed tag or prove that every
+subsequent decoded tag remains S-headed.
+
+Uniform closure of the widened parser nevertheless fails for closed terms.
+With $B=SS$, the closed state $S\;B\;S\;S\;S$ takes the exact two-step
+leftmost-outermost path
+\[
+  S\;B\;S\;S\;S
+  \longrightarrow_{\rm LO}
+  B\;S\;(S\;S)\;S
+  \longrightarrow_{\rm LO}
+  S\;B\;(S\;B)\;S.
+\]
+The final term has three spine arguments, while the decoder requires four.
+Lean proves the exact path and rejection. This refutes closure for arbitrary
+tags in the widened grammar; the witness is not one of the three sampled
+wrapped-payload orbits, whose possible orbit-specific invariants remain open.
+
+More generally, Lean proves an exact two-step formula whenever an S-headed
+tag's stored spine together with the incoming continuation, payload call, and
+argument supplies a split $x,y,z$ and residual list. The output is
+$(x\;z)\;(y\;z)$, with the unconsumed tag spine and all caller history
+retained. This theorem makes the tag-shape dependency explicit but does not
+by itself characterize the decoded fields or their next-step invariant.
+
+The widened Rust probe decoded 1,024 successive two-contraction windows from
+each wrapped-payload seed $S$, $B$, and $T_0$, without a parser failure. All
+3,072 tags were S-headed, and both redexes occurred at their predicted
+left-spine prefixes in every window. Tag spine-arity buckets (0, 1, 2, 3 or
+more) were $[402,0,578,44]$, $[493,10,68,443]$, and $[494,10,260,260]$,
+respectively. Maximum unfolded leaf counts were 358,890, 216,880, and 94,474;
+an inert caller marker occurred once at every endpoint. These are bounded
+syntax and LO observations, not a global grammar invariant, machine,
+halting observer, or universality result. Reproduce them with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- \\
+  --archive-wrapped-payload-reentry-only \\
+  --archive-wrapped-payload-tag-shape-only
+\end{verbatim}
+The filtered signature-state and transition output is preserved in
+\texttt{search/results/b06-tag-shape-2026-12-05.txt}.
+Including each stored spine operand's first-argument signature gave 24, 22,
+and 16 distinct states, with 37, 34, and 21 distinct transitions for the
+three seeds. Each edge count exceeds its state count, so this refined bounded
+abstraction also has at least one state with multiple successors. It does not
+serve as a deterministic machine encoding; the aggregate output is preserved
+in \texttt{search/results/b06-tag-operands-2026-12-05.txt}.
+Adding bounded payload and argument role signatures still produced 52, 44,
+and 27 states with 56, 58, and 29 transitions. This descriptor also has
+multiple successors in each trace, so we stop expanding this finite shape
+table and retain it only as bounded negative evidence.
+
+Independently, the B-wrapped payload route now has a fourth exact decoded
+state. After the six-step endpoint relay, the continuation has the form
+$B\,(B\,x)$; two more LO steps expose payload $B\,x$, continuation
+$\mathit{secondArg}$, and argument $T_0\,q\,\mathit{secondArg}$, retaining
+the entire caller history. Lean proves this eight-step path uniformly in
+$x$ and the suffix, and the focused Rust replay matches all four states for
+seeds $S$, $B$, and $T_0$. This extends one data-bearing macro, not a
+recursive machine or a halting observer. Reproduce the focused check with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- --b06-fourth-reentry-only
+\end{verbatim}
+The three output lines are preserved in
+\texttt{search/results/b06-fourth-reentry-2026-12-05.txt}.
+
+Whenever the payload seed $x$ is S-headed, the fourth state's
+continuation $x(Bq)\,\mathit{seed}$ has at least two spine arguments. The general
+two-step lemma therefore returns a term accepted by the widened tagged
+decoder, yielding a fifth data-bearing state after ten contractions in total.
+Lean proves this route uniformly in $x$ and the passive suffix; its axiom
+audit is \texttt{[propext, Classical.choice, Quot.sound]}. The focused Rust
+replay matches all five state formulas for seeds $S$, $B$, and $T_0$, and the
+fifth term passes the widened decoder in each case. Reproduce with
+\begin{verbatim}
+nix develop .#search -c cargo run --locked \\
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \\
+  --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+\end{verbatim}
+The output is preserved in
+\texttt{search/results/b06-fifth-reentry-2026-12-05.txt}. The S-head
+hypothesis is essential to this closure lemma; this is still one selected
+macro route, not an unbounded machine invariant or a universality result.
+Lean also proves that the fifth spine is
+\[
+  \operatorname{spineArgs}(x) ++ [Bq,\,\mathit{seed},\,\mathit{fourthArg},\,
+  (Bx)\,\mathit{secondArg}\,\mathit{fourthArg}] ++ \mathit{callHistory}.
+\]
+Consequently the widened decoder's payload and control slots depend on the
+pre-existing spine of $x$; acceptance alone does not give a uniform decoded
+instruction. The bounded Rust summaries report different decoded-field leaf
+counts for $S$, $B$, and $T_0$. Exact Lean readback theorems now give the
+three tuples. Write $u=x(Bq)\,\mathit{seed}$, $c=T_0qu$,
+$w=(Bx)uc$, and let $H$ be
+the retained history. For the corresponding fifth call term, decoding gives
+\[
+\begin{array}{c|c}
+x & (\text{payload},\text{continuation},\text{argument},\text{history})\\
+\hline
+S   & (\mathit{seed},c,w,H)\\
+B   & (Bq,\mathit{seed},c,w::H)\\
+T_0 & (B,Bq,\mathit{seed},c::w::H).
+\end{array}
+\]
+These tuples differ by how many arguments from the original seed spine the
+decoder consumes before reaching the newly appended fields. The three Lean
+readback declarations audit to \texttt{[propext]}; the focused Rust run now
+asserts exact tuple equality for all three cases. This resolves the seed
+readback calculation, not the search for a uniform instruction decoder.
+
+The field shift has a uniform list description. For any S-headed seed $x$,
+the fifth-state spine is $\operatorname{spineArgs}(x)$ followed by the four
+new fields and the retained history. Lean's theorem
+\texttt{b06NestedTaggedReadback\_spine\_split} proves that whenever this list
+has an explicit tag/payload/continuation/argument/history split, the decoder
+returns exactly those fields. It audits to \texttt{[propext]} and does not
+restrict $x$ to the three examples. This is a general readback formula; a
+recurrence preserving or predicting the split after further dispatches is
+still open.
+
+Each fifth state also has an exact two-step successor which remains accepted
+by the widened decoder. Write $A$ for the fixed combinator and
+$d=((Bq)\,\mathit{seed})\,\mathit{argument}$. The next decoded tuples are
+\[
+\begin{array}{c|c}
+x & (\text{payload},\text{continuation},\text{argument},\text{history})\\
+\hline
+S   & (q c,\,\mathit{seed}\,c,\,w,\,H)\\
+B   & (A,\,q,\,\mathit{argument},\,d::w::H)\\
+T_0 & ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H).
+\end{array}
+\]
+Lean's general theorem \texttt{b06TaggedCallInput\_two\_step\_spine\_transition}
+proves that when the selected operands are $x,y,z$, the successor spine is
+$\operatorname{spineArgs}(x)++[z,yz]++R++H$ and its head is the head of $x$.
+The theorem \texttt{b06TaggedCallInput\_two\_step\_explicit\_readback}
+combines this exact list update with a decoder split; both audit to
+\texttt{[propext, Quot.sound]}. The three seed-specific dispatch/readback
+theorems now instantiate this pair of general results and have the same
+audit. Focused Rust assertions match their formulas for the three concrete
+seeds. The parser accepts all three successors, but the payload, continuation,
+and history slots shift differently by seed. Proving the required output
+spine splits inductively remains open; these finite cases do not establish a
+common instruction semantics or an unbounded orbit invariant.
+
+Each of these sixth states admits one more two-contraction dispatch in its
+stated route family. For the S route, put $c=T_0qu$; for the B route assume
+$q=Br$; the T$_0$ route has arbitrary $q,\mathit{seed},c$. The exact next
+decoder readbacks are
+\[
+\begin{array}{c|c}
+\text{route and sixth tuple} & \text{seventh tuple}\\
+\hline
+S:\ (qc,\,\mathit{seed}c,\,w,\,H) &
+(q,\,Bq,\,u,\,\mathit{seed}c::(qc)(\mathit{seed}c)::w::H)\\
+B:\ (A,\,q,\,a,\,d::w::H) &
+(r,\,a,\,(Aq)a,\,d::w::H)\\
+T_0:\ ((Bq)(B(Bq)),\,\mathit{seed},\,c,\,w::H) &
+((Bq)\mathit{seed},\,((Bq)(B(Bq)))\mathit{seed},\,c,\,w::H).
+\end{array}
+\]
+The three Lean theorems audit to \texttt{[propext, Quot.sound]}. The focused
+Rust replay executes both contractions and matches the tuples for the three
+concrete wrapped-payload seeds; each term is accepted by the widened parser.
+The observed history lengths are 11, 10, and 9. These route-specific seventh
+states extend the finite trace but give no induction principle for subsequent
+dispatches.
+
+For the S-seed branch, the next three dispatches admit a parameterized spine
+description. Write $C(t,p,c,a;H)$ for the left-associated term
+$S\;t\;p\;c\;a$ followed by the argument suffix $H$. Lean proves the
+following two-step transitions for arbitrary displayed terms and suffixes:
+\[
+\begin{aligned}
+C(S,q,Bq,u;H)&\longrightarrow_{\rm LO}^{2}
+  C(S,q,u,q(Bq)u;H),\\
+C(S,q,S(Bq)\,s,u';H)&\longrightarrow_{\rm LO}^{2}
+  C(Bq,s,u',(q(S(Bq)s))u';H),\\
+C(Bq,p,c,a;H)&\longrightarrow_{\rm LO}^{2}
+  C(c,qc,pc,a;H).
+\end{aligned}
+\]
+Here the middle line uses the continuation $S(Bq)s$. Composing the three
+lemmas, with $u=S(Bq)s$, $v=q(Bq)u$, and $w=(qu)v$, gives
+\[
+C(S,q,Bq,u;H)\longrightarrow_{\rm LO}^{6}
+  C(v,qv,sv,w;H).
+\]
+When $q=B(Bx)$, its next tag has the exact stored spine
+\[
+  \operatorname{spineArgs}(v)=[S,Bx,Bq,u].
+\]
+The resulting two-step update is
+\[
+C(v,qv,sv,w;H)\longrightarrow_{\rm LO}^{2}
+  C(Bq,(Bx)(Bq),u,sv;(qv)(sv)::w::H),
+\]
+so Lean proves an eight-contraction path from the seventh S-seed state for
+arbitrary $x$, $s$, and suffix $H$. The next two generic rules are
+\[
+\begin{aligned}
+C(Bq,p,u,sv;H_8)&\longrightarrow_{\rm LO}^{2}
+  C(u,qu,pu,sv;H_8),\\
+C(S(Bq)s,qu,pu,sv;H_8)&\longrightarrow_{\rm LO}^{2}
+  C(S,q,pu,s(pu);qu(pu)::sv::H_8).
+\end{aligned}
+\]
+Combining these with the eight-step theorem gives a twelve-contraction
+transition back to an S-tagged state, with exact history
+\[
+  (qu)(pu)::sv::(qv)(sv)::w::H.
+\]
+All eight recurrence and composition declarations audit to
+\texttt{[propext, Quot.sound]}. A focused Rust replay matches the exact
+eighth-state tuple and the six-, eight-, and twelve-step endpoints on the
+concrete S-seed orbit, preserving its suffix. The twelve-step return has not
+yet been shown to repeat; its new continuation spine remains to be analyzed.
+
+For the concrete control $q=B(BS)$, the continuation can be followed through
+another two-step spine exposure when the stored seed is $B A q$. Four further
+two-step rules then return to the same outer parser shape. Define
+\[
+  u=S(Bq)(BAq),\qquad a=S(Bq)u.
+\]
+Lean proves the route-specific transition
+\[
+  C(S,q,Bq,u;H)\longrightarrow_{\rm LO}^{32}
+    C(S,q,Bq,a;H_{32}),
+\]
+with the exact suffix update
+\begin{align*}
+  c&=(BAq)a, & d&=uc,\\
+  H_{22}&=(qa)c::(qu)a::H_{16},\\
+  H_{24}&=d::(qc)d::H_{22},\\
+  f&=(Aq)a, & g&=((BS)a)f,\\
+  H_{32}&=(uf)::(qf)(uf)::g::H_{24}.
+\end{align*}
+Here $H_{16}$ is the suffix from the preceding sixteen-contraction theorem.
+The Lean declarations audit to \texttt{[propext, Quot.sound]}, and a focused
+Rust run matches both the intermediate 24-step state and the complete
+32-step endpoint on the concrete orbit. This is a finite return to a parser
+shape, not an inductive orbit theorem: the seed used to prove the segment is
+$BAq$, and the updated seed is $u$. No rule has yet been proved to reproduce
+the full 32-step segment from that updated seed. In particular, this result
+does not provide a machine simulation or a zero/nonzero readout.
+
+The updated-seed state still admits the general twelve-step S-seed corridor.
+For the fixed route above, this reaches contraction 44 with continuation
+$((BS)(Bq))a$. That continuation has exact spine
+$[S,S,Bq,a]$, so two more contractions decode the state
+\[
+  C(S,S,Bq,a;H_{46}).
+\]
+Writing $b=S(Bq)a$ and $e=(qa)b$, four further two-step rules prove
+\[
+  C(S,S,Bq,a;H_{46})\longrightarrow_{\rm LO}^{8}
+    C(S,q,u b,a(u b);(qb)(ub)::e::H_{46}).
+\]
+The focused Rust trace matches the exact retained suffix and decoded states
+at contractions 44, 46, and 54. The local eight-step rule is uniform in its
+displayed parameters, while the preceding route into its starting state is
+specific to $q=B(BS)$ and seed $BAq$. No successor theorem from the step-54
+state is established, so these longer traces still do not prove a repeating
+orbit or encode computation.
+
+For this same concrete route, a new Lean theorem composes the eight-step
+corridor from step 46 with two further contractions, giving the exact decoded tuple
+$(Bq,\mathrm{seed},b,a(ub); (q(ub))(a(ub))::H_{54})$, at step 56. The full
+module compiles locally in the pinned Lean environment; the theorem's axiom
+audit is \texttt{[propext, Quot.sound]}. A Bq-tag dispatch theorem proves the
+step-58 fields $(qb,\mathrm{seed}\,b,a(ub))$ and preserves the exact step-56
+suffix. Rust matches the full tuple, including its 33 entries. Both new Lean
+declarations audit to \texttt{[propext, Quot.sound]}. The step-56 tag $Bq$
+participates in the dispatch, so the next successor rule still requires
+separate analysis.
+
+At step 58 the tag itself has spine $[Bq,a]$. Its two-step readback gives
+$(q,\mathrm{seed}\,b,a(\mathrm{seed}\,b))$ and adds exactly
+$(qb)(\mathrm{seed}\,b)::a(ub)$ to the preserved history. Lean proves this
+fourteen-contraction corridor from step 46, and Rust matches the complete
+step-60 tuple and suffix. At step 60 the stored continuation is
+$\mathrm{seed}\,b=(T_1q)b$, so the tower-seed spine lemma applies again. The
+next two contractions decode $(A,q,b)$ and prepend exactly
+$a(\mathrm{seed}\,b)::(q(\mathrm{seed}\,b))(a(\mathrm{seed}\,b))$ to the
+history. Lean proves the resulting sixteen-contraction corridor from step 46,
+and Rust matches the complete step-62 tuple and history. The existing
+eight-contraction $A,q$ corridor then reaches step 70, adding the exact three
+items $af::(qf)(af)::g$ to the history, with $f=(Aq)b$ and $g=(BS)bf$.
+At step 70, the two-step $Bq$ payload recurrence yields $(q,b,d)$, where
+$d=(q(Bq))b$, without changing the 40-entry history. Since $b=S(Bq)a$, the
+stored-spine lemma takes two more contractions to $(a,d,(qb)d)$ with that
+same full history. Lean proves the 28-contraction corridor from step 46, and
+Rust matches the exact step-74 decoder tuple and suffix. This is still a
+finite route-specific segment; step 74 has not been shown to follow a repeated
+macro.
+
+Two further contractions from step 74 expose the exact step-76 tuple
+$(qd,ad,e;H_{70})$, with $d=(q(Bq))b$ and $e=(qb)d$. The tag $d$ has spine
+$[S,BS,Bq,b]$, so its next two leftmost-outermost contractions give
+\[
+  C(d,qd,ad,e;H_{70})\longrightarrow_{\rm LO}^{2}
+  C(Bq,(BS)(Bq),b,ad;(qd)(ad)::e::H_{70}).
+\]
+This is the exact step-78 state; the history gains two entries and has length
+42. Both the local readback and the composed 32-contraction route from the
+initial state are Lean checked, with axiom audit
+\texttt{[propext, Quot.sound]}. Rust independently matches the decoded fields.
+The generic Bq-tag recurrence then predicts and the focused Rust trace checks
+the step-80 tuple
+\[
+  C(Bq,(BS)(Bq),b,ad;H_{78})\longrightarrow_{\rm LO}^{2}
+  C(b,qb,((BS)(Bq))b,ad;H_{78}).
+\]
+This second transition preserves the 42-entry history. Since the new tag is
+$b=S(Bq)a$, the exact $S(Bq)\,\mathit{cell}$ spine lemma applies once more.
+It gives
+\[
+  C(b,qb,((BS)(Bq))b,ad;H_{78})\longrightarrow_{\rm LO}^{2}
+  C(S,q,((BS)(Bq))b,a(((BS)(Bq))b);H_{82}),
+\]
+where
+\[
+  H_{82}=(qb)(((BS)(Bq))b)::ad::H_{78}.
+\]
+Thus the complete route from contraction 46 through contraction 82 is Lean
+checked, with both new declarations auditing to
+\texttt{[propext, Quot.sound]}; the focused Rust replay matches the exact
+step-82 tuple and 44-entry history. The new active tag is $S$, so further
+closure depends on the exact spine of $((BS)(Bq))b$. These finite readbacks do
+not establish repeated control or universality.
+
+The step-82 continuation $((BS)(Bq))b$ has spine
+$[S,S,Bq,b]$. Two further contractions expose it as
+$C(S,S,Bq,b;H_{84})$, where
+\[
+  H_{84}=a(((BS)(Bq))b)::(q((BS)(Bq))b)(a((BS)(Bq))b)::H_{82}.
+\]
+From this state, four uniform two-step rules form an eight-contraction
+macro. Let $c=S(Bq)b$ and $e=(qb)c$. Its endpoint is
+\[
+  C(S,S,Bq,b;H_{84})\longrightarrow_{\rm LO}^{8}
+  C(S,q,ac,b(ac);(qc)(ac)::e::H_{84}).
+\]
+The local rules and their composition are Lean checked with axiom audit
+\texttt{[propext, Quot.sound]}. Along the concrete route, this yields the
+exact contraction-92 tuple and 48-entry history, matched by Rust. Although
+the outer tag returns to $S$, the payload, continuation, argument, and history
+have changed. No repeated macro follows from the finite trace.
+
+At step 92, $a=S(Bq)u$, so the continuation $ac$ has spine $[Bq,u,c]$.
+The general three-argument continuation-spine lemma proves
+\[
+  C(S,q,ac,b(ac);H_{92})\longrightarrow_{\rm LO}^{2}
+  C(Bq,u,c,b(ac);(q(ac))(b(ac))::H_{92}).
+\]
+Composing this with the preceding segment gives a 48-contraction Lean theorem
+from the step-46 input through step 94. The exact tuple and 49-entry history
+match the focused Rust replay; the new declarations audit to
+\texttt{[propext, Quot.sound]}. The next Bq-tag recurrence exposes another
+stored-spine state, but no unbounded recurrence or computational simulation
+has been proved.
+
+At step 94, the Bq recurrence followed by the $S(Bq)b$ tag rule gives the
+step-98 state
+\[
+  C(S,q,uc,b(uc);H_{98}),\qquad
+  H_{98}=(qc)(uc)::b(ac)::(q(ac))(b(ac))::H_{92},
+\]
+where $u=S(Bq)\mathit{seed}$ and $c=S(Bq)b$. The six-contraction
+stored-seed lemma then gives
+\[
+  C(S,q,uc,b(uc);H_{98})\longrightarrow_{\rm LO}^{6}
+  C(S,q,\mathit{seed}\,c,b(\mathit{seed}\,c);H_{104}),
+\]
+with
+\[
+  H_{104}=(qc)(\mathit{seed}\,c)::b(uc)::(q(uc))(b(uc))::H_{98}.
+\]
+The composed route from the step-46 input through step 104 is Lean checked in
+58 contractions; its declarations audit to
+\texttt{[propext, Quot.sound]}. Rust matches the exact states at steps 100,
+102, and 104, with 54 history entries at step 104. The continuation moves
+from $ac$ to $uc$ and then to $\mathit{seed}\,c$ as the spine layers are
+exposed. This suggests a stack descent on the sampled route, but does not
+prove its continuation or termination in general.
+
+For a continuation of the form $(\mathrm{tower}_1(q))c$, a separate uniform
+two-contraction Lean lemma proves the exact next tagged readback
+\[
+ C(S,q,(\mathrm{tower}_1(q))c,a;H)\longrightarrow_{\rm LO}^{2}
+ C(S,A,q,c; a::(q((\mathrm{tower}_1(q))c))a::H).
+\]
+Composing with the step-104 theorem gives an exact 60-contraction Lean route
+from step 46 through step 106. Rust confirms the full raw endpoint and 56
+retained history entries, including both newly exposed items. The
+lemma is uniform in $q,c,a,H$, while the preceding route is a finite sampled
+trajectory; neither result supplies an inductive orbit or a machine decoder.
+
+From the step-108 state with cell $c=S(Bq)b$ and argument $(Aq)c$, six
+further contractions have a uniform Lean proof. The first two expose the
+stored $(Bq,b)$ pair, the Bq tag dispatch relays the argument, and the final
+two contractions split the $((Aq)c)$ spine. The result is
+\[
+ C(S,B S,c,(Aq)c;H)\longrightarrow_{\rm LO}^{6}
+ C(S,q,Bq,c; b((Aq)c)::(q((Aq)c))(b((Aq)c))::((B S)c)((Aq)c)::H).
+\]
+The concrete Rust route matches this readback at step 114 with 59 history
+entries. These lemmas describe local transitions under explicit spine shapes;
+they do not prove an infinite recurrence or universal computation.
+
+From the exact step-114 state, four existing two-contraction rules and a new
+nested-tag split compose to step 122. Put $r=q(Bq)c$,
+$t=(qc)r$, and $v=br$. The endpoint is
+\[
+ C(S,q,Bq,c;H_{114})\longrightarrow_{\rm LO}^{8}
+ C(Bq,(BS)(Bq),c,v;(qr)(br)::t::H_{114}).
+\]
+Lean proves this segment uniformly in the stored cell argument $b$ and history
+$H_{114}$ (with $q=B(BS)$); Rust matches the concrete readback with 61 history
+entries. This is a finite route segment plus a local grammar rule, not an
+inductive orbit theorem.
+
+From the step-122 Bq-tagged state with payload $(BS)(Bq)$ and continuation
+$c=S(Bq)b$, the stored-cell four-step macro is followed by the
+$S S (Bq)c$ continuation-spine rule. This gives six further contractions.
+Writing $u=((BS)(Bq))c$, the exact endpoint is
+\[
+ C(Bq,(BS)(Bq),c,a;H_{122})\longrightarrow_{\rm LO}^{6}
+ C(S,S,Bq,c; b u::(q u)(b u)::(q c)u::a::H_{122}).
+\]
+The Rust replay matches this readback at step 128 with 65 history entries.
+This proves another local segment; whether the resulting tag and retained
+suffix form a general family remains open.
+
+The step-128 tagged state also has a uniform eight-contraction continuation.
+For $c=S(Bq)b$, put $a_{130}=S(Bq)c$, $a_{132}=(qc)a_{130}$,
+$v=ba_{130}$, and $w=cv$. The Lean composition gives
+\[
+ C(S,S,Bq,c;H_{128})\longrightarrow_{\rm LO}^{8}
+ C(S,q,v,w;(qa_{130})v::a_{132}::H_{128}).
+\]
+Rust checks the exact intermediate raw terms and readbacks at steps 130,
+132, 134, and 136. For the observed stored continuation $b=S(Bq)a$, a further
+two contractions yield
+\[
+ C(S,q,S(Bq)a d,w;H)\longrightarrow_{\rm LO}^{2}
+ C(Bq,a,d,w;(q(S(Bq)a d))w::H).
+\]
+Composing with the uniform Bq-tag recurrence gives, in four contractions,
+\[
+ C(S,q,S(Bq)a d,w;H)\longrightarrow_{\rm LO}^{4}
+ C(d,qd,ad,w;(q(S(Bq)a d))w::H).
+\]
+The concrete route reaches these endpoints at steps 138 and 140, with 68
+history entries at each. This readback is conditional on the displayed stored
+continuation shape; it does not give an inductive orbit, machine semantics,
+or universality.
+
+For the step-140 nested state, let $q=B(BS)$, $c=S(Bq)d$, and
+$u=S(Bq)T_1q$. Its payload is $qc$ and its continuation is $S(Bq)u c$.
+An exact 18-contraction Lean composition reads this state through the local
+Bq-tag, stored-continuation, and tower-one spine rules, ending at
+\[
+ C(S,BS,c,(T_0q)c;H_{158}).
+\]
+The theorem carries the full history list through every intermediate state;
+Rust independently matches the raw terms and decoded fields at steps 142,
+146, 148, 150, 152, 154, 156, and 158. The history lengths are respectively
+70, 71, 73, 74, 74, 76, 78, and 78. This is a finite route under the stated
+nested-continuation shape and fixed control, not a universal computation.
+
+From the step-158 state, put $t=S(Bq)c$ and $u=(T_0q)t$. Six further
+contractions give
+\[
+ C(S,BS,t,u;H_{158})\longrightarrow_{\rm LO}^{6}
+ C(S,q,Bq,t;H_{164}),
+\]
+where
+\[
+ a_{160}=((BS)t)u,\qquad p_{162}=qu,\qquad k_{162}=cu,
+ \qquad H_{164}=k_{162}::(p_{162}k_{162})::a_{160}::H_{158}.
+\]
+The retained history has 81 entries. There is also a uniform local return
+rule, for arbitrary $q,c,H$ and $t=S(Bq)c$:
+\[
+ C(S,q,Bq,t;H)\longrightarrow_{\rm LO}^{6}
+ C(a_{166},qa_{166},ca_{166},a_{168};H),
+ \qquad a_{166}=(q(Bq))t,\quad a_{168}=(qt)a_{166}.
+\]
+The concrete Rust trace checks exact raw terms and decoded fields at every
+even step 158--170. This extends the finite seed path to step 170, while the
+uniform rule preserves the history suffix. The step-170 tag is not yet shown
+to return to an inductively closed family; no machine semantics or
+universality follows.
+
+For the concrete step-170 state, put $a_{166}=(q(Bq))t$,
+$a_{168}=(qt)a_{166}$, $p_{170}=qa_{166}$, and $k_{170}=ca_{166}$. The
+active tag has spine $[S,BS,Bq,t]$. Four local readbacks then expose the
+step-178 input to the stored-spine macro. With $p_{172}=(BS)(Bq)$, the exact
+16-contraction segment is
+\[
+ C(a_{166},p_{170},k_{170},a_{168};H_{170})
+ \longrightarrow_{\rm LO}^{16}
+ C(S,q,p_{186},a_{186};H_{186}),
+\]
+where
+\[
+ H_{172}=(p_{170}k_{170})::a_{168}::H_{170},\qquad
+ H_{176}=(qt)(p_{172}t)::k_{170}::H_{172},
+\]
+\[
+ H_{178}=c(p_{172}t)::(q(p_{172}t))(c(p_{172}t))::H_{176},
+ \quad c_{178}=S(Bq)t,
+ \quad p_{186}=cc_{178},\quad a_{186}=tp_{186},
+\]
+\[
+ H_{186}=(qc_{178})p_{186}::(qt)c_{178}::H_{178}.
+\]
+The Rust replay checks exact raw terms and complete decodings at every even
+step 158--178 and at step 186; the retained history has 89 entries there.
+This finite route composes several local macros but does not prove that the
+step-186 state belongs to an inductively closed orbit or implements a
+machine instruction.
+
+At step 186, the concrete continuation has the nested form
+$c_{178}=S(Bq)t$, with $t=S(Bq)c_{94}$. A uniform six-contraction theorem
+handles the more general pattern
+\[
+ C(S,q,((S(Bq))c)((S(Bq))d),a;H)
+ \longrightarrow_{\rm LO}^{6}
+ C(S,q,c((S(Bq))d),d(c((S(Bq))d));H'),
+\]
+where $H'$ prepends three computed terms to $H$. Its Lean audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. The focused Rust replay applies
+this local rule four times, with cells $c_{94},b_{\rm term},a_{16},u,$ and
+$\mathrm{seed}$, holding $c_{178}$ fixed. It matches the exact raw terms and
+decoded fields at steps 192, 198, 204, and 210; history lengths are 92, 95,
+98, and 101. The fourfold composition from step 186 through 210 has not been
+packaged as one Lean theorem. This remains a finite seed route and a uniform local rule,
+not an inductive orbit theorem or universality proof.
+
+At the step-210 seed, the continuation has the form $T_1(q)c_{178}$.
+The six-step cell ladder no longer applies, but four existing two-step
+readbacks compose. For $q=B(BS)$, $u=S(Bq)d$, and arbitrary caller argument
+$a$ and history $H$, let
+\[
+ f=(q(T_1(q)u))a,\quad H'=a::f::H,\quad
+ g=(T_0q)u,\quad a'=(BS)u g.
+\]
+Lean proves the uniform eight-step route
+\[
+ C(S,q,T_1(q)u,a;H)\longrightarrow_{\rm LO}^{8}
+ C(g,qg,dg,a';H').
+\]
+The theorem audits $[\mathrm{propext},\mathrm{Quot.sound}]$. In the concrete
+trace it reaches step 218, with history length 103. Eight further existing
+readbacks compose into a uniform sixteen-step Lean theorem, and hence a
+uniform 24-step theorem from the step-210 input to
+\[
+ C(S,q,T_1(q)u;a,H)\longrightarrow_{\rm LO}^{24}
+ C(S,S,Bq,u;H_{234}).
+\]
+The full theorem carries the exact history list; in the concrete case its
+length is 112 at step 234. The bounded Rust trace prints widened-parser
+fields at intermediate steps, but these are diagnostics rather than a closed
+state grammar.
+
+At step 234 the call has fields $C(S,S,Bq,u;H_{234})$, where
+$u=S(Bq)t$. For arbitrary control $q$, tail cell $t$, and history, an
+explicit two-step S-spine split followed by three stored-cell readbacks gives
+the uniform eight-step endpoint
+\[
+ C(S,S,Bq,S(Bq)t;H)
+ \longrightarrow_{\rm LO}^{8}
+ C(S,q,t a_{236},u(t a_{236});H_{242}),
+ \qquad a_{236}=S(Bq)u.
+\]
+The exact history update is recorded in the Lean theorem for the step-234 to
+step-242 route; its axiom audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the concrete raw term
+and decoded tuple, with history length 114 at step 242. Combined with the
+24-step result from step 210, this gives composable readbacks through 242.
+
+The step-244 state admits a second uniform cell-peeling rule. Write
+$t=S(Bq)c$ and $v'=S(Bq)v$. For arbitrary caller argument $a$ and history
+$H$, six contractions give
+\[
+ C(Bq,v',t,a;H)\longrightarrow_{\rm LO}^{6}
+ C(Bq,v,t,c(v't);H'),
+\]
+where
+\[
+ H'=(q(v't))(c(v't))::(qt)(v't)::a::H.
+\]
+The proof composes the Bq-tag recurrence, the S(Bq)-cell tag readback, and a
+three-argument continuation split. Its axiom audit is
+$[\mathrm{propext},\mathrm{Quot.sound}]$.
+
+Four instances compose into one exact 24-step Lean theorem. In the concrete
+route the stored cells are
+\[
+ c_{94}=S(Bq)b,\quad b=S(Bq)a_{16},\quad
+ a_{16}=S(Bq)u,\quad u=S(Bq)\mathit{seed}.
+\]
+Thus the selected trace peels
+$c_{94}\to b\to a_{16}\to u\to\mathit{seed}$ while retaining $t$ and
+prepending three history terms at each return. Rust checks the exact raw terms
+and complete decoded states at steps 244, 250, 256, 262, and 268; the final
+history has 127 entries.
+
+For the concrete tower-one seed, the next four contractions after the cell
+peel expose a second short readback. From
+$C(Bq,\mathit{seed},t,a;H)$, the Bq-tag recurrence and stored-cell rule reach
+$C(S,q,\mathit{seed}\,t,c(\mathit{seed}\,t);H')$ in four steps. Since
+$\mathit{seed}=T_1q$, its continuation has spine
+$S\,(T_0q)\,q\,t$; two more contractions expose the $T_0q$ payload. A
+q-spine readback and the independent-payload stored-seed rule then reach
+\[
+ C(S,T_0q,q,t;H_{274})\longrightarrow_{\rm LO}^{4}
+ C(Bq,c,a_{276},a_{278};H_{274}),
+ \quad a_{276}=(T_0q)t,\quad a_{278}=(BS\,t)a_{276}.
+\]
+These pieces compose as the exact ten-step Lean theorem
+\texttt{b06NestedTaggedDispatch\_step268\_to\_step278}, uniform in the tail
+cell, caller argument, and history for the concrete seed $T_1q$. Rust matches
+the exact raw terms and complete decoded fields at steps 270, 272, 274, 276,
+and 278; history grows from 127 to 131 entries.
+
+At step 278 the active tag is $(T_0q)t$, where $t=S(Bq)c$. Its four-argument
+S-spine has an exact two-contraction readback, uniform in the remaining call
+fields. Composing this split with the Bq recurrence reaches
+$C(S,q,Bq,t;H_{282})$; the existing six-step Bq-cell return then yields a
+uniform ten-contraction route to step 288. The complete Lean theorem
+\texttt{b06NestedTaggedDispatch\_step278\_to\_step288} preserves all history
+terms and audits to $[\mathrm{propext},\mathrm{Quot.sound}]$. Rust matches the
+exact raw term and decoded tuple there, with 134 history entries.
+
+The exact step-288 tag is $q(Bq)t$, where $q=B(BS)$ and $t=S(Bq)c$.
+Two further readbacks give
+\[
+ C(q(Bq)t,qa,ca,(qt)a;H)
+ \longrightarrow_{\rm LO}^{2}
+ C(Bq,(BS)(Bq),t,ca;(qa)(ca)::(qt)a::H),
+\]
+then
+\[
+ C(Bq,(BS)(Bq),t,ca;H')
+ \longrightarrow_{\rm LO}^{2}
+ C(t,qt,((BS)(Bq))t,ca;H').
+\]
+The first split adds two retained history terms; the second leaves history
+unchanged. Lean proves both readbacks uniformly and composes them with the
+step-278 route into the 14-contraction theorem
+\texttt{b06NestedTaggedDispatch\_step278\_to\_step292}. Rust matches exact
+raw terms and decoded tuples at steps 290 and 292, with history length 136.
+This advances the verified finite path.
+
+From this step-292 state, let $t=S(Bq)c$, $d=((BS)(Bq))t$, and
+$a_{292}=ca$. Four contractions give
+\[
+ C(t,qt,d,a_{292};H)\longrightarrow_{\rm LO}^{4}
+ C(S,S,Bq,t;H_{296}),
+\]
+where
+\[
+ H_{296}=cd\;::\;(qd)(cd)\;::\;(qt)d\;::\;a_{292}\;::\;H.
+\]
+The next four contractions yield
+\[
+ C(S,S,Bq,t;H_{296})\longrightarrow_{\rm LO}^{4}
+ C(Bq,c,(S(Bq))t,(qt)((S(Bq))t);H_{296}).
+\]
+Both rules are uniform in $c$ and the initial history. Their composition with
+the step-278 route proves 22 contractions to step 300, with four new history
+terms in the first local macro and none in the second. Rust matches the exact
+raw terms and decoder states at 294, 296, 298, and 300. This is still a finite
+path and does not give orbit closure or computational universality.
+
+At step 300, the Bq-tag recurrence and stored-cell split compose directly:
+\[
+ C(Bq,c,a_{298},a_{300};H)
+ \longrightarrow_{\rm LO}^{4}
+ C(S,q,c a_{298},t(c a_{298});
+   (q a_{298})(c a_{298})::a_{300}::H),
+\]
+where $t=S(Bq)c$,
+$a_{298}=(S(Bq))t$, and $a_{300}=(qt)a_{298}$. Lean proves this
+four-contraction return uniformly in $c$ and $H$, then composes it with the
+step-278 route into a 26-contraction theorem to step 304. Rust matches exact
+raw terms and decoder states at steps 302 and 304; history grows from 140 to
+142. The result is still a finite route, with no orbit-closure or universality
+claim.
+
+The exact step-304 continuation has spine $S(Bq)b a_{298}$. A uniform
+two-contraction lemma reads this stored spine into the next decoded fields;
+composing it with the prior route reaches step 306. The existing $Bq$-tag
+rule and $S(Bq)$-cell rule then give two more exact returns, so Lean proves a
+32-contraction route from step 278 through step 310, uniform in $b$, the
+caller argument, and the retained history. The focused Rust replay checks the
+raw terms and decoded histories at steps 306, 308, and 310. The history sizes
+are 143, 143, and 145. The trace continues through steps 312, 314, and 316
+with history sizes 146, 146, and 148, matching the same six-contraction
+cell-peeling rule.
+
+This local rule has a uniform finite-depth form. Let $N_0(c)=c$ and
+$N_{n+1}(c)=S(Bq)N_n(c)$, and fix $t=S(Bq)d$. Lean proves that the
+S-tagged call with continuation $N_n(c)t$ reaches continuation $ct$ in
+exactly $6n$ contractions. At each layer the argument and ordered history
+change by the explicit recursive update recorded in
+\texttt{b06CellLadderRunData}. The theorem covers arbitrarily large finite
+$n$ by changing the initial term; it does not show one fixed seed regenerates
+an unbounded nest, nor establish an instruction system or universality.
+Composing this ladder with the existing 24-contraction seed route gives a
+uniform $6n+24$-contraction theorem to the S-headed step-234 state. In the
+concrete trace, the step-310 continuation is a five-layer nest, and Rust
+matches the exact endpoint at step 364 after those 54 contractions; its
+history has length 171. A new composition now joins the 32-step route from
+step 278 to step 310 with this depth-$n$ ladder. For the matching step-278
+cell/tag family, Lean proves an exact $6n+56$ contraction path into the
+step-234 frame, with the ordered history carried explicitly. At $n=5$ this is
+86 contractions, from step 278 through step 364; Rust matches the concrete
+raw terms and decoded histories at the recorded intermediate checkpoints.
+The new theorem \texttt{b06Step234Frame\_depth\_raise} packages this
+transition as a depth-raising macro: every pass adds two stored-cell layers
+and takes $12n+94$ contractions at current depth $n$. It also adds exactly
+$6n+41$ entries to the retained history. The two ladder data recurrences
+prove that each returned ladder archive is a newly generated prefix followed
+by the unchanged input history. A second induction,
+\texttt{b06Step234Frame\_iterated\_depth\_raise}, applies the macro
+repeatedly from one fixed closed term, the depth-zero frame with empty
+history. After $k$ passes its depth is $2k$ and the exact prefix length is
+$12k^2+82k$, with history length $6k^2+35k$. Rust independently replays
+the first three passes: depths
+$2,4,6$, pass lengths $94,118,142$, and history lengths $41,94,159$;
+the largest checked tree has 29,362 leaves. Thus this fixed term has
+arbitrarily long strict-LO prefixes and its active stored-cell spine grows
+without bound. A strengthened suffix theorem makes the archive behavior
+explicit: after $k$ passes, the original history $H$ is an unchanged suffix
+of the returned history, preceded by a generated prefix of exactly
+$6k^2+35k$ terms. At one pass this prefix has length $6n+41$; at the
+step-278 composition it has length $3n+25$. Hence this macro grows an archive
+without rewriting prior entries. It does not yet show that a stored entry is
+read to select a returning branch. The recursive cell-ladder recorders have a
+stronger local property: at fixed depth and starting argument, their generated
+prefix is identical for any two caller histories. This proves history
+independence for those ladder updates only, not for every surrounding route
+or for a complete machine. The common prefix is explicit: it is precisely the
+history produced by the same ladder from empty history, and each ladder's
+returned argument is independent of the caller history. This gives a
+canonical state transformer for each ladder. The step-278-to-step-234
+composition now also exhibits a canonical generated prefix: its ladder portion
+and returned argument come from the empty-history run, and the entire route
+prefix has length $3n+25$ before the original history. The complete
+depth-raising pass now has the same property: for each depth $n$, its history
+update is an explicit canonical prefix of length $6n+41$ followed by the
+unchanged caller history. The iterated theorem now names the aggregate map
+$Q_0=[]$ and $Q_{k+1}=P_{2k}\mathbin{+\!\!+}Q_k$, where $P_n$ is the one-pass prefix. Lean
+proves the exact output history $Q_k$ followed by the original $H$, and
+$|Q_k|=6k^2+35k$. Thus the complete macro-boundary history update is
+independent of old archive contents. In this B06 architecture, the history
+cannot hold an instruction state that the macro updates: every pass preserves
+it verbatim and prepends a depth-determined prefix. This is a scoped barrier
+for the archive-as-state design, not an impossibility result for other parts
+of an S term or for pure-S universality. We have not proved that every
+intermediate observation is history-independent, nor that a stored entry
+selects a branch. This is not a counter-machine simulation, halting observer,
+or universality proof.
+
+The zero-index frame branch now has a separate exact bridge. Starting from
+$C(S,\mathrm{frame}_r,\_;\,H)$, five strict-LO contractions expose the named
+zero-iterator result; two more apply the level-one tower iterator, and one
+activates the archived frame. In total, Lean proves an eight-contraction path
+back to $C(\mathrm{frame}_r,\mathrm{tail};
+\mathrm{generated},\mathrm{event},H)$ for every finite caller suffix $H$.
+For $r=0$ the returned active index is again zero, but its payload is the
+generated $\mathrm{tail}$, not a payload shown to lie in the earlier
+positive-stack grammar. Rust checks this endpoint for $r=0,1,2$ and continues
+to step 80. This bridge does not yet give a repeatable zero macro, an
+instruction that reads or updates a counter, or a universality result.
+For the frame-zero seed, the second dispatch returns at active index zero
+with payload $B(\mathrm{frame}_0)$ after 16 contractions, retaining both
+history blocks and every caller argument. This payload is outside
+$\mathrm{archiveTowerStack}$: the frame has 13 leaves, $B(\mathrm{frame}_0)$
+has 15, and every nonempty stack has at least 18.
+From $p=B(\mathrm{frame}_0)$, Lean proves exact residuals at 9, 13, and 17
+steps; the 18-step path re-enters active state with payload $B^2(\mathrm{frame}_0)$.
+In a bounded 500-step Rust run, $B^n(\mathrm{frame}_0)$ for $n=1,\ldots,10$
+appears at steps $16,34,60,94,136,186,244,310,384,466$; suffix lengths are
+$7,14,24,37,53,72,94,119,147,178$. These fit $4n^2+6n+6$ and
+$(3n^2+5n+6)/2$. Consecutive suffixes retain the full earlier suffix and add
+$3n+4$ terms. The block terms and general LO transition remain unproved; the
+bounded paths do not give a computation encoding.
+
+\end{document}

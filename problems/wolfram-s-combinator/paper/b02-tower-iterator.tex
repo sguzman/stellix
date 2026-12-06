@@ -1,0 +1,566 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\title{A Two-Argument Iterator Exposed by Pure S}
+\author{Lemora research note}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We record exact leftmost-outermost traces for the tower terms \(T_0=A\),
+\(T_{k+1}=BT_k\), where \(B=SS\) and \(A=SBB\). Positive and zero towers
+produce distinct two-continuation residuals; one additional contraction
+pushes the selected continuation to the active left edge while retaining the
+other branch as a trailing argument. A three-S continuation then repeats the
+positive tower countdown while appending old branch material as an ordered
+suffix. Lean checks the traces for arbitrary terms and suffixes, and Rust
+checks bounded closed instances. At the zero boundary, the SSS continuation
+has an exact transition with an arbitrary archived suffix; whether that
+residual re-enters a reusable control state remains open. These results are
+not yet a machine instruction or a universality proof.
+\end{abstract}
+
+Applications associate to the left. Let \(s,x\) be arbitrary terms and put
+\[
+  R_s(x) = (s(Bs))x.
+\]
+\begin{proposition}[Positive tower]
+For every \(k\ge 0\),
+\[
+  T_{k+1}\,s\,x \;\longrightarrow_{\mathrm{LO}}^2\;
+  s\,x\,(T_k\,s\,x).
+\]
+\end{proposition}
+\begin{proof}
+Expanding \(T_{k+1}=BT_k=(SS)T_k\), the first leftmost-outermost
+contraction is the redex \(SS T_k s\) in the left child of the outer
+application. It gives \(S s (T_k s) x\). Contracting that root redex gives
+\(s x ((T_k s)x)\), as claimed. The remainder \(T_k s x\) is retained as
+an argument; the proposition does not assert that it is evaluated or that
+\(s x\) is inert.
+\end{proof}
+
+\begin{proposition}[Zero tower]
+For every \(s,x\),
+\[
+\begin{aligned}
+  T_0\,s\,x
+  &\longrightarrow_{\mathrm{LO}}
+    B s (B s) x\\
+  &\longrightarrow_{\mathrm{LO}}
+    S(Bs)(s(Bs))x\\
+  &\longrightarrow_{\mathrm{LO}}
+    (Bs)x((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    Sx(sx)((s(Bs))x)\\
+  &\longrightarrow_{\mathrm{LO}}
+    x((s(Bs))x)((sx)((s(Bs))x)).
+\end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+These are five root contractions in the active left spine. At the first and
+second stages the term has an extra outer argument, so the leftmost redex is
+inside that spine. The fourth step contracts \(Bsx\), and the fifth contracts
+the resulting root.
+\end{proof}
+
+\begin{proposition}[Two-continuation dispatch]
+Let $x,y$ be inert continuation markers, put $s_x=Sx$, and define
+$p_k=T_k s_x y$ and $q=s_x(Bs_x)y$. Then
+\[
+  T_{k+1}s_x y \longrightarrow_{\mathrm{LO}}^3 x p_k (y p_k),
+  \qquad
+  T_0s_x y \longrightarrow_{\mathrm{LO}}^5 y q (s_x y q).
+\]
+Both residuals have two arguments at their heads: the positive residual is
+headed by $x$, and the zero residual by $y$. The positive predecessor is
+duplicated into both continuation positions.
+\end{proposition}
+\begin{proof}
+The two-step positive iterator theorem exposes $s_x y p_k$; one root
+contraction gives $x p_k (y p_k)$. The zero equation is the five-step base
+trace above with $s=s_x$ and seed $y$. The Lean development also lifts the
+positive trace through the passive outer register frame for every normal
+register; the generic zero frame theorem gives the analogous preservation.
+\end{proof}
+
+\begin{proposition}[Pushing a selected continuation to the active frontier]
+For arbitrary terms $a,b,c,d$, put
+\[
+  s = S(Sab), \qquad z=S c d, \qquad
+  p_k=T_k s z, \qquad q=s(Bs)z.
+\]
+Then strict leftmost-outermost reduction gives
+\[
+  T_{k+1}s z \longrightarrow_{\mathrm{LO}}^4
+    a p_k (b p_k) (z p_k), \qquad
+  T_0s z \longrightarrow_{\mathrm{LO}}^6
+    c q (d q) (s z q).
+\]
+\end{proposition}
+\begin{proof}
+The first three positive contractions and first five zero contractions are
+the two-continuation dispatch above, instantiated with continuation terms
+$S a b$ and $S c d$. Each residual has the selected continuation $S a b$ or
+$S c d$ applied to its payload and then to the trailing branch term. That
+subterm is a root redex in the active left spine, and one final contraction
+produces the displayed active-frontier form.
+\end{proof}
+
+The trailing terms $z p_k$ and $s z q$ are retained as arguments, not proved
+inert; a later leftmost-outermost reduction may enter them. The proposition
+does not give a machine transition, counter update, or universality result.
+The Lean file `A01Selector.lean` audits these trace declarations with only
+`propext` and no `sorryAx`. A pinned Rust check independently matched the exact
+residual trees in 1,024 positive and 256 zero closed-control cases.
+
+The Lean declarations in `A01Selector.lean` include:
+\par\noindent\texttt{tower\_positive\_iterator\_lo}
+\par\noindent\texttt{tower\_zero\_iterator\_lo}
+\par\noindent\texttt{tower\_positive\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_zero\_s\_dispatch\_residual\_lo}
+\par\noindent\texttt{tower\_s\_dispatch\_selects\_marker}
+\par These selector theorem audits report \texttt{propext}, with no
+\texttt{sorryAx}. The separate all-level nesting theorem reports only
+\texttt{propext} and \texttt{Quot.sound}. Rust tests
+check 16 zero and 80 positive iterator cases, the two-continuation formula
+for 80 closed control pairs, and the wrapped residual at levels 0 through 8.
+The tree evaluator selects the first leftmost-outermost redex at each step.
+Lean proves the all-level wrapped output for $s=\text{seed}=S$ has no redex
+anywhere.
+
+\begin{samepage}
+\begin{proposition}[Three-S positive countdown with accumulated suffix]
+Let $C=SSS$, and for arbitrary terms $b,c,d$ put
+\[
+  s=S(SCb),\qquad z=Scd,\qquad p_j=T_j s z,
+  \qquad A_j=Cp_j(bp_j)(zp_j).
+\]
+For a finite argument list $G$, let $\operatorname{appArgs}(t,G)$ denote
+left-associated application of the entries of $G$ to $t$, and define
+\[
+  H_k=[bp_{k+1},\ (S p_{k+1})(b p_{k+1}),\ z p_{k+1}].
+\]
+Then for all $k\ge 0$ and finite lists $G$,
+\[
+  \operatorname{appArgs}(A_{k+1},G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}(A_k,H_k\mathbin{++}G).
+\]
+Consequently every positive tower reaches $A_0$ while retaining an ordered
+history suffix.
+\end{proposition}
+\begin{proof}
+The $C$ continuation expands in two LO contractions. The resulting active
+head is $p_{k+1}$ applied to three generated arguments and the old tail. Its
+positive dispatch and continuation push take three and one more contractions;
+the suffix-lifting lemmas show that none of these steps selects an appended
+argument. The same six-step macro lowers the tower index by one and prepends
+$H_k$. Induction gives the all-level claim. Lean audits report
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no
+\texttt{sorryAx} or \texttt{trustCompiler} is used. Rust matched the exact
+residual syntax after each six-step macro and after full descents from levels
+$0$ through $4$, with 64 tested $(b,c,d)$ triples and suffix lengths $0$
+through $3$.
+\end{proof}
+\end{samepage}
+
+The control $C$ was selected by a bounded activation probe. Among 256 ordered
+control quadruples with each entry a closed S tree of at most three leaves,
+only 16 kept the actual trailing branch unselected for 128 steps on all four
+tested cases (positive levels 1--3 and zero). Every survivor has $a=c=C$;
+$b,d$ range independently over the four controls. The probe used a
+2,000,000-leaf cap and no trace hit it. This is evidence within a finite
+grammar, not a uniqueness or infinite-time theorem.
+
+The positive predecessor is still duplicated, and no increment or backward
+program edge has been found. The zero-boundary transition from $A_0$ under its
+accumulated suffix has the following exact form.
+
+\begin{proposition}[Zero boundary with accumulated suffix]
+With $C=SSS$, $s=S(SCb)$, $z=Scd$, and $p_0=T_0sz$, set
+\[
+  J=[bp_0,\ (S p_0)(b p_0),\ z p_0],\qquad q=s(Bs)z.
+\]
+For every finite argument list $G$,
+\[
+  \operatorname{appArgs}(C p_0 (b p_0)(z p_0),G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}((c q)(d q)(s z q),J\mathbin{++}G).
+\]
+\end{proposition}
+\begin{proof}
+The two-contraction SSS expansion exposes $p_0$ with the three arguments
+$J$. The five-step zero iterator trace runs under that suffix, then the
+selected $S c d$ continuation contracts once while retaining the iterator's
+final argument and all of $J\mathbin{++}G$, for eight contractions total. The Lean theorem
+\texttt{sss\_\allowbreak{}zero\_\allowbreak{}boundary\_\allowbreak{}transition\_\allowbreak{}lo}
+verifies this path for arbitrary
+$b,c,d,G$. The pinned Rust evaluator matched the exact eight-step path for
+all 64 tested control triples and suffix lengths 0--3 (256 cases).
+\end{proof}
+
+\begin{proposition}[Re-arming the SSS state at zero]
+Suppose the zero control is also $SSS$, so $z=S(SSS)d$, and put
+\[
+  q=s(Bs)z,\qquad
+  J=[bp_0,(S p_0)(b p_0),z p_0],\qquad
+  K=[d q,(S q)(d q),(s z)q].
+\]
+For every finite argument list $G$,
+\[
+  \operatorname{appArgs}(A_0,G)
+  \longrightarrow_{\mathrm{LO}}^*
+  \operatorname{appArgs}(SSS\ z\ (b z)\ ((B s)z),K\mathbin{++}J\mathbin{++}G).
+\]
+\end{proposition}
+\begin{proof}
+The boundary residual from Proposition 6 expands its outer $SSS$ in two
+contractions, exposing $q$ with arguments $d q$, $(S q)(d q)$, and $(s z)q$.
+Two more contractions of $q=s(Bs)z$ produce
+$SSS\ z\ (b z)\ ((B s)z)$ under those arguments. Together with the eight
+contractions of Proposition 6, the path has 12 LO contractions. Lean verifies
+the arbitrary-suffix relation as
+\texttt{sss\_zero\_\allowbreak{}rearm\_\allowbreak{}lo}; its audit reports
+\texttt{propext} and \texttt{Quot.sound}, with no \texttt{sorryAx}. Rust
+matches all 64 tested $(b,d)$ pairs and suffix lengths 0--3.
+\end{proof}
+
+\begin{proposition}[Peeling an S-shaped payload]
+For arbitrary terms $c,d,y,z$ and every finite argument list $G$,
+\[
+ \operatorname{appArgs}(SSS\ (S c d)\ y\ z,G)
+ \longrightarrow_{\mathrm{LO}}^3
+ \operatorname{appArgs}(c\ y\ (d y)\ (S(S c d)y)\ z,G).
+\]
+The same trace is valid beneath every suffix $G$.
+\end{proposition}
+\begin{proof}
+The first contraction expands the outer three-S controller, exposing the
+payload $S c d$ with arguments $y,z$ and the suffix. Two further
+leftmost-outermost contractions expose its two branches: $c$ receives $y$
+and $d y$, while the residual $S(S c d)y$ is retained as the next argument.
+
+The Lean theorem \texttt{sss\_control\_peel\_s\_payload\_suffix\_lo}
+proves the exact three-step path for arbitrary terms and suffixes. Its audit
+reports only \texttt{propext} and \texttt{Quot.sound}. Rust matches 1,024
+closed cases from the tested 256 control quadruples and suffix lengths 0--3.
+\end{proof}
+
+The zero-boundary specialization is \texttt{sss\_zero\_cycle\_lo}, a
+three-step transition checked in 64 Rust cases. It is not a counter
+operation.
+
+For a larger concrete instance, let $L=S\,SSS$ and $z=L L$. Starting from
+the re-armed state with both continuation parameters equal to $L$, a second use of
+the proposition takes six contractions and yields another SSS-shaped state
+with payload $L(Lz)$, right control $z$, and zero control
+$S(Lz)(L(Lz))$. Its suffix begins with $S z (Lz)$, followed by the branch
+argument from the first cycle and the earlier archive. The Lean theorem
+\texttt{sss\_zero\_double\_cycle\_lo} proves this suffix-preserving trace;
+four Rust cases check suffix lengths 0--3. A third peel is still enabled,
+since $L(Lz)=S\,SSS\,(Lz)$ has the required shape. After that peel the
+payload is $z\,(L(Lz))$, which has three spine arguments. Lean proves it
+cannot equal any exact $S c d$ form, so the same two-argument peel formula
+does not directly give a fourth transition. This shape obstruction does not
+show that the LO orbit stalls; subsequent reductions may consume the extra
+argument. A bounded Rust probe followed the resulting term for 64 more
+strict-LO steps, reaching its horizon with 2,524 leaves and 71 redexes under
+the 2,000,000-leaf cap. The selected path depth began
+$11,10,12,13,12,13,14,13,14,15,14,16$ and ended
+$34,36,37,36,37,38,37,39,40,39,40,41$. This suggests a growing active
+frontier in this instance, but proves no indefinite growth; a Lean recurrence
+remains open.
+
+\paragraph{Archive-frame activation.}
+\begin{proposition}[A zero-labelled frame moves its body to function position]
+Let $B=SS$, $A=SBB$, and let $c,a$ be arbitrary S-terms. Put
+\[
+  p=Ba,\qquad q=ca,\qquad d=(ap)q.
+\]
+Then there is an exact five-step reduction
+\[
+  (Aa)q \longrightarrow^5 qd\,((aq)d).
+\]
+In particular, the applied body $ca$ occurs as the function at the head of
+the residual, rather than only in the duplicated right branch.
+\end{proposition}
+\begin{proof}
+The successive contractions are at the subterms $Aa$, $(Ba)(Ba)$,
+$S(Ba)(a(Ba))q$, $(Ba)q$, and the resulting root. The final two arguments
+are both formed from the same $d=(a(Ba))(ca)$. Lean proves this exact
+unrestricted reduction as \texttt{zA\_frame\_reactivation\_steps}, with no
+axiom dependencies. A Rust regression checked the five leftmost-outermost
+addresses $L,L,\epsilon,L,\epsilon$ for eight combinations of normal
+arguments $S,SS,T_0,T_1$ and two encoded bodies. This finite strategy check
+supports, but does not replace, a general leftmost-outermost theorem.
+\end{proof}
+
+For a positive frame label, put $q=ca$. For all $n\geq 0$ the full frame has
+the uniform strict-leftmost-outermost transition
+\[
+ (S T_{n+1}\ c)\ a
+   \longrightarrow_{\rm LO}^{3}
+ (a q)\bigl((T_n a)q\bigr).
+\]
+The two-step residual after the frame application is
+$(T_{n+1}a)q\longrightarrow_{\rm LO}^{2}(a q)((T_n a)q)$. Lean proves both
+paths for arbitrary terms using a left-spine measure to certify the first
+leftmost choice; the declarations
+\texttt{zPositive\_frame\_reactivation\_lo} and
+\texttt{zPositive\_frame\_full\_reactivation\_lo} audit to
+\texttt{propext}. Rust matches the full path in 24 cases across three
+positive labels, four normal arguments and two archive bodies.
+
+This positive rule exposes the applied body in a continuation together with
+the decremented iterator. It does not pop the archive: strict LO can continue
+inside that iterator before reducing the body. In 18 traces with labels 0--2
+and arguments $S,SS,SSS,T_0,T_1,T_2$, the run reached 512 steps without
+selecting a redex directly in the original right-body field. This bounded
+path-location evidence does not track duplicated body copies and proves no
+starvation or general traversal result.
+
+For the specific continuation $SS$, write $q=c\,SS$ and
+$h=(T_n\,SS)q$. The four-step positive-frame prefix reaches
+$(S h)(q h)$. Lean proves for every $n$ that $h$ has a redex, so the left
+child $S h$ is not normal; the LO rule therefore cannot descend into the
+right child $q h$ at this point. Rust checks the next selected address
+$LRL$ for labels 1--3. This explains a local postponement mechanism, but not
+its infinite repetition: later contractions may change the shape of $h$.
+
+The resulting wait states have an exact three-step recurrence. With
+$h_n=(T_n\,SS)q$ and $W_n=(S h_n)(q h_n)$, Lean proves
+\[
+ W_{n+1}\longrightarrow_{\rm LO}^{3} S W_n (q h_{n+1}).
+\]
+Induction unfolds $W_n$ to the nested residuals
+$H_0=W_0$ and $H_{n+1}=S H_n(q h_{n+1})$. Their leaf counts satisfy
+\[
+ |H_n|=n^2+(2|c|+13)n+3|c|+21,
+\]
+so the level $n$ is recoverable from the syntax when $c$ is fixed. Lean proves
+injectivity of this family; Rust checks the three-step recurrence for
+$n=0,1,2,3$. This is a decoder for one family of finite residuals, not a
+machine invariant. The zero endpoint and the behavior of the retained body
+copies remain open.
+
+The observation changes the interpretation of the earlier 512-step
+no-right-branch trace: root contractions copy $ca$ into the active left
+function spine. The trace therefore did not leave the body inert; it was
+bounded evidence about where the selected redex lived, not evidence that the
+body was never evaluated. A full recursive archive-traversal invariant and
+any counter-machine semantics remain open.
+
+\paragraph{The zero endpoint of the $SS$ wait recurrence.}
+At the terminal iterator level, let $q=c\,SS$, $h=(A\,SS)q$, and
+$W_0=(S h)(q h)$. Put $p=B\,SS$ and $d=(SS\,p)q$. The zero-frame
+activation theorem lifts beneath the outer $S$ and its retained right
+continuation:
+\[
+ W_0 \longrightarrow_{\rm LO}^{5}
+ S\bigl(qd\,((SS\,q)d)\bigr)(q h).
+\]
+Lean proves this uniformly in $c$ (theorem
+\texttt{zZero\_wait\_boundary\_lo}). Its audited dependencies are
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; it
+uses no \texttt{sorryAx}.
+
+The general zero-frame theorem \texttt{zA\_frame\_reactivation\_lo} also
+proves a strict-LO path and has audit \texttt{propext}. A Rust cross-check
+for the archive codes
+$c=\operatorname{zConfigCode}([],0,0)$ and
+$c=\operatorname{zConfigCode}([0],0,0)$ matched the exact five-step residual and paths
+$LRL,LRL,LR,LRL,LR$ in both cases.
+
+Starting afresh from each $W_0$, the Rust evaluator also ran a 512-step
+strict-LO trace (including the five-step prefix), with a 2,000,000-leaf cap.
+Both reached the horizon without normalizing or hitting the cap. Every one of
+the 512 selected-redex
+addresses had the form $LRL^*$: zero violations in the probe. Maximum
+selected-address depths were 134 and 135; final term sizes were 10,180 and
+10,116 leaves, with 580 and 583 redexes, respectively. This confirms that the
+left iterator branch remains the selected region for this bounded trace, but
+it does not establish infinite descent, non-normalization, or that duplicated
+body copies are not evaluated. The exact code-dependent state decoder after
+the zero macro remains the next proof obligation.
+
+If the stored code begins with a positive frame, its first three
+post-boundary steps can be made exact as well. Let
+$c=S T_{n+1}\,b$, $q=c\,B$, and $q_b=b\,B$. With
+$h=(A B)q$, $p=BB$, $d=(B p)q$, and $r=(Bq)d$, Lean proves
+
+\[
+ W_0(c)\longrightarrow_{\rm LO}^{8}
+ S\bigl(((Bq_b)(T_n B q_b))d\,r\bigr)(q h).
+\]
+
+The five-step zero macro is followed by three positive-frame contractions
+under the two generated continuations. The residual keeps the complete frame
+code $q$ in the right branch while the active left branch contains its
+applied body copy $q_b$ and the decremented iterator. The arbitrary-suffix
+lemma \texttt{zPositive\_\allowbreak{}frame\_\allowbreak{}application\_\allowbreak{}with\_\allowbreak{}suffix\_\allowbreak{}lo} isolates
+these three steps; \texttt{zZero\_\allowbreak{}wait\_\allowbreak{}positive\_\allowbreak{}archive\_\allowbreak{}unfold\_\allowbreak{}lo}
+composes them with the zero boundary. The first audit reports
+\texttt{propext}; the composed proof reports \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. Neither uses
+\texttt{sorryAx}. Rust matched the eight-step residual and addresses
+\texttt{LRL}, \texttt{LRL}, \texttt{LR}, \texttt{LRL}, \texttt{LR},
+\texttt{LRLL}, \texttt{LRLLL}, and \texttt{LRLL} for outer labels 1 and 2
+with bodies $\operatorname{zConfigCode}([],0,0)$ and
+$\operatorname{zConfigCode}([0],0,0)$. This is not an archive pop or a machine-state
+decoder; the zero-labelled frame and a reusable invariant remain open.
+
+Two further LO contractions expose the decremented iterator as the active
+function. With $v=(T_n B)q_b$, the exact ten-step residual is
+\[
+ W_0(c)\longrightarrow_{\rm LO}^{10}
+ S\bigl(((v d)((q_b v)d))r\bigr)(q h).
+\]
+The generic two-step lemma
+\texttt{zPositive\_\allowbreak{}wait\_\allowbreak{}active\_\allowbreak{}push\_\allowbreak{}lo}
+applies to arbitrary terms and suffixes; its composition
+\texttt{zZero\_\allowbreak{}wait\_\allowbreak{}positive\_\allowbreak{}archive\_\allowbreak{}push\_\allowbreak{}lo}
+has the same audit set as the eight-step result. Rust matched the exact
+ten-step residual for the same two outer labels and archive bodies, with
+addresses $LRL,LRL,LR,LRL,LR,LRLL,LRLLL,LRLL,LRLL,LRL$. The next question
+is the uniform behavior of $v d$ down to $n=0$, retaining $q_b$, $d$, $r$,
+and the right branch $q h$.
+
+No counter semantics, program edge, second-register invariant, or halting
+reflection is established; universality remains open.
+
+\begin{proposition}[Uniform active iterator descent through zero]
+Write $B=SS$, fix a body $c$, and let $q_b=cB$ and
+$v_j=T_jBq_b$. For an active argument $a$ and finite argument list $G$,
+put $g_j=(q_bv_j)a$ and
+\[
+  G_n=(g_0,g_1,\ldots,g_{n-1})\mathbin{++}G,
+  \qquad d_0=(B(BB))q_b.
+\]
+For every $n$, code $c$, argument $a$, list $G$, and right continuation $r$,
+strict leftmost-outermost reduction gives
+\[
+  S\,\operatorname{appArgs}(v_n a,G)\,r
+  \longrightarrow_{\mathrm{LO}}^*
+  S\,\operatorname{appArgs}
+    \bigl(q_b d_0 ((Bq_b)d_0),\ (a::G_n)\bigr)\,r.
+\]
+Each positive layer takes four contractions and prepends its generated
+continuation; the zero endpoint takes five contractions. Thus the right
+continuation stays fixed and all generated arguments remain in an explicit
+order throughout this finite descent.
+\end{proposition}
+\begin{proof}
+The list-context lemma lifts a strict-LO step beneath any finite list of right
+arguments whenever its source already has a left spine of length at least
+three. The four-step positive macro satisfies this guard at every intermediate
+source. Induction on $n$ therefore yields the history list $G_n$. The
+five-step zero-frame macro applies to the first argument $a$ and lifts through
+the remaining list, giving the displayed endpoint. The list-context helper
+audits to \texttt{propext} and \texttt{Quot.sound}; the four new drain,
+induction, and composition declarations audit to \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorryAx}
+or \texttt{trustCompiler}.
+\end{proof}
+
+The Rust example \texttt{b02\_zero\_wait\_base} matched the exact residuals after each
+positive layer and after zero activation for starting indices $n=0,1,2,3$;
+the ten-step outer archive prefix also matched in each case. This result
+characterizes one finite LO subtrace and preserves the selected right branch.
+It proves neither traversal of the retained history nor a counter instruction,
+halting test, or universality claim. The zero-labelled outer archive and a
+reusable state/data invariant remain open.
+
+For fixed initial code, active argument, and retained list, the endpoint
+residual has a simple syntactic decoder. The Lean lemmas
+\texttt{zZeroActiveResidual\_spine} and
+\texttt{zZeroActiveResidualIndex\_correct} show that the spine length
+determines the iterator level; \texttt{zZeroActiveResidual\_injective}
+therefore separates distinct finite levels in this family. The proof also
+connects the all-index strict-LO descent to the named endpoint residual.
+Rust followed four zero-activation instances for 16 additional strict-LO
+steps. Every selected path began $LR$ and then stayed left-only. This is a
+bounded path sample: it does not show the endpoint decoder applies to later
+states, nor that the retained history can be traversed. No counter semantics
+or universality result follows.
+
+\paragraph{A fixed-body head phase.}
+The later strict-LO path has an exact short phase when the fixed body code is
+$A A$, where $B=S S$ and $A=S B B$. Write $R_n$ for the active zero-endpoint
+residual with code $A A$, argument $a$, and retained list $G$; its spine
+decoder is
+\[
+  I(t)=\operatorname{spine}(t)-\operatorname{spine}
+       (\operatorname{zZeroActiveBase}(A A))-|G|-1.
+\]
+Lean proves that two later contractions give $I=n-1$ for $n>0$, a third
+returns $I$ to $n$, and a seven-contraction path ends at index $n+1$. The
+seven-step endpoint has the explicit form
+\[
+  \operatorname{appArgs}\bigl(v\,d\,((u\,v)\,d),
+          [e,a]\mathbin{++}G_n\bigr),
+\]
+where $q=(A A)B$, $d=(B(BB))q$, $e=(Bq)d$, $u=(A(BA))B$,
+$v=(AB)u$, and $G_n$ is the retained history at the endpoint. The suffix is
+preserved as an ordered list. A direct Rust setup for code $A A$, argument
+$B$, and empty original suffix independently matches the explicit 12-step
+endpoint for $n=0,\ldots,8$. The archive-macro example separately uses code
+$(A A)B$ and is not treated as a check of this fixed-code theorem.
+
+Five more strict-LO steps are now proved for this same fixed body. Let
+$p=BB$, $w=(Bp)u$, and $r=(uv)d$. The twelve-step endpoint is
+\[
+  \operatorname{appArgs}\bigl(u\,w\,((Bu)w),
+          [d,r,e,a]\mathbin{++}G_n\bigr).
+\]
+For every $n$, argument $a$, and retained suffix, its fixed-base spine
+decoder is $n+3$. The Lean path theorem audits to
+\texttt{propext, Quot.sound}; the index corollary additionally uses
+\texttt{Classical.choice}. The direct Rust endpoint comparison confirms this
+residual in the listed levels; it is not an induction theorem for later
+states.
+
+One further strict-LO step contracts $A(BA)$ inside $u=(A(BA))B$.
+With $u_1=((B(BA))(B(BA)))B$, the next head is
+\[
+  \operatorname{appArgs}\bigl((u_1w)((Bu)w),
+          [d,r,e,a]\mathbin{++}G_n\bigr).
+\]
+Lean proves this step with the full suffix and shows that the spine decoder
+remains $n+3$. The path uses only `propext, Quot.sound`; the index audit also
+uses `Classical.choice`. Rust matches the transcribed endpoint for the
+concrete argument and levels $0,\ldots,8$.
+
+The fourteenth contraction is another strict-LO step inside the active head.
+Writing $X=B(BA)$, it contracts $S S (BA)X$ to $S X ((BA)X)$ and replaces
+$u_1$ by $u_2=(S X ((BA)X))B$. The full argument suffix is unchanged, while
+the fixed-base spine decoder drops from $n+3$ to $n+2$. Lean composes the
+previously proved 13-step path with this final contraction for arbitrary
+$n$, argument, and suffix; the path audit reports
+\texttt{propext, Classical.choice, Quot.sound}, and the index theorem reports
+\texttt{propext, Quot.sound}. Rust matches the exact endpoint for levels
+$0,\ldots,8$. This adds one edge to the finite trace and supplies no phase
+recurrence.
+
+\clearpage
+The direct residual trace continues for 64 strict-LO steps at starting levels
+$0,\ldots,8$. At every sampled time, levels $2,\ldots,8$ have the same
+active-subterm spine offset from their starting level. The offset is
+nonmonotone but reaches $16$ at step 63 before dropping to $15$ at step 64.
+Levels 0 and 1 fall below the natural-number decoder baseline early, then
+return to its range by step 7. This finite trace motivates a symbolic
+translation-invariance question; it proves neither unbounded growth nor a
+zero/nonzero test. The complete sampled offset sequence is preserved in the
+B02 research dossier.
+
+\paragraph{Limitations and next test.}
+This is a local phase result. The seven-step output is not proved to return to
+the original residual family, and the $n=0$ checked-subtraction decoder falls
+below its baseline after two steps. There is no zero/nonzero branch theorem,
+repeatable counter instruction, data-preservation invariant, or machine
+simulation yet. Both phases apply only to the fixed body $A A$; other body
+codes require separate proofs.
+\end{document}

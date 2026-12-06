@@ -1,0 +1,50 @@
+B06 S-seed route: exact readback through contraction 170
+Date: 2026-12-05
+
+The previous exact composition reaches
+
+  C(S, BS, t, (T0 q) t; H158),
+
+where q = B(BS), t = S(Bq)c, and H158 has 78 entries. The Lean theorem
+`b06NestedTaggedDispatch_step158_to_step164` proves six contractions to
+
+  C(S, q, Bq, t; H164),
+
+with
+
+  a160 = ((BS) t) ((T0 q) t),
+  p162 = q ((T0 q) t),
+  k162 = c ((T0 q) t),
+  H164 = k162 :: (p162 k162) :: a160 :: H158.
+
+The history length is 81. The Lean theorem
+`b06NestedTaggedDispatch_Bq_cell_return_six_contractions` proves uniformly
+for arbitrary q, cell c, and history H that, with t = S(Bq)c,
+
+  C(S, q, Bq, t; H) ->LO^6
+  C(a166, q a166, c a166, a168; H),
+
+where
+
+  a166 = (q (Bq)) t,
+  a168 = (q t) a166.
+
+For the concrete route, the Rust strict-LO replay checks exact raw terms and
+decoded tuples at every even contraction 158 through 170. In particular,
+steps 166, 168, and 170 decode as
+
+  step 166: (q, t, a166; H164),
+  step 168: (c, a166, a168; H164),
+  step 170: (q a166, c a166, a168; H164).
+
+All 81 retained history entries are unchanged from step 164 through step 170.
+The full Lean module compiled under pinned Lean 4.33.1. Both new declarations
+audit `[propext, Quot.sound]`, with no `sorryAx` or `trustCompiler`. The focused
+Rust command was:
+
+  nix develop .#search -c cargo run --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --b06-reentry-through-fifth-only
+
+This is a finite route plus a uniform local macro. It does not prove that the
+step-170 tag re-enters the same grammar, an infinite orbit, machine semantics,
+or universality. Next inspect a bounded exact spine decomposition of a166
+and test a symbolic successor grammar; do not begin a new leaf-count sweep.

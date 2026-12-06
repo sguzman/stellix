@@ -1,0 +1,295 @@
+B06 two consecutive zero-boundary dispatches — 2026-12-06
+
+Formal result
+=============
+`archiveActive_zero_archiveTail_reentry_lo` takes the second zero-index
+dispatch from the payload returned by the first frame-zero bridge. After the
+five-step zero iterator, two-step positive tower iterator, and one archived
+frame activation, the state is
+
+  archiveActive 0 (B (archiveFrame 0))
+
+with the first seed, second tail, second generated predecessor, second event,
+and all earlier history retained in exact order. Composing it with
+`archiveActive_zero_archiveFrame_reentry_lo` gives
+`archiveActive_zero_archiveFrame_two_rounds_lo`, an exact 16-contraction path
+from `archiveActive 0 (archiveFrame 0)` to the same named state and six
+ordered generated history terms plus the caller suffix. Both new declarations
+audit to `[propext, Quot.sound]` in the complete pinned Lean 4.33.1 module.
+
+Theorem log:
+  /tmp/lemora-b06-zero-tail-second-dispatch-2026-12-06.log
+
+The endpoint payload is `B (archiveFrame 0)`, which is not one of the existing
+`archiveTowerStack` forms, and the active index is still zero. This is not yet
+a closed repeated macro, counter update, or machine simulation.
+
+Nonmembership is formally proved by `archiveBFrame_not_tower_stack`, using
+`archiveTowerStack_leaves_mono`: the frame has 13 leaves, the endpoint has 15,
+and every nonempty stack has at least 18. Both auxiliary declarations audit
+to `[propext, Quot.sound]` in the full module.
+
+Rust check
+==========
+The focused `--archive-zero-frame-self-only` probe asserts the 8-step bridge
+for frame labels 0, 1, 2 and the 16-step composed endpoint for frame label 0.
+The run records `verified_prefix_steps=5,8,16(frame_level=0)` and then
+continues each original trace to 80 strict-LO contractions. All checks
+pass; all runs retain the marker, stay below the 500,000-leaf guard, and end
+at 3303/3605/4226 leaves. Output:
+  /tmp/lemora-b06-zero-third-dispatch-trace-2026-12-06.log
+
+Follow-on probe
+===============
+After the checked 16-step endpoint, the same Rust run sampled steps 17–27.
+The strict-LO redex addresses and whole-term leaf counts were:
+
+  17 LLLLLLLL 839   18 LLLLLLLL 855   19 LLLLLLL 876
+  20 LLLLLLLL 897   21 LLLLLLL 950    22 LLLLLLLLL 964
+  23 LLLLLLLL 1017  24 LLLLLLLLL 1070 25 LLLLLLLL 1143
+  26 LLLLLLLLLLL 1159 27 LLLLLLLLLL 1180
+
+These are bounded observations, not a recurrence or evidence of
+nontermination. The depth-7 pretty-print snapshots did not identify a named
+decoded state. The exact step-25 formula below now matches one point in that
+trace. No exact-state return check or periodicity search was performed.
+
+Exact step-25 continuation
+==========================
+Lean adds `B_application_suffix_lo`, the generic two-contraction law
+`B x y z ->LO^2 y z ((x y) z)` under any caller suffix, and composes it with
+the zero and positive tower iterators in
+`archiveActive_zero_BFrame_nine_lo`. Let `frame = archiveFrame 0`,
+`payload = B frame`, `seed = T_1 payload`,
+`tail = payload (B payload) seed`, `event = payload seed tail`, and
+`generated = T_0 payload tail`. The endpoint is
+
+  applyLOArguments (tail generated ((frame tail) generated))
+    (event :: caller_suffix).
+
+Both declarations audit to `[propext, Quot.sound]` in the complete pinned
+Lean 4.33.1 B06 module. Full-module log:
+  `/tmp/lemora-b06-bframe-nine-2026-12-06.log`
+
+Rust's `--archive-zero-frame-self-only` replay now asserts the exact endpoint
+at total step 25 from the original `archiveActive 0 (archiveFrame 0)` input,
+including all six entries retained by the prior 16-step route and the passive
+marker. The assertion passed; the full trace still continues to step 80 and
+reaches 3303 leaves. Output:
+  `/tmp/lemora-b06-bframe-nine-rust-2026-12-06.log`
+
+This identifies a finite residual only. It does not establish closure of a
+state grammar, repeatability, a counter operation, or computation. Next seek
+an exact decoded family containing the step-25 residual and test closure under
+its next strict-LO dispatch; keep Frontier15 closed.
+
+Reproduce with:
+  nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
+
+The sandboxed run could not connect to the running Lix daemon; the same
+command in the host Nix shell exited 0. Rust emitted only the two existing
+warnings in `search/src/symbolic.rs` (`unused n` and dead `frontier_side`).
+
+The updated B06 LaTeX manuscript built twice in the pinned `.#paper` shell
+with `pdflatex -halt-on-error`; both runs exited 0 without LaTeX warnings or
+errors. `pdfinfo` reports 10 Letter pages. Page 10 was rendered and visually
+checked; the added discussion fits and remains legible. Temporary artifacts:
+`/tmp/lemora-b06-zero-two-rounds-paper-2026-12-06/`.
+
+After adding the exact step-25 continuation, the revised manuscript was again
+built twice in `.#paper`; both passes exited 0 without warnings or errors.
+It remains 10 Letter pages. The updated page 10 was rendered and reviewed; the
+additional paragraph fits in the dense final discussion. Temporary output:
+`/tmp/lemora-b06-bframe-nine-paper-2026-12-06/`.
+
+Nested continuation to total step 29
+====================================
+The step-25 tail is itself a saturated B call followed by the next live
+argument. Composing `B_application_suffix_lo` twice more yields
+`archiveActive_zero_BFrame_thirteen_lo`, a 13-contraction path from
+`archiveActive 0 (B (archiveFrame 0))`. With `p=B(frame)`, `u=T_1 p`,
+`v=p(Bp)u`, and `r=(frame (Bp))u`, its residual is
+
+  u r ((p u) r)
+
+followed by the new generated term, callback, event, and the original
+six-entry history plus marker. The declaration audits to `[propext,
+Quot.sound]` in the full pinned Lean module; log:
+`/tmp/lemora-b06-bframe-thirteen-2026-12-06.log`.
+
+The Rust replay asserts the corresponding term at total step 29 from the raw
+frame-zero input. The assertion passed and the trace continued to step 80,
+ending at 3303 leaves. Log:
+`/tmp/lemora-b06-bframe-thirteen-rust-2026-12-06.log`. This extends the exact
+finite residual sequence; no closed family, cycle, or machine instruction is
+proved. Next derive an indexed nested-B grammar or identify where this
+expansion ceases to admit a closed decoder.
+
+Positive relay continuation to total step 33
+============================================
+The 13-step endpoint begins with `T_1 payload` applied to a relay. Two
+positive-tower contractions expose `payload relay nextGenerated`; two B
+contractions then yield `relay nextGenerated ((frame relay) nextGenerated)`.
+Theorem `archiveActive_zero_BFrame_seventeen_lo` proves this 17-step path from
+`archiveActive 0 (B (archiveFrame 0))`, retaining the dispatch argument,
+earlier generated argument, callback, event and full caller history. Its audit
+is `[propext, Quot.sound]`; full-module log:
+`/tmp/lemora-b06-bframe-seventeen-2026-12-06.log`.
+
+Rust asserts the endpoint at total step 33 from the original frame-zero
+input; the run passes and continues through step 80. Log:
+`/tmp/lemora-b06-bframe-seventeen-rust-2026-12-06.log`. This is a third exact
+finite residual in the sequence, with no closed decoder or computation proved.
+The revised manuscript was built twice without LaTeX warnings or errors. It
+remains 10 Letter pages; page 10 was rendered and reviewed after condensing the
+new discussion. Output is under
+`/tmp/lemora-b06-bframe-thirteen-paper-2026-12-06/`.
+
+## Nested B-power active states — bounded formula check
+
+The new theorem `archiveActive_zero_BFrame_eighteen_lo` includes the final
+frame activation after the step-33 relay. In 18 contractions from
+`archiveActive 0 (B (archiveFrame 0))`, the selected path re-enters at
+`archiveActive 0 (B^2 (archiveFrame 0))`, preserving the new seed, generated
+terms, event, and prior suffix. It audits to `[propext, Quot.sound]` in the
+complete pinned Lean module; log:
+`/tmp/lemora-b06-bframe-eighteen-2026-12-06.log`.
+
+The focused Rust trace now checks the 18-step endpoint and continues to 200
+contractions for frame level zero (the existing 80-step runs for levels 1 and
+2 remain). It recognizes exact active prefixes with payload `B^n(frame0)` for
+`n=1..6` at total steps
+
+  16, 34, 60, 94, 136, 186
+
+and retained suffix lengths
+
+  7, 14, 24, 37, 53, 72.
+
+For these six samples, the counts match
+`steps(n)=4n^2+6n+6` and
+`suffix_length(n)=(3n^2+5n+6)/2`. The corresponding increments are
+`8n+10` for transitions from depth `n` to `n+1`. The Rust probe asserts the
+step and suffix formulas at each detected checkpoint; all six assertions
+pass. The suffix formula predicts a new history-prefix length `3n+4` at each
+depth increment. The n=6 point is a bounded observation, not a universal
+recurrence proof. Output:
+`/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
+
+This is a candidate depth-indexed state family. The next mathematical task is
+to prove an inductive transition for arbitrary `n`, including its exact
+history-prefix recurrence, or find the first closure failure. The observed
+quadratic counts alone do not establish an infinite orbit or computation.
+The B06 manuscript was rebuilt twice after adding this result with no LaTeX
+warnings or errors; it remains 10 Letter pages, and page 10 was visually
+reviewed. Temporary output:
+`/tmp/lemora-b06-bpower-checkpoints-paper-2026-12-06/`.
+
+Resume verification — 2026-12-06
+================================
+The full pinned Lean module was recompiled locally using the existing
+Formal Conjectures/Mathlib search path; exit status was 0, and the new theorem
+still audits to `[propext, Quot.sound]`. Fresh log:
+`/tmp/lemora-b06-nested-power-lean-2026-12-06.log`.
+
+The focused Rust replay was rerun with the pinned `.#search` shell. All exact
+checkpoint assertions passed through step 200; the frame-zero trace ended at
+9,206 leaves, below the 500,000-leaf guard, with the marker retained. The
+frame-one and frame-two comparison traces each passed through step 80. Fresh
+log: `/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
+
+Extended bounded check through the next predicted states
+========================================================
+The focused trace cap was raised from 200 to 500 contractions, and its exact
+active-prefix assertions were extended from B-depth 6 through depth 10. All
+assertions passed. The additional checkpoints are:
+
+  n=7: step 244, suffix 94
+  n=8: step 310, suffix 119
+  n=9: step 384, suffix 147
+  n=10: step 466, suffix 178
+
+These agree with the same two formulas and increments through depth 10. At
+step 500 the trace has 28,177 leaves, retains the marker, and remains below
+the 500,000-leaf guard. This is a longer sample of one fixed orbit, not an
+inductive transition theorem. Fresh log:
+`/tmp/lemora-b06-nested-power-through-500-2026-12-06.log`.
+
+The next formalization target is the indexed transition
+`archiveActive 0 (B^(n+1) frame0) ->LO^(8n+18) archiveActive 0 (B^(n+2) frame0)`
+with the exact retained-history prefix and a `3n+7` increment to its length.
+Here `n >= 0`; the observed transition from depth `m` to `m+1` has step
+increment `8m+10` and history-prefix increment `3m+4` for `m >= 1`.
+
+Suffix-chain probe
+==================
+The next focused Rust run compared the whole retained suffix at every
+consecutive checkpoint through B-depth 10. For each `n=1..9`, the suffix at
+depth `n+1` ends with the exact suffix at depth `n`; the new leading history
+block has length `3n+4`. All nine exact vector comparisons passed. Log:
+`/tmp/lemora-b06-nested-history-recurrence-2026-12-06.log`.
+
+For `n>=2`, set `q=B^n(frame0)`, `q'=B^(n+1)(frame0)`, and `s=T1 q`.
+Define `r_0=frame0 q' s`, and `r_j=(B^j frame0) q' s` for `1<=j<=n`.
+For each `j`, let `a_j=T0 q r_j`; the candidate block is
+
+  P_n = [s] ++ concat_{j=0}^n
+        [a_j, (B^(n-1) frame0) r_j a_j, q s r_j].
+
+The focused Rust assertion compares this exact vector with the newly prepended
+suffix entries for every `n=2..9`; all eight comparisons pass. Lean now defines
+`archiveBPowerHistoryBlock` and proves its length is `3n+4` (entry length
+lemma axiom-free; block-length audit `[propext, Quot.sound]`). This only proves
+the candidate list's length, not that every orbit transition emits it. The
+`n=1` transition has a separate base block and remains proved by
+`archiveActive_zero_BFrame_eighteen_lo`. Fresh Rust log:
+`/tmp/lemora-b06-indexed-history-blocks-2026-12-06.log`; Lean log:
+`/tmp/lemora-b06-history-block-lean-2026-12-06.log`.
+
+The updated manuscript source was built twice in the pinned `.#paper` shell.
+Both passes exited 0 without LaTeX warnings/errors; the PDF remains 10 Letter
+pages. Page 10 was rendered and visually reviewed; temporary output:
+`/tmp/lemora-b06-history-block-paper-2026-12-06/`.
+
+Exact generic nine-contraction prefix (2026-12-07)
+====================================================
+The generic continuation theorem now records its path length in Lean:
+`archiveActive_zero_BPower_nine_lo` proves `LOStepsExact 9` for every
+`B (B^k (archiveFrame 0))` payload. The proof composes the exact five-step
+zero iterator, two-step positive tower iterator and two-step saturated-B
+expansion while preserving the generated event and arbitrary caller suffix.
+The helper and composed theorem audit to `[propext, Quot.sound]`. Full pinned
+module log:
+`/tmp/lemora-b06-exact-bpower-nine-2026-12-07.log`.
+
+This only makes the nine-step count explicit. It does not prove the general
+indexed history-block transition or the observed `8n+10` cost for `n>=2`.
+
+Exact n=1 active B-power return (2026-12-07)
+=============================================
+The frame-zero base transition is now stated as
+`archiveActive_zero_BFrame_eighteen_lo_exact : LOStepsExact 18 ...` and
+returns from active payload `B(frame0)` to `B^2(frame0)`, retaining the exact
+seven-entry history and caller suffix. The original unindexed path theorem is
+derived from this exact-count statement. The proof composes the exact generic
+nine-step prefix, three two-step saturated-B expansions, one two-step
+positive tower iterator, and one frame activation. The full pinned B06 module
+exits 0; the exact base theorem and activation helper audit to
+`[propext, Quot.sound]`. Log:
+`/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
+
+This is the `n=1` base case only. For `n>=2`, the candidate history block and
+the transition emitting it remain unproved.
+
+Indexed candidate through the n=10 transition (2026-12-07)
+============================================================
+Extended the fixed raw frame-zero trace only far enough to test the next
+candidate block. The `B^11(frame0)` active checkpoint occurs at step 556,
+has 212 trailing arguments, and retains the complete previous suffix. The
+new 34-term prefix agrees term-by-term with the indexed formula `P_10`.
+At step 600 the run has 35,347 leaves, retains the marker, and stays below
+the 500,000-leaf guard. All assertions passed in the pinned Rust shell:
+`/tmp/lemora-b06-indexed-depth11-2026-12-07.log`.
+
+This adds a bounded sample through `n=10`; it does not prove the indexed
+transition for arbitrary `n`, an infinite orbit, computation, or universality.

@@ -1,0 +1,38 @@
+{
+  "completeBacklog": 101,
+  "contextualWitnesses": 98,
+  "compactDevelopmentWitnesses": 3,
+  "allOriginalResidualsWithIndividualWitnesses": 183,
+  "machineAudit": {
+    "states": 65,
+    "headPairs": 52,
+    "argPairs": 744,
+    "badStates": 1
+  },
+  "results": [
+    {
+      "line": 14,
+      "rounds": 1,
+      "dagNodes": 14,
+      "exactUnfoldedLeaves": "16",
+      "acceptingState": 4,
+      "root": 13
+    },
+    {
+      "line": 74,
+      "rounds": 25,
+      "dagNodes": 20461,
+      "exactUnfoldedLeaves": "26210841657763841248941665925809564824845838393072215818294653906760261111507366619276645",
+      "acceptingState": 36,
+      "root": 20460
+    },
+    {
+      "line": 75,
+      "rounds": 25,
+      "dagNodes": 16438,
+      "exactUnfoldedLeaves": "160826048227892323061779605365357939509509157343879588435961220669274456930840",
+      "acceptingState": 36,
+      "root": 16437
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+import CompactLargeData
+namespace Lemora.PureS
+namespace CompactParallel
+def case74RowCheck (i : Nat) : Bool := rowCheck case74Graph case74Proofs 20461 i
+def case74LabelCheck (i : Nat) : Bool := labelCheck witnessMachine case74Graph case74Label i
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case74RowCheck0 : checkBlock128 case74RowCheck 15826 0 = true := by decide
+#print axioms case74RowCheck0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case74RowCheck123 : checkBlock128 case74RowCheck 15826 123 = true := by decide
+#print axioms case74RowCheck123
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case74LabelCheck0 : checkBlock128 case74LabelCheck 20461 0 = true := by decide
+#print axioms case74LabelCheck0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem case74LabelCheck159 : checkBlock128 case74LabelCheck 20461 159 = true := by decide
+#print axioms case74LabelCheck159
+end CompactParallel
+end Lemora.PureS

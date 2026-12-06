@@ -1,0 +1,40 @@
+# B06 step-104 to step-106 stored-seed readback — 2026-12-05
+
+## Formal local rule
+
+`b06NestedTaggedDispatch_archived_seed_step104_to_step106` proves, for
+arbitrary `q`, `c`, `argument`, and history `H`, the exact two-contraction
+transition
+
+```text
+C(S,q,(tower 1 q)c,argument;H)
+  ->LO^2 C(S,A,q,c; argument :: (q((tower 1 q)c))argument :: H)
+```
+
+The step-104 endpoint theorem supplies this shape with `argument=b(seed c)`.
+A composed 60-contraction theorem reaches this exact endpoint from step 46.
+Both new declarations audit `[propext, Quot.sound]`; the full pinned Lean module
+compiles without errors, `sorryAx`, or `trustCompiler`. Log:
+`/tmp/lemora-b06-106-lean.log`.
+
+## Concrete replay
+
+The focused Rust replay now checks both the full raw term and decoded fields
+through step 106. It confirms payload `A`, continuation `q`, argument `c`, and
+the exact history
+
+```text
+b(seed c) :: (q(seed c))(b(seed c)) :: H104
+```
+
+The route has 56 history entries at step 106, up from 54 at step 104. The
+pinned Rust command exited 0; output:
+`/tmp/lemora-b06-106-rust.log`.
+
+## Scope and next step
+
+This is a uniform local readback rule plus a checked finite continuation of the
+specific S-seed route. It does not prove a general orbit, a descent invariant,
+a halting observer, or computational universality. Next prove or refute a
+symbolic continuation rule for the new `(A,q,c)` state, preserving both new
+history entries. Frontier 15 remains closed.

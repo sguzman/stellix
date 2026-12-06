@@ -1,0 +1,33 @@
+import CompactBase
+namespace Lemora.PureS
+namespace CompactParallel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootSigS (z x : Fin 65) :
+    witnessMachineOp 0 (witnessRootRep z (witnessRootChoose z x)) = witnessMachineOp 0 x := by
+  revert x
+  fin_cases z <;> decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessRootSigZ (z x : Fin 65) :
+    witnessMachineOp (witnessRootRep z (witnessRootChoose z x)) z = witnessMachineOp x z := by
+  revert x
+  fin_cases z <;> decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessHeadCover (a b : Fin 65) : witnessMachineHead a b → witnessHeadPair (witnessHeadChoose a b) = (a,b) := by
+  revert b
+  fin_cases a <;> decide
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem witnessArgCover (a b : Fin 65) : witnessMachineArg a b → witnessArgPair (witnessArgChoose a b) = (a,b) := by
+  revert b
+  fin_cases a <;> decide
+
+#print axioms witnessRootSigS
+#print axioms witnessRootSigZ
+#print axioms witnessHeadCover
+#print axioms witnessArgCover
+
+end CompactParallel
+end Lemora.PureS

@@ -1,0 +1,20 @@
+-- W2-DJ: uncompiled generic reduction of root-inference checks.
+-- Insert within Lemora.PureS after the certificate core.
+-- R z may be Fin (number of distinct signatures for column z).
+namespace CompactParallel
+
+theorem root_of_representatives {Q : Type} (s0 : Q)
+    (op : Q → Q → Q) (head : Q → Q → Prop)
+    (R : Q → Type) (representative : (z : Q) → R z → Q)
+    (choose : (z : Q) → Q → R z)
+    (sigS : ∀ z x, op s0 (representative z (choose z x)) = op s0 x)
+    (sigZ : ∀ z x, op (representative z (choose z x)) z = op x z)
+    (checked : ∀ z (r : R z) y,
+      head (op (op (op s0 (representative z r)) y) z)
+        (op (op (representative z r) z) (op y z))) :
+    ∀ x y z, head (op (op (op s0 x) y) z) (op (op x z) (op y z)) := by
+  intro x y z
+  simpa only [sigS z x, sigZ z x] using checked z (choose z x) y
+
+end CompactParallel
+#print axioms CompactParallel.root_of_representatives

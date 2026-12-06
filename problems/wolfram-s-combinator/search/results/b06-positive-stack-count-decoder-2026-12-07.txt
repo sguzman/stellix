@@ -1,0 +1,29 @@
+B06 positive-stack round-count decoder — 2026-12-07
+
+Theorems
+========
+`archiveTowerStack_iterated_leaves` proves, for fixed `n`, initial level
+list `levels`, and frame `F`,
+
+  leaves(stack(iterLevels(n, levels, k), F))
+    = leaves(stack(levels, F)) + k * leaves(tower(n+1))
+    = leaves(stack(levels, F)) + k * (7 + 2*n).
+
+Since the stride is positive, `archiveActive_positive_tower_stack_rounds_injective`
+proves that equal active configurations in this fixed family imply equal
+round counts. The active index itself remains the fixed `n` by
+`archiveActive_positive_tower_stack_iterated_lo`. This is a unary progress
+counter for this selected route, not a zero-test/decrement instruction or a
+machine simulation.
+
+Pinned verification
+===================
+The complete `B06ArchiveDispatch.lean` module compiled locally in the pinned
+Lean 4.33.1 shell with exit 0. Both new declarations audit to
+`[propext, Quot.sound]`. The full log has no errors, `sorryAx`, or
+`Lean.trustCompiler`:
+  /tmp/lemora-b06-positive-stack-decoder-2026-12-07.log
+
+The prior focused Rust replay remains a two-case, 96-step exploratory check;
+it is not the proof of the exact count decoder. Its output is recorded in
+`b06-positive-stack-reentry-2026-12-07.txt`.

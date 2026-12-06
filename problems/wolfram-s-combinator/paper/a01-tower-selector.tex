@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\title{An Exact Head-Path Selector in the Pure $S$ Calculus}
+\author{Lemora research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize a zero/nonzero branch signal on the Zachos tower family for the
+pure $S$ rule $Sxyz\to xz(yz)$. The zero and positive cases have exact
+left-spine reduction traces of lengths six and three. The traces remain valid
+under arbitrary substitution for inert continuation markers. The result is
+a branch signal, not a two-register instruction or a universality theorem;
+the continuations receive different argument lists.
+\end{abstract}
+
+\section{Terms and operational model}
+Use left-associated application. Put
+\[
+ B=SS,\qquad A=SBB,\qquad T_0=A,\qquad T_{n+1}=BT_n.
+\]
+Let $a$ and $b$ be distinct inert markers, and write
+\[
+ U=ab,\qquad Z=b(Bb)U.
+\]
+The only contraction is a contextual instance of $Sxyz\to xz(yz)$. A
+head step contracts a redex at the root or lifts one along the left
+application spine. Thus each displayed head trace is also a legal finite
+sequence in the full contextual rewrite relation.
+
+\section{The branch theorem}
+\begin{theorem}
+For every $k\geq 0$, the following head paths hold:
+\begin{align*}
+ S T_0 a b &\to_h^6 U Z ((bU)Z),\\
+ S T_{k+1} a b &\to_h^3 bU((T_kb)U).
+\end{align*}
+The leftmost inert marker in the first residual is $a$; in the second it is
+$b$. The continuation-hole multiplicities are $(4,9)$ for $(a,b)$ in the
+zero residual and $(2,4)$ in each positive residual.
+\end{theorem}
+
+\begin{proof}
+For $k\geq0$, the positive trace is
+\[
+ S T_{k+1}ab\to T_{k+1}bU
+ \to S b (T_kb) U
+ \to bU((T_kb)U).
+\]
+For zero, expanding $A=SBB$ and $B=SS$ gives
+\begin{align*}
+ S A a b &\to A b U
+ \to (B b)(B b)U
+ \to S(Bb)(b(Bb))U\\
+ &\to (Bb)UZ
+ \to S U(bU)Z
+ \to UZ((bU)Z).
+\end{align*}
+Each arrow is an explicit root contraction or its lift along the left spine.
+The residuals, head markers, argument lists, and multiplicities are also
+checked by the Lean development \texttt{A01Selector.lean}.
+\end{proof}
+
+\section{Substitution and the calling boundary}
+Because the holes are inert constants in the symbolic syntax, the inductive
+head-step derivations can be mapped under any substitution $\sigma$:
+\[
+ t\to_h^*u\quad\Longrightarrow\quad \sigma(t)\to_h^*\sigma(u).
+\]
+In particular, if each continuation carries a third marker $r$ once, as
+$a r$ and $b r$, then the macro boundary retains $13$ copies of $r$ in the
+zero branch and $6$ in the positive branch. Plugging an arbitrary term for
+$r$ preserves the specified path; that path does not contract inside the
+plugged register subtree. This is structural retention with duplication,
+not a proof that later continuation steps preserve the register's meaning.
+
+The output spine signatures differ:
+\[
+ a\;[b,Z,(bU)Z]\qquad\text{versus}\qquad
+ b\;[U,(T_kb)U].
+\]
+So a uniform direct-call convention with one fixed arity cannot consume both
+outputs without an adapter. The adapter, a common configuration decoder,
+frame isolation, and a second-register invariant remain open. The Lean proof
+uses only ordinary kernel checking; the exact axioms are listed in the
+companion evidence note. Rust independently prints the cases $n=0,\ldots,8$;
+that finite trace is corroboration, not the proof of the quantified theorem.
+
+\section*{Reproducibility}
+From the Lemora root, run the command recorded in
+\texttt{A01\_SELECTOR\_EVIDENCE.md} with the pinned Nix shell and existing
+Lean/Mathlib cache. No larger leaf-count enumeration is involved.
+
+\end{document}

@@ -1,0 +1,38 @@
+B06 append-only macro archive invariant
+Date: 2026-12-05
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+The step-278 composition theorem
+`b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234` now proves
+that its returned history is a generated prefix followed by the input history;
+the prefix has length `3*n+25`. The one-pass theorem
+`b06Step234Frame_depth_raise` proves the same invariant with prefix length
+`6*n+41`. The iterated theorem `b06Step234Frame_iterated_depth_raise`
+preserves it for every `k`: the original input history remains an unchanged
+suffix and the generated prefix has length `6*k^2+35*k`.
+
+Pinned Lean 4.33.1 full-module invocation:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean'
+
+Exit status: 0. The complete module reached its final axiom print statements;
+the log `/tmp/lemora-b06-append-suffix-lean-verified.log` has no `sorryAx`,
+`admit`, `Lean.ofReduceBool`, or `Lean.trustCompiler`. Axiom audits:
+
+- step-278 composition: `[propext, Quot.sound]`
+- one-pass macro: `[propext, Classical.choice, Quot.sound]`
+- iterated macro: `[propext, Classical.choice, Quot.sound]`
+
+The revised manuscript source `paper/b06-archive-dispatch.tex` compiled in the
+pinned `.#paper` shell with `pdflatex -halt-on-error -interaction=nonstopmode`
+to a ten-page, 272,902-byte PDF under `/tmp/lemora-b06-append-only-paper`.
+The LaTeX log contains no overfull/underfull box warnings.
+
+Interpretation: the selected strict-LO orbit appends a quadratic total amount
+of history while preserving prior entries exactly. This does not establish
+that old entries are inspected, that an instruction branch returns to this
+family, or that the family simulates a machine. Next investigate a
+read-and-return branch on a stored value; otherwise formalize the boundary
+for this orbit family and test a different payload construction. No
+Frontier15 enumeration.
