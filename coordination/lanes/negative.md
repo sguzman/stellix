@@ -12,6 +12,12 @@
 - Nix pin: `flake.lock` resolves `NixOS/nixpkgs` to `0dc498bfe49baeb18b0f9891e800b53bb2603193`; the Rust command used `nix develop .#search` and the repository's locked Cargo dependencies.
 - Bootstrap verifies only the local environment; inherited proofs have not been replayed here.
 
+### Bootstrap revalidation — 2026-12-06 UTC
+
+- Re-ran `bash scripts/agent-bootstrap.sh negative` from commit `bcbc0214c905df358960edd762554eb694927bbd` on branch `agent/negative`. It reused `/home/sguzman/Code/Math/lemora/.workspace`; no cache download or network fetch occurred. The cached `origin/main` remains `41df0a90b789d6eb1b849192a47f3ebc37f9c6ce` and was not refreshed.
+- Lean/Mathlib smoke passed; `lemora_mathlib_smoke` reports `[propext]` only, with no forbidden axiom matches. Pinned `nix develop .#search` release library tests passed: 114 passed, 0 failed, 12 ignored. The existing unused-variable warning at `src/symbolic.rs:1779` remains.
+- The local Nix and Lean commands succeeded in the available sandbox, so no escalation was needed. Local receipt: `.stellix/bootstrap/negative.receipt` (ignored).
+
 ### N-B09-01 initial lead
 
 - Read the assigned overlap sources: `REGULAR_SEPARATORS.md`, `BOUNDED_SLICES.md`, `ZACHOS_EVENTS.md`, `ZACHOS_CONFIGURATIONS.md`, `COMPOSITIONAL_DOMAINS.md`, `PROTECTED_SKELETONS.md`, `SYMBOLIC_CERTIFICATION.md`, plus the portfolio and campaign ledger.
