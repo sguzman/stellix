@@ -5506,6 +5506,109 @@ fn archive_zero_frame_self_probe() {
     }
 }
 
+/// Check whether the active B-power orbit actually enters the proved queue
+/// cycle's source configuration at the predicted transition scale.
+fn archive_bpower_queue_bridge_probe() {
+    let frame = archive_frame(0);
+    for depth in 1usize..=4 {
+        let payload = b_iter(depth, frame.clone());
+        let x = payload.clone();
+        let y = app(tower(1), x.clone());
+        let cell = apply(x.clone(), [app(b(), x.clone()), y.clone()]);
+        let marker = Expr::Var(78);
+        let queue_source = apply(
+            apply(app(app(Expr::S, Expr::S), x), [y, cell]),
+            [marker.clone()],
+        );
+        let mut current = apply(archive_active(0, payload.clone()), [marker.clone()]);
+        let cap = 8 * depth + 10;
+        let mut first_match = None;
+        let mut matched_state = None;
+        for step in 0..=cap {
+            if current == queue_source {
+                first_match = Some(step);
+                matched_state = Some(current.clone());
+                break;
+            }
+            if step == cap {
+                break;
+            }
+            current = lo_step(&current).expect("active B-power state remains reducible");
+        }
+        let next_payload = b_iter(depth + 1, frame.clone());
+        let seed = app(tower(1), payload.clone());
+        let mut expected_history = vec![seed.clone()];
+        for relay_depth in 0..=depth {
+            let relay = if relay_depth == 0 {
+                apply(frame.clone(), [next_payload.clone(), seed.clone()])
+            } else {
+                apply(
+                    b_iter(relay_depth, frame.clone()),
+                    [next_payload.clone(), seed.clone()],
+                )
+            };
+            let generated = app(app(tower(0), payload.clone()), relay.clone());
+            let nested = apply(
+                b_iter(depth - 1, frame.clone()),
+                [relay.clone(), generated.clone()],
+            );
+            let seed_call = apply(payload.clone(), [seed.clone(), relay]);
+            expected_history.extend([generated, nested, seed_call]);
+        }
+        let mut single_marker_args = expected_history.clone();
+        single_marker_args.push(marker);
+        let expected_active = apply(
+            archive_active(0, next_payload.clone()),
+            single_marker_args,
+        );
+        for suffix in [vec![Expr::Var(78)], vec![Expr::Var(91), Expr::Var(92)]] {
+            let mut expected_args = expected_history.clone();
+            expected_args.extend(suffix.clone());
+            let expected_active_with_suffix = apply(
+                archive_active(0, next_payload.clone()),
+                expected_args,
+            );
+            let mut traced = apply(
+                archive_active(0, payload.clone()),
+                suffix,
+            );
+            for _ in 0..cap {
+                traced = lo_step(&traced).expect("active B-power transition remains reducible");
+            }
+            assert_eq!(
+                traced, expected_active_with_suffix,
+                "generated history block is independent of caller suffix at depth {depth}",
+            );
+        }
+        let queue_endpoint_match = if let Some(mut state) = matched_state {
+            let mut found = None;
+            for offset in 0..=cap {
+                if state == expected_active {
+                    found = Some(offset);
+                    break;
+                }
+                if offset == cap {
+                    break;
+                }
+                state = lo_step(&state).expect("queue source remains reducible");
+            }
+            found
+        } else {
+            None
+        };
+        assert_eq!(first_match, Some(3), "active payload enters the queue macro after three LO steps");
+        assert_eq!(
+            queue_endpoint_match,
+            Some(cap - 3),
+            "the exact indexed active endpoint occurs three steps before queue re-arm",
+        );
+        println!(
+            "archive_bpower_queue_bridge\tdepth={depth}\tsearch_steps={cap}\tqueue_source_match={first_match:?}\tactive_endpoint_from_queue={queue_endpoint_match:?}\tsuffix_variants=2\tactive_start_leaves={}",
+            leaves(&apply(archive_active(0, b_iter(depth, frame.clone())), [Expr::Var(78)])),
+        );
+    }
+}
+
 /// Parse the exact B06 spine frame `S S payload continuation argument ...`.
 /// The residual spine is returned verbatim as passive history.
 fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
@@ -8935,6 +9038,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-zero-frame-self-only") {
         archive_zero_frame_self_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-bpower-queue-bridge-only") {
+        archive_bpower_queue_bridge_probe();
         return;
     }
     if std::env::args().any(|arg| {

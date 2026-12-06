@@ -1644,7 +1644,7 @@ The local pinned compile and axiom outputs are in
 
 ## Queue-cycle correspondence — 2026-12-06
 
-Lean now proves
+Lean proves
 `archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m`.
 The matching terms are direct: with `base=archiveFrame 0`, `q=B^m base`,
 `x=B q`, and `y=T1 x`, the queue macro's base cell `base (B x) y` is `r_0`;
@@ -1653,16 +1653,40 @@ history entries `j=1..m+1`, while its leading `[y,z,qCell,g]` is the seed and
 the `j=0` triplet. Thus the existing queue-cycle path theorem at `i=0,m`
 proves the same exact duration `8m+18 = 8(m+1)+10` and emits `P_(m+1)`.
 
-The specialized theorem
-`archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory` states that exact
-queue-configuration transition with `P_(m+1)` plus any caller suffix. Its
-source and destination are the queue dispatch configurations, not
-`archiveActive 0 (B^(m+1) frame0)` and
-`archiveActive 0 (B^(m+2) frame0)`. Therefore this identifies and formalizes
-the target cost/history pair in a proved neighboring macro but does not
-transfer the active-state transition. The next task is to derive a valid LO
-bridge between those state families, or prove that no such bridge occurs on
-this route. Fresh pinned Lean 4.33.1 verification exits 0; the new identity
-and corollary audit to `[propext, Classical.choice, Quot.sound]`, with no
-forbidden axioms. Full log: `.stellix/lean/B06ArchiveDispatch.log` in the
-constructive worktree.
+The active-state bridge is now closed. `archiveActive_zero_queue_dispatch_source_lo_exact`
+proves that three selected LO contractions turn `archiveActive 0 x` into the
+matching queue dispatcher with its canonical initial cell. For `x=B^(m+1)
+frame0`, the generic countdown drains `8*(m+1)` contractions, and the
+terminal-seed lemma returns to `archiveActive 0 (B^(m+2) frame0)` in seven
+more. The history block is exactly `P_(m+1)` and any caller suffix is
+preserved. Thus `archiveActive_zero_BPower_indexed_transition_lo_exact` proves
+the full indexed transition for every `m : Nat` (equivalently every depth
+`n=m+1>=1`) at exact cost `8n+10`, with block length `3n+4`.
+
+The focused Rust replay independently checked the bridge and final active
+endpoint for depths 1 through 4, including two suffix variants at every
+depth. Each source reached queue dispatch at offset 3; active endpoints were
+at offsets 15, 23, 31, and 39 from that queue source, matching the formal
+countdown-plus-seed path. Command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-bpower-queue-bridge-only`. See
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+The B-power family is now an indexed unary increment with retained history;
+this alone is not a conditional update or computation result. The adjacent
+`archivePayload` family already has a Lean-proved positive counter decrement
+(`archiveActive_positive_payload_decrement_lo`) and a separate zero-boundary
+handoff. Next determine whether the increment family and payload countdown
+can be joined into one closed state grammar, including a repeatable zero
+branch. Do not infer machine universality from either macro in isolation.
+
+The boundary composition is now explicit in
+`archiveActive_positive_payload_decrement_to_zero_handoff_lo`: for the
+payload encoding, one decrement from count 1 to count 0 composes with the
+zero iterator's unfold, preserving its three decrement records, two outer
+iterator records, and arbitrary suffix. The result is the raw residual
+`(seed tail) ((S (archiveFrame (m+1)) seed) tail)`. The Lean audit is
+`[propext, Classical.choice, Quot.sound]`. This demonstrates a controlled
+decrement followed by a zero-boundary handoff, but the residual is not proved
+to return to the payload grammar; repeatable zero-branch closure remains open.

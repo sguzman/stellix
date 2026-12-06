@@ -2093,6 +2093,29 @@ shell with `-halt-on-error` and no LaTeX errors. Checkpoint
 `8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
+### B06 constructive lane — indexed active transition and payload zero handoff — 2026-12-06
+
+In worktree `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`, branch
+`agent/constructive`, proved the full indexed strict-LO transition
+`archiveActive_zero_BPower_indexed_transition_lo_exact`: every depth `n>=1`
+advances `B^n(frame0)` to `B^(n+1)(frame0)` in exactly `8n+10` steps, prepends
+the exact `3n+4`-term history block, and preserves arbitrary caller suffix.
+The proof uses a three-step active-to-queue bridge, the `8n` countdown, and a
+seven-step terminal-seed return. Fresh pinned Lean audit passed with
+`[propext, Classical.choice, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
+`trustCompiler`, or errors. Focused Rust replay passed at depths 1..4 under
+two suffix variants, matching queue-source offset 3 and active offsets 15,
+23, 31, 39 from that source. Evidence:
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+The B-power orbit remains a fixed increment path. As control follow-up,
+`archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes the
+separate payload counter's decrement from one to zero with its zero-iterator
+unfold. It retains all decrement and iterator records but ends in a raw seed
+residual not proved to re-enter the same payload grammar. The repeatable
+zero branch and a common increment/decrement state grammar remain open. Do not
+infer a computation model or universality.
+
 Scope and novelty boundary: this is a single finite return for the fixed
 initial seed `BAq`. The updated seed is `u`; no proof shows that the same
 32-step macro applies again, and no unbounded orbit, machine simulation, or

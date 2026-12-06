@@ -1,0 +1,85 @@
+B06 indexed active transition and bridge probe
+Date: 2026-12-06
+Worktree: /home/sguzman/Code/Math/wolfram-s/stellix-constructive
+Branch: agent/constructive
+
+Formal result
+=============
+
+In B06ArchiveDispatch.lean:
+
+* archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock identifies
+  P_(m+1) with the queue-cycle block at i=0 and control depth m.
+* archiveActive_zero_queue_dispatch_source_lo_exact proves a 3-step strict
+  LO transition from archiveActive 0 x to the matching queue dispatcher with
+  its canonical cell and arbitrary caller suffix.
+* archiveActive_zero_BPower_indexed_transition_lo_exact composes that bridge,
+  the arbitrary-base countdown, and the terminal-seed return. For all m and
+  suffixes it proves
+
+    archiveActive 0 (B^(m+1) frame0)
+      -> archiveActive 0 (B^(m+2) frame0)
+
+  in exactly 8*(m+1)+10 contractions. It prepends P_(m+1), of length
+  3*(m+1)+4, and preserves the entire prior suffix in order. The theorem is
+  valid for every depth n=m+1>=1.
+
+The active theorem reaches its endpoint after the 7-step terminal-seed
+subpath. Do not describe this endpoint as the queue-cycle macro's final
+re-armed queue state.
+
+Rust bridge replay
+==================
+
+Command:
+  nix develop .#search -c cargo run --release --locked --manifest-path \
+    problems/wolfram-s-combinator/search/Cargo.toml --example \
+    b06_archive_dispatch -- --archive-bpower-queue-bridge-only
+
+Exit: 0. Output:
+
+  depth=1 search_steps=18 queue_source_match=Some(3)
+    active_endpoint_from_queue=Some(15) suffix_variants=2 leaves=43
+  depth=2 search_steps=26 queue_source_match=Some(3)
+    active_endpoint_from_queue=Some(23) suffix_variants=2 leaves=47
+  depth=3 search_steps=34 queue_source_match=Some(3)
+    active_endpoint_from_queue=Some(31) suffix_variants=2 leaves=51
+  depth=4 search_steps=42 queue_source_match=Some(3)
+    active_endpoint_from_queue=Some(39) suffix_variants=2 leaves=55
+
+The assertions compare exact active terms under two suffix variants at every
+sampled depth. This is independent finite corroboration of the Lean result.
+The cargo build emits existing warnings for unused `n` and dead
+`frontier_side` in search/src/symbolic.rs.
+
+Verification status
+===================
+
+Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0
+after waiting for the shared cache flock. The indexed theorem audit is
+[propext, Classical.choice, Quot.sound]; no sorryAx, Lean.ofReduceBool,
+trustCompiler, or errors appear in the log. The sandboxed Nix call failed at
+the daemon socket; the focused Rust command above succeeded through approved
+host execution.
+
+Control question
+================
+
+This B-power family gives a unary increment and passive suffix retention,
+not a conditional operation. B06 also contains
+archiveActive_positive_payload_decrement_lo for the separate archivePayload
+encoding, plus zero-boundary handoff theorems. To make the boundary link
+explicit, the new theorem
+archiveActive_positive_payload_decrement_to_zero_handoff_lo composes the
+single-unit decrement from archivePayload 1 (m+1) to archivePayload 0
+(m+1) with the zero-iterator unfold. Its endpoint is the raw residual
+
+  seed tail ((S (archiveFrame (m+1)) seed) tail)
+
+with the two outer iterator records and the decrement's three history records
+retained before the caller suffix. This is a controlled decrement followed
+by a zero-boundary handoff, but the residual is not shown to be an active
+state in the same payload grammar. The theorem audits to
+[propext, Classical.choice, Quot.sound] in the fresh Lean run. Closing the
+residual into a repeatable zero branch remains open; no computation or
+universality claim follows yet.

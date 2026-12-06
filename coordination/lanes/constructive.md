@@ -89,3 +89,45 @@
   first mismatch with a counterexample.
 - Details and explicit term correspondence are in the final section of
   `problems/wolfram-s-combinator/B06_ARCHIVE_DISPATCH.md`.
+
+## Indexed active transition and control follow-up — 2026-12-06
+
+- Resolved the queue-to-active gap using shared sublemmas rather than treating
+  the queue cycle's endpoints as active states. Three LO steps enter the
+  queue dispatcher; the arbitrary-base countdown takes `8n` steps for depth
+  `n=m+1`; the terminal-seed return takes 7. The indexed theorem
+  `archiveActive_zero_BPower_indexed_transition_lo_exact` proves
+  `archiveActive 0 (B^n frame0) -> archiveActive 0 (B^(n+1) frame0)` for every
+  `n>=1`, exact cost `8n+10`, prepending `archiveBPowerHistoryBlock n` of
+  length `3n+4` and preserving every caller suffix.
+- The specialized queue block identity and queue-cycle theorem are still
+  valid; their historical note above is superseded where it says no active
+  bridge is proved. The active theorem uses the same countdown/seed lemmas
+  but does not assert the queue-cycle destination is the active state.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0
+  after the shared cache lock was released. The indexed theorem audits to
+  `[propext, Classical.choice, Quot.sound]`; the log contains no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors. The first sandboxed Nix
+  attempt could not connect to the daemon; the focused Rust replay passed
+  through approved host execution.
+- Focused command
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-bpower-queue-bridge-only` passed. Depths
+  1..4 each matched queue source at offset 3 and active endpoints at offsets
+  15, 23, 31, 39, with two suffix variants per depth. Existing Rust warnings
+  are `unused variable n` and dead `frontier_side` in `symbolic.rs`.
+- The fixed B-power family is an increment-only indexed path. A nearby
+  `archivePayload` grammar has a proved positive decrement and a separate
+  zero-boundary handoff. New theorem
+  `archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes a
+  decrement from payload count 1 to 0 with the zero iterator unfold, retaining
+  all three decrement records, both outer iterator records, and the caller
+  suffix. It returns raw residual `(seed tail) ((S (archiveFrame (m+1)) seed)
+  tail)`, which is not yet shown to return to the payload grammar. Next prove
+  or refute repeatable zero-branch closure and attempt a common grammar linking
+  increment/decrement; do not call this universality or a completed machine.
+- The composed boundary theorem audits to
+  `[propext, Classical.choice, Quot.sound]` in the fresh Lean check.
+- Evidence dossier:
+  `problems/wolfram-s-combinator/search/results/b06-indexed-active-transition-2026-12-06.txt`.

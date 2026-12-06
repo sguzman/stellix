@@ -1824,10 +1824,8 @@ private theorem archiveQueueBaseCellHistory_eq_flatMap (q x y base : Tpl)
       simp [archiveQueueBaseCellHistory, ih, List.range_succ,
         List.flatMap_append, List.flatMap_singleton]
 
-/-- The empirically observed B-power history block is exactly the
-corresponding arbitrary-base queue-cycle block at `i=0,m=n-1`. This identifies
-the output recurrence with an already proved local queue macro; it does not
-yet identify the active-state transition's source with that macro's source. -/
+/-- The B-power history block is exactly the corresponding arbitrary-base
+queue-cycle block at `i=0,m=n-1`. -/
 theorem archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock
     (m : Nat) :
     archiveBPowerHistoryBlock (m + 1) =
@@ -1866,6 +1864,54 @@ theorem archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock
     z, qCell, g, bIter, B, tower, hEntries]
 
 #print axioms archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock
+
+/-- Three deterministic LO contractions put every zero-index active payload
+into the outer queue dispatcher shape, with its canonical queue cell. -/
+theorem archiveActive_zero_queue_dispatch_source_lo_exact (x : Tpl)
+    (suffix : List Tpl) :
+    let y := app (tower 1) x
+    let cell := app (app x (app B x)) y
+    LOStepsExact 3
+      (applyLOArguments (archiveActive 0 x) suffix)
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix)) := by
+  dsimp only
+  let y := app (tower 1) x
+  let cell := app (app x (app B x)) y
+  have h1 : LOStep (archiveActive 0 x)
+      (app (app (app B x) (app B x)) y) := by
+    change LOStep (app (app (tower 0) x) y)
+      (app (app (app B x) (app B x)) y)
+    apply LOStep.left y
+    · exact appended_term_not_root_redex (by simp [spineArgs, tower, A, B])
+    · change LOStep (app (app (app s B) B) x)
+        (app (app B x) (app B x))
+      exact LOStep.root B B x
+  have h1' := loStep_lift_over_argument_suffix h1
+    (by simp [spineArgs, archiveActive, tower, A, B]) suffix
+  have h2core : LOStep
+      (app (app (app B x) (app B x)) y)
+      (app (app (app s (app B x)) (app x (app B x))) y) := by
+    have hroot : LOStep
+        (app (app (app s s) x) (app B x))
+        (app (app s (app B x)) (app x (app B x))) :=
+      LOStep.root s x (app B x)
+    exact loStep_lift_over_argument_suffix hroot
+      (by simp [spineArgs, B]) [y]
+  have h2' := loStep_lift_over_argument_suffix h2core
+    (by simp [spineArgs, B]) suffix
+  have h3 : LOStep
+      (app (app (app s (app B x)) (app x (app B x))) y)
+      (app (app (app B x) y) cell) := by
+    simpa [cell] using LOStep.root (app B x) (app x (app B x)) y
+  have h3' := loStep_lift_over_argument_suffix h3
+    (by simp [spineArgs, B]) suffix
+  have e1 := LOStepsExact.next h1' (LOStepsExact.refl _)
+  have e2 := LOStepsExact.next h2' (LOStepsExact.refl _)
+  have e3 := LOStepsExact.next h3' (LOStepsExact.refl _)
+  simpa [archiveActive, y, cell, B, applyLOArguments, List.cons_append] using
+    loStepsExact_trans e1 (loStepsExact_trans e2 e3)
+
+#print axioms archiveActive_zero_queue_dispatch_source_lo_exact
 
 /-- Across `n` repeated cycles the most recently generated history is at the
 front of the retained suffix. -/
@@ -2018,8 +2064,8 @@ theorem archiveQueue_tower_pair_cycle_lo_exact (i m : Nat)
 #print axioms archiveQueue_tower_pair_cycle_lo_exact
 
 /-- The queue-cycle macro has exactly the candidate B-power duration and
-history block. Its endpoints remain queue states; an additional bridge is
-needed to derive the active-archive transition. -/
+history block. Its endpoint is a queue state; the active-state theorem below
+uses the shared countdown and terminal-seed sublemmas directly. -/
 theorem archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory (m : Nat)
     (suffix : List Tpl) :
     let base := archiveFrame 0
@@ -2042,6 +2088,74 @@ theorem archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory (m : Nat)
     List.append_assoc] using h
 
 #print axioms archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory
+
+/-- Three contractions enter the matching queue dispatcher, `8*(m+1)` drain
+the nested frame levels, and seven terminal-seed contractions return to the
+active archive state. The resulting active transition has exact cost
+`8*(m+1)+10` and retains the generated block before any caller suffix. -/
+theorem archiveActive_zero_BPower_indexed_transition_lo_exact (m : Nat)
+    (suffix : List Tpl) :
+    let base := archiveFrame 0
+    let payload := bIter (m + 1) base
+    let nextPayload := bIter (m + 2) base
+    LOStepsExact (8 * (m + 1) + 10)
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 nextPayload)
+        (archiveBPowerHistoryBlock (m + 1) ++ suffix)) := by
+  dsimp only
+  let base := archiveFrame 0
+  let q := bIter m base
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let cell := app (app base a) y
+  let z := app (app (tower 0) x) cell
+  let qCell := app (app q cell) z
+  let g := app (app x y) cell
+  let drainHistory := archiveQueueBaseCellHistory q x y base (m + 1)
+  have hBlock : archiveBPowerHistoryBlock (m + 1) =
+      y :: z :: qCell :: g :: drainHistory := by
+    calc
+      archiveBPowerHistoryBlock (m + 1) =
+          archiveQueueTowerPairCycleBlock 0 m :=
+        archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock m
+      _ = y :: z :: qCell :: g :: drainHistory := by
+        simp [archiveQueueTowerPairCycleBlock, terminalRuntimeCellHistory,
+          archiveFrame, base, q, x, y, a, cell, z, qCell, g, drainHistory,
+          bIter, B, tower]
+  have hBridge := archiveActive_zero_queue_dispatch_source_lo_exact x suffix
+  have hDrain := archiveQueue_base_cell_countdown_lo_exact q base m suffix
+  have hDrain' :
+      LOStepsExact (8 * (m + 1))
+        (applyLOArguments (app (app (app s s) x) y)
+          (app (app x a) y :: suffix))
+        (applyLOArguments (app (app (app s s) x) y)
+          (cell :: drainHistory ++ suffix)) := by
+    simpa [archiveQueueCanonicalCell, archiveFrame, base, q, x, y, a,
+      cell, drainHistory, bIter, B, applyLOArguments, List.append_assoc] using hDrain
+  have hSeed := archiveQueue_tower_pair_terminal_seed_lo_exact q 0
+    (drainHistory ++ suffix)
+  have hSeed' :
+      LOStepsExact 7
+        (applyLOArguments (app (app (app s s) x) y)
+          (cell :: drainHistory ++ suffix))
+        (applyLOArguments (archiveActive 0 a)
+          (y :: z :: qCell :: g :: drainHistory ++ suffix)) := by
+    simpa [archiveActive, archiveFrame, base, q, x, y, a, cell, z,
+      qCell, g, drainHistory, B, bIter, applyLOArguments,
+      List.append_assoc] using hSeed
+  have h := loStepsExact_trans hBridge (loStepsExact_trans hDrain' hSeed')
+  have hCount : 3 + (8 * (m + 1) + 7) = 8 * (m + 1) + 10 := by omega
+  rw [hCount] at h
+  have hHistory :
+      (y :: z :: qCell :: g :: drainHistory) ++ suffix =
+        archiveBPowerHistoryBlock (m + 1) ++ suffix := by
+    rw [← hBlock]
+  rw [hHistory] at h
+  simpa [archiveActive, archiveFrame, base, q, x, a, bIter, B,
+    List.append_assoc] using h
+
+#print axioms archiveActive_zero_BPower_indexed_transition_lo_exact
 
 /-- Repeat the B-depth-incrementing native cycle any finite number of times.
 The control reaches `B^(m+n) (S T_i T_1)` and the complete retained history
@@ -12647,6 +12761,42 @@ theorem archiveActive_positive_zero_payload_unfold_lo (m frameLevel : Nat)
       applyLOArguments, tower, B, List.cons_append, List.append_assoc] using hzero
   simpa [archiveActive, payload, outerSeed, outerPredecessor,
     applyLOArguments, List.append_assoc] using loSteps_trans houter hzero'
+
+/-- One stored positive payload unit decrements to zero, then immediately
+hands control to the stored seed with the zero-iterator tail and callback.
+The positive decrement history and both outer iterator records are retained.
+This exposes the branch boundary without claiming that the returned residual
+belongs to the same payload grammar. -/
+theorem archiveActive_positive_payload_decrement_to_zero_handoff_lo
+    (m : Nat) (seed : Tpl) (suffix : List Tpl) :
+    let payload := archivePayload 1 (m + 1) seed
+    let zeroPayload := archivePayload 0 (m + 1) seed
+    let outerSeed := app (tower (m + 2)) zeroPayload
+    let outerPredecessor := app (app (tower m) zeroPayload) outerSeed
+    let step := app s (archiveFrame (m + 1))
+    let tail := towerZeroIteratorTail step seed
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments
+        (app (app seed tail) (app (app step seed) tail))
+        ([outerSeed, outerPredecessor] ++
+          archivePositivePayloadHistory m 0 seed ++ suffix)) := by
+  dsimp only
+  let payload := archivePayload 1 (m + 1) seed
+  let zeroPayload := archivePayload 0 (m + 1) seed
+  let priorHistory := archivePositivePayloadHistory m 0 seed
+  let outerSeed := app (tower (m + 2)) zeroPayload
+  let outerPredecessor := app (app (tower m) zeroPayload) outerSeed
+  let step := app s (archiveFrame (m + 1))
+  let tail := towerZeroIteratorTail step seed
+  have hdec := archiveActive_positive_payload_decrement_lo m 0 seed suffix
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo m (m + 1)
+    seed (priorHistory ++ suffix)
+  simpa [payload, zeroPayload, priorHistory, outerSeed, outerPredecessor,
+    step, tail, archivePayload, archiveFrame, archivePositivePayloadHistory,
+    applyLOArguments, List.append_assoc] using loSteps_trans hdec hunfold
+
+#print axioms archiveActive_positive_payload_decrement_to_zero_handoff_lo
 
 /-- If the zero payload's seed is an archived frame, the handed-off tail
 becomes the next active payload and that frame's level becomes the new active
