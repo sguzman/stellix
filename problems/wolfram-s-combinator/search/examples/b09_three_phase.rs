@@ -24,6 +24,70 @@ fn r2(u: Term, v: Term, w: Term) -> Term {
     app(app(Term::S, u), app(app(Term::S, v), app(Term::S, w)))
 }
 
+fn p2_y(d: Term) -> Term {
+    app(app(Term::S, Term::S), app(Term::S, d))
+}
+
+fn p2(d: Term, w: Term) -> Term {
+    app(app(app(Term::S, Term::S), p2_y(d.clone())), w)
+}
+
+fn p2_r1(d: Term, w: Term) -> Term {
+    app(app(Term::S, w.clone()), app(p2_y(d), w))
+}
+
+fn chain_y(depth: usize, d: Term) -> Term {
+    let mut y = app(Term::S, d);
+    for _ in 0..depth {
+        y = app(app(Term::S, Term::S), y);
+    }
+    y
+}
+
+fn chain(depth: usize, d: Term, w: Term) -> Term {
+    app(app(app(Term::S, Term::S), chain_y(depth, d)), w)
+}
+
+fn exact_p2_formula(a: &Automaton, d: &Term, w: &Term) -> Vec<bool> {
+    let mut s = vec![false; a.accept.len()];
+    s[a.leaf] = true;
+    let vd = eval_set(a, d);
+    let vw = eval_set(a, w);
+    let ss = combine(a, &s, &s);
+    let sd = combine(a, &s, &vd);
+    let y = combine(a, &ss, &sd);
+    let pre = combine(a, &combine(a, &ss, &y), &vw);
+    let post = eval_set(a, &p2_r1(d.clone(), w.clone()));
+    union(pre, &post)
+}
+
+fn exact_chain_formula(a: &Automaton, depth: usize, d: &Term, w: &Term) -> Vec<bool> {
+    if depth == 0 {
+        return eval_set(a, &chain(depth, d.clone(), w.clone()));
+    }
+    let mut s = vec![false; a.accept.len()];
+    s[a.leaf] = true;
+    let vd = eval_set(a, d);
+    let vw = eval_set(a, w);
+    let ss = combine(a, &s, &s);
+    let mut y_states = vec![false; a.accept.len()];
+    for (qd, present) in vd.iter().enumerate() {
+        if *present {
+            let mut one = vec![false; a.accept.len()];
+            one[qd] = true;
+            let mut qy = combine(a, &s, &one);
+            for _ in 0..depth {
+                qy = combine(a, &ss, &qy);
+            }
+            y_states[qy.iter().position(|present| *present).expect("singleton image")] = true;
+        }
+    }
+    let pre = combine(a, &combine(a, &ss, &y_states), &vw);
+    let left = combine(a, &s, &vw);
+    let post = combine(a, &left, &exact_chain_formula(a, depth - 1, d, w));
+    union(pre, &post)
+}
+
 fn tower(n: usize) -> Term {
     let b = app(Term::S, Term::S);
     let mut t = app(app(Term::S, b.clone()), b.clone());
@@ -65,6 +129,10 @@ fn union(mut a: Vec<bool>, b: &[bool]) -> Vec<bool> {
         *x |= *y;
     }
     a
+}
+
+fn intersects_event(states: &[bool], a: &Automaton) -> bool {
+    states.iter().zip(&a.accept).any(|(reached, accepted)| *reached && *accepted)
 }
 
 fn exact_formula(a: &Automaton, t: &Term) -> Vec<bool> {
@@ -161,6 +229,28 @@ fn bounded_prefix_check(a: &Automaton, start: Term, rounds: usize, leaf_cap: usi
     checked
 }
 
+fn bounded_summary_inclusion(a: &Automaton, start: Term, summary: &[bool], rounds: usize, leaf_cap: usize) -> usize {
+    let mut frontier = HashSet::from([start]);
+    let mut checked = 0usize;
+    for depth in 0..=rounds {
+        let mut next_frontier = HashSet::new();
+        for t in frontier {
+            let q = a.eval(&t).expect("valid finite algebra");
+            assert!(summary[q], "B09 summary omitted a reached state at depth {depth}");
+            checked += 1;
+            if depth < rounds {
+                for path in t.redexes(Order::Breadth) {
+                    if let Ok(u) = t.contract(&path, leaf_cap) {
+                        next_frontier.insert(u);
+                    }
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+    checked
+}
+
 fn algebra(n: usize, seed: usize) -> Automaton {
     let leaf = seed % n;
     let mut delta = vec![vec![0; n]; n];
@@ -170,7 +260,11 @@ fn algebra(n: usize, seed: usize) -> Automaton {
             delta[i][j] = (i * (seed + 1) + j * (seed + 2) + i * j + seed) % n;
         }
     }
-    Automaton { leaf, delta, accept: vec![false; n] }
+    Automaton {
+        leaf,
+        delta,
+        accept: (0..n).map(|q| q == seed % n).collect(),
+    }
 }
 
 fn main() {
@@ -207,14 +301,58 @@ fn main() {
         }
     }
 
+    let p2_components = components.iter().take(12).cloned().collect::<Vec<_>>();
+    let mut chain_comparisons = 0usize;
+    for n in 2..=5 {
+        for seed in 0..7 {
+            let a = algebra(n, seed);
+            for depth in 0..=7 {
+                for d in &p2_components {
+                    for w in &p2_components {
+                        let t = chain(depth, d.clone(), w.clone());
+                        let summary = exact_chain_formula(&a, depth, d, w);
+                        let concrete = concrete_future(&a, &t, 32);
+                        assert_eq!(summary, concrete,
+                            "chain depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");
+                        assert_eq!(intersects_event(&summary, &a), intersects_event(&concrete, &a));
+                        chain_comparisons += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    let mut p2_comparisons = 0usize;
+    for n in 2..=5 {
+        for seed in 0..7 {
+            let a = algebra(n, seed);
+            for d in &p2_components {
+                for w in &p2_components {
+                    let t = p2(d.clone(), w.clone());
+                    assert_eq!(exact_p2_formula(&a, d, w), concrete_future(&a, &t, 8));
+                    p2_comparisons += 1;
+                }
+            }
+        }
+    }
+
     // A nonnormalizing D slot exercises its inherited exact future summary.
     // This bounded trace can refute the formula but cannot prove completeness.
     let z = zachos_seed();
     let a = algebra(5, 3);
     let mixed = under2(tower(1), z.clone());
     let mut bounded_terms = 0usize;
-    for start in [p(z.clone()), r1(z.clone(), mixed.clone()), r2(z, mixed.clone(), tower(2))] {
+    for start in [p(z.clone()), r1(z.clone(), mixed.clone()), r2(z.clone(), mixed.clone(), tower(2))] {
         bounded_terms += bounded_prefix_check(&a, start, 8, 400);
     }
-    println!("B09 three-phase concrete comparisons: {comparisons} exact finite closures; bounded eight-round inclusion checks covered {bounded_terms} states from nonnormalizing D slots (bounded evidence only).\n");
+    let p2_start = p2(z.clone(), mixed.clone());
+    let p2_summary = exact_p2_formula(&a, &zachos_seed(), &under2(tower(1), zachos_seed()));
+    let p2_bounded = bounded_summary_inclusion(&a, p2_start, &p2_summary, 8, 400);
+    let mut chain_bounded = 0usize;
+    for depth in 0..=4 {
+        let start = chain(depth, zachos_seed(), under2(tower(1), zachos_seed()));
+        let summary = exact_chain_formula(&a, depth, &zachos_seed(), &under2(tower(1), zachos_seed()));
+        chain_bounded += bounded_summary_inclusion(&a, start, &summary, 8, 800);
+    }
+    println!("B09 concrete comparisons: {comparisons} three-phase, {p2_comparisons} two-slot, and {chain_comparisons} recursive-chain completions matched complete finite reachability; bounded eight-round checks covered {bounded_terms} three-phase, {p2_bounded} two-slot, and {chain_bounded} recursive-chain states from nonnormalizing D slots (bounded evidence only).\n");
 }

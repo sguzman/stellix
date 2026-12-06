@@ -642,6 +642,558 @@ theorem b09_eval_R2 {Q : Type} (s0 : Q) (op : Q → Q → Q)
         (op (op s0 (eval s0 op v)) (op s0 (eval s0 op w))) := by
   rfl
 
+/-! ## A two-slot protected skeleton
+
+The extra family `b09P2 d w` has one new outer contraction. Its first result
+is an instance of the inherited guarded compositional grammar; the theorem
+below splits every finite trace at that first contraction. -/
+
+def b09P2Y (d : Term) : Term := app (app s s) (app s d)
+
+def b09P2 (d w : Term) : Term := app (app (app s s) (b09P2Y d)) w
+
+def b09P2R1 (d w : Term) : Term := app (app s w) (app (b09P2Y d) w)
+
+theorem b09_step_P2Y_inv {d t : Term} (h : Step (b09P2Y d) t) :
+    ∃ d', Step d d' ∧ t = b09P2Y d' := by
+  rcases b09_step_s_two_args_inv h with hleft | hright
+  · obtain ⟨u, hu, _⟩ := hleft
+    exact False.elim (b09_normal_s _ hu)
+  · obtain ⟨v, hv, hterm⟩ := hright
+    obtain ⟨d', hd, rfl⟩ := b09_step_s_arg_inv hv
+    exact ⟨d', hd, by simpa [b09P2Y] using hterm⟩
+
+theorem b09_step_P2_classify {d w t : Term} (h : Step (b09P2 d w) t) :
+    (∃ d', Step d d' ∧ t = b09P2 d' w) ∨
+      (∃ w', Step w w' ∧ t = b09P2 d w') ∨ t = b09P2R1 d w := by
+  unfold b09P2 at h
+  cases h with
+  | root x y z => exact Or.inr (Or.inr rfl)
+  | left r hleft =>
+    rcases b09_step_s_two_args_inv hleft with hfirst | hsecond
+    · obtain ⟨u, hu, _⟩ := hfirst
+      exact False.elim (b09_normal_s _ hu)
+    · obtain ⟨y, hy, hterm⟩ := hsecond
+      obtain ⟨d', hd, rfl⟩ := b09_step_P2Y_inv hy
+      exact Or.inl ⟨d', hd, by
+        simpa [b09P2] using congrArg (fun q => app q w) hterm⟩
+  | right l hright => exact Or.inr (Or.inl ⟨_, hright, rfl⟩)
+
+theorem b09_P2_root (d w : Term) : Step (b09P2 d w) (b09P2R1 d w) := by
+  exact Step.root s (b09P2Y d) w
+
+theorem b09_P2R1_independent {d w d' w' : Term}
+    (hd : Steps d d') (hw : Steps w w') :
+    Steps (b09P2R1 d w) (b09P2R1 d' w') := by
+  have hy : Steps (b09P2Y d) (b09P2Y d') :=
+    steps_right (app s s) (steps_right s hd)
+  have houter : Steps (app s w) (app s w') := steps_right s hw
+  have hinner : Steps (app (b09P2Y d) w) (app (b09P2Y d') w') := by
+    exact steps_trans (steps_left hy w) (steps_right (b09P2Y d') hw)
+  exact steps_trans (steps_left houter (app (b09P2Y d) w))
+    (steps_right (app s w') hinner)
+
+inductive B09P2Reach (d w : Term) : Term → Prop where
+  | pre {d' w' : Term} : Steps d d' → Steps w w' →
+      B09P2Reach d w (b09P2 d' w')
+  | post {d' w' t : Term} : Steps d d' → Steps w w' →
+      Steps (b09P2R1 d' w') t → B09P2Reach d w t
+
+theorem b09_P2_reach_closed_step {d w t u : Term}
+    (hclass : B09P2Reach d w t) (hstep : Step t u) : B09P2Reach d w u := by
+  cases hclass with
+  | pre hd hw =>
+    rcases b09_step_P2_classify hstep with hleft | hright | hroot
+    · obtain ⟨d', hslot, rfl⟩ := hleft
+      exact B09P2Reach.pre (steps_trans hd (Steps.next hslot (Steps.refl _))) hw
+    · obtain ⟨w', hslot, rfl⟩ := hright
+      exact B09P2Reach.pre hd (steps_trans hw (Steps.next hslot (Steps.refl _)))
+    · subst u
+      exact B09P2Reach.post hd hw (Steps.refl _)
+  | post hd hw hp =>
+    exact B09P2Reach.post hd hw (steps_trans hp (Steps.next hstep (Steps.refl _)))
+
+theorem b09_P2_reach_closed_steps {d w t u : Term}
+    (hclass : B09P2Reach d w t) (hsteps : Steps t u) : B09P2Reach d w u := by
+  induction hsteps with
+  | refl _ => exact hclass
+  | next hstep _ ih => exact ih (b09_P2_reach_closed_step hclass hstep)
+
+theorem b09_P2_reaches_class {d w t : Term}
+    (hsteps : Steps (b09P2 d w) t) : B09P2Reach d w t := by
+  exact b09_P2_reach_closed_steps (B09P2Reach.pre (Steps.refl _) (Steps.refl _)) hsteps
+
+theorem b09_P2_pre_realizable {d w d' w' : Term}
+    (hd : Steps d d') (hw : Steps w w') : Steps (b09P2 d w) (b09P2 d' w') := by
+  apply steps_trans
+  · exact steps_right (app (app s s) (b09P2Y d)) hw
+  · exact steps_left
+      (steps_right (app s s) (steps_right (app s s) (steps_right s hd))) w'
+
+theorem b09_P2_reach_realizable {d w t : Term} (h : B09P2Reach d w t) :
+    Steps (b09P2 d w) t := by
+  cases h with
+  | pre hd hw => exact b09_P2_pre_realizable hd hw
+  | post hd hw hp =>
+    apply steps_trans (b09_P2_pre_realizable hd hw)
+    exact Steps.next (b09_P2_root _ _) hp
+
+theorem b09_P2_reach_iff {d w t : Term} :
+    Steps (b09P2 d w) t ↔ B09P2Reach d w t := by
+  constructor
+  · exact b09_P2_reaches_class
+  · exact b09_P2_reach_realizable
+
+theorem b09_eval_P2 {Q : Type} (s0 : Q) (op : Q → Q → Q) (d w : Term) :
+    eval s0 op (b09P2 d w) =
+      op (op (op s0 s0) (op (op s0 s0) (op s0 (eval s0 op d))))
+        (eval s0 op w) := by
+  rfl
+
+def b09P2State {Q : Type} (s0 : Q) (op : Q → Q → Q) (qd qw : Q) : Q :=
+  op (op (op s0 s0) (op (op s0 s0) (op s0 qd))) qw
+
+def b09P2PreStates {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (A B : Set Q) : Set Q :=
+  {q | ∃ x, x ∈ A ∧ ∃ y, y ∈ B ∧ q = b09P2State s0 op x y}
+
+theorem b09_eval_P2_state {Q : Type} (s0 : Q) (op : Q → Q → Q) (d w : Term) :
+    eval s0 op (b09P2 d w) =
+      b09P2State s0 op (eval s0 op d) (eval s0 op w) := by
+  rfl
+
+theorem b09_P2_future_formula {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) (q : Q) :
+    q ∈ b09FutureStates s0 op (b09P2 d w) ↔
+      (∃ d' w', Steps d d' ∧ Steps w w' ∧
+        q = eval s0 op (b09P2 d' w')) ∨
+      q ∈ b09FutureStates s0 op (b09P2R1 d w) := by
+  constructor
+  · rintro ⟨t, hsteps, hq⟩
+    cases b09_P2_reaches_class hsteps with
+    | pre hd hw => exact Or.inl ⟨_, _, hd, hw, hq.symm⟩
+    | post hd hw hp =>
+      exact Or.inr ⟨_, steps_trans (b09_P2R1_independent hd hw) hp, hq⟩
+  · rintro (⟨d', w', hd, hw, hq⟩ | ⟨t, hp, hq⟩)
+    · exact ⟨b09P2 d' w', b09_P2_pre_realizable hd hw, hq.symm⟩
+    · exact ⟨t, Steps.next (b09_P2_root d w) hp, hq⟩
+
+theorem b09_P2_future_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) :
+    b09FutureStates s0 op (b09P2 d w) =
+      {q | ∃ d' w', Steps d d' ∧ Steps w w' ∧
+        q = eval s0 op (b09P2 d' w')} ∪
+      b09FutureStates s0 op (b09P2R1 d w) := by
+  ext q
+  exact b09_P2_future_formula s0 op d w q
+
+theorem b09_P2_future_finite_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) :
+    b09FutureStates s0 op (b09P2 d w) =
+      b09P2PreStates s0 op (b09FutureStates s0 op d) (b09FutureStates s0 op w) ∪
+        b09FutureStates s0 op (b09P2R1 d w) := by
+  ext q
+  rw [b09_P2_future_formula]
+  constructor
+  · rintro (⟨d', w', hd, hw, hq⟩ | hpost)
+    · apply Or.inl
+      refine ⟨eval s0 op d', ⟨d', hd, rfl⟩, eval s0 op w', ⟨w', hw, rfl⟩, ?_⟩
+      rw [b09_eval_P2_state] at hq
+      exact hq
+    · exact Or.inr hpost
+  · rintro (⟨x, hx, y, hy, hq⟩ | hpost)
+    · rcases hx with ⟨d', hd, rfl⟩
+      rcases hy with ⟨w', hw, rfl⟩
+      apply Or.inl
+      refine ⟨d', w', hd, hw, ?_⟩
+      rw [b09_eval_P2_state]
+      exact hq
+    · exact Or.inr hpost
+
+inductive B09ExtendedDomain (D : Term → Prop) : Term → Prop where
+  | old {t : Term} : B09Domain D t → B09ExtendedDomain D t
+  | p2 {d w : Term} : D d → D w → B09ExtendedDomain D (b09P2 d w)
+
+theorem b09_extended_domain_step_closed (D : Term → Prop)
+    (hD : ∀ {t u : Term}, D t → Step t u → D u)
+    (hR1 : ∀ {d w : Term}, D d → D w → D (b09P2R1 d w))
+    {t u : Term} (ht : B09ExtendedDomain D t) (hstep : Step t u) :
+    B09ExtendedDomain D u := by
+  cases ht with
+  | old hold => exact B09ExtendedDomain.old (b09_domain_step_closed D hD hold hstep)
+  | p2 hd hw =>
+    rcases b09_step_P2_classify hstep with hleft | hright | hroot
+    · obtain ⟨d', hslot, rfl⟩ := hleft
+      exact B09ExtendedDomain.p2 (hD hd hslot) hw
+    · obtain ⟨w', hslot, rfl⟩ := hright
+      exact B09ExtendedDomain.p2 hd (hD hw hslot)
+    · subst u
+      exact B09ExtendedDomain.old (B09Domain.base (hR1 hd hw))
+
+/-! ## Arbitrarily many protected phases
+
+The fixed two-slot example is the first member of a recursively nested
+family. Each additional layer contributes one further, protected root
+contraction before the term enters an underapplied wrapper. -/
+
+def b09ChainY : ℕ → Term → Term
+  | 0, d => app s d
+  | n + 1, d => app (app s s) (b09ChainY n d)
+
+def b09ChainP (n : ℕ) (d w : Term) : Term :=
+  app (app (app s s) (b09ChainY n d)) w
+
+def b09ChainW (w t : Term) : Term := app (app s w) t
+
+theorem b09_chain_y_spine (n : ℕ) (d : Term) :
+    spine (b09ChainY (n + 1) d) = 2 := by
+  simp [b09ChainY, spine]
+
+theorem b09_chain_y_not_s (n : ℕ) (d : Term) : b09ChainY n d ≠ s := by
+  cases n <;> simp [b09ChainY]
+
+theorem b09_chain_y_not_old_y (n : ℕ) (d : Term) :
+    b09ChainY (n + 1) d ≠ b09Y := by
+  intro h
+  have harg : b09ChainY n d = s := by
+    injection h with _ harg
+  exact b09_chain_y_not_s n d harg
+
+theorem b09_chain_p_ne_old_P (n : ℕ) (d w v : Term) :
+    b09ChainP (n + 1) d w ≠ b09P v := by
+  intro h
+  have hleft : app (app s s) (b09ChainY (n + 1) d) =
+      app (app s s) b09Y := by
+    injection h with hleft _
+  have hy : b09ChainY (n + 1) d = b09Y := by
+    injection hleft with _ hy
+  exact b09_chain_y_not_old_y n d hy
+
+theorem b09_chain_p_ne_R1 (n : ℕ) (d w u v : Term) :
+    b09ChainP (n + 1) d w ≠ b09R1 u v := by
+  intro h
+  have hleft : app (app s s) (b09ChainY (n + 1) d) = app s u := by
+    injection h with hleft _
+  have hsp := congrArg spine hleft
+  simp [spine] at hsp
+
+theorem b09_chain_p_ne_R2 (n : ℕ) (d w u v z : Term) :
+    b09ChainP (n + 1) d w ≠ b09R2 u v z := by
+  intro h
+  have hleft : app (app s s) (b09ChainY (n + 1) d) = app s u := by
+    injection h with hleft _
+  have hsp := congrArg spine hleft
+  simp [spine] at hsp
+
+theorem b09_chain_y_step_inv (n : ℕ) {d t : Term}
+    (h : Step (b09ChainY n d) t) :
+    ∃ d', Step d d' ∧ t = b09ChainY n d' := by
+  induction n generalizing t with
+  | zero =>
+    obtain ⟨d', hd, rfl⟩ := b09_step_s_arg_inv h
+    exact ⟨d', hd, rfl⟩
+  | succ n ih =>
+    rcases b09_step_s_two_args_inv h with hleft | hright
+    · obtain ⟨u, hu, _⟩ := hleft
+      exact False.elim (b09_normal_s _ hu)
+    · obtain ⟨v, hv, hterm⟩ := hright
+      obtain ⟨d', hd, hY⟩ := ih hv
+      exact ⟨d', hd, by
+        simpa [b09ChainY] using hterm.trans (congrArg (fun y => app (app s s) y) hY)⟩
+
+theorem b09_chain_y_steps {n : ℕ} {d d' : Term}
+    (h : Steps d d') : Steps (b09ChainY n d) (b09ChainY n d') := by
+  induction n with
+  | zero => exact steps_right s h
+  | succ n ih => exact steps_right (app s s) ih
+
+theorem b09_chain_p_pre_realizable (n : ℕ) {d w d' w' : Term}
+    (hd : Steps d d') (hw : Steps w w') :
+    Steps (b09ChainP n d w) (b09ChainP n d' w') := by
+  apply steps_trans
+  · exact steps_right (app (app s s) (b09ChainY n d)) hw
+  · exact steps_left
+      (steps_right (app s s) (b09_chain_y_steps (n := n) hd)) w'
+
+theorem b09_chain_p_root (n : ℕ) (d w : Term) :
+    Step (b09ChainP (n + 1) d w) (b09ChainW w (b09ChainP n d w)) := by
+  exact Step.root s (b09ChainY (n + 1) d) w
+
+theorem b09_chain_p_step_classify (n : ℕ) {d w t : Term}
+    (h : Step (b09ChainP (n + 1) d w) t) :
+    (∃ d', Step d d' ∧ t = b09ChainP (n + 1) d' w) ∨
+      (∃ w', Step w w' ∧ t = b09ChainP (n + 1) d w') ∨
+      t = b09ChainW w (b09ChainP n d w) := by
+  unfold b09ChainP at h
+  cases h with
+  | root x y z => exact Or.inr (Or.inr rfl)
+  | left r hleft =>
+    rcases b09_step_s_two_args_inv hleft with hfirst | hsecond
+    · obtain ⟨u, hu, _⟩ := hfirst
+      exact False.elim (b09_normal_s _ hu)
+    · obtain ⟨y, hy, hterm⟩ := hsecond
+      obtain ⟨d', hd, rfl⟩ := b09_chain_y_step_inv (n + 1) hy
+      exact Or.inl ⟨d', hd, by
+        simpa [b09ChainP, b09ChainW, b09ChainY] using
+          congrArg (fun q => app q w) hterm⟩
+  | right l hright => exact Or.inr (Or.inl ⟨_, hright, rfl⟩)
+
+inductive B09ChainReach (n : ℕ) (d w : Term) : Term → Prop where
+  | pre {d' w' : Term} : Steps d d' → Steps w w' →
+      B09ChainReach n d w (b09ChainP (n + 1) d' w')
+  | post {d' w' t : Term} : Steps d d' → Steps w w' →
+      Steps (b09ChainW w' (b09ChainP n d' w')) t → B09ChainReach n d w t
+
+theorem b09_chain_reach_closed_step (n : ℕ) {d w t u : Term}
+    (hclass : B09ChainReach n d w t) (hstep : Step t u) :
+    B09ChainReach n d w u := by
+  cases hclass with
+  | pre hd hw =>
+    rcases b09_chain_p_step_classify n hstep with hleft | hright | hroot
+    · obtain ⟨d', hslot, rfl⟩ := hleft
+      exact B09ChainReach.pre
+        (steps_trans hd (Steps.next hslot (Steps.refl _))) hw
+    · obtain ⟨w', hslot, rfl⟩ := hright
+      exact B09ChainReach.pre hd
+        (steps_trans hw (Steps.next hslot (Steps.refl _)))
+    · subst u
+      exact B09ChainReach.post hd hw (Steps.refl _)
+  | post hd hw hp =>
+    exact B09ChainReach.post hd hw (steps_trans hp (Steps.next hstep (Steps.refl _)))
+
+theorem b09_chain_reach_closed_steps (n : ℕ) {d w t u : Term}
+    (hclass : B09ChainReach n d w t) (hsteps : Steps t u) :
+    B09ChainReach n d w u := by
+  induction hsteps with
+  | refl _ => exact hclass
+  | next hstep _ ih => exact ih (b09_chain_reach_closed_step n hclass hstep)
+
+theorem b09_chain_reaches_class (n : ℕ) {d w t : Term}
+    (hsteps : Steps (b09ChainP (n + 1) d w) t) : B09ChainReach n d w t := by
+  exact b09_chain_reach_closed_steps n
+    (B09ChainReach.pre (Steps.refl _) (Steps.refl _)) hsteps
+
+theorem b09_chain_w_independent (n : ℕ) {d w d' w' : Term}
+    (hd : Steps d d') (hw : Steps w w') :
+    Steps (b09ChainW w (b09ChainP n d w))
+      (b09ChainW w' (b09ChainP n d' w')) := by
+  have hleft : Steps (app s w) (app s w') := steps_right s hw
+  have hright : Steps (b09ChainP n d w) (b09ChainP n d' w') :=
+    b09_chain_p_pre_realizable n hd hw
+  exact steps_trans (steps_left hleft (b09ChainP n d w))
+    (steps_right (app s w') hright)
+
+theorem b09_chain_reach_realizable (n : ℕ) {d w t : Term}
+    (h : B09ChainReach n d w t) : Steps (b09ChainP (n + 1) d w) t := by
+  cases h with
+  | pre hd hw => exact b09_chain_p_pre_realizable (n + 1) hd hw
+  | post hd hw hp =>
+    apply steps_trans (b09_chain_p_pre_realizable (n + 1) hd hw)
+    exact Steps.next (b09_chain_p_root n _ _) hp
+
+theorem b09_chain_reach_iff (n : ℕ) {d w t : Term} :
+    Steps (b09ChainP (n + 1) d w) t ↔ B09ChainReach n d w t := by
+  constructor
+  · exact b09_chain_reaches_class n
+  · exact b09_chain_reach_realizable n
+
+theorem b09_chain_p_future_formula {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (d w : Term) (q : Q) :
+    q ∈ b09FutureStates s0 op (b09ChainP (n + 1) d w) ↔
+      (∃ d' w', Steps d d' ∧ Steps w w' ∧
+        q = eval s0 op (b09ChainP (n + 1) d' w')) ∨
+      q ∈ b09FutureStates s0 op (b09ChainW w (b09ChainP n d w)) := by
+  constructor
+  · rintro ⟨t, hsteps, hq⟩
+    cases b09_chain_reaches_class n hsteps with
+    | pre hd hw => exact Or.inl ⟨_, _, hd, hw, hq.symm⟩
+    | post hd hw hp =>
+      exact Or.inr ⟨_, steps_trans (b09_chain_w_independent n hd hw) hp, hq⟩
+  · rintro (⟨d', w', hd, hw, hq⟩ | ⟨t, hp, hq⟩)
+    · exact ⟨b09ChainP (n + 1) d' w', b09_chain_p_pre_realizable (n + 1) hd hw, hq.symm⟩
+    · exact ⟨t, Steps.next (b09_chain_p_root n d w) hp, hq⟩
+
+def b09ChainYState {Q : Type} (s0 : Q) (op : Q → Q → Q) : ℕ → Q → Q
+  | 0, q => op s0 q
+  | n + 1, q => op (op s0 s0) (b09ChainYState s0 op n q)
+
+def b09ChainPState {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (qd qw : Q) : Q :=
+  op (op (op s0 s0) (b09ChainYState s0 op n qd)) qw
+
+def b09ChainPreStates {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (A B : Set Q) : Set Q :=
+  {q | ∃ x, x ∈ A ∧ ∃ y, y ∈ B ∧ q = b09ChainPState s0 op (n + 1) x y}
+
+theorem b09_eval_chain_y_state {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (d : Term) :
+    eval s0 op (b09ChainY n d) = b09ChainYState s0 op n (eval s0 op d) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [eval, b09ChainY, b09ChainYState, ih]
+
+theorem b09_eval_chain_p_state {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (d w : Term) :
+    eval s0 op (b09ChainP n d w) =
+      b09ChainPState s0 op n (eval s0 op d) (eval s0 op w) := by
+  simp [eval, b09ChainP, b09ChainPState, b09_eval_chain_y_state]
+
+theorem b09_chain_p_future_finite_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (d w : Term) :
+    b09FutureStates s0 op (b09ChainP (n + 1) d w) =
+      b09ChainPreStates s0 op n (b09FutureStates s0 op d) (b09FutureStates s0 op w) ∪
+        b09FutureStates s0 op (b09ChainW w (b09ChainP n d w)) := by
+  ext q
+  rw [b09_chain_p_future_formula]
+  constructor
+  · rintro (⟨d', w', hd, hw, hq⟩ | hpost)
+    · apply Or.inl
+      refine ⟨eval s0 op d', ⟨d', hd, rfl⟩, eval s0 op w', ⟨w', hw, rfl⟩, ?_⟩
+      rw [b09_eval_chain_p_state] at hq
+      exact hq
+    · exact Or.inr hpost
+  · rintro (⟨x, hx, y, hy, hq⟩ | hpost)
+    · rcases hx with ⟨d', hd, rfl⟩
+      rcases hy with ⟨w', hw, rfl⟩
+      apply Or.inl
+      refine ⟨d', w', hd, hw, ?_⟩
+      rw [b09_eval_chain_p_state]
+      exact hq
+    · exact Or.inr hpost
+
+def b09Under2State {Q : Type} (s0 : Q) (op : Q → Q → Q) (qu qv : Q) : Q :=
+  op (op s0 qu) qv
+
+def b09Under2States {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (A B : Set Q) : Set Q :=
+  {q | ∃ x, x ∈ A ∧ ∃ y, y ∈ B ∧ q = b09Under2State s0 op x y}
+
+inductive B09Under2Reach (u v : Term) : Term → Prop where
+  | slots {u' v' : Term} : Steps u u' → Steps v v' →
+      B09Under2Reach u v (app (app s u') v')
+
+theorem b09_under2_step_classify {u v t : Term} (h : Step (b09ChainW u v) t) :
+    (∃ u', Step u u' ∧ t = b09ChainW u' v) ∨
+      (∃ v', Step v v' ∧ t = b09ChainW u v') := by
+  rcases b09_step_s_two_args_inv h with hleft | hright
+  · obtain ⟨u', hu, hterm⟩ := hleft
+    exact Or.inl ⟨u', hu, hterm⟩
+  · obtain ⟨v', hv, hterm⟩ := hright
+    exact Or.inr ⟨v', hv, hterm⟩
+
+theorem b09_under2_reach_closed_step {u v t t' : Term}
+    (hclass : B09Under2Reach u v t) (hstep : Step t t') :
+    B09Under2Reach u v t' := by
+  cases hclass with
+  | slots hu hv =>
+    rcases b09_under2_step_classify hstep with hleft | hright
+    · obtain ⟨u', hslot, rfl⟩ := hleft
+      exact B09Under2Reach.slots
+        (steps_trans hu (Steps.next hslot (Steps.refl _))) hv
+    · obtain ⟨v', hslot, rfl⟩ := hright
+      exact B09Under2Reach.slots hu
+        (steps_trans hv (Steps.next hslot (Steps.refl _)))
+
+theorem b09_under2_reach_closed_steps {u v t t' : Term}
+    (hclass : B09Under2Reach u v t) (hsteps : Steps t t') :
+    B09Under2Reach u v t' := by
+  induction hsteps with
+  | refl _ => exact hclass
+  | next hstep _ ih => exact ih (b09_under2_reach_closed_step hclass hstep)
+
+theorem b09_under2_pre_realizable {u v u' v' : Term}
+    (hu : Steps u u') (hv : Steps v v') :
+    Steps (b09ChainW u v) (b09ChainW u' v') := by
+  exact steps_trans (steps_left (steps_right s hu) v)
+    (steps_right (app s u') hv)
+
+theorem b09_under2_reaches_class {u v t : Term}
+    (hsteps : Steps (b09ChainW u v) t) : B09Under2Reach u v t := by
+  exact b09_under2_reach_closed_steps
+    (B09Under2Reach.slots (Steps.refl _) (Steps.refl _)) hsteps
+
+theorem b09_under2_reach_realizable {u v t : Term}
+    (h : B09Under2Reach u v t) : Steps (b09ChainW u v) t := by
+  cases h with
+  | slots hu hv => exact b09_under2_pre_realizable hu hv
+
+theorem b09_under2_reach_iff {u v t : Term} :
+    Steps (b09ChainW u v) t ↔ B09Under2Reach u v t := by
+  constructor
+  · exact b09_under2_reaches_class
+  · exact b09_under2_reach_realizable
+
+theorem b09_eval_under2_state {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (u v : Term) :
+    eval s0 op (b09ChainW u v) =
+      b09Under2State s0 op (eval s0 op u) (eval s0 op v) := by
+  rfl
+
+theorem b09_under2_future_finite_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (u v : Term) :
+    b09FutureStates s0 op (b09ChainW u v) =
+      b09Under2States s0 op (b09FutureStates s0 op u) (b09FutureStates s0 op v) := by
+  ext q
+  constructor
+  · rintro ⟨t, hsteps, hq⟩
+    cases b09_under2_reaches_class hsteps with
+    | @slots u' v' hu hv =>
+      refine ⟨eval s0 op u', ⟨u', hu, rfl⟩, eval s0 op v', ⟨v', hv, rfl⟩, ?_⟩
+      change eval s0 op (b09ChainW u' v') = q at hq
+      rw [b09_eval_under2_state] at hq
+      exact hq.symm
+  · rintro ⟨x, hx, y, hy, hq⟩
+    rcases hx with ⟨u', hu, rfl⟩
+    rcases hy with ⟨v', hv, rfl⟩
+    refine ⟨b09ChainW u' v', b09_under2_pre_realizable hu hv, ?_⟩
+    rw [b09_eval_under2_state]
+    exact hq.symm
+
+theorem b09_chain_p_recursive_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) (d w : Term) :
+    b09FutureStates s0 op (b09ChainP (n + 1) d w) =
+      b09ChainPreStates s0 op n (b09FutureStates s0 op d) (b09FutureStates s0 op w) ∪
+        b09Under2States s0 op (b09FutureStates s0 op w)
+          (b09FutureStates s0 op (b09ChainP n d w)) := by
+  rw [b09_chain_p_future_finite_summary, b09_under2_future_finite_summary]
+
+inductive B09ChainDomain (D : Term → Prop) : Term → Prop where
+  | old {t : Term} : B09Domain D t → B09ChainDomain D t
+  | phase {n : ℕ} {d w : Term} : D d → D w →
+      B09ChainDomain D (b09ChainP (n + 1) d w)
+  | under {w t : Term} : D w → B09ChainDomain D t →
+      B09ChainDomain D (b09ChainW w t)
+
+theorem b09_chain_domain_p_mem (D : Term → Prop)
+    (hP0 : ∀ {d w : Term}, D d → D w → D (b09ChainP 0 d w))
+    {d w : Term} (hd : D d) (hw : D w) (n : ℕ) :
+    B09ChainDomain D (b09ChainP n d w) := by
+  cases n with
+  | zero => exact B09ChainDomain.old (B09Domain.base (hP0 hd hw))
+  | succ n => exact B09ChainDomain.phase hd hw
+
+theorem b09_chain_domain_step_closed (D : Term → Prop)
+    (hD : ∀ {t u : Term}, D t → Step t u → D u)
+    (hP0 : ∀ {d w : Term}, D d → D w → D (b09ChainP 0 d w))
+    {t u : Term} (ht : B09ChainDomain D t) (hstep : Step t u) :
+    B09ChainDomain D u := by
+  induction ht generalizing u with
+  | old hold => exact B09ChainDomain.old (b09_domain_step_closed D hD hold hstep)
+  | phase hd hw =>
+    rcases b09_chain_p_step_classify _ hstep with hleft | hright | hroot
+    · obtain ⟨d', hslot, rfl⟩ := hleft
+      exact B09ChainDomain.phase (hD hd hslot) hw
+    · obtain ⟨w', hslot, rfl⟩ := hright
+      exact B09ChainDomain.phase hd (hD hw hslot)
+    · subst u
+      exact B09ChainDomain.under hw (b09_chain_domain_p_mem D hP0 hd hw _)
+  | under hw ht ih =>
+    rcases b09_under2_step_classify hstep with hleft | hright
+    · obtain ⟨w', hslot, rfl⟩ := hleft
+      exact B09ChainDomain.under (hD hw hslot) ht
+    · obtain ⟨t', hslot, rfl⟩ := hright
+      exact B09ChainDomain.under hw (ih hslot)
+
 #print axioms b09_phase_one
 #print axioms b09_phase_two
 #print axioms b09_two_phase_path
@@ -680,5 +1232,47 @@ theorem b09_eval_R2 {Q : Type} (s0 : Q) (op : Q → Q → Q)
 #print axioms b09_R2_future_formula
 #print axioms b09_R2_future_summary
 #print axioms b09_eval_R2
+#print axioms b09_step_P2Y_inv
+#print axioms b09_step_P2_classify
+#print axioms b09_P2_root
+#print axioms b09_P2R1_independent
+#print axioms b09_P2_reach_closed_step
+#print axioms b09_P2_reach_closed_steps
+#print axioms b09_P2_reach_realizable
+#print axioms b09_P2_reach_iff
+#print axioms b09_P2_future_formula
+#print axioms b09_P2_future_summary
+#print axioms b09_eval_P2_state
+#print axioms b09_P2_future_finite_summary
+#print axioms b09_extended_domain_step_closed
+#print axioms b09_chain_y_step_inv
+#print axioms b09_chain_y_spine
+#print axioms b09_chain_y_not_s
+#print axioms b09_chain_y_not_old_y
+#print axioms b09_chain_p_ne_old_P
+#print axioms b09_chain_p_ne_R1
+#print axioms b09_chain_p_ne_R2
+#print axioms b09_chain_y_steps
+#print axioms b09_chain_p_step_classify
+#print axioms b09_chain_p_pre_realizable
+#print axioms b09_chain_p_root
+#print axioms b09_chain_reach_closed_step
+#print axioms b09_chain_reach_closed_steps
+#print axioms b09_chain_reach_realizable
+#print axioms b09_chain_reach_iff
+#print axioms b09_chain_p_future_formula
+#print axioms b09_eval_chain_p_state
+#print axioms b09_chain_p_future_finite_summary
+#print axioms b09_under2_step_classify
+#print axioms b09_under2_reach_closed_step
+#print axioms b09_under2_reach_closed_steps
+#print axioms b09_under2_pre_realizable
+#print axioms b09_under2_reach_realizable
+#print axioms b09_under2_reach_iff
+#print axioms b09_under2_future_finite_summary
+#print axioms b09_chain_p_recursive_summary
+#print axioms b09_chain_domain_p_mem
+#print axioms b09_chain_domain_step_closed
+#print axioms b09_chain_p_future_finite_summary
 
 end Lemora.PureS
