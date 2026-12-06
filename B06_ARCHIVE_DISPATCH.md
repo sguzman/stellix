@@ -1571,3 +1571,18 @@ has 13 leaves, `B (archiveFrame 0)` has 15, and a nonempty stack adds at least
 the 5 leaves of its outer tower to a payload of at least 13 leaves. The
 supporting monotonicity lemma and nonmembership theorem audit to
 `[propext, Quot.sound]` in the full B06 module.
+
+## Exact continuation to step 25 — 2026-12-06
+
+The generic theorem `B_application_suffix_lo` expands a saturated `B = S S`
+call in two selected contractions and preserves arbitrary caller arguments.
+Composing it with the two tower iterators gives
+`archiveActive_zero_BFrame_nine_lo`. From the two-round payload, define
+`tail = payload (B payload) seed`, `generated = T_0 payload tail`, and
+`frame = archiveFrame 0`; the exact result is `tail generated ((frame tail)
+generated)` followed by the new event and all earlier history. Rust asserts
+this syntax at step 25 of the original strict-LO trace. Both Lean declarations
+audit to `[propext, Quot.sound]`; the assertion passed in the pinned local
+Rust shell. This names the next residual but does not show it belongs to a
+closed grammar or returns to a previous state. See
+`search/results/b06-zero-frame-two-rounds-2026-12-06.txt`.

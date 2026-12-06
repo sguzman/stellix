@@ -1427,5 +1427,12 @@ Lean proves this nonmembership by leaf counts: the base frame has 13 leaves,
 the returned payload has 15, and every nonempty stack has at least 18.
 The exact second dispatch is a useful state transition, not yet a repeatable
 instruction.
+From the returned $B(\mathrm{frame}_0)$ payload, Lean proves the next exact
+nine-contraction residual. Writing $p=B(\mathrm{frame}_0)$,
+$u=T_1p$, $v=p(Bp)u$, $e=puv$, and $g=T_0pv$, the resulting term is
+$v g ((\mathrm{frame}_0\,v)g)$ followed by $e$ and the previous history.
+This identifies the observed step-25 state in the bounded strict-LO replay.
+It gives a formula for that finite continuation only; no recurrence or
+computation invariant has been established.
 
 \end{document}

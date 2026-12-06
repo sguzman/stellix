@@ -12769,6 +12769,48 @@ theorem archiveActive_zero_archiveFrame_two_rounds_lo (suffix : List Tpl) :
     secondGenerated, towerZeroIteratorTail, applyLOArguments,
     List.append_assoc] using loSteps_trans hfirst hsecond
 
+/-- A saturated `B = S S` call expands in two selected LO contractions,
+preserving any further caller arguments. -/
+theorem B_application_suffix_lo (x y z : Tpl) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (app (app (app B x) y) z) suffix)
+      (applyLOArguments (app (app y z) (app (app x y) z)) suffix) := by
+  have hfirst := s_continuation_push_suffix_lo s x y (z :: suffix)
+  have hsecond := s_continuation_push_suffix_lo y (app x y) z suffix
+  simpa [B, applyLOArguments, List.cons_append] using
+    loSteps_trans hfirst hsecond
+
+/-- From the returned B-frame payload, the next nine contractions expose an
+exact continuation residual. This identifies the first post-return state
+without assuming that it belongs to the old tower-stack grammar. -/
+theorem archiveActive_zero_BFrame_nine_lo (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app B frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    let callback := app (app frame tail) generated
+    LOSteps
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (app (app tail generated) callback)
+        (event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app B frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  let callback := app (app frame tail) generated
+  have hzero := archiveActive_zero_iterator_suffix_lo payload suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo 0 payload tail
+    (event :: suffix)
+  have hB := B_application_suffix_lo frame tail generated (event :: suffix)
+  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
+    generated, callback, towerZeroIteratorTail, B, applyLOArguments,
+    List.append_assoc] using loSteps_trans hzero (loSteps_trans hpositive hB)
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -13465,6 +13507,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_archiveFrame_reentry_lo
 #print axioms archiveActive_zero_archiveTail_reentry_lo
 #print axioms archiveActive_zero_archiveFrame_two_rounds_lo
+#print axioms B_application_suffix_lo
+#print axioms archiveActive_zero_BFrame_nine_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

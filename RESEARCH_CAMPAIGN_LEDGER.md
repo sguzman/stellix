@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 exact zero-frame step-25 residual — 2026-12-06 UTC
+
+Added `B_application_suffix_lo`, the generic two-step LO expansion of a
+saturated `B = S S` call under arbitrary caller arguments, and
+`archiveActive_zero_BFrame_nine_lo`, which composes it with the zero and
+positive tower iterators. From the two-round endpoint
+`archiveActive 0 (B (archiveFrame 0))`, the exact residual at nine further
+contractions is `tail generated ((frame tail) generated)`, followed by the
+new event, existing six-entry history, and arbitrary suffix. Both declarations
+audit to `[propext, Quot.sound]` in the full pinned Lean 4.33.1 module; the log
+contains no compile errors, `sorryAx`, or `Lean.trustCompiler`.
+
+Rust's focused probe asserts the matching term at total step 25 of the raw
+frame-zero trace and then continues to step 80; the assertion passed. This is
+one finite residual, not a repeated instruction or computation encoding. The
+result and manuscript were updated. No external submission was made; this
+remains an internal B06 result with no exact eligible target established.
+Next: define and test a state decoder for the step-25 residual and check its
+closure under the following dispatch. Dispatch owner: local Codex; artifacts
+are `B06ArchiveDispatch.lean` and `search/examples/b06_archive_dispatch.rs`.
+Evidence: `search/results/b06-zero-frame-two-rounds-2026-12-06.txt`.
+
 ### Owner-requested A00/A01 gate and B06 two-round zero return — 2026-12-06 UTC
 
 The owner-requested opening sequence was checked against the latest clean,

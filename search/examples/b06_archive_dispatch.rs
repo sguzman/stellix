@@ -5098,6 +5098,55 @@ fn archive_zero_frame_self_probe() {
                     archive_active(0, app(b(), payload.clone())),
                     [
                         seed.clone(),
+                        second_tail.clone(),
+                        second_generated.clone(),
+                        second_event.clone(),
+                        first_generated.clone(),
+                        event.clone(),
+                        marker.clone(),
+                    ],
+                );
+                assert_eq!(
+                    current, expected_two_rounds,
+                    "the 16-step two-round route must match the Lean theorem for frame level {frame_level}",
+                );
+            }
+            if addresses.len() == 25 && frame_level == 0 {
+                let frame = archive_frame(0);
+                let b_frame = app(b(), frame.clone());
+                let next_seed = app(tower(1), b_frame.clone());
+                let next_tail = apply(
+                    b_frame.clone(),
+                    [app(b(), b_frame.clone()), next_seed.clone()],
+                );
+                let next_event = apply(
+                    b_frame.clone(),
+                    [next_seed.clone(), next_tail.clone()],
+                );
+                let next_generated =
+                    apply(app(tower(0), b_frame), [next_tail.clone()]);
+                let callback = apply(
+                    frame.clone(),
+                    [next_tail.clone(), next_generated.clone()],
+                );
+                let first_generated =
+                    apply(app(tower(0), payload.clone()), [tail.clone()]);
+                let second_seed = app(tower(1), tail.clone());
+                let second_tail = apply(
+                    tail.clone(),
+                    [app(b(), tail.clone()), second_seed.clone()],
+                );
+                let second_event = apply(
+                    tail.clone(),
+                    [second_seed, second_tail.clone()],
+                );
+                let second_generated =
+                    apply(app(tower(0), tail.clone()), [second_tail.clone()]);
+                let expected_nine_step_residual = apply(
+                    app(app(next_tail, next_generated), callback),
+                    [
+                        next_event,
+                        seed.clone(),
                         second_tail,
                         second_generated,
                         second_event,
@@ -5107,8 +5156,8 @@ fn archive_zero_frame_self_probe() {
                     ],
                 );
                 assert_eq!(
-                    current, expected_two_rounds,
-                    "the 16-step two-round route must match the Lean theorem for frame level {frame_level}",
+                    current, expected_nine_step_residual,
+                    "the step-25 residual must match the nine-step Lean theorem",
                 );
             }
             if frame_level == 0 && (17..=27).contains(&addresses.len()) {

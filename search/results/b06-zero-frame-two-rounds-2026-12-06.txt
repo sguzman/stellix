@@ -51,9 +51,37 @@ The strict-LO redex addresses and whole-term leaf counts were:
 
 These are bounded observations, not a recurrence or evidence of
 nontermination. The depth-7 pretty-print snapshots did not identify a named
-decoded state. Next derive the exact symbolic LO residual from
-`archiveActive 0 (B (archiveFrame 0))` and compare its successors with this
+decoded state. The exact step-25 formula below now matches one point in that
 trace. No exact-state return check or periodicity search was performed.
+
+Exact step-25 continuation
+==========================
+Lean adds `B_application_suffix_lo`, the generic two-contraction law
+`B x y z ->LO^2 y z ((x y) z)` under any caller suffix, and composes it with
+the zero and positive tower iterators in
+`archiveActive_zero_BFrame_nine_lo`. Let `frame = archiveFrame 0`,
+`payload = B frame`, `seed = T_1 payload`,
+`tail = payload (B payload) seed`, `event = payload seed tail`, and
+`generated = T_0 payload tail`. The endpoint is
+
+  applyLOArguments (tail generated ((frame tail) generated))
+    (event :: caller_suffix).
+
+Both declarations audit to `[propext, Quot.sound]` in the complete pinned
+Lean 4.33.1 B06 module. Full-module log:
+  `/tmp/lemora-b06-bframe-nine-2026-12-06.log`
+
+Rust's `--archive-zero-frame-self-only` replay now asserts the exact endpoint
+at total step 25 from the original `archiveActive 0 (archiveFrame 0)` input,
+including all six entries retained by the prior 16-step route and the passive
+marker. The assertion passed; the full trace still continues to step 80 and
+reaches 3303 leaves. Output:
+  `/tmp/lemora-b06-bframe-nine-rust-2026-12-06.log`
+
+This identifies a finite residual only. It does not establish closure of a
+state grammar, repeatability, a counter operation, or computation. Next seek
+an exact decoded family containing the step-25 residual and test closure under
+its next strict-LO dispatch; keep Frontier15 closed.
 
 Reproduce with:
   nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
@@ -67,3 +95,9 @@ with `pdflatex -halt-on-error`; both runs exited 0 without LaTeX warnings or
 errors. `pdfinfo` reports 10 Letter pages. Page 10 was rendered and visually
 checked; the added discussion fits and remains legible. Temporary artifacts:
 `/tmp/lemora-b06-zero-two-rounds-paper-2026-12-06/`.
+
+After adding the exact step-25 continuation, the revised manuscript was again
+built twice in `.#paper`; both passes exited 0 without warnings or errors.
+It remains 10 Letter pages. The updated page 10 was rendered and reviewed; the
+additional paragraph fits in the dense final discussion. Temporary output:
+`/tmp/lemora-b06-bframe-nine-paper-2026-12-06/`.
