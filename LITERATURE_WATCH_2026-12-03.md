@@ -711,3 +711,15 @@ strict-LO family; do not replicate the externally controlled tree-walking
 architecture without a specific mathematical gap to address.
 
 Sources: [cstrawberry companion article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Forage409 v2 discussion and author replies](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [official challenge guidelines](https://www.combinatorprize.org/).
+
+## Focused search during B06 canonical ladder-map checkpoint — 2026-12-05
+
+A fresh search for pure-S universality results surfaced the same two projects
+already tracked above: the Forage409 v2 author report and the cstrawberry
+companion article. Their public descriptions still concern controlled
+constructions with fixed selection/readout mechanisms. No distinct
+independent result or new B06-relevant transition rule appeared, and neither
+source changes the scope of the locally proved ladder maps. This is a
+literature search result, not an independent replay or challenge adjudication.
+
+Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry companion article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Vatan revised paper](https://arxiv.org/abs/2210.12893).
