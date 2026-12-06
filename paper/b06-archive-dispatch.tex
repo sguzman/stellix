@@ -1317,8 +1317,13 @@ independence for those ladder updates only, not for every surrounding route
 or for a complete machine. The common prefix is explicit: it is precisely the
 history produced by the same ladder from empty history, and each ladder's
 returned argument is independent of the caller history. This gives a
-canonical state transformer for each ladder. It remains to compose those
-transformers through the surrounding routes. This is not a counter-machine simulation,
-halting observer, or universality proof.
+canonical state transformer for each ladder. The step-278-to-step-234
+composition now also exhibits a canonical generated prefix: its ladder portion
+and returned argument come from the empty-history run, and the entire route
+prefix has length $3n+25$ before the original history. The full depth-raising
+pass still uses existential path composition, and its whole-map independence
+has not yet been proved. No stored archive entry is shown to select a branch;
+this is not a counter-machine simulation, halting observer, or universality
+proof.
 
 \end{document}

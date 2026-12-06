@@ -1,5 +1,24 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 canonical step-278 route map — 2026-12-06
+
+Strengthened `b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234`
+to exhibit a history prefix built from the ladder's canonical empty-history
+run. The returned argument is history-independent, and the ladder history is
+exactly its canonical generated prefix followed by the step-310 history. The
+route prefix length remains `3*n+25`. Full pinned Lean 4.33.1 compilation
+passed locally; the strengthened route theorem audits `[propext, Quot.sound]`.
+The macro and iterated theorem still audit
+`[propext, Classical.choice, Quot.sound]`; the existential choices have not
+been eliminated. Evidence:
+`search/results/b06-route-canonical-map-2026-12-06.txt`.
+
+This provides an explicit append-only map through the finite route and cell
+ladder for fixed argument/depth; it does not establish a data-dependent read
+or branch. Next derive the corresponding canonical map for the entire
+depth-raising pass and test whether any stored archive value can affect
+control. Frontier15 remains closed.
+
 ### B06 Lean-proved depth-raising orbit schema — 2026-12-05
 
 The new `b06Step234Frame_depth_raise` theorem proves a uniform strict-LO

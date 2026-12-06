@@ -9479,6 +9479,9 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
     argument304 :: history306
   let argument310 := app routeTail (app base argument298)
   let run := b06CellLadderRunData q seed routeTail depth argument310 history310
+  let runEmpty := b06CellLadderRunData q seed routeTail depth argument310 []
+  let runGeneratedPrefix :=
+    b06CellLadderRunData_generated_prefix q seed routeTail depth argument310
   let inner := app (app s (app B q)) routeTail
   let continuation := app seed inner
   let computed := app (app (tower 0) q) inner
@@ -9511,18 +9514,27 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
       app (app q inner) (app p inner), argument228,
       app (app q argument222) argument228, argument224,
       continuation218, app payload218 continuation218, argument218,
-      run.1, app (app q continuation) run.1]
-  obtain ⟨runPrefix, hRunSuffix, hRunPrefixLength⟩ :=
-    b06CellLadderRunData_appends_history q seed routeTail depth argument310 history310
+      runEmpty.1, app (app q continuation) runEmpty.1]
+  have hRunArgument : run.1 = runEmpty.1 := by
+    exact b06CellLadderRunData_argument_independent q seed routeTail depth
+      argument310 history310 []
+  have hRunSuffix : run.2 = runGeneratedPrefix ++ history310 := by
+    exact b06CellLadderRunData_eq_generated_prefix_append_history
+      q seed routeTail depth argument310 history310
+  have hRunGeneratedLength : runGeneratedPrefix.length = 3 * depth := by
+    dsimp [runGeneratedPrefix, b06CellLadderRunData_generated_prefix]
+    simpa using b06CellLadderRunData_history_length q seed routeTail
+      depth argument310 []
   have hHistory310 : history310 = prefix310 ++ history := by
     simp [prefix310, history310, history306, history304, history296,
       history294, history290, history282, List.append_assoc]
-  have hRunSuffix' : run.2 = runPrefix ++ prefix310 ++ history := by
+  have hRunSuffix' : run.2 = runGeneratedPrefix ++ prefix310 ++ history := by
     rw [hRunSuffix, hHistory310]
     simp [List.append_assoc]
-  have hHistoryOut : history234 = prefixReturn ++ runPrefix ++ prefix310 ++ history := by
+  have hHistoryOut : history234 =
+      prefixReturn ++ runGeneratedPrefix ++ prefix310 ++ history := by
     simp [prefixReturn, history234, history232, history228, history220,
-      history218, run, hRunSuffix', List.append_assoc]
+      history218, run, hRunArgument, hRunSuffix', List.append_assoc]
   have hRoute := b06NestedTaggedDispatch_step278_to_step310
     base argument history
   have hReturn := b06NestedTaggedDispatch_cell_ladder_n_to_step234
@@ -9545,9 +9557,10 @@ theorem b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234
       history290, history282, b06CellLadderRunData_history_length,
       b06CellLadderRunData, Nat.mul_add, Nat.add_assoc, Nat.add_comm,
       Nat.add_left_comm] <;> omega
-  · refine ⟨prefixReturn ++ runPrefix ++ prefix310, hHistoryOut, ?_⟩
-    simp [prefixReturn, prefix310, hRunPrefixLength,
-      Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] <;> omega
+  · refine ⟨prefixReturn ++ runGeneratedPrefix ++ prefix310, hHistoryOut, ?_⟩
+    simp [prefixReturn, prefix310, b06CellLadderRunData_generated_prefix,
+      hRunGeneratedLength, Nat.mul_add, Nat.add_assoc, Nat.add_comm,
+      Nat.add_left_comm] <;> omega
 
 /-- One B06 macro pass raises the stored-cell depth by two. It follows the
 step-234 split, peels the Bq-tagged nest to step 278, then uses the verified
