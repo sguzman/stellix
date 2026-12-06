@@ -1,0 +1,387 @@
+{
+  "proofs": 117,
+  "machines": 25,
+  "expectedAxiomLines": 259,
+  "batches": [
+    {
+      "batch": 1,
+      "groups": [
+        1
+      ],
+      "proofs": 1,
+      "axioms": [
+        "f14BacklogCase89_entry",
+        "f14BacklogCase89_protected",
+        "f14BacklogMachine11Certificate"
+      ]
+    },
+    {
+      "batch": 2,
+      "groups": [
+        2
+      ],
+      "proofs": 1,
+      "axioms": [
+        "f14Operand64Certificate",
+        "f14Operand64_entry",
+        "f14Operand64_protected"
+      ]
+    },
+    {
+      "batch": 3,
+      "groups": [
+        3
+      ],
+      "proofs": 1,
+      "axioms": [
+        "f14BacklogCase88_entry",
+        "f14BacklogCase88_protected",
+        "f14BacklogMachine10Certificate"
+      ]
+    },
+    {
+      "batch": 4,
+      "groups": [
+        4
+      ],
+      "proofs": 2,
+      "axioms": [
+        "f14BacklogCase94_entry",
+        "f14BacklogCase94_protected",
+        "f14BacklogCase95_entry",
+        "f14BacklogCase95_protected",
+        "f14BacklogMachine14Certificate"
+      ]
+    },
+    {
+      "batch": 5,
+      "groups": [
+        5
+      ],
+      "proofs": 2,
+      "axioms": [
+        "f14BacklogCase87_entry",
+        "f14BacklogCase87_protected",
+        "f14BacklogCase93_entry",
+        "f14BacklogCase93_protected",
+        "f14BacklogMachine9Certificate"
+      ]
+    },
+    {
+      "batch": 6,
+      "groups": [
+        6,
+        25
+      ],
+      "proofs": 3,
+      "axioms": [
+        "f14BacklogCase101_entry",
+        "f14BacklogCase101_protected",
+        "f14BacklogCase76_entry",
+        "f14BacklogCase76_protected",
+        "f14BacklogCase91_entry",
+        "f14BacklogCase91_protected",
+        "f14BacklogMachine13Certificate",
+        "f14BacklogMachine8Certificate"
+      ]
+    },
+    {
+      "batch": 7,
+      "groups": [
+        7
+      ],
+      "proofs": 4,
+      "axioms": [
+        "f14BacklogCase96_entry",
+        "f14BacklogCase96_protected",
+        "f14BacklogCase97_entry",
+        "f14BacklogCase97_protected",
+        "f14BacklogCase98_entry",
+        "f14BacklogCase98_protected",
+        "f14BacklogCase99_entry",
+        "f14BacklogCase99_protected",
+        "f14BacklogMachine15Certificate"
+      ]
+    },
+    {
+      "batch": 8,
+      "groups": [
+        8,
+        21
+      ],
+      "proofs": 16,
+      "axioms": [
+        "f14BacklogCase21_entry",
+        "f14BacklogCase21_protected",
+        "f14BacklogCase23_entry",
+        "f14BacklogCase23_protected",
+        "f14BacklogCase30_entry",
+        "f14BacklogCase30_protected",
+        "f14BacklogCase32_entry",
+        "f14BacklogCase32_protected",
+        "f14BacklogCase39_entry",
+        "f14BacklogCase39_protected",
+        "f14BacklogCase41_entry",
+        "f14BacklogCase41_protected",
+        "f14BacklogCase48_entry",
+        "f14BacklogCase48_protected",
+        "f14BacklogCase4_entry",
+        "f14BacklogCase4_protected",
+        "f14BacklogCase50_entry",
+        "f14BacklogCase50_protected",
+        "f14BacklogCase57_entry",
+        "f14BacklogCase57_protected",
+        "f14BacklogCase59_entry",
+        "f14BacklogCase59_protected",
+        "f14BacklogCase6_entry",
+        "f14BacklogCase6_protected",
+        "f14BacklogCase81_entry",
+        "f14BacklogCase81_protected",
+        "f14BacklogCase83_entry",
+        "f14BacklogCase83_protected",
+        "f14BacklogCase90_entry",
+        "f14BacklogCase90_protected",
+        "f14BacklogCase92_entry",
+        "f14BacklogCase92_protected",
+        "f14BacklogMachine12Certificate",
+        "f14BacklogMachine4Certificate"
+      ]
+    },
+    {
+      "batch": 9,
+      "groups": [
+        9,
+        19
+      ],
+      "proofs": 3,
+      "axioms": [
+        "f14BacklogCase15_entry",
+        "f14BacklogCase15_protected",
+        "f14BacklogCase77_entry",
+        "f14BacklogCase77_protected",
+        "f14BacklogMachine7Certificate",
+        "f14Operand65Certificate",
+        "f14Operand65_entry",
+        "f14Operand65_protected"
+      ]
+    },
+    {
+      "batch": 10,
+      "groups": [
+        10,
+        15,
+        18,
+        23,
+        24
+      ],
+      "proofs": 41,
+      "axioms": [
+        "f14BacklogCase10_entry",
+        "f14BacklogCase10_protected",
+        "f14BacklogCase11_entry",
+        "f14BacklogCase11_protected",
+        "f14BacklogCase12_entry",
+        "f14BacklogCase12_protected",
+        "f14BacklogCase13_entry",
+        "f14BacklogCase13_protected",
+        "f14BacklogCase19_entry",
+        "f14BacklogCase19_protected",
+        "f14BacklogCase20_entry",
+        "f14BacklogCase20_protected",
+        "f14BacklogCase22_entry",
+        "f14BacklogCase22_protected",
+        "f14BacklogCase28_entry",
+        "f14BacklogCase28_protected",
+        "f14BacklogCase29_entry",
+        "f14BacklogCase29_protected",
+        "f14BacklogCase2_entry",
+        "f14BacklogCase2_protected",
+        "f14BacklogCase31_entry",
+        "f14BacklogCase31_protected",
+        "f14BacklogCase37_entry",
+        "f14BacklogCase37_protected",
+        "f14BacklogCase38_entry",
+        "f14BacklogCase38_protected",
+        "f14BacklogCase3_entry",
+        "f14BacklogCase3_protected",
+        "f14BacklogCase40_entry",
+        "f14BacklogCase40_protected",
+        "f14BacklogCase46_entry",
+        "f14BacklogCase46_protected",
+        "f14BacklogCase47_entry",
+        "f14BacklogCase47_protected",
+        "f14BacklogCase49_entry",
+        "f14BacklogCase49_protected",
+        "f14BacklogCase55_entry",
+        "f14BacklogCase55_protected",
+        "f14BacklogCase56_entry",
+        "f14BacklogCase56_protected",
+        "f14BacklogCase58_entry",
+        "f14BacklogCase58_protected",
+        "f14BacklogCase5_entry",
+        "f14BacklogCase5_protected",
+        "f14BacklogCase63_entry",
+        "f14BacklogCase63_protected",
+        "f14BacklogCase64_entry",
+        "f14BacklogCase64_protected",
+        "f14BacklogCase65_entry",
+        "f14BacklogCase65_protected",
+        "f14BacklogCase66_entry",
+        "f14BacklogCase66_protected",
+        "f14BacklogCase67_entry",
+        "f14BacklogCase67_protected",
+        "f14BacklogCase68_entry",
+        "f14BacklogCase68_protected",
+        "f14BacklogCase69_entry",
+        "f14BacklogCase69_protected",
+        "f14BacklogCase70_entry",
+        "f14BacklogCase70_protected",
+        "f14BacklogCase71_entry",
+        "f14BacklogCase71_protected",
+        "f14BacklogCase72_entry",
+        "f14BacklogCase72_protected",
+        "f14BacklogCase73_entry",
+        "f14BacklogCase73_protected",
+        "f14BacklogCase79_entry",
+        "f14BacklogCase79_protected",
+        "f14BacklogCase80_entry",
+        "f14BacklogCase80_protected",
+        "f14BacklogCase82_entry",
+        "f14BacklogCase82_protected",
+        "f14BacklogMachine16Certificate",
+        "f14BacklogMachine2Certificate",
+        "f14BacklogMachine3Certificate",
+        "f14BacklogMachine5Certificate",
+        "f14Operand66Certificate",
+        "f14Operand66_entry",
+        "f14Operand66_protected",
+        "f14Operand67_entry",
+        "f14Operand67_protected",
+        "f14Operand68_entry",
+        "f14Operand68_protected",
+        "f14Operand69_entry",
+        "f14Operand69_protected",
+        "f14Operand70_entry",
+        "f14Operand70_protected"
+      ]
+    },
+    {
+      "batch": 11,
+      "groups": [
+        11,
+        13,
+        17,
+        22
+      ],
+      "proofs": 7,
+      "axioms": [
+        "f14Typed71Certificate",
+        "f14Typed72Certificate",
+        "f14Typed73Certificate",
+        "f14Typed74Certificate",
+        "f14TypedCase71_entry",
+        "f14TypedCase71_protected",
+        "f14TypedCase72_entry",
+        "f14TypedCase72_protected",
+        "f14TypedCase73_entry",
+        "f14TypedCase73_protected",
+        "f14TypedCase74_entry",
+        "f14TypedCase74_protected",
+        "f14TypedCase75_entry",
+        "f14TypedCase75_protected",
+        "f14TypedCase76_entry",
+        "f14TypedCase76_protected",
+        "f14TypedCase77_entry",
+        "f14TypedCase77_protected"
+      ]
+    },
+    {
+      "batch": 12,
+      "groups": [
+        12,
+        14,
+        16,
+        20
+      ],
+      "proofs": 36,
+      "axioms": [
+        "f14BacklogCase100_entry",
+        "f14BacklogCase100_protected",
+        "f14BacklogCase16_entry",
+        "f14BacklogCase16_protected",
+        "f14BacklogCase17_entry",
+        "f14BacklogCase17_protected",
+        "f14BacklogCase18_entry",
+        "f14BacklogCase18_protected",
+        "f14BacklogCase1_entry",
+        "f14BacklogCase1_protected",
+        "f14BacklogCase24_entry",
+        "f14BacklogCase24_protected",
+        "f14BacklogCase25_entry",
+        "f14BacklogCase25_protected",
+        "f14BacklogCase26_entry",
+        "f14BacklogCase26_protected",
+        "f14BacklogCase27_entry",
+        "f14BacklogCase27_protected",
+        "f14BacklogCase33_entry",
+        "f14BacklogCase33_protected",
+        "f14BacklogCase34_entry",
+        "f14BacklogCase34_protected",
+        "f14BacklogCase35_entry",
+        "f14BacklogCase35_protected",
+        "f14BacklogCase36_entry",
+        "f14BacklogCase36_protected",
+        "f14BacklogCase42_entry",
+        "f14BacklogCase42_protected",
+        "f14BacklogCase43_entry",
+        "f14BacklogCase43_protected",
+        "f14BacklogCase44_entry",
+        "f14BacklogCase44_protected",
+        "f14BacklogCase45_entry",
+        "f14BacklogCase45_protected",
+        "f14BacklogCase51_entry",
+        "f14BacklogCase51_protected",
+        "f14BacklogCase52_entry",
+        "f14BacklogCase52_protected",
+        "f14BacklogCase53_entry",
+        "f14BacklogCase53_protected",
+        "f14BacklogCase54_entry",
+        "f14BacklogCase54_protected",
+        "f14BacklogCase60_entry",
+        "f14BacklogCase60_protected",
+        "f14BacklogCase61_entry",
+        "f14BacklogCase61_protected",
+        "f14BacklogCase62_entry",
+        "f14BacklogCase62_protected",
+        "f14BacklogCase78_entry",
+        "f14BacklogCase78_protected",
+        "f14BacklogCase7_entry",
+        "f14BacklogCase7_protected",
+        "f14BacklogCase84_entry",
+        "f14BacklogCase84_protected",
+        "f14BacklogCase85_entry",
+        "f14BacklogCase85_protected",
+        "f14BacklogCase86_entry",
+        "f14BacklogCase86_protected",
+        "f14BacklogCase8_entry",
+        "f14BacklogCase8_protected",
+        "f14BacklogCase9_entry",
+        "f14BacklogCase9_protected",
+        "f14BacklogMachine17Certificate",
+        "f14BacklogMachine1Certificate",
+        "f14BacklogMachine6Certificate",
+        "f14Typed78Certificate",
+        "f14TypedCase78_entry",
+        "f14TypedCase78_protected",
+        "f14TypedCase79_entry",
+        "f14TypedCase79_protected",
+        "f14TypedCase80_entry",
+        "f14TypedCase80_protected",
+        "f14TypedCase81_entry",
+        "f14TypedCase81_protected",
+        "f14TypedCase82_entry",
+        "f14TypedCase82_protected"
+      ]
+    }
+  ]
+}

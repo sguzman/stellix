@@ -10,21 +10,21 @@ Dedicated research into the computational universality of the pure S combinator.
 - [Campaign dashboard](research/CAMPAIGNS.md): all 21 inherited research packages and assignments.
 - [Agent contract](AGENTS.md), [parallel work instructions](coordination/README.md), [task queue](coordination/QUEUE.md).
 - [Migration and provenance](MIGRATION.md): exact source commit, import verification and limitations.
-- Once the import completes: [original research dossier](problems/wolfram-s-combinator/), [portfolio](problems/wolfram-s-combinator/RESEARCH_PORTFOLIO.md), [campaign ledger](problems/wolfram-s-combinator/RESEARCH_CAMPAIGN_LEDGER.md), [papers](problems/wolfram-s-combinator/paper/).
+- [original research dossier](problems/wolfram-s-combinator/), [portfolio](problems/wolfram-s-combinator/RESEARCH_PORTFOLIO.md), [campaign ledger](problems/wolfram-s-combinator/RESEARCH_CAMPAIGN_LEDGER.md), [papers](problems/wolfram-s-combinator/paper/).
 
 The original directory layout is deliberately retained to preserve working relative paths, Lean namespaces, and reproducibility. Historical Lemora documents are evidence, not current instructions.
 
-## Local bootstrap (after import)
+## Local bootstrap — delegate to Codex
+
+The source import is complete. Read [local agent setup](coordination/BOOTSTRAP.md). From the primary checkout, one command creates both worktrees and reuses the existing pinned cache:
 
 ```sh
 git clone https://github.com/sguzman/stellix.git
 cd stellix
-nix develop -c lemora setup
-nix develop .#search -c cargo test --locked --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml
-nix develop -c lemora lean problems/wolfram-s-combinator/Foundation.lean
+bash scripts/setup-agents.sh
 ```
 
-The inherited `lemora` command is retained until a tested standalone toolchain migration; it uses the existing exact Nix/Lean/Mathlib pins. Reuse an existing verified Lemora cache rather than downloading it twice; see coordination. Do not run a full new frontier census. Local pinned verification is the routine authority; repository imports are not new mathematical verification.
+If already cloned, do not clone again. The setup agent can locate the existing Lemora workspace if necessary. Each research agent performs its own pinned smoke checks before work. The inherited `lemora` command and Lean namespaces are preserved for compatibility; no new Mathlib download by default. Use [coordinator prompt](coordination/prompts/coordinator.md) for chat-based research review.
 
 ## Research maturity at handoff
 

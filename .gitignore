@@ -12,3 +12,5 @@ result-*
 *.log
 *.out
 *.toc
+
+/.stellix/

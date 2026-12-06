@@ -1,0 +1,185 @@
+{
+  "canonical": "c2c1347a4e48f2b2ec927b996bb862bfc9762360",
+  "branchOnlyArtifacts": [
+    {
+      "path": "archive/lemora/proof-variants/CompactParallel.lean.txt",
+      "source": "problems/wolfram-s-combinator/kernel-batches/CompactParallel.lean.txt",
+      "commit": "243706395d33b487b36a5a05b9437458eb5d1d3c",
+      "blob": "0811d44c9449c2ab4752c5adbde7f44713001689"
+    },
+    {
+      "path": "archive/lemora/proof-variants/CompactRowPilot.lean.txt",
+      "source": "problems/wolfram-s-combinator/kernel-batches/CompactRowPilot.lean.txt",
+      "commit": "243706395d33b487b36a5a05b9437458eb5d1d3c",
+      "blob": "c063b43571e63f9dc3a9a3df8ca7f53aaac505fe"
+    },
+    {
+      "path": "archive/lemora/proof-variants/Core.lean.txt",
+      "source": "problems/wolfram-s-combinator/kernel-batches/Core.lean.txt",
+      "commit": "6489f3b80af33eba988dd21340622d78145f78c6",
+      "blob": "47021b4c06727149abd724b8dc58258ec4132149"
+    },
+    {
+      "path": "archive/lemora/proof-variants/Proofs.lean.txt",
+      "source": "problems/wolfram-s-combinator/kernel-batches/Proofs.lean.txt",
+      "commit": "6489f3b80af33eba988dd21340622d78145f78c6",
+      "blob": "c4f54d5e7946dbd9b362739265b2aa6f3f23fd7e"
+    },
+    {
+      "path": "archive/lemora/proof-variants/Shared117.lean.txt",
+      "source": "problems/wolfram-s-combinator/kernel-batches/Shared117.lean.txt",
+      "commit": "da64198b1017c7a57459288d7dabb8ff0855f7d3",
+      "blob": "bd2e4baef044c0320d50c02c661b3b4f9feb421e"
+    },
+    {
+      "path": "archive/lemora/proof-variants/Shared117Expected.json",
+      "source": "problems/wolfram-s-combinator/kernel-batches/Shared117Expected.json",
+      "commit": "da64198b1017c7a57459288d7dabb8ff0855f7d3",
+      "blob": "1f39a5ae4287270b94380ff9c9db26ac762e5f83"
+    }
+  ],
+  "errors": [],
+  "originalBranchPins": [
+    {
+      "branch": "archive/common-lisp-migration",
+      "commit": "3bac173939a26c39b2c348caacd21b461298c257",
+      "url": "https://github.com/sguzman/lemora/tree/3bac173939a26c39b2c348caacd21b461298c257/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "editorial/frontier14-release",
+      "commit": "06bf581f2bdf782b17e15bf19da7dec5dc14f62e",
+      "url": "https://github.com/sguzman/lemora/tree/06bf581f2bdf782b17e15bf19da7dec5dc14f62e/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "editorial/preprints-batch-05",
+      "commit": "350e4c91277aba787ae71e0697a683fa9bf87bdd",
+      "url": "https://github.com/sguzman/lemora/tree/350e4c91277aba787ae71e0697a683fa9bf87bdd/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "editorial/preprints-batch-06",
+      "commit": "fdb878d08ece73b76301bdbb11bdcbc6d6c2fc6f",
+      "url": "https://github.com/sguzman/lemora/tree/fdb878d08ece73b76301bdbb11bdcbc6d6c2fc6f/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "editorial/tower-release",
+      "commit": "06d9ab37277922480954a3823aa9abb2a9e37997",
+      "url": "https://github.com/sguzman/lemora/tree/06d9ab37277922480954a3823aa9abb2a9e37997/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "engineering/common-lisp-migration",
+      "commit": "3bac173939a26c39b2c348caacd21b461298c257",
+      "url": "https://github.com/sguzman/lemora/tree/3bac173939a26c39b2c348caacd21b461298c257/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-compact",
+      "commit": "243706395d33b487b36a5a05b9437458eb5d1d3c",
+      "url": "https://github.com/sguzman/lemora/tree/243706395d33b487b36a5a05b9437458eb5d1d3c/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-kernel15",
+      "commit": "a1aafc1896e9e7f2235725e0d741c3d15e8873e3",
+      "url": "https://github.com/sguzman/lemora/tree/a1aafc1896e9e7f2235725e0d741c3d15e8873e3/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-kernel43",
+      "commit": "3cc071da25a59fdbff305c52bc45f9a5ece65334",
+      "url": "https://github.com/sguzman/lemora/tree/3cc071da25a59fdbff305c52bc45f9a5ece65334/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-kernel-batches",
+      "commit": "6489f3b80af33eba988dd21340622d78145f78c6",
+      "url": "https://github.com/sguzman/lemora/tree/6489f3b80af33eba988dd21340622d78145f78c6/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-proof-resume",
+      "commit": "c2c1347a4e48f2b2ec927b996bb862bfc9762360",
+      "url": "https://github.com/sguzman/lemora/tree/c2c1347a4e48f2b2ec927b996bb862bfc9762360/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14-shared117",
+      "commit": "da64198b1017c7a57459288d7dabb8ff0855f7d3",
+      "url": "https://github.com/sguzman/lemora/tree/da64198b1017c7a57459288d7dabb8ff0855f7d3/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/frontier14",
+      "commit": "c1f3122f2f891b9a5fb8aaf6d85cf9ebb2ff642e",
+      "url": "https://github.com/sguzman/lemora/tree/c1f3122f2f891b9a5fb8aaf6d85cf9ebb2ff642e/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/wolfram-head-reachability",
+      "commit": "878486a0ddf559a8f91583f03ca1dcd6c9209d31",
+      "url": "https://github.com/sguzman/lemora/tree/878486a0ddf559a8f91583f03ca1dcd6c9209d31/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/wolfram-t14-grammar",
+      "commit": "27869cbbc2678500db7137376b5681333da74f25",
+      "url": "https://github.com/sguzman/lemora/tree/27869cbbc2678500db7137376b5681333da74f25/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "research/wolfram-unified-certificate",
+      "commit": "c87e54f23175e849a8a2eee819feafe12698ecb3",
+      "url": "https://github.com/sguzman/lemora/tree/c87e54f23175e849a8a2eee819feafe12698ecb3/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-d-family-batch2",
+      "commit": "92353efc3107cd39367d6278d249f46f1880c571",
+      "url": "https://github.com/sguzman/lemora/tree/92353efc3107cd39367d6278d249f46f1880c571/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-d-family-batch3",
+      "commit": "a59820a62c6759e7d7ca1d22a9a45391e67ca30d",
+      "url": "https://github.com/sguzman/lemora/tree/a59820a62c6759e7d7ca1d22a9a45391e67ca30d/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-d-family-certificates",
+      "commit": "3d39c2e1e1a0e916e70f91efb2db7f5140cffb57",
+      "url": "https://github.com/sguzman/lemora/tree/3d39c2e1e1a0e916e70f91efb2db7f5140cffb57/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-exclusion",
+      "commit": "ae8fd0059e44beb3fd5c69223832522566e863da",
+      "url": "https://github.com/sguzman/lemora/tree/ae8fd0059e44beb3fd5c69223832522566e863da/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-f3",
+      "commit": "f23ce67fe820a77fcd26d9e811a9aef6dfba75ce",
+      "url": "https://github.com/sguzman/lemora/tree/f23ce67fe820a77fcd26d9e811a9aef6dfba75ce/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-frontier",
+      "commit": "81f3fbd8aae2430613d3994d76cc84499a14718b",
+      "url": "https://github.com/sguzman/lemora/tree/81f3fbd8aae2430613d3994d76cc84499a14718b/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-g-correspondence",
+      "commit": "8de003585e6a881e8985cfcefdd09937e4276b73",
+      "url": "https://github.com/sguzman/lemora/tree/8de003585e6a881e8985cfcefdd09937e4276b73/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-head-provenance",
+      "commit": "010c11baf210ea453be084c1490b43ab7238ebdc",
+      "url": "https://github.com/sguzman/lemora/tree/010c11baf210ea453be084c1490b43ab7238ebdc/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-head-standardization",
+      "commit": "08c868deef82423846a7d94f38acef352602343a",
+      "url": "https://github.com/sguzman/lemora/tree/08c868deef82423846a7d94f38acef352602343a/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-observation",
+      "commit": "bb82696d31c13c4364b13bb9d9f7f062cf584180",
+      "url": "https://github.com/sguzman/lemora/tree/bb82696d31c13c4364b13bb9d9f7f062cf584180/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-observation-certificates",
+      "commit": "a2f617d3d46fec78abb02938bd4af2e9f403b76d",
+      "url": "https://github.com/sguzman/lemora/tree/a2f617d3d46fec78abb02938bd4af2e9f403b76d/problems/wolfram-s-combinator"
+    },
+    {
+      "branch": "verify/wolfram-thirteen-leaf-certificates",
+      "commit": "55894d81a21ad23f66124370c06f68ea825a4156",
+      "url": "https://github.com/sguzman/lemora/tree/55894d81a21ad23f66124370c06f68ea825a4156/problems/wolfram-s-combinator"
+    }
+  ],
+  "scope": "Six paths absent from latest canonical source; original alternate versions remain on pinned branches. Historical evidence, not active Lean source."
+}

@@ -2,7 +2,7 @@
 
 Source: [Lemora final pushed checkpoint c2c1347](https://github.com/sguzman/lemora/tree/c2c1347a4e48f2b2ec927b996bb862bfc9762360), branch research/frontier14-proof-resume, commit time 17:49:45 UTC. The source state includes entries labeled Dec 7 despite this commit's Dec 6 timestamp; retain their content and use Git commit time for provenance.
 
-**Execution gate:** migration and standalone smoke checks first. No agent currently running is assumed. After gate, constructive B06 and independent B09 work may proceed in separate branches/worktrees. Existing Frontier14 pause is permanent unless the owner explicitly reopens larger census.
+**Execution gate:** migration completed and remote tree verified at `6ba3ac4` (318/318 files; exact tree `b7b99384fb1f586b6c623eb526b2bbd6134540d1`). Local pinned smoke checks pending. No agent currently running is assumed. After gate, constructive B06 and independent B09 work may proceed in separate branches/worktrees. Existing Frontier14 pause is permanent unless the owner explicitly reopens larger census.
 
 ## Completed inherited milestones
 
@@ -28,4 +28,4 @@ Reusable controllable increment/decrement or equivalent primitives, two independ
 
 ## Next parallel lanes
 
-C-B06: continue the indexed recurrence. N-B09: independent exact regular-event reachability on a nontrivial infinite class (no B06 derivations, no new global census). See coordination queue. Neither lane may overwrite the other. All inherited verification is historical until replayed in Stellix.
+C-B06: continue the indexed recurrence. N-B09: independent exact regular-event reachability on a nontrivial infinite class (no B06 derivations, no new global census). See coordination queue. Neither lane may overwrite the other. Chat coordinator owns strategic review, cross-lane integration and main dashboard updates, not incremental edits to either lane. See coordination/prompts/coordinator.md. All inherited verification is historical until replayed in Stellix.

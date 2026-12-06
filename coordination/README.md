@@ -1,22 +1,10 @@
 # Multi-agent coordination
 
-Two independent research lanes, one integration authority (owner/coordinator). No two agents edit the same branch or shared mathematical module concurrently. Each agent works in its own Git worktree, so files, branch and Rust target directory are isolated while Git objects and Nix store are shared.
+Two independent local research lanes, one integration authority (owner/chat coordinator). The chat coordinator handles strategic review and high-level research rather than competing with either local lane. No two agents edit the same branch or shared mathematical module concurrently. Each agent works in its own Git worktree, so files, branch and Rust target directory are isolated while Git objects and Nix store are shared.
 
-## Start
+## Start and cache
 
-After import receipt and local bootstrap:
-
-```sh
-bash scripts/create-worktrees.sh
-```
-
-This creates sibling directories `stellix-constructive` and `stellix-negative` from origin/main with distinct local branches, refusing existing paths. Open one terminal in each and start `codex`. Give the respective prompt in coordination/prompts/. No need for multiple repos or duplicate Git clones. You may instead use separate clones on different machines. This does not launch agents automatically.
-
-## Cache and compute
-
-On the existing EndeavourOS host, reuse the stopped Lemora's already verified .workspace if its pins match the imported config. Run `bash scripts/link-workspace.sh /absolute/path/to/lemora/.workspace` in each worktree; it refuses overwriting an existing workspace. Before linking, verify that the existing source checkout's config files match Stellix's imported config and that no old agent is writing to the cache. Never move/delete that cache. Nix store is shared automatically.
-
-Run setup and Lean commands through `bash scripts/locked-lean.sh setup` or `bash scripts/locked-lean.sh lean PATH` when sharing the workspace; the lock serializes cache-affecting operations. Rust and paper builds can run independently. Use small targeted tests, memory caps, separate build paths. Do not run unlocked setup against a shared cache. If no prepared cache exists, one coordinator prepares it; other agents wait or work independently without Lean until ready.
+Follow [BOOTSTRAP.md](BOOTSTRAP.md). Run `bash scripts/setup-agents.sh` in the primary main checkout, or give a setup Codex session [this prompt](prompts/setup.md). It creates and validates both worktrees, links the matching existing pinned Lemora workspace and prints their paths. Each research agent runs its own smoke gate and uses per-worktree Rust/Lean outputs. No duplicate large downloads by default. For strategic chat work, see [coordinator prompt](prompts/coordinator.md).
 
 ## Coordination rules
 
