@@ -1609,9 +1609,10 @@ The 18-step theorem `archiveActive_zero_BFrame_eighteen_lo` appends the frame
 activation and returns to `archiveActive 0 (B (B (archiveFrame 0)))` with all
 intermediate arguments retained. In the bounded raw trace, exact active
 prefixes `archiveActive 0 (B^n (archiveFrame 0))` appear for `n=1..6` at steps
-`16,34,60,94,136,186`; their retained suffix lengths are
-`7,14,24,37,53,72`. Both sequences match simple quadratic formulas on these
-six cases. The Rust probe asserts the finite observations, but no general
-recurrence theorem is yet proved. The next task is an inductive depth
-transition with exact history update, or a counterexample to this candidate
-family.
+`16,34,60,94,136,186`; a follow-up 500-step probe extends the observations
+through `n=10`, at steps `244,310,384,466` for the additional four depths.
+Their retained suffix lengths are `7,14,24,37,53,72,94,119,147,178`.
+Both sequences match the candidate quadratic formulas on all ten checked
+cases. The Rust probe asserts these finite observations, but no general
+recurrence theorem is yet proved. The next task is a depth-indexed transition
+with exact history update, or a counterexample to this candidate family.

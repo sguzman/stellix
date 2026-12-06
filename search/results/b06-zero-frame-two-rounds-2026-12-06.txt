@@ -197,3 +197,30 @@ checkpoint assertions passed through step 200; the frame-zero trace ended at
 9,206 leaves, below the 500,000-leaf guard, with the marker retained. The
 frame-one and frame-two comparison traces each passed through step 80. Fresh
 log: `/tmp/lemora-b06-nested-power-through-200-2026-12-06.log`.
+
+Extended bounded check through the next predicted states
+========================================================
+The focused trace cap was raised from 200 to 500 contractions, and its exact
+active-prefix assertions were extended from B-depth 6 through depth 10. All
+assertions passed. The additional checkpoints are:
+
+  n=7: step 244, suffix 94
+  n=8: step 310, suffix 119
+  n=9: step 384, suffix 147
+  n=10: step 466, suffix 178
+
+These agree with the same two formulas and increments through depth 10. At
+step 500 the trace has 28,177 leaves, retains the marker, and remains below
+the 500,000-leaf guard. This is a longer sample of one fixed orbit, not an
+inductive transition theorem. Fresh log:
+`/tmp/lemora-b06-nested-power-through-500-2026-12-06.log`.
+
+The next formalization target is the indexed transition
+`archiveActive 0 (B^(n+1) frame0) ->LO^(8n+18) archiveActive 0 (B^(n+2) frame0)`
+with the exact retained-history prefix and a `3n+7` increment to its length.
+Here `n >= 0`; the observed transition from depth `m` to `m+1` has step
+increment `8m+10` and history-prefix increment `3m+4` for `m >= 1`.
+
+The updated manuscript source was built twice in the pinned `.#paper` shell.
+Both passes exited 0 without LaTeX warnings/errors; the PDF remains 10 Letter
+pages. Temporary output: `/tmp/lemora-b06-bpower-ten-paper-2026-12-06/`.

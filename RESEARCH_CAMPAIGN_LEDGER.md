@@ -1,5 +1,19 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 nested B-power trace extended through depth 10 — 2026-12-06 UTC
+
+The focused pinned Rust probe now asserts the predicted active prefix and
+suffix length through B-depth 10. The additional states are at steps
+244/310/384/466 with suffix lengths 94/119/147/178. The formula remains
+empirical; no indexed Lean transition has been proved. At step 500 the trace
+has 28,177 leaves, retains the marker, and stays below the 500,000-leaf cap.
+Fresh log: `/tmp/lemora-b06-nested-power-through-500-2026-12-06.log`.
+
+Formal target: prove for `n >= 0` the transition from active payload
+`B^(n+1)(frame0)` to `B^(n+2)(frame0)` in `8n+18` contractions, including
+the exact `3n+7` history-prefix increment; otherwise identify the first
+structural failure. This is one fixed orbit, not a leaf-count sweep.
+
 ### B06 nested B-power checkpoint formula — 2026-12-06 UTC
 
 `archiveActive_zero_BFrame_eighteen_lo` proves the exact active re-entry from

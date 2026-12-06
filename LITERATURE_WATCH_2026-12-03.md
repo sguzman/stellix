@@ -723,3 +723,20 @@ source changes the scope of the locally proved ladder maps. This is a
 literature search result, not an independent replay or challenge adjudication.
 
 Sources: [Forage409 v2 discussion](https://community.wolfram.com/t/pure-s-combinator-challenge-constructive-lean-4-proofs-package-open-questions-5-7-10-31-and-catalan-phase-transitions/28682), [cstrawberry companion article](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Vatan revised paper](https://arxiv.org/abs/2210.12893).
+
+## Literature refresh during B06 nested-state continuation — 2026-12-06
+
+A fresh search surfaced the same cstrawberry/Predictive Universe construction,
+not a new independent result. Its current explanatory page describes a fixed
+root-restarted controller, fixed readers, a 912-phase cyclic-tag intermediate,
+and reports a 1,239-module/319-declaration Lean package. The article also says
+the full padded seed has at least `2^57,207` bits and has not been materialized
+in an end-to-end run. These remain author-reported selected-controller claims;
+the page does not supply an intrinsic fixed-LO simulation. The Lemora source
+and scope audit at the pinned revision remain the prior evidence; this web
+refresh is not an independent replay, novelty determination, or sponsor
+adjudication. Vatan's March 2026 revision remains a separate
+combinatory-definability result (`K` is not definable by S alone), which does
+not itself settle operational universality under the controller model.
+
+Sources: [cstrawberry construction overview](https://cinematicstrawberry.com/00110000/articles/scombinator.html), [Vatan revised paper](https://arxiv.org/abs/2210.12893), [official challenge announcement](https://writings.stephenwolfram.com/2021/06/1920-2020-and-a-20000-prize-announcing-the-s-combinator-challenge/).
