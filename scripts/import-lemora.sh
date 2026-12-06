@@ -14,6 +14,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 git init -q "$tmp"
 git -C "$tmp" fetch --no-tags --progress "$source" "$pin" 06bf581f2bdf782b17e15bf19da7dec5dc14f62e 06d9ab37277922480954a3823aa9abb2a9e37997 350e4c91277aba787ae71e0697a683fa9bf87bdd fdb878d08ece73b76301bdbb11bdcbc6d6c2fc6f
+git -C "$tmp" checkout --detach "$pin"
 [[ "$(git -C "$tmp" rev-parse "$pin:$prefix")" == "$expected" ]] || { echo "Source tree mismatch"; exit 1; }
 if git cat-file -e "HEAD:$prefix" 2>/dev/null; then
   [[ "$(git rev-parse "HEAD:$prefix")" == "$expected" ]] || { echo "Existing directory differs; refusing overwrite"; exit 1; }
