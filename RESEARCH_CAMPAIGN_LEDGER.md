@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 indexed history candidate extended through the n=10 transition — 2026-12-07 UTC
+
+Extended the existing fixed-orbit strict-LO probe from 500 to 600
+contractions, only to check the next predicted transition. The checkpoint
+`archiveActive 0 (B^11 frame0)` occurs at step 556 with 212 trailing arguments.
+The new history prefix has length 34, matches the exact candidate `P_10`
+term-by-term, and the whole suffix ends with the complete previous suffix.
+All checks pass; at step 600 the trace has 35,347 leaves, retains the marker,
+and remains below the 500,000-leaf guard. Log:
+`/tmp/lemora-b06-indexed-depth11-2026-12-07.log`.
+
+This is bounded evidence for one more transition; it is not induction,
+nontermination, a machine simulation, or universality. Next prove the indexed
+transition and recurrence for arbitrary `n>=2`, or find its first failure.
+Frontier15 remains closed.
+
 ### B06 base nested-B transition has exact cost 18 — 2026-12-07 UTC
 
 `archiveActive_zero_BFrame_eighteen_lo_exact` proves the base return from
@@ -27,7 +43,7 @@ compiled successfully with no `error`, `sorryAx`, or `Lean.trustCompiler`:
 `/tmp/lemora-b06-exact-bpower-nine-2026-12-07.log`.
 
 This formalizes only the local nine-contraction prefix. The Rust-matched
-history blocks `P_n` for `n=2..9` remain candidate formulas; the indexed
+history blocks `P_n` for `n=2..10` remain candidate formulas; the indexed
 transition `H_(n+1)=P_n ++ H_n` and its `8n+10` cost are still unproved.
 Frontier15 remains closed. Next attempt that transition by deriving the
 post-prefix residual grammar for arbitrary `n`, or record the first precise

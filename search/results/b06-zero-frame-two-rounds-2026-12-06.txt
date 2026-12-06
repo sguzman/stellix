@@ -280,3 +280,16 @@ exits 0; the exact base theorem and activation helper audit to
 
 This is the `n=1` base case only. For `n>=2`, the candidate history block and
 the transition emitting it remain unproved.
+
+Indexed candidate through the n=10 transition (2026-12-07)
+============================================================
+Extended the fixed raw frame-zero trace only far enough to test the next
+candidate block. The `B^11(frame0)` active checkpoint occurs at step 556,
+has 212 trailing arguments, and retains the complete previous suffix. The
+new 34-term prefix agrees term-by-term with the indexed formula `P_10`.
+At step 600 the run has 35,347 leaves, retains the marker, and stays below
+the 500,000-leaf guard. All assertions passed in the pinned Rust shell:
+`/tmp/lemora-b06-indexed-depth11-2026-12-07.log`.
+
+This adds a bounded sample through `n=10`; it does not prove the indexed
+transition for arbitrary `n`, an infinite orbit, computation, or universality.
