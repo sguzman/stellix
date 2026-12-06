@@ -134,3 +134,29 @@
   universality result follows.
 - Evidence dossier:
   `problems/wolfram-s-combinator/search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+## Closed mixed-mode grammar follow-up — 2026-12-06
+
+- Added `ArchiveMixedControlState`, with a positive payload-counter phase and
+  a target-labelled positive tower-stack phase. `archiveMixedControlState_next`
+  proves every state has a selected-path macro successor; above count one the
+  payload counter decreases, count one branches to its target and initializes
+  the stack, and the stack phase prepends one more positive tower wrapper.
+- `archiveMixedControlState_finite_run` composes any finite number of these
+  macros into one strict-LO path while keeping all generated history before
+  the caller suffix. Both new theorems audit to
+  `[propext, Classical.choice, Quot.sound]`; fresh pinned Lean check passed
+  without forbidden axioms or errors.
+- Focused Rust command:
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-mixed-control-only` passed. It matched 27
+  six-step decrements, three zero-branch re-entries at 21 steps, and three
+  stack-growth steps at 5 contractions, preserving two suffix markers.
+- The mixed grammar closes under a one-way switch from countdown to stack
+  growth. No return path from stack growth to payload-counter mode is known;
+  B-power increment, a second writable register, program composition, and
+  halting reflection are still outside this result. Next seek a reset from
+  stack growth to a fresh counter state or a precise obstruction. Rustfmt's
+  whole-file check still reports pre-existing formatting differences; new
+  code has no formatting diff. Evidence dossier updated at the path above.

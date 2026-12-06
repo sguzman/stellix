@@ -2122,6 +2122,28 @@ archivePayload counter. A shared repeatable increment/decrement grammar,
 two-register architecture, and universality remain open. Do not infer a
 computation model from the macro alone.
 
+### B06 constructive lane — closed mixed-mode finite-run grammar — 2026-12-06
+
+Added `ArchiveMixedControlState` with payload-counter and target-labelled
+positive-stack modes. `archiveMixedControlState_next` proves one retained
+strict-LO macro successor for every legal state; counters above one decrement,
+count one takes the stored zero branch into the stack mode, and each stack
+macro adds a positive tower wrapper. `archiveMixedControlState_finite_run`
+composes any finite number of macros with exact history order and caller
+suffix preservation. Fresh pinned Lean audit passed for both at
+`[propext, Classical.choice, Quot.sound]`, no forbidden axioms/errors.
+
+Focused Rust `--archive-mixed-control-only` passed 27 exact six-contraction
+positive-decrement cases, three branch re-entries at 21 contractions, and
+three subsequent stack-growth steps at 5 contractions, preserving two caller
+markers. The mixed grammar has a one-way transition from countdown to stack
+growth. No return to payload-counter mode, B-power increment integration,
+second writable register, program composition, or halting reflection is
+established. Whole-file `rustfmt --check` continues to report historical
+format differences; the new probe code itself has no formatting diff.
+Evidence is in
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
 Scope and novelty boundary: this is a single finite return for the fixed
 initial seed `BAq`. The updated seed is `u`; no proof shows that the same
 32-step macro applies again, and no unbounded orbit, machine simulation, or

@@ -5609,6 +5609,161 @@ fn archive_bpower_queue_bridge_probe() {
     }
 }
 
+fn archive_positive_payload_history(m: usize, k: usize, seed: &Expr) -> Vec<Expr> {
+    let current = archive_payload(k + 1, m + 1, seed.clone());
+    let predecessor = archive_payload(k, m + 1, seed.clone());
+    let outer_seed = app(tower(m + 2), current.clone());
+    let outer_predecessor = app(app(tower(m), current), outer_seed.clone());
+    vec![
+        app(seed.clone(), predecessor),
+        outer_seed,
+        outer_predecessor,
+    ]
+}
+
+fn archive_two_frame_cycle_history(m: usize, frame_level: usize, next_level: usize) -> Vec<Expr> {
+    let seed = archive_frame(next_level + 1);
+    let payload = archive_payload(0, frame_level, seed.clone());
+    let outer_seed = app(tower(m + 2), payload.clone());
+    let outer_predecessor = app(app(tower(m), payload), outer_seed.clone());
+    let step = app(Expr::S, archive_frame(frame_level));
+    let tail = apply(step.clone(), [app(b(), step.clone()), seed]);
+    let pending = apply(step.clone(), [archive_frame(next_level + 1), tail.clone()]);
+    let copied_tail = app(app(b(), step), archive_frame(next_level + 1));
+    let return_seed = app(tower(next_level + 2), tail.clone());
+    let return_predecessor = apply(tower(next_level), [tail, return_seed.clone()]);
+    vec![
+        copied_tail,
+        return_seed,
+        return_predecessor,
+        pending,
+        outer_seed,
+        outer_predecessor,
+    ]
+}
+
+fn archive_tower_stack(levels: &[usize], frame: Expr) -> Expr {
+    levels
+        .iter()
+        .rev()
+        .fold(frame, |inner, level| app(tower(*level), inner))
+}
+
+fn archive_tower_stack_history(levels: &[usize], frame: &Expr, seed: &Expr) -> Vec<Expr> {
+    match levels.split_first() {
+        None => Vec::new(),
+        Some((level, rest)) => {
+            let mut history = archive_tower_stack_history(rest, frame, seed);
+            history.push(app(
+                app(tower(level - 1), archive_tower_stack(rest, frame.clone())),
+                seed.clone(),
+            ));
+            history
+        }
+    }
+}
+
+fn archive_mixed_control_probe() {
+    let marker = Expr::Var(93);
+    let mut positive_decrements = 0usize;
+    for m in 0..=2 {
+        for target in 0..=2 {
+            let seed = archive_frame(target + 1);
+            for k in 1..=3 {
+                let input = apply(
+                    archive_active(m + 1, archive_payload(k + 1, m + 1, seed.clone())),
+                    [marker.clone()],
+                );
+                let mut expected_history = archive_positive_payload_history(m, k, &seed);
+                expected_history.push(marker.clone());
+                let expected = apply(
+                    archive_active(m + 1, archive_payload(k, m + 1, seed.clone())),
+                    expected_history,
+                );
+                assert_eq!(
+                    reduce_exactly(input, 6),
+                    expected,
+                    "mixed counter positive decrement m={m} target={target} k={k}"
+                );
+                positive_decrements += 1;
+            }
+        }
+    }
+
+    let mut zero_reentries = 0usize;
+    let mut stack_growths = 0usize;
+    for (m, target) in [(0usize, 0usize), (1, 2), (2, 1)] {
+        let seed = archive_frame(target + 1);
+        let mut branch_history = vec![app(
+            app(tower(m), seed.clone()),
+            app(tower(m + 2), seed.clone()),
+        )];
+        branch_history.extend(archive_two_frame_cycle_history(m, m + 1, target));
+        branch_history.extend(archive_positive_payload_history(m, 0, &seed));
+        let suffix = vec![marker.clone(), Expr::Var(94)];
+        let mut expected_args = branch_history.clone();
+        expected_args.extend(suffix.clone());
+        let first_stack = archive_tower_stack(&[m + 2], seed.clone());
+        let start = apply(
+            archive_active(m + 1, archive_payload(1, m + 1, seed.clone())),
+            suffix,
+        );
+        let expected_branch = apply(
+            archive_active(target + 1, first_stack.clone()),
+            expected_args.clone(),
+        );
+        let mut branch_state = start;
+        let mut branch_steps = None;
+        for steps in 0..=1200 {
+            if branch_state == expected_branch {
+                branch_steps = Some(steps);
+                break;
+            }
+            if steps < 1200 {
+                branch_state = lo_step(&branch_state)
+                    .expect("mixed counter remains reducible during zero branch");
+            }
+        }
+        let branch_steps = branch_steps
+            .unwrap_or_else(|| panic!("mixed zero branch not found m={m} target={target}"));
+        zero_reentries += 1;
+
+        let frame = archive_frame(target + 1);
+        let next_payload = app(tower(target + 2), first_stack.clone());
+        let stack_history = archive_tower_stack_history(&[m + 2], &frame, &next_payload);
+        let generated = app(app(tower(target), first_stack), next_payload.clone());
+        let mut next_args = stack_history;
+        next_args.push(generated);
+        next_args.extend(expected_args);
+        let expected_growth = apply(
+            archive_active(target + 1, archive_tower_stack(&[target + 2, m + 2], frame)),
+            next_args,
+        );
+        let mut growth_state = expected_branch.clone();
+        let mut growth_steps = None;
+        for steps in 0..=256 {
+            if growth_state == expected_growth {
+                growth_steps = Some(steps);
+                break;
+            }
+            if steps < 256 {
+                growth_state = lo_step(&growth_state).expect("mixed stack state remains reducible");
+            }
+        }
+        let growth_steps = growth_steps
+            .unwrap_or_else(|| panic!("mixed stack growth not found m={m} target={target}"));
+        stack_growths += 1;
+        println!(
+            "archive_mixed_control	outer_level={m}	target={target}	count_start=1	zero_branch_steps={branch_steps}	stack_growth_steps={growth_steps}	suffix_markers=2	branch_leaves={}	final_leaves={}",
+            leaves(&expected_branch),
+            leaves(&expected_growth),
+        );
+    }
+    println!(
+        "archive_mixed_control_summary	positive_decrement_cases={positive_decrements}	zero_reentries={zero_reentries}	stack_growths={stack_growths}"
+    );
+}
+
 /// Parse the exact B06 spine frame `S S payload continuation argument ...`.
 /// The residual spine is returned verbatim as passive history.
 fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
@@ -9042,6 +9197,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-bpower-queue-bridge-only") {
         archive_bpower_queue_bridge_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
+        archive_mixed_control_probe();
         return;
     }
     if std::env::args().any(|arg| {

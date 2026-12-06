@@ -1702,3 +1702,35 @@ The destination uses the two-frame re-entry encoding rather than
 `archivePayload`, so repeated counter execution in one state grammar, a common
 increment/decrement architecture, two writable registers, and universality
 remain open.
+
+## Closed mixed countdown and stack-growth grammar — 2026-12-06
+
+`ArchiveMixedControlState` packages the payload counter and its zero target
+into two modes. `payloadCounter outerLevel countMinusOne target` represents the
+active term with positive payload count `countMinusOne+1` and seed
+`archiveFrame (target+1)`. At counts above one, the selected macro decrements
+the count and preserves the target. At count one, the composed zero branch
+switches to `stackGrowth` at `target+1`, initialized with positive tower stack
+`[outerLevel+2]` over that target frame. Each later stack macro prepends another
+`target+2` tower layer. Both modes retain generated history before the
+arbitrary caller suffix.
+
+Lean proves `archiveMixedControlState_next` for every state in this grammar
+and `archiveMixedControlState_finite_run` for any finite number of macros.
+The latter composes one strict-LO path and preserves all history. Both audit
+to `[propext, Classical.choice, Quot.sound]` in the fresh pinned check.
+The focused Rust command
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-mixed-control-only` passed 27 positive
+decrement cases (outer levels and targets 0..2; predecessor counts 1..3),
+then three count-one zero-branch re-entries and one stack-growth step for each
+case. The positive paths took 6 contractions; the sampled branch paths took
+21 and stack-growth paths 5, with two caller markers retained. Full details
+are in `search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+This is a closed two-mode macro grammar with a one-way switch from countdown
+to stack growth. It has no path back from stack growth to the payload-counter
+mode, no second writable register, and no program composition or halting
+reflection. Next search for a return/reset macro from the stack mode into a
+fresh payload counter, or prove a precise obstruction for this family.

@@ -85,3 +85,41 @@ conditional decrement-and-branch macro for the encoded payload convention.
 Its destination uses the two-frame re-entry encoding, not another
 archivePayload counter, so repeated counter execution, a common increment /
 decrement grammar, two writable registers, and universality remain open.
+
+Closed mixed-mode follow-up
+===========================
+
+Lean adds ArchivePositiveStackMode and ArchiveMixedControlState. The
+payloadCounter constructor represents positive archivePayload count
+countMinusOne+1, with the target frame stored in the seed. Its macros reduce
+counts above one; count one switches via the proved zero branch to stackGrowth
+at the stored target, initialized with level [outerLevel+2]. Each stackGrowth
+macro prepends the positive level target+2. Both
+archiveMixedControlState_next (one macro from every legal state) and
+archiveMixedControlState_finite_run (any finite number of macros, exact
+history order, arbitrary suffix) passed the fresh pinned Lean audit with
+[propext, Classical.choice, Quot.sound]. No sorryAx, Lean.ofReduceBool,
+trustCompiler, or errors appear in the log.
+
+Focused Rust command:
+  nix develop .#search -c cargo run --release --locked --manifest-path \
+    problems/wolfram-s-combinator/search/Cargo.toml --example \
+    b06_archive_dispatch -- --archive-mixed-control-only
+
+Exit: 0. It checked 27 exact six-contraction positive decrement endpoints
+for outer levels 0..2, target levels 0..2, and predecessor counts 1..3. For
+three representative (outer,target) pairs (0,0), (1,2), and (2,1), the exact
+count-one branch endpoint matched at 21 LO contractions and the next stack
+growth endpoint matched at 5 more. Both marker suffix arguments remained in
+the exact endpoint terms. Leaves were 782/925, 1034/1237, and 1040/1225 at
+branch/growth endpoints respectively. Existing warnings remain in
+search/src/symbolic.rs (unused n, dead frontier_side).
+
+The Rust source file as a whole still fails rustfmt --check on pre-existing
+formatting differences across legacy sections. The new mixed-control section
+has no rustfmt diff; targeted Cargo compilation and execution passed.
+
+Research limit: the state grammar is closed under a one-way countdown-to-stack
+mode transition. No return from stackGrowth to payloadCounter is known. This
+does not yet join the separate B-power indexed increment or provide a second
+writable register, program composition, or halting reflection.

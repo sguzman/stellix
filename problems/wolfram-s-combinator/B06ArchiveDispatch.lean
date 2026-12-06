@@ -13641,6 +13641,119 @@ theorem archiveActive_positive_payload_one_zero_branch_reentry_lo
 
 #print axioms archiveActive_positive_payload_one_zero_branch_reentry_lo
 
+/-- Legal positive tower-stack phase reached by the payload counter's zero
+branch. -/
+structure ArchivePositiveStackMode where
+  target : Nat
+  levels : List Nat
+  positive : ∀ level, level ∈ levels → 0 < level
+
+/-- A mixed control state with a countdown phase and a positive-stack phase.
+The countdown constructor stores one less than its positive payload count. -/
+inductive ArchiveMixedControlState where
+  | payloadCounter (outerLevel countMinusOne target : Nat)
+  | stackGrowth (stack : ArchivePositiveStackMode)
+
+/-- Concrete active B06 term represented by a mixed control state. -/
+def archiveMixedControlTerm : ArchiveMixedControlState → Tpl
+  | .payloadCounter outerLevel countMinusOne target =>
+      archiveActive (outerLevel + 1)
+        (archivePayload (countMinusOne + 1) (outerLevel + 1)
+          (archiveFrame (target + 1)))
+  | .stackGrowth stack =>
+      archiveActive (stack.target + 1)
+        (archiveTowerStack stack.levels (archiveFrame (stack.target + 1)))
+
+/-- Every state in the mixed counter/stack grammar has a selected-path macro
+to another state in the grammar. Positive payload counts decrement. Count one
+switches to the target-labelled stack phase, which grows by one positive
+tower wrapper on each later macro. All macro-generated arguments precede the
+arbitrary caller suffix. -/
+theorem archiveMixedControlState_next (state : ArchiveMixedControlState)
+    (suffix : List Tpl) :
+    ∃ next block,
+      LOSteps
+        (applyLOArguments (archiveMixedControlTerm state) suffix)
+        (applyLOArguments (archiveMixedControlTerm next) (block ++ suffix)) := by
+  cases state with
+  | payloadCounter outerLevel countMinusOne target =>
+      cases countMinusOne with
+      | zero =>
+          let seed := archiveFrame (target + 1)
+          let levels := [outerLevel + 2]
+          let stack : ArchivePositiveStackMode :=
+            ⟨target, levels, by
+              intro level hmem
+              simp only [levels, List.mem_singleton] at hmem
+              subst level
+              omega⟩
+          let block :=
+            (app (app (tower outerLevel) seed)
+              (app (tower (outerLevel + 2)) seed)) ::
+              archiveTwoFrameCycleHistory outerLevel (outerLevel + 1) target ++
+                archivePositivePayloadHistory outerLevel 0 seed
+          refine ⟨.stackGrowth stack, block, ?_⟩
+          simpa [archiveMixedControlTerm, archiveActive, archiveTowerStack,
+            archivePayload, archiveFrame, seed, levels, stack, block,
+            applyLOArguments, List.append_assoc] using
+              archiveActive_positive_payload_one_zero_branch_reentry_lo
+                outerLevel target suffix
+      | succ k =>
+          let seed := archiveFrame (target + 1)
+          let block := archivePositivePayloadHistory outerLevel (k + 1) seed
+          refine ⟨.payloadCounter outerLevel k target, block, ?_⟩
+          simpa [archiveMixedControlTerm, archiveActive, archivePayload,
+            archiveFrame, seed, block, applyLOArguments] using
+              archiveActive_positive_payload_decrement_lo outerLevel
+                (k + 1) seed suffix
+  | stackGrowth stack =>
+      let target := stack.target
+      let frame := archiveFrame (target + 1)
+      let payload := archiveTowerStack stack.levels frame
+      let nextPayload := app (tower (target + 2)) payload
+      let generated := app (app (tower target) payload) nextPayload
+      let nextLevels := (target + 2) :: stack.levels
+      let nextStack : ArchivePositiveStackMode :=
+        ⟨target, nextLevels, by
+          intro level hmem
+          simp only [nextLevels, List.mem_cons] at hmem
+          rcases hmem with hhead | htail
+          · subst level
+            omega
+          · exact stack.positive level htail⟩
+      let block := archiveTowerStackHistory stack.levels frame nextPayload ++
+        [generated]
+      refine ⟨.stackGrowth nextStack, block, ?_⟩
+      simpa [archiveMixedControlTerm, archiveActive, archiveTowerStack,
+        archiveFrame, target, frame, payload, nextPayload, generated,
+        nextLevels, nextStack, block, applyLOArguments, List.append_assoc] using
+          archiveActive_positive_tower_stack_reentry_lo (target + 1)
+            (by omega) stack.levels stack.positive suffix
+
+#print axioms archiveMixedControlState_next
+
+/-- Any finite number of mixed counter/stack macro transitions can be
+composed as one strict-LO path, with all generated blocks retained in reverse
+chronological prefix order and the original caller suffix preserved. -/
+theorem archiveMixedControlState_finite_run (steps : Nat)
+    (state : ArchiveMixedControlState) (suffix : List Tpl) :
+    ∃ finalState history,
+      LOSteps
+        (applyLOArguments (archiveMixedControlTerm state) suffix)
+        (applyLOArguments (archiveMixedControlTerm finalState)
+          (history ++ suffix)) := by
+  induction steps generalizing state suffix with
+  | zero =>
+      exact ⟨state, [], LOSteps.refl _⟩
+  | succ steps ih =>
+      obtain ⟨middle, oldHistory, hprefix⟩ := ih state suffix
+      obtain ⟨finalState, newHistory, hstep⟩ :=
+        archiveMixedControlState_next middle (oldHistory ++ suffix)
+      refine ⟨finalState, newHistory ++ oldHistory, ?_⟩
+      simpa [List.append_assoc] using loSteps_trans hprefix hstep
+
+#print axioms archiveMixedControlState_finite_run
+
 /-- The zero-level second frame also returns to the prior frame, but its
 zero iterator retains an additional tail and event. The composed path takes
 seventeen selected LO contractions. -/
