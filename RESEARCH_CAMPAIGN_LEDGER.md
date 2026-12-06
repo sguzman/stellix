@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 base nested-B transition has exact cost 18 — 2026-12-07 UTC
+
+`archiveActive_zero_BFrame_eighteen_lo_exact` proves the base return from
+active payload `B(frame0)` to `B^2(frame0)` in exactly 18 strict-LO
+contractions, retaining all seven history entries and arbitrary caller
+suffix. It composes the uniform exact nine-step prefix, three exact B
+expansions, one exact positive tower pair, and a one-step frame activation.
+The full pinned Lean module exits 0 and audits the theorem and activation
+helper to `[propext, Quot.sound]`, with no forbidden axioms:
+`/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
+
+This is the exact `n=1` base case only. The indexed `P_n` recurrence and
+`8n+10` transition for `n>=2` remain open. Next seek an induction from the
+post-prefix B-call grammar; if its state fails closure, preserve the first
+counterexample and revise the grammar.
+
 ### B06 generic nested-B prefix now records its exact cost — 2026-12-07 UTC
 
 `archiveActive_zero_BPower_nine_lo` now has type `LOStepsExact 9` for every

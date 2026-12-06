@@ -264,3 +264,19 @@ module log:
 
 This only makes the nine-step count explicit. It does not prove the general
 indexed history-block transition or the observed `8n+10` cost for `n>=2`.
+
+Exact n=1 active B-power return (2026-12-07)
+=============================================
+The frame-zero base transition is now stated as
+`archiveActive_zero_BFrame_eighteen_lo_exact : LOStepsExact 18 ...` and
+returns from active payload `B(frame0)` to `B^2(frame0)`, retaining the exact
+seven-entry history and caller suffix. The original unindexed path theorem is
+derived from this exact-count statement. The proof composes the exact generic
+nine-step prefix, three two-step saturated-B expansions, one two-step
+positive tower iterator, and one frame activation. The full pinned B06 module
+exits 0; the exact base theorem and activation helper audit to
+`[propext, Quot.sound]`. Log:
+`/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
+
+This is the `n=1` base case only. For `n>=2`, the candidate history block and
+the transition emitting it remain unproved.

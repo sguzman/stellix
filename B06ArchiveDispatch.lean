@@ -337,6 +337,22 @@ theorem loStep_lift_over_argument_suffix {a b : Tpl}
         omega
       simpa [applyLOArguments] using ih hstep' hargs'
 
+theorem archiveFrame_activate_suffix_lo_exact (n : Nat)
+    (payload nextArg : Tpl) (suffix : List Tpl) :
+    LOStepsExact 1
+      (applyLOArguments (archiveFrame n) (payload :: nextArg :: suffix))
+      (applyLOArguments (archiveActive n payload) (nextArg :: suffix)) := by
+  have hstep := archiveFrame_activate_lo n payload nextArg
+  have hargs :
+      3 ≤ (spineArgs (applyLOArguments (archiveFrame n)
+        [payload, nextArg])).length := by
+    simp [applyLOArguments, archiveFrame, spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hstep hargs suffix
+  simpa [applyLOArguments_append] using
+    LOStepsExact.next hlift (LOStepsExact.refl _)
+
+#print axioms archiveFrame_activate_suffix_lo_exact
+
 /-- Exact-length five-step zero iterator path, with arbitrary caller arguments
 preserved. This sits beside the exact-path relation used by B06 macros. -/
 theorem tower_zero_iterator_suffix_lo_exact (step seed : Tpl)
@@ -13030,6 +13046,57 @@ theorem archiveActive_zero_BFrame_seventeen_lo (suffix : List Tpl) :
 
 /-- The final relay contraction re-enters the active grammar with one more B
 wrapper around the frame payload, preserving every intermediate argument. -/
+theorem archiveActive_zero_BFrame_eighteen_lo_exact (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app B frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    let callback := app (app frame tail) generated
+    let relay := app (app frame (app B payload)) seed
+    let dispatchArg := app (app payload seed) relay
+    let nextGenerated := app (app (tower 0) payload) relay
+    let callbackNext := app (app frame relay) nextGenerated
+    LOStepsExact 18
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 (app B payload))
+        (seed :: nextGenerated :: callbackNext :: dispatchArg :: generated ::
+          callback :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app B frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  let callback := app (app frame tail) generated
+  let relay := app (app frame (app B payload)) seed
+  let dispatchArg := app (app payload seed) relay
+  let nextGenerated := app (app (tower 0) payload) relay
+  let callbackNext := app (app frame relay) nextGenerated
+  have h9 := archiveActive_zero_BPower_nine_lo 0 suffix
+  have hB1 := B_application_suffix_lo_exact frame (app B payload) seed
+    (generated :: callback :: event :: suffix)
+  have hB2 := B_application_suffix_lo_exact payload seed relay
+    (generated :: callback :: event :: suffix)
+  have h13 := loStepsExact_trans h9 (loStepsExact_trans hB1 hB2)
+  have hpositive := archiveTower_positive_iterator_suffix_lo_exact 0 payload relay
+    (dispatchArg :: generated :: callback :: event :: suffix)
+  have hB3 := B_application_suffix_lo_exact frame relay nextGenerated
+    (dispatchArg :: generated :: callback :: event :: suffix)
+  have h17 := loStepsExact_trans h13
+    (loStepsExact_trans hpositive hB3)
+  have hactivate := archiveFrame_activate_suffix_lo_exact 0 (app B payload) seed
+    (nextGenerated :: callbackNext :: dispatchArg :: generated :: callback ::
+      event :: suffix)
+  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
+    generated, callback, relay, dispatchArg, nextGenerated, callbackNext,
+    towerZeroIteratorTail, B, bIter, applyLOArguments, List.append_assoc] using
+    loStepsExact_trans h17 hactivate
+
+#print axioms archiveActive_zero_BFrame_eighteen_lo_exact
+
 theorem archiveActive_zero_BFrame_eighteen_lo (suffix : List Tpl) :
     let frame := archiveFrame 0
     let payload := app B frame
@@ -13047,26 +13114,7 @@ theorem archiveActive_zero_BFrame_eighteen_lo (suffix : List Tpl) :
       (applyLOArguments (archiveActive 0 (app B payload))
         (seed :: nextGenerated :: callbackNext :: dispatchArg :: generated ::
           callback :: event :: suffix)) := by
-  dsimp only
-  let frame := archiveFrame 0
-  let payload := app B frame
-  let seed := app (tower 1) payload
-  let tail := towerZeroIteratorTail payload seed
-  let event := app (app payload seed) tail
-  let generated := app (app (tower 0) payload) tail
-  let callback := app (app frame tail) generated
-  let relay := app (app frame (app B payload)) seed
-  let dispatchArg := app (app payload seed) relay
-  let nextGenerated := app (app (tower 0) payload) relay
-  let callbackNext := app (app frame relay) nextGenerated
-  have h17 := archiveActive_zero_BFrame_seventeen_lo suffix
-  have hactivate := archiveFrame_activate_suffix_lo 0 (app B payload) seed
-    (nextGenerated :: callbackNext :: dispatchArg :: generated :: callback ::
-      event :: suffix)
-  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
-    generated, callback, relay, dispatchArg, nextGenerated, callbackNext,
-    towerZeroIteratorTail, B, applyLOArguments, List.append_assoc] using
-    loSteps_trans h17 hactivate
+  exact loStepsExact_to_loSteps (archiveActive_zero_BFrame_eighteen_lo_exact suffix)
 
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/

@@ -1631,3 +1631,13 @@ For `n>=2`, the current candidate definition is now in `B06ArchiveDispatch.lean`
 `r_j=(B^j frame0) (B^(n+1)frame0) s` for `j>0`. The exact term blocks were
 checked in the Rust run for `n=2..9`; Lean proves only the block length
 `3n+4`, not the LO transition itself.
+
+The path-length accounting is now exact in Lean. A generic
+`archiveActive_zero_BPower_nine_lo` proves `LOStepsExact 9` for each payload
+`B (B^k frame0)` with event and caller suffix retained. The `n=1` base
+transition `archiveActive_zero_BFrame_eighteen_lo_exact` proves the return
+from `B frame0` to `B^2 frame0` in `LOStepsExact 18`, preserving its seven
+history entries. These exact counts do not establish the indexed transition
+or history recurrence for `n>=2`; that remains the next proof obligation.
+The local pinned compile and axiom outputs are in
+`/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
