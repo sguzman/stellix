@@ -12811,6 +12811,41 @@ theorem archiveActive_zero_BFrame_nine_lo (suffix : List Tpl) :
     generated, callback, towerZeroIteratorTail, B, applyLOArguments,
     List.append_assoc] using loSteps_trans hzero (loSteps_trans hpositive hB)
 
+/-- Four further contractions expose one more nested B layer in the exact
+step-25 residual. The generated event and all earlier caller data remain
+after the new residual. -/
+theorem archiveActive_zero_BFrame_thirteen_lo (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := app B frame
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    let callback := app (app frame tail) generated
+    let relay := app (app frame (app B payload)) seed
+    LOSteps
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments
+        (app (app seed relay) (app (app payload seed) relay))
+        (generated :: callback :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := app B frame
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  let callback := app (app frame tail) generated
+  let relay := app (app frame (app B payload)) seed
+  have h9 := archiveActive_zero_BFrame_nine_lo suffix
+  have hB1 := B_application_suffix_lo frame (app B payload) seed
+    (generated :: callback :: event :: suffix)
+  have hB2 := B_application_suffix_lo payload seed relay
+    (generated :: callback :: event :: suffix)
+  simpa [archiveActive, archiveFrame, frame, payload, seed, tail, event,
+    generated, callback, relay, towerZeroIteratorTail, B, applyLOArguments,
+    List.append_assoc] using loSteps_trans h9 (loSteps_trans hB1 hB2)
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -13509,6 +13544,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_archiveFrame_two_rounds_lo
 #print axioms B_application_suffix_lo
 #print axioms archiveActive_zero_BFrame_nine_lo
+#print axioms archiveActive_zero_BFrame_thirteen_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

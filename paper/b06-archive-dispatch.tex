@@ -1417,22 +1417,17 @@ generated $\mathrm{tail}$, not a payload shown to lie in the earlier
 positive-stack grammar. Rust checks this endpoint for $r=0,1,2$ and continues
 to step 80. This bridge does not yet give a repeatable zero macro, an
 instruction that reads or updates a counter, or a universality result.
-For the frame-zero seed, a second dispatch activates the frame nested in the
-first returned tail and yields active index zero with payload
-$B(\mathrm{frame}_0)$. Lean composes both stages into a 16-contraction path,
-preserving the two generated history blocks and every caller argument.
-This output has payload $B(\mathrm{frame}_0)$, which is not one of the
-previously defined $\mathrm{archiveTowerStack}$ forms, and active index zero.
-Lean proves this nonmembership by leaf counts: the base frame has 13 leaves,
-the returned payload has 15, and every nonempty stack has at least 18.
-The exact second dispatch is a useful state transition, not yet a repeatable
-instruction.
-From the returned $B(\mathrm{frame}_0)$ payload, Lean proves the next exact
-nine-contraction residual. Writing $p=B(\mathrm{frame}_0)$,
-$u=T_1p$, $v=p(Bp)u$, $e=puv$, and $g=T_0pv$, the resulting term is
-$v g ((\mathrm{frame}_0\,v)g)$ followed by $e$ and the previous history.
-This identifies the observed step-25 state in the bounded strict-LO replay.
-It gives a formula for that finite continuation only; no recurrence or
-computation invariant has been established.
+For the frame-zero seed, the second dispatch returns at active index zero
+with payload $B(\mathrm{frame}_0)$ after 16 contractions, retaining both
+history blocks and every caller argument. This payload is outside
+$\mathrm{archiveTowerStack}$: the frame has 13 leaves, $B(\mathrm{frame}_0)$
+has 15, and every nonempty stack has at least 18.
+From $p=B(\mathrm{frame}_0)$, the next nine LO steps yield
+$v g ((\mathrm{frame}_0\,v)g)$, followed by $e$ and prior history, where
+$u=T_1p$, $v=p(Bp)u$, $e=puv$, and $g=T_0pv$. Rust checks this at step 25.
+Two more B expansions prove the 13-step residual $u r ((p u)r)$, where
+$r=(\mathrm{frame}_0\,(Bp))u$; the generated argument, callback, event and
+prior history remain in order. Rust checks this at step 29. These exact finite
+transitions give no closed state grammar or computation encoding.
 
 \end{document}

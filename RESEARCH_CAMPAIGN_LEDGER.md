@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 nested zero-frame residual through total step 29 — 2026-12-06 UTC
+
+Extended `archiveActive_zero_BFrame_nine_lo` by two generic saturated-B
+expansions. `archiveActive_zero_BFrame_thirteen_lo` proves the exact 13-step
+endpoint from `archiveActive 0 (B (archiveFrame 0))`, retaining generated,
+callback and event entries before the earlier history. The nested residual is
+`u r ((p u) r)` with `p=B(frame)`, `u=T_1 p`, and `r=(frame (B p))u`.
+Its axiom audit is `[propext, Quot.sound]`; full-module log:
+`/tmp/lemora-b06-bframe-thirteen-2026-12-06.log`.
+
+The pinned Rust probe asserts the corresponding raw-orbit state at total step
+29; it passes and continues through step 80. This is a bounded exact
+continuation, not a grammar closure or machine simulation. No external
+submission was made. Next derive a nested-B state grammar or a precise closure
+failure. Artifact paths remain the B06 Lean module and focused Rust example.
+
 ### B06 exact zero-frame step-25 residual — 2026-12-06 UTC
 
 Added `B_application_suffix_lo`, the generic two-step LO expansion of a

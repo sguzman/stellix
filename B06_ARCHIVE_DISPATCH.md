@@ -1586,3 +1586,13 @@ audit to `[propext, Quot.sound]`; the assertion passed in the pinned local
 Rust shell. This names the next residual but does not show it belongs to a
 closed grammar or returns to a previous state. See
 `search/results/b06-zero-frame-two-rounds-2026-12-06.txt`.
+
+The next four contractions expand the nested B calls once more. The
+13-contraction composite theorem `archiveActive_zero_BFrame_thirteen_lo`
+reaches `u r ((payload u) r)`, where `u=T_1 payload` and
+`r=(frame (B payload))u`, followed by the newly generated argument, callback,
+event, and prior history. Rust asserts this exact state at total step 29 from
+the original frame-zero input. The audit remains `[propext, Quot.sound]` and
+the bounded assertion passes. This reveals another finite layer only; no
+inductively closed grammar or computation is proved. The step-29 evidence and
+the next decoder question are recorded in the result file.

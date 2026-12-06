@@ -5160,6 +5160,59 @@ fn archive_zero_frame_self_probe() {
                     "the step-25 residual must match the nine-step Lean theorem",
                 );
             }
+            if addresses.len() == 29 && frame_level == 0 {
+                let frame = archive_frame(0);
+                let payload = app(b(), frame.clone());
+                let next_seed = app(tower(1), payload.clone());
+                let next_tail = apply(
+                    payload.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let next_event =
+                    apply(payload.clone(), [next_seed.clone(), next_tail.clone()]);
+                let next_generated =
+                    apply(app(tower(0), payload.clone()), [next_tail.clone()]);
+                let callback =
+                    apply(frame.clone(), [next_tail.clone(), next_generated.clone()]);
+                let relay = apply(
+                    frame.clone(),
+                    [app(b(), payload.clone()), next_seed.clone()],
+                );
+                let first_generated =
+                    apply(app(tower(0), archive_frame(0)), [tail.clone()]);
+                let second_seed = app(tower(1), tail.clone());
+                let second_tail = apply(
+                    tail.clone(),
+                    [app(b(), tail.clone()), second_seed.clone()],
+                );
+                let second_event =
+                    apply(tail.clone(), [second_seed, second_tail.clone()]);
+                let second_generated =
+                    apply(app(tower(0), tail.clone()), [second_tail.clone()]);
+                let nested = apply(
+                    app(next_seed.clone(), relay.clone()),
+                    [apply(app(payload, next_seed), [relay])],
+                );
+                let expected_thirteen_step_residual = apply(
+                    nested,
+                    [
+                        next_generated,
+                        callback,
+                        next_event,
+                        seed.clone(),
+                        second_tail,
+                        second_generated,
+                        second_event,
+                        first_generated,
+                        event.clone(),
+                        marker.clone(),
+                    ],
+                );
+                assert_eq!(
+                    current, expected_thirteen_step_residual,
+                    "the step-29 residual must match the thirteen-step Lean theorem",
+                );
+            }
             if frame_level == 0 && (17..=27).contains(&addresses.len()) {
                 let base = archive_frame(0);
                 let b_frame = app(b(), base.clone());

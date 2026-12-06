@@ -101,3 +101,31 @@ built twice in `.#paper`; both passes exited 0 without warnings or errors.
 It remains 10 Letter pages. The updated page 10 was rendered and reviewed; the
 additional paragraph fits in the dense final discussion. Temporary output:
 `/tmp/lemora-b06-bframe-nine-paper-2026-12-06/`.
+
+Nested continuation to total step 29
+====================================
+The step-25 tail is itself a saturated B call followed by the next live
+argument. Composing `B_application_suffix_lo` twice more yields
+`archiveActive_zero_BFrame_thirteen_lo`, a 13-contraction path from
+`archiveActive 0 (B (archiveFrame 0))`. With `p=B(frame)`, `u=T_1 p`,
+`v=p(Bp)u`, and `r=(frame (Bp))u`, its residual is
+
+  u r ((p u) r)
+
+followed by the new generated term, callback, event, and the original
+six-entry history plus marker. The declaration audits to `[propext,
+Quot.sound]` in the full pinned Lean module; log:
+`/tmp/lemora-b06-bframe-thirteen-2026-12-06.log`.
+
+The Rust replay asserts the corresponding term at total step 29 from the raw
+frame-zero input. The assertion passed and the trace continued to step 80,
+ending at 3303 leaves. Log:
+`/tmp/lemora-b06-bframe-thirteen-rust-2026-12-06.log`. This extends the exact
+finite residual sequence; no closed family, cycle, or machine instruction is
+proved. Next derive an indexed nested-B grammar or identify where this
+expansion ceases to admit a closed decoder. The updated paper was not rebuilt
+after this latest theorem was first added; it has now been rebuilt twice in
+the pinned `.#paper` shell with no LaTeX warnings or errors. It remains 10
+Letter pages, and page 10 was rendered and reviewed after compressing the new
+discussion so it fits without a nearly blank spill page. Temporary output:
+`/tmp/lemora-b06-bframe-thirteen-paper-2026-12-06/`.
