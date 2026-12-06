@@ -12694,6 +12694,81 @@ theorem archiveActive_zero_archiveFrame_reentry_lo (frameLevel : Nat)
     applyLOArguments, List.append_assoc] using
     loSteps_trans hzero' (loSteps_trans hpositive hframe)
 
+/-- The first zero-frame return exposes a continuation whose next dispatch
+activates the frame stored at the head of its payload. This second bridge
+lands at active index zero with a B-applied frame payload. -/
+theorem archiveActive_zero_archiveTail_reentry_lo (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let firstSeed := app (tower 1) frame
+    let payload := towerZeroIteratorTail frame firstSeed
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    LOSteps
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 (app B frame))
+        (firstSeed :: tail :: generated :: event :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let firstSeed := app (tower 1) frame
+  let payload := towerZeroIteratorTail frame firstSeed
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  let generated := app (app (tower 0) payload) tail
+  have hzero := archiveActive_zero_iterator_suffix_lo payload suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo 0 payload tail
+    (event :: suffix)
+  have hframe := archiveFrame_activate_suffix_lo 0 (app B frame) firstSeed
+    (tail :: generated :: event :: suffix)
+  have hzero' :
+      LOSteps
+        (applyLOArguments (archiveActive 0 payload) suffix)
+        (applyLOArguments (app (app (tower 1) payload) tail)
+          (event :: suffix)) := by
+    simpa [archiveActiveZeroIteratorNext, archiveActive, payload, seed,
+      tail, event, applyLOArguments] using hzero
+  simpa [archiveActive, archiveFrame, payload, frame, firstSeed, seed, tail,
+    event, generated, towerZeroIteratorTail, applyLOArguments,
+    List.append_assoc] using
+    loSteps_trans hzero' (loSteps_trans hpositive hframe)
+
+/-- Two consecutive zero-boundary dispatches from the raw frame seed land at
+active index zero with the B-applied frame payload. -/
+theorem archiveActive_zero_archiveFrame_two_rounds_lo (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let firstSeed := app (tower 1) frame
+    let firstTail := towerZeroIteratorTail frame firstSeed
+    let firstEvent := app (app frame firstSeed) firstTail
+    let firstGenerated := app (app (tower 0) frame) firstTail
+    let secondSeed := app (tower 1) firstTail
+    let secondTail := towerZeroIteratorTail firstTail secondSeed
+    let secondEvent := app (app firstTail secondSeed) secondTail
+    let secondGenerated := app (app (tower 0) firstTail) secondTail
+    LOSteps
+      (applyLOArguments (archiveActive 0 frame) suffix)
+      (applyLOArguments (archiveActive 0 (app B frame))
+        (firstSeed :: secondTail :: secondGenerated :: secondEvent ::
+          firstGenerated :: firstEvent :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let firstSeed := app (tower 1) frame
+  let firstTail := towerZeroIteratorTail frame firstSeed
+  let firstEvent := app (app frame firstSeed) firstTail
+  let firstGenerated := app (app (tower 0) frame) firstTail
+  let secondSeed := app (tower 1) firstTail
+  let secondTail := towerZeroIteratorTail firstTail secondSeed
+  let secondEvent := app (app firstTail secondSeed) secondTail
+  let secondGenerated := app (app (tower 0) firstTail) secondTail
+  have hfirst := archiveActive_zero_archiveFrame_reentry_lo 0 suffix
+  have hsecond := archiveActive_zero_archiveTail_reentry_lo
+    (firstGenerated :: firstEvent :: suffix)
+  simpa [archiveActive, archiveFrame, frame, firstSeed, firstTail,
+    firstEvent, firstGenerated, secondSeed, secondTail, secondEvent,
+    secondGenerated, towerZeroIteratorTail, applyLOArguments,
+    List.append_assoc] using loSteps_trans hfirst hsecond
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -12838,6 +12913,36 @@ theorem archiveTowerStack_iterated_leaves (n : Nat) (levels : List Nat)
       simp only [archiveTowerStackIterLevels, archiveTowerStack, tplLeaves]
       rw [ih]
       rw [Nat.succ_mul]
+      omega
+
+/-- A tower-stack wrapper never decreases the number of leaves. -/
+theorem archiveTowerStack_leaves_mono (levels : List Nat) (frame : Tpl) :
+    tplLeaves frame ≤ tplLeaves (archiveTowerStack levels frame) := by
+  induction levels with
+  | nil => simp [archiveTowerStack]
+  | cons level rest ih =>
+      simp only [archiveTowerStack, tplLeaves]
+      omega
+
+/-- The second zero-boundary endpoint is not in the existing tower-stack
+payload grammar over its archived frame. -/
+theorem archiveBFrame_not_tower_stack (levels : List Nat) :
+    app B (archiveFrame 0) ≠ archiveTowerStack levels (archiveFrame 0) := by
+  intro h
+  have hleaves := congrArg tplLeaves h
+  have hframe : tplLeaves (archiveFrame 0) = 13 := by
+    simp [archiveFrame, tplLeaves, tower_tpl_leaves]
+  have hblue : tplLeaves B = 2 := by simp [B, tplLeaves]
+  cases levels with
+  | nil =>
+      simp only [archiveTowerStack, tplLeaves] at hleaves
+      rw [hblue, hframe] at hleaves
+      omega
+  | cons level rest =>
+      simp only [archiveTowerStack, tplLeaves] at hleaves
+      rw [hblue, hframe, tower_tpl_leaves] at hleaves
+      have hrest := archiveTowerStack_leaves_mono rest (archiveFrame 0)
+      rw [hframe] at hrest
       omega
 
 /-- With the starting stack fixed, the visible endpoint payload uniquely
@@ -13348,6 +13453,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_positive_tower_stack_reentry_lo
 #print axioms archiveActive_positive_tower_stack_iterated_lo
 #print axioms archiveTowerStack_iterated_leaves
+#print axioms archiveTowerStack_leaves_mono
+#print axioms archiveBFrame_not_tower_stack
 #print axioms archiveActive_positive_tower_stack_rounds_injective
 #print axioms archiveTwoFramePositiveReentryState_injective
 #print axioms archiveActive_positive_zero_two_frame_positive_reentry_lo
@@ -13356,6 +13463,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveTwoFrameCycleState_injective
 #print axioms archiveActiveZeroIteratorNext_frame_injective
 #print axioms archiveActive_zero_archiveFrame_reentry_lo
+#print axioms archiveActive_zero_archiveTail_reentry_lo
+#print axioms archiveActive_zero_archiveFrame_two_rounds_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

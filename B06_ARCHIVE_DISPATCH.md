@@ -1545,3 +1545,29 @@ not shown to belong to the prior archive-frame payload grammar. This is one
 exact bridge, not a repeatable zero macro, zero-test instruction, infinite
 orbit proof, or computation encoding. Next characterize `tail` and test a
 second active-zero dispatch for closure in a broader named grammar.
+
+## Two consecutive zero-boundary dispatches — 2026-12-06
+
+For the frame-zero seed, the next dispatch from the first returned `tail` is
+also exact. `archiveActive_zero_archiveTail_reentry_lo` proves that it
+activates the frame nested in `tail` and returns to active index zero with
+payload `B (archiveFrame 0)`. The first seed from the earlier dispatch, the
+second tail, its generated predecessor and event, and all previous history
+are retained in exact order. Composing the first and second bridges gives
+`archiveActive_zero_archiveFrame_two_rounds_lo`, a 16-contraction theorem
+under any caller suffix. Both declarations audit to `[propext, Quot.sound]`.
+The Rust probe checks the exact endpoint and continues the trace to step 80;
+see `search/results/b06-zero-frame-two-rounds-2026-12-06.txt`.
+
+This gives a two-round route only. The output payload is `B (archiveFrame 0)`,
+which is not one of the existing `archiveTowerStack` forms, and it remains at
+active index zero. Determine whether another mixed-family decoder can
+repeatedly update this state. Do not infer universality or an unbounded
+machine from the two checked rounds.
+
+The nonmembership claim is now kernel-checked as
+`archiveBFrame_not_tower_stack`. The proof uses leaf counts: the base frame
+has 13 leaves, `B (archiveFrame 0)` has 15, and a nonempty stack adds at least
+the 5 leaves of its outer tower to a payload of at least 13 leaves. The
+supporting monotonicity lemma and nonmembership theorem audit to
+`[propext, Quot.sound]` in the full B06 module.

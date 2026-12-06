@@ -1,5 +1,42 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### Owner-requested A00/A01 gate and B06 two-round zero return — 2026-12-06 UTC
+
+The owner-requested opening sequence was checked against the latest clean,
+remote-synchronized research branch. A00's current Forage409/cstrawberry HEADs
+match their audited pins and the official challenge remains open; the public
+selected-controller and multiway claims remain author-reported, without
+independent local replay or public adjudication in this check. A01's full
+pinned Lean 4.33.1 module recompiles with exit 0. The core selector traces
+have no axioms and tower iterator/dispatch declarations retain `[propext]`;
+see `A00_PRIOR_ART_RECONCILIATION.md`, `A01_SELECTOR_EVIDENCE.md`, and
+`LITERATURE_WATCH_2026-12-06.md`.
+
+B06's second raw zero dispatch is now formalized. The first tail contains an
+archived frame applied to two arguments; when the second zero iterator and
+positive tower iterator present its next argument, that frame reopens the
+active state with payload `B (archiveFrame 0)`. Theorem
+`archiveActive_zero_archiveTail_reentry_lo` proves this under arbitrary
+caller suffix, and `archiveActive_zero_archiveFrame_two_rounds_lo` composes
+both eight-step stages into one 16-step path with exact history order. Both
+transition declarations audit `[propext, Quot.sound]`. The new theorem
+`archiveBFrame_not_tower_stack` proves the endpoint is outside the existing
+stack grammar by leaf counts, using `archiveTowerStack_leaves_mono`; these
+also audit `[propext, Quot.sound]`. The full B06 module exits 0 with no
+forbidden axioms. Rust asserts the 16-step endpoint on frame label 0 and the 8-step
+endpoints for labels 0–2, then continues to step 80. Evidence:
+`search/results/b06-zero-frame-two-rounds-2026-12-06.txt`.
+
+The two-step family still lacks a repeated instruction: the returned payload
+is `B (archiveFrame 0)`, which is not one of the existing `archiveTowerStack`
+forms, and the active index remains zero. Next test a broader mixed grammar
+for this configuration and derive a general recurrence or an exact failure of
+closure. A focused follow-on probe records strict-LO redex depths and leaf
+counts for steps 17–27 but does not identify a decoded state or test
+recurrence. Next formalize the exact LO residual from this B-applied frame
+and compare its successors against those bounded observations.
+No Frontier15 enumeration and no external contribution is involved.
+
 ### B06 zero-frame decoder, bridge and bounded self probe — 2026-12-07 UTC
 
 Lean now proves `archiveActiveZeroIteratorNext_frame_injective`: if two

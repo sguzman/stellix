@@ -160,3 +160,16 @@ controller-qualified universality claims; these are author reports and were
 not independently rebuilt or adjudicated here. No distinct new primary-source
 claim changed the U1/U2/U3 comparison. A00 remains a scoped literature gate,
 not independent verification of either competing proof.
+
+## Owner-requested opening gate recheck — 2026-12-06
+
+Direct `git ls-remote ... HEAD` checks again returned Forage409
+`fd31dfb0f018e41fef08f6d5ddef6344a10d29b1` and cstrawberry
+`47edfaa400209dee85837e032dec0620915004e5`, matching the audited pins. The
+official challenge page still states that submissions remain open until a
+satisfactory solution is achieved. The Forage409 thread still reports its
+fixed-controller selected-path construction and the Nov. 28 two-pass pocket
+tree transducer update; the cstrawberry author still identifies Theorem 1R as
+selected-path and Theorem 5 as unrestricted-reduction work. These remain
+author reports, not committee adjudication or an independent Lean replay.
+No change to the U1/U2/U3 distinction or A00's verified-restricted status.

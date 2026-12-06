@@ -5049,7 +5049,7 @@ fn archive_zero_frame_self_probe() {
         let seed = app(tower(1), payload.clone());
         let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
         let event = apply(payload.clone(), [seed.clone(), tail.clone()]);
-        let expected_zero_iterator = apply(seed, [tail.clone(), event.clone()]);
+        let expected_zero_iterator = apply(seed.clone(), [tail.clone(), event.clone()]);
         let mut current = apply(archive_active(0, payload.clone()), [marker.clone()]);
         let start_leaves = leaves(&current);
         let mut max_leaves = start_leaves;
@@ -5080,6 +5080,51 @@ fn archive_zero_frame_self_probe() {
                     "the eight-step zero-frame route must match the Lean re-entry theorem for frame level {frame_level}",
                 );
             }
+            if addresses.len() == 16 && frame_level == 0 {
+                let first_generated =
+                    apply(app(tower(0), payload.clone()), [tail.clone()]);
+                let second_seed = app(tower(1), tail.clone());
+                let second_tail = apply(
+                    tail.clone(),
+                    [app(b(), tail.clone()), second_seed.clone()],
+                );
+                let second_event = apply(
+                    tail.clone(),
+                    [second_seed.clone(), second_tail.clone()],
+                );
+                let second_generated =
+                    apply(app(tower(0), tail.clone()), [second_tail.clone()]);
+                let expected_two_rounds = apply(
+                    archive_active(0, app(b(), payload.clone())),
+                    [
+                        seed.clone(),
+                        second_tail,
+                        second_generated,
+                        second_event,
+                        first_generated,
+                        event.clone(),
+                        marker.clone(),
+                    ],
+                );
+                assert_eq!(
+                    current, expected_two_rounds,
+                    "the 16-step two-round route must match the Lean theorem for frame level {frame_level}",
+                );
+            }
+            if frame_level == 0 && (17..=27).contains(&addresses.len()) {
+                let base = archive_frame(0);
+                let b_frame = app(b(), base.clone());
+                println!(
+                    "archive_zero_frame_follow_on\tstep={}\taddress={address}\tleaves={}\tshape={}",
+                    addresses.len(),
+                    leaves(&current),
+                    pretty_labeled(
+                        &current,
+                        &[("frame0", &base), ("Bframe0", &b_frame), ("seed0", &seed)],
+                        7,
+                    ),
+                );
+            }
             let current_leaves = leaves(&current);
             max_leaves = max_leaves.max(current_leaves);
             if [1, 2, 3, 4, 6, 8, 12, 16, 24, 40, 80].contains(&addresses.len()) {
@@ -5097,7 +5142,7 @@ fn archive_zero_frame_self_probe() {
             }
         }
         println!(
-            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_prefix_steps=5\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
+            "archive_zero_frame_self_probe\tframe_level={frame_level}\tverified_prefix_steps=5,8,16(frame_level=0)\ttotal_steps={}\tleaf_guard_stopped={leaf_guard_stopped}\tall_addresses_left={}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start=1\tmarker_end={}\tsnapshots={}\tend_shape={}",
             addresses.len(),
             addresses.iter().all(|address| address.starts_with('L')),
             leaves(&current),

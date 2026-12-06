@@ -1,0 +1,69 @@
+B06 two consecutive zero-boundary dispatches — 2026-12-06
+
+Formal result
+=============
+`archiveActive_zero_archiveTail_reentry_lo` takes the second zero-index
+dispatch from the payload returned by the first frame-zero bridge. After the
+five-step zero iterator, two-step positive tower iterator, and one archived
+frame activation, the state is
+
+  archiveActive 0 (B (archiveFrame 0))
+
+with the first seed, second tail, second generated predecessor, second event,
+and all earlier history retained in exact order. Composing it with
+`archiveActive_zero_archiveFrame_reentry_lo` gives
+`archiveActive_zero_archiveFrame_two_rounds_lo`, an exact 16-contraction path
+from `archiveActive 0 (archiveFrame 0)` to the same named state and six
+ordered generated history terms plus the caller suffix. Both new declarations
+audit to `[propext, Quot.sound]` in the complete pinned Lean 4.33.1 module.
+
+Theorem log:
+  /tmp/lemora-b06-zero-tail-second-dispatch-2026-12-06.log
+
+The endpoint payload is `B (archiveFrame 0)`, which is not one of the existing
+`archiveTowerStack` forms, and the active index is still zero. This is not yet
+a closed repeated macro, counter update, or machine simulation.
+
+Nonmembership is formally proved by `archiveBFrame_not_tower_stack`, using
+`archiveTowerStack_leaves_mono`: the frame has 13 leaves, the endpoint has 15,
+and every nonempty stack has at least 18. Both auxiliary declarations audit
+to `[propext, Quot.sound]` in the full module.
+
+Rust check
+==========
+The focused `--archive-zero-frame-self-only` probe asserts the 8-step bridge
+for frame labels 0, 1, 2 and the 16-step composed endpoint for frame label 0.
+The run records `verified_prefix_steps=5,8,16(frame_level=0)` and then
+continues each original trace to 80 strict-LO contractions. All checks
+pass; all runs retain the marker, stay below the 500,000-leaf guard, and end
+at 3303/3605/4226 leaves. Output:
+  /tmp/lemora-b06-zero-third-dispatch-trace-2026-12-06.log
+
+Follow-on probe
+===============
+After the checked 16-step endpoint, the same Rust run sampled steps 17–27.
+The strict-LO redex addresses and whole-term leaf counts were:
+
+  17 LLLLLLLL 839   18 LLLLLLLL 855   19 LLLLLLL 876
+  20 LLLLLLLL 897   21 LLLLLLL 950    22 LLLLLLLLL 964
+  23 LLLLLLLL 1017  24 LLLLLLLLL 1070 25 LLLLLLLL 1143
+  26 LLLLLLLLLLL 1159 27 LLLLLLLLLL 1180
+
+These are bounded observations, not a recurrence or evidence of
+nontermination. The depth-7 pretty-print snapshots did not identify a named
+decoded state. Next derive the exact symbolic LO residual from
+`archiveActive 0 (B (archiveFrame 0))` and compare its successors with this
+trace. No exact-state return check or periodicity search was performed.
+
+Reproduce with:
+  nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
+
+The sandboxed run could not connect to the running Lix daemon; the same
+command in the host Nix shell exited 0. Rust emitted only the two existing
+warnings in `search/src/symbolic.rs` (`unused n` and dead `frontier_side`).
+
+The updated B06 LaTeX manuscript built twice in the pinned `.#paper` shell
+with `pdflatex -halt-on-error`; both runs exited 0 without LaTeX warnings or
+errors. `pdfinfo` reports 10 Letter pages. Page 10 was rendered and visually
+checked; the added discussion fits and remains legible. Temporary artifacts:
+`/tmp/lemora-b06-zero-two-rounds-paper-2026-12-06/`.

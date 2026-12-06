@@ -1417,5 +1417,15 @@ generated $\mathrm{tail}$, not a payload shown to lie in the earlier
 positive-stack grammar. Rust checks this endpoint for $r=0,1,2$ and continues
 to step 80. This bridge does not yet give a repeatable zero macro, an
 instruction that reads or updates a counter, or a universality result.
+For the frame-zero seed, a second dispatch activates the frame nested in the
+first returned tail and yields active index zero with payload
+$B(\mathrm{frame}_0)$. Lean composes both stages into a 16-contraction path,
+preserving the two generated history blocks and every caller argument.
+This output has payload $B(\mathrm{frame}_0)$, which is not one of the
+previously defined $\mathrm{archiveTowerStack}$ forms, and active index zero.
+Lean proves this nonmembership by leaf counts: the base frame has 13 leaves,
+the returned payload has 15, and every nonempty stack has at least 18.
+The exact second dispatch is a useful state transition, not yet a repeatable
+instruction.
 
 \end{document}

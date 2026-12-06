@@ -97,3 +97,14 @@ also exited 0 and reported `D=S`, with the zero trace taking six head steps
 and the positive trace taking three in its sampled runs. This rechecks A01's
 proved selector and bounded implementation evidence; it does not promote the
 selector to a complete counter-machine instruction.
+
+## Owner-requested opening gate recheck — 2026-12-06
+
+Recompiled the complete `A01Selector.lean` module through the pinned local
+Nix/Lean 4.33.1 and cached Mathlib environment. It exited 0. The core
+`selector_positive_trace` and `selector_zero_trace` have no axioms; the
+positive/zero tower iterator and dispatch lemmas retain `[propext]`. The full
+log `/tmp/lemora-a01-resume-2026-12-06.log` has no Lean errors, `sorryAx`, or
+`Lean.trustCompiler`. This revalidates the exact all-index selector theorem;
+the previously recorded Rust cases remain finite corroboration and do not
+turn it into a complete machine instruction.

@@ -15,6 +15,17 @@ Required for a credible universality construction: effective uniform encoding of
 
 ## Campaign ledger and queue
 
+Owner-requested opening gate (2026-12-06): A00's pinned repository heads and
+live public scope were rechecked; A01's complete Lean module was recompiled.
+Both remain verified-restricted, so execution proceeds at the current active
+package B06 rather than restarting completed A00/A01 research. B06 now proves
+two consecutive zero-boundary dispatches from the frame-zero seed: the
+16-step endpoint is active index zero with payload `B (archiveFrame 0)`, not
+one of the existing `archiveTowerStack` forms. The mixed active-zero
+recurrence remains the next target; the first 11 subsequent strict-LO redex
+depths and leaf counts are recorded, and the next task is to formalize that
+exact residual.
+
 One active mathematical package at a time (publication and audit are auxiliary lanes). Priority A = begin immediately; B = next promising independent routes; C = alternative/conditional. Read existing notes and source before starting any package. A package may split into named subpackages with dependencies and bounds. The rows below are initial hypotheses, not established results or time quotas.
 
 | ID | Priority / dependencies | Objective and first experiment | Advance / park criterion |
