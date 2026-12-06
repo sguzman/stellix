@@ -12614,6 +12614,97 @@ theorem archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state
   simpa [archiveTwoFrameCycleHistory] using
     archiveActive_positive_zero_two_frame_cycle_lo m frameLevel nextLevel suffix
 
+/-- A positive second level dispatches its active tower through the archived
+frame, reopening `archiveActive` with the two level roles exchanged. -/
+theorem archiveActive_positive_frame_payload_step_lo (k n : Nat)
+    (suffix : List Tpl) :
+    let seed := archiveFrame (n + 1)
+    let nextPayload := app (tower (k + 2)) seed
+    let generated := app (app (tower k) seed) nextPayload
+    LOSteps
+      (applyLOArguments (archiveActive (k + 1) seed) suffix)
+      (applyLOArguments (archiveActive (n + 1) nextPayload)
+        (generated :: suffix)) := by
+  dsimp only
+  let seed := archiveFrame (n + 1)
+  let nextPayload := app (tower (k + 2)) seed
+  let generated := app (app (tower k) seed) nextPayload
+  have hiterate := archiveActive_positive_iterator_suffix_lo k seed suffix
+  have hframe := archiveFrame_activate_suffix_lo (n + 1) nextPayload
+    generated suffix
+  simpa [archiveActivePositiveIteratorNext, archiveActive, archiveFrame,
+    seed, nextPayload, generated, applyLOArguments, List.append_assoc] using
+    loSteps_trans hiterate hframe
+
+/-- The positive re-entry state still uniquely encodes both levels: its
+active index stores `nextLevel`, and the tower nested in the payload stores
+`frameLevel`. -/
+theorem archiveTwoFramePositiveReentryState_injective
+    {frameLevel frameLevel' nextLevel nextLevel' : Nat}
+    (h : archiveActive (nextLevel + 1)
+          (app (tower (frameLevel + 1)) (archiveFrame (nextLevel + 1))) =
+        archiveActive (nextLevel' + 1)
+          (app (tower (frameLevel' + 1)) (archiveFrame (nextLevel' + 1)))) :
+    frameLevel = frameLevel' ∧ nextLevel = nextLevel' := by
+  obtain ⟨hactive, hpayload⟩ := archiveActive_injective h
+  have hnext : nextLevel = nextLevel' := by omega
+  have hparts := Tpl.app.inj hpayload
+  have hframe : frameLevel = frameLevel' := by
+    have hleaves := congrArg tplLeaves hparts.1
+    rw [tower_tpl_leaves, tower_tpl_leaves] at hleaves
+    omega
+  exact ⟨hframe, hnext⟩
+
+/-- From the two-frame zero handoff, one positive dispatch of the returned
+level re-enters the active-configuration grammar. The old frame level moves
+into a tower-indexed payload, while the next frame level becomes the active
+index; all cycle history, the new generated argument, and caller suffix are
+retained in order. -/
+theorem archiveActive_positive_zero_two_frame_positive_reentry_lo
+    (outerLevel frameLevel nextLevel : Nat) (hframeLevel : 0 < frameLevel)
+    (suffix : List Tpl) :
+    let seed := archiveFrame (nextLevel + 1)
+    let nextPayload := app (tower (frameLevel + 1)) seed
+    let generated := app (app (tower (frameLevel - 1)) seed) nextPayload
+    LOSteps
+      (applyLOArguments
+        (archiveActive (outerLevel + 1)
+          (archivePayload 0 frameLevel seed)) suffix)
+      (applyLOArguments
+        (archiveActive (nextLevel + 1) nextPayload)
+        (generated :: archiveTwoFrameCycleHistory outerLevel frameLevel
+          nextLevel ++ suffix)) := by
+  dsimp only
+  let seed := archiveFrame (nextLevel + 1)
+  let nextPayload := app (tower (frameLevel + 1)) seed
+  let generated := app (app (tower (frameLevel - 1)) seed) nextPayload
+  have hpred : frameLevel - 1 + 1 = frameLevel := by omega
+  have hnext : frameLevel - 1 + 2 = frameLevel + 1 := by omega
+  have hcycle := archiveActive_positive_zero_two_frame_cycle_lo
+    outerLevel frameLevel nextLevel suffix
+  have hcycle' :
+      LOSteps
+        (applyLOArguments
+          (archiveActive (outerLevel + 1)
+            (archivePayload 0 frameLevel seed)) suffix)
+        (applyLOArguments (archiveActive frameLevel seed)
+          (archiveTwoFrameCycleHistory outerLevel frameLevel nextLevel ++ suffix)) := by
+    simpa [seed, archiveTwoFrameCycleHistory] using hcycle
+  have hdispatch := archiveActive_positive_frame_payload_step_lo
+    (frameLevel - 1) nextLevel
+    (archiveTwoFrameCycleHistory outerLevel frameLevel nextLevel ++ suffix)
+  have hdispatch' :
+      LOSteps
+        (applyLOArguments (archiveActive frameLevel seed)
+          (archiveTwoFrameCycleHistory outerLevel frameLevel nextLevel ++ suffix))
+        (applyLOArguments (archiveActive (nextLevel + 1) nextPayload)
+          (generated :: archiveTwoFrameCycleHistory outerLevel frameLevel
+            nextLevel ++ suffix)) := by
+    simpa [seed, nextPayload, generated, hpred, hnext,
+      archiveActivePositiveIteratorNext, archiveFrame, archiveActive,
+      applyLOArguments, List.append_assoc] using hdispatch
+  exact loSteps_trans hcycle' hdispatch'
+
 /-- The zero-level second frame also returns to the prior frame, but its
 zero iterator retains an additional tail and event. The composed path takes
 seventeen selected LO contractions. -/
@@ -13030,6 +13121,9 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_endpoint_BP_payload_call_exact
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state
+#print axioms archiveActive_positive_frame_payload_step_lo
+#print axioms archiveTwoFramePositiveReentryState_injective
+#print axioms archiveActive_positive_zero_two_frame_positive_reentry_lo
 #print axioms archiveActive_injective
 #print axioms archiveFrame_injective
 #print axioms archiveTwoFrameCycleState_injective

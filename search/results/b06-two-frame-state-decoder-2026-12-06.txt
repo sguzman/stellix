@@ -32,3 +32,27 @@ The updated `paper/b06-archive-dispatch.tex` compiled twice in the pinned
 `pdfinfo` and extracted text confirmed the new scope statement is present.
 The generated PDF is a temporary `/tmp` build artifact; the tracked
 reproducible deliverable is the LaTeX source.
+
+## Follow-up positive re-entry result — 2026-12-06
+
+Added declarations `archiveActive_positive_frame_payload_step_lo`,
+`archiveTwoFramePositiveReentryState_injective`, and
+`archiveActive_positive_zero_two_frame_positive_reentry_lo`.
+
+Command: pinned Lean 4.33.1 through `nix develop`, using the prepared local
+Mathlib search path and cached `A01Selector.olean`. The complete
+`B06ArchiveDispatch.lean` module exited 0. All three new declarations audit to
+`[propext, Quot.sound]`; the complete output is
+`/tmp/lemora-b06-night-final-lean.log`, with no errors, `sorryAx`, or
+`Lean.trustCompiler`.
+
+For positive `frameLevel`, the previous returned state enters the active
+grammar again at active index `nextLevel+1`, carrying the old frame level in
+the tower index of its payload. The newly generated term precedes the
+existing six history entries and caller suffix. Equality of resulting states
+recovers both level values. The zero branch and any recurrent machine
+interpretation remain unproved. The campaign is paused; Frontier15 remains
+closed.
+The updated manuscript compiled in the pinned `.#paper` shell to 10 pages;
+`pdfinfo` confirmed the page count and the LaTeX log contained no warnings or
+errors: `/tmp/lemora-b06-night-paper.log`.

@@ -542,6 +542,15 @@ of both stored levels. This gives an exact decoder for this handoff endpoint;
 it does not establish that a subsequent dispatch remains in the same grammar
 or implements a recurring instruction.
 
+On the positive returned-frame branch, one more selected dispatch is also
+formalized. If $frameLevel>0$, the state re-enters the active grammar at
+$nextLevel+1$, with the former frame level stored as the tower index of the
+new payload. The generated argument is prepended to the six prior history
+terms and the caller suffix, both of which remain ordered. The returned
+syntax again determines both level parameters. This is a conditional
+two-transition path only: the zero branch and closure under further
+transitions remain open.
+
 \section{An arbitrary-tag call grammar}
 
 The strict call parser above required the first spine argument to be the

@@ -1448,3 +1448,24 @@ It does not prove the next LO transition stays in this representation, nor
 that either decoded level controls a reusable instruction. Next prove or
 refute closure of this named configuration after a second dispatch, retaining
 the exact history list and arbitrary suffix.
+
+## Positive re-entry after the two-frame handoff — 2026-12-06
+
+The positive returned-frame branch now has an exact next transition. For
+`frameLevel > 0`, the decoder endpoint
+`archiveActive frameLevel (archiveFrame (nextLevel + 1))` takes one positive
+frame dispatch and reaches
+`archiveActive (nextLevel + 1)
+(tower (frameLevel + 1) (archiveFrame (nextLevel + 1)))`. Its generated
+argument is prepended to the prior six-entry cycle history; that history and
+the arbitrary caller suffix remain intact and ordered. The output syntax
+uniquely determines both `frameLevel` and `nextLevel` by
+`archiveTwoFramePositiveReentryState_injective`.
+
+Pinned local Lean 4.33.1 full-module compilation exited 0. The helper,
+injectivity lemma and composed transition audit to `[propext, Quot.sound]`;
+the log is `/tmp/lemora-b06-night-final-lean.log`, with no errors, `sorryAx`,
+or `Lean.trustCompiler`. This establishes a second selected transition only
+under the positive-level premise. It says nothing about the zero branch or a
+recurrent instruction, and is not a universality result. The campaign is
+paused at the owner's request; no Frontier15 work was performed.

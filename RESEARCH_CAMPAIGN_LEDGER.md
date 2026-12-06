@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 positive re-entry after two-frame handoff — 2026-12-06 UTC
+
+Formalized the next selected-LO transition from the decoded two-frame state
+under the explicit premise `0 < frameLevel`. It re-enters `archiveActive` at
+`nextLevel+1`, with the old frame level encoded as a tower-indexed payload;
+the generated argument, existing cycle history, and arbitrary caller suffix
+are preserved in order. The endpoint decoder recovers both levels from syntax.
+Full local pinned Lean 4.33.1 compilation exited 0; all three declarations
+audit to `[propext, Quot.sound]`. Evidence:
+`search/results/b06-two-frame-state-decoder-2026-12-06.txt` and
+`/tmp/lemora-b06-night-final-lean.log`. No matching official contribution
+target or lease was checked or pursued for this internal result. The research
+campaign is paused at the owner's request. Next on resume: analyze the zero
+branch and whether the positive payload growth closes under a reusable state
+grammar. No machine simulation or universality claim follows.
+
 ### B06 two-frame handoff state decoder — 2026-12-06 UTC
 
 Named the six generated entries in the two-frame zero-payload handoff as
