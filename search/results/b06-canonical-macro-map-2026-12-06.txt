@@ -39,3 +39,9 @@ each constituent pass now has an explicit canonical map. The corrected
 manuscript compiled in the pinned `.#paper` shell to a 10-page PDF at
 `/tmp/lemora-b06-canonical-macro-paper/b06-archive-dispatch.pdf`; the LaTeX
 log has no warnings. Frontier15 remains closed.
+
+Follow-up, later the same day: the existential multi-pass prefix has since
+been replaced by the named aggregate function
+`b06Step234Frame_iterated_generated_prefix`. See
+`b06-iterated-canonical-map-2026-12-06.txt` for the exact recurrence and
+verified length formula.

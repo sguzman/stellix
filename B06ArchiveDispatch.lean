@@ -9793,10 +9793,26 @@ theorem b06Step234Frame_depth_raise_generated_prefix_length (depth : Nat) :
   simp at hLength
   omega
 
+def b06Step234Frame_iterated_generated_prefix : Nat → List Tpl
+  | 0 => []
+  | iterations + 1 =>
+      b06Step234Frame_depth_raise_generated_prefix (2 * iterations) ++
+        b06Step234Frame_iterated_generated_prefix iterations
+
+theorem b06Step234Frame_iterated_generated_prefix_length (iterations : Nat) :
+    (b06Step234Frame_iterated_generated_prefix iterations).length =
+      6 * iterations ^ 2 + 35 * iterations := by
+  induction iterations with
+  | zero => simp [b06Step234Frame_iterated_generated_prefix]
+  | succ iterations ih =>
+      simp [b06Step234Frame_iterated_generated_prefix,
+        b06Step234Frame_depth_raise_generated_prefix_length, ih]
+      ring
+
 /-- Iterating the depth-raising macro gives a single finite S term whose
 predetermined LO orbit has arbitrarily long exact prefixes. After `k` passes
-the depth is `2*k` and the contraction count is `12*k^2+82*k`; each pass uses
-its canonical generated history prefix. -/
+the depth is `2*k` and the contraction count is `12*k^2+82*k`; the generated
+history prefix is the explicit fold of the canonical per-pass maps. -/
 theorem b06Step234Frame_iterated_depth_raise
     (history : List Tpl) (iterations : Nat) :
     ∃ historyNext,
@@ -9805,9 +9821,8 @@ theorem b06Step234Frame_iterated_depth_raise
         (b06Step234Frame (2 * iterations) historyNext) ∧
       historyNext.length = history.length +
         (6 * iterations ^ 2 + 35 * iterations) ∧
-      ∃ generatedPrefix : List Tpl,
-        historyNext = generatedPrefix ++ history ∧
-          generatedPrefix.length = 6 * iterations ^ 2 + 35 * iterations := by
+      historyNext =
+        b06Step234Frame_iterated_generated_prefix iterations ++ history := by
   induction iterations with
   | zero =>
       refine ⟨history, ?_, ?_, ?_⟩
@@ -9815,7 +9830,7 @@ theorem b06Step234Frame_iterated_depth_raise
           (b06Step234Frame 0 history)
         exact LOStepsExact.refl _
       · simp
-      · refine ⟨[], ?_, ?_⟩ <;> simp
+      · simp [b06Step234Frame_iterated_generated_prefix]
   | succ iterations ih =>
       obtain ⟨historyMid, hPrefix⟩ := ih
       obtain ⟨historyNext, hCycle⟩ :=
@@ -9829,16 +9844,15 @@ theorem b06Step234Frame_iterated_depth_raise
                 (12 * iterations + 41) := by rw [hPrefix.2.1]; ring
           _ = history.length +
                 (6 * (iterations + 1) ^ 2 + 35 * (iterations + 1)) := by ring
-      · obtain ⟨prefixMid, hMidSuffix, hMidLength⟩ := hPrefix.2.2
-        let prefixCycle := b06Step234Frame_depth_raise_generated_prefix (2 * iterations)
-        have hCycleSuffix : historyNext = prefixCycle ++ historyMid := hCycle.2.2
-        have hCycleLength : prefixCycle.length = 6 * (2 * iterations) + 41 := by
-          exact b06Step234Frame_depth_raise_generated_prefix_length (2 * iterations)
-        refine ⟨prefixCycle ++ prefixMid, ?_, ?_⟩
-        · rw [hCycleSuffix, hMidSuffix]
-          simp [List.append_assoc]
-        · simp [hCycleLength, hMidLength, Nat.mul_succ, Nat.pow_succ]
-          ring
+      · calc
+          historyNext =
+              b06Step234Frame_depth_raise_generated_prefix (2 * iterations) ++
+                historyMid := hCycle.2.2
+          _ = b06Step234Frame_depth_raise_generated_prefix (2 * iterations) ++
+                (b06Step234Frame_iterated_generated_prefix iterations ++ history) := by
+            rw [hPrefix.2.2]
+          _ = b06Step234Frame_iterated_generated_prefix (iterations + 1) ++ history := by
+            simp [b06Step234Frame_iterated_generated_prefix, List.append_assoc]
 
 /-- The output tree in the wrapped-payload case is syntactically a new B06
 call state, before making any reduction claim. -/
@@ -10225,6 +10239,7 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06NestedTaggedDispatch_step278_to_step234_generated_prefix_length
 #print axioms b06Step234Frame_depth_raise
 #print axioms b06Step234Frame_depth_raise_generated_prefix_length
+#print axioms b06Step234Frame_iterated_generated_prefix_length
 #print axioms b06Step234Frame_iterated_depth_raise
 #print axioms b06CellLadderRunData_history_length
 #print axioms b06BqCellLadderRunData_history_length

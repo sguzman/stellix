@@ -1,0 +1,41 @@
+B06 exact canonical history map for every finite iteration
+Date: 2026-12-06 UTC
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+For one pass at depth `n`, let
+`P_n = b06Step234Frame_depth_raise_generated_prefix n`. The recursive
+aggregate map is now named:
+
+    Q_0 = []
+    Q_(k+1) = P_(2*k) ++ Q_k
+
+Lean proves that `b06Step234Frame_iterated_depth_raise` returns exactly
+`Q_k ++ history` after `12*k^2+82*k` strict-leftmost contractions, with depth
+`2*k`. A separate length theorem proves
+`Q_k.length = 6*k^2+35*k`. Thus every macro-boundary history update is
+explicit and independent of the initial archive contents.
+
+Pinned local Lean 4.33.1 verification command:
+
+    nix develop .#default -c bash -c 'cd /home/sguzman/Code/Math/lemora/.workspace/formal-conjectures && lake_path="$(lake env printenv LEAN_PATH)" && cd /home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o A01Selector.olean A01Selector.lean && LEAN_PATH="/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator:/home/sguzman/Code/Math/lemora/.workspace:$lake_path" elan run leanprover/lean4:v4.33.1 lean -o B06ArchiveDispatch.olean B06ArchiveDispatch.lean > /tmp/lemora-b06-iterated-canonical-map-lean.log 2>&1'
+
+Exit status: 0. The full module reached its final axiom-print statements. The
+iterated map and aggregate-prefix length theorem audit to
+`[propext, Quot.sound]`. The full log has no `error:`, `sorryAx`, or
+`Lean.trustCompiler`.
+
+The updated manuscript source compiled in the pinned `.#paper` shell to a
+10-page PDF at
+`/tmp/lemora-b06-canonical-macro-paper/b06-archive-dispatch.pdf`. Its LaTeX
+log has no warnings.
+
+Scoped interpretation: at macro boundaries, B06 changes depth by the fixed
+rule `n -> n+2` and prepends the fixed depth-dependent prefix `P_n`. It never
+updates an instruction state encoded only in the old history, since that old
+history is returned unchanged and does not affect `P_n`. This obstructs this
+specific archive-as-state architecture. It does not show that a different
+part of an S term cannot carry state, that no intermediate observation can
+depend on the history, or that pure S is non-universal. The next step is to
+retain this negative evidence and pursue a distinct payload family. Frontier15
+remains closed.

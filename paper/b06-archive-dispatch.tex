@@ -1323,11 +1323,17 @@ and returned argument come from the empty-history run, and the entire route
 prefix has length $3n+25$ before the original history. The complete
 depth-raising pass now has the same property: for each depth $n$, its history
 update is an explicit canonical prefix of length $6n+41$ followed by the
-unchanged caller history. The iterated theorem composes these per-pass maps
-and still states the total generated prefix existentially, with length
-$6k^2+35k$. Thus the complete one-pass update is independent of old archive
-contents, while a named closed form for the aggregate $k$-pass prefix has not
-been introduced. No stored archive entry is shown to select a branch; this is
-not a counter-machine simulation, halting observer, or universality proof.
+unchanged caller history. The iterated theorem now names the aggregate map
+$Q_0=[]$ and $Q_{k+1}=P_{2k}\mathbin{+\!\!+}Q_k$, where $P_n$ is the one-pass prefix. Lean
+proves the exact output history $Q_k$ followed by the original $H$, and
+$|Q_k|=6k^2+35k$. Thus the complete macro-boundary history update is
+independent of old archive contents. In this B06 architecture, the history
+cannot hold an instruction state that the macro updates: every pass preserves
+it verbatim and prepends a depth-determined prefix. This is a scoped barrier
+for the archive-as-state design, not an impossibility result for other parts
+of an S term or for pure-S universality. We have not proved that every
+intermediate observation is history-independent, nor that a stored entry
+selects a branch. This is not a counter-machine simulation, halting observer,
+or universality proof.
 
 \end{document}

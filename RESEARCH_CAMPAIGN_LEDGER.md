@@ -1,6 +1,29 @@
 # Research campaign ledger — initialized 2026-12-01
 
-### B06 canonical full-pass history map — 2026-12-06 UTC
+### B06 exact aggregate history map — 2026-12-06 UTC
+
+The iterated theorem now exposes a named aggregate prefix `Q_k`, defined by
+`Q_0=[]` and `Q_(k+1)=P_(2k) ++ Q_k`, where `P_n` is the canonical one-pass
+prefix. Lean proves the exact endpoint history is `Q_k ++ H` and proves
+`|Q_k|=6*k^2+35*k`. The complete B06 depth/history update at every macro
+boundary is now explicit, not existential.
+
+Pinned local Lean 4.33.1 full-module verification passed. The aggregate map,
+length theorem, and iterated theorem audit `[propext, Quot.sound]`; no errors,
+`sorryAx`, or `Lean.trustCompiler`. The updated ten-page manuscript compiled
+with no LaTeX warnings. Evidence:
+`search/results/b06-iterated-canonical-map-2026-12-06.txt`.
+
+This is a family-specific obstruction to encoding mutable instruction state
+solely in the B06 history: each macro boundary preserves `H` and prepends a
+depth-determined list independent of `H`. It does not rule out computations
+using other term components or establish any global impossibility for pure S.
+Dispatch owner: local Codex. No exact LTS target or lease exists for this
+internal result; no external submission. Next: retain this obstruction and
+probe a different payload family with state in the active term. Frontier15
+remains closed; checkpoint commit pending.
+
+### B06 canonical one-pass history map — 2026-12-06 UTC
 
 `b06Step234Frame_depth_raise` now proves the exact canonical update
 `historyNext = b06Step234Frame_depth_raise_generated_prefix depth ++ history`
@@ -18,8 +41,8 @@ iterated theorem audits are `[propext, Quot.sound]`; no errors, `sorryAx`, or
 
 This establishes append-only history updates independent of previous archive
 contents, but no archive-dependent read or branch, machine simulation, or
-universality. The total multi-pass prefix is still existentially packaged,
-while each one-pass map is explicit. Dispatch owner: local Codex; artifact
+universality. The later aggregate-map result above removes the existential
+prefix from the finite iteration theorem. Dispatch owner: local Codex; artifact
 `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`. No exact Left to Solve
 target or lease is identified, so no external submission is authorized or
 attempted. Next: test archive observation and return behavior in this family,
