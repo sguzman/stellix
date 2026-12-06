@@ -7611,6 +7611,36 @@ theorem b06CellLadderRunData_appends_history (q base tailCell : Tpl)
           argumentNext, e₁, e₂, e₃, historyNext, List.append_assoc] using hRun
       · simp [hLen, Nat.mul_succ]
 
+/-- With its starting argument fixed, the cell ladder generates the same
+archive prefix for every caller history. The old suffix is carried but never
+consulted by this recursive update. -/
+theorem b06CellLadderRunData_prefix_independent (q base tailCell : Tpl)
+    (depth : Nat) (argument : Tpl) (history₁ history₂ : List Tpl) :
+    ∃ archivedPrefix : List Tpl,
+      (b06CellLadderRunData q base tailCell depth argument history₁).2 =
+        archivedPrefix ++ history₁ ∧
+      (b06CellLadderRunData q base tailCell depth argument history₂).2 =
+        archivedPrefix ++ history₂ ∧ archivedPrefix.length = 3 * depth := by
+  induction depth generalizing argument history₁ history₂ with
+  | zero => exact ⟨[], by simp [b06CellLadderRunData], by simp [b06CellLadderRunData], by simp⟩
+  | succ depth ih =>
+      let tail := app (app s (app B q)) tailCell
+      let continuation := app (b06CellNest q (depth + 1) base) tail
+      let continuationNext := app (b06CellNest q depth base) tail
+      let argumentNext := app tailCell continuationNext
+      let e₁ := app (app q tail) continuationNext
+      let e₃ := app (app q continuation) argument
+      let historyNext₁ := e₁ :: argument :: e₃ :: history₁
+      let historyNext₂ := e₁ :: argument :: e₃ :: history₂
+      obtain ⟨archivedPrefix, hRun₁, hRun₂, hLen⟩ :=
+        ih argumentNext historyNext₁ historyNext₂
+      refine ⟨archivedPrefix ++ [e₁, argument, e₃], ?_, ?_, ?_⟩
+      · simpa [b06CellLadderRunData, tail, continuation, continuationNext,
+          argumentNext, e₁, e₃, historyNext₁, List.append_assoc] using hRun₁
+      · simpa [b06CellLadderRunData, tail, continuation, continuationNext,
+          argumentNext, e₁, e₃, historyNext₂, List.append_assoc] using hRun₂
+      · simp [hLen, Nat.mul_succ]
+
 /-- Peeling an arbitrary finite nest of `S (B q)` cells takes exactly six
 strict-LO contractions per layer. The active tag/payload convention returns
 to `(S,q)` at every layer; the recursive data function records the exact
@@ -8172,6 +8202,34 @@ theorem b06BqCellLadderRunData_appends_history (q cell base : Tpl)
       refine ⟨archivedPrefix ++ [e₁, e₂, e₃], ?_, ?_⟩
       · simpa [b06BqCellLadderRunData, tailCell, continuation,
           argumentNext, e₁, e₂, e₃, historyNext, List.append_assoc] using hRun
+      · simp [hLen, Nat.mul_succ]
+
+/-- With its starting argument fixed, the Bq-cell ladder generates the same
+archive prefix for every caller history. -/
+theorem b06BqCellLadderRunData_prefix_independent (q cell base : Tpl)
+    (depth : Nat) (argument : Tpl) (history₁ history₂ : List Tpl) :
+    ∃ archivedPrefix : List Tpl,
+      (b06BqCellLadderRunData q cell base depth argument history₁).2 =
+        archivedPrefix ++ history₁ ∧
+      (b06BqCellLadderRunData q cell base depth argument history₂).2 =
+        archivedPrefix ++ history₂ ∧ archivedPrefix.length = 3 * depth := by
+  induction depth generalizing argument history₁ history₂ with
+  | zero => exact ⟨[], by simp [b06BqCellLadderRunData], by simp [b06BqCellLadderRunData], by simp⟩
+  | succ depth ih =>
+      let tailCell := app (app s (app B q)) cell
+      let continuation := app (b06CellNest q (depth + 1) base) tailCell
+      let argumentNext := app cell continuation
+      let e₁ := app (app q continuation) argumentNext
+      let e₂ := app (app q tailCell) continuation
+      let historyNext₁ := e₁ :: e₂ :: argument :: history₁
+      let historyNext₂ := e₁ :: e₂ :: argument :: history₂
+      obtain ⟨archivedPrefix, hRun₁, hRun₂, hLen⟩ :=
+        ih argumentNext historyNext₁ historyNext₂
+      refine ⟨archivedPrefix ++ [e₁, e₂, argument], ?_, ?_, ?_⟩
+      · simpa [b06BqCellLadderRunData, tailCell, continuation,
+          argumentNext, e₁, e₂, historyNext₁, List.append_assoc] using hRun₁
+      · simpa [b06BqCellLadderRunData, tailCell, continuation,
+          argumentNext, e₁, e₂, historyNext₂, List.append_assoc] using hRun₂
       · simp [hLen, Nat.mul_succ]
 
 /-- Any finite stored `S(Bq)` nest in the Bq payload can be peeled with six
@@ -9924,6 +9982,8 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06BqCellLadderRunData_history_length
 #print axioms b06CellLadderRunData_appends_history
 #print axioms b06BqCellLadderRunData_appends_history
+#print axioms b06CellLadderRunData_prefix_independent
+#print axioms b06BqCellLadderRunData_prefix_independent
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

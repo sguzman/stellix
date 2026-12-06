@@ -1,0 +1,28 @@
+B06 ladder history-parametricity
+Date: 2026-12-05
+
+Artifact: `../B06ArchiveDispatch.lean`.
+
+The declarations `b06CellLadderRunData_prefix_independent` and
+`b06BqCellLadderRunData_prefix_independent` prove the same structural fact
+for the two recursive stored-cell ladder recorders. Fix the initial argument
+and depth, and give the recorder any two caller histories. There is one common
+generated prefix such that each output history equals that prefix followed by
+its own input history. The proofs induct on the ladder depth and audit
+`[propext]`.
+
+The pinned Lean 4.33.1 full-module check exited 0. Log:
+`/tmp/lemora-b06-prefix-independence-lean.log`. No `sorryAx`, `admit`,
+`Lean.ofReduceBool`, or `Lean.trustCompiler` appears. The theorem's
+parameterization holds the ladder starting argument fixed; it does not claim
+that the whole surrounding B06 macro never examines a previous history entry.
+Next compose the common-prefix invariant through the finite macro routes, or
+find the first route stage where a prior history value affects a generated
+term. Then test whether any such read leads back to the depth-raising frame.
+This is not a machine simulation or universality result. No Frontier15
+enumeration.
+
+The manuscript source `paper/b06-archive-dispatch.tex` compiled in the pinned
+`.#paper` shell with `pdflatex -halt-on-error -interaction=nonstopmode` to a
+ten-page, 273,109-byte PDF under `/tmp/lemora-b06-append-only-paper`.
+The LaTeX log has no overfull/underfull box warnings.

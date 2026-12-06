@@ -1310,7 +1310,11 @@ of the returned history, preceded by a generated prefix of exactly
 $6k^2+35k$ terms. At one pass this prefix has length $6n+41$; at the
 step-278 composition it has length $3n+25$. Hence this macro grows an archive
 without rewriting prior entries. It does not yet show that a stored entry is
-read to select a returning branch. This is not a counter-machine simulation,
+read to select a returning branch. The recursive cell-ladder recorders have a
+stronger local property: at fixed depth and starting argument, their generated
+prefix is identical for any two caller histories. This proves history
+independence for those ladder updates only, not for every surrounding route
+or for a complete machine. This is not a counter-machine simulation,
 halting observer, or universality proof.
 
 \end{document}
