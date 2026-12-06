@@ -1,0 +1,50 @@
+B06 queue-cycle correspondence for the nested-B history block
+Date: 2026-12-06 UTC
+
+Formal statements
+=================
+`archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock` proves for
+every `m`:
+
+    archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m.
+
+`archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory` specializes the
+already proved queue-cycle reduction to this history block. It takes exactly
+
+    8*m + 18 = 8*(m+1) + 10
+
+strict-LO contractions and retains any caller suffix. The theorem's source
+and destination are the queue dispatch states, with payload `x=B^(m+1)frame0`
+and its successor, rather than the active archive configurations.
+
+Why the lists agree
+===================
+Set `base=archiveFrame 0`, `q=B^m base`, `x=B q`, `y=T1 x`, and `a=B x`.
+The queue cycle's terminal base cell is `base a y`, the candidate relay
+`r_0`. Its head records `[y,z,qCell,g]` give the candidate seed and `j=0`
+history triplet. `archiveQueueBaseCellHistory` then records levels
+`B^j base a y` for `j=1..m+1`, exactly the remaining candidate triplets.
+The helper `archiveQueueBaseCellHistory_eq_flatMap` establishes this list
+recurrence by induction.
+
+Verification
+============
+Pinned command:
+
+    bash scripts/check-lean.sh A01Selector B06ArchiveDispatch
+
+Exit status: 0. Both new declarations audit to
+`[propext, Classical.choice, Quot.sound]`. No `sorryAx`, `Lean.ofReduceBool`,
+or `trustCompiler` appeared. Existing unrelated linter warnings remain in the
+large B06 source. Full output is the ignored worktree file
+`.stellix/lean/B06ArchiveDispatch.log`.
+
+Interpretation and next step
+============================
+The cost and history formulas in the active-state conjecture already occur
+together in a formally proved neighboring queue macro. This suggests a route
+to transfer, but it does not supply one. The queue macro's outer
+configurations differ from `archiveActive 0 (B^(m+1) frame0)` and
+`archiveActive 0 (B^(m+2) frame0)`. Derive and verify a strict-LO bridge between
+the families, or isolate the first failed correspondence. Until then, the
+indexed active transition remains open.

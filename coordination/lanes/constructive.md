@@ -70,3 +70,22 @@
   for arbitrary `n>=2` (or find a counterexample); then test whether any
   decoded state in the family admits a controllable update. Do not promote
   the bounded formulas to an infinite-orbit or computation claim.
+
+## Queue-cycle transfer lead — 2026-12-06
+
+- Proved in `B06ArchiveDispatch.lean` that
+  `archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m`.
+  A second corollary specializes the existing queue-cycle proof to the same
+  exact cost `8m+18 = 8(m+1)+10` and emits that candidate block with arbitrary
+  caller history.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0.
+  The new identity and corollary audit to
+  `[propext, Classical.choice, Quot.sound]`; the log has no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler`.
+- This is not the requested active transition: the queue theorem begins and
+  ends in `S S` queue dispatch configurations. No LO bridge has yet been
+  proved from those states to the active archive family. The next step is to
+  derive such a bridge from the exact active-state residual or isolate the
+  first mismatch with a counterexample.
+- Details and explicit term correspondence are in the final section of
+  `problems/wolfram-s-combinator/B06_ARCHIVE_DISPATCH.md`.

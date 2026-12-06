@@ -1641,3 +1641,28 @@ history entries. These exact counts do not establish the indexed transition
 or history recurrence for `n>=2`; that remains the next proof obligation.
 The local pinned compile and axiom outputs are in
 `/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
+
+## Queue-cycle correspondence — 2026-12-06
+
+Lean now proves
+`archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m`.
+The matching terms are direct: with `base=archiveFrame 0`, `q=B^m base`,
+`x=B q`, and `y=T1 x`, the queue macro's base cell `base (B x) y` is `r_0`;
+its three-record countdown for levels `1..m+1` is exactly the candidate
+history entries `j=1..m+1`, while its leading `[y,z,qCell,g]` is the seed and
+the `j=0` triplet. Thus the existing queue-cycle path theorem at `i=0,m`
+proves the same exact duration `8m+18 = 8(m+1)+10` and emits `P_(m+1)`.
+
+The specialized theorem
+`archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory` states that exact
+queue-configuration transition with `P_(m+1)` plus any caller suffix. Its
+source and destination are the queue dispatch configurations, not
+`archiveActive 0 (B^(m+1) frame0)` and
+`archiveActive 0 (B^(m+2) frame0)`. Therefore this identifies and formalizes
+the target cost/history pair in a proved neighboring macro but does not
+transfer the active-state transition. The next task is to derive a valid LO
+bridge between those state families, or prove that no such bridge occurs on
+this route. Fresh pinned Lean 4.33.1 verification exits 0; the new identity
+and corollary audit to `[propext, Classical.choice, Quot.sound]`, with no
+forbidden axioms. Full log: `.stellix/lean/B06ArchiveDispatch.log` in the
+constructive worktree.

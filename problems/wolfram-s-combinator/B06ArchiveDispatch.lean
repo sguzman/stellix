@@ -1811,6 +1811,62 @@ def archiveQueueTowerPairCycleBlock (i m : Nat) : List Tpl :=
   terminalRuntimeCellHistory i x ++
     ([y, z, qCell, g] ++ archiveQueueBaseCellHistory q x y base (m + 1))
 
+private theorem archiveQueueBaseCellHistory_eq_flatMap (q x y base : Tpl)
+    (k : Nat) :
+    archiveQueueBaseCellHistory q x y base k =
+      (List.range k).flatMap (fun j =>
+        let cell := app (app (bIter (j + 1) base) (app B x)) y
+        let z := app (app (tower 0) x) cell
+        [z, app (app q cell) z, app (app x y) cell]) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+      simp [archiveQueueBaseCellHistory, ih, List.range_succ,
+        List.flatMap_append, List.flatMap_singleton]
+
+/-- The empirically observed B-power history block is exactly the
+corresponding arbitrary-base queue-cycle block at `i=0,m=n-1`. This identifies
+the output recurrence with an already proved local queue macro; it does not
+yet identify the active-state transition's source with that macro's source. -/
+theorem archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock
+    (m : Nat) :
+    archiveBPowerHistoryBlock (m + 1) =
+      archiveQueueTowerPairCycleBlock 0 m := by
+  let base := archiveFrame 0
+  let q := bIter m base
+  let x := app B q
+  let y := app (tower 1) x
+  let a := app B x
+  let cell := app (app base a) y
+  let z := app (app (tower 0) x) cell
+  let qCell := app (app q cell) z
+  let g := app (app x y) cell
+  have hEntry (j : Nat) :
+      archiveBPowerHistoryEntry (m + 1) j =
+        let relay := app (app (bIter j base) a) y
+        let generated := app (app (tower 0) x) relay
+        [generated, app (app q relay) generated, app (app x y) relay] := by
+    cases j <;>
+      simp [archiveBPowerHistoryEntry, archiveBPowerHistoryRelay,
+        archiveFrame, base, q, x, y, a, bIter, B, tower,
+        Nat.add_sub_cancel, Nat.succ_sub_one]
+  have hEntries :
+      (List.range (m + 2)).flatMap (archiveBPowerHistoryEntry (m + 1)) =
+        [z, qCell, g] ++ archiveQueueBaseCellHistory q x y base (m + 1) := by
+    rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
+    rw [hEntry 0]
+    simp only [List.flatMap_singleton, List.flatMap_append]
+    simp_rw [hEntry]
+    rw [archiveQueueBaseCellHistory_eq_flatMap]
+    rfl
+  simp [archiveBPowerHistoryBlock, archiveQueueTowerPairCycleBlock,
+    archiveQueueBaseCellHistory, archiveBPowerHistoryEntry,
+    archiveBPowerHistoryRelay, archiveQueueBaseCellHistory_eq_flatMap,
+    archiveFrame, base, q, x, y, a, cell, terminalRuntimeCellHistory,
+    z, qCell, g, bIter, B, tower, hEntries]
+
+#print axioms archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock
+
 /-- Across `n` repeated cycles the most recently generated history is at the
 front of the retained suffix. -/
 def archiveQueueTowerPairCycleHistory (i m : Nat) : Nat → List Tpl
@@ -1960,6 +2016,32 @@ theorem archiveQueue_tower_pair_cycle_lo_exact (i m : Nat)
     List.append_assoc] using h
 
 #print axioms archiveQueue_tower_pair_cycle_lo_exact
+
+/-- The queue-cycle macro has exactly the candidate B-power duration and
+history block. Its endpoints remain queue states; an additional bridge is
+needed to derive the active-archive transition. -/
+theorem archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory (m : Nat)
+    (suffix : List Tpl) :
+    let base := archiveFrame 0
+    let q := bIter m base
+    let x := app B q
+    let y := app (tower 1) x
+    let a := app B x
+    let startCell := archiveQueueCanonicalCell q
+    let nextCell := archiveQueueCanonicalCell (app B q)
+    LOStepsExact (8 * (m + 1) + 10)
+      (applyLOArguments (app (app (app s s) x) y) (startCell :: suffix))
+      (applyLOArguments (app (app (app s s) a) (app (tower 1) a))
+        (nextCell :: archiveBPowerHistoryBlock (m + 1) ++ suffix)) := by
+  dsimp
+  have h := archiveQueue_tower_pair_cycle_lo_exact 0 m suffix
+  have hcount : 8 * m + 18 = 8 * (m + 1) + 10 := by omega
+  rw [hcount] at h
+  rw [← archiveBPowerHistoryBlock_eq_archiveQueueTowerPairCycleBlock m] at h
+  simpa [archiveQueueCanonicalCell, archiveFrame, bIter, B, applyLOArguments,
+    List.append_assoc] using h
+
+#print axioms archiveQueue_tower_pair_cycle_lo_exact_BPowerHistory
 
 /-- Repeat the B-depth-incrementing native cycle any finite number of times.
 The control reaches `B^(m+n) (S T_i T_1)` and the complete retained history
