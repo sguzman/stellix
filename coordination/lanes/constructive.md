@@ -1,3 +1,72 @@
 # Constructive lane
 
-Not started. Initial C-B06-01. Agent records baseline on launch.
+# Constructive lane — C-B06-01
+
+## Initial baseline — 2026-12-06
+
+- Worktree: `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`
+- Branch: `agent/constructive`; starting commit and cached `origin/main`:
+  `8afe2b73e8777bc67ab1fc1080b0139d8b639944`.
+- Origin: `https://github.com/sguzman/stellix` (fetch/push). No network
+  refresh was attempted; the checkout is at its cached `origin/main`.
+- Migration receipt is present and records source commit
+  `c2c1347a4e48f2b2ec927b996bb862bfc9762360` and verified research tree
+  `b7b99384fb1f586b6c623eb526b2bbd6134540d1` (318 files).
+- Pinned environment strings: Lean `leanprover/lean4:v4.33.1`; flake
+  nixpkgs revision `0dc498bfe49baeb18b0f9891e800b53bb2603193`.
+- Reused cache link: `/home/sguzman/Code/Math/lemora/.workspace`, containing
+  `formal-conjectures` and `elan`. `scripts/start-agent.sh constructive`
+  linked it successfully without network use.
+- Bootstrap attempted: `bash scripts/agent-bootstrap.sh constructive`.
+  **Blocked before Lean smoke:** `flock: cannot open lock file
+  /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock: Read-only file
+  system`. The shared cache is outside the writable workspace, so its required
+  serialization lock cannot be created here.
+- Rust smoke attempted offline:
+  `nix develop --offline .#search -c cargo test --locked --release --lib
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml`.
+  **Blocked:** Nix could not connect to `/nix/var/nix/daemon-socket/socket`.
+- Required module audit attempted:
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`.
+  **Blocked at the same shared-cache lock**, before compilation or axiom output.
+- Gate status: pinned local smoke checks and fresh Lean axiom audit are
+  unverified. No mathematical work started pending those checks.
+- Assigned scope remains C-B06-01: prove the indexed strict-LO transition
+  `archiveActive 0 (B^n (archiveFrame 0))` to the next depth for `n >= 2`,
+  with exact `8n+10` contraction count and `3n+4` history increment, or find
+  an exact counterexample. Then test controllable state update, not just
+  stack growth. The inherited formulas are candidates, not a new result.
+
+## Resumed verification and research — 2026-12-06
+
+- Resumed the existing worktree; no new worktree created. Bootstrap retried
+  with approved host execution because the shared cache lock is outside the
+  writable sandbox. `bash scripts/agent-bootstrap.sh constructive` passed:
+  Mathlib smoke succeeded and Rust library tests reported 114 passed, 0
+  failed, 12 ignored. The smoke theorem reports `[propext]` only; Rust retains
+  the existing `unused n` warning.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed
+  with exit 0 under the pinned Lean 4.33.1 shell. The targeted prior module
+  proofs compiled; inspected B06 declarations use the documented
+  `[propext, Quot.sound]` dependencies, with no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler` reported. Full output is in the
+  ignored worktree log `.stellix/lean/B06ArchiveDispatch.log`.
+- Fetched `origin/main` and fast-forwarded this lane from `8afe2b7` to
+  `41df0a9`; the remote update only added the local-first verification policy.
+- Extended `b06_archive_dispatch.rs`'s focused zero-frame probe from 600 to
+  700 contractions and raised its exact checkpoint scan from depth 11 to 12.
+  Pinned command:
+  `nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only`
+- Exact assertions passed at depth 12: `B^12(frame0)` was recognized at
+  step 654 with 249 trailing history entries. The transitions 2→12 all
+  retained the complete prior suffix and emitted the candidate block
+  `archiveBPowerHistoryBlock n` of length `3n+4`; step counts match
+  `4n^2+6n+6` through this point. The run continued to step 700 with 42,940
+  leaves, no leaf guard, all redex addresses on the left spine, and the
+  marker retained once. This is bounded corroboration only; the indexed Lean
+  transition remains unproved.
+- New evidence dossier: `problems/wolfram-s-combinator/search/results/b06-nested-bpower-depth12-2026-12-06.txt`.
+- Next: prove the strict-LO indexed transition and exact `P_n` history update
+  for arbitrary `n>=2` (or find a counterexample); then test whether any
+  decoded state in the family admits a controllable update. Do not promote
+  the bounded formulas to an infinite-orbit or computation claim.

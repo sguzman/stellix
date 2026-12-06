@@ -5057,7 +5057,7 @@ fn archive_zero_frame_self_probe() {
         let mut snapshots = Vec::new();
         let mut previous_nested_checkpoint: Option<(usize, Vec<Expr>)> = None;
         let mut leaf_guard_stopped = false;
-        let step_cap = if frame_level == 0 { 600 } else { 80 };
+        let step_cap = if frame_level == 0 { 700 } else { 80 };
         for _ in 0..step_cap {
             let Some((next, address)) = lo_step_with_address(&current) else {
                 break;
@@ -5342,7 +5342,7 @@ fn archive_zero_frame_self_probe() {
                     .cloned()
                     .collect::<Vec<_>>();
                 let mut payload_power = archive_frame(0);
-                for power in 1..=11 {
+                for power in 1..=12 {
                     payload_power = app(b(), payload_power);
                     let target = archive_active(0, payload_power.clone());
                     let target_prefix = spine_arguments(&target)

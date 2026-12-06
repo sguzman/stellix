@@ -1,0 +1,46 @@
+B06 nested-B active checkpoints through depth 12
+Date: 2026-12-06 UTC
+
+Scope
+=====
+This is a bounded extension of the existing zero-frame Rust replay. It checks
+the raw strict-leftmost-outermost orbit from `archiveActive 0 (archiveFrame 0)`
+with a passive marker. It is not an indexed theorem or an infinite-orbit proof.
+
+Change
+======
+`search/examples/b06_archive_dispatch.rs` now scans nested active prefixes
+through depth 12 and runs the frame-zero orbit through 700 contractions. The
+prior cap was 600 (sufficient through depth 11 only).
+
+Pinned replay
+=============
+Command:
+
+    nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
+
+Exit status: 0. The exact active-prefix and retained-history assertions pass
+for depths 1 through 12. The new endpoint is
+
+    depth 12: step 654, payload B^12(frame0), trailing history length 249
+
+For every transition from depth `n` to `n+1` for `n=1..11`, the next suffix
+ends with the full prior suffix, and the prepended block length is `3n+4`.
+For `n=2..11`, the full prepended vector equals the candidate `P_n` encoded
+by the Rust probe and Lean definition `archiveBPowerHistoryBlock n`. The
+checkpoint step formula `4n^2+6n+6` matches through depth 12. The known `n=1`
+base transition remains separate.
+
+At the final cap, step 700 has 42,940 leaves; the 500,000-leaf guard did not
+trigger. All selected redex addresses were on the left spine, and the marker
+count remained one. Existing warnings in `search/src/symbolic.rs` are an
+unused `n` and dead `frontier_side`.
+
+Interpretation and limits
+=========================
+This extends exact finite observations through one additional depth. It does
+not prove the indexed strict-LO transition, the general history recurrence,
+an infinite orbit, a mutable state update, or a machine simulation. The
+candidate remains: for `n>=2`, cost `8n+10` and history prefix `P_n` of
+length `3n+4`. The next task is to prove this by induction or find the first
+structural failure, then assess controllable state updates separately.
