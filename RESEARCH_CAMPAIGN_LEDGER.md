@@ -1,6 +1,6 @@
 # Research campaign ledger — initialized 2026-12-01
 
-### B06 zero-frame decoder and bounded self probe — 2026-12-07 UTC
+### B06 zero-frame decoder, bridge and bounded self probe — 2026-12-07 UTC
 
 Lean now proves `archiveActiveZeroIteratorNext_frame_injective`: if two
 five-step zero-iterator endpoint terms are equal after the same arbitrary
@@ -9,13 +9,23 @@ suffix, their archived frame labels are equal. The declaration audits
 no error, `sorryAx`, or `Lean.trustCompiler`. Evidence:
 `search/results/b06-zero-frame-self-trace-2026-12-07.txt`.
 
-The Rust probe starts with `archiveActive 0 (archiveFrame r)`, `r=0,1,2`,
-asserts the first five steps against the Lean endpoint, then checks 75 more
-strict-LO contractions. The marker remains once and leaf counts grow
-39/47/55 to 3303/3605/4226. The traces are bounded evidence and do not prove
-closure or nontermination. Next prove or refute closure of the zero-result
-term under a named symbolic grammar; compare only after deriving the exact
-positive-frame variants.
+The new `archiveActive_zero_archiveFrame_reentry_lo` proves that the raw
+zero-index frame state returns after eight contractions to
+`archiveActive r tail`, with its generated predecessor and event before the
+caller suffix. Its full-module axiom audit is `[propext, Quot.sound]`. Rust
+asserts this exact endpoint for frame labels 0, 1 and 2; all three then
+continue to step 80. The marker stays present and leaf counts reach
+3303/3605/4226. Local Nix Lean verification succeeded. A first sandboxed Rust
+attempt could not reach the Lix socket; the same pinned command in the host
+Nix shell succeeded (only the two existing Rust warnings).
+
+The `r=0` return has active index zero but payload `tail`, which has not been
+shown to belong to the previously proved positive tower-stack grammar. This is
+not a repeatable macro or a zero-test instruction. Next derive a named grammar
+for `tail` and test
+whether a second active-zero dispatch stays inside it; use the positive labels
+as comparison cases. No external target or eligible submission is established
+by this internal B06 lemma.
 
 ### B06 positive tower-stack closure — 2026-12-07 UTC
 

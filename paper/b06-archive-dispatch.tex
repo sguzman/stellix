@@ -1406,4 +1406,16 @@ intermediate observation is history-independent, nor that a stored entry
 selects a branch. This is not a counter-machine simulation, halting observer,
 or universality proof.
 
+The zero-index frame branch now has a separate exact bridge. Starting from
+$C(S,\mathrm{frame}_r,\_;\,H)$, five strict-LO contractions expose the named
+zero-iterator result; two more apply the level-one tower iterator, and one
+activates the archived frame. In total, Lean proves an eight-contraction path
+back to $C(\mathrm{frame}_r,\mathrm{tail};
+\mathrm{generated},\mathrm{event},H)$ for every finite caller suffix $H$.
+For $r=0$ the returned active index is again zero, but its payload is the
+generated $\mathrm{tail}$, not a payload shown to lie in the earlier
+positive-stack grammar. Rust checks this endpoint for $r=0,1,2$ and continues
+to step 80. This bridge does not yet give a repeatable zero macro, an
+instruction that reads or updates a counter, or a universality result.
+
 \end{document}

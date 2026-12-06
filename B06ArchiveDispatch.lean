@@ -12659,6 +12659,41 @@ theorem archiveActiveZeroIteratorNext_frame_injective (suffix : List Tpl)
   apply archiveActiveZeroIteratorNext_injective
   exact applyLOArguments_suffix_left_injective _ _ suffix h
 
+/-- A raw zero-active state carrying an archived frame returns to the active
+grammar at that frame's label after the zero iterator, the duplicated-tail
+call, and one frame activation. -/
+theorem archiveActive_zero_archiveFrame_reentry_lo (frameLevel : Nat)
+    (suffix : List Tpl) :
+    let payload := archiveFrame frameLevel
+    let seed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload seed
+    let event := app (app payload seed) tail
+    let generated := app (app (tower 0) payload) tail
+    LOSteps
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive frameLevel tail)
+        (generated :: event :: suffix)) := by
+  dsimp only
+  let payload := archiveFrame frameLevel
+  let seed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload seed
+  let event := app (app payload seed) tail
+  have hzero := archiveActive_zero_iterator_suffix_lo payload suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo 0 payload tail
+    (event :: suffix)
+  have hframe := archiveFrame_activate_suffix_lo frameLevel tail
+    (app (app (tower 0) payload) tail) (event :: suffix)
+  have hzero' :
+      LOSteps
+        (applyLOArguments (archiveActive 0 payload) suffix)
+        (applyLOArguments (app (app (tower 1) payload) tail)
+          (event :: suffix)) := by
+    simpa [archiveActiveZeroIteratorNext, archiveActive, payload, seed,
+      tail, event, applyLOArguments] using hzero
+  simpa [archiveActive, archiveFrame, payload, seed, tail, event,
+    applyLOArguments, List.append_assoc] using
+    loSteps_trans hzero' (loSteps_trans hpositive hframe)
+
 /-- The two-frame zero handoff's returned configuration uniquely determines
 both the previous frame level and the successor frame level. -/
 theorem archiveTwoFrameCycleState_injective {frameLevel frameLevel'
@@ -13320,6 +13355,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveFrame_injective
 #print axioms archiveTwoFrameCycleState_injective
 #print axioms archiveActiveZeroIteratorNext_frame_injective
+#print axioms archiveActive_zero_archiveFrame_reentry_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
 #print axioms archiveInvoke_zero_lo

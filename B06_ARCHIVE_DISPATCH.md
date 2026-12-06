@@ -1529,7 +1529,19 @@ archived frame labels. The full-module audit is `[propext, Quot.sound]`.
 Thus the frame label is syntactically decoded at the first zero-iterator
 endpoint.
 
-This is a bounded probe, not proof of a zero-index recurrence or return to an
-active decoder. The next proof target is to determine whether the zero-result
-term belongs to any closed named grammar; do not infer an unbounded orbit from
-these traces.
+The bridge continues exactly three contractions beyond that endpoint.
+`archiveActive_zero_archiveFrame_reentry_lo` composes the zero iterator, the
+positive tower iterator at level one, and frame activation. For any `r` and
+caller suffix it returns to `archiveActive r tail`, with the generated
+predecessor and event prepended to that suffix. The theorem audits to
+`[propext, Quot.sound]`. Rust now asserts the complete eight-step endpoint for
+`r=0,1,2`; the existing run continues each case through 80 strict-LO steps,
+retaining the marker and reaching 3303, 3605, and 4226 leaves respectively.
+The full-module Lean log and Rust run are recorded in
+`search/results/b06-zero-frame-self-trace-2026-12-07.txt`.
+
+For `r=0`, the returned active index is again zero, but its payload `tail` is
+not shown to belong to the prior archive-frame payload grammar. This is one
+exact bridge, not a repeatable zero macro, zero-test instruction, infinite
+orbit proof, or computation encoding. Next characterize `tail` and test a
+second active-zero dispatch for closure in a broader named grammar.

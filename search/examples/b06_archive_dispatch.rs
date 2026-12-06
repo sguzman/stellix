@@ -5049,7 +5049,7 @@ fn archive_zero_frame_self_probe() {
         let seed = app(tower(1), payload.clone());
         let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
         let event = apply(payload.clone(), [seed.clone(), tail.clone()]);
-        let expected_zero_iterator = apply(seed, [tail, event]);
+        let expected_zero_iterator = apply(seed, [tail.clone(), event.clone()]);
         let mut current = apply(archive_active(0, payload.clone()), [marker.clone()]);
         let start_leaves = leaves(&current);
         let mut max_leaves = start_leaves;
@@ -5067,6 +5067,17 @@ fn archive_zero_frame_self_probe() {
                     current,
                     apply(expected_zero_iterator.clone(), [marker.clone()]),
                     "the five-step zero iterator must match the Lean endpoint for frame level {frame_level}",
+                );
+            }
+            if addresses.len() == 8 {
+                let generated = apply(app(tower(0), payload.clone()), [tail.clone()]);
+                let expected_reentry = apply(
+                    archive_active(frame_level, tail.clone()),
+                    [generated, event.clone(), marker.clone()],
+                );
+                assert_eq!(
+                    current, expected_reentry,
+                    "the eight-step zero-frame route must match the Lean re-entry theorem for frame level {frame_level}",
                 );
             }
             let current_leaves = leaves(&current);

@@ -9,7 +9,10 @@ equal in Rust to the general Lean endpoint
 Lean path is `archiveActive_zero_iterator_suffix_lo`, built from A01's
 five-contraction `tower_zero_iterator_suffix_lo`.
 
-Then the local strict-LO reducer continued for 75 further steps (80 total).
+The Rust run now also asserts the full eight-step endpoint of
+`archiveActive_zero_archiveFrame_reentry_lo`: the state is
+`archiveActive r tail` with the generated predecessor, event and marker in
+order. It then continues to step 80.
 No leaf guard (500,000) triggered. All three runs retained the marker exactly
 once. Exact bounded output:
 
@@ -20,12 +23,12 @@ archive_zero_frame_self_probe frame_level=2 verified_prefix_steps=5 total_steps=
 Interpretation
 ==============
 The checked prefix preserves the arbitrary frame label inside the exact
-zero-iterator result. For these three seeds the subsequent 75 contractions
-continue to grow the tree; the bounded run found no normal form or leaf-cap
-stop. It does not prove an infinite orbit, return to `archiveActive`, a branch
-test, or a computational invariant. The frame-0 case is the relevant one for
-testing closure of the zero-active grammar, but its 80-step trace alone does
-not establish closure.
+zero-iterator result, and the full eight-step bridge returns to the active
+grammar at that label. The later contractions continue to grow the tree; the
+bounded run found no normal form or leaf-cap stop. For frame 0 the new active
+payload is `tail`, not a term shown to belong to a closed grammar preserved by
+another dispatch. These finite traces do not prove an infinite orbit or a
+computational invariant.
 
 Reproduce with:
   nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only
@@ -42,11 +45,18 @@ suffix force equality of the archived frame labels. The complete pinned Lean
 The full log contains no errors, `sorryAx`, or `Lean.trustCompiler`:
   /tmp/lemora-b06-zero-frame-decoder-2026-12-07.log
 
-This decodes the carried frame label at the immediate zero-iterator endpoint;
-it does not prove closure under the subsequent 75 sampled steps.
+This decodes the carried frame label at the immediate zero-iterator endpoint.
+The composed theorem `archiveActive_zero_archiveFrame_reentry_lo` handles the
+next three contractions; its full-module audit is `[propext, Quot.sound]`.
+Lean output: `/tmp/lemora-b06-zero-frame-reentry-2026-12-07.log`. The local
+Nix Rust output is `/tmp/lemora-b06-zero-frame-reentry-rust-2026-12-07.log`;
+all three endpoint assertions pass. The sandboxed Nix attempt could not
+connect to Lix, while the same host-shell command exited 0. Two existing Rust
+warnings remain (`unused n` and dead `frontier_side`).
 
-The B06 manuscript with this discussion built twice in the pinned `.#paper`
-shell with pdflatex `-halt-on-error`; both builds exited 0. The second TeX
-log has no LaTeX warnings/errors. `pdfinfo` reports 10 Letter pages, and the
-updated page 5 was visually checked without clipping or awkward breaks. The
-PDF is a temporary QA artifact under `/tmp/lemora-b06-paper-2026-12-07/`.
+The B06 manuscript was rebuilt twice after adding the eight-step bridge in
+the pinned `.#paper` shell with pdflatex `-halt-on-error`; both builds exited
+0 with no LaTeX warnings/errors. `pdfinfo` reports 10 Letter pages. Page 10
+was rendered and visually checked; the new paragraph is readable and within
+the page. Temporary QA artifacts are under
+`/tmp/lemora-b06-zero-frame-paper-2026-12-07/`.
