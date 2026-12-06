@@ -1,0 +1,27 @@
+name: Pinned Lemora import
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-lemora.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stellix-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import and verify exact research snapshot
+        run: |
+          git config user.name 'Stellix import'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash scripts/import-lemora.sh
+          git push origin HEAD:main
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"

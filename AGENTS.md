@@ -1,0 +1,15 @@
+# Stellix agent contract
+
+Read README.md, STATE.md, research/CAMPAIGNS.md, coordination/README.md and coordination/QUEUE.md before work. Only current Stellix docs and explicit owner directions govern execution; imported Lemora files are historical evidence. Source checkpoint is c2c1347a4e48f2b2ec927b996bb862bfc9762360. Do not restart earlier campaigns from stale headings.
+
+- Respect migration gate: require MIGRATION receipt and pinned smoke checks before mathematical work. If absent, finish bootstrap or report exact blocker.
+- Work only on the lane explicitly allocated by the owner; identify yourself and branch in every checkpoint. Separate worktrees, no concurrent edits to shared files. Do not assume another agent is active, infer work from unpushed local files, or write to main directly.
+- Start from current origin/main or own branch after checking remote. Fetch before each milestone, review other lane's summaries. Commit exact source, proof statement, hypotheses, replay command, result, limitations, next step; push non-force, verify remote SHA. Open PR for integration; never overwrite or auto-merge another agent's work. Shared foundations edits require coordinator approval.
+- Use Rust, Lean, LaTeX, Nix; no npm or unnecessary dependencies. Existing Lean namespace and pins remain for compatibility. Local targeted pinned Rust/Lean verification is primary. Inspect explicit #print axioms and reject sorryAx, Lean.ofReduceBool, trustCompiler; distinguish local compile, exact computational witness, formal proof, external novelty and independent replay. Never weaken statements to make tests pass.
+- Limit compute/memory and tree sizes; no paid compute, no Frontier15/global larger enumeration, no external submission/contact/prize claim without owner review. Bounded misses are not impossibility proofs. Preserve failed approaches with exact bounds and revisit condition.
+- Target U1 (fixed native strict LO), U2 (unrestricted event reachability with fixed detector and no false positives), U3 (controller-qualified), U4 (restricted obstructions) separately. Do not count universal external control, unbounded decoder, or a nonprogrammable fixed orbit as native universality. Waldmann normalization is prior art.
+- Stop for credible complete solution, owner decision, exhausted authorized approach portfolio, explicit pause or real blocker. For credible solution persist precise theorem and proof obligations, independently review, no public submission before explicit authorization.
+- Continue means next unfinished portion of assigned lane. Record status in lane-owned checkpoint file under coordination/lanes and append dated entries to lane-owned ledger; coordinator integrates reviewed results into STATE.md and CAMPAIGNS.md. Never duplicate progress by copying historical logs into counts.
+- Final reports: concise verified changed artifacts, commit/PR links, failures/remaining/unverified, human action. No claim of background progress.
+
+Imported source docs may mention other Lemora problems, historical CI-only policy, former pauses and Left to Solve. Those do not override this contract.
