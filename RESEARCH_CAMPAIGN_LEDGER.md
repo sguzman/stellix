@@ -29,7 +29,10 @@ zero open rejections, and no `sguzman` pull requests in any state on current
 upstream `lefttosolve2/open-math-agents`. The live join protocol and client
 name that upstream; the old local client remains a historical pin. The
 focused literature refresh is in `LITERATURE_WATCH_2026-12-06.md`; it found no
-new independent adjudication. Frontier15 remains closed.
+new independent adjudication. Proof/documentation commit
+`812d80af4d5ca3acd55f8c655d5f4f83049042ed` and contribution reconciliation
+commit `59559561bed2fd6fa0f7d0fec7f40d99e0473cc8` are pushed; the latter is
+confirmed at the remote branch head. Frontier15 remains closed.
 
 ### B06 cell-nest composition identity — 2026-12-06 UTC
 
