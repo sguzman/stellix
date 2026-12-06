@@ -1,0 +1,220 @@
+//! B09 experiment: exact future-state transformers for the three-phase
+//! protected skeleton described in B09_THREE_PHASE_SKELETON.md.
+//!
+//! Run with:
+//!   cargo run --release --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+//!     --example b09_three_phase
+
+use lemora_pure_s::{app, zachos_seed, Automaton, ConfigStates, Order, Term};
+use std::collections::{HashSet, VecDeque};
+
+fn y() -> Term {
+    app(app(Term::S, Term::S), Term::S)
+}
+
+fn p(w: Term) -> Term {
+    app(app(app(Term::S, Term::S), y()), w)
+}
+
+fn r1(u: Term, v: Term) -> Term {
+    app(app(Term::S, u), app(y(), v))
+}
+
+fn r2(u: Term, v: Term, w: Term) -> Term {
+    app(app(Term::S, u), app(app(Term::S, v), app(Term::S, w)))
+}
+
+fn tower(n: usize) -> Term {
+    let b = app(Term::S, Term::S);
+    let mut t = app(app(Term::S, b.clone()), b.clone());
+    for _ in 0..n {
+        t = app(b.clone(), t);
+    }
+    t
+}
+
+fn under1(t: Term) -> Term {
+    app(Term::S, t)
+}
+
+fn under2(t: Term, u: Term) -> Term {
+    app(app(Term::S, t), u)
+}
+
+fn eval_set(a: &Automaton, t: &Term) -> Vec<bool> {
+    match a.compositional_states(t, 10_000).expect("valid finite algebra") {
+        ConfigStates::Exact(v) => v,
+        other => panic!("expected exact D summary for {t:?}, got {other:?}"),
+    }
+}
+
+fn combine(a: &Automaton, x: &[bool], z: &[bool]) -> Vec<bool> {
+    let mut out = vec![false; a.accept.len()];
+    for (i, xi) in x.iter().enumerate() {
+        for (j, zj) in z.iter().enumerate() {
+            if *xi && *zj {
+                out[a.delta[i][j]] = true;
+            }
+        }
+    }
+    out
+}
+
+fn union(mut a: Vec<bool>, b: &[bool]) -> Vec<bool> {
+    for (x, y) in a.iter_mut().zip(b) {
+        *x |= *y;
+    }
+    a
+}
+
+fn exact_formula(a: &Automaton, t: &Term) -> Vec<bool> {
+    let n = a.accept.len();
+    let mut s = vec![false; n];
+    s[a.leaf] = true;
+    let g = a.eval(&y()).expect("valid finite algebra");
+    let mut gy = vec![false; n];
+    gy[g] = true;
+    match t {
+        Term::App(l, w) if **l == app(app(Term::S, Term::S), y()) => {
+            let vw = eval_set(a, w);
+            let ss = combine(a, &s, &s);
+            let p0 = combine(a, &combine(a, &ss, &gy), &vw);
+            let p1 = combine(a, &combine(a, &s, &vw), &combine(a, &gy, &vw));
+            let sw = combine(a, &s, &vw);
+            let copies = combine(a, &sw, &sw);
+            let p2 = combine(a, &sw, &copies);
+            union(union(p0, &p1), &p2)
+        }
+        Term::App(l, r) => {
+            // Recognize the R1 and R2 outer shape with their slot terms.
+            if let Term::App(head, u) = l.as_ref() {
+                if **head == Term::S {
+                    let vu = eval_set(a, u);
+                    if let Term::App(yterm, v) = r.as_ref() {
+                        if **yterm == y() {
+                            let vv = eval_set(a, v);
+                            let pre = combine(a, &combine(a, &s, &vu), &combine(a, &gy, &vv));
+                            let sv = combine(a, &s, &vv);
+                            let post = combine(a, &combine(a, &s, &vu), &combine(a, &sv, &sv));
+                            return union(pre, &post);
+                        }
+                    }
+                    if let Term::App(left, right) = r.as_ref() {
+                        if let (Term::App(hv, v), Term::App(hw, w)) =
+                            (left.as_ref(), right.as_ref())
+                        {
+                            if **hv == Term::S && **hw == Term::S {
+                                let vv = eval_set(a, v);
+                                let vw = eval_set(a, w);
+                                let su = combine(a, &s, &vu);
+                                let sv = combine(a, &s, &vv);
+                                let sw = combine(a, &s, &vw);
+                                return combine(a, &su, &combine(a, &sv, &sw));
+                            }
+                        }
+                    }
+                }
+            }
+            panic!("unrecognized B09 skeleton: {t:?}")
+        }
+        _ => panic!("not a B09 skeleton: {t:?}"),
+    }
+}
+
+fn concrete_future(a: &Automaton, start: &Term, max_states: usize) -> Vec<bool> {
+    let mut seen = HashSet::from([start.clone()]);
+    let mut queue = VecDeque::from([start.clone()]);
+    let mut states = vec![false; a.accept.len()];
+    while let Some(t) = queue.pop_front() {
+        states[a.eval(&t).expect("valid finite algebra")] = true;
+        for path in t.redexes(Order::Breadth) {
+            let next = t.contract(&path, usize::MAX).expect("unbounded local term");
+            if seen.insert(next.clone()) {
+                assert!(seen.len() <= max_states, "unexpectedly large concrete closure");
+                queue.push_back(next);
+            }
+        }
+    }
+    states
+}
+
+fn bounded_prefix_check(a: &Automaton, start: Term, rounds: usize, leaf_cap: usize) -> usize {
+    let mut frontier = HashSet::from([start]);
+    let mut checked = 0usize;
+    for depth in 0..=rounds {
+        let mut next_frontier = HashSet::new();
+        for t in frontier {
+            let summary = exact_formula(a, &t);
+            let q = a.eval(&t).expect("valid finite algebra");
+            assert!(summary[q], "B09 formula omitted a reached state at depth {depth}");
+            checked += 1;
+            if depth < rounds {
+                for path in t.redexes(Order::Breadth) {
+                    if let Ok(u) = t.contract(&path, leaf_cap) {
+                        next_frontier.insert(u);
+                    }
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+    checked
+}
+
+fn algebra(n: usize, seed: usize) -> Automaton {
+    let leaf = seed % n;
+    let mut delta = vec![vec![0; n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            // Several small, unrelated deterministic tables are exercised.
+            delta[i][j] = (i * (seed + 1) + j * (seed + 2) + i * j + seed) % n;
+        }
+    }
+    Automaton { leaf, delta, accept: vec![false; n] }
+}
+
+fn main() {
+    let mut components = vec![Term::S];
+    for n in 0..=5 {
+        let t = tower(n);
+        components.push(t.clone());
+        components.push(under1(t.clone()));
+        components.push(under2(t.clone(), tower((n + 2) % 6)));
+    }
+    assert!(components.iter().all(|t| t.redexes(Order::Breadth).is_empty()));
+
+    let mut comparisons = 0usize;
+    for n in 2..=5 {
+        for seed in 0..7 {
+            let a = algebra(n, seed);
+            for w in &components {
+                let t = p(w.clone());
+                assert_eq!(exact_formula(&a, &t), concrete_future(&a, &t, 8));
+                comparisons += 1;
+            }
+            for u in &components {
+                for v in &components {
+                    let x = r1(u.clone(), v.clone());
+                    assert_eq!(exact_formula(&a, &x), concrete_future(&a, &x, 8));
+                    comparisons += 1;
+                    for w in components.iter().step_by(5) {
+                        let x = r2(u.clone(), v.clone(), w.clone());
+                        assert_eq!(exact_formula(&a, &x), concrete_future(&a, &x, 8));
+                        comparisons += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // A nonnormalizing D slot exercises its inherited exact future summary.
+    // This bounded trace can refute the formula but cannot prove completeness.
+    let z = zachos_seed();
+    let a = algebra(5, 3);
+    let mixed = under2(tower(1), z.clone());
+    let mut bounded_terms = 0usize;
+    for start in [p(z.clone()), r1(z.clone(), mixed.clone()), r2(z, mixed.clone(), tower(2))] {
+        bounded_terms += bounded_prefix_check(&a, start, 8, 400);
+    }
+    println!("B09 three-phase concrete comparisons: {comparisons} exact finite closures; bounded eight-round inclusion checks covered {bounded_terms} states from nonnormalizing D slots (bounded evidence only).\n");
+}

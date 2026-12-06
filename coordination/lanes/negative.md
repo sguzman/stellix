@@ -1,3 +1,22 @@
 # Negative lane
 
-Not started. Initial N-B09-01. Agent records baseline on launch.
+## 2026-12-06 UTC — bootstrap and N-B09-01 start
+
+- Scope: N-B09-01 only — an exact regular-event reachability result on a precise nontrivial infinite domain beyond existing classes, or a concrete abstraction failure. No B06 recurrence or larger frontier census.
+- Worktree: `/home/sguzman/Code/Math/wolfram-s/stellix-negative`; branch `agent/negative`.
+- Baseline: `8afe2b73e8777bc67ab1fc1080b0139d8b639944`. The checked-out `main` and new lane branch are one commit behind cached `origin/main` (`41df0a90b789d6eb1b849192a47f3ebc37f9c6ce`); bootstrap used the local baseline without fetching.
+- Migration receipt present: source `c2c1347a4e48f2b2ec927b996bb862bfc9762360`, imported subtree `b7b99384fb1f586b6c623eb526b2bbd6134540d1`, 318 tracked files.
+- Reused `/home/sguzman/Code/Math/lemora/.workspace`; no cache download or network fetch. `bash scripts/agent-bootstrap.sh negative` passed.
+- Lean smoke: `lemora_mathlib_smoke` compiled; `#print axioms` reported `[propext]` only. No forbidden axioms appeared.
+- Rust smoke: pinned Nix `.#search` release library tests passed: 114 passed, 0 failed, 12 ignored. One pre-existing unused-variable warning in `src/symbolic.rs:1779`.
+- Nix pin: `flake.lock` resolves `NixOS/nixpkgs` to `0dc498bfe49baeb18b0f9891e800b53bb2603193`; the Rust command used `nix develop .#search` and the repository's locked Cargo dependencies.
+- Bootstrap verifies only the local environment; inherited proofs have not been replayed here.
+
+### N-B09-01 initial lead
+
+- Read the assigned overlap sources: `REGULAR_SEPARATORS.md`, `BOUNDED_SLICES.md`, `ZACHOS_EVENTS.md`, `ZACHOS_CONFIGURATIONS.md`, `COMPOSITIONAL_DOMAINS.md`, `PROTECTED_SKELETONS.md`, `SYMBOLIC_CERTIFICATION.md`, plus the portfolio and campaign ledger.
+- Prior-art/overlap matrix, proposed invariant, and exact finite-algebra formulas are recorded in [B09_THREE_PHASE_SKELETON.md](../../problems/wolfram-s-combinator/B09_THREE_PHASE_SKELETON.md).
+- Lead: adjoin a protected three-phase skeleton to the existing regular compositional domain. Its proposed finite summary is exact by phase decomposition and yields a regular event decision procedure on the enlarged class, assuming the inherited exact D summary theorem.
+- The B09-owned Lean module now proves phase-step classification, D3 forward closure assuming D one-step closure, realizability of independent slot descendants, and exact future-state formulas for P, R1, and R2. `bash scripts/check-lean.sh B09ThreePhase` passed against the locally rebuilt Foundation.olean. Exact axiom outputs contain only permitted `propext`, `Classical.choice`, and `Quot.sound`; no forbidden axiom was reported.
+- The offline B09 Rust example passed 51,072 complete formula-versus-reachability comparisons on selected deterministic algebras with normal D components. Bounded eight-round checks covered 955 concrete states from nonnormalizing Zachos slots in all three phases; this is regression evidence only.
+- The strict extension is D plus the new root family P(D); the R1/R2 phase outputs parse inside the inherited D grammar. No B06 source or shared Rust library was changed. No novelty claim. Next: compare D's inherited summary and the B09 explicit images on additional nonnormalizing components, then investigate broader protected skeleton families or a genuine abstraction obstruction.
