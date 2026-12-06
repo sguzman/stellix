@@ -65,21 +65,23 @@ host execution.
 Control question
 ================
 
-This B-power family gives a unary increment and passive suffix retention,
-not a conditional operation. B06 also contains
-archiveActive_positive_payload_decrement_lo for the separate archivePayload
-encoding, plus zero-boundary handoff theorems. To make the boundary link
-explicit, the new theorem
+This B-power family gives a unary increment and passive suffix retention.
+B06's separate archivePayload encoding has a decrement that keeps positive
+counts within the active state. The new theorem
 archiveActive_positive_payload_decrement_to_zero_handoff_lo composes the
-single-unit decrement from archivePayload 1 (m+1) to archivePayload 0
-(m+1) with the zero-iterator unfold. Its endpoint is the raw residual
+count-1 decrement with the zero-iterator unfold; its endpoint is the raw residual
 
   seed tail ((S (archiveFrame (m+1)) seed) tail)
 
 with the two outer iterator records and the decrement's three history records
-retained before the caller suffix. This is a controlled decrement followed
-by a zero-boundary handoff, but the residual is not shown to be an active
-state in the same payload grammar. The theorem audits to
-[propext, Classical.choice, Quot.sound] in the fresh Lean run. Closing the
-residual into a repeatable zero branch remains open; no computation or
-universality claim follows yet.
+retained before the caller suffix. A second new theorem,
+archiveActive_positive_payload_one_zero_branch_reentry_lo, starts from the
+same count-1 state and composes the decrement with the stored two-frame zero
+branch. It returns to `archiveActive` at target level `nextLevel+1`, where
+`nextLevel` was stored in the seed, and retains the generated branch record,
+two-frame cycle history, decrement history, and caller suffix. Both new
+theorems audit to [propext, Classical.choice, Quot.sound]. This is a
+conditional decrement-and-branch macro for the encoded payload convention.
+Its destination uses the two-frame re-entry encoding, not another
+archivePayload counter, so repeated counter execution, a common increment /
+decrement grammar, two writable registers, and universality remain open.

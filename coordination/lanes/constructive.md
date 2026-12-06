@@ -118,16 +118,19 @@
   15, 23, 31, 39, with two suffix variants per depth. Existing Rust warnings
   are `unused variable n` and dead `frontier_side` in `symbolic.rs`.
 - The fixed B-power family is an increment-only indexed path. A nearby
-  `archivePayload` grammar has a proved positive decrement and a separate
-  zero-boundary handoff. New theorem
+  `archivePayload` grammar has a proved positive decrement. New theorem
   `archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes a
   decrement from payload count 1 to 0 with the zero iterator unfold, retaining
   all three decrement records, both outer iterator records, and the caller
-  suffix. It returns raw residual `(seed tail) ((S (archiveFrame (m+1)) seed)
-  tail)`, which is not yet shown to return to the payload grammar. Next prove
-  or refute repeatable zero-branch closure and attempt a common grammar linking
-  increment/decrement; do not call this universality or a completed machine.
-- The composed boundary theorem audits to
-  `[propext, Classical.choice, Quot.sound]` in the fresh Lean check.
+  suffix. A second theorem `archiveActive_positive_payload_one_zero_branch_reentry_lo`
+  composes the decrement with the stored two-frame zero branch and returns to
+  an active state at target index `nextLevel+1`, with its branch record,
+  cycle history, decrement history, and caller suffix preserved. Both audit
+  to `[propext, Classical.choice, Quot.sound]` in the fresh Lean check.
+- This is a conditional decrement-and-branch macro for the encoded payload
+  convention. The destination is a two-frame re-entry state, not another
+  `archivePayload` counter. Next test whether increment and decrement can be
+  joined in one repeatable grammar; no two-register architecture or
+  universality result follows.
 - Evidence dossier:
   `problems/wolfram-s-combinator/search/results/b06-indexed-active-transition-2026-12-06.txt`.

@@ -13611,6 +13611,36 @@ theorem archiveActive_positive_zero_two_frame_positive_reentry_lo
       applyLOArguments, List.append_assoc] using hdispatch
   exact loSteps_trans hcycle' hdispatch'
 
+/-- A payload counter at one takes its decrement to zero, then follows the
+stored two-frame zero branch and re-enters the active archive grammar at the
+target level encoded in its seed. The decrement records, generated branch
+record, complete two-frame history, and caller suffix are retained. -/
+theorem archiveActive_positive_payload_one_zero_branch_reentry_lo
+    (m nextLevel : Nat) (suffix : List Tpl) :
+    let seed := archiveFrame (nextLevel + 1)
+    let payload := archivePayload 1 (m + 1) seed
+    let nextPayload := app (tower (m + 2)) seed
+    let generated := app (app (tower m) seed) nextPayload
+    LOSteps
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments (archiveActive (nextLevel + 1) nextPayload)
+        (generated :: archiveTwoFrameCycleHistory m (m + 1) nextLevel ++
+          archivePositivePayloadHistory m 0 seed ++ suffix)) := by
+  dsimp only
+  let seed := archiveFrame (nextLevel + 1)
+  let payload := archivePayload 1 (m + 1) seed
+  let nextPayload := app (tower (m + 2)) seed
+  let generated := app (app (tower m) seed) nextPayload
+  have hdecrement := archiveActive_positive_payload_decrement_lo m 0 seed suffix
+  have hzero := archiveActive_positive_zero_two_frame_positive_reentry_lo
+    m (m + 1) nextLevel (by omega)
+    (archivePositivePayloadHistory m 0 seed ++ suffix)
+  simpa [seed, payload, nextPayload, generated, archivePayload,
+    archivePositivePayloadHistory, applyLOArguments, List.append_assoc] using
+      loSteps_trans hdecrement hzero
+
+#print axioms archiveActive_positive_payload_one_zero_branch_reentry_lo
+
 /-- The zero-level second frame also returns to the prior frame, but its
 zero iterator retains an additional tail and event. The composed path takes
 seventeen selected LO contractions. -/

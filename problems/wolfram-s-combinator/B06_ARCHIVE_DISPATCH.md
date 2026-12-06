@@ -1687,6 +1687,18 @@ payload encoding, one decrement from count 1 to count 0 composes with the
 zero iterator's unfold, preserving its three decrement records, two outer
 iterator records, and arbitrary suffix. The result is the raw residual
 `(seed tail) ((S (archiveFrame (m+1)) seed) tail)`. The Lean audit is
-`[propext, Classical.choice, Quot.sound]`. This demonstrates a controlled
-decrement followed by a zero-boundary handoff, but the residual is not proved
-to return to the payload grammar; repeatable zero-branch closure remains open.
+`[propext, Classical.choice, Quot.sound]`.
+
+`archiveActive_positive_payload_one_zero_branch_reentry_lo` composes the same
+count-1 decrement directly with the stored two-frame zero branch. From
+`archiveActive (m+1) (archivePayload 1 (m+1) (archiveFrame (nextLevel+1)))`,
+it returns to an active state at `nextLevel+1` with payload
+`T_(m+2) (archiveFrame (nextLevel+1))`. It retains the generated branch
+record, two-frame cycle history, three decrement records, and arbitrary
+caller suffix. Its audit is also `[propext, Classical.choice, Quot.sound]`.
+Together with the positive decrement theorem, this gives a
+conditional decrement-and-branch macro for the archivePayload convention.
+The destination uses the two-frame re-entry encoding rather than
+`archivePayload`, so repeated counter execution in one state grammar, a common
+increment/decrement architecture, two writable registers, and universality
+remain open.

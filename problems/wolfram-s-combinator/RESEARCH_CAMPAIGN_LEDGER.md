@@ -2111,10 +2111,16 @@ two suffix variants, matching queue-source offset 3 and active offsets 15,
 The B-power orbit remains a fixed increment path. As control follow-up,
 `archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes the
 separate payload counter's decrement from one to zero with its zero-iterator
-unfold. It retains all decrement and iterator records but ends in a raw seed
-residual not proved to re-enter the same payload grammar. The repeatable
-zero branch and a common increment/decrement state grammar remain open. Do not
-infer a computation model or universality.
+unfold. `archiveActive_positive_payload_one_zero_branch_reentry_lo` composes
+the same decrement with the stored two-frame zero branch and re-enters an
+active state at target level `nextLevel+1`, retaining the generated record,
+cycle history, decrement history, and caller suffix. Both audit to
+`[propext, Classical.choice, Quot.sound]` in the fresh Lean check. This is a
+conditional decrement-and-branch macro in the archivePayload convention;
+its destination uses the two-frame re-entry encoding rather than another
+archivePayload counter. A shared repeatable increment/decrement grammar,
+two-register architecture, and universality remain open. Do not infer a
+computation model from the macro alone.
 
 Scope and novelty boundary: this is a single finite return for the fixed
 initial seed `BAq`. The updated seed is `u`; no proof shows that the same
