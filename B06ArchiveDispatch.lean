@@ -7641,6 +7641,47 @@ theorem b06CellLadderRunData_prefix_independent (q base tailCell : Tpl)
           argumentNext, e₁, e₃, historyNext₂, List.append_assoc] using hRun₂
       · simp [hLen, Nat.mul_succ]
 
+/-- The history-independent cell-ladder prefix is concretely the archive
+generated when the same starting argument is run with empty history. -/
+def b06CellLadderRunData_generated_prefix (q base tailCell : Tpl)
+    (depth : Nat) (argument : Tpl) : List Tpl :=
+  (b06CellLadderRunData q base tailCell depth argument []).2
+
+theorem b06CellLadderRunData_eq_generated_prefix_append_history
+    (q base tailCell : Tpl) (depth : Nat) (argument : Tpl)
+    (history : List Tpl) :
+    (b06CellLadderRunData q base tailCell depth argument history).2 =
+      b06CellLadderRunData_generated_prefix q base tailCell depth argument ++
+        history := by
+  obtain ⟨archivedPrefix, hHistory, hEmpty, _⟩ :=
+    b06CellLadderRunData_prefix_independent q base tailCell depth argument
+      history []
+  have hPrefix : archivedPrefix =
+      b06CellLadderRunData_generated_prefix q base tailCell depth argument := by
+    simpa [b06CellLadderRunData_generated_prefix] using hEmpty.symm
+  rw [hPrefix] at hHistory
+  exact hHistory
+
+/-- The cell ladder's returned argument also depends only on its starting
+argument and depth, not on the caller history. -/
+theorem b06CellLadderRunData_argument_independent (q base tailCell : Tpl)
+    (depth : Nat) (argument : Tpl) (history₁ history₂ : List Tpl) :
+    (b06CellLadderRunData q base tailCell depth argument history₁).1 =
+      (b06CellLadderRunData q base tailCell depth argument history₂).1 := by
+  induction depth generalizing argument history₁ history₂ with
+  | zero => rfl
+  | succ depth ih =>
+      let tail := app (app s (app B q)) tailCell
+      let continuationNext := app (b06CellNest q depth base) tail
+      let argumentNext := app tailCell continuationNext
+      let e₁ := app (app q tail) continuationNext
+      let e₃ := app (app q (app (b06CellNest q (depth + 1) base) tail)) argument
+      have h := ih argumentNext
+        (e₁ :: argument :: e₃ :: history₁)
+        (e₁ :: argument :: e₃ :: history₂)
+      simpa [b06CellLadderRunData, tail, continuationNext,
+        argumentNext, e₁, e₃] using h
+
 /-- Peeling an arbitrary finite nest of `S (B q)` cells takes exactly six
 strict-LO contractions per layer. The active tag/payload convention returns
 to `(S,q)` at every layer; the recursive data function records the exact
@@ -8231,6 +8272,46 @@ theorem b06BqCellLadderRunData_prefix_independent (q cell base : Tpl)
       · simpa [b06BqCellLadderRunData, tailCell, continuation,
           argumentNext, e₁, e₂, historyNext₂, List.append_assoc] using hRun₂
       · simp [hLen, Nat.mul_succ]
+
+/-- The history-independent Bq-ladder prefix is its output from empty
+history at the same starting argument and depth. -/
+def b06BqCellLadderRunData_generated_prefix (q cell base : Tpl)
+    (depth : Nat) (argument : Tpl) : List Tpl :=
+  (b06BqCellLadderRunData q cell base depth argument []).2
+
+theorem b06BqCellLadderRunData_eq_generated_prefix_append_history
+    (q cell base : Tpl) (depth : Nat) (argument : Tpl)
+    (history : List Tpl) :
+    (b06BqCellLadderRunData q cell base depth argument history).2 =
+      b06BqCellLadderRunData_generated_prefix q cell base depth argument ++
+        history := by
+  obtain ⟨archivedPrefix, hHistory, hEmpty, _⟩ :=
+    b06BqCellLadderRunData_prefix_independent q cell base depth argument
+      history []
+  have hPrefix : archivedPrefix =
+      b06BqCellLadderRunData_generated_prefix q cell base depth argument := by
+    simpa [b06BqCellLadderRunData_generated_prefix] using hEmpty.symm
+  rw [hPrefix] at hHistory
+  exact hHistory
+
+/-- The Bq-cell ladder's returned argument is independent of caller history. -/
+theorem b06BqCellLadderRunData_argument_independent (q cell base : Tpl)
+    (depth : Nat) (argument : Tpl) (history₁ history₂ : List Tpl) :
+    (b06BqCellLadderRunData q cell base depth argument history₁).1 =
+      (b06BqCellLadderRunData q cell base depth argument history₂).1 := by
+  induction depth generalizing argument history₁ history₂ with
+  | zero => rfl
+  | succ depth ih =>
+      let tailCell := app (app s (app B q)) cell
+      let continuation := app (b06CellNest q (depth + 1) base) tailCell
+      let argumentNext := app cell continuation
+      let e₁ := app (app q continuation) argumentNext
+      let e₂ := app (app q tailCell) continuation
+      have h := ih argumentNext
+        (e₁ :: e₂ :: argument :: history₁)
+        (e₁ :: e₂ :: argument :: history₂)
+      simpa [b06BqCellLadderRunData, tailCell, continuation,
+        argumentNext, e₁, e₂] using h
 
 /-- Any finite stored `S(Bq)` nest in the Bq payload can be peeled with six
 strict-LO contractions per layer, while preserving the fixed tail and
@@ -9984,6 +10065,10 @@ theorem archiveActive_zero_endpoint_BP_wrapped_payload_reenters_decodes
 #print axioms b06BqCellLadderRunData_appends_history
 #print axioms b06CellLadderRunData_prefix_independent
 #print axioms b06BqCellLadderRunData_prefix_independent
+#print axioms b06CellLadderRunData_eq_generated_prefix_append_history
+#print axioms b06BqCellLadderRunData_eq_generated_prefix_append_history
+#print axioms b06CellLadderRunData_argument_independent
+#print axioms b06BqCellLadderRunData_argument_independent
 #print axioms b06NestedTaggedDispatch_archived_seed_twenty_eight_contractions
 #print axioms b06NestedTaggedDispatch_archived_seed_thirty_contractions
 #print axioms b06NestedTaggedDispatch_qBq_seeded_tag_two_contractions

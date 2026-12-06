@@ -1314,7 +1314,11 @@ read to select a returning branch. The recursive cell-ladder recorders have a
 stronger local property: at fixed depth and starting argument, their generated
 prefix is identical for any two caller histories. This proves history
 independence for those ladder updates only, not for every surrounding route
-or for a complete machine. This is not a counter-machine simulation,
+or for a complete machine. The common prefix is explicit: it is precisely the
+history produced by the same ladder from empty history, and each ladder's
+returned argument is independent of the caller history. This gives a
+canonical state transformer for each ladder. It remains to compose those
+transformers through the surrounding routes. This is not a counter-machine simulation,
 halting observer, or universality proof.
 
 \end{document}
