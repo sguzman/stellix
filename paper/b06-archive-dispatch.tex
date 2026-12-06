@@ -532,6 +532,16 @@ is a data-retention result at one macro boundary; it does not show that the
 result lies in a closed machine configuration grammar or implements a
 computation.
 
+For the two-frame zero-payload route, a further Lean theorem names the six
+generated history entries and proves the endpoint is
+\texttt{archiveActive frameLevel (archiveFrame (nextLevel+1))}, followed by
+the original caller suffix. The active-configuration constructor is
+injective in its level and payload, and the frame constructor is injective
+in its label. Hence equality of two returned configurations forces equality
+of both stored levels. This gives an exact decoder for this handoff endpoint;
+it does not establish that a subsequent dispatch remains in the same grammar
+or implements a recurring instruction.
+
 \section{An arbitrary-tag call grammar}
 
 The strict call parser above required the first spine argument to be the

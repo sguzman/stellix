@@ -1,5 +1,27 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 two-frame handoff state decoder — 2026-12-06 UTC
+
+Named the six generated entries in the two-frame zero-payload handoff as
+`archiveTwoFrameCycleHistory`. Lean proves active-configuration injectivity
+in level and payload, frame injectivity in its label, and therefore
+`archiveTwoFrameCycleState_injective`: the returned
+`archiveActive frameLevel (archiveFrame (nextLevel + 1))` uniquely recovers
+both stored levels. `archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state`
+packages the exact LO path, named history and arbitrary caller suffix.
+
+Pinned Lean 4.33.1 full-module compilation exited 0. The injectivity
+declarations and composed path audit `[propext, Quot.sound]`; no errors,
+`sorryAx`, or `Lean.trustCompiler`. Evidence:
+`search/results/b06-two-frame-state-decoder-2026-12-06.txt`; log:
+`/tmp/lemora-b06-two-frame-decoder-lean.log`. The updated ten-page manuscript
+compiled twice in the pinned `.#paper` shell without warnings.
+This is a scoped endpoint decoder, not proof of next-step closure, recurrent
+machine instruction, or universality. Dispatch owner: local Codex. No exact
+Left to Solve target or lease is identified; no external submission. Next:
+test closure after a second dispatch with history and caller suffix intact.
+Frontier15 remains closed.
+
 ### B06 exact aggregate history map — 2026-12-06 UTC
 
 The iterated theorem now exposes a named aggregate prefix `Q_k`, defined by

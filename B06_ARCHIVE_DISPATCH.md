@@ -1425,3 +1425,26 @@ yet source-machine semantics: there is no control decoder, transition
 invariant, or demonstrated re-entry into the dispatcher. Next define a
 history-expanded call/return grammar and test whether it can decode the
 control and payload.
+
+## Two-frame handoff state decoder — 2026-12-06
+
+The exact two-frame zero-payload handoff now has a named generated history
+`archiveTwoFrameCycleHistory`. Its endpoint is
+`archiveActive frameLevel (archiveFrame (nextLevel + 1))`, after prepending
+six data-bearing terms and preserving the arbitrary caller suffix. Lean proves
+`archiveActive_injective` and `archiveFrame_injective`; consequently equality
+of two such endpoints forces equality of both `frameLevel` and `nextLevel`.
+The composed theorem `archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state`
+packages the exact selected path with that named history.
+
+Pinned local Lean 4.33.1 compiled the complete `B06ArchiveDispatch.lean`
+module. All three injectivity theorems audit to `[propext, Quot.sound]`; the
+composed path has the same dependencies. The log is
+`/tmp/lemora-b06-two-frame-decoder-lean.log`; it contains no errors,
+`sorryAx`, or `Lean.trustCompiler`.
+
+This is a concrete syntax decoder for the output of one zero-payload handoff.
+It does not prove the next LO transition stays in this representation, nor
+that either decoded level controls a reusable instruction. Next prove or
+refute closure of this named configuration after a second dispatch, retaining
+the exact history list and arbitrary suffix.
