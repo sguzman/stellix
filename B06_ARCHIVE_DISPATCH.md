@@ -1467,5 +1467,36 @@ injectivity lemma and composed transition audit to `[propext, Quot.sound]`;
 the log is `/tmp/lemora-b06-night-final-lean.log`, with no errors, `sorryAx`,
 or `Lean.trustCompiler`. This establishes a second selected transition only
 under the positive-level premise. It says nothing about the zero branch or a
-recurrent instruction, and is not a universality result. The campaign is
-paused at the owner's request; no Frontier15 work was performed.
+recurrent instruction, and is not a universality result.
+
+## Positive tower-stack closure — 2026-12-07
+
+The positive payload route generalizes from one stored tower level to any
+finite list `levels` of positive levels over `archiveFrame n`. Define
+`archiveTowerStack levels frame` by nesting each `tower level` around the
+remaining stack. The helper `archiveTowerStack_frame_activate_suffix_lo`
+proves that selected-LO reduction exposes the inner frames first, retaining
+each predecessor in that order before the supplied activation argument and
+arbitrary suffix.
+
+For `n > 0`,
+`archiveActive_positive_tower_stack_reentry_lo` then returns
+`archiveActive n (tower (n+1) payload)`. Since this new payload is exactly the
+old stack with level `n+1` prepended, the positive stack grammar is closed
+under one macro and the active index stays fixed. Each pass also prepends its
+readback history and generated argument. Both new declarations audit to
+`[propext, Quot.sound]` in a successful full Lean 4.33.1 module compile; see
+`search/results/b06-positive-stack-reentry-2026-12-07.txt`.
+
+The positive macro is now composed for any finite number of rounds. After
+`k` rounds the level list is `n+1` prepended `k` times to the initial list;
+the exact history satisfies `H_0=[]` and
+`H_(k+1)=roundHistory(levels_k) ++ H_k`. The full-module audit for
+`archiveActive_positive_tower_stack_iterated_lo` is also
+`[propext, Quot.sound]`.
+
+Two bounded Rust runs replayed the 15-step handoff and then 96 more strict-LO
+steps. They retained a marker and reached spine arity 56, but finite traces do
+not prove an infinite run or a computation encoding. The zero-index branch,
+mutable control state, machine simulation, and universality remain open.
+Frontier15 stays closed.

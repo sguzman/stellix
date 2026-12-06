@@ -24,6 +24,37 @@ def archiveSeed (n : Nat) (x : Tpl) : Tpl :=
 def archivePayload (k frameLevel : Nat) (seed : Tpl) : Tpl :=
   app (app (tower k) (app s (archiveFrame frameLevel))) seed
 
+/-- A finite stack of positive tower wrappers around an archived frame. -/
+def archiveTowerStack : List Nat → Tpl → Tpl
+  | [], frame => frame
+  | level :: rest, frame => app (tower level) (archiveTowerStack rest frame)
+
+/-- Readback arguments emitted while a positive tower stack exposes its frame.
+The inner wrappers are exposed first, so their predecessor records lead. -/
+def archiveTowerStackHistory : List Nat → Tpl → Tpl → List Tpl
+  | [], _frame, _seed => []
+  | level :: rest, frame, seed =>
+      archiveTowerStackHistory rest frame seed ++
+        [app (app (tower (level - 1)) (archiveTowerStack rest frame)) seed]
+
+def archiveTowerStackIterLevels (n : Nat) (levels : List Nat) : Nat → List Nat
+  | 0 => levels
+  | k + 1 => (n + 1) :: archiveTowerStackIterLevels n levels k
+
+def archiveTowerStackRoundHistory (n : Nat) (frame : Tpl)
+    (levels : List Nat) : List Tpl :=
+  let payload := archiveTowerStack levels frame
+  let nextPayload := app (tower (n + 1)) payload
+  let generated := app (app (tower (n - 1)) payload) nextPayload
+  archiveTowerStackHistory levels frame nextPayload ++ [generated]
+
+def archiveTowerStackRunHistory (n : Nat) (frame : Tpl)
+    (levels : List Nat) : Nat → List Tpl
+  | 0 => []
+  | k + 1 =>
+      archiveTowerStackRoundHistory n frame (archiveTowerStackIterLevels n levels k) ++
+        archiveTowerStackRunHistory n frame levels k
+
 def archivePositivePayloadHistory (m k : Nat) (seed : Tpl) : List Tpl :=
   let current := archivePayload (k + 1) (m + 1) seed
   let predecessor := archivePayload k (m + 1) seed
@@ -148,6 +179,34 @@ theorem archiveTower_positive_iterator_suffix_lo (k : Nat)
     loSteps_lift_over_argument_suffix hsecond hsecondArgs suffix
   simpa [applyLOArguments, middle] using
     loSteps_trans hfirstSuffix hsecondSuffix
+
+/-- Unroll a positive tower stack above an archived frame. The iterator
+readbacks are retained before the frame's own activation argument. -/
+theorem archiveTowerStack_frame_activate_suffix_lo (n : Nat)
+    (levels : List Nat) (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (seed generated : Tpl) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveTowerStack levels (archiveFrame n))
+        (seed :: generated :: suffix))
+      (applyLOArguments (archiveActive n seed)
+        (archiveTowerStackHistory levels (archiveFrame n) seed ++
+          generated :: suffix)) := by
+  induction levels generalizing seed generated suffix with
+  | nil =>
+      simpa [archiveTowerStack, archiveTowerStackHistory, applyLOArguments] using
+        archiveFrame_activate_suffix_lo n seed generated suffix
+  | cons level rest ih =>
+      have hlevel : 0 < level := hpositive level (by simp)
+      have hsub : level - 1 + 1 = level := by omega
+      let inner := archiveTowerStack rest (archiveFrame n)
+      let predecessor := app (app (tower (level - 1)) inner) seed
+      have hiterate := archiveTower_positive_iterator_suffix_lo
+        (level - 1) inner seed (generated :: suffix)
+      have hunroll := ih (fun k hk => hpositive k (List.mem_cons_of_mem level hk))
+        seed predecessor (generated :: suffix)
+      simpa [archiveTowerStack, archiveTowerStackHistory, inner, predecessor,
+        applyLOArguments, List.append_assoc, hsub] using
+        loSteps_trans hiterate hunroll
 
 /-- Iterate the native two-argument S term `B = S S` over an arbitrary base.
 Every positive layer peels in two exact LO contractions, with an arbitrary
@@ -12636,6 +12695,88 @@ theorem archiveActive_positive_frame_payload_step_lo (k n : Nat)
     seed, nextPayload, generated, applyLOArguments, List.append_assoc] using
     loSteps_trans hiterate hframe
 
+/-- A positive active counter can traverse any finite stack of positive tower
+wrappers over its matching archived frame, then re-enter at the same active
+index with one new tower wrapper prepended to the payload. All predecessor
+readbacks and the iterator-generated argument are retained in order. -/
+theorem archiveActive_positive_tower_stack_reentry_lo (n : Nat)
+    (hn : 0 < n) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame n
+    let payload := archiveTowerStack levels frame
+    let nextPayload := app (tower (n + 1)) payload
+    let generated := app (app (tower (n - 1)) payload) nextPayload
+    LOSteps
+      (applyLOArguments (archiveActive n payload) suffix)
+      (applyLOArguments (archiveActive n nextPayload)
+        (archiveTowerStackHistory levels frame nextPayload ++
+          generated :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame n
+  let payload := archiveTowerStack levels frame
+  let nextPayload := app (tower (n + 1)) payload
+  let generated := app (app (tower (n - 1)) payload) nextPayload
+  have hpred : n - 1 + 1 = n := by omega
+  have hnext : n - 1 + 2 = n + 1 := by omega
+  have hiterate := archiveActive_positive_iterator_suffix_lo
+    (n - 1) payload suffix
+  have hiterate' :
+      LOSteps
+        (applyLOArguments (archiveActive n payload) suffix)
+        (applyLOArguments (archiveTowerStack levels frame)
+          (nextPayload :: generated :: suffix)) := by
+    simpa [hpred, hnext, archiveActivePositiveIteratorNext, archiveActive,
+      archiveTowerStack, frame, payload, nextPayload, generated,
+      applyLOArguments] using hiterate
+  have hunroll := archiveTowerStack_frame_activate_suffix_lo n levels
+    hpositive nextPayload generated suffix
+  simpa [frame, payload, nextPayload, generated, hpred, hnext,
+    archiveActivePositiveIteratorNext, archiveActive, archiveFrame,
+    archiveTowerStack, applyLOArguments, List.append_assoc] using
+    loSteps_trans hiterate' hunroll
+
+/-- Repeat the positive stack macro any finite number of times. The level
+stack grows by prepending `n+1` each round, and the exact generated history is
+the concatenation of the round prefixes in reverse chronological order. -/
+theorem archiveActive_positive_tower_stack_iterated_lo (n : Nat)
+    (hn : 0 < n) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds : Nat) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (archiveActive n (archiveTowerStack levels (archiveFrame n))) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (archiveTowerStack (archiveTowerStackIterLevels n levels rounds)
+            (archiveFrame n)))
+        (archiveTowerStackRunHistory n (archiveFrame n) levels rounds ++ suffix)) := by
+  have hpositive_iter : ∀ rounds level,
+      level ∈ archiveTowerStackIterLevels n levels rounds → 0 < level := by
+    intro count
+    induction count with
+    | zero =>
+        intro level hmem
+        exact hpositive level hmem
+    | succ count ih =>
+        intro level hmem
+        simp only [archiveTowerStackIterLevels, List.mem_cons] at hmem
+        rcases hmem with heq | htail
+        · omega
+        · exact ih level htail
+  induction rounds generalizing suffix with
+  | zero => exact LOSteps.refl _
+  | succ rounds ih =>
+      let currentLevels := archiveTowerStackIterLevels n levels rounds
+      have hprev := ih (suffix := suffix)
+      have hstep := archiveActive_positive_tower_stack_reentry_lo n hn
+        currentLevels (hpositive_iter rounds) (archiveTowerStackRunHistory
+          n (archiveFrame n) levels rounds ++ suffix)
+      simpa [archiveTowerStackIterLevels, archiveTowerStackRunHistory,
+        archiveTowerStackRoundHistory, currentLevels, archiveActive,
+        archiveTowerStack, applyLOArguments, List.append_assoc] using
+        loSteps_trans hprev hstep
+
 /-- The positive re-entry state still uniquely encodes both levels: its
 active index stores `nextLevel`, and the tower nested in the payload stores
 `frameLevel`. -/
@@ -13079,6 +13220,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveFrame_activate_suffix_lo
 #print axioms archiveFrame_activate_one_trailing_lo
 #print axioms archiveTower_positive_iterator_suffix_lo
+#print axioms archiveTowerStack_frame_activate_suffix_lo
 #print axioms archiveActive_positive_iterator_suffix_lo
 #print axioms archiveActive_zero_iterator_suffix_lo
 #print axioms archiveQueue_cell_dispatch_prefix_lo
@@ -13122,6 +13264,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_positive_zero_two_frame_cycle_lo
 #print axioms archiveActive_positive_zero_two_frame_cycle_reaches_decoded_state
 #print axioms archiveActive_positive_frame_payload_step_lo
+#print axioms archiveActive_positive_tower_stack_reentry_lo
+#print axioms archiveActive_positive_tower_stack_iterated_lo
 #print axioms archiveTwoFramePositiveReentryState_injective
 #print axioms archiveActive_positive_zero_two_frame_positive_reentry_lo
 #print axioms archiveActive_injective

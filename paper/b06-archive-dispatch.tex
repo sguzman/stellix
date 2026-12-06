@@ -551,6 +551,36 @@ syntax again determines both level parameters. This is a conditional
 two-transition path only: the zero branch and closure under further
 transitions remain open.
 
+The positive branch admits a broader closed macro grammar. Let a finite list
+$\ell_1,\ldots,\ell_r$ of positive integers encode a nested stack
+$T_{\ell_1}(T_{\ell_2}(\cdots T_{\ell_r}(F_n)\cdots))$, where
+$F_n=S T_n T_{n+1}$. For every $n>0$, Lean proves that the active term with
+this payload re-enters at the same active index after one selected-LO macro,
+with payload $T_{n+1}$ applied to the old payload. The iterator readbacks for
+the stack appear inner-to-outer, followed by the newly generated argument;
+an arbitrary pre-existing suffix is retained. Thus this positive subgrammar
+is closed under one transition by prepending the level $n+1$. It supplies a
+repeatable grower candidate, but does not yet decode a changing instruction
+state or establish a source-machine simulation.
+
+This macro composes for every finite number $k$ of rounds. The tower-level
+list after $k$ rounds is obtained by prepending $n+1$ exactly $k$ times. If
+$H_k$ denotes the generated history, its exact update is
+$H_0=[]$ and $H_{k+1}=R(L_k)\mathbin{++}H_k$, where $L_k$ is the current level
+list and $R(L_k)$ is the one-round stack-readback prefix followed by that
+round's generated argument. Lean proves this recurrence together with the
+composed selected-LO path. It formalizes indefinitely repeatable finite
+behavior, but is not itself an infinite-run theorem or a computational
+simulation.
+
+Two small Rust traces checked the 15-step handoff against the explicit Lean
+endpoint formula and then replayed 96 further LO contractions. Both retained
+a marker, reached spine arity 56, and stayed under a 500,000-leaf guard. These
+finite traces are exploratory consistency checks; the general one-step
+closure claim and finite history recurrence come from Lean, not extrapolation
+from the traces. The zero branch and computational interpretation remain
+open.
+
 \section{An arbitrary-tag call grammar}
 
 The strict call parser above required the first spine argument to be the

@@ -1,5 +1,31 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 positive tower-stack closure — 2026-12-07 UTC
+
+Resumed at the active B06 package after the owner requested continuation. The
+new theorem `archiveActive_positive_tower_stack_reentry_lo` applies to every
+finite positive tower stack over its matching archive frame. For active index
+`n>0`, one exact selected-LO macro returns to the same active index and
+prepends `tower (n+1)` to the payload; all stack predecessors, the generated
+argument, prior history and caller suffix remain in exact order. The helper
+`archiveTowerStack_frame_activate_suffix_lo` proves the stack unroll by
+induction. `archiveActive_positive_tower_stack_iterated_lo` composes the
+macro for every finite round count. Levels gain one `n+1` entry per round;
+exact histories obey `H_0=[]` and
+`H_(k+1)=roundHistory(levels_k) ++ H_k`. All three declarations audit
+`[propext, Quot.sound]` in the complete pinned Lean 4.33.1 module, exit 0; no errors, `sorryAx` or
+`Lean.trustCompiler`. Durable evidence:
+`search/results/b06-positive-stack-reentry-2026-12-07.txt`.
+
+A pinned Rust replay checked the explicit 15-step endpoint, then ran two
+sampled traces for 96 further strict-LO contractions (575/697 start leaves,
+6143/7545 end leaves, spine arity 56, marker retained, leaf cap not reached).
+Those bounded runs are consistency checks only. This is a closed positive
+stack grower under one macro, not a Minsky instruction, full computation
+encoding, or universality result. Dispatch owner: local Codex. No external
+candidate or submission is implicated. Next: inspect whether any decoded
+control component changes across iterations and analyze the zero branch.
+
 ### B06 positive re-entry after two-frame handoff — 2026-12-06 UTC
 
 Formalized the next selected-LO transition from the decoded two-frame state

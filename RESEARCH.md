@@ -1,18 +1,21 @@
 # Campaign 4 — Wolfram S-combinator: scope and new frontier audit
 
 Current sustained-research plan: [21-package universality portfolio](RESEARCH_PORTFOLIO.md)
-and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). The campaign is at an
-owner-review checkpoint; B04 evidence is in
+and [campaign ledger](RESEARCH_CAMPAIGN_LEDGER.md). The owner resumed the
+campaign on 2026-12-07; B06 is active, with current evidence in
+[B06_ARCHIVE_DISPATCH.md](B06_ARCHIVE_DISPATCH.md) and
+[the 2026-12-07 verification record](search/results/b06-positive-stack-reentry-2026-12-07.txt).
+B04 evidence remains in
 [B04_ACTIVE_CURSOR.md](B04_ACTIVE_CURSOR.md). A00 source reconciliation is in
 [A00_PRIOR_ART_RECONCILIATION.md](A00_PRIOR_ART_RECONCILIATION.md), and A01/A02
 formal evidence remains recorded in [A01Selector.lean](A01Selector.lean),
 [A01_SELECTOR_EVIDENCE.md](A01_SELECTOR_EVIDENCE.md), and
 [A02_CALLING_CONVENTION.md](A02_CALLING_CONVENTION.md). The latest external
 research scan and its effect on the active architecture are recorded in
-[LITERATURE_WATCH_2026-12-03.md](LITERATURE_WATCH_2026-12-03.md) and the
+[LITERATURE_WATCH_2026-12-07.md](LITERATURE_WATCH_2026-12-07.md) and the
 [pinned prior-art replay](FORAGE409_V2_LOCAL_REPLAY.md).
-[LaTeX draft](paper/a01-tower-selector.tex); the local Nix paper build is
-pending daemon availability, so no PDF has been produced or visually reviewed.
+The B06 LaTeX draft was rebuilt twice locally in the pinned paper shell and
+visually checked; build evidence is in the verification record above.
 
 2026-11-28 UTC. Owner authorized this target after credible Sun campaign exhaustion; see ../oeis-308734/CLOSURE.md. This is the one active target. No external submission or prize claim. A new public formalization posted recently makes careful novelty and prize-scope triage essential.
 

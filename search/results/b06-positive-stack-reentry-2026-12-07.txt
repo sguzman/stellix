@@ -1,0 +1,51 @@
+B06 positive tower-stack re-entry — 2026-12-07
+
+Lean verification
+=================
+Pinned local command:
+  nix develop -c bash -c 'export ELAN_HOME=/home/sguzman/Code/Math/lemora/.workspace/elan; export LEAN_PATH=/home/sguzman/Code/Math/lemora/.workspace/frontier14-proof-resume/problems/wolfram-s-combinator; cd .workspace/formal-conjectures; lake env lean ../../problems/wolfram-s-combinator/B06ArchiveDispatch.lean'
+
+Complete B06ArchiveDispatch.lean module exit: 0 (Lean 4.33.1).
+New declarations:
+  archiveTowerStack_frame_activate_suffix_lo: [propext, Quot.sound]
+  archiveActive_positive_tower_stack_reentry_lo: [propext, Quot.sound]
+  archiveActive_positive_tower_stack_iterated_lo: [propext, Quot.sound]
+No error, sorryAx, or Lean.trustCompiler occurrence in the captured full log:
+  /tmp/lemora-b06-positive-stack-reentry-2026-12-07.log
+
+The first theorem inductively exposes any finite stack of positive tower
+wrappers around archiveFrame n. It retains inner-to-outer predecessor
+readbacks before the activation argument and arbitrary caller suffix. The
+second theorem, for 0 < n and any such stack, sends archiveActive n payload
+back to archiveActive n (tower (n+1) payload). Its new generated argument,
+stack readbacks, and caller suffix are ordered explicitly. Thus this positive
+subgrammar is closed under one more selected-LO macro, with one wrapper added.
+The iterated theorem proves the exact finite recurrence: after `k` rounds the
+levels are `(n+1)` prepended `k` times, and accumulated history obeys
+`H_0=[]`, `H_(k+1)=roundHistory(levels_k) ++ H_k`. This does not cover n=0,
+encode mutable machine instructions, or establish universality.
+
+Bounded Rust trace
+==================
+Pinned command:
+  nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-positive-reentry-follow-on-only
+
+Exit: 0. The first 15 contractions were checked against the explicit Lean
+endpoint formulas in the Rust replay. Each trace then took 96 more strict-LO
+steps; the 500,000-leaf guard did not trigger.
+
+archive_positive_reentry_follow_on levels=0,1,0 verified_prefix_steps=15 follow_on_steps=96 leaf_guard_stopped=false first_follow_on_address=Some("LLLLLLLLL") start_leaves=575 max_leaves=6143 end_leaves=6143 marker_start=1 marker_end=1 end_spine=56 snapshots=1:600:11:LLLLLLLLL,2:634:13:LLLLLLLL,3:650:12:LLLLLLLLLL,4:684:13:LLLLLLLLL,8:820:14:LLLLLLLLLLLL,16:1146:19:LLLLLLLLLLLLLL,32:1879:26:LLLLLLLLLLLLLLLLLLLLLL,64:3858:41:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL,96:6143:56:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+archive_positive_reentry_follow_on levels=0,2,1 verified_prefix_steps=15 follow_on_steps=96 leaf_guard_stopped=false first_follow_on_address=Some("LLLLLLLLL") start_leaves=697 max_leaves=7545 end_leaves=7545 marker_start=1 marker_end=1 end_spine=56 snapshots=1:728:11:LLLLLLLLL,2:770:13:LLLLLLLLLL,3:790:12:LLLLLLLLLLLL,4:832:13:LLLLLLLLLLL,8:1000:14:LLLLLLLLLLLLLLL,16:1402:19:LLLLLLLLLLLLLLL,32:2305:26:LLLLLLLLLLLLLLLLLLLLLLLL,64:4738:41:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL,96:7545:56:LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+
+These two finite traces are exploratory consistency checks, not evidence of
+unbounded growth, a machine encoding, or universality. The Rust build emitted
+two pre-existing warnings in src/symbolic.rs (unused n; dead frontier_side).
+
+Manuscript check
+================
+The updated B06 LaTeX source built twice in the pinned `.#paper` shell using
+pdflatex with `-halt-on-error`; both completed successfully. The second TeX
+log has no LaTeX warnings/errors. `pdfinfo` reports 10 Letter pages. Rendered
+pages 4–10, including the new theorem summary, were visually checked for
+clipping and awkward breaks; none were found. The generated PDF remains a temporary QA artifact under
+`/tmp/lemora-b06-paper-2026-12-07/`.

@@ -2587,7 +2587,7 @@ fn zero_cell_post_handoff_probe() {
             if name == "variable" {
                 assert!(occurrences(&state, 9) > 0, "control marker erased");
             }
-            addresses.push(address);
+            addresses.push(address.clone());
             profile.push((spine_arity(&state), size));
         }
         assert_eq!(
@@ -4921,6 +4921,121 @@ fn archive_zero_history_follow_on_probe() {
             leaves(&current),
             marker_start,
             occurrences(&current, 77),
+        );
+    }
+}
+
+/// Replay the newly formalized positive two-frame re-entry, then inspect its
+/// next strict-LO segment. The first 15 steps are asserted against the Lean
+/// endpoints; the follow-on trace is exploratory only.
+fn archive_positive_reentry_follow_on_probe() {
+    for (outer_level, frame_level, next_level) in [(0usize, 1usize, 0usize), (0, 2, 1)] {
+        let marker = Expr::Var(77);
+        let seed = archive_frame(next_level + 1);
+        let payload = archive_payload(0, frame_level, seed.clone());
+        let suffix = vec![marker.clone()];
+        let mut current = apply(
+            archive_active(outer_level + 1, payload.clone()),
+            suffix.clone(),
+        );
+
+        let step = app(Expr::S, archive_frame(frame_level));
+        let tail = apply(
+            step.clone(),
+            [app(b(), step.clone()), seed.clone()],
+        );
+        let pending = apply(step.clone(), [seed.clone(), tail.clone()]);
+        let copied_tail = apply(app(b(), step), [seed.clone()]);
+        let return_seed = app(tower(next_level + 2), tail.clone());
+        let return_predecessor = apply(
+            tower(next_level),
+            [tail.clone(), return_seed.clone()],
+        );
+        let outer_seed = app(tower(outer_level + 2), payload.clone());
+        let outer_predecessor = apply(
+            tower(outer_level),
+            [payload.clone(), outer_seed.clone()],
+        );
+        let cycle_history = vec![
+            copied_tail,
+            return_seed,
+            return_predecessor,
+            pending,
+            outer_seed,
+            outer_predecessor,
+        ];
+
+        for _ in 0..12 {
+            current = lo_step(&current).expect("two-frame handoff continues");
+        }
+        assert_eq!(
+            current,
+            apply(
+                archive_active(frame_level, seed.clone()),
+                cycle_history.iter().cloned().chain(suffix.clone()),
+            ),
+            "12-step two-frame endpoint disagrees with the Lean theorem",
+        );
+
+        let next_payload = app(tower(frame_level + 1), seed.clone());
+        let generated = apply(
+            tower(frame_level - 1),
+            [seed.clone(), next_payload.clone()],
+        );
+        for _ in 0..3 {
+            current = lo_step(&current).expect("positive frame dispatch continues");
+        }
+        let retained = std::iter::once(generated.clone())
+            .chain(cycle_history.iter().cloned())
+            .chain(suffix.clone());
+        assert_eq!(
+            current,
+            apply(archive_active(next_level + 1, next_payload.clone()), retained),
+            "15-step positive re-entry disagrees with the Lean theorem",
+        );
+
+        let start_leaves = leaves(&current);
+        let marker_start = occurrences(&current, 77);
+        let mut max_leaves = start_leaves;
+        let mut addresses = Vec::new();
+        let mut snapshots = Vec::new();
+        let mut stopped_at_leaf_guard = false;
+        for _ in 0..96 {
+            let Some((next, address)) = lo_step_with_address(&current) else {
+                break;
+            };
+            current = next;
+            addresses.push(address.clone());
+            let current_leaves = leaves(&current);
+            let current_spine = spine_arity(&current);
+            max_leaves = max_leaves.max(current_leaves);
+            if [1, 2, 3, 4, 8, 16, 32, 64, 96].contains(&addresses.len()) {
+                snapshots.push(format!(
+                    "{}:{}:{}:{}",
+                    addresses.len(),
+                    current_leaves,
+                    current_spine,
+                    address,
+                ));
+            }
+            if current_leaves > 500_000 {
+                stopped_at_leaf_guard = true;
+                break;
+            }
+        }
+        println!(
+            "archive_positive_reentry_follow_on\tlevels={outer_level},{frame_level},{next_level}\tverified_prefix_steps=15\tfollow_on_steps={}\tleaf_guard_stopped={stopped_at_leaf_guard}\tfirst_follow_on_address={:?}\tstart_leaves={start_leaves}\tmax_leaves={max_leaves}\tend_leaves={}\tmarker_start={marker_start}\tmarker_end={}\tend_spine={}\tsnapshots={}\tend_shape={}",
+            addresses.len(),
+            addresses.first(),
+            leaves(&current),
+            occurrences(&current, 77),
+            spine_arity(&current),
+            snapshots.join(","),
+            pretty_labeled(
+                &current,
+                &[("seed", &seed), ("payload", &next_payload), ("newArg", &generated), ("marker", &marker)],
+                7,
+            ),
         );
     }
 }
@@ -8346,6 +8461,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-zero-history-follow-on-only") {
         archive_zero_history_follow_on_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-positive-reentry-follow-on-only") {
+        archive_positive_reentry_follow_on_probe();
         return;
     }
     if std::env::args().any(|arg| {
