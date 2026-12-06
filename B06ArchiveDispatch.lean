@@ -7551,6 +7551,24 @@ def b06CellNest (q : Tpl) : Nat → Tpl → Tpl
   | 0, base => base
   | n + 1, base => app (app s (app B q)) (b06CellNest q n base)
 
+theorem b06CellNest_add (q : Tpl) (outer inner : Nat) (base : Tpl) :
+    b06CellNest q (outer + inner) base =
+      b06CellNest q outer (b06CellNest q inner base) := by
+  induction outer with
+  | zero => simp [b06CellNest]
+  | succ outer ih =>
+      simp [b06CellNest, Nat.succ_add, ih]
+
+theorem b06CellNest_add_two (q : Tpl) (depth : Nat) (base : Tpl) :
+    b06CellNest q (depth + 2) base =
+      app (app s (app B q))
+        (app (app s (app B q)) (b06CellNest q depth base)) := by
+  rw [show depth + 2 = 2 + depth by omega, b06CellNest_add]
+  rfl
+
+#print axioms b06CellNest_add
+#print axioms b06CellNest_add_two
+
 /-- The step-234 active frame with three stored `S(Bq)` layers above the
 depth-indexed seed nest. -/
 def b06Step234Frame (depth : Nat) (history : List Tpl) : Tpl :=

@@ -1,5 +1,21 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 cell-nest composition identity — 2026-12-06 UTC
+
+Added `b06CellNest_add` and `b06CellNest_add_two`, proving exact composition
+of arbitrary finite `S(Bq)` nests and the depth-`n+2`/two-explicit-cell
+conversion. This supplies the index rewrite needed to align the route's
+depth-indexed base with the step-234 macro's displayed cells. The full pinned
+Lean 4.33.1 module compiled locally; audits are `[propext]` and
+`[propext, Quot.sound]`, with no `sorryAx` or `Lean.trustCompiler`.
+Evidence: `search/results/b06-cellnest-composition-2026-12-06.txt`.
+
+The complete canonical one-pass macro map remains open; a direct equality
+attempt was discarded after Lean exposed an unresolved depth-indexed
+conversion. This identity proves that conversion but does not by itself
+compose the Bq and route history maps. Next apply it in that composition and
+verify the full theorem. Frontier15 remains closed.
+
 ### B06 canonical step-278 route map — 2026-12-06
 
 Strengthened `b06NestedTaggedDispatch_step278_then_cell_ladder_n_to_step234`
