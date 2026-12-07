@@ -895,6 +895,13 @@ theorem b10_g_predecessor_same_shape {t u : Template}
     rw [b10_same_shape_eval hvshape] at haccept
     exact ⟨v', hv', haccept⟩
 
+theorem b10_f3_seed_one_hole : b10HoleCount f3Seed = 1 := by
+  simp [b10HoleCount, f3Seed, f3D, f3P, f3A]
+
+theorem b10_f3_seed_not_predecessor : ¬ b10GPredecessor f3Seed := by
+  rintro ⟨u, hsteps, haccept⟩
+  exact f3_no_g_table_descendant hsteps haccept
+
 theorem b10_g_predecessor_projects (origin : ℕ) {t : Template}
     (h : b10GPredecessor t) :
     b10GPredecessor (b10ProjectOrigin origin t) := by
@@ -1427,5 +1434,7 @@ theorem b10_single_mark_product_recognizes_predecessor
 #print axioms b10_same_shape_step
 #print axioms b10_same_shape_steps
 #print axioms b10_g_predecessor_same_shape
+#print axioms b10_f3_seed_one_hole
+#print axioms b10_f3_seed_not_predecessor
 
 end Lemora.PureS

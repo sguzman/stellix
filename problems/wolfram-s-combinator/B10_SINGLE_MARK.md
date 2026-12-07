@@ -2,16 +2,15 @@
 
 ## Scope and overlap
 
-B10 asks whether the unbounded predecessor language `B = Pre*(G)` is regular,
-or whether regular inductive separators are complete for negative regular-event
-instances. This checkpoint formalizes the finite automaton needed to reduce
-the arbitrary-hole case to one-hole projections; it does not settle either
-regularity question.
+B10 reduces regularity of the unbounded predecessor language `B = Pre*(G)`
+to its one-hole restriction. The reduction is now proved in Lean. Classifying
+that one-hole language, and therefore deciding regularity or separator
+completeness, remains open.
 
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
 | `REGULAR_SEPARATORS.md` (W2-A) | Exact finite-algebra one-step relation and a semidecision procedure when a regular inductive separator exists | Whether every unreachable regular event has such a separator |
-| `SYMBOLIC_CERTIFICATION.md` (W2-AA) | Analytic single-origin characterization of `Pre*(G)` and equivalence of its regularity/decidability questions to the one-mark restriction | The characterization is now proved in Lean; the regularity transfer and the one-mark language's classification remain open |
+| `SYMBOLIC_CERTIFICATION.md` (W2-AA) | Analytic single-origin characterization of `Pre*(G)` and equivalence of its regularity/decidability questions to the one-mark restriction | The characterization and regularity transfer are now proved in Lean; the one-mark language's classification remains open |
 | W2-W and W2-AD/AS | Unbounded minimum entry distances; a permanently protected seed outside `B` | Neither unbounded distance nor one safe seed proves `B` nonregular; the F3 seed has its own regular invariant |
 
 Prior art remains the exact one-step certificate method and the normalization
@@ -240,3 +239,16 @@ product theorem are in `.stellix/lean/B10SingleMark.log`; the characterization
 inherits the finite G-table `native_decide` reflection axioms, while the
 product theorem also depends on `Classical.choice` and `Quot.sound`. No
 `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` appears.
+
+## Concrete one-hole boundary
+
+The module now also packages the preserved F3 seed as a one-hole instance:
+`b10_f3_seed_one_hole` proves its hole count is one, and
+`b10_f3_seed_not_predecessor` derives its exclusion from B using the existing
+exact `f3_no_g_table_descendant` proof. The new wrapper adds only
+`[propext, Classical.choice, Quot.sound]`, inherited from the exact Foundation
+certificate; no forbidden axioms occur. This anchors the one-hole language's
+negative side but gives no infinite distinguishability result. The next
+research step is to find a computable one-hole family with regular contexts
+that separates infinitely many B states, or a finite recognizer that settles
+the one-hole classification.
