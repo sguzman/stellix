@@ -1,0 +1,48 @@
+B06 stack return boundary checkpoint
+Date: 2026-12-07
+Worktree: existing stellix-constructive, branch agent/constructive
+
+Formal mixed-mode result
+-----------------------
+`archiveMixedControl_stackGrowth_iterated_no_counter` proves that from any
+legal positive stack state, every finite number of the mixed grammar's stack
+macros stays in stack mode. It retains the target label, prepends one
+`target + 2` tower level per round, preserves an arbitrary caller suffix,
+and the resulting active term is distinct from every payload-counter term.
+Fresh command:
+  bash scripts/check-lean.sh A01Selector B06ArchiveDispatch
+
+The B06 module compiled with exit 0. The theorem audits to
+`[propext, Quot.sound]`; its log contains no errors, `sorryAx`,
+`Lean.ofReduceBool`, or `trustCompiler`.
+
+Exact bounded replay
+--------------------
+The updated `--archive-mixed-control-only` Rust probe checks six consecutive
+stack rounds for each of three target/outer-level samples. The exact round
+contraction counts are `[5, 7, 9, 11, 13, 15]` in each trace; every expected
+history prefix matched and both caller suffix markers remained at the tail.
+
+Zero-level sentinel screen
+--------------------------
+Command:
+  nix develop .#search -c cargo run --release --locked --manifest-path \
+    problems/wolfram-s-combinator/search/Cargo.toml --example \
+    b06_archive_dispatch -- --archive-zero-stack-sentinel-only
+
+The pinned Rust probe scanned 15 LO traces, using active indices 1–3 and
+stack levels `[0]`, `[1,0]`, `[0,1]`, `[2,0]`, `[0,2]`. At each prefix up to
+2,048 contractions it compared against payload-counter candidates with
+counter, frame and seed labels 0–3 and active indices 1–4. No candidate
+matched; the marker suffix remained present. Every trace was still reducible
+at the cap, with the largest observed term containing 244,334 leaves. This is
+a bounded negative result for these zero-level insertions, not a proof that
+they never return or that other encodings cannot.
+
+Research consequence
+--------------------
+The current mixed macro grammar has a formal one-way stack-growth phase, and
+placing zero levels in five tested stack shapes did not yield a sampled reset
+within the scan. Continue with a different active-data encoding whose macro
+can return to payload-counter mode; do not treat the existing stack orbit as
+a reusable conditional controller.

@@ -14056,6 +14056,72 @@ theorem archiveMixedControlState_next (state : ArchiveMixedControlState)
 
 #print axioms archiveMixedControlState_next
 
+/-- Once the mixed grammar enters stack growth, any finite number of later
+macro rounds keeps it in stack mode, preserves the stored target, prepends
+one `target + 2` tower level per round, and remains syntactically distinct
+from every payload-counter state. This is a precise no-return result for
+this macro grammar, not for arbitrary configurations or encodings. -/
+theorem archiveMixedControl_stackGrowth_iterated_no_counter
+    (stack : ArchivePositiveStackMode) (rounds : Nat) (suffix : List Tpl)
+    (outerLevel countMinusOne target : Nat) :
+    ∃ history,
+      let finalLevels := archiveTowerStackIterLevels (stack.target + 1)
+        stack.levels rounds
+      let finalStack : ArchivePositiveStackMode :=
+        ⟨stack.target, finalLevels, by
+          intro level hmem
+          have hpositive : ∀ count level,
+              level ∈ archiveTowerStackIterLevels (stack.target + 1)
+                stack.levels count → 0 < level := by
+            intro count
+            induction count with
+            | zero =>
+                intro level hmem
+                exact stack.positive level hmem
+            | succ count ih =>
+                intro level hmem
+                simp only [archiveTowerStackIterLevels, List.mem_cons] at hmem
+                rcases hmem with heq | htail
+                · omega
+                · exact ih level htail
+          exact hpositive rounds level hmem⟩
+      LOSteps
+        (applyLOArguments (archiveMixedControlTerm (.stackGrowth stack)) suffix)
+        (applyLOArguments (archiveMixedControlTerm (.stackGrowth finalStack))
+          (history ++ suffix)) ∧
+      archiveMixedControlTerm (.stackGrowth finalStack) ≠
+        archiveMixedControlTerm
+          (.payloadCounter outerLevel countMinusOne target) := by
+  let finalLevels := archiveTowerStackIterLevels (stack.target + 1)
+    stack.levels rounds
+  have hpositive : ∀ count level,
+      level ∈ archiveTowerStackIterLevels (stack.target + 1)
+        stack.levels count → 0 < level := by
+    intro count
+    induction count with
+    | zero =>
+        intro level hmem
+        exact stack.positive level hmem
+    | succ count ih =>
+        intro level hmem
+        simp only [archiveTowerStackIterLevels, List.mem_cons] at hmem
+        rcases hmem with heq | htail
+        · omega
+        · exact ih level htail
+  let finalStack : ArchivePositiveStackMode :=
+    ⟨stack.target, finalLevels, hpositive rounds⟩
+  let history := archiveTowerStackRunHistory (stack.target + 1)
+    (archiveFrame (stack.target + 1)) stack.levels rounds
+  have hrun := archiveActive_positive_tower_stack_iterated_lo
+    (stack.target + 1) (by omega) stack.levels stack.positive rounds suffix
+  refine ⟨history, ?_, ?_⟩
+  · simpa [archiveMixedControlTerm, finalStack, finalLevels, history,
+      archiveTowerStack, archiveFrame, applyLOArguments] using hrun
+  · exact archiveMixedControl_stack_ne_payloadCounter finalStack
+      outerLevel countMinusOne target
+
+#print axioms archiveMixedControl_stackGrowth_iterated_no_counter
+
 /-- At counter value one, changing the target encoded in the archive frame
 changes the zero-branch destination. Both target-labelled paths are realized
 under the same caller suffix, and their resulting active configurations are

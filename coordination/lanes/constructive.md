@@ -284,3 +284,31 @@
   but it is one-way and does not select between two targets from one source
   encoding. Next test whether the stack phase can return to counter mode while
   retaining the target and suffix.
+
+## Stack return boundary and zero-sentinel probe — 2026-12-07
+
+- Added `archiveMixedControl_stackGrowth_iterated_no_counter`. For every
+  legal positive stack, arbitrary finite macro-round count, and arbitrary
+  caller suffix, it gives the explicit iterated-stack endpoint, preserves
+  the stored target, and proves the endpoint differs from every
+  `payloadCounter` state. The stack adds one `target + 2` level per round.
+  Fresh targeted Lean check exited 0; audit `[propext, Quot.sound]`, with no
+  errors or forbidden axioms.
+- Extended the focused Rust mixed-control probe to six successive stack
+  rounds for each of three sampled target/outer-level pairs. Every endpoint
+  matched its exact readback/history formula; contraction counts were
+  `[5, 7, 9, 11, 13, 15]` in all three samples and both suffix markers stayed
+  at the tail.
+- Tested zero-valued levels as candidate stack-pop sentinels in 15
+  leftmost-outermost traces: active indices 1–3 and level lists `[0]`,
+  `[1,0]`, `[0,1]`, `[2,0]`, `[0,2]`. Across 2,048 contractions per trace,
+  no prefix matched the sampled `archivePayload` counter grammar (counter,
+  frame and seed labels 0–3; active indices 1–4). The suffix marker remained
+  present; all 15 traces still had no counter match and remained reducible.
+  The maximum observed leaf count was 244,334. This is bounded negative
+  evidence, not a no-return proof for these nonstandard zero-level stacks.
+- The existing positive-stack macro grammar is now a formally closed
+  one-way route, and the simple zero-level insertion did not expose a reset
+  in the tested range. Next seek a different active-data encoding with a
+  proved transition back to payload-counter mode; preserve this exact
+  boundary as evidence against reusing the current stack grammar.

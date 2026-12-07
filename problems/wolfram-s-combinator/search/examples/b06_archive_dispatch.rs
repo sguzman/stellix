@@ -5729,34 +5729,63 @@ fn archive_mixed_control_probe() {
         zero_reentries += 1;
 
         let frame = archive_frame(target + 1);
-        let next_payload = app(tower(target + 2), first_stack.clone());
-        let stack_history = archive_tower_stack_history(&[m + 2], &frame, &next_payload);
-        let generated = app(app(tower(target), first_stack), next_payload.clone());
-        let mut next_args = stack_history;
-        next_args.push(generated);
-        next_args.extend(expected_args);
-        let expected_growth = apply(
-            archive_active(target + 1, archive_tower_stack(&[target + 2, m + 2], frame)),
-            next_args,
-        );
+        let mut levels = vec![m + 2];
+        let mut previous_args = expected_args;
         let mut growth_state = expected_branch.clone();
-        let mut growth_steps = None;
-        for steps in 0..=256 {
-            if growth_state == expected_growth {
-                growth_steps = Some(steps);
-                break;
+        let mut round_steps = Vec::new();
+        for round in 1..=6 {
+            let payload = archive_tower_stack(&levels, frame.clone());
+            let next_payload = app(tower(target + 2), payload.clone());
+            let stack_history = archive_tower_stack_history(&levels, &frame, &next_payload);
+            let generated = app(app(tower(target), payload), next_payload.clone());
+            let mut next_args = stack_history;
+            next_args.push(generated);
+            next_args.extend(previous_args.clone());
+            let mut next_levels = vec![target + 2];
+            next_levels.extend(levels);
+            let expected_growth = apply(
+                archive_active(
+                    target + 1,
+                    archive_tower_stack(&next_levels, frame.clone()),
+                ),
+                next_args.clone(),
+            );
+            let mut candidate = growth_state.clone();
+            let mut steps_to_growth = None;
+            for steps in 0..=512 {
+                if candidate == expected_growth {
+                    steps_to_growth = Some(steps);
+                    break;
+                }
+                if steps < 512 {
+                    candidate = lo_step(&candidate)
+                        .expect("mixed stack state remains reducible");
+                }
             }
-            if steps < 256 {
-                growth_state = lo_step(&growth_state).expect("mixed stack state remains reducible");
+            let steps_to_growth = steps_to_growth.unwrap_or_else(|| {
+                panic!("mixed stack growth round {round} not found m={m} target={target}")
+            });
+            round_steps.push(steps_to_growth);
+            let stack_payload = archive_tower_stack(&next_levels, frame.clone());
+            assert_ne!(spine_arguments(&stack_payload).len(), 4);
+            for count in 0..=5 {
+                let counter_payload = archive_payload(count, target + 1, frame.clone());
+                assert_ne!(
+                    spine_arguments(&stack_payload).len(),
+                    spine_arguments(&counter_payload).len(),
+                    "stack/counter arity collision m={m} target={target} round={round}"
+                );
             }
+            growth_state = expected_growth;
+            previous_args = next_args;
+            levels = next_levels;
         }
-        let growth_steps = growth_steps
-            .unwrap_or_else(|| panic!("mixed stack growth not found m={m} target={target}"));
-        stack_growths += 1;
+        stack_growths += round_steps.len();
         println!(
-            "archive_mixed_control	outer_level={m}	target={target}	count_start=1	zero_branch_steps={branch_steps}	stack_growth_steps={growth_steps}	suffix_markers=2	branch_leaves={}	final_leaves={}",
+            "archive_mixed_control	outer_level={m}	target={target}	count_start=1	zero_branch_steps={branch_steps}	stack_growth_rounds={}	stack_growth_steps={round_steps:?}	suffix_markers=2	branch_leaves={}	final_leaves={}",
+            round_steps.len(),
             leaves(&expected_branch),
-            leaves(&expected_growth),
+            leaves(&growth_state),
         );
     }
     println!(
@@ -5770,6 +5799,86 @@ fn has_active_prefix_with_marker(term: &Expr, active_core: &Expr, marker: &Expr)
     term_args.len() > core_args.len()
         && term_args[..core_args.len()] == core_args[..]
         && term_args.last() == Some(&marker)
+}
+
+fn archive_zero_stack_sentinel_probe() {
+    let marker = Expr::Var(96);
+    let levels_cases = [vec![0], vec![1, 0], vec![0, 1], vec![2, 0], vec![0, 2]];
+    let mut payload_hits = 0usize;
+    let mut completed = 0usize;
+    for active_index in 1..=3 {
+        for levels in &levels_cases {
+            let frame = archive_frame(active_index);
+            let start = apply(
+                archive_active(active_index, archive_tower_stack(levels, frame)),
+                [marker.clone()],
+            );
+            let mut state = start.clone();
+            let mut hit = None;
+            let mut scanned = 0usize;
+            for step in 0..=2048 {
+                if spine_arguments(&state).last().copied() == Some(&marker) {
+                    'candidates: for count in 0..=3 {
+                        for frame_level in 0..=3 {
+                            for seed_level in 0..=3 {
+                                for counter_index in 1..=4 {
+                                    let candidate = archive_active(
+                                        counter_index,
+                                        archive_payload(
+                                            count,
+                                            frame_level,
+                                            archive_frame(seed_level),
+                                        ),
+                                    );
+                                    if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                                        hit = Some((
+                                            step,
+                                            counter_index,
+                                            count,
+                                            frame_level,
+                                            seed_level,
+                                        ));
+                                        break 'candidates;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if hit.is_some() || step == 2048 {
+                    break;
+                }
+                state = match lo_step(&state) {
+                    Some(next) => next,
+                    None => break,
+                };
+                scanned += 1;
+                assert!(leaves(&state) < 500_000, "sentinel leaf guard");
+                assert_eq!(
+                    spine_arguments(&state).last().copied(),
+                    Some(&marker),
+                    "sentinel lost suffix"
+                );
+            }
+            if let Some((step, counter_index, count, frame_level, seed_level)) = hit {
+                payload_hits += 1;
+                println!(
+                    "archive_zero_stack_sentinel_hit\tactive_index={active_index}\tlevels={levels:?}\tstep={step}\tcounter_index={counter_index}\tcounter={count}\tframe_level={frame_level}\tseed_level={seed_level}"
+                );
+            } else {
+                let normal_form = lo_step(&state).is_none();
+                completed += 1;
+                println!(
+                    "archive_zero_stack_sentinel_no_hit\tactive_index={active_index}\tlevels={levels:?}\tsteps_scanned={scanned}\tnormal_form={normal_form}\tleaves={}\tsuffix_marker=retained\tno_payload_counter_match=true",
+                    leaves(&state),
+                );
+            }
+        }
+    }
+    println!(
+        "archive_zero_stack_sentinel_summary\ttraces={completed}\tpayload_counter_hits={payload_hits}\tscan_cap=2048\tlevels_cases={}",
+        levels_cases.len(),
+    );
 }
 
 fn archive_zero_counter_reset_probe() {
@@ -9319,6 +9428,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
         archive_mixed_control_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-zero-stack-sentinel-only") {
+        archive_zero_stack_sentinel_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-zero-counter-reset-only") {

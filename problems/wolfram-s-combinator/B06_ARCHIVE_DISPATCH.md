@@ -1864,3 +1864,27 @@ fresh targeted Lean check passed; its audit is `[propext, Classical.choice,
 Quot.sound]`. This is a condition-dependent one-way phase selector. It still
 does not choose between two target labels from a common source state or return
 to counter mode after switching.
+
+## Stack return boundary — 2026-12-07
+
+`archiveMixedControl_stackGrowth_iterated_no_counter` now connects the
+positive-stack iterator to the mixed state grammar. For any legal stack,
+finite round count, and caller suffix, the macro path ends in stack mode with
+the same target and exactly one `target + 2` tower level prepended per round.
+At every such endpoint the mixed-state term is syntactically distinct from
+every `payloadCounter` state. Its fresh axiom audit is `[propext,
+Quot.sound]`, with no errors or forbidden axioms in the B06 log. This rules
+out a counter reset within the existing positive-stack macro grammar.
+
+The focused Rust control replay now checks six successive stack rounds for
+each of three sampled target/outer-level pairs. Exact contraction counts are
+`[5, 7, 9, 11, 13, 15]` for every sample, and the two caller suffix markers
+remain in place. The zero-sentinel experiment additionally checked 15
+leftmost-outermost traces with level lists `[0]`, `[1,0]`, `[0,1]`, `[2,0]`,
+and `[0,2]` at active indices 1–3. It found no sampled `archivePayload`
+counter endpoint in the first 2,048 contractions (candidate counter/frame/
+seed labels 0–3 and active indices 1–4); the marker remained and all traces
+were still reducible at the bound. The maximum observed leaf count was
+244,334. This bounded miss is not a general obstruction.
+The current stack grammar is closed and one-way; the next candidate needs a
+different active-data encoding that can return to counter mode.
