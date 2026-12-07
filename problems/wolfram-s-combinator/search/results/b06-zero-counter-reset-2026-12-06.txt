@@ -1,0 +1,36 @@
+B06 zero-index payload-counter reset trace — 2026-12-06
+
+Scope: bounded strict-LO Rust replay from the zero-index payload counter; this
+is exploratory trace evidence and is not a Lean theorem or an unbounded claim.
+
+Pinned command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-zero-counter-reset-only`
+
+Input: `archiveActive 0 (archivePayload 1 0 frame0)` with a passive marker.
+The proved `archiveActive_zero_payload_decrement_lo` endpoint at 11 LO steps
+is `archiveActive 0 (archivePayload 0 0 frame0)` with the four-entry
+`archiveZeroPayloadHistory` block prepended and the marker retained.
+
+From that endpoint, the bounded replay finds an active `frame0` prefix at
+offset +22. Continuing the same selected LO trace finds active B-power depth
+1 (`archiveActive 0 (B frame0)`) at +38. The marker occurs once at the final
+state. The scan completed without its 250,000-leaf guard (2,394 final leaves);
+no positive payload-counter state was found in the scanned window. The two
+offsets match a possible composition with the existing 16-step
+`archiveActive_zero_archiveFrame_two_rounds_lo`, but the 22-step reset bridge
+from the zero payload to active `frame0` has not yet been proved in Lean.
+
+The focused mixed-control replay also passed: 27 six-step positive decrements,
+three 21-step count-one zero branches, and three five-step stack-growth
+macros, retaining two passive suffix markers. Fresh
+`bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed with
+exit 0. New syntactic separation lemmas for stack mode vs payload-counter mode
+and mixed-mode states vs the zero-index B-power family audit to
+`[propext, Quot.sound]`. No forbidden axiom or compiler escape was reported.
+
+Next proof target: expose and compose the exact 22 contractions from
+`archiveActive 0 (archivePayload 0 0 frame0)` to active `frame0`, retaining
+the complete history and arbitrary caller suffix. Until then, treat the
+countdown-to-B-power route as a concrete bounded lead only.

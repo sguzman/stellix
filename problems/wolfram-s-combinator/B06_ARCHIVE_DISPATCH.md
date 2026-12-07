@@ -1734,3 +1734,21 @@ to stack growth. It has no path back from stack growth to the payload-counter
 mode, no second writable register, and no program composition or halting
 reflection. Next search for a return/reset macro from the stack mode into a
 fresh payload counter, or prove a precise obstruction for this family.
+
+## Zero-index counter to B-power reset lead — 2026-12-06
+
+A focused Rust trace from `archiveActive 0 (archivePayload 1 0 frame0)`
+confirms the Lean-proved 11-step decrement to count zero. From that endpoint,
+the selected LO trace contains an active `frame0` prefix at +22 and active
+`B frame0` at +38, with the caller marker retained. The latter is consistent
+with composing the first observed prefix with the existing 16-step
+`archiveActive_zero_archiveFrame_two_rounds_lo`. See
+`search/results/b06-zero-counter-reset-2026-12-06.txt` for command and bounds.
+
+This is bounded replay evidence: the exact 22-step payload-zero to active-frame
+bridge remains unproved, so it cannot yet be composed with the indexed B-power
+theorem as a formal reset macro. The new Lean syntactic disjointness results
+also show that the current positive stack-growth mode is not a payload-counter
+endpoint, and neither mixed mode is a zero-index B-power state. Continue by
+proving the 22-step reset with arbitrary suffix or by tracing a different
+counter encoding.

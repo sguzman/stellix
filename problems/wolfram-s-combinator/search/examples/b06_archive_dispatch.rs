@@ -5764,6 +5764,98 @@ fn archive_mixed_control_probe() {
     );
 }
 
+fn has_active_prefix_with_marker(term: &Expr, active_core: &Expr, marker: &Expr) -> bool {
+    let term_args = spine_arguments(term);
+    let core_args = spine_arguments(active_core);
+    term_args.len() > core_args.len()
+        && term_args[..core_args.len()] == core_args[..]
+        && term_args.last() == Some(&marker)
+}
+
+fn archive_zero_counter_reset_probe() {
+    let frame = archive_frame(0);
+    let marker = Expr::Var(95);
+    let current_payload = archive_payload(1, 0, frame.clone());
+    let zero_payload = archive_payload(0, 0, frame.clone());
+    let outer_seed = app(tower(1), current_payload.clone());
+    let tail = apply(
+        current_payload.clone(),
+        [app(b(), current_payload.clone()), outer_seed.clone()],
+    );
+    let outer_predecessor = apply(tower(0), [current_payload.clone(), tail.clone()]);
+    let selected = apply(current_payload.clone(), [outer_seed, tail.clone()]);
+    let mut decrement_history = vec![
+        app(frame.clone(), zero_payload.clone()),
+        tail,
+        outer_predecessor,
+        selected,
+    ];
+    decrement_history.push(marker.clone());
+    let start = apply(
+        archive_active(0, current_payload),
+        [marker.clone()],
+    );
+    let expected_zero = apply(archive_active(0, zero_payload), decrement_history);
+    let mut state = reduce_exactly(start, 11);
+    assert_eq!(state, expected_zero, "zero-index counter decrement endpoint");
+
+    let mut first_archive_frame = None;
+    let mut first_bpower = None;
+    let mut first_payload_counter = None;
+    let mut checked_steps = 0usize;
+    let mut stopped_by_leaf_cap = false;
+    for offset in 1..=500 {
+        state = lo_step(&state).expect("zero-index counter tail remains reducible");
+        checked_steps = offset;
+        if has_active_prefix_with_marker(&state, &archive_active(0, frame.clone()), &marker) {
+            first_archive_frame = Some(offset);
+        }
+        if [5usize, 7, 10, 15, 20, 22].contains(&offset) {
+            let labels = [
+                ("frame0", &frame),
+                ("zero_payload", &expected_zero),
+                ("marker", &marker),
+            ];
+            let args = spine_arguments(&state);
+            println!(
+                "archive_zero_counter_checkpoint	step={offset}	spine_arity={}	first_args={:?}",
+                args.len(),
+                args.iter()
+                    .take(10)
+                    .map(|arg| pretty_labeled(arg, &labels, 7))
+                    .collect::<Vec<_>>(),
+            );
+        }
+        for depth in 1..=12 {
+            let candidate = archive_active(0, b_iter(depth, frame.clone()));
+            if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                first_bpower = Some((offset, depth));
+                break;
+            }
+        }
+        for count in 1..=12 {
+            let candidate = archive_active(0, archive_payload(count, 0, frame.clone()));
+            if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                first_payload_counter = Some((offset, count));
+                break;
+            }
+        }
+        if first_bpower.is_some() || first_payload_counter.is_some() {
+            break;
+        }
+        let size = leaves(&state);
+        if size > 250_000 {
+            stopped_by_leaf_cap = true;
+            break;
+        }
+    }
+    println!(
+        "archive_zero_counter_reset	decrement_lo_steps=11	search_steps={checked_steps}	first_archive_frame={first_archive_frame:?}	first_bpower={first_bpower:?}	first_payload_counter={first_payload_counter:?}	leaf_cap=250000	stopped_by_leaf_cap={stopped_by_leaf_cap}	final_leaves={}	marker_occurrences={}",
+        leaves(&state),
+        occurrences(&state, 95),
+    );
+}
+
 /// Parse the exact B06 spine frame `S S payload continuation argument ...`.
 /// The residual spine is returned verbatim as passive history.
 fn decode_b06_call_input(term: &Expr) -> Option<(Expr, Expr, Expr, Vec<Expr>)> {
@@ -9201,6 +9293,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
         archive_mixed_control_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-zero-counter-reset-only") {
+        archive_zero_counter_reset_probe();
         return;
     }
     if std::env::args().any(|arg| {

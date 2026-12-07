@@ -13664,6 +13664,83 @@ def archiveMixedControlTerm : ArchiveMixedControlState → Tpl
       archiveActive (stack.target + 1)
         (archiveTowerStack stack.levels (archiveFrame (stack.target + 1)))
 
+theorem tower_spineArgs_length (n : Nat) :
+    (spineArgs (tower n)).length = 2 := by
+  cases n with
+  | zero => simp [tower, A, B, spineArgs]
+  | succ n => simp [tower, B, spineArgs]
+
+theorem archiveTowerStack_frame_spineArgs_length (levels : List Nat) (n : Nat) :
+    (spineArgs (archiveTowerStack levels (archiveFrame n))).length = 2 ∨
+      (spineArgs (archiveTowerStack levels (archiveFrame n))).length = 3 := by
+  cases levels with
+  | nil => left; simp [archiveTowerStack, archiveFrame, spineArgs]
+  | cons level rest =>
+      right
+      simp [archiveTowerStack, spineArgs, tower_spineArgs_length]
+
+theorem archivePayload_spineArgs_length (k frameLevel : Nat) (seed : Tpl) :
+    (spineArgs (archivePayload k frameLevel seed)).length = 4 := by
+  simp [archivePayload, spineArgs, tower_spineArgs_length]
+
+/-- The two endpoint modes have disjoint payload syntax: a positive stack
+over an archived frame has two or three spine arguments, while every
+`archivePayload` has four. Thus the proved stack macro does not directly
+reset to a payload-counter endpoint. -/
+theorem archiveMixedControl_stack_ne_payloadCounter
+    (stack : ArchivePositiveStackMode) (outerLevel countMinusOne target : Nat) :
+    archiveMixedControlTerm (.stackGrowth stack) ≠
+      archiveMixedControlTerm (.payloadCounter outerLevel countMinusOne target) := by
+  intro h
+  have h' :
+      archiveActive (stack.target + 1)
+          (archiveTowerStack stack.levels (archiveFrame (stack.target + 1))) =
+        archiveActive (outerLevel + 1)
+          (archivePayload (countMinusOne + 1) (outerLevel + 1)
+            (archiveFrame (target + 1))) := by
+    simpa [archiveMixedControlTerm] using h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h'
+  have hstack := archiveTowerStack_frame_spineArgs_length stack.levels
+    (stack.target + 1)
+  have hcounter := archivePayload_spineArgs_length (countMinusOne + 1)
+    (outerLevel + 1) (archiveFrame (target + 1))
+  have hlength := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rcases hstack with htwo | hthree
+  · rw [htwo, hcounter] at hlength
+    omega
+  · rw [hthree, hcounter] at hlength
+    omega
+
+/-- Every mixed-mode endpoint has a positive active index, so it is
+syntactically disjoint from the zero-index B-power increment family. -/
+theorem archiveMixedControl_ne_BPower (state : ArchiveMixedControlState)
+    (depth : Nat) :
+    archiveMixedControlTerm state ≠
+      archiveActive 0 (bIter (depth + 1) (archiveFrame 0)) := by
+  intro h
+  cases state with
+  | payloadCounter outerLevel countMinusOne target =>
+      have h' :
+          archiveActive (outerLevel + 1)
+              (archivePayload (countMinusOne + 1) (outerLevel + 1)
+                (archiveFrame (target + 1))) =
+            archiveActive 0 (bIter (depth + 1) (archiveFrame 0)) := by
+        simpa [archiveMixedControlTerm] using h
+      have ⟨hindex, _⟩ := archiveActive_injective h'
+      omega
+  | stackGrowth stack =>
+      have h' :
+          archiveActive (stack.target + 1)
+              (archiveTowerStack stack.levels
+                (archiveFrame (stack.target + 1))) =
+            archiveActive 0 (bIter (depth + 1) (archiveFrame 0)) := by
+        simpa [archiveMixedControlTerm] using h
+      have ⟨hindex, _⟩ := archiveActive_injective h'
+      omega
+
+#print axioms archiveMixedControl_stack_ne_payloadCounter
+#print axioms archiveMixedControl_ne_BPower
+
 /-- Every state in the mixed counter/stack grammar has a selected-path macro
 to another state in the grammar. Positive payload counts decrement. Count one
 switches to the target-labelled stack phase, which grows by one positive

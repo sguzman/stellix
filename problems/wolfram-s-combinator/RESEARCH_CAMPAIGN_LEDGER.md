@@ -2093,6 +2093,20 @@ shell with `-halt-on-error` and no LaTeX errors. Checkpoint
 `8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
+### Zero-index payload counter reset lead — 2026-12-06
+
+Fresh pinned Lean and focused Rust verification passed for the constructive
+lane changes. Added syntactic disjointness lemmas separating positive
+stack-growth mode from payload-counter mode, and both mixed modes from the
+zero-index B-power family; their audits are `[propext, Quot.sound]`. The
+bounded `--archive-zero-counter-reset-only` probe confirms the proved 11-step
+zero-index payload decrement and observes active `frame0` at +22, then active
+`B frame0` at +38, retaining its marker. The scan stayed below its leaf cap.
+This suggests a route from count one into the indexed B-power increment
+family, but the exact 22-step reset has not been proved and the route is not
+yet formal. Details and exact command are in
+`search/results/b06-zero-counter-reset-2026-12-06.txt`.
+
 ### B06 constructive lane — indexed active transition and payload zero handoff — 2026-12-06
 
 In worktree `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`, branch
