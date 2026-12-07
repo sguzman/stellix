@@ -14934,6 +14934,120 @@ theorem archiveInvoke_zero_callback_suffix_lo (x : Tpl)
       tower, A, B, step, seed, tail, copiedTail] using hdispatch
   exact loSteps_trans hframe (loSteps_trans hzero hcallback)
 
+/-- Positive archive data reaches the active continuation while retaining the
+copied successor as the first explicit argument and every caller suffix. -/
+theorem archiveInvoke_positive_update_suffix_lo (k n : Nat)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke (k + 1) (archiveFrame n)) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))))
+        (app (archiveSeed (k + 1) (archiveFrame n))
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))) :: suffix)) := by
+  have hdispatch := archiveInvoke_positive_suffix_lo k (archiveFrame n) suffix
+  have hactivate := loSteps_lift_over_argument_suffix
+    (archivePositive_continuation_activate_lo k n) (by
+      simp [archivePositiveResidual, archiveFrame, archiveSeed, spineArgs]) suffix
+  rw [applyLOArguments_append] at hactivate
+  exact loSteps_trans hdispatch hactivate
+
+/-- Zero archive data takes the callback branch, opens the same active
+continuation, and retains both callback registers before every caller suffix.
+Together with `archiveInvoke_positive_update_suffix_lo`, this is a genuine
+data-dependent branch update for the same continuation frame. -/
+theorem archiveInvoke_zero_update_suffix_lo (n : Nat)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke 0 (archiveFrame n)) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))))
+        (app (towerZeroIteratorTail (app s (archiveFrame n))
+            (archiveSeed 0 (archiveFrame n)))
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))) ::
+          app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n))) :: suffix)) := by
+  have hdispatch := archiveInvoke_zero_callback_suffix_lo (archiveFrame n) suffix
+  have hactivate := loSteps_lift_over_argument_suffix
+    (archiveZeroCallback_continuation_activate_lo n) (by
+      simp [archiveZeroCallbackResidual, archiveFrame, archiveSeed,
+        towerZeroIteratorTail, spineArgs]) suffix
+  rw [applyLOArguments_append] at hactivate
+  exact loSteps_trans hdispatch hactivate
+
+/-- Appending callback lists of different lengths to one active tower pair
+cannot make the resulting terms equal, regardless of the payloads or caller
+suffix. This gives a syntax-level branch decoder for retained callback arity. -/
+theorem archiveActive_different_callback_arity (n : Nat) (positivePayload
+    zeroPayload : Tpl) (positiveArgs zeroArgs suffix : List Tpl)
+    (hArity : positiveArgs.length + 1 = zeroArgs.length) :
+    applyLOArguments (archiveActive n positivePayload)
+        (positiveArgs ++ suffix) ≠
+      applyLOArguments (archiveActive n zeroPayload) (zeroArgs ++ suffix) := by
+  intro hEqual
+  have hLength := congrArg (fun term => (spineArgs term).length) hEqual
+  rw [archiveQueue_spineArgs_applyLOArguments,
+    archiveQueue_spineArgs_applyLOArguments] at hLength
+  have hCore :
+      (spineArgs (archiveActive n positivePayload)).length =
+        (spineArgs (archiveActive n zeroPayload)).length := by
+    simp [archiveActive, spineArgs, List.length_append]
+  simp only [List.length_append] at hLength
+  rw [hCore] at hLength
+  omega
+
+/-- The two condition-selected updates from one continuation frame are
+syntactically distinct: their active payloads may differ, but their retained
+callback arities already separate the endpoints. -/
+theorem archiveInvoke_update_branches_distinct (k n : Nat)
+    (suffix : List Tpl) :
+    applyLOArguments
+        (archiveActive n
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))))
+        (app (archiveSeed (k + 1) (archiveFrame n))
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))) :: suffix) ≠
+      applyLOArguments
+        (archiveActive n
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))))
+        (app (towerZeroIteratorTail (app s (archiveFrame n))
+            (archiveSeed 0 (archiveFrame n)))
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))) ::
+          app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n))) :: suffix) := by
+  apply archiveActive_different_callback_arity n
+    (app (app (tower k) (app s (archiveFrame n)))
+      (archiveSeed (k + 1) (archiveFrame n)))
+    (app (app (tower 0) (app s (archiveFrame n)))
+      (towerZeroIteratorTail (app s (archiveFrame n))
+        (archiveSeed 0 (archiveFrame n))))
+    [app (archiveSeed (k + 1) (archiveFrame n))
+      (app (app (tower k) (app s (archiveFrame n)))
+        (archiveSeed (k + 1) (archiveFrame n)))]
+    [app (towerZeroIteratorTail (app s (archiveFrame n))
+        (archiveSeed 0 (archiveFrame n)))
+        (app (app (tower 0) (app s (archiveFrame n)))
+          (towerZeroIteratorTail (app s (archiveFrame n))
+            (archiveSeed 0 (archiveFrame n)))),
+      app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+        (towerZeroIteratorTail (app s (archiveFrame n))
+          (archiveSeed 0 (archiveFrame n)))] suffix
+  simp
+
 /-- The first selected residual distinguishes zero from positive by its head:
 positive exposes the supplied marker, zero exposes a closed tower head. -/
 theorem archiveInvoke_head_signal (k : Nat) :
@@ -15140,6 +15254,10 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveInvoke_zero_callback_lo
 #print axioms archiveInvoke_zero_callback_suffix_lo
 #print axioms archiveZeroCallback_continuation_activate_lo
+#print axioms archiveInvoke_positive_update_suffix_lo
+#print axioms archiveInvoke_zero_update_suffix_lo
+#print axioms archiveActive_different_callback_arity
+#print axioms archiveInvoke_update_branches_distinct
 #print axioms archiveInvoke_head_signal
 #print axioms archiveInvoke_retains_marker
 #print axioms archivePositive_residual_spineArgs

@@ -1888,3 +1888,25 @@ were still reducible at the bound. The maximum observed leaf count was
 244,334. This bounded miss is not a general obstruction.
 The current stack grammar is closed and one-way; the next candidate needs a
 different active-data encoding that can return to counter mode.
+
+## Same-frame conditional update — 2026-12-07
+
+Two suffix-preserving theorems now package the archived selector through its
+continuation activation. For a common `archiveFrame n`, positive tower index
+`k+1` reaches the next active pair with the positive predecessor/successor
+record as one explicit callback argument. Index zero reaches that same active
+pair with the zero-iterator recursive argument and duplicated tail as two
+explicit arguments. Any caller suffix remains after these callback values.
+The branches therefore update the active continuation and leave
+distinguishable retained data; they are not the earlier stack-growth-only
+macro. Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passes, and both
+new declarations are included in the printed axiom audit.
+
+The focused Rust replay at the common `frame2` continuation matches both
+complete endpoints: 5 contractions for positive input and 10 for zero input,
+with two suffix markers preserved on each route. This supplies a conditional
+branch/update primitive in the restricted archive encoding. It does not yet
+provide a common consumer for the different callback arities, repeatable
+instruction composition, recursive calls, or halting reflection. The next
+obligation is to consume both outputs through one follow-on macro while
+retaining their data.

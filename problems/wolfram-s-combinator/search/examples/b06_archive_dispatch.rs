@@ -5801,6 +5801,61 @@ fn has_active_prefix_with_marker(term: &Expr, active_core: &Expr, marker: &Expr)
         && term_args.last() == Some(&marker)
 }
 
+fn archive_conditional_update_probe() {
+    let next = 2;
+    let continuation = archive_frame(next);
+    let suffix = [Expr::Var(71), Expr::Var(72)];
+
+    let positive_step = app(Expr::S, continuation.clone());
+    let positive_seed = app(tower(2), positive_step.clone());
+    let positive_payload = app(
+        app(tower(0), positive_step.clone()),
+        positive_seed.clone(),
+    );
+    let positive_recursive = app(positive_seed, positive_payload.clone());
+    let positive_expected = apply(
+        archive_active(next, positive_payload),
+        [positive_recursive, suffix[0].clone(), suffix[1].clone()],
+    );
+    let positive_actual = reduce_exactly(
+        apply(archive_invoke(1, continuation.clone()), suffix.clone()),
+        5,
+    );
+    assert_eq!(positive_actual, positive_expected);
+
+    let zero_step = app(Expr::S, continuation.clone());
+    let zero_seed = app(tower(1), zero_step.clone());
+    let zero_tail = apply(
+        zero_step.clone(),
+        [app(b(), zero_step.clone()), zero_seed.clone()],
+    );
+    let zero_payload = app(app(tower(0), zero_step.clone()), zero_tail.clone());
+    let zero_recursive = app(zero_tail.clone(), zero_payload.clone());
+    let zero_copied_tail = apply(zero_step, [zero_seed, zero_tail]);
+    let zero_expected = apply(
+        archive_active(next, zero_payload),
+        [
+            zero_recursive,
+            zero_copied_tail,
+            suffix[0].clone(),
+            suffix[1].clone(),
+        ],
+    );
+    let zero_actual = reduce_exactly(
+        apply(archive_invoke(0, continuation), suffix.clone()),
+        10,
+    );
+    assert_eq!(zero_actual, zero_expected);
+    assert_ne!(zero_actual, positive_actual);
+    for marker in [71, 72] {
+        assert_eq!(occurrences(&zero_actual, marker), 1);
+        assert_eq!(occurrences(&positive_actual, marker), 1);
+    }
+    println!(
+        "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
+    );
+}
+
 fn archive_zero_stack_sentinel_probe() {
     let marker = Expr::Var(96);
     let levels_cases = [vec![0], vec![1, 0], vec![0, 1], vec![2, 0], vec![0, 2]];
@@ -9428,6 +9483,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
         archive_mixed_control_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-conditional-update-only") {
+        archive_conditional_update_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-zero-stack-sentinel-only") {

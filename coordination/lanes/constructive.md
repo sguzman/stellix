@@ -312,3 +312,32 @@
   in the tested range. Next seek a different active-data encoding with a
   proved transition back to payload-counter mode; preserve this exact
   boundary as evidence against reusing the current stack grammar.
+
+## Same-frame conditional update — 2026-12-07
+
+- Added `archiveInvoke_positive_update_suffix_lo` and
+  `archiveInvoke_zero_update_suffix_lo`, plus
+  `archiveInvoke_update_branches_distinct`. For the same continuation frame and
+  any caller suffix, a positive archived index reaches the next active pair
+  with one copied callback argument; index zero takes the callback route and
+  reaches that active pair with two retained arguments. Both paths are strict
+  LO and preserve all suffix terms. This is a condition-dependent branch and
+  state update, not just stack growth; the branch condition is the encoded
+  tower index and the two callback outputs remain different.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed after adding
+  all three declarations to the axiom audit. The two path theorems audit to
+  `[propext, Classical.choice, Quot.sound]`; the endpoint-separation theorem
+  audits to `[propext, Quot.sound]`. The fresh log has no errors, `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler`.
+- Focused Rust command:
+  `nix develop .#search -c cargo run --offline --release --locked
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-conditional-update-only` passed. At the
+  common `frame2` continuation it checked exact endpoints in 5 positive and
+  10 zero contractions, preserving two caller markers; the positive endpoint
+  retains one callback argument and the zero endpoint retains two.
+- This closes a conditional branch/update macro with retained data, but not
+  the B06 compiler criterion: no shared repeatable instruction grammar,
+  composition of arbitrary calls, recursive call, or halting reflection has
+  been proved. Next test whether the callback output can be consumed as input
+  to one common follow-on macro without losing either retained register.
