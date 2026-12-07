@@ -112,6 +112,83 @@ fn eval_set(a: &Automaton, t: &Term) -> Vec<bool> {
     }
 }
 
+fn try_eval_set(a: &Automaton, t: &Term) -> Option<Vec<bool>> {
+    match a.compositional_states(t, 10_000).expect("valid finite algebra") {
+        ConfigStates::Exact(v) => Some(v),
+        ConfigStates::Outside | ConfigStates::Budget => None,
+    }
+}
+
+fn parse_chain_y(t: &Term) -> Option<(usize, &Term)> {
+    match t {
+        Term::App(head, d) if **head == Term::S => Some((0, d)),
+        Term::App(prefix, inner) if **prefix == app(Term::S, Term::S) => {
+            let (depth, d) = parse_chain_y(inner)?;
+            Some((depth + 1, d))
+        }
+        _ => None,
+    }
+}
+
+fn parse_chain(t: &Term) -> Option<(usize, &Term, &Term)> {
+    let Term::App(left, w) = t else { return None };
+    let Term::App(head, yterm) = left.as_ref() else { return None };
+    if **head != app(Term::S, Term::S) { return None }
+    let (depth, d) = parse_chain_y(yterm)?;
+    Some((depth, d, w))
+}
+
+fn old_b09_slots(t: &Term) -> Option<Vec<&Term>> {
+    if let Term::App(left, w) = t {
+        if **left == app(app(Term::S, Term::S), y()) {
+            return Some(vec![w]);
+        }
+    }
+    let Term::App(left, right) = t else { return None };
+    let Term::App(head, u) = left.as_ref() else { return None };
+    if **head != Term::S { return None }
+    if let Term::App(yterm, v) = right.as_ref() {
+        if **yterm == y() { return Some(vec![u, v]); }
+    }
+    if let Term::App(a, b) = right.as_ref() {
+        if let (Term::App(hv, v), Term::App(hw, w)) = (a.as_ref(), b.as_ref()) {
+            if **hv == Term::S && **hw == Term::S { return Some(vec![u, v, w]); }
+        }
+    }
+    None
+}
+
+// Exact recognition/evaluation for the grammar D plus protected chain roots
+// and wrappers S w t. Recursive calls are on strict subterms.
+fn dchain_states(a: &Automaton, t: &Term) -> Option<Vec<bool>> {
+    if let Some(slots) = old_b09_slots(t) {
+        if slots.iter().all(|slot| try_eval_set(a, slot).is_some()) {
+            return Some(exact_formula(a, t));
+        }
+    }
+    if let Some((depth, d, w)) = parse_chain(t) {
+        if try_eval_set(a, d).is_some() && try_eval_set(a, w).is_some() {
+            return Some(exact_chain_formula(a, depth, d, w));
+        }
+    }
+    if let Term::App(left, right) = t {
+        if let Term::App(head, w) = left.as_ref() {
+            if **head == Term::S && try_eval_set(a, w).is_some() {
+                let child = dchain_states(a, right)?;
+                let mut s = vec![false; a.accept.len()];
+                s[a.leaf] = true;
+                return Some(combine(a, &combine(a, &s, &try_eval_set(a, w)?), &child));
+            }
+        }
+    }
+    if let Some(states) = try_eval_set(a, t) { return Some(states); }
+    None
+}
+
+fn dchain_reaches_event(a: &Automaton, t: &Term) -> Option<bool> {
+    Some(intersects_event(&dchain_states(a, t)?, a))
+}
+
 fn combine(a: &Automaton, x: &[bool], z: &[bool]) -> Vec<bool> {
     let mut out = vec![false; a.accept.len()];
     for (i, xi) in x.iter().enumerate() {
@@ -303,6 +380,7 @@ fn main() {
 
     let p2_components = components.iter().take(12).cloned().collect::<Vec<_>>();
     let mut chain_comparisons = 0usize;
+    let mut recognizer_comparisons = 0usize;
     for n in 2..=5 {
         for seed in 0..7 {
             let a = algebra(n, seed);
@@ -315,7 +393,15 @@ fn main() {
                         assert_eq!(summary, concrete,
                             "chain depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");
                         assert_eq!(intersects_event(&summary, &a), intersects_event(&concrete, &a));
+                        assert_eq!(dchain_states(&a, &t).as_ref(), Some(&summary));
+                        assert_eq!(dchain_reaches_event(&a, &t), Some(intersects_event(&concrete, &a)));
                         chain_comparisons += 1;
+                        recognizer_comparisons += 1;
+                        let wrapped = under2(w.clone(), t.clone());
+                        let wrapped_summary = concrete_future(&a, &wrapped, 64);
+                        assert_eq!(dchain_states(&a, &wrapped).as_ref(), Some(&wrapped_summary), "wrapped={wrapped:?}, w={w:?}, inner={t:?}");
+                        assert_eq!(dchain_reaches_event(&a, &wrapped), Some(intersects_event(&wrapped_summary, &a)));
+                        recognizer_comparisons += 1;
                     }
                 }
             }
@@ -332,6 +418,27 @@ fn main() {
                     assert_eq!(exact_p2_formula(&a, d, w), concrete_future(&a, &t, 8));
                     p2_comparisons += 1;
                 }
+            }
+        }
+    }
+
+    // The parser also covers the original protected roots and their regular
+    // underapplied wrappers, with the same event decision interface.
+    for n in 2..=5 {
+        for seed in 0..7 {
+            let a = algebra(n, seed);
+            let old_roots = [p(tower(1)), r1(tower(1), under1(tower(2))),
+                r2(tower(1), tower(2), under1(tower(3)))];
+            for root in old_roots {
+                let summary = concrete_future(&a, &root, 32);
+                assert_eq!(dchain_states(&a, &root).as_ref(), Some(&summary));
+                assert_eq!(dchain_reaches_event(&a, &root), Some(intersects_event(&summary, &a)));
+                recognizer_comparisons += 1;
+                let wrapped = under2(under1(tower(0)), root);
+                let summary = concrete_future(&a, &wrapped, 64);
+                assert_eq!(dchain_states(&a, &wrapped).as_ref(), Some(&summary));
+                assert_eq!(dchain_reaches_event(&a, &wrapped), Some(intersects_event(&summary, &a)));
+                recognizer_comparisons += 1;
             }
         }
     }
@@ -354,5 +461,19 @@ fn main() {
         let summary = exact_chain_formula(&a, depth, &zachos_seed(), &under2(tower(1), zachos_seed()));
         chain_bounded += bounded_summary_inclusion(&a, start, &summary, 8, 800);
     }
-    println!("B09 concrete comparisons: {comparisons} three-phase, {p2_comparisons} two-slot, and {chain_comparisons} recursive-chain completions matched complete finite reachability; bounded eight-round checks covered {bounded_terms} three-phase, {p2_bounded} two-slot, and {chain_bounded} recursive-chain states from nonnormalizing D slots (bounded evidence only).\n");
+    let nonnormalizing = [
+        (z.clone(), under1(z.clone())),
+        (under2(tower(0), z.clone()), under2(tower(1), z.clone())),
+        (under2(z.clone(), tower(2)), under1(under2(tower(1), z.clone()))),
+    ];
+    let mut extra_nonnormalizing = 0usize;
+    for (d, w) in nonnormalizing {
+        assert!(try_eval_set(&a, &d).is_some() && try_eval_set(&a, &w).is_some());
+        for depth in 0..=3 {
+            let start = chain(depth, d.clone(), w.clone());
+            let summary = exact_chain_formula(&a, depth, &d, &w);
+            extra_nonnormalizing += bounded_summary_inclusion(&a, start, &summary, 6, 800);
+        }
+    }
+    println!("B09 concrete comparisons: {comparisons} three-phase, {p2_comparisons} two-slot, and {chain_comparisons} recursive-chain completions matched complete finite reachability; {recognizer_comparisons} grammar-recognizer and event-decision comparisons matched concrete closures; bounded eight-round checks covered {bounded_terms} three-phase, {p2_bounded} two-slot, and {chain_bounded} recursive-chain states from nonnormalizing D slots, plus {extra_nonnormalizing} six-round states from further nonnormalizing compositions (bounded evidence only).\n");
 }

@@ -224,8 +224,24 @@ Replay command: `bash scripts/check-lean.sh B09ThreePhase` and
 `nix develop .#search -c cargo run --offline --release --manifest-path
 problems/wolfram-s-combinator/search/Cargo.toml --example b09_three_phase`.
 
-Next: independently audit the finite-state recurrence against the inherited
-D solver on further nonnormalizing compositions, and turn the finite table
-argument into a small executable bottom-up event recognizer. The bounded Rust
-runs remain regression evidence only; the Lean identities give all-term
-soundness and completeness relative to the inherited D summary.
+The Rust example now includes a grammar-directed recognizer/evaluator for D,
+the original protected roots, arbitrary finite chain roots, and wrappers
+`S w t`. It uses the inherited exact D solver for D slots, applies the explicit
+finite-set transformers at protected roots, and tests event intersection
+directly. This executable recognizer is not itself the bottom-up table
+construction: regularity follows from the finite-state table argument above,
+while the implementation is an executable cross-check of its dispatch and
+summaries.
+
+Latest offline run: 51,072 original three-phase, 4,032 two-slot and 32,256
+recursive-chain complete finite-closure comparisons passed. A further 64,680
+grammar-recognizer/event-decision comparisons on protected roots and wrappers
+matched complete closures. Bounded eight-round inclusion covered 955 original
+three-phase, 1,215 two-slot and 11,044 chain states from nonnormalizing Zachos
+slots; three further nonnormalizing compositions contributed 4,845 six-round
+chain states. Bounded probes are regression evidence only. The Lean identities
+give all-term soundness and completeness relative to the inherited D summary.
+
+Next: implement a finite table update as a literal bottom-up recognizer and
+cross-check it against the grammar-directed evaluator. The bounded Rust runs
+remain regression evidence only.
