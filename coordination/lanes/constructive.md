@@ -715,3 +715,18 @@
   branch can bridge into the counter/stack state grammar. The invocation
   bridge and its exact run composition remain limited to reset levels 0 and 2
   chosen at entry.
+
+## Target stack-growth endpoint separation — 2026-12-07
+
+- `archiveMixedControl_stackGrowth_ne_counterStackState` proves exact
+  separation of every target-labelled stack-growth term from every explicit
+  counter/stack state term, uniformly over labels, levels, phase, counter,
+  reset value, and caller suffix. The payload arities are two or three versus
+  four. `archiveCounterStackState_run_not_stackGrowth` extends this to every
+  finite machine-run endpoint, with its generated history and suffix intact.
+- Fresh pinned B06 Lean check passed. Both new theorems audit
+  `[propext, Quot.sound]`; the log has no errors or forbidden axioms.
+- The direct endpoint-join route between these existing grammars is closed.
+  A separate normalization/state grammar could still bridge them. Next test
+  for such a bridge through a proved active representation; do not claim a
+  global no-return result from this endpoint separation.

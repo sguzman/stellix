@@ -10,6 +10,16 @@ result for finite-run endpoints. Fresh Lean audit uses
 specific to the current grammar. Next test the exact syntactic bridge from
 the target-labelled stack-growth branch into this machine.
 
+### B06 target stack-growth states are disjoint from counter-machine states — 2026-12-07 UTC
+
+Proved a uniform endpoint separation: target-labelled stack-growth payloads
+have spine arity two or three, while counter-machine payloads have arity four.
+The theorem accepts arbitrary labels, stacks, phases, counters, reset levels,
+and suffixes; a corollary rules out equality for every finite machine-run
+endpoint with its complete history. Fresh Lean audit is `[propext,
+Quot.sound]`. This parks only the direct endpoint join between these two
+grammars, not a bridge through another normalized state representation.
+
 ### B06 invocation branches enter the common state machine — 2026-12-07 UTC
 
 Formalized exact zero-branch dispatch/update costs (9 and 10 contractions)

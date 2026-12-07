@@ -19642,4 +19642,59 @@ theorem archiveCounterStackState_run_no_reset_recode
 #print axioms archiveCounterStackStateTerm_resetLevel_injective
 #print axioms archiveCounterStackState_run_no_reset_recode
 
+/-- The target-labelled stack-growth phase has no shared active-state
+encoding with the explicit counter/stack machine. After stripping any common
+caller suffix and the outer active pair, their payload spine arities are
+disjoint: two or three for a tower stack over a frame, four for a payload
+counter. -/
+theorem archiveMixedControl_stackGrowth_ne_counterStackState
+    (stack : ArchivePositiveStackMode) (state : ArchiveCounterStackState)
+    (suffix : List Tpl) :
+    applyLOArguments (archiveMixedControlTerm (.stackGrowth stack)) suffix ≠
+      archiveCounterStackStateTerm state suffix := by
+  intro h
+  have hbase := applyLOArguments_suffix_left_injective _ _ suffix h
+  have hactive :
+      archiveActive (stack.target + 1)
+          (archiveTowerStack stack.levels (archiveFrame (stack.target + 1))) =
+        archiveActive 2
+          (archivePayload state.counter 2
+            (match state.mode with
+            | .phaseA => archiveCounterStackStateSeed state
+            | .phaseB => archiveCounterStackStateBSeed state)) := by
+    simpa [archiveMixedControlTerm, archiveCounterStackStateTerm] using hbase
+  have hpayload := (archiveActive_injective hactive).2
+  have hlength := congrArg (fun term => (spineArgs term).length) hpayload
+  have hstack := archiveTowerStack_frame_spineArgs_length
+    stack.levels (stack.target + 1)
+  have hcounter := archivePayload_spineArgs_length state.counter 2
+    (match state.mode with
+    | .phaseA => archiveCounterStackStateSeed state
+    | .phaseB => archiveCounterStackStateBSeed state)
+  rcases hstack with htwo | hthree
+  · rw [htwo, hcounter] at hlength
+    omega
+  · rw [hthree, hcounter] at hlength
+    omega
+
+#print axioms archiveMixedControl_stackGrowth_ne_counterStackState
+
+/-- Consequently, no endpoint represented by a finite run of the current
+counter/stack machine can also be decoded as a target-labelled stack-growth
+state, even when both carry the same complete generated history and caller
+suffix. -/
+theorem archiveCounterStackState_run_not_stackGrowth
+    (state : ArchiveCounterStackState) (rounds : Nat)
+    (stack : ArchivePositiveStackMode) (suffix : List Tpl) :
+    archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds)
+        (archiveCounterStackStateRunHistory state rounds ++ suffix) ≠
+      applyLOArguments (archiveMixedControlTerm (.stackGrowth stack))
+        (archiveCounterStackStateRunHistory state rounds ++ suffix) := by
+  exact (archiveMixedControl_stackGrowth_ne_counterStackState stack
+    (archiveCounterStackStateIterate state rounds)
+    (archiveCounterStackStateRunHistory state rounds ++ suffix)).symm
+
+#print axioms archiveCounterStackState_run_not_stackGrowth
+
 end Lemora.PureS.B06ArchiveDispatch

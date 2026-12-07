@@ -2257,3 +2257,22 @@ This is an exact limitation of the present state grammar, not a general
 impossibility result for other S-combinator encodings. The next test is whether
 the existing target-labelled stack-growth branch has any syntactic bridge into
 this counter/stack grammar; if not, the two control routes remain separate.
+
+## Stack-growth to counter-machine endpoint separation — 2026-12-07
+
+`archiveMixedControl_stackGrowth_ne_counterStackState` proves that no
+target-labelled stack-growth term equals a term in the explicit A/B
+counter/stack grammar, even with an arbitrary common caller suffix. After
+removing the outer active pair, the stack payload spine has arity two or
+three, while every counter payload has arity four. The result is uniform in
+the target label, stack levels, machine phase, working counter, reset level,
+and stack. `archiveCounterStackState_run_not_stackGrowth` applies this to all
+finite-run endpoints with their complete generated history. Audits are
+`[propext, Quot.sound]`; fresh pinned B06 Lean verification passes with no
+errors or forbidden axioms.
+
+This rules out a direct join between the existing target-labelled stack
+branch and this counter machine at their encoded endpoints. It does not rule
+out a different normalization macro or another state grammar. Next seek a
+formal bridge through a distinct active representation; if no candidate
+survives, the direct-join route is precisely parked.
