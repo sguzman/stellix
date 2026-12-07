@@ -13889,6 +13889,43 @@ theorem archiveActive_positive_zero_two_frame_zero_cycle_lo
       returnTail, returnEvent, returnPredecessor] using hrelay
   exact loSteps_trans hhandoff' hrelay'
 
+/-- The zero-index payload endpoint has a fixed seven-contraction prefix:
+five contractions unfold the zero iterator, then two unfold its positive
+tower pair. The selected event is retained ahead of the caller suffix. -/
+theorem archiveActive_zero_payload_stage7_lo_exact
+    (seed : Tpl) (suffix : List Tpl) :
+    let payload := archivePayload 0 0 seed
+    let outerSeed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload outerSeed
+    let selected := app (app payload outerSeed) tail
+    LOStepsExact 7
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments
+        (app (app payload tail) (app (app (tower 0) payload) tail))
+        (selected :: suffix)) := by
+  dsimp only
+  let payload := archivePayload 0 0 seed
+  let outerSeed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload outerSeed
+  let selected := app (app payload outerSeed) tail
+  have hzero := tower_zero_iterator_suffix_lo_exact payload outerSeed suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo_exact 0 payload
+    tail (selected :: suffix)
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments (archiveActive 0 payload) suffix)
+        (applyLOArguments (app (app outerSeed tail) selected) suffix) := by
+    simpa [archiveActive, applyLOArguments] using hzero
+  have hpositive' :
+      LOStepsExact 2
+        (applyLOArguments (app (app outerSeed tail) selected) suffix)
+        (applyLOArguments
+          (app (app payload tail) (app (app (tower 0) payload) tail))
+          (selected :: suffix)) := by
+    simpa [outerSeed, selected, applyLOArguments, applyLOArguments_append,
+      List.cons_append, List.append_assoc] using hpositive
+  simpa using loStepsExact_trans hzero' hpositive'
+
 /-- The zero active-pair branch also decreases a positive payload counter.
 Its iterator creates an additional retained argument, so this boundary
 transition appends four data-bearing history entries. -/
@@ -14272,6 +14309,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveActive_zero_BFrame_eighteen_lo
 #print axioms archiveActive_positive_zero_two_frame_zero_cycle_lo
 #print axioms archiveActive_zero_payload_decrement_lo
+#print axioms archiveActive_zero_payload_stage7_lo_exact
 #print axioms archiveInvoke_zero_lo
 #print axioms archiveInvoke_positive_lo
 #print axioms archiveInvoke_positive_suffix_lo

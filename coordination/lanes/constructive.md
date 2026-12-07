@@ -171,5 +171,8 @@
   `search/results/b06-zero-counter-reset-2026-12-06.txt`.
 - This is diagnostic evidence, not a Lean proof. Next characterize the +7
   residual syntactically and factor its exact 15-step path into reusable
-  left-spine lemmas with arbitrary suffixes. The B-power state at +38 remains
-  a bounded continuation lead.
+  left-spine lemmas with arbitrary suffixes. The first seven contractions
+  are now an exact suffix-preserving theorem,
+  `archiveActive_zero_payload_stage7_lo_exact`; its audit is
+  `[propext, Quot.sound]`. The B-power state at +38 remains a bounded
+  continuation lead.

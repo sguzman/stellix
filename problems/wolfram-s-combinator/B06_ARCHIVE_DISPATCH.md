@@ -1751,4 +1751,7 @@ theorem as a formal reset macro. The new Lean syntactic disjointness results
 also show that the current positive stack-growth mode is not a payload-counter
 endpoint, and neither mixed mode is a zero-index B-power state. Continue by
 proving the 22-step reset with arbitrary suffix or by tracing a different
-counter encoding.
+counter encoding. The prefix through the +7 residual is now an exact theorem,
+`archiveActive_zero_payload_stage7_lo_exact`, with its selected event and
+caller suffix retained. Its audit is `[propext, Quot.sound]`; the remaining
+15-contraction corridor is still open.
