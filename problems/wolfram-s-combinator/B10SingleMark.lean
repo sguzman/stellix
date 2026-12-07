@@ -28,6 +28,36 @@ def b10SingleHoleProjections : Template → List Template
         (b10SingleHoleProjections r).map
           (fun p => .app (b10EraseHoles l) p)
 
+def b10HoleCount : Template → ℕ
+  | .s => 0
+  | .hole _ => 1
+  | .app l r => b10HoleCount l + b10HoleCount r
+
+theorem b10_hole_count_erasure (t : Template) :
+    b10HoleCount (b10EraseHoles t) = 0 := by
+  induction t with
+  | s => rfl
+  | hole i => rfl
+  | app l r ihl ihr => simp [b10EraseHoles, b10HoleCount, ihl, ihr]
+
+theorem b10_single_hole_projection_count {t p : Template}
+    (hp : p ∈ b10SingleHoleProjections t) : b10HoleCount p = 1 := by
+  induction t generalizing p with
+  | s => simp [b10SingleHoleProjections] at hp
+  | hole i =>
+      have : p = .hole 0 := by simpa [b10SingleHoleProjections] using hp
+      subst p
+      rfl
+  | app l r ihl ihr =>
+      simp only [b10SingleHoleProjections, List.mem_append, List.mem_map] at hp
+      rcases hp with hp | hp
+      · rcases hp with ⟨p', hp', rfl⟩
+        have hc := ihl hp'
+        simp [b10HoleCount, hc, b10_hole_count_erasure]
+      · rcases hp with ⟨p', hp', rfl⟩
+        have hc := ihr hp'
+        simp [b10HoleCount, hc, b10_hole_count_erasure]
+
 /-- Retain every current residual copy of one origin label, erasing other
 origins to S. Distinct initial holes should receive distinct labels. -/
 def b10ProjectOrigin (origin : ℕ) : Template → Template
@@ -931,6 +961,31 @@ theorem b10_g_predecessor_iff_all_origin_projections {t : Template} :
     exact b10_g_predecessor_projects origin h
   · exact b10_g_predecessor_from_all_origin_projections
 
+def b10OneMarkRecognizes (Q : Type) (s0 h0 : Q) (op : Q → Q → Q)
+    (accept : Q → Bool) : Prop :=
+  ∀ t, b10HoleCount t = 1 →
+    (b10GPredecessor t ↔ accept (symbolicEval s0 h0 op t) = true)
+
+/-- Conditional regularity transfer: if the one-occurrence predecessor
+language is recognized by a finite algebra and B is characterized by all its
+one-occurrence projections, the product construction recognizes B. -/
+theorem b10_occurrence_product_recognizes_predecessor
+    {Q : Type} [DecidableEq Q] (s0 h0 : Q) (op : Q → Q → Q)
+    (accept : Q → Bool)
+    (hone : b10OneMarkRecognizes Q s0 h0 op accept)
+    (hcriterion : ∀ t, b10GPredecessor t ↔
+      ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p)
+    (t : Template) :
+    b10GPredecessor t ↔
+      b10AllSingleMarkAccepts accept
+        (b10SingleMarkEval s0 h0 op t) = true := by
+  rw [b10_single_mark_acceptance_exact, hcriterion t]
+  constructor
+  · intro h p hp
+    exact (hone p (b10_single_hole_projection_count hp)).mp (h p hp)
+  · intro h p hp
+    exact (hone p (b10_single_hole_projection_count hp)).mpr (h p hp)
+
 #print axioms b10_two_group_eval_invariant
 #print axioms b10_marked_eval_eq_symbolicEval
 #print axioms b10_two_group_eval_independence
@@ -959,6 +1014,9 @@ theorem b10_g_predecessor_iff_all_origin_projections {t : Template} :
 #print axioms b10_finite_descendant_join
 #print axioms b10_g_predecessor_from_all_origin_projections
 #print axioms b10_g_predecessor_iff_all_origin_projections
+#print axioms b10_hole_count_erasure
+#print axioms b10_single_hole_projection_count
+#print axioms b10_occurrence_product_recognizes_predecessor
 
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step

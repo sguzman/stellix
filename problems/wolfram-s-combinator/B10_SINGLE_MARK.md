@@ -92,11 +92,8 @@ A kernel-reduction attempt for the 136 × 136 closure exceeded two minutes and
 was stopped; the passing project checker uses the reported reflection proof.
 
 This formalizes the two-group property for arbitrary template syntax and
-arbitrary Boolean label partitions. It does not yet formalize the full W2-AA
-reverse implication for `B = Pre*(G)`: proving the source protected from the
-single-origin hypotheses, joining the finitely many lifted paths, and
-combining their endpoint projections remain open. It also does not prove B
-nonregular or regular.
+arbitrary Boolean label partitions. The full W2-AA reverse implication for
+`B = Pre*(G)` is now proved below. It does not decide whether B is regular.
 
 ## Protected path lifting
 
@@ -108,8 +105,7 @@ Induction gives `b10_project_origin_lift_steps`, and
 `b10_projected_path_lifts_from_protected` packages this for every path from a
 permanently protected source. All three declarations audit to `[propext]`.
 This closes the trace-lifting component of W2-AA's converse. The finite
-confluence join over per-origin full descendants and the final combination
-of their projected endpoints remain open.
+confluence join and endpoint combination are recorded below.
 
 ## Fixed G closure and safety certificate
 
@@ -189,8 +185,23 @@ rejecting crossing, and the 20-state all-accepting pure closure. Two existing
 Rust warnings remain in `src/symbolic.rs` (`n` at line 1779 and unused
 `frontier_side` at line 2479).
 
-Next, formalize the exact regularity transfer between `B` and its single-mark
-restriction using the established iff and finite product automaton. Then
-assess whether the restricted predecessor language is regular or has a
-Myhill–Nerode obstruction. Neither question is settled by this characterization
-or the bounded computations; no nonregularity claim is made.
+The generic product step is now formalized conditionally. `b10HoleCount` and
+`b10_single_hole_projection_count` prove that every element of the projection
+list has exactly one hole occurrence. Given a finite algebra recognizing B on
+one-hole templates and the occurrence-level criterion
+`B(t) ↔ ∀ p ∈ b10SingleHoleProjections(t), B(p)`,
+`b10_occurrence_product_recognizes_predecessor` proves that
+`b10SingleMarkEval` recognizes B on arbitrary templates. Its state type is
+finite by `b10_single_mark_product_state_finite`. The theorem audits to
+`[propext, Classical.choice, Quot.sound]`; the single-hole count lemma adds
+only `Quot.sound`. No forbidden axioms occur.
+
+The remaining proof gap is to derive the occurrence-level criterion from the
+proved origin-labeled iff. The origin theorem groups residual copies by their
+label, while the product automaton tracks each initial hole occurrence
+separately; a unique-label encoding and its projection correspondence will
+bridge those statements. Until that bridge is proved, the product result is
+conditional and does not establish the regularity transfer. Afterward,
+investigate whether the restricted predecessor language is regular or has a
+Myhill–Nerode obstruction. Neither question is settled by the current
+characterization or bounded computations.
