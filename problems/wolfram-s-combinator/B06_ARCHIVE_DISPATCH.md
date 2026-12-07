@@ -2098,3 +2098,23 @@ register writes, arbitrary instruction composition, program labels or
 backward jumps, or halting/output preservation and reflection. Next try to
 decouple the seed-stack base from `c`, or construct a formal bridge to a
 data-dependent backward transition.
+
+## Counter reset from archived seed — 2026-12-07
+
+The input payload count can now differ from the archived level encoded in its
+seed. Starting with `archivePayload c 2 (towerStack levels (archiveSeed d
+(archiveFrame 2)))`, the A phase runs `c` down to zero and dispatches through
+the archived stack, entering payload count `d`. The B phase runs that restored
+counter down and returns it to `d` while adding a tower-three wrapper. The
+composed reset-and-stack update costs `6c+6d+4r+26`, where `r` is the current
+stack length; histories are exact and caller-suffix preserving. It is a
+restricted set/copy from the archived level, not arbitrary two-register
+writing: the seed base remains tied to `d`.
+
+Lean audits for the reset A phase and composed cycle are `[propext,
+Quot.sound]`; the fresh pinned check passed with no forbidden axioms/errors.
+Rust's focused probe checked all 16 `(c,d)` pairs in `{0,1,2,3}²`, with one
+stack layer and two markers. It confirms the exact predicted payload count,
+stack update, step count, and marker preservation for those bounded samples.
+Next compose this reset with a generalized arbitrary-initial-stack orbit and
+seek a route that changes `d` itself.

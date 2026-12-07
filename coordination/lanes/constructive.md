@@ -541,6 +541,24 @@
   data-dependent branch/backward transition; keep counterexample evidence if
   the syntax prevents that bridge.
 
+## Counter reset from archived seed — 2026-12-07
+
+- Separated the input payload count `c` from the archived seed level `d`.
+  `archiveActive_payloadCounter_towerStack_reset_A_lo_exact` counts `c` down
+  and dispatches through a stack rooted at `archiveSeed d frame`, entering
+  payload count `d`. Composing the B phase advances one tower-three stack layer
+  while retaining `d`, at exact total cost `6c+6d+4r+26` for stack length `r`.
+- Fresh pinned Lean check passed; reset A and cycle theorems audit to
+  `[propext, Quot.sound]` with no errors or forbidden axioms. Focused Rust
+  replay checked all 16 pairs `c,d ∈ {0,1,2,3}` with a one-layer stack. Costs
+  ranged from 30 to 66; every endpoint had payload count `d`, the expected new
+  stack layer, and both caller markers exactly once.
+- This is a restricted counter-copy/reset from the archived level. The seed
+  remains based on `d`; it does not demonstrate arbitrary writes to that
+  stored level, general instruction composition, or a backward jump. Next
+  compose the reset with the arbitrary-depth stack orbit and investigate a
+  return path that changes the archived level itself.
+
 ## Zero-branch orbit scan — 2026-12-07
 
 - Generalized the archived-seed counter-unroll and zero-seed reentry lemmas to

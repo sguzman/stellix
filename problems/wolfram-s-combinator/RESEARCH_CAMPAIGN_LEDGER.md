@@ -2140,6 +2140,25 @@ writable registers. Next attempt to decouple that base and compose a
 data-dependent backward transition; arbitrary instructions, program labels,
 and halting/output preservation and reflection remain open.
 
+### B06 constructive lane — counter reset from archived level — 2026-12-07
+
+Separated initial payload count `c` from the archived level `d` stored in the
+seed. The exact A phase counts `c` down and dispatches through a stack rooted
+at `archiveSeed d`; the B phase returns payload count `d` while adding a
+tower-three stack layer. The composed reset/update theorem costs
+`6c+6d+4r+26` for stack length `r`, preserving exact histories and suffixes.
+Fresh pinned B06 Lean check passed; both new theorems audit
+`[propext, Quot.sound]`, with no errors or forbidden axioms.
+
+Focused Rust replay covered all 16 pairs `(c,d)` in `{0,1,2,3}²` with one
+stack layer. The resulting payload count was `d`, the stack had the predicted
+new wrapper, costs ranged 30..66, and both caller markers remained once. This
+is a limited copy/reset from the archived level, not arbitrary register
+writing: the seed base remains tied to `d`. Next compose reset with the
+arbitrary-stack orbit and explore a transition that changes the archived
+level itself; general instruction composition, program labels, backward
+jumps, and halting/output reflection remain open.
+
 ### Zero-index payload counter reset lead — 2026-12-06
 
 Fresh pinned Lean and focused Rust verification passed for the constructive

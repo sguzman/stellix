@@ -16127,6 +16127,163 @@ theorem archiveActive_archivedCounter_towerStack_orbit_lo_exact
 
 #print axioms archiveActive_archivedCounter_towerStack_orbit_lo_exact
 
+def archivePayloadTowerStackResetAHistory
+    (counter resetLevel : Nat) (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed resetLevel frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload resetLevel 2 tail
+  app tail predecessor :: archiveTowerStackApplicationHistory levels base tail ++
+    pending :: outerSeed :: outerPredecessor ::
+      archivePositivePayloadCountdownHistory 1 counter seed
+
+/-- A payload counter can be reset to the level encoded by its archived seed,
+even when its initial count differs from that level. The exact path runs the
+input count down, dispatches through the stored stack, and enters the
+`resetLevel` payload with the zero-tail seed. -/
+theorem archiveActive_payloadCounter_towerStack_reset_A_lo_exact
+    (counter resetLevel : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed resetLevel frame
+    let seed := archiveTowerStack levels base
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let payload := archivePayload counter 2 seed
+    let zeroPayload := archivePayload 0 2 seed
+    let predecessor := archivePayload resetLevel 2 tail
+    let countdownHistory := archivePositivePayloadCountdownHistory 1 counter seed
+    LOStepsExact (6 * counter + 2 * levels.length + 11)
+      (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (archivePayloadTowerStackResetAHistory counter resetLevel levels ++
+          suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed resetLevel frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let payload := archivePayload counter 2 seed
+  let zeroPayload := archivePayload 0 2 seed
+  let predecessor := archivePayload resetLevel 2 tail
+  let countdownHistory := archivePositivePayloadCountdownHistory 1 counter seed
+  have hCountdown := archiveActive_positive_payload_countdown_lo_exact
+    1 counter seed suffix
+  have hReset := archiveActive_zero_towerStack_archived_seed_reentry_lo_exact
+    resetLevel levels hpositive (countdownHistory ++ suffix)
+  have hCountdown' :
+      LOStepsExact (6 * counter)
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (countdownHistory ++ suffix)) := by
+    simpa [payload, zeroPayload, countdownHistory,
+      archivePositivePayloadCountdownHistory,
+      archivePositivePayloadHistory, archivePayload, archiveActive,
+      Nat.reduceAdd] using hCountdown
+  have hReset' :
+      LOStepsExact (2 * levels.length + 11)
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (countdownHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 predecessor)
+          (archivePayloadTowerStackResetAHistory counter resetLevel levels ++
+            suffix)) := by
+    simpa [frame, base, seed, step, tail, zeroPayload, predecessor,
+      countdownHistory, archivePayloadTowerStackResetAHistory,
+      archiveSeed, archivePayload, archiveActive, archiveFrame,
+      archiveTowerStackApplicationHistory, towerZeroIteratorTail,
+      archivePositivePayloadCountdownHistory, tower, B,
+      List.append_assoc, List.cons_append] using hReset
+  have htotal := loStepsExact_trans hCountdown' hReset'
+  have hcount : 6 * counter + (2 * levels.length + 11) =
+      6 * counter + 2 * levels.length + 11 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, step, tail, payload, zeroPayload,
+    predecessor, countdownHistory, archivePayloadTowerStackResetAHistory,
+    archivePositivePayloadCountdownHistory, archivePositivePayloadHistory,
+    archiveTowerStackApplicationHistory, archivePayload, archiveActive,
+    archiveFrame, archiveSeed, archiveTowerStack, towerZeroIteratorTail,
+    tower, B, List.append_assoc, List.cons_append, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_payloadCounter_towerStack_reset_A_lo_exact
+
+/-- One staged update sets the payload counter to the archived reset level
+and adds a tower-three stack wrapper. The cost depends on both the old count
+and reset level; the stack base retains the reset level, so this is not a
+general read/write instruction. -/
+theorem archiveActive_payloadCounter_towerStack_reset_cycle_lo_exact
+    (counter resetLevel : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed resetLevel frame
+    let seed := archiveTowerStack levels base
+    let Bseed := towerZeroIteratorTail (app s frame) seed
+    let nextSeed := app (tower 3) seed
+    LOStepsExact (6 * counter + 6 * resetLevel + 4 * levels.length + 26)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter 2 seed)) suffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload resetLevel 2 nextSeed))
+        (archiveArchivedCounterTowerStackBToNextAHistory resetLevel levels ++
+          archivePayloadTowerStackResetAHistory counter resetLevel levels ++
+          suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed resetLevel frame
+  let seed := archiveTowerStack levels base
+  let Bseed := towerZeroIteratorTail (app s frame) seed
+  let nextSeed := app (tower 3) seed
+  let aHistory := archivePayloadTowerStackResetAHistory counter resetLevel levels
+  have hA := archiveActive_payloadCounter_towerStack_reset_A_lo_exact
+    counter resetLevel levels hpositive suffix
+  have hB := archiveActive_archivedCounter_towerStack_B_to_next_A_lo_exact
+    resetLevel levels hpositive (aHistory ++ suffix)
+  have hA' :
+      LOStepsExact (6 * counter + 2 * levels.length + 11)
+        (applyLOArguments
+          (archiveActive 2 (archivePayload counter 2 seed)) suffix)
+        (applyLOArguments (archiveActive 2 (archivePayload resetLevel 2 Bseed))
+          (aHistory ++ suffix)) := by
+    simpa [frame, base, seed, Bseed, aHistory,
+      archivePayloadTowerStackResetAHistory,
+      archiveTowerStackApplicationHistory,
+      archivePositivePayloadCountdownHistory,
+      archivePositivePayloadHistory, archivePayload, archiveActive,
+      archiveFrame, archiveSeed, archiveTowerStack, towerZeroIteratorTail,
+      tower, B, List.append_assoc, List.cons_append] using hA
+  have hB' :
+      LOStepsExact (6 * resetLevel + 2 * levels.length + 15)
+        (applyLOArguments (archiveActive 2 (archivePayload resetLevel 2 Bseed))
+          (aHistory ++ suffix))
+        (applyLOArguments
+          (archiveActive 2 (archivePayload resetLevel 2 nextSeed))
+          (archiveArchivedCounterTowerStackBToNextAHistory resetLevel levels ++
+            aHistory ++ suffix)) := by
+    simpa [frame, base, seed, Bseed, nextSeed, aHistory,
+      archiveArchivedCounterTowerStackBToNextAHistory,
+      archivePayloadTowerStackResetAHistory,
+      archiveTowerStackApplicationHistory,
+      archivePositivePayloadCountdownHistory,
+      archivePositivePayloadHistory, archivePayload, archiveActive,
+      archiveFrame, archiveSeed, archiveTowerStack, towerZeroIteratorTail,
+      tower, B, List.append_assoc, List.cons_append] using hB
+  have htotal := loStepsExact_trans hA' hB'
+  have hcount : (6 * counter + 2 * levels.length + 11) +
+      (6 * resetLevel + 2 * levels.length + 15) =
+        6 * counter + 6 * resetLevel + 4 * levels.length + 26 := by omega
+  rw [hcount] at htotal
+  simpa [List.append_assoc] using htotal
+
+#print axioms archiveActive_payloadCounter_towerStack_reset_cycle_lo_exact
+
 /-- From a zero-counter payload over a positive tower-stack seed, the exact
 zero reentry reaches the same counter mode with the zero-iterator tail as its
 seed. Its cost is `2 * length + 11`; the complete history precedes the caller
