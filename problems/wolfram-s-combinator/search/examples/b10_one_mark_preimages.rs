@@ -87,6 +87,14 @@ fn in_g6(g2: &SymbolicAlgebra, t: &Template) -> bool {
     in_stage_from_g2(g2, t, 4)
 }
 
+fn in_g7(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 5)
+}
+
+fn in_g8(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 6)
+}
+
 fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
     let state = g2.eval(t).expect("term evaluates in G2");
     g2.algebra.accept[state]
@@ -301,6 +309,7 @@ fn one_hole_crossing_witness(a: &SymbolicAlgebra) -> Option<(Template, Template)
 
 fn main() {
     let cap = 20_000;
+    let quick_stage_witnesses = std::env::args().any(|arg| arg == "--quick-stage-witnesses");
     let shield = HeadShieldProtection::new().expect("construct fixed G algebra");
     let initial = shield
         .materialize(1, 300)
@@ -317,13 +326,14 @@ fn main() {
     );
 
     for stage in 1..=4 {
+        let stage_cap = if quick_stage_witnesses && stage == 3 { 1 } else { cap };
         let crossings = current
             .backward_crossings()
             .expect("exact contextual relation");
-        match current.preimage(true, cap).expect("exact preimage") {
+        match current.preimage(true, stage_cap).expect("exact preimage") {
             None => {
-                println!("G{stage}_closure=cap:{cap} previous_crossings={crossings}");
-                match current.compressed_reflexive_preimage(cap).expect("compressed exact preimage") {
+                println!("G{stage}_closure=cap:{stage_cap} previous_crossings={crossings}");
+                match current.compressed_reflexive_preimage(stage_cap).expect("compressed exact preimage") {
                     Some(compressed) => {
                         let summaries = compressed.algebra.accept.len();
                         let minimized = compressed.quotient().expect("minimize compressed preimage");
@@ -331,7 +341,7 @@ fn main() {
                             minimized.algebra.accept.len(),
                             minimized.backward_crossings().expect("exact contextual relation"));
                     }
-                    None => println!("G{stage}_compressed_closure=cap:{cap}"),
+                    None => println!("G{stage}_compressed_closure=cap:{stage_cap}"),
                 }
                 if let Some((source, target)) = one_hole_crossing_witness(&current) {
                     assert_eq!(hole_count(&source), 1);
@@ -460,7 +470,7 @@ fn main() {
                         "one_hole_G7_not_G6_witness_count={}",
                         exact_g7_witnesses.len()
                     );
-                    let small_contexts: HashSet<_> = (1..=7)
+                    let small_contexts: HashSet<_> = (1..=9)
                         .flat_map(bounded_contexts)
                         .collect();
                     let mut contextual_g6_targets = HashSet::new();
@@ -496,9 +506,148 @@ fn main() {
                         );
                     }
                     println!(
-                        "one_hole_G6_context_targets_with_1_to_7_S_leaves={} contextual_G7_not_G6_witness_count={}",
+                        "one_hole_G6_context_targets_with_1_to_9_S_leaves={} contextual_G7_not_G6_witness_count={}",
                         contextual_g6_targets.len(),
                         contextual_g7_witnesses.len()
+                    );
+                    let mut exact_g8_witnesses = HashSet::new();
+                    for g7_term in &contextual_g7_witnesses {
+                        assert!(in_g7(&current, g7_term));
+                        for predecessor in one_step_predecessors(g7_term) {
+                            assert!(is_one_step(&predecessor, g7_term));
+                            if in_g7(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 8)
+                                .expect("G7 predecessor reaches G0 within eight steps");
+                            assert_eq!(path.len() - 1, 8);
+                            exact_g8_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g8_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 8)
+                            .expect("G8 witness reaches G0 within eight steps");
+                        println!(
+                            "contextual_one_hole_G8_not_G7_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "contextual_one_hole_G8_not_G7_witness_count={}",
+                        exact_g8_witnesses.len()
+                    );
+                    let mut exact_g9_witnesses = HashSet::new();
+                    for g8_term in &exact_g8_witnesses {
+                        assert!(in_g8(&current, g8_term));
+                        for predecessor in one_step_predecessors(g8_term) {
+                            assert!(is_one_step(&predecessor, g8_term));
+                            if in_g8(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 9)
+                                .expect("G8 predecessor reaches G0 within nine steps");
+                            assert_eq!(path.len() - 1, 9);
+                            exact_g9_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g9_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 9)
+                            .expect("G9 witness reaches G0 within nine steps");
+                        println!(
+                            "contextual_one_hole_G9_not_G8_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "contextual_one_hole_G9_not_G8_witness_count={}",
+                        exact_g9_witnesses.len()
+                    );
+                    let mut wrapped_g8_targets = exact_g8_witnesses.clone();
+                    for g8_term in &exact_g8_witnesses {
+                        for left_wrap in [true, false] {
+                            let mut wrapped = g8_term.clone();
+                            for _ in 0..10 {
+                                wrapped = if left_wrap {
+                                    node(Template::S, wrapped)
+                                } else {
+                                    node(wrapped, Template::S)
+                                };
+                                if in_g8(&current, &wrapped) {
+                                    wrapped_g8_targets.insert(wrapped.clone());
+                                }
+                            }
+                        }
+                    }
+                    let mut unary_context_g9_witnesses = HashSet::new();
+                    for g8_term in &wrapped_g8_targets {
+                        for predecessor in one_step_predecessors(g8_term) {
+                            assert!(is_one_step(&predecessor, g8_term));
+                            if in_g8(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 9)
+                                .expect("unary-context G8 predecessor reaches G0 within nine steps");
+                            assert_eq!(path.len() - 1, 9);
+                            unary_context_g9_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &unary_context_g9_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 9)
+                            .expect("unary-context G9 witness reaches G0 within nine steps");
+                        println!(
+                            "unary_context_one_hole_G9_not_G8_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G8_targets_under_1_to_10_left_or_right_S_wrappers={} unary_context_G9_not_G8_witness_count={}",
+                        wrapped_g8_targets.len(),
+                        unary_context_g9_witnesses.len()
+                    );
+                    let medium_contexts: HashSet<_> = (1..=5)
+                        .flat_map(bounded_contexts)
+                        .collect();
+                    let mut contextual_g8_targets = exact_g8_witnesses.clone();
+                    for g8_term in &exact_g8_witnesses {
+                        for context in &medium_contexts {
+                            let contextual = plug(context, g8_term);
+                            if in_g8(&current, &contextual) {
+                                contextual_g8_targets.insert(contextual);
+                            }
+                        }
+                    }
+                    let mut medium_context_g9_witnesses = HashSet::new();
+                    for g8_term in &contextual_g8_targets {
+                        for predecessor in one_step_predecessors(g8_term) {
+                            assert!(is_one_step(&predecessor, g8_term));
+                            if in_g8(&current, &predecessor) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 9)
+                                .expect("bounded-context G8 predecessor reaches G0 within nine steps");
+                            assert_eq!(path.len() - 1, 9);
+                            medium_context_g9_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &medium_context_g9_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 9)
+                            .expect("bounded-context G9 witness reaches G0 within nine steps");
+                        println!(
+                            "bounded_context_one_hole_G9_not_G8_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G8_context_targets_with_1_to_5_S_leaves={} bounded_context_G9_not_G8_witness_count={}",
+                        contextual_g8_targets.len(),
+                        medium_context_g9_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);

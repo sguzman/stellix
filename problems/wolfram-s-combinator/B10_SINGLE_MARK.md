@@ -63,8 +63,35 @@ added S leaves, retained the targets that the exact depth-six checker places
 in G₆, and checked every inverse expansion of those targets. This finite
 screen also produced no G₇ witness. These are scoped search failures only;
 they do not show `G₇ = G₆` or that the predecessor chain stabilizes. The next
-direction is to enlarge and structure the context family, or find a finite
-recognizer for the unbounded one-hole language.
+step was to enlarge the context family and continue the exact finite-stage
+search.
+
+Extending the same exact search to contexts with up to nine added S leaves
+produced 12 one-hole `G₇`-but-not-`G₆` witnesses, each with shortest distance
+seven to G₀. Inverse expansion of those witnesses produced one `G₈`-but-not-`G₇`
+term at shortest distance eight. Direct expansion of the G₈ term and all of its
+left/right unary S wrappers through ten levels found no G₉ witness. A broader
+screen applied all pure one-hole contexts with one through five added S leaves
+to the G₈ term: 268 distinct resulting terms passed the exact G₈ membership
+check, and their inverse expansions yielded 35 one-hole `G₉`-but-not-`G₈`
+witnesses, each with a shortest nine-step path to G₀. Membership at each
+finite stage is checked exactly by recurrence from the G₂ automaton plus
+concrete successor enumeration; these remain finite stage results, not a
+regularity conclusion.
+The next direction is to seek `G₁₀`-but-not-`G₉` terms by extending the
+context and inverse-expansion search from the 35 current G₉ witnesses; no
+global stabilization claim follows from a failed finite search.
+
+For rapid witness iterations the executable accepts
+`--quick-stage-witnesses`, which lowers only the optional G₃ automaton
+materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the
+exact term-level witness checks. The result above used:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages -- --quick-stage-witnesses
+```
 
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
