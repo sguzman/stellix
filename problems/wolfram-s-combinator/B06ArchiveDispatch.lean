@@ -13194,8 +13194,7 @@ theorem archiveActive_zero_archiveFrame_reentry_lo_exact (suffix : List Tpl) :
         (applyLOArguments (archiveFrame 0) (tail :: generated :: event :: suffix)) := by
     simpa [frame, event, generated, archiveActive, applyLOArguments,
       applyLOArguments_append, List.cons_append, List.append_assoc,
-      towerZeroIteratorTail, tower, A, B, archiveFrame, payload, firstSeed,
-      seed] using hpositive
+      towerZeroIteratorTail, tower, A, B, archiveFrame, seed] using hpositive
   have hframe' :
       LOStepsExact 1
         (applyLOArguments (archiveFrame 0) (tail :: generated :: event :: suffix))
@@ -13908,6 +13907,28 @@ theorem archiveTowerStack_frame_spineArgs_length (levels : List Nat) (n : Nat) :
 theorem archivePayload_spineArgs_length (k frameLevel : Nat) (seed : Tpl) :
     (spineArgs (archivePayload k frameLevel seed)).length = 4 := by
   simp [archivePayload, spineArgs, tower_spineArgs_length]
+
+theorem bIter_positive_spineArgs_length (k : Nat) (base : Tpl) :
+    (spineArgs (bIter (k + 1) base)).length = 2 := by
+  simp [bIter, B, spineArgs]
+
+/-- The indexed active B-power family is syntactically disjoint from every
+zero-index `archivePayload` counter state. Their payload spine arities are
+two and four respectively, regardless of the counter, frame label, or seed.
+Thus the proved B-power increment orbit has no return to this payload-counter
+encoding at its indexed macro boundaries. -/
+theorem archiveZeroBPower_ne_archivePayload
+    (depth k frameLevel : Nat) (seed : Tpl) :
+    archiveActive 0 (bIter (depth + 1) (archiveFrame frameLevel)) ≠
+      archiveActive 0 (archivePayload k frameLevel seed) := by
+  intro h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rw [bIter_positive_spineArgs_length, archivePayload_spineArgs_length] at harity
+  omega
+
+#print axioms bIter_positive_spineArgs_length
+#print axioms archiveZeroBPower_ne_archivePayload
 
 /-- The two endpoint modes have disjoint payload syntax: a positive stack
 over an archived frame has two or three spine arguments, while every

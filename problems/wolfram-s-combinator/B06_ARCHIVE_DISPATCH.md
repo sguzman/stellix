@@ -1807,3 +1807,29 @@ B-power family to a payload counter and supplies no repeatable conditional
 update architecture, second writable register, or program composition. Next
 test whether an encoded branch/control field can select a different macro;
 otherwise retain this as a one-way construction.
+
+## Control-state closure test — 2026-12-07
+
+The zero-index B-power family does not return to the `archivePayload`
+counter grammar at indexed macro boundaries. `bIter_positive_spineArgs_length`
+shows every positive B-iterate has two left-spine arguments, whereas
+`archivePayload_spineArgs_length` gives four. Consequently
+`archiveZeroBPower_ne_archivePayload` proves disjointness for every positive
+B-depth, every payload counter, frame label, and seed. The Lean audit is
+`[propext, Quot.sound]`.
+
+The focused Rust bridge probe also varied the caller suffix between a single
+marker and two distinct markers at depths 1 through 4. In all eight cases the
+same next B-power payload was reached at exact cost `8n+10`, with the same
+history block before the untouched suffix. Command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-bpower-queue-bridge-only`.
+
+This disposes of the simple proposal to use a carried suffix as the controller
+for the B-power increment: the transition preserves it and ignores it, while
+the next active payload is syntactically outside the payload-counter family.
+It is an obstruction only for these indexed boundary states and this suffix
+calling convention. Other payload grammars or a control tag placed inside the
+active data remain open. Next test whether a tag inside the counter payload can
+select distinct verified next macros without losing the tag or caller data.

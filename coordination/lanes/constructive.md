@@ -234,3 +234,25 @@
   payload-counter mode or repeatable conditional update is established. Next
   investigate whether an encoded branch field can select a different macro;
   preserve the current one-way limitation if no such bridge is found.
+
+## Indexed B-power control-state test — 2026-12-07
+
+- Added `bIter_positive_spineArgs_length` and
+  `archiveZeroBPower_ne_archivePayload`. Positive B-iterates have spine arity
+  2; every `archivePayload` has arity 4. Thus every indexed positive B-power
+  state is disjoint from every payload-counter state, uniformly in counter,
+  frame label, and seed. Fresh targeted Lean check passed; the disjointness
+  theorem audits to `[propext, Quot.sound]`, with no errors or forbidden
+  axioms.
+- Replayed
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-bpower-queue-bridge-only`. At depths 1–4,
+  each exact transition passed with two suffix variants. The next B-power
+  payload and generated block were unchanged by choosing one marker or two
+  distinct markers, and the suffix remained at the end.
+- This rules out using a passive caller suffix as control for this increment
+  family or as a return to `archivePayload` at indexed boundaries. It does not
+  rule out a tag encoded within active payload data or a different state
+  grammar. Next test an internal payload tag against two distinct branch
+  targets, with preservation and no-false-branch conditions formalized.
