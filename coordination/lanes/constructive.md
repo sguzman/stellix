@@ -642,3 +642,34 @@
   invocation orbit remains proved, but the full B06 compiler fragment,
   arbitrary program composition, recursive-call semantics, and halting
   reflection remain open.
+
+## Explicit state-machine cycle closure — 2026-12-07
+
+- Revalidated the existing worktree/branch and reran `bash
+  scripts/agent-bootstrap.sh constructive`: pinned Mathlib smoke audited
+  `[propext]`; Rust library smoke passed 114 tests, 0 failed, 12 ignored.
+  This is not a replay of all inherited proofs.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed
+  before the new declarations; after them, fresh `bash
+  scripts/check-lean.sh B06ArchiveDispatch` exited 0. New declarations:
+  `archiveCounterStackStateIterate_succ`,
+  `archiveCounterStackStateIterate_add`,
+  `archiveCounterStackState_countdown`,
+  `archiveCounterStackState_cycle_endpoint`, and
+  `archiveCounterStackState_cycle_lo_exact`. The cycle endpoint is exactly
+  `2d+2` state transitions from A `(counter=d, resetLevel=d)` to A with the
+  same counter/reset and stack `3 :: levels`; the strict-LO theorem retains
+  the full run history and arbitrary caller suffix. Audits are no axioms for
+  countdown, `[propext, Quot.sound]` for endpoint, and
+  `[propext, Classical.choice, Quot.sound]` for the LO cycle. No forbidden
+  axioms or Lean errors in the fresh log.
+- The focused Rust `--archive-two-phase-state-only` replay required host Nix
+  daemon access after the sandbox socket failure, then exited 0: 48 positive
+  decrements, eight A-zero and eight B-zero boundaries, 32 full cycles, and
+  two retained caller markers over the recorded bounded parameter set.
+- This proves the explicit state-transition grammar closes its A/B cycle.
+  It still fixes `d` and cannot read/pop the stack or select new instruction
+  labels; general program composition and halting reflection remain open.
+  Next seek an operational archived-level update or a bridge from this cycle
+  to a distinct target branch in the same encoding. Details are in
+  `problems/wolfram-s-combinator/B06_ARCHIVE_DISPATCH.md`.

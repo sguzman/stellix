@@ -2178,3 +2178,35 @@ provide arbitrary register writes, a changing program label, general
 instruction composition, recursive-call semantics, or halting reflection.
 Next seek a transition that changes `d` or chooses among branch destinations
 within one state grammar.
+
+## State-machine cycle closure — 2026-12-07
+
+The explicit state-transition presentation now has a closed cycle theorem,
+not only a one-step and finite-run theorem. `archiveCounterStackState_countdown`
+proves that either phase drains its counter in exactly that many transition
+macros. `archiveCounterStackState_cycle_endpoint` then shows that from A with
+counter and archived level both `d`, exactly `2d+2` phase transitions return
+to A at count `d` and push one `3` onto the positive stack. The saved level
+and all older stack levels are unchanged.
+
+`archiveCounterStackState_cycle_lo_exact` lifts the state endpoint through
+`archiveCounterStackState_finite_run_lo_exact` to the concrete combinator
+term. It preserves the complete reverse-chronological history before an
+arbitrary caller suffix. Audits: countdown `[no axioms]`, cycle endpoint
+`[propext, Quot.sound]`, exact LO cycle `[propext, Classical.choice,
+Quot.sound]`. A fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch`
+exited 0 with no `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+
+The focused offline Rust replay
+`nix develop .#search -c cargo run --offline --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-two-phase-state-only` exited 0. It checked 48 positive
+decrements, eight each of the A-zero and B-zero boundaries, and 32 full cycles
+for `d=0..3`, initial counts `0..3`, stack shapes `[3]` and `[1,2]`, and two
+caller markers. This is bounded corroboration of the generic Lean result.
+
+This closes the exact cycle of the explicit A/B state machine; it does not
+change `d`, pop or inspect a stack level, select a new instruction label, or
+establish a general program compiler or halting reflection. The next target
+remains a real transition that changes the archived level or connects this
+cycle to a distinct target branch in the same encoded grammar.

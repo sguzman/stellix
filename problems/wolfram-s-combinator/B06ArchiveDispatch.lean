@@ -19097,4 +19097,109 @@ theorem archiveActive_positive_seed_A0_to_A1_lo_exact
 
 #print axioms archiveActive_positive_seed_A0_to_A1_lo_exact
 
+/-- Iteration of the explicit transition function can also be written with
+the final transition outside the recursive call. This form is useful for
+proving complete counter cycles from the one-step machine semantics. -/
+theorem archiveCounterStackStateIterate_succ (state : ArchiveCounterStackState)
+    (rounds : Nat) :
+    archiveCounterStackStateIterate state (rounds + 1) =
+      archiveCounterStackStateNext
+        (archiveCounterStackStateIterate state rounds) := by
+  induction rounds generalizing state with
+  | zero => rfl
+  | succ rounds ih =>
+      change archiveCounterStackStateIterate
+          (archiveCounterStackStateNext
+            (archiveCounterStackStateNext state)) rounds =
+        archiveCounterStackStateNext
+          (archiveCounterStackStateIterate
+            (archiveCounterStackStateNext state) rounds)
+      simpa only [archiveCounterStackStateIterate] using
+        ih (archiveCounterStackStateNext state)
+
+theorem archiveCounterStackStateIterate_add (state : ArchiveCounterStackState)
+    (first second : Nat) :
+    archiveCounterStackStateIterate state (first + second) =
+      archiveCounterStackStateIterate
+        (archiveCounterStackStateIterate state first) second := by
+  induction second with
+  | zero => simp [archiveCounterStackStateIterate]
+  | succ second ih =>
+      rw [Nat.add_succ, archiveCounterStackStateIterate_succ,
+        ih, archiveCounterStackStateIterate_succ]
+
+/-- A run of exactly `counter` transitions drains a positive counter in
+either phase, without changing the saved level or stack. -/
+theorem archiveCounterStackState_countdown (phase : ArchiveCounterStackMode)
+    (counter resetLevel : Nat) (levels : List Nat) :
+    archiveCounterStackStateIterate
+      ⟨phase, counter, resetLevel, levels⟩ counter =
+        ⟨phase, 0, resetLevel, levels⟩ := by
+  induction counter with
+  | zero => rfl
+  | succ counter ih =>
+      change archiveCounterStackStateIterate
+        (archiveCounterStackStateNext
+          ⟨phase, counter + 1, resetLevel, levels⟩) counter =
+          ⟨phase, 0, resetLevel, levels⟩
+      cases phase <;>
+        simpa [archiveCounterStackStateNext] using ih
+
+/-- One complete explicit A/B machine cycle from a restored counter visits
+A-zero, B at the saved count, and B-zero, then returns to A with that count
+restored and one level `3` pushed. The number of transition macros is
+`2 * resetLevel + 2`, independent of the stack depth. -/
+theorem archiveCounterStackState_cycle_endpoint (resetLevel : Nat)
+    (levels : List Nat) :
+    archiveCounterStackStateIterate
+      ⟨.phaseA, resetLevel, resetLevel, levels⟩
+      (2 * resetLevel + 2) =
+        ⟨.phaseA, resetLevel, resetLevel, 3 :: levels⟩ := by
+  have hA := archiveCounterStackState_countdown .phaseA resetLevel
+    resetLevel levels
+  have hB := archiveCounterStackState_countdown .phaseB resetLevel
+    resetLevel levels
+  rw [show 2 * resetLevel + 2 = (resetLevel + 1) + (resetLevel + 1) by omega]
+  rw [archiveCounterStackStateIterate_add]
+  have hAthenB :
+      archiveCounterStackStateIterate
+        ⟨.phaseA, resetLevel, resetLevel, levels⟩ (resetLevel + 1) =
+        ⟨.phaseB, resetLevel, resetLevel, levels⟩ := by
+    rw [archiveCounterStackStateIterate_succ, hA]
+    rfl
+  rw [hAthenB]
+  rw [archiveCounterStackStateIterate_succ, hB]
+  rfl
+
+#print axioms archiveCounterStackStateIterate_succ
+#print axioms archiveCounterStackStateIterate_add
+#print axioms archiveCounterStackState_countdown
+#print axioms archiveCounterStackState_cycle_endpoint
+
+/-- The closed A/B state cycle is realized by an exact strict-LO path in the
+original combinator term. Its generated trace is the complete finite-run
+history, placed before every caller-supplied suffix. -/
+theorem archiveCounterStackState_cycle_lo_exact (resetLevel : Nat)
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let initial : ArchiveCounterStackState :=
+      ⟨.phaseA, resetLevel, resetLevel, levels⟩
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, resetLevel, resetLevel, 3 :: levels⟩
+    LOStepsExact
+      (archiveCounterStackStateRunCost initial (2 * resetLevel + 2))
+      (archiveCounterStackStateTerm initial suffix)
+      (archiveCounterStackStateTerm final
+        (archiveCounterStackStateRunHistory initial
+          (2 * resetLevel + 2) ++ suffix)) := by
+  dsimp only
+  have hrun := archiveCounterStackState_finite_run_lo_exact
+    (2 * resetLevel + 2)
+    ⟨.phaseA, resetLevel, resetLevel, levels⟩ hpositive suffix
+  rw [archiveCounterStackState_cycle_endpoint] at hrun
+  exact hrun
+
+#print axioms archiveCounterStackState_cycle_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

@@ -1,5 +1,24 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 explicit counter/stack state machine cycle closed — 2026-12-07 UTC
+
+`archiveCounterStackState_countdown` proves either phase consumes its working
+counter in exactly that many state transitions. From A with `counter = d` and
+`resetLevel = d`, `archiveCounterStackState_cycle_endpoint` proves the exact
+`2d+2`-transition cycle back to A at count `d`, pushing one `3` and preserving
+the saved level and older stack. `archiveCounterStackState_cycle_lo_exact`
+lifts this through the exact per-transition LO theorem, preserving all
+generated history and an arbitrary caller suffix. Fresh B06 Lean compilation
+passes; endpoint audit `[propext, Quot.sound]`, LO cycle audit
+`[propext, Classical.choice, Quot.sound]`, no forbidden axioms.
+
+The focused Rust replay passed 48 positive decrements, eight A-zero and eight
+B-zero boundary cases, and 32 full cycles over its bounded parameter set,
+retaining both caller markers. The state grammar still fixes `d`, and its
+stack only grows. Next seek an operational level update or a branch-target
+bridge within the same encoded grammar; this is not a general compiler or
+halting result.
+
 ### B06 indexed history candidate extended through the n=10 transition — 2026-12-07 UTC
 
 Extended the existing fixed-orbit strict-LO probe from 500 to 600
