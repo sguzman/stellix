@@ -93,3 +93,32 @@ leaves).
 This is bounded Rust corroboration of an exact branch endpoint, not yet a
 formal Lean bridge or a reusable counter/stack continuation. Formalize the
 target-indexed result and investigate how to continue from its endpoint.
+
+Formal target-1 stack-preserving branch
+---------------------------------------
+
+The matching-frame case is now proved uniformly for every finite positive
+stack. `archiveTowerStack_frame_activate_suffix_lo_exact` exposes and activates
+a positive stack over its archived frame in `2*length+1` contractions.
+`archiveActive_towerZeroIteratorTail_reentry_lo_exact` closes the level-two
+zero-iterator tail in four more. Composing these with the six-step count-one
+decrement and seven-step zero unfold proves
+`archiveActive_counter_one_towerStack_reentry_lo_exact`: for any positive
+`levels`, a count-one payload whose seed is
+`archiveTowerStack levels (archiveFrame 2)` returns to the same active stack
+in exactly `18 + 2*levels.length` contractions. The full generated history
+and arbitrary caller suffix are retained. Both new path theorems audit to
+`[propext, Quot.sound]`; fresh `bash scripts/check-lean.sh B06ArchiveDispatch`
+exited 0 with no errors or forbidden axioms.
+
+The focused Rust probe now asserts the unchanged stack and exact cost for the
+target-1 cases in the 32-case target/tail screen. All assertions passed; the
+eight target-1 tails matched `18 + 2*length`, and the full screen retained its
+prior 32/32 hits, marker checks, and uncapped maximum of 1,952 leaves.
+
+This gives a stack-preserving transition from a matching count-one boundary
+into the existing stack-growth phase. It does not return to counter mode;
+that phase remains one-way in the formal mixed-control grammar. The other
+tested targets (0, 2, 3) still have only bounded endpoint evidence. Next seek
+an intermediate controller that can leave stack growth while preserving a
+separately writable program or data state.

@@ -2427,3 +2427,25 @@ scan was expanded to 120 state candidates across reset levels 0,2,3,4, counts
 600 steps (65,196 leaves, marker retained). This is still bounded evidence
 outside macro endpoints, not a global no-return proof. Continue searching for
 a controller outside the current state grammar.
+
+### B06 follow-on — target-1 stack-preserving branch — 2026-12-07
+
+The targeted seed-stack Rust screen was formalized for its matching-frame
+case. `archiveTowerStack_frame_activate_suffix_lo_exact` exposes any positive
+stack over its archived frame and activates it in `2r+1` contractions.
+`archiveActive_towerZeroIteratorTail_reentry_lo_exact` closes the generated
+level-two tail in four. Composed with count-one decrement and zero unfold,
+`archiveActive_counter_one_towerStack_reentry_lo_exact` takes a count-one
+payload with seed `archiveTowerStack levels (archiveFrame 2)` back to the same
+active stack in exactly `18+2r` steps, preserving all generated history and
+the caller suffix. Fresh B06 Lean verification passed; each new path theorem
+audits `[propext, Quot.sound]`.
+
+The focused offline Rust replay passed its 32 target/tail cases, with the new
+exact endpoint and cost assertions for all eight target-1 tails. Maximum term
+size was 1,952 leaves; neither cap was reached and the marker remained.
+Targets 0, 2, and 3 still have only bounded observed endpoints. This extends
+the one-way mixed-control phase selector to a branch that preserves an
+existing stack; it supplies no route back from stack growth to counters or a
+programmable instruction set. Next search for an intermediate controller
+that can return while preserving separately writable state.

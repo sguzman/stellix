@@ -874,3 +874,20 @@
   evidence only; the Lean bridge and reusable continuation remain open. Details
   are appended to `search/results/b06-counter-stack-pop-2026-12-07.txt`.
   Next formalize this target-indexed endpoint and test a continuation from it.
+- Formalized the matching-frame case: `archiveTowerStack_frame_activate_suffix_lo_exact`
+  peels any positive stack and activates its archived frame in `2*r+1` steps;
+  `archiveActive_towerZeroIteratorTail_reentry_lo_exact` closes the ensuing
+  level-two tail in four. Their composition with count-one decrement and zero
+  unfold proves `archiveActive_counter_one_towerStack_reentry_lo_exact` at
+  exact cost `18+2*r`, returning to the same active stack and preserving all
+  generated history plus caller suffix. Fresh pinned B06 check passed; all
+  three declarations audit within `[propext, Quot.sound]`.
+- Replayed the 32-case targeted Rust screen with new assertions for target 1:
+  the eight selected positive tails remain unchanged and match `18+2*length`.
+  All cases passed; marker retained, no step/leaf cap hit, max 1,952 leaves.
+  Other targets remain bounded observations only. This is a stack-preserving
+  branch into stack-growth mode, still one-way; no return to counter mode,
+  general controller, or programmable machine follows. Evidence and exact
+  command are recorded in the counter-stack-pop dossier. Next seek an
+  intermediate controller that can leave stack growth while retaining a
+  separately writable program or data state.

@@ -6120,6 +6120,10 @@ fn archive_counter_stack_targeted_branch_probe() {
                 assert_eq!(occurrences(&state, 99), 1, "targeted branch retains marker");
             }
             if let Some((offset, levels, size)) = hit {
+                if target == 1 {
+                    assert_eq!(levels.as_slice(), tail.as_slice(), "target 1 preserves stored stack");
+                    assert_eq!(offset, 18 + 2 * tail.len(), "target 1 exact re-entry cost");
+                }
                 println!("archive_counter_stack_targeted_branch_hit\ttarget={target}\ttail={tail:?}\tsteps={offset}\tlevels={levels:?}\tleaves={size}");
                 hits += 1;
             }
