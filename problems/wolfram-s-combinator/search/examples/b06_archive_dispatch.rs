@@ -6064,10 +6064,10 @@ fn archive_conditional_update_probe() {
     let zero_handoff_expected = apply(
         zero_handoff_call,
         [
-            zero_outer_seed,
-            zero_outer_predecessor,
-            zero_seed_callback,
-            zero_seed_copy,
+            zero_outer_seed.clone(),
+            zero_outer_predecessor.clone(),
+            zero_seed_callback.clone(),
+            zero_seed_copy.clone(),
             suffix[0].clone(),
             suffix[1].clone(),
         ],
@@ -6081,6 +6081,22 @@ fn archive_conditional_update_probe() {
         zero_handoff_steps += 1;
     }
     assert_eq!(zero_handoff_actual, zero_handoff_expected);
+    let zero_orbit_step = app(Expr::S, continuation.clone());
+    let zero_base = app(tower(1), app(Expr::S, continuation.clone()));
+    let mut zero_a_seeds = vec![app(
+        tower(3),
+        zero_base.clone(),
+    )];
+    for _ in 0..12 {
+        let next_seed = app(tower(3), zero_a_seeds.last().unwrap().clone());
+        zero_a_seeds.push(next_seed);
+    }
+    let zero_b_seed = |seed: Expr| {
+        app(
+            app(zero_orbit_step.clone(), app(b(), zero_orbit_step.clone())),
+            seed,
+        )
+    };
     for (name, mut state) in [
         ("positive", positive_handoff_actual.clone()),
         ("zero", zero_handoff_actual.clone()),
@@ -6146,6 +6162,29 @@ fn archive_conditional_update_probe() {
             if let Some((index, payload)) = archive_active_prefix(&state, 8) {
                 let candidates = archive_mode_candidates(&payload, 3);
                 if name == "zero" && !candidates.is_empty() {
+                    let phase = (0..12).find_map(|round| {
+                        if step == 8 + 2 * round * round + 28 * round {
+                            Some((round, false))
+                        } else if step == 21 + 2 * round * round + 30 * round {
+                            Some((round, true))
+                        } else {
+                            None
+                        }
+                    });
+                    if let Some((round, is_b)) = phase {
+                        let seed = if is_b {
+                            zero_b_seed(zero_a_seeds[round].clone())
+                        } else {
+                            zero_a_seeds[round].clone()
+                        };
+                        assert_eq!(index, 2);
+                        assert_eq!(spine_arity(&payload), 4);
+                        assert_eq!(
+                            payload,
+                            archive_payload(0, 2, seed),
+                            "zero route endpoint has the exact indexed seed at offset {step}"
+                        );
+                    }
                     let modes = candidates
                         .iter()
                         .map(|candidate| candidate.split(",seed_prefix=").next().unwrap_or(candidate).to_string())

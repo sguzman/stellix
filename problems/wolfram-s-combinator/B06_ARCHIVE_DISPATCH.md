@@ -2056,3 +2056,23 @@ Next, formalize the zero-counter A-to-B and B-to-next-A phases with exact
 histories and arbitrary suffixes, then try to connect them to the invocation
 residual. The full compiler fragment, arbitrary program composition,
 recursive-call semantics, and halting reflection remain open.
+
+## Zero-seed indexed stack orbit — 2026-12-07
+
+Lean source now contains exact zero-counter tower-stack phase lemmas. At stack
+length `r`, A→B costs `2r+11`, B→next-A costs `2r+15`, and each cycle costs
+`4r+26`; their generated records precede and preserve every caller suffix.
+Induction over the tower-three seed layers gives
+`archiveActive_zero_seed_two_phase_orbit_lo_exact`, with cumulative cost
+`2k^2+28k` after `k` cycles from the first count-zero A state.
+
+The zero invocation seed-call residual is also stated to normalize in eight
+selected contractions to that first A state, preserving the prior handoff
+records and suffix, then composed with the indexed orbit as
+`archiveInvoke_zero_seed_two_phase_orbit_lo`. However, a Rust assertion
+comparing its independently reduced residual to the proposed expected term
+failed. The assertion was removed pending reconciliation of the exact terms;
+the Rust scan's sampled A/B endpoints are bounded readbacks only. Do not treat
+the Lean bridge as independently reproduced by the Rust reducer until this
+mismatch is resolved. The general compiler, arbitrary program composition,
+recursive-call semantics, and halting-reflection obligations remain open.

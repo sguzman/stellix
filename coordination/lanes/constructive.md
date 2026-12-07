@@ -491,6 +491,30 @@
 - Integrated the orbit with the positive invocation branch: `archiveInvoke_positive_seed_two_phase_orbit_lo_exact` composes its 49-step exact handoff with any number of indexed cycles, for total cost `2k^2+52k+49`, preserving invocation, update, cycle histories, and an arbitrary suffix. Fresh B06 check passed; audit `[propext, Classical.choice, Quot.sound]` and no forbidden axioms/errors.
 - The positive branch now has an exact path from the shared continuation invocation into an unbounded, repeatable (but data-restricted) state update. The zero branch remains a separate zero-callback route; next test whether its encoded seed admits the same stack-state grammar or prove a precise state-boundary result. General program-label control, arbitrary composition, recursive calls, and halting reflection remain open.
 
+## Zero-seed two-phase orbit — 2026-12-07
+
+- Proved exact zero-counter A→B and B→next-A stack phases. For current stack
+  length `r`, the phase costs are `2r+11` and `2r+15`, with the complete
+  generated histories and arbitrary caller suffix preserved. Their cycle
+  costs `4r+26`; induction over tower-three wrappers proves
+  `archiveActive_zero_seed_two_phase_orbit_lo_exact` with total cost
+  `2k^2+28k` after `k` cycles.
+- Proved exact eight-contraction normalization of the zero invocation
+  seed-call residual, retaining the handoff history and caller suffix, and
+  composed it with the indexed orbit in
+  `archiveInvoke_zero_seed_two_phase_orbit_lo`. A fresh pinned
+  `bash scripts/check-lean.sh B06ArchiveDispatch` run exited 0; the invocation
+  theorem audits to `[propext, Classical.choice, Quot.sound]`, and the exact
+  normalizer to `[propext, Quot.sound]`, with no forbidden axioms or errors.
+- The attempted Rust assertion that the residual reduces to the proposed
+  first orbit state in eight contractions failed. That assertion was removed;
+  the Lean normalization theorem remains to be checked against the reducer's
+  exact term shape. This is an unresolved Lean/Rust bridge mismatch, not
+  evidence that the theorem's abstract LO path has been reproduced by Rust.
+- The 600-step zero scan remains bounded candidate evidence, not an independent
+  recurrence check. The complete compiler fragment, arbitrary program
+  composition, recursive-call semantics, and halting reflection remain open.
+
 ## Zero-branch orbit scan — 2026-12-07
 
 - Generalized the archived-seed counter-unroll and zero-seed reentry lemmas to
