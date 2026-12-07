@@ -506,14 +506,15 @@
   `bash scripts/check-lean.sh B06ArchiveDispatch` run exited 0; the invocation
   theorem audits to `[propext, Classical.choice, Quot.sound]`, and the exact
   normalizer to `[propext, Quot.sound]`, with no forbidden axioms or errors.
-- The attempted Rust assertion that the residual reduces to the proposed
-  first orbit state in eight contractions failed. That assertion was removed;
-  the Lean normalization theorem remains to be checked against the reducer's
-  exact term shape. This is an unresolved Lean/Rust bridge mismatch, not
-  evidence that the theorem's abstract LO path has been reproduced by Rust.
-- The 600-step zero scan remains bounded candidate evidence, not an independent
-  recurrence check. The complete compiler fragment, arbitrary program
-  composition, recursive-call semantics, and halting reflection remain open.
+- Added an independent Rust full-term assertion for the zero seed-call
+  residual's eight-step normalization. The focused
+  `--archive-conditional-update-only` replay passed: the resulting term equals
+  the count-zero A0 active state with all 15 history/suffix arguments intact.
+  This confirms the invocation-to-indexed-orbit bridge for the base state;
+  the sampled 600-step recurrence scan remains bounded corroboration of the
+  Lean induction, not a replacement for it.
+- The complete compiler fragment, arbitrary program composition,
+  recursive-call semantics, and halting reflection remain open.
 
 ## Zero-branch orbit scan — 2026-12-07
 

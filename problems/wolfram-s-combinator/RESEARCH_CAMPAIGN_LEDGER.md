@@ -2093,6 +2093,31 @@ shell with `-halt-on-error` and no LaTeX errors. Checkpoint
 `8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
+### B06 constructive lane — zero-seed indexed orbit and invocation bridge — 2026-12-07
+
+The exact zero-counter A→B and B→next-A macros now compose into an indexed
+two-phase orbit. For stack length `r`, their costs are `2r+11` and `2r+15`;
+each cycle costs `4r+26`, and `k` cycles from the first A state cost
+`2k^2+28k`. Generated history order and arbitrary suffixes are preserved.
+`archiveInvoke_zero_seed_residual_normalize_lo_exact` adds the exact eight-step
+bridge from the zero invocation seed-call residual to that first A state;
+`archiveInvoke_zero_seed_two_phase_orbit_lo` composes it with any indexed run.
+Fresh pinned B06 compilation passed; audits are `[propext, Quot.sound]` for the
+normalizer and `[propext, Classical.choice, Quot.sound]` for the invocation
+composition, with no forbidden axioms or errors.
+
+The focused Rust `--archive-conditional-update-only` replay now independently
+asserts full-term equality for the eight-step bridge, including all 15 spine
+arguments (generated records, both callback records, and two caller markers).
+It passed, as did the 600-step bounded zero A/B endpoint scan (65,134 maximum
+leaves, under the 250,000 guard). The scan is corroboration, not the induction
+proof. This closes the invocation bridge for the proved zero-seed orbit; it
+still does not provide arbitrary program composition, recursive-call
+semantics, a program-label/backward-jump mechanism, or halting/output
+preservation and reflection. Next pursue a two-register read/write macro or
+an explicit finite program-control construction, keeping every claimed
+transition suffix-uniform and formalized.
+
 ### Zero-index payload counter reset lead — 2026-12-06
 
 Fresh pinned Lean and focused Rust verification passed for the constructive

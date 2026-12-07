@@ -6082,7 +6082,43 @@ fn archive_conditional_update_probe() {
     }
     assert_eq!(zero_handoff_actual, zero_handoff_expected);
     let zero_orbit_step = app(Expr::S, continuation.clone());
-    let zero_base = app(tower(1), app(Expr::S, continuation.clone()));
+    let zero_base = app(tower(1), zero_orbit_step.clone());
+    let zero_a0 = app(tower(3), zero_base.clone());
+    let zero_norm_predecessor = archive_payload(0, 2, zero_a0.clone());
+    let zero_norm_outer = app(app(tower(1), zero_base.clone()), zero_a0.clone());
+    let zero_norm_base_callback = app(app(b(), zero_orbit_step.clone()), zero_base.clone());
+    let zero_norm_tail = app(
+        app(zero_orbit_step.clone(), app(b(), zero_orbit_step.clone())),
+        zero_seed.clone(),
+    );
+    let zero_norm_pending = app(
+        app(zero_orbit_step.clone(), zero_seed.clone()),
+        zero_norm_tail.clone(),
+    );
+    let zero_norm_expected = apply(
+        archive_active(2, zero_norm_predecessor),
+        [
+            app(zero_a0.clone(), archive_payload(0, 2, zero_a0.clone())),
+            zero_norm_outer,
+            zero_norm_base_callback,
+            zero_norm_tail,
+            zero_norm_pending,
+            zero_outer_seed.clone(),
+            zero_outer_predecessor.clone(),
+            zero_seed_callback.clone(),
+            zero_seed_copy.clone(),
+            suffix[0].clone(),
+            suffix[1].clone(),
+        ],
+    );
+    let zero_norm_actual = reduce_exactly(zero_handoff_actual.clone(), 8);
+    let actual_args = spine_arguments(&zero_norm_actual);
+    assert_eq!(
+        zero_norm_actual,
+        zero_norm_expected,
+        "the zero seed-call residual normalizes to the first count-zero orbit state in eight contractions"
+    );
+    println!("archive_zero_seed_orbit_normalization\tsteps=8\targuments={}", actual_args.len());
     let mut zero_a_seeds = vec![app(
         tower(3),
         zero_base.clone(),

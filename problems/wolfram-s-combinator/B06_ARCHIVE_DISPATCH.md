@@ -2069,10 +2069,8 @@ Induction over the tower-three seed layers gives
 The zero invocation seed-call residual is also stated to normalize in eight
 selected contractions to that first A state, preserving the prior handoff
 records and suffix, then composed with the indexed orbit as
-`archiveInvoke_zero_seed_two_phase_orbit_lo`. However, a Rust assertion
-comparing its independently reduced residual to the proposed expected term
-failed. The assertion was removed pending reconciliation of the exact terms;
-the Rust scan's sampled A/B endpoints are bounded readbacks only. Do not treat
-the Lean bridge as independently reproduced by the Rust reducer until this
-mismatch is resolved. The general compiler, arbitrary program composition,
+`archiveInvoke_zero_seed_two_phase_orbit_lo`. A focused Rust replay now checks
+full-term equality after exactly eight contractions; it passes with all 15
+history/suffix arguments intact. The 600-step scan also retains the bounded
+A/B endpoint readbacks. The general compiler, arbitrary program composition,
 recursive-call semantics, and halting-reflection obligations remain open.
