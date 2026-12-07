@@ -2,6 +2,19 @@
 
 # Constructive lane — C-B06-01
 
+## Session verification refresh — 2026-12-07
+
+- Resumed at pushed baseline `43942a3bac7e1ad4665a7cb1430a578b910ff94b` on
+  `agent/constructive`, using the existing worktree. Cached `origin/main` is
+  `41df0a90b789d6eb1b849192a47f3ebc37f9c6ce`; no fetch or worktree creation.
+- `bash scripts/agent-bootstrap.sh constructive` passed. Mathlib smoke audit:
+  `[propext]`; Rust library smoke: 114 passed, 0 failed, 12 ignored. Receipt:
+  `.stellix/bootstrap/constructive.receipt` (ignored/local). This is not a
+  replay of all inherited proofs.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed
+  before the current phase-state additions; the subsequent targeted B06 check
+  also passed and its new theorem audits are recorded below.
+
 ## Initial baseline — 2026-12-06
 
 - Worktree: `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`
@@ -578,6 +591,32 @@
   restricted reset-plus-stack-update family: it does not provide arbitrary
   writes, program-label control, recursive-call semantics, or halting
   reflection.
+
+## Explicit two-phase counter/stack state machine — 2026-12-07
+
+- Split the B-phase macro at its zero boundary for arbitrary archived level
+  `d`. `archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact`
+  starts with a zero payload over the B-tail seed and re-enters count `d` at
+  the A seed with one tower-three layer pushed. Its exact cost is `2r+15`.
+- Added `ArchiveCounterStackState` with A/B modes, working counter, fixed
+  archived level, and positive tower stack. One exact transition decrements
+  positive counters by six contractions; A-zero switches to B at `d` with
+  cost `2r+11`; B-zero returns to A at `d`, pushes one layer, and costs
+  `2r+15`. `archiveCounterStackState_finite_run_lo_exact` composes any finite
+  state run while preserving the reverse-chronological generated history and
+  caller suffix.
+- Fresh pinned Lean B06 check passed. The one-step theorem audits
+  `[propext, Quot.sound]`; finite runs audit
+  `[propext, Classical.choice, Quot.sound]`; no errors or forbidden axioms.
+- Rust replay exited 0: 48 positive-decrement cases, eight A-zero and eight
+  B-zero boundaries, and 32 full cycles over `d=0..3`, stack shapes `[3]`
+  and `[1,2]`, and initial count `c=0..3`. It checks exact endpoints and two
+  retained markers. These bounded cases corroborate the Lean state/run proofs.
+- This is a closed two-mode macro with fixed `d`. It is not an arbitrary
+  register machine: it cannot update `d`, choose a new instruction label, or
+  show general program composition or halting reflection. Next seek a
+  transition that changes the archived level or supports distinct branch
+  destinations in the same state grammar.
 
 ## Zero-branch orbit scan — 2026-12-07
 

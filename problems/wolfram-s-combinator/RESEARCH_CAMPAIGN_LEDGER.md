@@ -2109,6 +2109,32 @@ The next target is a transition that changes the archived level itself.
 Arbitrary writes, program-label control, recursive-call semantics, and
 halting reflection remain open.
 
+### B06 explicit two-phase counter/stack state machine — 2026-12-07 UTC
+
+Generalized the B-phase zero boundary to arbitrary archived level `d`:
+`archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact` returns
+from the zero-tail seed to active count `d`, pushes one tower-three layer,
+and costs `2r+15`. Together with the A zero boundary, this exposes the reset
+cycle as two state modes with local positive decrements of six contractions,
+A-zero transition of `2r+11`, and B-zero transition of `2r+15`.
+
+`ArchiveCounterStackState` and
+`archiveCounterStackState_step_lo_exact` encode those four cases. The theorem
+`archiveCounterStackState_finite_run_lo_exact` composes any finite number of
+mode transitions with exact total cost, complete generated history, and an
+arbitrary caller suffix. The step audit is `[propext, Quot.sound]`; finite
+runs audit `[propext, Classical.choice, Quot.sound]`. Fresh pinned B06 check
+passed with no errors or forbidden axioms.
+
+Focused Rust replay passed 48 decrement cases, eight A-zero boundaries, eight
+B-zero boundaries, and 32 full-cycle endpoints for `d=0..3`, `c=0..3`, and
+stack shapes `[3]` and `[1,2]`, retaining both markers. This is bounded
+corroboration of the parameterized Lean results. The grammar keeps `d` fixed;
+changing the archived level, arbitrary program-label control, general
+instruction composition, and halting reflection remain open. Next seek a
+transition that changes `d` or permits distinct branch destinations in one
+state grammar.
+
 ### B06 constructive lane — zero-seed indexed orbit and invocation bridge — 2026-12-07
 
 The exact zero-counter A→B and B→next-A macros now compose into an indexed

@@ -2142,3 +2142,39 @@ endpoint checks; Lean supplies the induction. Next seek a route that changes
 the archived level `d` itself. This still does not establish arbitrary
 register writes, program-label control, general instruction composition,
 recursive-call semantics, or halting reflection.
+
+## Explicit two-phase counter/stack state machine — 2026-12-07
+
+The reset cycle is now exposed as a closed state grammar with two phases. An
+A state stores a working counter `c`, fixed archived reset level `d`, and a
+positive stack `levels` over `archiveSeed d (archiveFrame 2)`. A B state uses
+the same data with the zero-tail seed produced from the A seed.
+
+Every positive count decrements in exactly six selected-LO contractions,
+within the current phase, with its history block retained. At the A zero
+boundary, `archiveActive_zero_towerStack_archived_seed_reentry_lo_exact`
+enters B at count `d` in `2r+11` contractions. At the B zero boundary,
+`archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact` returns to
+A at count `d` and stack `3 :: levels` in `2r+15` contractions. The latter
+boundary is generalized to every archived level, not just zero.
+
+`ArchiveCounterStackState` packages these cases, and
+`archiveCounterStackState_step_lo_exact` proves the state transition theorem.
+`archiveCounterStackState_finite_run_lo_exact` composes any finite sequence
+of such transitions and carries the complete generated history before an
+arbitrary caller suffix. Audits are `[propext, Quot.sound]` for one step and
+`[propext, Classical.choice, Quot.sound]` for finite runs. Fresh pinned B06
+verification exited 0 with no errors or forbidden axioms.
+
+Rust's focused phase replay exited 0 over 48 positive-decrement cases, eight
+A-zero and eight B-zero boundary cases, and 32 complete cycles. It varied
+`d=0..3`, initial `c=0..3`, and stack shapes `[3]` and `[1,2]`; exact endpoint
+terms and both caller markers matched. This is bounded corroboration, while
+Lean proves the parameterized steps and finite composition.
+
+The closed grammar still holds `d` fixed and has only the prescribed
+countdown, A-to-B zero dispatch, B-to-A reset, and stack push. It does not
+provide arbitrary register writes, a changing program label, general
+instruction composition, recursive-call semantics, or halting reflection.
+Next seek a transition that changes `d` or chooses among branch destinations
+within one state grammar.

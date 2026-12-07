@@ -15953,6 +15953,350 @@ theorem archiveActive_archivedCounter_towerStack_B_to_next_A_lo_exact
 
 #print axioms archiveActive_archivedCounter_towerStack_B_to_next_A_lo_exact
 
+/-- History produced by the zero boundary of the B phase. The counter has
+already been consumed; this record contains only the B callback, stack peel,
+and re-entry records. -/
+def archiveArchivedCounterTowerStackBZeroBoundaryHistory
+    (counter : Nat) (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed counter frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let Bseed := towerZeroIteratorTail step seed
+  let tail := towerZeroIteratorTail step Bseed
+  let zeroPayload := archivePayload 0 2 Bseed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step Bseed) tail
+  let nextSeed := app (tower 3) seed
+  let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+  let predecessor := archivePayload counter 2 nextSeed
+  let callback := app (app B step) seed
+  let stackHistory := archiveTowerStackApplicationHistory levels base nextSeed
+  app nextSeed predecessor :: stackHistory ++
+    nextOuterPredecessor :: callback :: tail :: pending ::
+      outerSeed :: outerPredecessor :: []
+
+def archiveArchivedCounterTowerStackAZeroBoundaryHistory
+    (counter : Nat) (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed counter frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload counter 2 tail
+  app tail predecessor :: archiveTowerStackApplicationHistory levels base tail ++
+    pending :: outerSeed :: outerPredecessor :: []
+
+/-- At the zero boundary of the B phase, relay the archived callback and
+re-enter the A phase at the saved counter level while pushing one tower-three
+stack layer. This boundary has the exact `2 * length + 15` cost, independent
+of the counter represented by the callback. -/
+theorem archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact
+    (counter : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed counter frame
+    let seed := archiveTowerStack levels base
+    let step := app s frame
+    let Bseed := towerZeroIteratorTail step seed
+    let tail := towerZeroIteratorTail step Bseed
+    let zeroPayload := archivePayload 0 2 Bseed
+    let outerSeed := app (tower 3) zeroPayload
+    let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+    let pending := app (app step Bseed) tail
+    let nextSeed := app (tower 3) seed
+    let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+    let predecessor := archivePayload counter 2 nextSeed
+    let callback := app (app B step) seed
+    LOStepsExact (2 * levels.length + 15)
+      (applyLOArguments (archiveActive 2 zeroPayload) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (archiveArchivedCounterTowerStackBZeroBoundaryHistory counter levels ++
+          suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed counter frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let Bseed := towerZeroIteratorTail step seed
+  let tail := towerZeroIteratorTail step Bseed
+  let zeroPayload := archivePayload 0 2 Bseed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step Bseed) tail
+  let nextSeed := app (tower 3) seed
+  let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+  let predecessor := archivePayload counter 2 nextSeed
+  let callback := app (app B step) seed
+  let stackHistory := archiveTowerStackApplicationHistory levels base nextSeed
+  let resetSuffix := callback :: tail :: pending :: outerSeed ::
+    outerPredecessor :: suffix
+  have hUnfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    1 2 Bseed suffix
+  have hPush := s_continuation_push_suffix_lo_exact frame
+    (app B step) seed (tail :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hActivate := archiveFrame_activate_suffix_lo_exact 2 seed callback
+    (tail :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hUnroll := archiveActive_towerStack_archived_seed_counter_unroll_lo_exact
+    counter levels hpositive resetSuffix
+  have hPush' :
+      LOStepsExact 1
+        (applyLOArguments (app (app Bseed tail) pending)
+          (outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (app (app frame seed) callback)
+          (tail :: pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [Bseed, step, callback, towerZeroIteratorTail,
+      List.cons_append, List.append_assoc, applyLOArguments] using hPush
+  have hActivate' :
+      LOStepsExact 1
+        (applyLOArguments (app (app frame seed) callback)
+          (tail :: pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive 2 seed) resetSuffix) := by
+    simpa [frame, resetSuffix, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append, List.append_assoc] using hActivate
+  have hUnroll' :
+      LOStepsExact (2 * levels.length + 6)
+        (applyLOArguments (archiveActive 2 seed) resetSuffix)
+        (applyLOArguments (archiveActive 2 predecessor)
+          (app nextSeed predecessor :: stackHistory ++
+            nextOuterPredecessor :: resetSuffix)) := by
+    simpa [frame, base, seed, nextSeed, nextOuterPredecessor,
+      predecessor, stackHistory, archiveSeed, archivePayload,
+      archiveTowerStackApplicationHistory, archiveActive, archiveFrame,
+      tower, B, List.append_assoc, List.cons_append] using hUnroll
+  have hUnfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive 2 zeroPayload) suffix)
+        (applyLOArguments (app (app Bseed tail) pending)
+          (outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [frame, Bseed, step, tail, pending, zeroPayload, outerSeed,
+      outerPredecessor, archivePayload, archiveActive, archiveFrame,
+      towerZeroIteratorTail, tower, B, applyLOArguments] using hUnfold
+  have htotal := loStepsExact_trans hUnfold'
+    (loStepsExact_trans hPush' (loStepsExact_trans hActivate' hUnroll'))
+  have hcount : 7 + (1 + (1 + (2 * levels.length + 6))) =
+      2 * levels.length + 15 := by omega
+  rw [hcount] at htotal
+  have hHistory :
+      app nextSeed predecessor :: stackHistory ++ nextOuterPredecessor ::
+        callback :: tail :: pending :: outerSeed :: outerPredecessor :: suffix =
+        archiveArchivedCounterTowerStackBZeroBoundaryHistory counter levels ++
+          suffix := by
+    simp [archiveArchivedCounterTowerStackBZeroBoundaryHistory,
+      frame, base, seed, step, Bseed, tail, zeroPayload, outerSeed,
+      outerPredecessor, pending, nextSeed, nextOuterPredecessor,
+      predecessor, callback, stackHistory, archiveSeed, archivePayload,
+      archiveFrame, archiveTowerStackApplicationHistory,
+      towerZeroIteratorTail, tower, B, List.append_assoc,
+      List.cons_append, Nat.reduceAdd]
+  simp only [resetSuffix] at htotal
+  rw [hHistory] at htotal
+  simpa [frame, base, seed, step, Bseed, tail, zeroPayload, outerSeed,
+    outerPredecessor, pending, nextSeed, nextOuterPredecessor,
+    predecessor, callback, stackHistory, archiveSeed, archivePayload,
+    archiveFrame, archiveTowerStackApplicationHistory,
+    towerZeroIteratorTail, tower, B, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact
+
+inductive ArchiveCounterStackMode where
+  | phaseA
+  | phaseB
+  deriving DecidableEq, Repr
+
+/-- Two-phase state for a bounded B06 counter/stack macro. The archived
+`resetLevel` is fixed; `counter` is the working count and `levels` is the
+positive tower stack. -/
+structure ArchiveCounterStackState where
+  mode : ArchiveCounterStackMode
+  counter : Nat
+  resetLevel : Nat
+  levels : List Nat
+  deriving DecidableEq, Repr
+
+def archiveCounterStackStateSeed (state : ArchiveCounterStackState) : Tpl :=
+  archiveTowerStack state.levels
+    (archiveSeed state.resetLevel (archiveFrame 2))
+
+def archiveCounterStackStateBSeed (state : ArchiveCounterStackState) : Tpl :=
+  towerZeroIteratorTail (app s (archiveFrame 2))
+    (archiveCounterStackStateSeed state)
+
+def archiveCounterStackStateTerm (state : ArchiveCounterStackState)
+    (suffix : List Tpl) : Tpl :=
+  applyLOArguments
+    (archiveActive 2 (archivePayload state.counter 2
+      (match state.mode with
+      | .phaseA => archiveCounterStackStateSeed state
+      | .phaseB => archiveCounterStackStateBSeed state))) suffix
+
+def archiveCounterStackStateNext (state : ArchiveCounterStackState) :
+    ArchiveCounterStackState :=
+  match state.mode, state.counter with
+  | .phaseA, 0 => { state with mode := .phaseB, counter := state.resetLevel }
+  | .phaseA, counter + 1 => { state with counter := counter }
+  | .phaseB, 0 =>
+      {state with mode := .phaseA, counter := state.resetLevel, levels := 3 :: state.levels}
+  | .phaseB, counter + 1 => { state with counter := counter }
+
+def archiveCounterStackStateHistory (state : ArchiveCounterStackState) :
+    List Tpl :=
+  match state.mode, state.counter with
+  | .phaseA, 0 =>
+      archiveArchivedCounterTowerStackAZeroBoundaryHistory
+        state.resetLevel state.levels
+  | .phaseA, counter + 1 =>
+      archivePositivePayloadHistory 1 counter (archiveCounterStackStateSeed state)
+  | .phaseB, 0 =>
+      archiveArchivedCounterTowerStackBZeroBoundaryHistory
+        state.resetLevel state.levels
+  | .phaseB, counter + 1 =>
+      archivePositivePayloadHistory 1 counter
+        (archiveCounterStackStateBSeed state)
+
+def archiveCounterStackStateStepCost (state : ArchiveCounterStackState) : Nat :=
+  match state.mode, state.counter with
+  | .phaseA, 0 => 2 * state.levels.length + 11
+  | .phaseA, _ + 1 => 6
+  | .phaseB, 0 => 2 * state.levels.length + 15
+  | .phaseB, _ + 1 => 6
+
+/-- Every state in the two-mode grammar has an exact selected-LO successor.
+Positive counts decrement within their phase. At the A zero boundary the
+archived callback enters B; at the B zero boundary it returns to A, restores
+the saved count, and pushes a tower-three stack layer. -/
+theorem archiveCounterStackState_step_lo_exact
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (suffix : List Tpl) :
+    LOStepsExact (archiveCounterStackStateStepCost state)
+      (archiveCounterStackStateTerm state suffix)
+      (archiveCounterStackStateTerm (archiveCounterStackStateNext state)
+        (archiveCounterStackStateHistory state ++ suffix)) := by
+  cases state with
+  | mk mode counter resetLevel levels =>
+    cases mode with
+    | phaseA =>
+      cases counter with
+      | zero =>
+        simpa [archiveCounterStackStateTerm,
+          archiveCounterStackStateNext, archiveCounterStackStateHistory,
+          archiveCounterStackStateStepCost, archiveCounterStackStateSeed,
+          archiveCounterStackStateBSeed, archiveArchivedCounterTowerStackAToBHistory,
+          archiveArchivedCounterTowerStackAZeroBoundaryHistory,
+          archivePositivePayloadCountdownHistory, archivePositivePayloadHistory,
+          archiveTowerStackApplicationHistory, archiveSeed, archivePayload,
+          archiveActive, archiveFrame, towerZeroIteratorTail, tower, B,
+          List.append_assoc, List.cons_append, Nat.reduceAdd] using
+          archiveActive_zero_towerStack_archived_seed_reentry_lo_exact
+            resetLevel levels hpositive suffix
+      | succ counter =>
+        simpa [archiveCounterStackStateTerm,
+          archiveCounterStackStateNext, archiveCounterStackStateHistory,
+          archiveCounterStackStateStepCost, archiveCounterStackStateSeed,
+          archiveCounterStackStateBSeed, archivePositivePayloadHistory,
+          archiveTowerStack, archiveSeed, archivePayload, archiveActive,
+          archiveFrame, tower, B, Nat.reduceAdd] using
+          archiveActive_positive_payload_decrement_lo_exact 1 counter
+            (archiveTowerStack levels (archiveSeed resetLevel (archiveFrame 2)))
+            suffix
+    | phaseB =>
+      cases counter with
+      | zero =>
+        simpa [archiveCounterStackStateTerm,
+          archiveCounterStackStateNext, archiveCounterStackStateHistory,
+          archiveCounterStackStateStepCost, archiveCounterStackStateSeed,
+          archiveCounterStackStateBSeed,
+          archiveArchivedCounterTowerStackBZeroBoundaryHistory,
+          archiveTowerStackApplicationHistory, archiveSeed, archivePayload,
+          archiveTowerStack, archiveActive, archiveFrame,
+          towerZeroIteratorTail, tower, B,
+          List.append_assoc, List.cons_append, Nat.reduceAdd] using
+          archiveActive_archivedCounter_towerStack_B_zero_boundary_lo_exact
+            resetLevel levels hpositive suffix
+      | succ counter =>
+        simpa [archiveCounterStackStateTerm,
+          archiveCounterStackStateNext, archiveCounterStackStateHistory,
+          archiveCounterStackStateStepCost, archiveCounterStackStateSeed,
+          archiveCounterStackStateBSeed, archivePositivePayloadHistory,
+          archiveTowerStack, archiveSeed, archivePayload, archiveActive,
+          archiveFrame, towerZeroIteratorTail, tower, B, Nat.reduceAdd] using
+          archiveActive_positive_payload_decrement_lo_exact 1 counter
+            (towerZeroIteratorTail (app s (archiveFrame 2))
+              (archiveTowerStack levels (archiveSeed resetLevel (archiveFrame 2))))
+            suffix
+
+#print axioms archiveCounterStackState_step_lo_exact
+
+theorem archiveCounterStackStateNext_preserves_positive
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level) :
+    ∀ level, level ∈ (archiveCounterStackStateNext state).levels → 0 < level := by
+  cases state with
+  | mk mode counter resetLevel levels =>
+    cases mode <;> cases counter <;> simp_all [archiveCounterStackStateNext]
+
+def archiveCounterStackStateIterate : ArchiveCounterStackState → Nat →
+    ArchiveCounterStackState
+  | state, 0 => state
+  | state, rounds + 1 =>
+      archiveCounterStackStateIterate
+        (archiveCounterStackStateNext state) rounds
+
+def archiveCounterStackStateRunHistory : ArchiveCounterStackState → Nat →
+    List Tpl
+  | _state, 0 => []
+  | state, rounds + 1 =>
+      archiveCounterStackStateRunHistory
+        (archiveCounterStackStateNext state) rounds ++
+        archiveCounterStackStateHistory state
+
+def archiveCounterStackStateRunCost : ArchiveCounterStackState → Nat → Nat
+  | _state, 0 => 0
+  | state, rounds + 1 =>
+      archiveCounterStackStateStepCost state +
+        archiveCounterStackStateRunCost
+          (archiveCounterStackStateNext state) rounds
+
+/-- Compose the two-mode state transition for any finite run length. Every
+intermediate countdown and zero-boundary transition is represented in the
+state grammar, and the aggregate generated history remains ahead of the
+caller suffix. -/
+theorem archiveCounterStackState_finite_run_lo_exact
+    (rounds : Nat) (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (suffix : List Tpl) :
+    LOStepsExact (archiveCounterStackStateRunCost state rounds)
+      (archiveCounterStackStateTerm state suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds)
+        (archiveCounterStackStateRunHistory state rounds ++ suffix)) := by
+  induction rounds generalizing state hpositive suffix with
+  | zero =>
+      simpa [archiveCounterStackStateRunCost,
+        archiveCounterStackStateRunHistory, archiveCounterStackStateIterate]
+        using LOStepsExact.refl (archiveCounterStackStateTerm state suffix)
+  | succ rounds ih =>
+      let next := archiveCounterStackStateNext state
+      have hnextPositive :=
+        archiveCounterStackStateNext_preserves_positive state hpositive
+      have hstep := archiveCounterStackState_step_lo_exact
+        state hpositive suffix
+      have hrun := ih next hnextPositive
+        (archiveCounterStackStateHistory state ++ suffix)
+      have htotal := loStepsExact_trans hstep hrun
+      simpa [archiveCounterStackStateRunCost,
+        archiveCounterStackStateRunHistory, archiveCounterStackStateIterate,
+        next, List.append_assoc] using htotal
+
+#print axioms archiveCounterStackState_finite_run_lo_exact
+
 /-- A full cycle decrements the payload counter to zero, advances one
 tower-three stack layer, and restores the same counter. The seed stack is
 parameterized over the archived seed at that counter level; this is a

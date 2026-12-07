@@ -5757,6 +5757,110 @@ fn archive_tower_stack_history(levels: &[usize], frame: &Expr, seed: &Expr) -> V
     }
 }
 
+fn archive_zero_iterator_tail(step: &Expr, seed: &Expr) -> Expr {
+    app(app(step.clone(), app(b(), step.clone())), seed.clone())
+}
+
+fn archive_counter_stack_phase_probe() {
+    let suffix = vec![Expr::Var(91), Expr::Var(92)];
+    let mut positive_steps = 0usize;
+    let mut a_zero_boundaries = 0usize;
+    let mut b_zero_boundaries = 0usize;
+    let mut full_cycles = 0usize;
+
+    for reset_level in 0..=3 {
+        for levels in [vec![3usize], vec![1usize, 2]] {
+            let frame = archive_frame(2);
+            let base = app(tower(reset_level + 1), app(Expr::S, frame.clone()));
+            let seed = archive_tower_stack(&levels, base.clone());
+            let step = app(Expr::S, frame.clone());
+            let b_seed = archive_zero_iterator_tail(&step, &seed);
+
+            for counter in 1..=3 {
+                for (phase_seed, label) in [(&seed, "A"), (&b_seed, "B")] {
+                    let input = apply(
+                        archive_active(2, archive_payload(counter, 2, phase_seed.clone())),
+                        suffix.clone(),
+                    );
+                    let mut args = archive_positive_payload_history(1, counter - 1, phase_seed);
+                    args.extend(suffix.clone());
+                    let expected = apply(
+                        archive_active(2, archive_payload(counter - 1, 2, phase_seed.clone())),
+                        args,
+                    );
+                    assert_eq!(reduce_exactly(input, 6), expected,
+                        "phase-{label} decrement reset={reset_level} count={counter}");
+                    positive_steps += 1;
+                }
+            }
+
+            let tail = archive_zero_iterator_tail(&step, &seed);
+            let zero_payload = archive_payload(0, 2, seed.clone());
+            let outer_seed = app(tower(3), zero_payload);
+            let outer_predecessor = app(
+                app(tower(1), archive_payload(0, 2, seed.clone())), outer_seed.clone());
+            let pending = app(app(step.clone(), seed.clone()), tail.clone());
+            let predecessor = archive_payload(reset_level, 2, tail.clone());
+            let mut a_history = vec![app(tail.clone(), predecessor.clone())];
+            a_history.extend(archive_tower_stack_history(&levels, &base, &tail));
+            a_history.extend([pending, outer_seed, outer_predecessor]);
+            a_history.extend(suffix.clone());
+            let a_input = apply(
+                archive_active(2, archive_payload(0, 2, seed.clone())), suffix.clone());
+            let a_expected = apply(archive_active(2, predecessor), a_history);
+            assert_eq!(reduce_exactly(a_input, 2 * levels.len() + 11), a_expected,
+                "A zero boundary reset={reset_level} levels={levels:?}");
+            a_zero_boundaries += 1;
+
+            let tail_b = archive_zero_iterator_tail(&step, &b_seed);
+            let zero_payload_b = archive_payload(0, 2, b_seed.clone());
+            let outer_seed_b = app(tower(3), zero_payload_b.clone());
+            let outer_predecessor_b = app(
+                app(tower(1), zero_payload_b), outer_seed_b.clone());
+            let pending_b = app(app(step.clone(), b_seed.clone()), tail_b.clone());
+            let next_seed = app(tower(3), seed.clone());
+            let next_outer_predecessor = app(app(tower(1), seed.clone()), next_seed.clone());
+            let next_predecessor = archive_payload(reset_level, 2, next_seed.clone());
+            let callback = app(app(b(), step.clone()), seed.clone());
+            let mut b_history = vec![app(next_seed, next_predecessor.clone())];
+            b_history.extend(archive_tower_stack_history(&levels, &base, &app(tower(3), seed.clone())));
+            b_history.extend([
+                next_outer_predecessor, callback, tail_b, pending_b,
+                outer_seed_b, outer_predecessor_b,
+            ]);
+            b_history.extend(suffix.clone());
+            let b_input = apply(
+                archive_active(2, archive_payload(0, 2, b_seed)), suffix.clone());
+            let mut pushed_levels = vec![3usize];
+            pushed_levels.extend(levels.iter().copied());
+            let b_expected = apply(archive_active(2, archive_payload(reset_level, 2,
+                archive_tower_stack(&pushed_levels, base.clone()))), b_history);
+            assert_eq!(reduce_exactly(b_input, 2 * levels.len() + 15), b_expected,
+                "B zero boundary reset={reset_level} levels={levels:?}");
+            b_zero_boundaries += 1;
+
+            for counter in 0..=3 {
+                let initial = apply(
+                    archive_active(2, archive_payload(counter, 2, seed.clone())),
+                    suffix.clone());
+                let steps = 6 * counter + 6 * reset_level + 4 * levels.len() + 26;
+                let endpoint = reduce_exactly(initial, steps);
+                let (index, payload) = archive_active_prefix(&endpoint, 8)
+                    .expect("two-phase mode cycle returns to active A state");
+                assert_eq!(index, 2);
+                assert_eq!(payload, archive_payload(reset_level, 2,
+                    archive_tower_stack(&pushed_levels, base.clone())));
+                for marker in [91, 92] {
+                    assert_eq!(occurrences(&endpoint, marker), 1);
+                }
+                full_cycles += 1;
+            }
+        }
+    }
+
+    println!("archive_two_phase_state_machine\tpositive_decrements={positive_steps}\tA_zero_boundaries={a_zero_boundaries}\tB_zero_boundaries={b_zero_boundaries}\tfull_cycles={full_cycles}\tmarkers=2");
+}
+
 fn archive_mixed_control_probe() {
     let marker = Expr::Var(93);
     let mut positive_decrements = 0usize;
@@ -10131,6 +10235,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
         archive_mixed_control_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-two-phase-state-only") {
+        archive_counter_stack_phase_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-conditional-update-only") {
