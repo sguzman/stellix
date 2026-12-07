@@ -75,6 +75,137 @@ def b10OriginSet : Template → Finset ℕ
   | .hole i => {i}
   | .app l r => b10OriginSet l ∪ b10OriginSet r
 
+/-- Associate each syntactic hole occurrence with the one-occurrence
+projection that retains it. The label is carried only to relate this list to
+the origin-indexed projections. -/
+def b10OccurrenceOriginProjections : Template → List (ℕ × Template)
+  | .s => []
+  | .hole i => [(i, .hole 0)]
+  | .app l r =>
+      (b10OccurrenceOriginProjections l).map
+          (fun x => (x.1, .app x.2 (b10EraseHoles r))) ++
+        (b10OccurrenceOriginProjections r).map
+          (fun x => (x.1, .app (b10EraseHoles l) x.2)
+          )
+
+def b10DistinctOrigins : Template → Prop
+  | .s => True
+  | .hole _ => True
+  | .app l r =>
+      b10DistinctOrigins l ∧ b10DistinctOrigins r ∧
+        Disjoint (b10OriginSet l) (b10OriginSet r)
+
+theorem b10_occurrence_projection_list (t : Template) :
+    (b10OccurrenceOriginProjections t).map Prod.snd =
+      b10SingleHoleProjections t := by
+  induction t with
+  | s => rfl
+  | hole i => rfl
+  | app l r ihl ihr =>
+      have hleft (xs : List (ℕ × Template)) :
+          (xs.map (fun x => (x.1, Template.app x.2 (b10EraseHoles r)))).map Prod.snd =
+            (xs.map Prod.snd).map (fun p : Template => Template.app p (b10EraseHoles r)) := by
+        simp [List.map_map, Function.comp_def]
+      have hright (xs : List (ℕ × Template)) :
+          (xs.map (fun x => (x.1, Template.app (b10EraseHoles l) x.2))).map Prod.snd =
+            (xs.map Prod.snd).map (fun p : Template => Template.app (b10EraseHoles l) p) := by
+        simp [List.map_map, Function.comp_def]
+      simp only [b10OccurrenceOriginProjections, b10SingleHoleProjections,
+        List.map_append]
+      rw [hleft, hright, ihl, ihr]
+
+theorem b10_origin_pair_set (t : Template) :
+    b10OriginSet t =
+      ((b10OccurrenceOriginProjections t).map Prod.fst).toFinset := by
+  induction t with
+  | s => rfl
+  | hole i => simp [b10OriginSet, b10OccurrenceOriginProjections]
+  | app l r ihl ihr =>
+      simp [b10OriginSet, b10OccurrenceOriginProjections, ihl, ihr,
+        List.toFinset_append, List.map_map, Function.comp_def]
+
+theorem b10_project_absent_eq_erasure (origin : ℕ) (t : Template)
+    (h : origin ∉ b10OriginSet t) :
+    b10ProjectOrigin origin t = b10EraseHoles t := by
+  induction t with
+  | s => rfl
+  | hole i =>
+      simpa [b10OriginSet, b10ProjectOrigin, b10EraseHoles, eq_comm] using h
+  | app l r ihl ihr =>
+      have hl : origin ∉ b10OriginSet l := by
+        intro hm
+        apply h
+        exact Finset.mem_union_left _ hm
+      have hr : origin ∉ b10OriginSet r := by
+        intro hm
+        apply h
+        exact Finset.mem_union_right _ hm
+      simp [b10ProjectOrigin, b10EraseHoles, ihl hl, ihr hr]
+
+theorem b10_occurrence_origin_projection_correct (t : Template)
+    (hunique : b10DistinctOrigins t) :
+    ∀ origin p, (origin, p) ∈ b10OccurrenceOriginProjections t →
+      b10ProjectOrigin origin t = p := by
+  induction t with
+  | s => simp [b10OccurrenceOriginProjections]
+  | hole i =>
+      intro origin p hp
+      simp only [b10OccurrenceOriginProjections, List.mem_singleton] at hp
+      cases hp
+      simp [b10ProjectOrigin]
+  | app l r ihl ihr =>
+      rcases hunique with ⟨hleftUnique, hrightUnique, hdisjoint⟩
+      intro origin p hp
+      simp only [b10OccurrenceOriginProjections, List.mem_append] at hp
+      rcases hp with hp | hp
+      · simp only [List.mem_map] at hp
+        rcases hp with ⟨⟨i, q⟩, hmem, heq⟩
+        simp only [Prod.mk.injEq] at heq
+        rcases heq with ⟨rfl, rfl⟩
+        have hiLeft : i ∈ b10OriginSet l := by
+          rw [b10_origin_pair_set]
+          apply List.mem_toFinset.mpr
+          exact List.mem_map.mpr ⟨(i, q), hmem, rfl⟩
+        have hiNotRight : i ∉ b10OriginSet r := Finset.disjoint_left.mp hdisjoint hiLeft
+        have hleft := ihl hleftUnique i q hmem
+        have hright := b10_project_absent_eq_erasure i r hiNotRight
+        simp [b10ProjectOrigin, hleft, hright]
+      · simp only [List.mem_map] at hp
+        rcases hp with ⟨⟨i, q⟩, hmem, heq⟩
+        simp only [Prod.mk.injEq] at heq
+        rcases heq with ⟨rfl, rfl⟩
+        have hiRight : i ∈ b10OriginSet r := by
+          rw [b10_origin_pair_set]
+          apply List.mem_toFinset.mpr
+          exact List.mem_map.mpr ⟨(i, q), hmem, rfl⟩
+        have hiNotLeft : i ∉ b10OriginSet l := Finset.disjoint_right.mp hdisjoint hiRight
+        have hright := ihr hrightUnique i q hmem
+        have hleft := b10_project_absent_eq_erasure i l hiNotLeft
+        simp [b10ProjectOrigin, hleft, hright]
+
+theorem b10_occurrence_pair_for_projection {t p : Template}
+    (hp : p ∈ b10SingleHoleProjections t) :
+    ∃ origin, ∃ q, (origin, q) ∈ b10OccurrenceOriginProjections t ∧ q = p := by
+  have hp' : p ∈ (b10OccurrenceOriginProjections t).map Prod.snd := by
+    rw [b10_occurrence_projection_list]
+    exact hp
+  rcases List.mem_map.mp hp' with ⟨pair, hpair, hq⟩
+  exact ⟨pair.1, pair.2, hpair, hq⟩
+
+theorem b10_occurrence_pair_for_origin {t : Template} {origin : ℕ}
+    (hi : origin ∈ b10OriginSet t) :
+    ∃ p, (origin, p) ∈ b10OccurrenceOriginProjections t := by
+  have hi' : origin ∈ (b10OccurrenceOriginProjections t).map Prod.fst := by
+    have hset := b10_origin_pair_set t
+    rw [hset] at hi
+    exact List.mem_toFinset.mp hi
+  rcases List.mem_map.mp hi' with ⟨pair, hpair, hfst⟩
+  cases pair with
+  | mk i p =>
+      simp only [Prod.fst] at hfst
+      subst i
+      exact ⟨p, hpair⟩
+
 /-- Erase every origin outside a selected finite set, preserving the labels
 that remain so the restriction can be split recursively. -/
 def b10RestrictOrigins (keep : Finset ℕ) : Template → Template
@@ -961,6 +1092,32 @@ theorem b10_g_predecessor_iff_all_origin_projections {t : Template} :
     exact b10_g_predecessor_projects origin h
   · exact b10_g_predecessor_from_all_origin_projections
 
+theorem b10_g_predecessor_iff_all_occurrence_projections {t : Template}
+    (hunique : b10DistinctOrigins t) :
+    b10GPredecessor t ↔
+      ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p := by
+  constructor
+  · intro ht p hp
+    rcases b10_occurrence_pair_for_projection hp with ⟨origin, q, hpair, hqp⟩
+    have horigin : origin ∈ b10OriginSet t := by
+      rw [b10_origin_pair_set]
+      apply List.mem_toFinset.mpr
+      exact List.mem_map.mpr ⟨(origin, q), hpair, rfl⟩
+    have hproj := b10_g_predecessor_projects origin ht
+    rw [b10_occurrence_origin_projection_correct t hunique origin q hpair] at hproj
+    simpa [hqp] using hproj
+  · intro hall
+    apply b10_g_predecessor_iff_all_origin_projections.mpr
+    intro origin hi
+    rcases b10_occurrence_pair_for_origin hi with ⟨p, hpair⟩
+    have hp : p ∈ b10SingleHoleProjections t := by
+      rw [← b10_occurrence_projection_list]
+      apply List.mem_map.mpr
+      exact ⟨(origin, p), hpair, rfl⟩
+    have hacc := hall p hp
+    rw [b10_occurrence_origin_projection_correct t hunique origin p hpair]
+    exact hacc
+
 def b10OneMarkRecognizes (Q : Type) (s0 h0 : Q) (op : Q → Q → Q)
     (accept : Q → Bool) : Prop :=
   ∀ t, b10HoleCount t = 1 →
@@ -973,18 +1130,33 @@ theorem b10_occurrence_product_recognizes_predecessor
     {Q : Type} [DecidableEq Q] (s0 h0 : Q) (op : Q → Q → Q)
     (accept : Q → Bool)
     (hone : b10OneMarkRecognizes Q s0 h0 op accept)
-    (hcriterion : ∀ t, b10GPredecessor t ↔
-      ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p)
-    (t : Template) :
+    (hcriterion : ∀ t, b10DistinctOrigins t →
+      (b10GPredecessor t ↔
+        ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p))
+    {t : Template} (hunique : b10DistinctOrigins t) :
     b10GPredecessor t ↔
       b10AllSingleMarkAccepts accept
         (b10SingleMarkEval s0 h0 op t) = true := by
-  rw [b10_single_mark_acceptance_exact, hcriterion t]
+  have hcrit := hcriterion (t := t) hunique
+  rw [b10_single_mark_acceptance_exact]
+  rw [hcrit]
   constructor
   · intro h p hp
     exact (hone p (b10_single_hole_projection_count hp)).mp (h p hp)
   · intro h p hp
     exact (hone p (b10_single_hole_projection_count hp)).mpr (h p hp)
+
+theorem b10_distinct_origin_product_recognizes_predecessor
+    {Q : Type} [DecidableEq Q] (s0 h0 : Q) (op : Q → Q → Q)
+    (accept : Q → Bool)
+    (hone : b10OneMarkRecognizes Q s0 h0 op accept)
+    {t : Template} (hunique : b10DistinctOrigins t) :
+    b10GPredecessor t ↔
+      b10AllSingleMarkAccepts accept
+        (b10SingleMarkEval s0 h0 op t) = true :=
+  @b10_occurrence_product_recognizes_predecessor Q _ s0 h0 op accept hone
+    (fun (u : Template) (hu : b10DistinctOrigins u) =>
+      b10_g_predecessor_iff_all_occurrence_projections hu) t hunique
 
 #print axioms b10_two_group_eval_invariant
 #print axioms b10_marked_eval_eq_symbolicEval
@@ -1017,6 +1189,8 @@ theorem b10_occurrence_product_recognizes_predecessor
 #print axioms b10_hole_count_erasure
 #print axioms b10_single_hole_projection_count
 #print axioms b10_occurrence_product_recognizes_predecessor
+#print axioms b10_g_predecessor_iff_all_occurrence_projections
+#print axioms b10_distinct_origin_product_recognizes_predecessor
 
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
