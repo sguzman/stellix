@@ -17,8 +17,8 @@ through each wrapper, so `xₙ → yₙ`. In the exact minimized G₂ algebra, t
 ordered state pair reaches `(3,98)` after one wrapper and is fixed there:
 state 3 rejects the source and state 98 accepts the target. Thus for every
 `n ≥ 1`, `xₙ ∉ G₂`, `yₙ ∈ G₂`, and `xₙ ∈ G₃` but not `G₂`, hence `xₙ ∈ B`.
-The terms are pairwise
-distinct because each wrapper adds one S leaf. The replay's exact G₂
+The terms are pairwise distinct because each wrapper adds one S leaf. The
+replay's exact G₂
 construction and `path_to_accept` also found a two-step G₀ path for a target
 in the fixed cycle. This proves an infinite family of B members outside G₂;
 it does not imply B is nonregular.
@@ -30,6 +30,28 @@ cycles while exact G₃ materialization and its compressed variant each hit the
 20,000-summary cap. The finite G₂ pair cycle, direct one-step checks, and
 cap result are recorded separately; the cap is not treated as a language
 verdict.
+
+## Exact finite-stage witnesses beyond G₃
+
+The same executable now enumerates inverse contractions at every subterm of
+the 16-leaf G₃-but-not-G₂ source. A target subterm of shape `(a z) (b z)` is
+expanded to `((S a) b) z`, then embedded at its original tree position. Two
+resulting one-hole terms are in `G₄` but not `G₃`: each contracts to the known
+G₃ source, rejects in G₂ itself, and every direct reduct rejects in G₂. The
+last two checks are the exact characterization of nonmembership in G₃. A
+breadth-first concrete replay finds shortest paths of exactly four reductions
+to G₀ for both witnesses.
+
+Expanding those G₄ witnesses once more yields two one-hole witnesses in `G₅`
+but not `G₄`. Their positive paths to G₀ have shortest length five. For the
+negative side, the replay computes `G₃` membership from G₂ acceptance of the
+term or any direct reduct, and `G₄` membership from G₃ acceptance of the term
+or any direct reduct. Thus the filter for the G₅ witnesses is exact without
+materializing the capped G₃ automaton. This establishes strict growth through
+`G₅` on the one-hole alphabet; it does not show that growth continues forever
+or that the union B is nonregular. The complete offline replay command remains
+the `b10_one_mark_preimages` command below; its full G₃ materializers still
+report the 20,000-summary cap.
 
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|

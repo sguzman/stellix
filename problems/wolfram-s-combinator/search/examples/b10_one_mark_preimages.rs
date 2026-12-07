@@ -46,6 +46,48 @@ fn successors(t: &Template) -> Vec<Template> {
     out
 }
 
+fn root_expansions(t: &Template) -> Vec<Template> {
+    let Template::App(left, right) = t else { return Vec::new() };
+    let (Template::App(a, z1), Template::App(b, z2)) = (left.as_ref(), right.as_ref()) else {
+        return Vec::new();
+    };
+    if z1 != z2 { return Vec::new(); }
+    vec![node(
+        node(node(Template::S, a.as_ref().clone()), b.as_ref().clone()),
+        z1.as_ref().clone(),
+    )]
+}
+
+fn one_step_predecessors(t: &Template) -> Vec<Template> {
+    let mut out = root_expansions(t);
+    if let Template::App(left, right) = t {
+        out.extend(
+            one_step_predecessors(left)
+                .into_iter()
+                .map(|u| node(u, right.as_ref().clone())),
+        );
+        out.extend(
+            one_step_predecessors(right)
+                .into_iter()
+                .map(|u| node(left.as_ref().clone(), u)),
+        );
+    }
+    out
+}
+
+fn in_g3(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    let state = g2.eval(t).expect("term evaluates in G2");
+    g2.algebra.accept[state]
+        || successors(t).iter().any(|u| {
+            let q = g2.eval(u).expect("one-step reduct evaluates in G2");
+            g2.algebra.accept[q]
+        })
+}
+
+fn in_g4(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_g3(g2, t) || successors(t).iter().any(|u| in_g3(g2, u))
+}
+
 fn path_to_accept(a: &SymbolicAlgebra, start: &Template, max_steps: usize) -> Option<Vec<Template>> {
     let mut seen = HashSet::from([start.clone()]);
     let mut queue = VecDeque::from([(start.clone(), vec![start.clone()])]);
@@ -257,6 +299,67 @@ fn main() {
                     assert!(path.len() <= 3);
                     println!("one_hole_G{stage}_target_to_G0_steps={}", path.len() - 1);
                     println!("one_hole_G{stage}_witness_leaves={} source={source:?} target={target:?}", leaf_count(&source));
+                    let mut exact_g4_witnesses = HashSet::new();
+                    for predecessor in one_step_predecessors(&source) {
+                        assert!(is_one_step(&predecessor, &source));
+                        if current.algebra.accept[current.eval(&predecessor).unwrap()] {
+                            continue;
+                        }
+                        let immediate_states: Vec<_> = successors(&predecessor)
+                            .into_iter()
+                            .map(|u| current.eval(&u).unwrap())
+                            .collect();
+                        if immediate_states
+                            .iter()
+                            .any(|&q| current.algebra.accept[q])
+                        {
+                            continue;
+                        }
+                        exact_g4_witnesses.insert(predecessor);
+                    }
+                    for predecessor in &exact_g4_witnesses {
+                        assert_eq!(hole_count(predecessor), 1);
+                        let path = path_to_accept(&g0, predecessor, 4)
+                            .expect("the lifted G3 witness reaches G0 within four steps");
+                        assert_eq!(path.len() - 1, 4);
+                        println!(
+                            "one_hole_G4_not_G3_witness_leaves={} predecessor={predecessor:?} shortest_G0_path_steps={} source_G2_rejects=true every_direct_successor_G2_rejects=true",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G4_not_G3_witness_count={}",
+                        exact_g4_witnesses.len()
+                    );
+                    let mut exact_g5_witnesses = HashSet::new();
+                    for g4_term in &exact_g4_witnesses {
+                        assert!(in_g4(&current, g4_term));
+                        for predecessor in one_step_predecessors(g4_term) {
+                            assert!(is_one_step(&predecessor, g4_term));
+                            if in_g4(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 5)
+                                .expect("G4 predecessor reaches G0 within five steps");
+                            assert_eq!(path.len() - 1, 5);
+                            exact_g5_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g5_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 5)
+                            .expect("G5 witness reaches G0 within five steps");
+                        println!(
+                            "one_hole_G5_not_G4_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G5_not_G4_witness_count={}",
+                        exact_g5_witnesses.len()
+                    );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {
