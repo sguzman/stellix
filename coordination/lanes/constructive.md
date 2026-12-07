@@ -371,3 +371,27 @@
   active state grammar while preserving the selected seed and pending
   callback; if they cannot, retain the exact branch-specific handoff formulas
   as the strongest current control result.
+
+## Seed-handoff active-prefix probe — 2026-12-07
+
+- Resumed the same worktree and branch; no additional worktree was created.
+  Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. The latest
+  branch/update, common-followup, and seed-handoff declarations are present in
+  the B06 audit with their recorded axiom dependencies; the check log ends in
+  successful compilation and reports no errors or forbidden axioms.
+- Extended the focused Rust conditional-update probe to scan up to 64 strict
+  LO contractions after each exact seed-handoff endpoint. For the sampled
+  positive index-two path at `frame2`, candidate decoding found
+  `archivePayload` states `(count, frame) = (2,2), (1,2), (0,2)` at offsets
+  `+4, +10, +16`, with the same arbitrary 79-leaf seed each time. This is
+  bounded syntactic evidence that the existing positive payload decrement can
+  describe the immediate continuation after handoff. The zero route also
+  reaches some sampled count-zero/frame-two payload prefixes, but alternates
+  with arity-three prefixes and varying seeds; it did not match one uniform
+  candidate mode over the scan.
+- The two caller markers survived both scans. This is a grammar-search result,
+  not yet a formal residual-to-active-prefix theorem or a proof of a common
+  recursive instruction state. Existing exact seed handoff theorems remain the
+  formal result. Next derive the positive `+4` normalization with generic
+  suffixes, compose two proved decrements, then characterize the zero route's
+  arity-three intermediate exactly before claiming a shared cycle.

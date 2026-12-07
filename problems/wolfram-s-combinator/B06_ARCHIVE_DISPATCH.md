@@ -1940,3 +1940,22 @@ finite handoffs; the seeds differ, and the result does not call a shared
 program state or prove recursion. The next obligation is to see whether these
 residuals can normalize to one active instruction grammar without losing the
 selected seed or pending callback.
+
+## Seed-handoff active-prefix probe — 2026-12-07
+
+After the exact handoff endpoints, the focused Rust replay scanned at most 64
+additional leftmost-outermost contractions and retained both caller markers.
+On the sampled positive index-two route at `frame2`, candidate decoding found
+payload-counter prefixes `(count, frame) = (2,2), (1,2), (0,2)` at offsets
+`+4`, `+10`, and `+16`. The seed was the same arbitrary term at all three
+prefixes (79 leaves). This matches the shape expected from two applications of
+the already-proved positive decrement macro, but the residual-to-prefix
+normalization is not yet formalized.
+
+The zero route reached some count-zero/frame-two payload prefixes in the same
+bounded scan, interleaved with arity-three prefixes and changing seeds; the
+current candidate grammar does not identify one uniform state sequence. These
+readbacks are exploratory syntactic evidence only. They establish neither a
+shared recursive call state nor a return edge. The next proof target is a
+suffix-preserving positive `+4` normalization, followed by exact factoring of
+the zero route's arity-three intermediate.

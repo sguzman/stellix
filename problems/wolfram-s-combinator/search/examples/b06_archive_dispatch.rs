@@ -598,6 +598,86 @@ fn archive_active(n: usize, payload: Expr) -> Expr {
     app(app(tower(n), payload.clone()), app(tower(n + 1), payload))
 }
 
+fn archive_active_prefix(term: &Expr, max_index: usize) -> Option<(usize, Expr)> {
+    let args = spine_arguments(term);
+    if args.len() < 4 {
+        return None;
+    }
+    for index in 0..=max_index {
+        let payload = args[2].clone();
+        let active = archive_active(index, payload.clone());
+        let expected = spine_arguments(&active);
+        if expected.len() <= args.len() && args[..expected.len()] == expected[..] {
+            return Some((index, payload));
+        }
+    }
+    None
+}
+
+fn archive_mode_candidates(payload: &Expr, max_level: usize) -> Vec<String> {
+    let mut matches = Vec::new();
+    let payload_args = spine_arguments(payload);
+    if payload_args.len() == 4 {
+        for count in 0..=max_level {
+            let count_tower = tower(count);
+            let tower_args = spine_arguments(&count_tower);
+            if tower_args.len() != 2 || payload_args[..2] != tower_args[..] {
+                continue;
+            }
+            for frame_level in 0..=max_level {
+                let frame_call = app(Expr::S, archive_frame(frame_level));
+                if payload_args[2] == &frame_call {
+                    matches.push(format!(
+                        "archive_payload_shape(count={count},frame={frame_level},seed_leaves={},seed_prefix={})",
+                        leaves(payload_args[3]),
+                        pretty_shape(&shape_of(payload_args[3]), 6)
+                    ));
+                }
+            }
+        }
+    }
+    let mut seeds = Vec::new();
+    for frame_level in 0..=max_level {
+        let frame = archive_frame(frame_level);
+        seeds.push((format!("frame({frame_level})"), frame.clone()));
+        for seed_level in 0..=max_level {
+            seeds.push((
+                format!("archive_seed({seed_level},frame={frame_level})"),
+                app(tower(seed_level + 1), app(Expr::S, frame.clone())),
+            ));
+        }
+    }
+    for count in 0..=max_level {
+        for frame_level in 0..=max_level {
+            for (seed_name, seed) in &seeds {
+                if archive_payload(count, frame_level, seed.clone()) == *payload {
+                    matches.push(format!(
+                        "payload_counter(count={count},frame={frame_level},seed={seed_name})"
+                    ));
+                }
+            }
+        }
+    }
+    for target in 0..=max_level {
+        for a in 0..=max_level {
+            for b_level in 0..=max_level {
+                for c in 0..=max_level {
+                    for levels in [
+                        vec![a],
+                        vec![a, b_level],
+                        vec![a, b_level, c],
+                    ] {
+                        if archive_tower_stack(&levels, archive_frame(target + 1)) == *payload {
+                            matches.push(format!("stack(target={target},levels={levels:?})"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    matches
+}
+
 fn zero_endpoint_parts(payload: &Expr) -> (Expr, Expr, Expr, Expr) {
     let seed = app(tower(1), payload.clone());
     let tail = apply(payload.clone(), [app(b(), payload.clone()), seed.clone()]);
@@ -5976,6 +6056,42 @@ fn archive_conditional_update_probe() {
         zero_handoff_steps += 1;
     }
     assert_eq!(zero_handoff_actual, zero_handoff_expected);
+    for (name, mut state) in [
+        ("positive", positive_handoff_actual.clone()),
+        ("zero", zero_handoff_actual.clone()),
+    ] {
+        let mut active_prefixes = Vec::new();
+        let mut scanned = 0usize;
+        for step in 0..=64 {
+            if let Some((index, payload)) = archive_active_prefix(&state, 8) {
+                if active_prefixes.len() < 8 {
+                    active_prefixes.push((
+                        step,
+                        index,
+                        leaves(&payload),
+                        spine_arity(&payload),
+                        spine_arity(&state).saturating_sub(4),
+                        pretty_shape(&shape_of(&payload), 8),
+                        archive_mode_candidates(&payload, 3),
+                    ));
+                }
+            }
+            scanned = step;
+            if leaves(&state) > 250_000 || step == 64 {
+                break;
+            }
+            let Some(next) = lo_step(&state) else {
+                break;
+            };
+            state = next;
+        }
+        assert_eq!(occurrences(&state, 71), 1, "{name} marker 71");
+        assert_eq!(occurrences(&state, 72), 1, "{name} marker 72");
+        println!(
+            "archive_seed_handoff_followup\tbranch={name}\tactive_prefixes=(steps,index,payload_leaves,payload_arity,trailing_args,payload_shape,known_mode_matches)={active_prefixes:?}\tsteps_scanned={scanned}\tendpoint_leaves={}",
+            leaves(&state)
+        );
+    }
     println!(
         "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tcommon_followup_steps=2\tpositive_seed_handoff_steps={positive_handoff_steps}\tzero_seed_handoff_steps={zero_handoff_steps}\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
     );
