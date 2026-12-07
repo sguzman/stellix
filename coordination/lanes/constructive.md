@@ -1,3 +1,258 @@
 # Constructive lane
 
-Not started. Initial C-B06-01. Agent records baseline on launch.
+# Constructive lane — C-B06-01
+
+## Initial baseline — 2026-12-06
+
+- Worktree: `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`
+- Branch: `agent/constructive`; starting commit and cached `origin/main`:
+  `8afe2b73e8777bc67ab1fc1080b0139d8b639944`.
+- Origin: `https://github.com/sguzman/stellix` (fetch/push). No network
+  refresh was attempted; the checkout is at its cached `origin/main`.
+- Migration receipt is present and records source commit
+  `c2c1347a4e48f2b2ec927b996bb862bfc9762360` and verified research tree
+  `b7b99384fb1f586b6c623eb526b2bbd6134540d1` (318 files).
+- Pinned environment strings: Lean `leanprover/lean4:v4.33.1`; flake
+  nixpkgs revision `0dc498bfe49baeb18b0f9891e800b53bb2603193`.
+- Reused cache link: `/home/sguzman/Code/Math/lemora/.workspace`, containing
+  `formal-conjectures` and `elan`. `scripts/start-agent.sh constructive`
+  linked it successfully without network use.
+- Bootstrap attempted: `bash scripts/agent-bootstrap.sh constructive`.
+  **Blocked before Lean smoke:** `flock: cannot open lock file
+  /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock: Read-only file
+  system`. The shared cache is outside the writable workspace, so its required
+  serialization lock cannot be created here.
+- Rust smoke attempted offline:
+  `nix develop --offline .#search -c cargo test --locked --release --lib
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml`.
+  **Blocked:** Nix could not connect to `/nix/var/nix/daemon-socket/socket`.
+- Required module audit attempted:
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`.
+  **Blocked at the same shared-cache lock**, before compilation or axiom output.
+- Gate status: pinned local smoke checks and fresh Lean axiom audit are
+  unverified. No mathematical work started pending those checks.
+- Assigned scope remains C-B06-01: prove the indexed strict-LO transition
+  `archiveActive 0 (B^n (archiveFrame 0))` to the next depth for `n >= 2`,
+  with exact `8n+10` contraction count and `3n+4` history increment, or find
+  an exact counterexample. Then test controllable state update, not just
+  stack growth. The inherited formulas are candidates, not a new result.
+
+## Resumed verification and research — 2026-12-06
+
+- Resumed the existing worktree; no new worktree created. Bootstrap retried
+  with approved host execution because the shared cache lock is outside the
+  writable sandbox. `bash scripts/agent-bootstrap.sh constructive` passed:
+  Mathlib smoke succeeded and Rust library tests reported 114 passed, 0
+  failed, 12 ignored. The smoke theorem reports `[propext]` only; Rust retains
+  the existing `unused n` warning.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed
+  with exit 0 under the pinned Lean 4.33.1 shell. The targeted prior module
+  proofs compiled; inspected B06 declarations use the documented
+  `[propext, Quot.sound]` dependencies, with no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler` reported. Full output is in the
+  ignored worktree log `.stellix/lean/B06ArchiveDispatch.log`.
+- Fetched `origin/main` and fast-forwarded this lane from `8afe2b7` to
+  `41df0a9`; the remote update only added the local-first verification policy.
+- Extended `b06_archive_dispatch.rs`'s focused zero-frame probe from 600 to
+  700 contractions and raised its exact checkpoint scan from depth 11 to 12.
+  Pinned command:
+  `nix develop .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-zero-frame-self-only`
+- Exact assertions passed at depth 12: `B^12(frame0)` was recognized at
+  step 654 with 249 trailing history entries. The transitions 2→12 all
+  retained the complete prior suffix and emitted the candidate block
+  `archiveBPowerHistoryBlock n` of length `3n+4`; step counts match
+  `4n^2+6n+6` through this point. The run continued to step 700 with 42,940
+  leaves, no leaf guard, all redex addresses on the left spine, and the
+  marker retained once. This is bounded corroboration only; the indexed Lean
+  transition remains unproved.
+- New evidence dossier: `problems/wolfram-s-combinator/search/results/b06-nested-bpower-depth12-2026-12-06.txt`.
+- Next: prove the strict-LO indexed transition and exact `P_n` history update
+  for arbitrary `n>=2` (or find a counterexample); then test whether any
+  decoded state in the family admits a controllable update. Do not promote
+  the bounded formulas to an infinite-orbit or computation claim.
+
+## Queue-cycle transfer lead — 2026-12-06
+
+- Proved in `B06ArchiveDispatch.lean` that
+  `archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m`.
+  A second corollary specializes the existing queue-cycle proof to the same
+  exact cost `8m+18 = 8(m+1)+10` and emits that candidate block with arbitrary
+  caller history.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0.
+  The new identity and corollary audit to
+  `[propext, Classical.choice, Quot.sound]`; the log has no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler`.
+- This is not the requested active transition: the queue theorem begins and
+  ends in `S S` queue dispatch configurations. No LO bridge has yet been
+  proved from those states to the active archive family. The next step is to
+  derive such a bridge from the exact active-state residual or isolate the
+  first mismatch with a counterexample.
+- Details and explicit term correspondence are in the final section of
+  `problems/wolfram-s-combinator/B06_ARCHIVE_DISPATCH.md`.
+
+## Indexed active transition and control follow-up — 2026-12-06
+
+- Resolved the queue-to-active gap using shared sublemmas rather than treating
+  the queue cycle's endpoints as active states. Three LO steps enter the
+  queue dispatcher; the arbitrary-base countdown takes `8n` steps for depth
+  `n=m+1`; the terminal-seed return takes 7. The indexed theorem
+  `archiveActive_zero_BPower_indexed_transition_lo_exact` proves
+  `archiveActive 0 (B^n frame0) -> archiveActive 0 (B^(n+1) frame0)` for every
+  `n>=1`, exact cost `8n+10`, prepending `archiveBPowerHistoryBlock n` of
+  length `3n+4` and preserving every caller suffix.
+- The specialized queue block identity and queue-cycle theorem are still
+  valid; their historical note above is superseded where it says no active
+  bridge is proved. The active theorem uses the same countdown/seed lemmas
+  but does not assert the queue-cycle destination is the active state.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0
+  after the shared cache lock was released. The indexed theorem audits to
+  `[propext, Classical.choice, Quot.sound]`; the log contains no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors. The first sandboxed Nix
+  attempt could not connect to the daemon; the focused Rust replay passed
+  through approved host execution.
+- Focused command
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-bpower-queue-bridge-only` passed. Depths
+  1..4 each matched queue source at offset 3 and active endpoints at offsets
+  15, 23, 31, 39, with two suffix variants per depth. Existing Rust warnings
+  are `unused variable n` and dead `frontier_side` in `symbolic.rs`.
+- The fixed B-power family is an increment-only indexed path. A nearby
+  `archivePayload` grammar has a proved positive decrement. New theorem
+  `archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes a
+  decrement from payload count 1 to 0 with the zero iterator unfold, retaining
+  all three decrement records, both outer iterator records, and the caller
+  suffix. A second theorem `archiveActive_positive_payload_one_zero_branch_reentry_lo`
+  composes the decrement with the stored two-frame zero branch and returns to
+  an active state at target index `nextLevel+1`, with its branch record,
+  cycle history, decrement history, and caller suffix preserved. Both audit
+  to `[propext, Classical.choice, Quot.sound]` in the fresh Lean check.
+- This is a conditional decrement-and-branch macro for the encoded payload
+  convention. The destination is a two-frame re-entry state, not another
+  `archivePayload` counter. Next test whether increment and decrement can be
+  joined in one repeatable grammar; no two-register architecture or
+  universality result follows.
+- Evidence dossier:
+  `problems/wolfram-s-combinator/search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+## Closed mixed-mode grammar follow-up — 2026-12-06
+
+- Added `ArchiveMixedControlState`, with a positive payload-counter phase and
+  a target-labelled positive tower-stack phase. `archiveMixedControlState_next`
+  proves every state has a selected-path macro successor; above count one the
+  payload counter decreases, count one branches to its target and initializes
+  the stack, and the stack phase prepends one more positive tower wrapper.
+- `archiveMixedControlState_finite_run` composes any finite number of these
+  macros into one strict-LO path while keeping all generated history before
+  the caller suffix. Both new theorems audit to
+  `[propext, Classical.choice, Quot.sound]`; fresh pinned Lean check passed
+  without forbidden axioms or errors.
+- Focused Rust command:
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-mixed-control-only` passed. It matched 27
+  six-step decrements, three zero-branch re-entries at 21 steps, and three
+  stack-growth steps at 5 contractions, preserving two suffix markers.
+- The mixed grammar closes under a one-way switch from countdown to stack
+  growth. No return path from stack growth to payload-counter mode is known;
+  B-power increment, a second writable register, program composition, and
+  halting reflection are still outside this result. Next seek a reset from
+  stack growth to a fresh counter state or a precise obstruction. Rustfmt's
+  whole-file check still reports pre-existing formatting differences; new
+  code has no formatting diff. Evidence dossier updated at the path above.
+
+## Zero-index reset corridor localization — 2026-12-07
+
+- Replayed the reset probe with exact LO redex addresses. The first seven
+  contractions after the proved zero-payload decrement split as the known
+  five-step zero iterator and two-step positive iterator. The remaining
+  15-step corridor reaches the active `frame0` prefix at total offset +22;
+  all redexes are on the left spine. Its path-depth sequence is recorded in
+  `search/results/b06-zero-counter-reset-2026-12-06.txt`.
+- This is diagnostic evidence, not a Lean proof. Next characterize the +7
+  residual syntactically and factor its exact 15-step path into reusable
+  left-spine lemmas with arbitrary suffixes. The first seven contractions
+  are now an exact suffix-preserving theorem,
+  `archiveActive_zero_payload_stage7_lo_exact`; its audit is
+  `[propext, Quot.sound]`. The B-power state at +38 remains a bounded
+  continuation lead.
+- Expanded Rust checkpoints for every state +7..+22 show the +20 root spine
+  headed by `frame0`, followed by the active `B B frame0 ...` prefix at +22.
+  The last two contractions can now be targeted via the frame-activation
+  lemmas; the preceding 13-step path remains to be factored.
+- Added `archiveFrame_s_continuation_activate_lo`, a generic suffix-preserving
+  two-step relay lemma for `S frame value frame` into `archiveActive n frame`,
+  retaining `value frame` as history. Fresh B06 module compilation passed;
+  its axiom audit is emitted by the updated check script run.
+- Added exact eight-step lemmas for each of the two frame re-entries and an
+  exact 16-step theorem for their composition. `archiveFrame_s_continuation_to_BPower_one_lo_exact`
+  composes these with the exact two-step frame relay: 18 selected contractions
+  from the +20 relay source reach active `B frame0`, preserving all records
+  and arbitrary suffix. The Rust probe asserts the +20 prefix is
+  `S frame0 (B (S frame0)) frame0`. Fresh Lean audit passed with
+  `[propext, Classical.choice, Quot.sound]`. The 13-step stage7-to-stage20
+  corridor is still open.
+- Strengthened the bounded Rust assertion at offset +20: it now checks the
+  root head is `S`, not only that the spine arguments match, and verifies
+  `frame0`, `B (S frame0)`, `frame0`. The focused reset probe passed again.
+- Added root-head diagnostics at each state +7..+22. At +7 the head is `S`
+  but the whole term is overapplied, so the actual LO redex is lower on the
+  left spine. This resolves the apparent mismatch between the spine prefix
+  and the nonempty redex address; do not treat spine arguments as a root
+  redex certificate. Next derive the corridor through saturated-prefix
+  decompositions.
+
+## Exact zero-payload reset composition — 2026-12-07
+
+- Resumed the same worktree and branch; new session permissions allowed the
+  pinned Lean check and focused Rust replay. No new worktree was created.
+- Factored the stage7-to-stage20 corridor as five zero-iterator contractions,
+  one frame activation, and seven generic active-zero contractions. The exact
+  13-step theorem preserves all generated history and the caller suffix.
+- Composed the 7-step payload prefix, 13-step corridor, and 18-step relay /
+  two-round frame cycle. `archiveActive_zero_payload_to_BPower_one_lo_exact`
+  proves the exact 38-step path from the zero payload state to active
+  `B frame0`, preserving 14 generated entries and any caller suffix. Fresh
+  targeted Lean check exited 0. The new generic stage7, corridor, and reset
+  audit to `[propext, Quot.sound]`; no errors, `sorryAx`, `Lean.ofReduceBool`,
+  or `trustCompiler` occurred in the B06 check log.
+- Replayed
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-zero-counter-reset-only`. It found active
+  frame at +22 and active B-power depth 1 at +38 after zero; from count one,
+  total offset is 49 including the 11-step decrement. Replay stayed below the
+  250,000-leaf guard (2,394 leaves) and retained its marker once. This is
+  bounded corroboration.
+- Added `archiveActive_zero_payload_decrement_lo_exact`, proving the count-one
+  decrement in exactly 11 steps as 5+2+3+1 with the four-entry decrement
+  history and arbitrary suffix preserved. Composed it with the reset theorem
+  in `archiveActive_positive_payload_to_BPower_one_lo_exact`, an exact
+  49-step path to active `B frame0` preserving 18 generated entries and the
+  caller suffix. Both audit to `[propext, Quot.sound]` in the fresh Lean run.
+- The countdown now feeds a proved B-power increment orbit, but no return to
+  payload-counter mode or repeatable conditional update is established. Next
+  investigate whether an encoded branch field can select a different macro;
+  preserve the current one-way limitation if no such bridge is found.
+
+## Indexed B-power control-state test — 2026-12-07
+
+- Added `bIter_positive_spineArgs_length` and
+  `archiveZeroBPower_ne_archivePayload`. Positive B-iterates have spine arity
+  2; every `archivePayload` has arity 4. Thus every indexed positive B-power
+  state is disjoint from every payload-counter state, uniformly in counter,
+  frame label, and seed. Fresh targeted Lean check passed; the disjointness
+  theorem audits to `[propext, Quot.sound]`, with no errors or forbidden
+  axioms.
+- Replayed
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-bpower-queue-bridge-only`. At depths 1–4,
+  each exact transition passed with two suffix variants. The next B-power
+  payload and generated block were unchanged by choosing one marker or two
+  distinct markers, and the suffix remained at the end.
+- This rules out using a passive caller suffix as control for this increment
+  family or as a return to `archivePayload` at indexed boundaries. It does not
+  rule out a tag encoded within active payload data or a different state
+  grammar. Next test an internal payload tag against two distinct branch
+  targets, with preservation and no-false-branch conditions formalized.

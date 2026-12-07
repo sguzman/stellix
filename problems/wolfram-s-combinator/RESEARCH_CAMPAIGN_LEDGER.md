@@ -2093,6 +2093,71 @@ shell with `-halt-on-error` and no LaTeX errors. Checkpoint
 `8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
+### Zero-index payload counter reset lead — 2026-12-06
+
+Fresh pinned Lean and focused Rust verification passed for the constructive
+lane changes. Added syntactic disjointness lemmas separating positive
+stack-growth mode from payload-counter mode, and both mixed modes from the
+zero-index B-power family; their audits are `[propext, Quot.sound]`. The
+bounded `--archive-zero-counter-reset-only` probe confirms the proved 11-step
+zero-index payload decrement and observes active `frame0` at +22, then active
+`B frame0` at +38, retaining its marker. The scan stayed below its leaf cap.
+This suggests a route from count one into the indexed B-power increment
+family, but the exact 22-step reset has not been proved and the route is not
+yet formal. Details and exact command are in
+`search/results/b06-zero-counter-reset-2026-12-06.txt`.
+
+### B06 constructive lane — indexed active transition and payload zero handoff — 2026-12-06
+
+In worktree `/home/sguzman/Code/Math/wolfram-s/stellix-constructive`, branch
+`agent/constructive`, proved the full indexed strict-LO transition
+`archiveActive_zero_BPower_indexed_transition_lo_exact`: every depth `n>=1`
+advances `B^n(frame0)` to `B^(n+1)(frame0)` in exactly `8n+10` steps, prepends
+the exact `3n+4`-term history block, and preserves arbitrary caller suffix.
+The proof uses a three-step active-to-queue bridge, the `8n` countdown, and a
+seven-step terminal-seed return. Fresh pinned Lean audit passed with
+`[propext, Classical.choice, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
+`trustCompiler`, or errors. Focused Rust replay passed at depths 1..4 under
+two suffix variants, matching queue-source offset 3 and active offsets 15,
+23, 31, 39 from that source. Evidence:
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+The B-power orbit remains a fixed increment path. As control follow-up,
+`archiveActive_positive_payload_decrement_to_zero_handoff_lo` composes the
+separate payload counter's decrement from one to zero with its zero-iterator
+unfold. `archiveActive_positive_payload_one_zero_branch_reentry_lo` composes
+the same decrement with the stored two-frame zero branch and re-enters an
+active state at target level `nextLevel+1`, retaining the generated record,
+cycle history, decrement history, and caller suffix. Both audit to
+`[propext, Classical.choice, Quot.sound]` in the fresh Lean check. This is a
+conditional decrement-and-branch macro in the archivePayload convention;
+its destination uses the two-frame re-entry encoding rather than another
+archivePayload counter. A shared repeatable increment/decrement grammar,
+two-register architecture, and universality remain open. Do not infer a
+computation model from the macro alone.
+
+### B06 constructive lane — closed mixed-mode finite-run grammar — 2026-12-06
+
+Added `ArchiveMixedControlState` with payload-counter and target-labelled
+positive-stack modes. `archiveMixedControlState_next` proves one retained
+strict-LO macro successor for every legal state; counters above one decrement,
+count one takes the stored zero branch into the stack mode, and each stack
+macro adds a positive tower wrapper. `archiveMixedControlState_finite_run`
+composes any finite number of macros with exact history order and caller
+suffix preservation. Fresh pinned Lean audit passed for both at
+`[propext, Classical.choice, Quot.sound]`, no forbidden axioms/errors.
+
+Focused Rust `--archive-mixed-control-only` passed 27 exact six-contraction
+positive-decrement cases, three branch re-entries at 21 contractions, and
+three subsequent stack-growth steps at 5 contractions, preserving two caller
+markers. The mixed grammar has a one-way transition from countdown to stack
+growth. No return to payload-counter mode, B-power increment integration,
+second writable register, program composition, or halting reflection is
+established. Whole-file `rustfmt --check` continues to report historical
+format differences; the new probe code itself has no formatting diff.
+Evidence is in
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
 Scope and novelty boundary: this is a single finite return for the fixed
 initial seed `BAq`. The updated seed is `u`; no proof shows that the same
 32-step macro applies again, and no unbounded orbit, machine simulation, or

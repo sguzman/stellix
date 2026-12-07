@@ -1,0 +1,91 @@
+B06 zero-index payload-counter reset trace — 2026-12-06
+
+Scope: bounded strict-LO Rust replay from the zero-index payload counter; this
+is exploratory trace evidence and is not a Lean theorem or an unbounded claim.
+
+Pinned command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-zero-counter-reset-only`
+
+Input: `archiveActive 0 (archivePayload 1 0 frame0)` with a passive marker.
+The proved `archiveActive_zero_payload_decrement_lo` endpoint at 11 LO steps
+is `archiveActive 0 (archivePayload 0 0 frame0)` with the four-entry
+`archiveZeroPayloadHistory` block prepended and the marker retained.
+
+From that endpoint, the bounded replay finds an active `frame0` prefix at
+offset +22. Continuing the same selected LO trace finds active B-power depth
+1 (`archiveActive 0 (B frame0)`) at +38. The marker occurs once at the final
+state. The scan completed without its 250,000-leaf guard (2,394 final leaves);
+no positive payload-counter state was found in the scanned window. The two
+offsets match a possible composition with the existing 16-step
+`archiveActive_zero_archiveFrame_two_rounds_lo`, but the 22-step reset bridge
+from the zero payload to active `frame0` has not yet been proved in Lean.
+
+The 22 post-decrement redex addresses are all left-spine paths. The first
+seven (lengths 6,6,5,6,5,7,6) correspond to the five-step zero iterator and
+two-step positive iterator. The remaining 15 redex path lengths are
+9,9,8,9,8,9,10,10,9,10,9,11,10,12,13. This isolates the unproved corridor
+from the +7 residual to the active `frame0` prefix at +22.
+
+The first seven steps are now formalized as
+`archiveActive_zero_payload_stage7_lo_exact`. For `p = archivePayload 0 0
+seed`, it proves the exact stage `(p tail) ((tower 0 p) tail)` and retains the
+selected event before an arbitrary caller suffix. Its fresh audit is
+`[propext, Quot.sound]`. The remaining exact 15-step stage-to-frame bridge
+has not yet been formalized.
+
+The expanded probe now prints the first three root-spine arguments for each
+state from offsets +7 through +22. At +20 the root head is `S` and the first
+three arguments are exactly `frame0`, `B (S frame0)`, `frame0`; offsets +21
+and +22 then expose the active `B B frame0 ...` prefix. Thus the final two
+contractions match the source of the Lean frame relay, with
+`value = B (S frame0)`. The per-state output is reproducible with the pinned
+command above; it remains a syntactic trace diagnostic.
+
+The probe asserts that the +20 root head is `S` and its first three arguments
+are `frame0`, `B (S frame0)`, `frame0`, exactly the source shape of
+`archiveFrame_s_continuation_activate_lo_exact` at value `B (S frame0)`.
+The exact Lean composition
+`archiveFrame_s_continuation_to_BPower_one_lo_exact` proves the following
+18 contractions: the two-step relay, followed by two exact eight-step
+zero-boundary re-entries, reaches active `B frame0` and retains the relay
+argument, every generated cycle record, and arbitrary caller suffix. The
+fresh audit is `[propext, Classical.choice, Quot.sound]`. Thus the observed
++20 to +38 segment is now formally accounted for; the first 20 contractions
+from the payload-zero start remain unproved as one composed path.
+
+The per-state head diagnostic also resolves an apparent address discrepancy:
+at +7 the root head is `S`, but `root_contract` correctly reports no redex
+at the root because the term is overapplied. Strict LO therefore descends to
+the first saturated prefix. The first-argument spine view alone must not be
+read as a root redex certificate. The Rust probe now records this root-redex
+status alongside the head and spine arguments.
+
+The focused mixed-control replay also passed: 27 six-step positive decrements,
+three 21-step count-one zero branches, and three five-step stack-growth
+macros, retaining two passive suffix markers. Fresh
+`bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed with
+exit 0. New syntactic separation lemmas for stack mode vs payload-counter mode
+and mixed-mode states vs the zero-index B-power family audit to
+`[propext, Quot.sound]`. No forbidden axiom or compiler escape was reported.
+
+The stage7-to-stage20 gap is now closed by
+`archiveActive_zero_payload_stage7_to_stage20_lo_exact`, and the full exact
+38-step reset from `archiveActive 0 (archivePayload 0 0 frame0)` to active
+`B frame0` is proved by `archiveActive_zero_payload_to_BPower_one_lo_exact`.
+It preserves 14 generated history entries and arbitrary caller suffix. The
+fresh targeted Lean check passed with audit `[propext, Quot.sound]`. The Rust
+replay remains independent bounded corroboration, not the proof.
+
+The remaining architecture question is whether the B-power increment orbit
+can return to payload-counter mode or select a different macro from an
+encoded control field. Until such a bridge is proved, this is a one-way
+countdown-then-grow path rather than a repeatable conditional update.
+
+The count-one decrement is also now exact: `archiveActive_zero_payload_decrement_lo_exact`
+proves eleven contractions with the four-entry decrement history and caller
+suffix preserved. Its composition with the 38-step reset is
+`archiveActive_positive_payload_to_BPower_one_lo_exact`, an exact 49-step
+path from count one to active `B frame0`, preserving 18 generated entries.
+Both the fresh Lean audit and the focused Rust replay passed.

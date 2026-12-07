@@ -1,0 +1,40 @@
+B06 indexed B-power control-state test — 2026-12-07
+
+Question: Can a passive caller suffix select or update the next payload in the
+indexed strict-LO B-power transition, or can that orbit return to the existing
+archivePayload counter grammar at a macro boundary?
+
+Formal evidence:
+
+- `bIter_positive_spineArgs_length` proves that every positive B-iterate has
+  two left-spine arguments.
+- `archivePayload_spineArgs_length` proves that every archivePayload has
+  four left-spine arguments.
+- `archiveZeroBPower_ne_archivePayload` combines these with injectivity of
+  `archiveActive` to prove that an active positive B-power state is not an
+  active archivePayload state, for every depth >= 1, counter, frame label,
+  and seed. Axiom audit: `[propext, Quot.sound]`.
+- `archiveActive_zero_BPower_indexed_transition_lo_exact` proves the next
+  B-power payload and history block for arbitrary caller suffix; the macro
+  result has the exact same suffix after the generated block.
+
+Pinned Rust command:
+
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-bpower-queue-bridge-only`
+
+The probe tested depths 1 through 4. Each source entered the queue macro at
+offset 3 and matched the active endpoint 15, 23, 31, or 39 contractions later,
+respectively. At each depth it compared a one-marker suffix with a two-marker
+suffix and asserted that both produce the same next B-power payload and
+generated history, followed by the exact untouched suffix. All assertions
+passed; the largest transition was 42 contractions. Existing unrelated Rust
+warnings are `unused variable n` and dead `frontier_side` in `symbolic.rs`.
+
+Classification: the passive-suffix control proposal is refuted for this
+indexed macro family: the suffix is retained but does not select the next
+payload, and the resulting B-power state is outside the payload-counter
+grammar. This does not obstruct control tags encoded within active payloads,
+other state grammars, or alternate macros. Next test an internal payload tag
+against two branch targets while requiring formal suffix and tag preservation.

@@ -5057,7 +5057,7 @@ fn archive_zero_frame_self_probe() {
         let mut snapshots = Vec::new();
         let mut previous_nested_checkpoint: Option<(usize, Vec<Expr>)> = None;
         let mut leaf_guard_stopped = false;
-        let step_cap = if frame_level == 0 { 600 } else { 80 };
+        let step_cap = if frame_level == 0 { 700 } else { 80 };
         for _ in 0..step_cap {
             let Some((next, address)) = lo_step_with_address(&current) else {
                 break;
@@ -5342,7 +5342,7 @@ fn archive_zero_frame_self_probe() {
                     .cloned()
                     .collect::<Vec<_>>();
                 let mut payload_power = archive_frame(0);
-                for power in 1..=11 {
+                for power in 1..=12 {
                     payload_power = app(b(), payload_power);
                     let target = archive_active(0, payload_power.clone());
                     let target_prefix = spine_arguments(&target)
@@ -5504,6 +5504,382 @@ fn archive_zero_frame_self_probe() {
             pretty_labeled(&current, &[("payload", &payload), ("marker", &marker)], 7),
         );
     }
+}
+
+/// Check whether the active B-power orbit actually enters the proved queue
+/// cycle's source configuration at the predicted transition scale.
+fn archive_bpower_queue_bridge_probe() {
+    let frame = archive_frame(0);
+    for depth in 1usize..=4 {
+        let payload = b_iter(depth, frame.clone());
+        let x = payload.clone();
+        let y = app(tower(1), x.clone());
+        let cell = apply(x.clone(), [app(b(), x.clone()), y.clone()]);
+        let marker = Expr::Var(78);
+        let queue_source = apply(
+            apply(app(app(Expr::S, Expr::S), x), [y, cell]),
+            [marker.clone()],
+        );
+        let mut current = apply(archive_active(0, payload.clone()), [marker.clone()]);
+        let cap = 8 * depth + 10;
+        let mut first_match = None;
+        let mut matched_state = None;
+        for step in 0..=cap {
+            if current == queue_source {
+                first_match = Some(step);
+                matched_state = Some(current.clone());
+                break;
+            }
+            if step == cap {
+                break;
+            }
+            current = lo_step(&current).expect("active B-power state remains reducible");
+        }
+        let next_payload = b_iter(depth + 1, frame.clone());
+        let seed = app(tower(1), payload.clone());
+        let mut expected_history = vec![seed.clone()];
+        for relay_depth in 0..=depth {
+            let relay = if relay_depth == 0 {
+                apply(frame.clone(), [next_payload.clone(), seed.clone()])
+            } else {
+                apply(
+                    b_iter(relay_depth, frame.clone()),
+                    [next_payload.clone(), seed.clone()],
+                )
+            };
+            let generated = app(app(tower(0), payload.clone()), relay.clone());
+            let nested = apply(
+                b_iter(depth - 1, frame.clone()),
+                [relay.clone(), generated.clone()],
+            );
+            let seed_call = apply(payload.clone(), [seed.clone(), relay]);
+            expected_history.extend([generated, nested, seed_call]);
+        }
+        let mut single_marker_args = expected_history.clone();
+        single_marker_args.push(marker);
+        let expected_active = apply(
+            archive_active(0, next_payload.clone()),
+            single_marker_args,
+        );
+        for suffix in [vec![Expr::Var(78)], vec![Expr::Var(91), Expr::Var(92)]] {
+            let mut expected_args = expected_history.clone();
+            expected_args.extend(suffix.clone());
+            let expected_active_with_suffix = apply(
+                archive_active(0, next_payload.clone()),
+                expected_args,
+            );
+            let mut traced = apply(
+                archive_active(0, payload.clone()),
+                suffix,
+            );
+            for _ in 0..cap {
+                traced = lo_step(&traced).expect("active B-power transition remains reducible");
+            }
+            assert_eq!(
+                traced, expected_active_with_suffix,
+                "generated history block is independent of caller suffix at depth {depth}",
+            );
+        }
+        let queue_endpoint_match = if let Some(mut state) = matched_state {
+            let mut found = None;
+            for offset in 0..=cap {
+                if state == expected_active {
+                    found = Some(offset);
+                    break;
+                }
+                if offset == cap {
+                    break;
+                }
+                state = lo_step(&state).expect("queue source remains reducible");
+            }
+            found
+        } else {
+            None
+        };
+        assert_eq!(first_match, Some(3), "active payload enters the queue macro after three LO steps");
+        assert_eq!(
+            queue_endpoint_match,
+            Some(cap - 3),
+            "the exact indexed active endpoint occurs three steps before queue re-arm",
+        );
+        println!(
+            "archive_bpower_queue_bridge\tdepth={depth}\tsearch_steps={cap}\tqueue_source_match={first_match:?}\tactive_endpoint_from_queue={queue_endpoint_match:?}\tsuffix_variants=2\tactive_start_leaves={}",
+            leaves(&apply(archive_active(0, b_iter(depth, frame.clone())), [Expr::Var(78)])),
+        );
+    }
+}
+
+fn archive_positive_payload_history(m: usize, k: usize, seed: &Expr) -> Vec<Expr> {
+    let current = archive_payload(k + 1, m + 1, seed.clone());
+    let predecessor = archive_payload(k, m + 1, seed.clone());
+    let outer_seed = app(tower(m + 2), current.clone());
+    let outer_predecessor = app(app(tower(m), current), outer_seed.clone());
+    vec![
+        app(seed.clone(), predecessor),
+        outer_seed,
+        outer_predecessor,
+    ]
+}
+
+fn archive_two_frame_cycle_history(m: usize, frame_level: usize, next_level: usize) -> Vec<Expr> {
+    let seed = archive_frame(next_level + 1);
+    let payload = archive_payload(0, frame_level, seed.clone());
+    let outer_seed = app(tower(m + 2), payload.clone());
+    let outer_predecessor = app(app(tower(m), payload), outer_seed.clone());
+    let step = app(Expr::S, archive_frame(frame_level));
+    let tail = apply(step.clone(), [app(b(), step.clone()), seed]);
+    let pending = apply(step.clone(), [archive_frame(next_level + 1), tail.clone()]);
+    let copied_tail = app(app(b(), step), archive_frame(next_level + 1));
+    let return_seed = app(tower(next_level + 2), tail.clone());
+    let return_predecessor = apply(tower(next_level), [tail, return_seed.clone()]);
+    vec![
+        copied_tail,
+        return_seed,
+        return_predecessor,
+        pending,
+        outer_seed,
+        outer_predecessor,
+    ]
+}
+
+fn archive_tower_stack(levels: &[usize], frame: Expr) -> Expr {
+    levels
+        .iter()
+        .rev()
+        .fold(frame, |inner, level| app(tower(*level), inner))
+}
+
+fn archive_tower_stack_history(levels: &[usize], frame: &Expr, seed: &Expr) -> Vec<Expr> {
+    match levels.split_first() {
+        None => Vec::new(),
+        Some((level, rest)) => {
+            let mut history = archive_tower_stack_history(rest, frame, seed);
+            history.push(app(
+                app(tower(level - 1), archive_tower_stack(rest, frame.clone())),
+                seed.clone(),
+            ));
+            history
+        }
+    }
+}
+
+fn archive_mixed_control_probe() {
+    let marker = Expr::Var(93);
+    let mut positive_decrements = 0usize;
+    for m in 0..=2 {
+        for target in 0..=2 {
+            let seed = archive_frame(target + 1);
+            for k in 1..=3 {
+                let input = apply(
+                    archive_active(m + 1, archive_payload(k + 1, m + 1, seed.clone())),
+                    [marker.clone()],
+                );
+                let mut expected_history = archive_positive_payload_history(m, k, &seed);
+                expected_history.push(marker.clone());
+                let expected = apply(
+                    archive_active(m + 1, archive_payload(k, m + 1, seed.clone())),
+                    expected_history,
+                );
+                assert_eq!(
+                    reduce_exactly(input, 6),
+                    expected,
+                    "mixed counter positive decrement m={m} target={target} k={k}"
+                );
+                positive_decrements += 1;
+            }
+        }
+    }
+
+    let mut zero_reentries = 0usize;
+    let mut stack_growths = 0usize;
+    for (m, target) in [(0usize, 0usize), (1, 2), (2, 1)] {
+        let seed = archive_frame(target + 1);
+        let mut branch_history = vec![app(
+            app(tower(m), seed.clone()),
+            app(tower(m + 2), seed.clone()),
+        )];
+        branch_history.extend(archive_two_frame_cycle_history(m, m + 1, target));
+        branch_history.extend(archive_positive_payload_history(m, 0, &seed));
+        let suffix = vec![marker.clone(), Expr::Var(94)];
+        let mut expected_args = branch_history.clone();
+        expected_args.extend(suffix.clone());
+        let first_stack = archive_tower_stack(&[m + 2], seed.clone());
+        let start = apply(
+            archive_active(m + 1, archive_payload(1, m + 1, seed.clone())),
+            suffix,
+        );
+        let expected_branch = apply(
+            archive_active(target + 1, first_stack.clone()),
+            expected_args.clone(),
+        );
+        let mut branch_state = start;
+        let mut branch_steps = None;
+        for steps in 0..=1200 {
+            if branch_state == expected_branch {
+                branch_steps = Some(steps);
+                break;
+            }
+            if steps < 1200 {
+                branch_state = lo_step(&branch_state)
+                    .expect("mixed counter remains reducible during zero branch");
+            }
+        }
+        let branch_steps = branch_steps
+            .unwrap_or_else(|| panic!("mixed zero branch not found m={m} target={target}"));
+        zero_reentries += 1;
+
+        let frame = archive_frame(target + 1);
+        let next_payload = app(tower(target + 2), first_stack.clone());
+        let stack_history = archive_tower_stack_history(&[m + 2], &frame, &next_payload);
+        let generated = app(app(tower(target), first_stack), next_payload.clone());
+        let mut next_args = stack_history;
+        next_args.push(generated);
+        next_args.extend(expected_args);
+        let expected_growth = apply(
+            archive_active(target + 1, archive_tower_stack(&[target + 2, m + 2], frame)),
+            next_args,
+        );
+        let mut growth_state = expected_branch.clone();
+        let mut growth_steps = None;
+        for steps in 0..=256 {
+            if growth_state == expected_growth {
+                growth_steps = Some(steps);
+                break;
+            }
+            if steps < 256 {
+                growth_state = lo_step(&growth_state).expect("mixed stack state remains reducible");
+            }
+        }
+        let growth_steps = growth_steps
+            .unwrap_or_else(|| panic!("mixed stack growth not found m={m} target={target}"));
+        stack_growths += 1;
+        println!(
+            "archive_mixed_control	outer_level={m}	target={target}	count_start=1	zero_branch_steps={branch_steps}	stack_growth_steps={growth_steps}	suffix_markers=2	branch_leaves={}	final_leaves={}",
+            leaves(&expected_branch),
+            leaves(&expected_growth),
+        );
+    }
+    println!(
+        "archive_mixed_control_summary	positive_decrement_cases={positive_decrements}	zero_reentries={zero_reentries}	stack_growths={stack_growths}"
+    );
+}
+
+fn has_active_prefix_with_marker(term: &Expr, active_core: &Expr, marker: &Expr) -> bool {
+    let term_args = spine_arguments(term);
+    let core_args = spine_arguments(active_core);
+    term_args.len() > core_args.len()
+        && term_args[..core_args.len()] == core_args[..]
+        && term_args.last() == Some(&marker)
+}
+
+fn archive_zero_counter_reset_probe() {
+    let frame = archive_frame(0);
+    let marker = Expr::Var(95);
+    let current_payload = archive_payload(1, 0, frame.clone());
+    let zero_payload = archive_payload(0, 0, frame.clone());
+    let outer_seed = app(tower(1), current_payload.clone());
+    let tail = apply(
+        current_payload.clone(),
+        [app(b(), current_payload.clone()), outer_seed.clone()],
+    );
+    let outer_predecessor = apply(tower(0), [current_payload.clone(), tail.clone()]);
+    let selected = apply(current_payload.clone(), [outer_seed, tail.clone()]);
+    let mut decrement_history = vec![
+        app(frame.clone(), zero_payload.clone()),
+        tail,
+        outer_predecessor,
+        selected,
+    ];
+    decrement_history.push(marker.clone());
+    let start = apply(
+        archive_active(0, current_payload),
+        [marker.clone()],
+    );
+    let expected_zero = apply(archive_active(0, zero_payload), decrement_history);
+    let mut state = reduce_exactly(start, 11);
+    assert_eq!(state, expected_zero, "zero-index counter decrement endpoint");
+
+    let mut first_archive_frame = None;
+    let mut first_bpower = None;
+    let mut first_payload_counter = None;
+    let mut checked_steps = 0usize;
+    let mut stopped_by_leaf_cap = false;
+    for offset in 1..=500 {
+        let (next, address) = lo_step_with_address(&state)
+            .expect("zero-index counter tail remains reducible");
+        if offset <= 22 {
+            println!("archive_zero_counter_redex\toffset={offset}\taddress={address}");
+        }
+        state = next;
+        checked_steps = offset;
+        if has_active_prefix_with_marker(&state, &archive_active(0, frame.clone()), &marker) {
+            first_archive_frame = Some(offset);
+        }
+        if (7..=22).contains(&offset) {
+            let labels = [
+                ("frame0", &frame),
+                ("zero_payload", &expected_zero),
+                ("marker", &marker),
+            ];
+            let args = spine_arguments(&state);
+            let mut head = &state;
+            while let Expr::App(left, _) = head {
+                head = left;
+            }
+            let root_head = pretty_labeled(head, &labels, 9);
+            if offset == 7 {
+                println!(
+                    "archive_zero_counter_root_redex_at7={}",
+                    root_contract(&state).is_some()
+                );
+            }
+            if offset == 20 {
+                let relay_value = app(b(), app(Expr::S, frame.clone()));
+                assert_eq!(head, &Expr::S, "frame relay root head");
+                assert!(args.len() >= 3, "frame relay source has three arguments");
+                assert_eq!(args[0], &frame, "frame relay first argument");
+                assert_eq!(args[1], &relay_value, "frame relay value argument");
+                assert_eq!(args[2], &frame, "frame relay duplicated frame argument");
+                println!("archive_zero_counter_frame_relay_source=true");
+            }
+            println!(
+                "archive_zero_counter_checkpoint	step={offset}	spine_arity={}	first_args={:?}",
+                args.len(),
+                args.iter()
+                    .take(3)
+                    .map(|arg| pretty_labeled(arg, &labels, 9))
+                    .collect::<Vec<_>>(),
+            );
+            println!("archive_zero_counter_root_head\tstep={offset}\t{root_head}");
+        }
+        for depth in 1..=12 {
+            let candidate = archive_active(0, b_iter(depth, frame.clone()));
+            if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                first_bpower = Some((offset, depth));
+                break;
+            }
+        }
+        for count in 1..=12 {
+            let candidate = archive_active(0, archive_payload(count, 0, frame.clone()));
+            if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                first_payload_counter = Some((offset, count));
+                break;
+            }
+        }
+        if first_bpower.is_some() || first_payload_counter.is_some() {
+            break;
+        }
+        let size = leaves(&state);
+        if size > 250_000 {
+            stopped_by_leaf_cap = true;
+            break;
+        }
+    }
+    println!(
+        "archive_zero_counter_reset	decrement_lo_steps=11	search_steps={checked_steps}	first_archive_frame={first_archive_frame:?}	first_bpower={first_bpower:?}	first_payload_counter={first_payload_counter:?}	leaf_cap=250000	stopped_by_leaf_cap={stopped_by_leaf_cap}	final_leaves={}	marker_occurrences={}",
+        leaves(&state),
+        occurrences(&state, 95),
+    );
 }
 
 /// Parse the exact B06 spine frame `S S payload continuation argument ...`.
@@ -8935,6 +9311,18 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-zero-frame-self-only") {
         archive_zero_frame_self_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-bpower-queue-bridge-only") {
+        archive_bpower_queue_bridge_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-mixed-control-only") {
+        archive_mixed_control_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-zero-counter-reset-only") {
+        archive_zero_counter_reset_probe();
         return;
     }
     if std::env::args().any(|arg| {

@@ -1641,3 +1641,195 @@ history entries. These exact counts do not establish the indexed transition
 or history recurrence for `n>=2`; that remains the next proof obligation.
 The local pinned compile and axiom outputs are in
 `/tmp/lemora-b06-exact-transition-base-2026-12-07.log`.
+
+## Queue-cycle correspondence — 2026-12-06
+
+Lean proves
+`archiveBPowerHistoryBlock (m+1) = archiveQueueTowerPairCycleBlock 0 m`.
+The matching terms are direct: with `base=archiveFrame 0`, `q=B^m base`,
+`x=B q`, and `y=T1 x`, the queue macro's base cell `base (B x) y` is `r_0`;
+its three-record countdown for levels `1..m+1` is exactly the candidate
+history entries `j=1..m+1`, while its leading `[y,z,qCell,g]` is the seed and
+the `j=0` triplet. Thus the existing queue-cycle path theorem at `i=0,m`
+proves the same exact duration `8m+18 = 8(m+1)+10` and emits `P_(m+1)`.
+
+The active-state bridge is now closed. `archiveActive_zero_queue_dispatch_source_lo_exact`
+proves that three selected LO contractions turn `archiveActive 0 x` into the
+matching queue dispatcher with its canonical initial cell. For `x=B^(m+1)
+frame0`, the generic countdown drains `8*(m+1)` contractions, and the
+terminal-seed lemma returns to `archiveActive 0 (B^(m+2) frame0)` in seven
+more. The history block is exactly `P_(m+1)` and any caller suffix is
+preserved. Thus `archiveActive_zero_BPower_indexed_transition_lo_exact` proves
+the full indexed transition for every `m : Nat` (equivalently every depth
+`n=m+1>=1`) at exact cost `8n+10`, with block length `3n+4`.
+
+The focused Rust replay independently checked the bridge and final active
+endpoint for depths 1 through 4, including two suffix variants at every
+depth. Each source reached queue dispatch at offset 3; active endpoints were
+at offsets 15, 23, 31, and 39 from that queue source, matching the formal
+countdown-plus-seed path. Command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-bpower-queue-bridge-only`. See
+`search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+The B-power family is now an indexed unary increment with retained history;
+this alone is not a conditional update or computation result. The adjacent
+`archivePayload` family already has a Lean-proved positive counter decrement
+(`archiveActive_positive_payload_decrement_lo`) and a separate zero-boundary
+handoff. Next determine whether the increment family and payload countdown
+can be joined into one closed state grammar, including a repeatable zero
+branch. Do not infer machine universality from either macro in isolation.
+
+The boundary composition is now explicit in
+`archiveActive_positive_payload_decrement_to_zero_handoff_lo`: for the
+payload encoding, one decrement from count 1 to count 0 composes with the
+zero iterator's unfold, preserving its three decrement records, two outer
+iterator records, and arbitrary suffix. The result is the raw residual
+`(seed tail) ((S (archiveFrame (m+1)) seed) tail)`. The Lean audit is
+`[propext, Classical.choice, Quot.sound]`.
+
+`archiveActive_positive_payload_one_zero_branch_reentry_lo` composes the same
+count-1 decrement directly with the stored two-frame zero branch. From
+`archiveActive (m+1) (archivePayload 1 (m+1) (archiveFrame (nextLevel+1)))`,
+it returns to an active state at `nextLevel+1` with payload
+`T_(m+2) (archiveFrame (nextLevel+1))`. It retains the generated branch
+record, two-frame cycle history, three decrement records, and arbitrary
+caller suffix. Its audit is also `[propext, Classical.choice, Quot.sound]`.
+Together with the positive decrement theorem, this gives a
+conditional decrement-and-branch macro for the archivePayload convention.
+The destination uses the two-frame re-entry encoding rather than
+`archivePayload`, so repeated counter execution in one state grammar, a common
+increment/decrement architecture, two writable registers, and universality
+remain open.
+
+## Closed mixed countdown and stack-growth grammar — 2026-12-06
+
+`ArchiveMixedControlState` packages the payload counter and its zero target
+into two modes. `payloadCounter outerLevel countMinusOne target` represents the
+active term with positive payload count `countMinusOne+1` and seed
+`archiveFrame (target+1)`. At counts above one, the selected macro decrements
+the count and preserves the target. At count one, the composed zero branch
+switches to `stackGrowth` at `target+1`, initialized with positive tower stack
+`[outerLevel+2]` over that target frame. Each later stack macro prepends another
+`target+2` tower layer. Both modes retain generated history before the
+arbitrary caller suffix.
+
+Lean proves `archiveMixedControlState_next` for every state in this grammar
+and `archiveMixedControlState_finite_run` for any finite number of macros.
+The latter composes one strict-LO path and preserves all history. Both audit
+to `[propext, Classical.choice, Quot.sound]` in the fresh pinned check.
+The focused Rust command
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example
+b06_archive_dispatch -- --archive-mixed-control-only` passed 27 positive
+decrement cases (outer levels and targets 0..2; predecessor counts 1..3),
+then three count-one zero-branch re-entries and one stack-growth step for each
+case. The positive paths took 6 contractions; the sampled branch paths took
+21 and stack-growth paths 5, with two caller markers retained. Full details
+are in `search/results/b06-indexed-active-transition-2026-12-06.txt`.
+
+This is a closed two-mode macro grammar with a one-way switch from countdown
+to stack growth. It has no path back from stack growth to the payload-counter
+mode, no second writable register, and no program composition or halting
+reflection. Next search for a return/reset macro from the stack mode into a
+fresh payload counter, or prove a precise obstruction for this family.
+
+## Zero-index counter to B-power reset lead — 2026-12-06
+
+A focused Rust trace from `archiveActive 0 (archivePayload 1 0 frame0)`
+confirms the Lean-proved 11-step decrement to count zero. From that endpoint,
+the selected LO trace contains an active `frame0` prefix at +22 and active
+`B frame0` at +38, with the caller marker retained. The latter is consistent
+with composing the first observed prefix with the existing 16-step
+`archiveActive_zero_archiveFrame_two_rounds_lo`. See
+`search/results/b06-zero-counter-reset-2026-12-06.txt` for command and bounds.
+
+This is bounded replay evidence: the exact 22-step payload-zero to active-frame
+bridge remains unproved, so it cannot yet be composed with the indexed B-power
+theorem as a formal reset macro. The new Lean syntactic disjointness results
+also show that the current positive stack-growth mode is not a payload-counter
+endpoint, and neither mixed mode is a zero-index B-power state. Continue by
+proving the 22-step reset with arbitrary suffix or by tracing a different
+counter encoding. The prefix through the +7 residual is now an exact theorem,
+`archiveActive_zero_payload_stage7_lo_exact`, with its selected event and
+caller suffix retained. Its audit is `[propext, Quot.sound]`; the remaining
+15-contraction corridor is still open. A separate lemma,
+`archiveFrame_s_continuation_activate_lo`, proves the final two-step
+frame-headed relay for any payload and suffix. The +20 Rust checkpoint has
+the corresponding frame-headed shape, but the preceding 13 contractions
+have not yet been connected to it in Lean. The two frame re-entries are now
+also proved at exact cost 8 each, and
+`archiveFrame_s_continuation_to_BPower_one_lo_exact` composes both rounds
+after the relay: exactly 18 contractions from the +20 shape reach active
+`B frame0`, preserving the complete generated history and arbitrary caller
+suffix. The focused Rust probe asserts the observed +20 spine prefix matches
+the theorem's full `S frame0 (B (S frame0)) frame0` source shape, including
+the root head. The 13 earlier
+contractions remain the outstanding bridge.
+At +7 the root is also headed by `S`, but overapplication blocks contraction
+there; the selected redex lies lower on the left spine. The probe records the
+root-redex check to keep the spine display distinct from the actual redex.
+
+## Exact zero-payload reset to the B-power family — 2026-12-07
+
+The previously open 13-step corridor from the +7 payload residual to the +20
+relay source is now factored into five zero-iterator contractions, one frame
+activation, and seven generic active-zero contractions. The theorem
+`archiveActive_zero_payload_stage7_to_stage20_lo_exact` preserves the full
+history prefix and arbitrary caller suffix. Composing it with the seven-step
+payload prefix and the 18-step frame relay/cycle yields
+`archiveActive_zero_payload_to_BPower_one_lo_exact`: exactly 38 contractions
+from `archiveActive 0 (archivePayload 0 0 frame0)` to
+`archiveActive 0 (B frame0)`, with 14 generated entries before the caller
+suffix. Its fresh Lean axiom audit is `[propext, Quot.sound]`; targeted
+`bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed without
+errors or forbidden axioms.
+
+The count-one decrement is now separately formalized as
+`archiveActive_zero_payload_decrement_lo_exact`, with exact cost 11 from
+`archivePayload 1 0 frame0` to `archivePayload 0 0 frame0`. Its four phases
+cost 5+2+3+1 and preserve the four-entry decrement history plus arbitrary
+caller suffix. Composing it with the 38-step reset gives
+`archiveActive_positive_payload_to_BPower_one_lo_exact`: exactly 49
+contractions from count one to active `B frame0`, retaining all 18 generated
+entries and the caller suffix. Both new results audit to `[propext,
+Quot.sound]`.
+
+The focused Rust reset replay passed again. It found the frame prefix at
+offset 22 and B-power depth 1 at offset 38 after the zero state, hence at
+total offset 49 from count one. It stopped below its 250,000-leaf guard
+(2,394 leaves) and retained the marker once.
+
+The reset joins the payload countdown to the indexed B-power increment
+family, producing a countdown-then-grow path. It still has no return from the
+B-power family to a payload counter and supplies no repeatable conditional
+update architecture, second writable register, or program composition. Next
+test whether an encoded branch/control field can select a different macro;
+otherwise retain this as a one-way construction.
+
+## Control-state closure test — 2026-12-07
+
+The zero-index B-power family does not return to the `archivePayload`
+counter grammar at indexed macro boundaries. `bIter_positive_spineArgs_length`
+shows every positive B-iterate has two left-spine arguments, whereas
+`archivePayload_spineArgs_length` gives four. Consequently
+`archiveZeroBPower_ne_archivePayload` proves disjointness for every positive
+B-depth, every payload counter, frame label, and seed. The Lean audit is
+`[propext, Quot.sound]`.
+
+The focused Rust bridge probe also varied the caller suffix between a single
+marker and two distinct markers at depths 1 through 4. In all eight cases the
+same next B-power payload was reached at exact cost `8n+10`, with the same
+history block before the untouched suffix. Command:
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-bpower-queue-bridge-only`.
+
+This disposes of the simple proposal to use a carried suffix as the controller
+for the B-power increment: the transition preserves it and ignores it, while
+the next active payload is syntactically outside the payload-counter family.
+It is an obstruction only for these indexed boundary states and this suffix
+calling convention. Other payload grammars or a control tag placed inside the
+active data remain open. Next test whether a tag inside the counter payload can
+select distinct verified next macros without losing the tag or caller data.
