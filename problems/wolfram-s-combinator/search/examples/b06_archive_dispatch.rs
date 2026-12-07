@@ -6165,6 +6165,30 @@ fn archive_conditional_update_probe() {
             println!("archive_counter_set_to_archived_level\tinput={counter}\treset={reset_level}\tsteps={steps}\tmarkers=2");
         }
     }
+    for (counter, reset_level, rounds) in [(0, 3, 2), (2, 0, 1), (3, 2, 3)] {
+        let frame = archive_frame(2);
+        let base = app(tower(reset_level + 1), app(Expr::S, frame));
+        let seed = archive_tower_stack(&[3], base.clone());
+        let expected_seed = archive_tower_stack(&vec![3; rounds + 2], base);
+        let mut state = apply(
+            archive_active(2, archive_payload(counter, 2, seed)),
+            suffix.clone(),
+        );
+        let reset_steps = 6 * counter + 6 * reset_level + 30;
+        let orbit_steps = 2 * rounds * rounds + (12 * reset_level + 32) * rounds;
+        let total_steps = reset_steps + orbit_steps;
+        for _ in 0..total_steps {
+            state = lo_step(&state).expect("reset then stack orbit remains reducible");
+        }
+        let (index, payload) = archive_active_prefix(&state, 8)
+            .expect("reset then orbit ends at an active archive state");
+        assert_eq!(index, 2);
+        assert_eq!(payload, archive_payload(reset_level, 2, expected_seed));
+        for marker in [71, 72] {
+            assert_eq!(occurrences(&state, marker), 1);
+        }
+        println!("archive_counter_reset_then_stack_orbit\tinput={counter}\treset={reset_level}\trounds={rounds}\tsteps={total_steps}\tmarkers=2");
+    }
     let mut zero_a_seeds = vec![app(
         tower(3),
         zero_base.clone(),

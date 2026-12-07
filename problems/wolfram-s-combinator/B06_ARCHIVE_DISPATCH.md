@@ -2118,3 +2118,27 @@ stack layer and two markers. It confirms the exact predicted payload count,
 stack update, step count, and marker preservation for those bounded samples.
 Next compose this reset with a generalized arbitrary-initial-stack orbit and
 seek a route that changes `d` itself.
+
+## Arbitrary initial stack orbit and reset composition — 2026-12-07
+
+The counter-restoring orbit now accepts any positive initial stack-level list
+of length `r`, rather than requiring the one-layer base. At counter `c`, `k`
+updates cost `2k^2 + (12c+4r+24)k`, preserving generated phase histories and
+the caller suffix. The theorem
+`archiveActive_archivedCounter_towerStack_orbit_from_levels_lo_exact` audits
+to `[propext, Quot.sound]`.
+
+The reset `c -> d` composes with this orbit while holding `d` fixed. Starting
+with `r` levels, its exact total cost is
+`6c+6d+4r+26 + 2k^2+(12d+4r+28)k`; the endpoint has payload count `d` and the
+initial levels with `k+1` new tower-three wrappers. Full reset and orbit
+histories precede the arbitrary suffix. The composed theorem audits to
+`[propext, Quot.sound]`. Fresh pinned Lean verification passed with no errors
+or forbidden axioms.
+
+Focused Rust checks exercise `(c,d,k)=(0,3,2),(2,0,1),(3,2,3)`, asserting
+cost, final count, stack levels, and both caller markers. These are bounded
+endpoint checks; Lean supplies the induction. Next seek a route that changes
+the archived level `d` itself. This still does not establish arbitrary
+register writes, program-label control, general instruction composition,
+recursive-call semantics, or halting reflection.

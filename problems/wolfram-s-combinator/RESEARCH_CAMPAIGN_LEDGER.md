@@ -2093,6 +2093,22 @@ shell with `-halt-on-error` and no LaTeX errors. Checkpoint
 `8f50f0fdc123584780851b69441e9b6af35bd872` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
 
+### B06 arbitrary initial stack orbit and reset composition — 2026-12-07
+
+The counter-restoring stack orbit was generalized to every positive initial
+stack-level list of length `r`: `k` rounds at count `c` cost
+`2k^2+(12c+4r+24)k`. The theorem preserves all generated histories and an
+arbitrary caller suffix and audits to `[propext, Quot.sound]`.
+
+The archived-level reset `c -> d` now composes with that orbit while retaining
+`d`: total cost `6c+6d+4r+26 + 2k^2+(12d+4r+28)k`. Its Lean audit is
+`[propext, Quot.sound]`; the fresh pinned B06 check has no errors or forbidden
+axioms. Focused Rust endpoint samples `(0,3,2)`, `(2,0,1)`, `(3,2,3)` check
+the cost, count, stack depth, and both markers; they are bounded corroboration.
+The next target is a transition that changes the archived level itself.
+Arbitrary writes, program-label control, recursive-call semantics, and
+halting reflection remain open.
+
 ### B06 constructive lane — zero-seed indexed orbit and invocation bridge — 2026-12-07
 
 The exact zero-counter A→B and B→next-A macros now compose into an indexed

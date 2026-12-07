@@ -559,6 +559,26 @@
   compose the reset with the arbitrary-depth stack orbit and investigate a
   return path that changes the archived level itself.
 
+## Arbitrary initial stack orbit and reset composition — 2026-12-07
+
+- Generalized the counter-restoring orbit to any positive initial tower stack
+  levels list of length `r`. For `k` updates at counter `c`, the exact cost is
+  `2k^2 + (12c+4r+24)k`; full histories and the caller suffix are preserved.
+  The generalized orbit audit is `[propext, Quot.sound]`.
+- Composed the reset `c -> d` with any number of orbit rounds holding `d`.
+  Total cost is `6c+6d+4r+26 + 2k^2+(12d+4r+28)k`. The composed theorem
+  audits to `[propext, Quot.sound]`. The fresh pinned Lean module check passed
+  with no errors or forbidden axioms.
+- Rust endpoint checks for `(c,d,k)=(0,3,2),(2,0,1),(3,2,3)` each passed:
+  predicted costs 192, 76, and 246; final count `d`; expected stack depth;
+  both markers. The full `--archive-conditional-update-only` replay exited 0,
+  including the 300-step positive and 600-step zero scans. These are bounded
+  checks, separate from the Lean induction.
+- Next attempt to move the archived level `d` itself. This remains a
+  restricted reset-plus-stack-update family: it does not provide arbitrary
+  writes, program-label control, recursive-call semantics, or halting
+  reflection.
+
 ## Zero-branch orbit scan — 2026-12-07
 
 - Generalized the archived-seed counter-unroll and zero-seed reentry lemmas to
