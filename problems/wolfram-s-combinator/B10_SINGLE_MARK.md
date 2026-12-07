@@ -268,10 +268,17 @@ nix develop .#search -c cargo run --offline --release \
 Observed exact minima are 26 states for G₀, 57 for G₁, and 166 for G₂. The
 unminimized G₁ and G₂ summary counts are 1,379 and 5,756, respectively. The
 exact contextual backward-crossing counts are five at G₁ and five at G₂;
-therefore G₂ is strictly contained in G₃, witnessed by a rejecting-to-accepting
-context pair, even though G₃ itself did not finish materializing at the
-20,000-summary cap. This is a precise incomplete computation, not a negative
-verdict. Two pre-existing Rust warnings remain (`n` at `symbolic.rs:1779` and
-unused `frontier_side` at `symbolic.rs:2479`). The stage growth does not prove
-that the union B is nonregular; regular languages can be increasing unions
-whose stages never stabilize.
+therefore G₂ is strictly contained in G₃. The replay also finds and validates a
+concrete one-hole witness. Let `E = (S S) S`, `A = S (S S) S`, and
+`Z = ((E E) E) H`. Then the 16-leaf term `((S S) A) Z` contracts at its root
+to `(S Z) (A Z)`. The G₂ algebra rejects the source and accepts the target,
+so the source is in G₃ minus G₂ and in B. The source has exactly one initial
+hole. The example reconstructs the finite pure and single-hole state sets,
+closes root-redex state pairs under pure application contexts, and asserts the
+reported hole count, exact algebra verdicts, and one-step relation. G₃ itself
+did not finish materializing at the 20,000-summary cap; this is a precise
+incomplete computation, not a negative verdict. Two pre-existing Rust warnings
+remain (`n` at `symbolic.rs:1779` and unused `frontier_side` at
+`symbolic.rs:2479`). The stage growth does not prove that the union B is
+nonregular; regular languages can be increasing unions whose stages never
+stabilize.

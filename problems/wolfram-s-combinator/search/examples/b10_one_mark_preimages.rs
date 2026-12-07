@@ -1,4 +1,127 @@
 use lemora_pure_s::symbolic::HeadShieldProtection;
+use lemora_pure_s::symbolic::{node, SymbolicAlgebra, Template};
+use std::collections::VecDeque;
+
+fn hole_count(t: &Template) -> usize {
+    match t {
+        Template::S => 0,
+        Template::Hole(_) => 1,
+        Template::App(l, r) => hole_count(l) + hole_count(r),
+    }
+}
+
+fn leaf_count(t: &Template) -> usize {
+    match t {
+        Template::S | Template::Hole(_) => 1,
+        Template::App(l, r) => leaf_count(l) + leaf_count(r),
+    }
+}
+
+fn root_contract(t: &Template) -> Option<Template> {
+    let Template::App(left, z) = t else { return None };
+    let Template::App(left, y) = left.as_ref() else { return None };
+    let Template::App(s, x) = left.as_ref() else { return None };
+    if **s != Template::S { return None; }
+    Some(node(node(x.as_ref().clone(), z.as_ref().clone()),
+              node(y.as_ref().clone(), z.as_ref().clone())))
+}
+
+fn is_one_step(source: &Template, target: &Template) -> bool {
+    if root_contract(source).as_ref() == Some(target) { return true; }
+    match (source, target) {
+        (Template::App(sl, sr), Template::App(tl, tr)) =>
+            (sr == tr && is_one_step(sl, tl)) ||
+            (sl == tl && is_one_step(sr, tr)),
+        _ => false,
+    }
+}
+
+fn insert_pair(
+    a: &SymbolicAlgebra,
+    pairs: &mut [Vec<Option<(Template, Template)>>],
+    source: Template,
+    target: Template,
+    queue: &mut VecDeque<(usize, usize)>,
+) {
+    let x = a.eval(&source).expect("source uses the single-hole alphabet");
+    let y = a.eval(&target).expect("target uses the single-hole alphabet");
+    if pairs[x][y].is_none() {
+        pairs[x][y] = Some((source, target));
+        queue.push_back((x, y));
+    }
+}
+
+fn one_hole_crossing_witness(a: &SymbolicAlgebra) -> Option<(Template, Template)> {
+    let n = a.algebra.accept.len();
+    let mut pure = vec![None; n];
+    pure[a.algebra.leaf] = Some(Template::S);
+    loop {
+        let known = pure.clone();
+        let mut changed = false;
+        for (i, l) in known.iter().enumerate() {
+            let Some(l) = l else { continue };
+            for (j, r) in known.iter().enumerate() {
+                let Some(r) = r else { continue };
+                let q = a.algebra.delta[i][j];
+                if pure[q].is_none() {
+                    pure[q] = Some(node(l.clone(), r.clone()));
+                    changed = true;
+                }
+            }
+        }
+        if !changed { break; }
+    }
+
+    let mut one = vec![None; n];
+    one[a.hole_states[0]] = Some(Template::Hole(0));
+    loop {
+        let known = one.clone();
+        let mut changed = false;
+        for (i, h) in known.iter().enumerate() {
+            let Some(h) = h else { continue };
+            for (j, p) in pure.iter().enumerate() {
+                let Some(p) = p else { continue };
+                for (q, t) in [
+                    (a.algebra.delta[i][j], node(h.clone(), p.clone())),
+                    (a.algebra.delta[j][i], node(p.clone(), h.clone())),
+                ] {
+                    if one[q].is_none() {
+                        one[q] = Some(t);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if !changed { break; }
+    }
+
+    let mut args = Vec::new();
+    args.extend(pure.iter().filter_map(|t| t.clone().map(|t| (0, t))));
+    args.extend(one.iter().filter_map(|t| t.clone().map(|t| (1, t))));
+    let mut pairs = vec![vec![None; n]; n];
+    let mut queue = VecDeque::new();
+
+    for (hx, tx) in &args {
+        for (hy, ty) in &args {
+            for (hz, tz) in &args {
+                if hx + hy + hz != 1 { continue; }
+                let source = node(node(node(Template::S, tx.clone()), ty.clone()), tz.clone());
+                let target = node(node(tx.clone(), tz.clone()), node(ty.clone(), tz.clone()));
+                insert_pair(a, &mut pairs, source, target, &mut queue);
+            }
+        }
+    }
+
+    while let Some((x, y)) = queue.pop_front() {
+        let (source, target) = pairs[x][y].as_ref().expect("queued pair has witness").clone();
+        if !a.algebra.accept[x] && a.algebra.accept[y] { return Some((source, target)); }
+        for sibling in pure.iter().filter_map(Option::as_ref) {
+            insert_pair(a, &mut pairs, node(source.clone(), sibling.clone()), node(target.clone(), sibling.clone()), &mut queue);
+            insert_pair(a, &mut pairs, node(sibling.clone(), source.clone()), node(sibling.clone(), target.clone()), &mut queue);
+        }
+    }
+    None
+}
 
 fn main() {
     let cap = 20_000;
@@ -23,6 +146,15 @@ fn main() {
         match current.preimage(true, cap).expect("exact preimage") {
             None => {
                 println!("G{stage}_closure=cap:{cap} previous_crossings={crossings}");
+                if let Some((source, target)) = one_hole_crossing_witness(&current) {
+                    assert_eq!(hole_count(&source), 1);
+                    assert!(is_one_step(&source, &target));
+                    assert!(!current.algebra.accept[current.eval(&source).unwrap()]);
+                    assert!(current.algebra.accept[current.eval(&target).unwrap()]);
+                    println!("one_hole_G{stage}_witness_leaves={} source={source:?} target={target:?}", leaf_count(&source));
+                } else {
+                    println!("one_hole_G{stage}_witness=none_in_exact_context_pair_closure");
+                }
                 break;
             }
             Some(raw) => {
