@@ -95,6 +95,10 @@ fn in_g8(g2: &SymbolicAlgebra, t: &Template) -> bool {
     in_stage_from_g2(g2, t, 6)
 }
 
+fn in_g9(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 7)
+}
+
 fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
     let state = g2.eval(t).expect("term evaluates in G2");
     g2.algebra.accept[state]
@@ -648,6 +652,34 @@ fn main() {
                         "one_hole_G8_context_targets_with_1_to_5_S_leaves={} bounded_context_G9_not_G8_witness_count={}",
                         contextual_g8_targets.len(),
                         medium_context_g9_witnesses.len()
+                    );
+                    let mut exact_g10_witnesses = HashSet::new();
+                    for g9_term in &medium_context_g9_witnesses {
+                        assert!(in_g9(&current, g9_term));
+                        for predecessor in one_step_predecessors(g9_term) {
+                            assert!(is_one_step(&predecessor, g9_term));
+                            if in_g9(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 10)
+                                .expect("G9 predecessor reaches G0 within ten steps");
+                            assert_eq!(path.len() - 1, 10);
+                            exact_g10_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g10_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 10)
+                            .expect("G10 witness reaches G0 within ten steps");
+                        println!(
+                            "contextual_one_hole_G10_not_G9_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "contextual_one_hole_G10_not_G9_witness_count={}",
+                        exact_g10_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);

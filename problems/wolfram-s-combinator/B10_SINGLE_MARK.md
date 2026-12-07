@@ -77,10 +77,12 @@ check, and their inverse expansions yielded 35 one-hole `G₉`-but-not-`G₈`
 witnesses, each with a shortest nine-step path to G₀. Membership at each
 finite stage is checked exactly by recurrence from the G₂ automaton plus
 concrete successor enumeration; these remain finite stage results, not a
-regularity conclusion.
-The next direction is to seek `G₁₀`-but-not-`G₉` terms by extending the
-context and inverse-expansion search from the 35 current G₉ witnesses; no
-global stabilization claim follows from a failed finite search.
+regularity conclusion. Direct inverse expansion of the 35 G₉ witnesses then
+produced seven one-hole `G₁₀`-but-not-`G₉` terms, each with a shortest ten-step
+path to G₀. The negative check is exact through G₉, and each positive witness
+contracts in one step to a verified G₉ term. Next extend context and
+inverse-expansion search from these G₁₀ witnesses toward G₁₁; finite stage
+growth still gives no global stabilization or regularity conclusion.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
