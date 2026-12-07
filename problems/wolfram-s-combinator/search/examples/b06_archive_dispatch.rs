@@ -5987,7 +5987,7 @@ fn archive_conditional_update_probe() {
     );
     let positive_handoff_call = app(
         app(positive_seed.clone(), positive_tail.clone()),
-        app(app(positive_step.clone(), positive_seed), positive_tail),
+        app(app(positive_step.clone(), positive_seed.clone()), positive_tail.clone()),
     );
     let mut positive_handoff_history = vec![positive_outer_seed, positive_outer_predecessor];
     positive_handoff_history.extend(archive_positive_payload_history(
@@ -6029,7 +6029,7 @@ fn archive_conditional_update_probe() {
     );
     let zero_handoff_call = app(
         app(zero_seed.clone(), zero_handoff_tail.clone()),
-        app(app(zero_step.clone(), zero_seed), zero_handoff_tail),
+        app(app(zero_step.clone(), zero_seed.clone()), zero_handoff_tail.clone()),
     );
     let zero_outer_seed = app(tower(next + 1), zero_payload.clone());
     let zero_outer_predecessor = app(
@@ -6064,6 +6064,87 @@ fn archive_conditional_update_probe() {
         let mut scanned = 0usize;
         for step in 0..=64 {
             if let Some((index, payload)) = archive_active_prefix(&state, 8) {
+                let candidates = archive_mode_candidates(&payload, 3);
+                if matches!((name, step), ("positive", 25 | 31) | ("zero", 2 | 8)) {
+                    let seed_readback = spine_arguments(&payload).get(3).map(|seed| {
+                        let (step_term, selected_seed, handoff_tail) = if name == "positive" {
+                            (
+                                &positive_step,
+                                &positive_seed,
+                                &positive_tail,
+                            )
+                        } else {
+                            (
+                                &zero_step,
+                                &zero_seed,
+                                &zero_handoff_tail,
+                            )
+                        };
+                        let labels = [
+                            ("continuation", &continuation),
+                            ("step", step_term),
+                            ("selected_seed", selected_seed),
+                            ("handoff_tail", handoff_tail),
+                        ];
+                        format!("{seed:?}; labeled={}", pretty_labeled(seed, &labels, 80))
+                    });
+                    println!(
+                        "archive_seed_handoff_target_ast\tbranch={name}\tstep={step}\tpayload_arity={}\tseed_readback={seed_readback:?}",
+                        spine_arity(&payload)
+                    );
+                }
+                if name == "positive" {
+                    let expected = match step {
+                        4 => Some((2, 79)),
+                        10 => Some((1, 79)),
+                        16 => Some((0, 79)),
+                        31 => Some((2, 44)),
+                        37 => Some((1, 44)),
+                        43 => Some((0, 44)),
+                        56 => Some((2, 90)),
+                        _ => None,
+                    };
+                    if let Some((count, seed_leaves)) = expected {
+                        let prefix = format!(
+                            "archive_payload_shape(count={count},frame=2,seed_leaves={seed_leaves},"
+                        );
+                        assert!(
+                            candidates.iter().any(|candidate| candidate.starts_with(&prefix)),
+                            "positive active prefix at +{step} did not decode as {prefix}: {candidates:?}"
+                        );
+                    }
+                    let expected_seed = match step {
+                        31 | 37 | 43 => Some(app(tower(3), positive_seed.clone())),
+                        _ => None,
+                    };
+                    if let Some(expected_seed) = expected_seed {
+                        assert_eq!(
+                            spine_arguments(&payload).get(3),
+                            Some(&&expected_seed),
+                            "positive seed recurrence at +{step}"
+                        );
+                    }
+                } else if name == "zero" {
+                    let expected_seed = match step {
+                        8 => Some(40),
+                        21 => Some(86),
+                        38 => Some(51),
+                        53 => Some(97),
+                        _ => None,
+                    };
+                    if let Some(seed_leaves) = expected_seed {
+                        let prefix = format!(
+                            "archive_payload_shape(count=0,frame=2,seed_leaves={seed_leaves},"
+                        );
+                        assert!(
+                            candidates.iter().any(|candidate| candidate.starts_with(&prefix)),
+                            "zero active prefix at +{step} did not decode as {prefix}: {candidates:?}"
+                        );
+                    }
+                    if matches!(step, 2 | 30 | 62) {
+                        assert_eq!(spine_arity(&payload), 3, "zero arity-three prefix +{step}");
+                    }
+                }
                 if active_prefixes.len() < 8 {
                     active_prefixes.push((
                         step,
@@ -6072,7 +6153,7 @@ fn archive_conditional_update_probe() {
                         spine_arity(&payload),
                         spine_arity(&state).saturating_sub(4),
                         pretty_shape(&shape_of(&payload), 8),
-                        archive_mode_candidates(&payload, 3),
+                        candidates,
                     ));
                 }
             }

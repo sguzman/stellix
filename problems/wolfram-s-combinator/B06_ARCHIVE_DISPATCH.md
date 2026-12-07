@@ -1956,6 +1956,35 @@ The zero route reached some count-zero/frame-two payload prefixes in the same
 bounded scan, interleaved with arity-three prefixes and changing seeds; the
 current candidate grammar does not identify one uniform state sequence. These
 readbacks are exploratory syntactic evidence only. They establish neither a
-shared recursive call state nor a return edge. The next proof target is a
-suffix-preserving positive `+4` normalization, followed by exact factoring of
-the zero route's arity-three intermediate.
+shared recursive call state nor a return edge.
+
+## Positive seed counter cycle — 2026-12-07
+
+The handoff residual now has a formal exact normalization into the active
+counter grammar. The new suffix-preserving results include a 4-step
+seed-call-to-active normalization, two 6-step positive counter decrements, a
+7-step zero-payload unfold, a 15-step zero-seed-tail reentry, and a 16-step
+seed counter round. Composing the 18-step positive handoff with the 31-step
+counter/reset cycle proves
+`archiveInvoke_positive_next_counter_lo_exact`: the positive index-two input
+reaches the next active count-two counter after exactly 49 LO contractions.
+The generated history remains ahead of an arbitrary caller suffix. A fresh
+`bash scripts/check-lean.sh B06ArchiveDispatch` run passed; the new exact
+results audit to `[propext, Quot.sound]`.
+
+The Rust scan through 64 contractions found the first `(count, frame)` sequence
+`(2,2)`, `(1,2)`, `(0,2)` at offsets `+4`, `+10`, `+16`, preserving a 79-leaf
+seed, and another `(2,2)` at `+31` with seed size 44. A further candidate at
+`+56` has seed size 90. A proposed repeated-`tower 3` formula for that second
+reset failed and was removed. Thus the first counter/reset cycle is proved, but
+the bounded second-cycle readback does not establish a uniform recurrence; its
+seed formula remains open. The zero-route scan still alternates arity-three
+prefixes with changing seeds and has no identified common state sequence.
+
+The literature boundary remains important. Vatan's “On Universality of the S
+Combinator” ([arXiv:2210.12893](https://arxiv.org/abs/2210.12893)) obstructs
+ordinary `CL(S)` identity-like/K expressibility. The present theorem concerns a
+finite, instrumented, selected-path macro, so it makes no ordinary S-only
+universality claim. The B06 compiler target still needs a repeatable shared
+instruction grammar, composition for arbitrary calls, recursive-call
+semantics, and halting reflection.

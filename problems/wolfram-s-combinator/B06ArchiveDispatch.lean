@@ -14695,6 +14695,233 @@ theorem archiveTower_positive_s_dispatch_suffix_lo_exact (k : Nat)
 
 #print axioms archiveTower_positive_s_dispatch_suffix_lo_exact
 
+/-- Six exact contractions turn a positive active pair carrying the archived
+level-two seed into a level-two payload counter. The seed update is the
+outer iterator's tower applied to the previous seed. -/
+theorem archiveActive_archived_seed_counter_unroll_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let seed := archiveSeed 2 frame
+    let outerSeed := app (tower (n + 2)) seed
+    let outerPredecessor := app (app (tower n) seed) outerSeed
+    let predecessor := archivePayload 2 (n + 1) outerSeed
+    LOStepsExact 6
+      (applyLOArguments (archiveActive (n + 1) seed) suffix)
+      (applyLOArguments (archiveActive (n + 1) predecessor)
+        (app outerSeed predecessor :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let outerSeed := app (tower (n + 2)) seed
+  let outerPredecessor := app (app (tower n) seed) outerSeed
+  let predecessor := archivePayload 2 (n + 1) outerSeed
+  have hiterate := archiveTower_positive_iterator_suffix_lo_exact n seed
+    outerSeed suffix
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 2
+    frame outerSeed (outerPredecessor :: suffix)
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app seed outerSeed) outerPredecessor) suffix)
+        (applyLOArguments
+          (app (app frame predecessor) (app outerSeed predecessor))
+          (outerPredecessor :: suffix)) := by
+    simpa [archiveSeed, archivePayload, frame, seed, outerSeed,
+      outerPredecessor, predecessor, tower, B, applyLOArguments,
+      List.append_assoc] using hdispatch
+  have hactivate := archiveFrame_activate_suffix_lo_exact (n + 1)
+    predecessor (app outerSeed predecessor) (outerPredecessor :: suffix)
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app outerSeed predecessor))
+          (outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive (n + 1) predecessor)
+          (app outerSeed predecessor :: outerPredecessor :: suffix)) := by
+    simpa [frame, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append] using hactivate
+  have hiterate' :
+      LOStepsExact 2
+        (applyLOArguments (archiveActive (n + 1) seed) suffix)
+        (applyLOArguments (app (app seed outerSeed) outerPredecessor) suffix) := by
+    simpa [archiveActive, applyLOArguments] using hiterate
+  simpa [frame, seed, outerSeed, outerPredecessor, predecessor,
+    applyLOArguments, List.append_assoc, Nat.reduceAdd] using
+      loStepsExact_trans hiterate' (loStepsExact_trans hdispatch' hactivate')
+
+#print axioms archiveActive_archived_seed_counter_unroll_lo_exact
+
+/-- A positive active payload decrement takes exactly six contractions:
+two iterator steps, three dispatcher steps, and one frame activation. -/
+theorem archiveActive_positive_payload_decrement_lo_exact (m k : Nat)
+    (seed : Tpl) (suffix : List Tpl) :
+    LOStepsExact 6
+      (applyLOArguments
+        (archiveActive (m + 1) (archivePayload (k + 1) (m + 1) seed))
+        suffix)
+      (applyLOArguments
+        (archiveActive (m + 1) (archivePayload k (m + 1) seed))
+        (archivePositivePayloadHistory m k seed ++ suffix)) := by
+  let frame := archiveFrame (m + 1)
+  let current := archivePayload (k + 1) (m + 1) seed
+  let predecessor := archivePayload k (m + 1) seed
+  let outerSeed := app (tower (m + 2)) current
+  let outerPredecessor := app (app (tower m) current) outerSeed
+  let retained := [outerSeed, outerPredecessor] ++ suffix
+  have hiterate := archiveTower_positive_iterator_suffix_lo_exact m current
+    (app (tower (m + 2)) current) suffix
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact k
+    frame seed retained
+  have hactivate := archiveFrame_activate_suffix_lo_exact (m + 1)
+    predecessor (app seed predecessor) retained
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments current retained)
+        (applyLOArguments
+          (app (app frame predecessor) (app seed predecessor)) retained) := by
+    simpa [archivePayload, frame, current, predecessor, retained,
+      applyLOArguments_append, applyLOArguments, List.cons_append,
+      List.append_assoc, tower, B] using hdispatch
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app seed predecessor)) retained)
+        (applyLOArguments (archiveActive (m + 1) predecessor)
+          (app seed predecessor :: retained)) := by
+    simpa [frame, applyLOArguments_append, applyLOArguments] using hactivate
+  simpa [archivePayload, archivePositivePayloadHistory, frame, current,
+    predecessor, outerSeed, outerPredecessor, retained, archiveActive,
+    applyLOArguments, List.append_assoc] using
+      loStepsExact_trans hiterate (loStepsExact_trans hdispatch' hactivate')
+
+#print axioms archiveActive_positive_payload_decrement_lo_exact
+
+/-- A zero payload at a positive active level exposes its seed call in seven
+exact contractions: the two-step outer iterator followed by the five-step
+zero iterator. Both outer records and the caller suffix stay after the call. -/
+theorem archiveActive_positive_zero_payload_unfold_lo_exact
+    (m frameLevel : Nat) (seed : Tpl) (suffix : List Tpl) :
+    let payload := archivePayload 0 frameLevel seed
+    let outerSeed := app (tower (m + 2)) payload
+    let outerPredecessor := app (app (tower m) payload) outerSeed
+    let step := app s (archiveFrame frameLevel)
+    let tail := towerZeroIteratorTail step seed
+    LOStepsExact 7
+      (applyLOArguments (archiveActive (m + 1) payload) suffix)
+      (applyLOArguments
+        (app (app seed tail) (app (app step seed) tail))
+        (outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let payload := archivePayload 0 frameLevel seed
+  let outerSeed := app (tower (m + 2)) payload
+  let outerPredecessor := app (app (tower m) payload) outerSeed
+  let step := app s (archiveFrame frameLevel)
+  let tail := towerZeroIteratorTail step seed
+  have houter := archiveTower_positive_iterator_suffix_lo_exact m payload
+    outerSeed suffix
+  have hzero := tower_zero_iterator_suffix_lo_exact step seed
+    (outerSeed :: outerPredecessor :: suffix)
+  have houter' :
+      LOStepsExact 2
+        (applyLOArguments (archiveActive (m + 1) payload) suffix)
+        (applyLOArguments
+          (app (app payload outerSeed) outerPredecessor) suffix) := by
+    simpa [archiveActive, outerSeed, outerPredecessor,
+      applyLOArguments] using houter
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments
+          (app (app payload outerSeed) outerPredecessor) suffix)
+        (applyLOArguments
+          (app (app seed tail) (app (app step seed) tail))
+          (outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [archivePayload, payload, step, tail, outerSeed,
+      outerPredecessor, tower, B, applyLOArguments, List.cons_append,
+      List.append_assoc] using hzero
+  simpa [payload, outerSeed, outerPredecessor, step, tail,
+    List.cons_append, Nat.reduceAdd] using loStepsExact_trans houter' hzero'
+
+#print axioms archiveActive_positive_zero_payload_unfold_lo_exact
+
+/-- The first selected seed-tail reset closes a full 15-step route from the
+zero counter boundary back to active counter mode. It is specialized to the
+seed-tail family produced by the archived level-two seed; later seed shapes
+still require their own closure proof. -/
+theorem archiveActive_zero_seed_tail_counter_reentry_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let step := app s frame
+    let seed := archiveSeed 2 frame
+    let handoffTail := towerZeroIteratorTail step seed
+    let payload := archivePayload 0 (n + 1) handoffTail
+    let outerSeed := app (tower (n + 2)) payload
+    let outerPredecessor := app (app (tower n) payload) outerSeed
+    let tail := towerZeroIteratorTail step handoffTail
+    let pending := app (app step handoffTail) tail
+    let updatedSeed := app (tower (n + 2)) seed
+    let updatedPredecessor := archivePayload 2 (n + 1) updatedSeed
+    let updatedOuterPredecessor :=
+      app (app (tower n) seed) updatedSeed
+    LOStepsExact 15
+      (applyLOArguments (archiveActive (n + 1) payload) suffix)
+      (applyLOArguments (archiveActive (n + 1) updatedPredecessor)
+        (app updatedSeed updatedPredecessor :: updatedOuterPredecessor ::
+          app (app B step) seed :: tail :: pending ::
+            outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let step := app s frame
+  let seed := archiveSeed 2 frame
+  let handoffTail := towerZeroIteratorTail step seed
+  let payload := archivePayload 0 (n + 1) handoffTail
+  let outerSeed := app (tower (n + 2)) payload
+  let outerPredecessor := app (app (tower n) payload) outerSeed
+  let tail := towerZeroIteratorTail step handoffTail
+  let pending := app (app step handoffTail) tail
+  let updatedSeed := app (tower (n + 2)) seed
+  let updatedPredecessor := archivePayload 2 (n + 1) updatedSeed
+  let updatedOuterPredecessor := app (app (tower n) seed) updatedSeed
+  let relaySuffix :=
+    [app (app B step) seed, tail, pending, outerSeed, outerPredecessor] ++ suffix
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    n (n + 1) handoffTail suffix
+  have hs := s_continuation_push_suffix_lo_exact frame (app B step) seed
+    (tail :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hactivate := archiveFrame_activate_suffix_lo_exact (n + 1) seed
+    (app (app B step) seed)
+    (tail :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hunfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive (n + 1) payload) suffix)
+        (applyLOArguments
+          (app (app handoffTail tail) pending)
+          (outerSeed :: outerPredecessor :: suffix)) := by
+    exact hunfold
+  have hs' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app handoffTail tail) pending)
+          (outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments
+          (app (app frame seed) (app (app B step) seed))
+          (tail :: pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    exact hs
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame seed) (app (app B step) seed))
+          (tail :: pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive (n + 1) seed) relaySuffix) := by
+    exact hactivate
+  have hunroll := archiveActive_archived_seed_counter_unroll_lo_exact n
+    relaySuffix
+  have htotal := loStepsExact_trans hunfold'
+    (loStepsExact_trans hs' (loStepsExact_trans hactivate' hunroll))
+  simpa [relaySuffix, updatedSeed, updatedPredecessor,
+    updatedOuterPredecessor, applyLOArguments, List.cons_append,
+    List.append_assoc, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_zero_seed_tail_counter_reentry_lo_exact
+
 /-- The count-one payload decrement is eleven exact selected contractions:
 five zero-iterator steps, two positive-iterator steps, three dispatcher
 steps, and one frame activation. All generated records and caller arguments
@@ -14954,6 +15181,54 @@ theorem archiveInvoke_positive_update_suffix_lo (k n : Nat)
   rw [applyLOArguments_append] at hactivate
   exact loSteps_trans hdispatch hactivate
 
+/-- Exact-length form of the positive archived update. Dispatch and frame
+activation take five contractions total and preserve the copied callback. -/
+theorem archiveInvoke_positive_update_suffix_lo_exact (k n : Nat)
+    (suffix : List Tpl) :
+    LOStepsExact 5
+      (applyLOArguments (archiveInvoke (k + 1) (archiveFrame n)) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))))
+        ([app (archiveSeed (k + 1) (archiveFrame n))
+          (app (app (tower k) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n)))] ++ suffix)) := by
+  have hframeStep := archiveInvoke_frame_lo (k + 1) (archiveFrame n)
+  have hframeArgs :
+      3 ≤ (spineArgs (archiveInvoke (k + 1) (archiveFrame n))).length := by
+    simp [archiveInvoke, archiveFrame, spineArgs]
+  have hframe :=
+    loStep_lift_over_argument_suffix hframeStep hframeArgs suffix
+  have hframeExact :=
+    LOStepsExact.next hframe (LOStepsExact.refl _)
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact k
+    (archiveFrame n) (archiveSeed (k + 1) (archiveFrame n)) suffix
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments
+          (app (app (tower (k + 1)) (app s (archiveFrame n)))
+            (archiveSeed (k + 1) (archiveFrame n))) suffix)
+        (applyLOArguments (archivePositiveResidual k (archiveFrame n)) suffix) := by
+    simpa [archivePositiveResidual, archiveSeed, archiveFrame,
+      applyLOArguments, tower, A, B] using hdispatch
+  have hactivate := archivePositive_continuation_activate_lo k n
+  have hactivateArgs :
+      3 ≤ (spineArgs (archivePositiveResidual k (archiveFrame n))).length := by
+    simp [archivePositiveResidual, archiveFrame, archiveSeed, spineArgs]
+  have hactivate' :=
+    loStep_lift_over_argument_suffix hactivate hactivateArgs suffix
+  have hactivateExact :=
+    LOStepsExact.next hactivate' (LOStepsExact.refl _)
+  have htotal := loStepsExact_trans hframeExact
+    (loStepsExact_trans hdispatch' hactivateExact)
+  simpa [archiveInvoke, archiveFrame, archiveSeed,
+    archivePositiveResidual, archiveActive, applyLOArguments,
+    List.cons_append, List.append_assoc, tower, A, B,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveInvoke_positive_update_suffix_lo_exact
+
 /-- Zero archive data takes the callback branch, opens the same active
 continuation, and retains both callback registers before every caller suffix.
 Together with `archiveInvoke_positive_update_suffix_lo`, this is a genuine
@@ -15163,6 +15438,316 @@ theorem archiveInvoke_positive_seed_handoff_suffix_lo (n : Nat)
       archiveActivePayloadZeroCallPrefix, archivePayload, seed,
       archiveInvokePositiveUpdatePayload, archiveInvokePositiveUpdateCallback,
       List.append_assoc] using hhandoff)
+
+/-- Exact 18-contraction form of the positive branch's unit-counter handoff:
+five update steps, six payload-decrement steps, and seven zero-unfold steps.
+The selected seed, callback, emitted records, and caller suffix are retained. -/
+theorem archiveInvoke_positive_seed_handoff_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let seed := archiveSeed 2 (archiveFrame (n + 1))
+    LOStepsExact 18
+      (applyLOArguments (archiveInvoke 2 (archiveFrame (n + 1))) suffix)
+      (applyLOArguments (archiveActivePayloadZeroCall n seed)
+        (archiveActivePayloadZeroCallPrefix n seed ++
+          archivePositivePayloadHistory n 0 seed ++
+          archiveInvokePositiveUpdateCallback 1 n :: suffix)) := by
+  dsimp only
+  let seed := archiveSeed 2 (archiveFrame (n + 1))
+  let callback := archiveInvokePositiveUpdateCallback 1 n
+  let predecessor := archivePayload 1 (n + 1) seed
+  let zeroPayload := archivePayload 0 (n + 1) seed
+  let outerSeed := app (tower (n + 2)) zeroPayload
+  let outerPredecessor := app (app (tower n) zeroPayload) outerSeed
+  let counterHistory := archivePositivePayloadHistory n 0 seed
+  have hbranch := archiveInvoke_positive_update_suffix_lo_exact 1
+    (n + 1) suffix
+  have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+    n 0 seed (callback :: suffix)
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    n (n + 1) seed (counterHistory ++ callback :: suffix)
+  have hbranch' :
+      LOStepsExact 5
+        (applyLOArguments (archiveInvoke 2 (archiveFrame (n + 1))) suffix)
+        (applyLOArguments (archiveActive (n + 1) predecessor)
+          (callback :: suffix)) := by
+    simpa [seed, predecessor, callback, archiveInvokePositiveUpdatePayload,
+      archivePayload, archiveSeed, archiveFrame, archiveActive,
+      archiveInvokePositiveUpdateCallback, tower, A, B,
+      applyLOArguments] using hbranch
+  have hdecrement' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive (n + 1) predecessor)
+          (callback :: suffix))
+        (applyLOArguments (archiveActive (n + 1) zeroPayload)
+          (counterHistory ++ callback :: suffix)) := by
+    simpa [seed, predecessor, zeroPayload, callback, counterHistory,
+      archivePayload, archiveActive, archivePositivePayloadHistory,
+      List.append_assoc] using hdecrement
+  have hunfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive (n + 1) zeroPayload)
+          (counterHistory ++ callback :: suffix))
+        (applyLOArguments (archiveActivePayloadZeroCall n seed)
+          (outerSeed :: outerPredecessor :: counterHistory ++
+            callback :: suffix)) := by
+    simpa [seed, zeroPayload, outerSeed, outerPredecessor,
+      archiveActivePayloadZeroCall, archivePayload, archiveFrame,
+      archiveActive, List.append_assoc] using hunfold
+  have htotal := loStepsExact_trans hbranch'
+    (loStepsExact_trans hdecrement' hunfold')
+  simpa [archiveActivePayloadZeroCallPrefix, seed, outerSeed,
+    outerPredecessor, counterHistory, List.append_assoc,
+    List.cons_append, applyLOArguments, Nat.reduceAdd] using htotal
+
+#print axioms archiveInvoke_positive_seed_handoff_lo_exact
+
+/-- The positive seed-call residual normalizes in exactly four selected
+contractions to the same active payload-counter grammar. The seed is retained
+as the new counter's arbitrary seed, and the pending callback plus caller
+suffix remain after the emitted predecessor record. -/
+theorem archiveInvoke_positive_seed_active_normalize_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let seed := archiveSeed 2 frame
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let pending := app (app step seed) tail
+    let predecessor := archivePayload 2 (n + 1) tail
+    LOStepsExact 4
+      (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+      (applyLOArguments (archiveActive (n + 1) predecessor)
+        (app tail predecessor :: pending :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 (n + 1) tail
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 2
+    frame tail (pending :: suffix)
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (pending :: suffix)) := by
+    simpa [archiveActivePayloadZeroCall, archiveSeed, archivePayload,
+      frame, seed, step, tail, predecessor, pending, tower, B,
+      applyLOArguments, List.append_assoc] using hdispatch
+  have hactivate := archiveFrame_activate_suffix_lo_exact (n + 1)
+    predecessor (app tail predecessor) (pending :: suffix)
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (pending :: suffix))
+        (applyLOArguments (archiveActive (n + 1) predecessor)
+          (app tail predecessor :: pending :: suffix)) := by
+    simpa [frame, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append] using hactivate
+  simpa [frame] using loStepsExact_trans hdispatch' hactivate'
+
+#print axioms archiveInvoke_positive_seed_active_normalize_lo_exact
+
+/-- After the positive seed call enters counter mode, two exact six-step
+decrements take its count from two to zero. This composes with the four-step
+normalization while carrying both the original callback and any caller
+suffix. -/
+theorem archiveInvoke_positive_seed_counter_round_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let seed := archiveSeed 2 frame
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let pending := app (app step seed) tail
+    let predecessor := archivePayload 2 (n + 1) tail
+    LOStepsExact 16
+      (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+      (applyLOArguments (archiveActive (n + 1)
+        (archivePayload 0 (n + 1) tail))
+        (archivePositivePayloadHistory n 0 tail ++
+          archivePositivePayloadHistory n 1 tail ++
+          app tail predecessor :: pending :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 (n + 1) tail
+  let retained := app tail predecessor :: pending :: suffix
+  let firstHistory := archivePositivePayloadHistory n 1 tail
+  let secondHistory := archivePositivePayloadHistory n 0 tail
+  have hnormalize := archiveInvoke_positive_seed_active_normalize_lo_exact n suffix
+  have hdecrementOne := archiveActive_positive_payload_decrement_lo_exact
+    n 1 tail retained
+  have hdecrementTwo := archiveActive_positive_payload_decrement_lo_exact
+    n 0 tail (firstHistory ++ retained)
+  have hdecrementOne' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive (n + 1) predecessor) retained)
+        (applyLOArguments
+          (archiveActive (n + 1) (archivePayload 1 (n + 1) tail))
+          (firstHistory ++ retained)) := by
+    simpa [predecessor, retained, firstHistory, archivePayload,
+      archiveActive, archivePositivePayloadHistory] using hdecrementOne
+  have hdecrementTwo' :
+      LOStepsExact 6
+        (applyLOArguments
+          (archiveActive (n + 1) (archivePayload 1 (n + 1) tail))
+          (firstHistory ++ retained))
+        (applyLOArguments
+          (archiveActive (n + 1) (archivePayload 0 (n + 1) tail))
+          (secondHistory ++ firstHistory ++ retained)) := by
+    simpa [retained, firstHistory, secondHistory, archivePayload,
+      archiveActive, archivePositivePayloadHistory] using hdecrementTwo
+  have hnormalize' :
+      LOStepsExact 4
+        (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+        (applyLOArguments (archiveActive (n + 1) predecessor) retained) := by
+    simpa [frame, seed, step, tail, pending, predecessor, retained,
+      archivePositivePayloadHistory] using hnormalize
+  have htotal := loStepsExact_trans hnormalize'
+    (loStepsExact_trans hdecrementOne' hdecrementTwo')
+  simpa [retained, firstHistory, secondHistory, applyLOArguments,
+    List.append_assoc, Nat.reduceAdd] using htotal
+
+#print axioms archiveInvoke_positive_seed_counter_round_lo_exact
+
+def archiveInvokePositiveSeedCounterHistory (n : Nat) : List Tpl :=
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 (n + 1) tail
+  archivePositivePayloadHistory n 0 tail ++
+    archivePositivePayloadHistory n 1 tail ++
+    [app tail predecessor, pending]
+
+def archiveInvokePositiveSeedResetHistory (n : Nat) : List Tpl :=
+  let frame := archiveFrame (n + 1)
+  let step := app s frame
+  let seed := archiveSeed 2 frame
+  let handoffTail := towerZeroIteratorTail step seed
+  let payload := archivePayload 0 (n + 1) handoffTail
+  let outerSeed := app (tower (n + 2)) payload
+  let outerPredecessor := app (app (tower n) payload) outerSeed
+  let tail := towerZeroIteratorTail step handoffTail
+  let pending := app (app step handoffTail) tail
+  let updatedSeed := app (tower (n + 2)) seed
+  let updatedPredecessor := archivePayload 2 (n + 1) updatedSeed
+  let updatedOuterPredecessor := app (app (tower n) seed) updatedSeed
+  [app updatedSeed updatedPredecessor, updatedOuterPredecessor,
+    app (app B step) seed, tail, pending, outerSeed, outerPredecessor]
+
+/-- One fully factored positive seed-call cycle takes 31 exact contractions
+from the call residual to the next active count-two payload. It normalizes in
+four steps, decrements twice in twelve, and takes the specialized seed-tail
+reset in fifteen. The update appends all generated records before any caller
+suffix. -/
+theorem archiveInvoke_positive_seed_next_counter_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let seed := archiveSeed 2 frame
+    let updatedSeed := app (tower (n + 2)) seed
+    LOStepsExact 31
+      (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+      (applyLOArguments
+        (archiveActive (n + 1)
+          (archivePayload 2 (n + 1) updatedSeed))
+        (archiveInvokePositiveSeedResetHistory n ++
+          archiveInvokePositiveSeedCounterHistory n ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let handoffTail :=
+    towerZeroIteratorTail (app s frame) seed
+  let updatedSeed := app (tower (n + 2)) seed
+  have hcountdown := archiveInvoke_positive_seed_counter_round_lo_exact n suffix
+  have hreset := archiveActive_zero_seed_tail_counter_reentry_lo_exact n
+    (archiveInvokePositiveSeedCounterHistory n ++ suffix)
+  have hcountdown' :
+      LOStepsExact 16
+        (applyLOArguments (archiveActivePayloadZeroCall n seed) suffix)
+        (applyLOArguments
+          (archiveActive (n + 1)
+            (archivePayload 0 (n + 1) handoffTail))
+          (archiveInvokePositiveSeedCounterHistory n ++ suffix)) := by
+    simpa [frame, seed, handoffTail, archiveInvokePositiveSeedCounterHistory,
+      archivePayload, archivePositivePayloadHistory, List.append_assoc] using
+        hcountdown
+  have hreset' :
+      LOStepsExact 15
+        (applyLOArguments
+          (archiveActive (n + 1)
+            (archivePayload 0 (n + 1) handoffTail))
+          (archiveInvokePositiveSeedCounterHistory n ++ suffix))
+        (applyLOArguments
+          (archiveActive (n + 1)
+            (archivePayload 2 (n + 1) updatedSeed))
+          (archiveInvokePositiveSeedResetHistory n ++
+            archiveInvokePositiveSeedCounterHistory n ++ suffix)) := by
+    simpa [frame, seed, handoffTail, updatedSeed,
+      archiveInvokePositiveSeedCounterHistory,
+      archiveInvokePositiveSeedResetHistory, archivePayload,
+      archivePositivePayloadHistory, List.append_assoc] using hreset
+  simpa [Nat.reduceAdd] using loStepsExact_trans hcountdown' hreset'
+
+#print axioms archiveInvoke_positive_seed_next_counter_lo_exact
+
+/-- From the same positive index-two invocation, the exact 18-step seed
+handoff followed by one 31-step counter/reset cycle reaches the next active
+count-two counter in 49 contractions. The complete generated history remains
+before the caller suffix. -/
+theorem archiveInvoke_positive_next_counter_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let seed := archiveSeed 2 frame
+    let updatedSeed := app (tower (n + 2)) seed
+    let handoffHistory := archiveActivePayloadZeroCallPrefix n seed ++
+      archivePositivePayloadHistory n 0 seed ++
+      archiveInvokePositiveUpdateCallback 1 n :: suffix
+    LOStepsExact 49
+      (applyLOArguments (archiveInvoke 2 frame) suffix)
+      (applyLOArguments
+        (archiveActive (n + 1)
+          (archivePayload 2 (n + 1) updatedSeed))
+        (archiveInvokePositiveSeedResetHistory n ++
+          archiveInvokePositiveSeedCounterHistory n ++ handoffHistory)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let seed := archiveSeed 2 frame
+  let updatedSeed := app (tower (n + 2)) seed
+  let handoffHistory := archiveActivePayloadZeroCallPrefix n seed ++
+    archivePositivePayloadHistory n 0 seed ++
+    archiveInvokePositiveUpdateCallback 1 n :: suffix
+  have hhandoff := archiveInvoke_positive_seed_handoff_lo_exact n suffix
+  have hcycle := archiveInvoke_positive_seed_next_counter_lo_exact n
+    handoffHistory
+  have hhandoff' :
+      LOStepsExact 18
+        (applyLOArguments (archiveInvoke 2 frame) suffix)
+        (applyLOArguments (archiveActivePayloadZeroCall n seed) handoffHistory) := by
+    simpa [frame, seed, handoffHistory, archiveActivePayloadZeroCallPrefix,
+      archivePositivePayloadHistory, archiveInvokePositiveUpdateCallback,
+      archivePayload, archiveSeed, archiveFrame, List.append_assoc] using hhandoff
+  have hcycle' :
+      LOStepsExact 31
+        (applyLOArguments (archiveActivePayloadZeroCall n seed) handoffHistory)
+        (applyLOArguments
+          (archiveActive (n + 1)
+            (archivePayload 2 (n + 1) updatedSeed))
+          (archiveInvokePositiveSeedResetHistory n ++
+            archiveInvokePositiveSeedCounterHistory n ++ handoffHistory)) := by
+    simpa [frame, seed, updatedSeed, handoffHistory, archivePayload,
+      archiveSeed, archiveFrame, archiveActive, List.append_assoc] using hcycle
+  have htotal := loStepsExact_trans hhandoff' hcycle'
+  simpa [frame, seed, updatedSeed, handoffHistory,
+    List.append_assoc, Nat.reduceAdd] using htotal
+
+#print axioms archiveInvoke_positive_next_counter_lo_exact
 
 /-- The zero selector starts directly at a zero payload counter and hands
 control to its callback seed. Its two selected data arguments and any caller

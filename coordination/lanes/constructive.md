@@ -395,3 +395,35 @@
   formal result. Next derive the positive `+4` normalization with generic
   suffixes, compose two proved decrements, then characterize the zero route's
   arity-three intermediate exactly before claiming a shared cycle.
+
+## Positive seed counter cycle — 2026-12-07
+
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0 on the current
+  source. Added suffix-preserving exact LO theorems for archived-seed unroll
+  (6 steps), positive payload decrement (6), positive zero-payload unfold (7),
+  zero-seed-tail reentry (15), positive seed-call normalization (4), one full
+  seed counter round (16), and the next counter cycle (31). Composing the
+  already-proved 18-step positive handoff with that 31-step cycle yields
+  `archiveInvoke_positive_next_counter_lo_exact`: 49 contractions from the
+  positive index-two invocation to the next active count-two counter. Generated
+  history stays ahead of an arbitrary caller suffix. The new theorem audits
+  show only `[propext, Quot.sound]`; the fresh full log has no compile errors or
+  forbidden axioms.
+- Extended the focused Rust scan to check up to 64 contractions after the
+  positive handoff. It read back count/frame `(2,2)`, `(1,2)`, `(0,2)` at
+  `+4`, `+10`, `+16`, with seed 79 leaves, then `(2,2)` with seed 44 at `+31`.
+  The next sampled `(2,2)` candidate at `+56` has seed 90 leaves. An attempted
+  simple repeated-`tower 3` seed formula did not match and was removed; the
+  exact second reset encoding remains unknown. Caller markers survived. This
+  supports the first uniform cycle but is not evidence of a recurrent loop.
+- Literature check: Vatan, “On Universality of the S Combinator,”
+  [arXiv:2210.12893](https://arxiv.org/abs/2210.12893), gives an obstruction
+  to ordinary `CL(S)` identity-like/K expressibility. It does not contradict
+  this finite, instrumented selected-path macro, and it reinforces that no
+  S-only universal compiler claim follows here. B06 still lacks a proved
+  repeatable instruction grammar, arbitrary-call composition, recursive-call
+  semantics, and halting reflection.
+- Next: derive the exact `+56` seed formula or show why the candidate parse is
+  misleading, then prove or reject a uniform reset/counter transition for
+  successive cycles. Keep the zero-route arity-three intermediate as an
+  unresolved, separately bounded readback.
