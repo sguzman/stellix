@@ -285,3 +285,28 @@ unused `frontier_side` at
 `symbolic.rs:2479`). The stage growth does not prove that the union B is
 nonregular; regular languages can be increasing unions whose stages never
 stabilize.
+
+## F3 unary-wrapper context probe
+
+The offline example `search/examples/b10_f3_unary_context_probe.rs` tests the
+one-hole family `S^n(F3)` for `1 ≤ n ≤ 12`. For each term and each of the exact
+G₀, G₁, and G₂ algebras, it computes the full state set of every pure one-hole
+context by finite saturation: start at the candidate state and close under
+application on either side by every pure-S-realizable state. This covers
+arbitrary context depth, rather than a bounded list of trees. In all 36
+stage/family cases the context state set is the singleton `{3}`, a rejecting
+state; thus no pure context of these candidates is in G₀, G₁, or G₂.
+
+This is only a three-stage exclusion. The exact G₂ contextual step relation
+has accepting successors from source state 3 (states 59, 70, 98, 134, 135), so
+the abstract relation does not exclude G₃. It does not show that any such
+successor is realized by a context of `S^n(F3)`, and it proves no exclusion
+from B. Next refine the product with the F3 recurrence core to preserve
+candidate provenance through contextual contractions; determine whether this
+family reaches G₃ or yields a stronger exact obstruction. Replay command:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_f3_unary_context_probe
+```
