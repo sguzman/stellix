@@ -348,7 +348,11 @@ component `(3,3)`. No G₂-accepting term, protected product state, or normal fo
 appeared through that depth. The existing head-protection checker returned
 `Unknown` for both first reducts at a 64-step/100,000-leaf budget. These are
 bounded checks and do not establish arbitrary-depth exclusion or membership
-in B.
+in B. The published strong-normalization decision procedure returns
+`false` on the witness's pure-S erasure, so the existing exact closure routine
+returns `ErasureDiverges` rather than a complete symbolic descendant set.
+Nonnormalization of the erasure alone does not establish nonnormalization of
+every symbolic path or exclude finite reachability to G.
 
 Thus every pure context of `S^n(F3)` is excluded from G₃: the exact G₂ context
 closure rejects its source and has no one-step G₂ target, uniformly for

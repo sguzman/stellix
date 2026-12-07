@@ -1,5 +1,6 @@
 use lemora_pure_s::symbolic::{
-    f3_recurrence_algebra, node, HeadShieldProtection, SymbolicAlgebra, Template,
+    explore_normalization, f3_recurrence_algebra, node, normalizes, CertifiedClosure,
+    HeadShieldProtection, SymbolicAlgebra, Template,
 };
 use lemora_pure_s::Automaton;
 use std::collections::{HashMap, HashSet};
@@ -403,6 +404,33 @@ fn main() {
                 .map(|term| shield.head_predecessor(term, 64, 100_000))
                 .collect();
             println!("n=2 first_reduct_head_certificates={head_certificates:?}");
+            let erasure_sn = normalizes(&unresolved_term.erase());
+            let complete_closure = explore_normalization(&unresolved_term, 20_000, 10_000)
+                .expect("normalization-certified closure replay");
+            match complete_closure {
+                CertifiedClosure::Complete(terms) => {
+                    let g2_accepting: Vec<_> = terms
+                        .iter()
+                        .filter_map(|term| {
+                            let q = g2.eval(term).expect("closure term evaluates in G2");
+                            g2.algebra.accept[q].then_some(q)
+                        })
+                        .collect();
+                    println!(
+                        "n=2 unresolved_erasure_SN={erasure_sn} complete_closure_terms={} G2_accepting_descendants={g2_accepting:?}",
+                        terms.len()
+                    );
+                }
+                CertifiedClosure::Unsafe(term) => println!(
+                    "n=2 unresolved_erasure_SN={erasure_sn} closure_status=unsafe witness={term:?}"
+                ),
+                CertifiedClosure::ErasureDiverges => println!(
+                    "n=2 unresolved_erasure_SN={erasure_sn} closure_status=erasure_diverges"
+                ),
+                CertifiedClosure::Budget => println!(
+                    "n=2 unresolved_erasure_SN={erasure_sn} closure_status=budget"
+                ),
+            }
             let mut frontier = HashSet::from([unresolved_term.clone()]);
             for depth in 0..=32 {
                 let mut pending = HashSet::new();
