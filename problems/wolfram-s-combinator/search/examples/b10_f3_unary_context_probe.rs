@@ -432,7 +432,7 @@ fn main() {
                 ),
             }
             let mut frontier = HashSet::from([unresolved_term.clone()]);
-            for depth in 0..=64 {
+            for depth in 0..=128 {
                 let mut pending = HashSet::new();
                 let mut g2_witness = None;
                 let mut protected = 0;
