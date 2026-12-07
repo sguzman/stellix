@@ -1988,3 +1988,40 @@ finite, instrumented, selected-path macro, so it makes no ordinary S-only
 universality claim. The B06 compiler target still needs a repeatable shared
 instruction grammar, composition for arbitrary calls, recursive-call
 semantics, and halting reflection.
+
+## Two-phase positive seed orbit probe — 2026-12-07
+
+The focused Rust scan now runs 300 contractions after the positive seed-call
+residual. Let `base = archiveSeed 2 frame2`, let `A_k` be `tower 3` applied
+`k+1` times to `base`, and let `B_k = (step (B step)) A_k`, with `step = S
+frame2`. Structural Rust assertions identify active count-two endpoints
+`A_0, B_0, A_1, B_1, A_2, B_2, A_3, B_3, A_4` at offsets
+`31, 56, 85, 112, 143, 172, 205, 236, 271`. Between endpoints, the payload
+count reads one and zero six and twelve contractions after each count-two
+state. The sampled phase delays are `25+2k` from `A_k` to `B_k` and `29+2k`
+from `B_k` to `A_(k+1)`, for `k=0..3`.
+
+These are bounded exact-term readbacks under the pinned Rust leftmost-outermost
+reducer, with both caller markers retained. The maximum sampled positive state
+has 25,850 leaves and the 250,000-leaf guard did not trigger. Arity-three
+intermediates appear at offsets 77, 133, 193, and 257; offset 81 has no active
+prefix parse. This corrects the earlier mistaken interpretation of the +56
+candidate as a simple reset. The two-phase pattern is a stronger target, not a
+Lean recurrence proof. Next prove the two exact suffix-preserving phase macros
+and their history blocks, then establish or refute induction in `k`. Even a
+proved orbit would remain short of the B06 compiler fragment and halting
+reflection.
+
+
+The Rust probe now also asserts the complete count-two/count-one/count-zero
+sequence at every sampled A/B endpoint through offset +283; the focused replay
+passed with both caller markers retained. The first A0-to-B0 composition is
+now in Lean source, combining two six-step decrements with the proved 13-step
+nested-seed return. Its first history item was corrected to `tail` applied to
+the returned payload. The fresh Lean check remains queued behind the shared
+cache lock, so this composition is pending compilation and axiom audit. Next
+derive the distinct B0-to-A1 phase and exact history block. Do not claim an
+indexed orbit until both base phases and their induction are proved.
+
+
+The corrected A0-to-B0 composition has now passed a fresh B06 Lean module check and audits to `[propext, Quot.sound]`. The final focused Rust run also asserts the observed B0-to-A1 route: count-zero B0 at +68, a non-mode active-index-two intermediate at +77, no active-prefix parse at +81, then A1 at +85. The 17-step return after the two counter decrements remains bounded evidence; its Lean history-preserving macro is the next target.

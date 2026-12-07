@@ -1,0 +1,79 @@
+B06 two-phase positive seed orbit — 2026-12-07
+
+Setup and verification
+======================
+Worktree: stellix-constructive, branch agent/constructive.
+Checkpoint before this probe: 4d84258b1cc480446706dec576fea382f4f0ab72.
+
+Fresh lane bootstrap:
+  bash scripts/agent-bootstrap.sh constructive
+Result: exit 0. Mathlib smoke passed. Rust library tests: 114 passed,
+0 failed, 12 ignored. Receipt: .stellix/bootstrap/constructive.receipt
+(local and ignored).
+
+Lean command:
+  bash scripts/check-lean.sh A01Selector B06ArchiveDispatch
+Result: exit 0. This rechecks the current A01 and B06 modules; it is not a
+replay of all inherited proofs.
+
+Focused Rust command:
+  nix develop .#search -c cargo run --offline --release --locked \
+    --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+    --example b06_archive_dispatch -- --archive-conditional-update-only
+Result: exit 0. Two existing warnings remain in symbolic.rs (unused `n` and
+dead `frontier_side`). The bounded positive scan ran 300 contractions after
+the positive seed-call residual, did not hit its 250,000-leaf guard, and kept
+both caller markers. The maximum positive state was 25,850 leaves.
+
+Readback grammar
+================
+At frame2, set `base = archiveSeed 2 frame2`, `step = S frame2`,
+`A_k = (tower 3)^(k+1) base`, and `B_k = step (B step) A_k`.
+The reducer reaches the following structurally asserted active count-two
+payload seeds at offsets measured from the seed-call residual:
+
+  k      A_k offset      B_k offset      A_(k+1) offset
+  0      31              56              85
+  1      85              112             143
+  2      143             172             205
+  3      205             236             271
+
+The count-one and count-zero payloads occur exactly six and twelve steps after
+each asserted count-two A/B endpoint through the sampled range. The observed
+phase delays are `A_k -> B_k = 25+2k` and `B_k -> A_(k+1) = 29+2k`, for
+`k=0..3`. The repeated seed formula and offsets are bounded reducer evidence,
+not an unbounded result.
+
+Negative/boundary readbacks
+===========================
+The earlier +56 state is `B_0`, not `A_1`; a Rust assertion now records its
+exact `step (B step) A_0` seed. At +77 the root parses as active index two but
+its payload does not match the current archive-counter mode. At +81 no active
+prefix is decoded. Arity-three intermediates occur at +77, +133, +193, and
++257. These are grammar-search facts for this one trace, not impossibility
+claims.
+
+Formal status and next step
+===========================
+The previously proved 49-step theorem reaches the first active count-two
+counter after the branch-selected handoff. No Lean theorem yet proves the
+indexed A/B phase delays, seed transition, or history recurrence. Formalize
+the two phases with arbitrary caller suffixes and exact emitted-history lists;
+prove their base cases, then seek induction over k or retain the first exact
+counterexample to closure. A proved two-phase orbit would still not supply the
+required arbitrary-fragment compiler, recursive-call semantics, or halting
+reflection.
+
+
+Verification follow-up — 2026-12-07
+=====================================
+The Rust replay was rerun after adding assertions for each count-two, count-one, and count-zero A/B endpoint through +283. It exited 0, confirmed the expected indexed count and seed-leaf readbacks, and retained both caller markers. This remains bounded reducer evidence.
+
+The Lean source now contains an A0-to-B0 composition from two six-step decrements and the 13-step nested-seed reentry. Its output history was corrected to begin with `tail` applied to the returned payload, matching the reset lemma. Fresh compilation is pending behind the shared Lean cache lock; do not treat the composition as verified yet. Next derive the distinct B0-to-A1 phase and exact history block before seeking induction over k. The full B06 application/duplication/composition/branch/recursive-call and halting-reflection criterion remains open.
+
+
+Verification update — 2026-12-07
+=================================
+The fresh queued `bash scripts/check-lean.sh B06ArchiveDispatch` completed successfully after the history correction. `archiveActive_positive_seed_A0_to_B0_lo_exact` audits to `[propext, Quot.sound]`; the log reports no `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+
+The focused Rust replay passed again with explicit B0-to-A1 endpoint assertions. It reads B0 as count zero at +68, with the exact B0 seed; +77 has active index two but no payload-mode parse; +81 has no active prefix; +85 reads A1 with the expected seed. This localizes the second phase as a 17-step zero-state return after the 12-step counter descent, but no Lean macro yet proves that path. The next proof target is the exact B0-to-A1 return and history block. The indexed A/B recurrence and B06 compiler criterion remain open.

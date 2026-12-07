@@ -16000,4 +16000,176 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms terminalSnapshot_spineArgs
 #print axioms terminalSnapshot_spineArgs_succ
 
+/-- A second seed family returns from a zero payload in thirteen exact LO
+steps. It is the direct `tower 3` wrapper around the archived level-two seed;
+the resulting payload counter carries the zero-iterator tail as its seed. -/
+theorem archiveActive_zero_nested_archive_seed_reentry_lo_exact
+    (n : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let base := archiveSeed 2 frame
+    let seed := app (tower 3) base
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let pending := app (app step seed) tail
+    let payload := archivePayload 0 (n + 1) seed
+    let outerSeed := app (tower (n + 2)) payload
+    let outerPredecessor := app (app (tower n) payload) outerSeed
+    let predecessor := archivePayload 2 (n + 1) tail
+    let iteratorRecord := app (app (tower 2) base) tail
+    LOStepsExact 13
+      (applyLOArguments (archiveActive (n + 1) payload) suffix)
+      (applyLOArguments (archiveActive (n + 1) predecessor)
+        (app tail predecessor :: iteratorRecord :: pending ::
+          outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let base := archiveSeed 2 frame
+  let seed := app (tower 3) base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let payload := archivePayload 0 (n + 1) seed
+  let outerSeed := app (tower (n + 2)) payload
+  let outerPredecessor := app (app (tower n) payload) outerSeed
+  let predecessor := archivePayload 2 (n + 1) tail
+  let iteratorRecord := app (app (tower 2) base) tail
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    n (n + 1) seed suffix
+  have hiterate := archiveTower_positive_iterator_suffix_lo_exact 2 base tail
+    (pending :: outerSeed :: outerPredecessor :: suffix)
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 2
+    frame tail (iteratorRecord :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hactivate := archiveFrame_activate_suffix_lo_exact (n + 1)
+    predecessor (app tail predecessor)
+    (iteratorRecord :: pending :: outerSeed :: outerPredecessor :: suffix)
+  have hunfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive (n + 1) payload) suffix)
+        (applyLOArguments
+          (app (app seed tail) pending)
+          (outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [payload, seed, step, tail, pending, outerSeed,
+      outerPredecessor, archiveActive, archivePayload,
+      towerZeroIteratorTail, applyLOArguments, List.cons_append,
+      List.append_assoc] using hunfold
+  have hiterate' :
+      LOStepsExact 2
+        (applyLOArguments (app seed tail)
+          (pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments
+          (app (app base tail) iteratorRecord)
+          (pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [seed, base, iteratorRecord, tower, B, applyLOArguments] using hiterate
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app base tail)
+          (iteratorRecord :: pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (iteratorRecord :: pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [frame, base, predecessor, iteratorRecord, archiveSeed,
+      archivePayload, archiveFrame, tower, B,
+      applyLOArguments] using hdispatch
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (iteratorRecord :: pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive (n + 1) predecessor)
+          (app tail predecessor :: iteratorRecord :: pending ::
+            outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [frame, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append] using hactivate
+  have htotal := loStepsExact_trans hunfold'
+    (loStepsExact_trans hiterate'
+      (loStepsExact_trans hdispatch' hactivate'))
+  simpa [frame, base, seed, step, tail, pending, payload, outerSeed,
+    outerPredecessor, predecessor, iteratorRecord, List.cons_append,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_zero_nested_archive_seed_reentry_lo_exact
+
+/-- Starting at the first observed positive active counter seed, two exact
+six-step decrements reach zero and the thirteen-step nested-seed return lands
+back in counter mode. The complete generated history remains before any
+caller suffix. -/
+theorem archiveActive_positive_seed_A0_to_B0_lo_exact
+    (n : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame (n + 1)
+    let base := archiveSeed 2 frame
+    let seed := app (tower 3) base
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let payload := archivePayload 2 (n + 1) seed
+    let zeroPayload := archivePayload 0 (n + 1) seed
+    let outerSeed := app (tower (n + 2)) zeroPayload
+    let outerPredecessor := app (app (tower n) zeroPayload) outerSeed
+    let pending := app (app step seed) tail
+    let iteratorRecord := app (app (tower 2) base) tail
+    LOStepsExact 25
+      (applyLOArguments (archiveActive (n + 1) payload) suffix)
+      (applyLOArguments (archiveActive (n + 1)
+        (archivePayload 2 (n + 1) tail))
+        (app tail (archivePayload 2 (n + 1) tail) :: iteratorRecord ::
+          pending :: outerSeed :: outerPredecessor ::
+          archivePositivePayloadHistory n 0 seed ++
+          archivePositivePayloadHistory n 1 seed ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame (n + 1)
+  let base := archiveSeed 2 frame
+  let seed := app (tower 3) base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let payload := archivePayload 2 (n + 1) seed
+  let zeroPayload := archivePayload 0 (n + 1) seed
+  let outerSeed := app (tower (n + 2)) zeroPayload
+  let outerPredecessor := app (app (tower n) zeroPayload) outerSeed
+  let pending := app (app step seed) tail
+  let iteratorRecord := app (app (tower 2) base) tail
+  let middlePayload := archivePayload 1 (n + 1) seed
+  let firstHistory := archivePositivePayloadHistory n 1 seed
+  let secondHistory := archivePositivePayloadHistory n 0 seed
+  have hfirst := archiveActive_positive_payload_decrement_lo_exact
+    n 1 seed suffix
+  have hsecond := archiveActive_positive_payload_decrement_lo_exact
+    n 0 seed (firstHistory ++ suffix)
+  have hreset := archiveActive_zero_nested_archive_seed_reentry_lo_exact
+    n (secondHistory ++ firstHistory ++ suffix)
+  have hfirst' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive (n + 1) payload) suffix)
+        (applyLOArguments (archiveActive (n + 1) middlePayload)
+          (firstHistory ++ suffix)) := by
+    simpa [payload, middlePayload, seed, archivePayload, archiveActive,
+      firstHistory, archivePositivePayloadHistory] using hfirst
+  have hsecond' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive (n + 1) middlePayload)
+          (firstHistory ++ suffix))
+        (applyLOArguments (archiveActive (n + 1) zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [middlePayload, zeroPayload, seed, archivePayload, archiveActive,
+      firstHistory, secondHistory, archivePositivePayloadHistory] using hsecond
+  have hreset' :
+      LOStepsExact 13
+        (applyLOArguments (archiveActive (n + 1) zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix))
+        (applyLOArguments
+          (archiveActive (n + 1) (archivePayload 2 (n + 1) tail))
+          (app tail (archivePayload 2 (n + 1) tail) :: iteratorRecord ::
+            pending :: outerSeed ::
+            outerPredecessor :: secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [frame, base, seed, step, tail, pending, payload, zeroPayload,
+      outerSeed, outerPredecessor, iteratorRecord, secondHistory,
+      firstHistory, archivePayload, archivePositivePayloadHistory,
+      archiveActive, List.append_assoc, List.cons_append] using hreset
+  have htotal := loStepsExact_trans hfirst'
+    (loStepsExact_trans hsecond' hreset')
+  simpa [frame, base, seed, step, tail, payload, zeroPayload, outerSeed,
+    outerPredecessor, pending, iteratorRecord, firstHistory, secondHistory,
+    archivePositivePayloadHistory, List.append_assoc, List.cons_append,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_positive_seed_A0_to_B0_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

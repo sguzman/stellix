@@ -427,3 +427,47 @@
   misleading, then prove or reject a uniform reset/counter transition for
   successive cycles. Keep the zero-route arity-three intermediate as an
   unresolved, separately bounded readback.
+
+## Two-phase positive seed orbit — 2026-12-07
+
+- Re-ran the lane bootstrap in this worktree: Mathlib smoke passed and the
+  Rust library suite reported 114 passed, 0 failed, 12 ignored. The required
+  combined `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` also
+  exited 0. This is current local verification, not a replay of every inherited
+  result.
+- Extended `--archive-conditional-update-only` to 300 contractions after the
+  positive seed-call residual. With `base = archiveSeed 2 frame2`,
+  `A_k = tower 3` iterated `k+1` times on `base`, and
+  `B_k = (step (B step)) A_k`, the readbacks alternate:
+  `A_0` at +31, `B_0` at +56, `A_1` at +85, `B_1` at +112, `A_2` at +143,
+  `B_2` at +172, `A_3` at +205, `B_3` at +236, and `A_4` at +271.
+  Each of these seed trees is asserted for structural equality in Rust; the
+  active payload decodes as count two at each endpoint, with count one and zero
+  six and twelve steps after each endpoint. The observed phase delays are
+  `A_k -> B_k: 25 + 2k` and `B_k -> A_(k+1): 29 + 2k` for `k=0..3`.
+- The same bounded trace shows an arity-three intermediate at +77, +133,
+  +193, and +257; +81 has no active-prefix parse. Thus the two-phase seed
+  grammar is materially better than the earlier guessed single reset, while
+  these readbacks still do not establish an unbounded recurrence. Caller
+  markers survived the 300-step scan; its maximum observed positive state was
+  25,850 leaves, below the 250,000 guard.
+- Next formalize each phase as a suffix-preserving exact LO macro with its
+  generated-history block, prove the `k=0` base cases, then seek an induction
+  for the indexed delays and seed transition. Do not state the Rust formulas as
+  an unbounded theorem until this closes in Lean. Even a closed two-phase orbit
+  would still need the B06 application/duplication/composition/branch/recursive
+  call fragment and halting reflection.
+
+
+## Verification follow-up — 2026-12-07
+
+- Expanded the positive `--archive-conditional-update-only` Rust assertions to cover every count-two/count-one/count-zero payload at the sampled A/B endpoints through +283. The rerun exited 0, confirmed the expected counts and seed leaf sizes, retained both caller markers, and remained under the leaf guard. This is bounded evidence.
+- Added `archiveActive_positive_seed_A0_to_B0_lo_exact`, composing two six-step decrements with the 13-step nested-seed reset. Comparing the failed Lean target with the reset theorem exposed a history mistake: the first entry is `tail` applied to the returned payload, not `tail` alone. Corrected the theorem target accordingly. Its fresh check is queued behind another lane holding the shared Lean lock; compilation and axiom audit are pending.
+- Next compile this corrected composition, then derive the distinct B0-to-A1 exact phase and its history block. Only after both base phases compile should the indexed induction be attempted. The B06 compiler-fragment and halting-reflection criterion remains open.
+
+
+## B06 verification and next phase — 2026-12-07
+
+- The queued fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed after correcting the A0-to-B0 history block. `archiveActive_positive_seed_A0_to_B0_lo_exact` audits to `[propext, Quot.sound]`; no forbidden axioms were reported.
+- Final focused Rust replay passed with assertions for every counter state through +283 and the B0-to-A1 endpoints. B0 is count-zero at +68; +77 is an active-index-two non-mode intermediate; +81 has no active-prefix parse; A1 is the next count-two state at +85. The 17-step return after the 12-step countdown is still only a bounded trace.
+- Next formalize B0-to-A1 with arbitrary suffix and exact history, then establish both phase base cases before attempting indexed induction. The compiler-fragment and halting-reflection obligations remain open.

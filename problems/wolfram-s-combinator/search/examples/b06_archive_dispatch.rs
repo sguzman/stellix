@@ -5972,6 +5972,17 @@ fn archive_conditional_update_probe() {
     }
 
     let positive_seed = app(tower(3), app(Expr::S, continuation.clone()));
+    let mut positive_tower_seeds = vec![positive_seed.clone()];
+    for _ in 0..5 {
+        let next_seed = app(tower(3), positive_tower_seeds.last().unwrap().clone());
+        positive_tower_seeds.push(next_seed);
+    }
+    let positive_reset_seed = |seed: Expr| {
+        app(
+            app(positive_step.clone(), app(b(), positive_step.clone())),
+            seed,
+        )
+    };
     let positive_one = archive_payload(1, next, positive_seed.clone());
     let positive_call_callback = app(positive_seed.clone(), positive_one);
     let positive_zero = archive_payload(0, next, positive_seed.clone());
@@ -6062,10 +6073,123 @@ fn archive_conditional_update_probe() {
     ] {
         let mut active_prefixes = Vec::new();
         let mut scanned = 0usize;
-        for step in 0..=64 {
+        for step in 0..=300 {
+            if name == "positive" && matches!(step, 68 | 77 | 81 | 85) {
+                let phase_a = positive_tower_seeds[1].clone();
+                let phase_b = positive_reset_seed(phase_a.clone());
+                let phase_a_next = positive_tower_seeds[2].clone();
+                let labels = [
+                    ("A0", &phase_a),
+                    ("B0", &phase_b),
+                    ("A1", &phase_a_next),
+                ];
+                let active = archive_active_prefix(&state, 8);
+                if step == 68 || step == 85 {
+                    let (_, payload) = active
+                        .as_ref()
+                        .expect("the B0-to-A1 endpoints decode as active prefixes");
+                    let expected_seed = if step == 68 { &phase_b } else { &phase_a_next };
+                    assert_eq!(spine_arguments(payload).get(3), Some(&expected_seed));
+                }
+                let readback = active.map(|(index, payload)| {
+                    let modes = archive_mode_candidates(&payload, 3);
+                    let seed = spine_arguments(&payload)
+                        .get(3)
+                        .map(|seed| pretty_labeled(seed, &labels, 10));
+                    (index, modes, seed)
+                });
+                println!("archive_seed_handoff_B0_to_A1_trace\tstep={step}\treadback={readback:?}");
+            }
+            if name == "positive" && matches!(step, 31 | 37 | 43 | 56 | 77 | 81 | 85) {
+                let decoded = archive_active_prefix(&state, 8).map(|(index, payload)| {
+                    (index, archive_mode_candidates(&payload, 3), leaves(&payload))
+                });
+                println!("archive_seed_handoff_window\tstep={step}\tdecoded={decoded:?}");
+            }
+            if name == "positive" && step == 81 {
+                assert!(
+                    archive_active_prefix(&state, 8).is_none(),
+                    "the guessed repeated-tower state at +81 is not a decoded active prefix"
+                );
+            }
+            if name == "positive" && step == 77 {
+                let (index, payload) = archive_active_prefix(&state, 8)
+                    .expect("the bounded trace has an active-index-two prefix at +77");
+                assert_eq!(index, 2);
+                assert!(archive_mode_candidates(&payload, 3).is_empty());
+            }
             if let Some((index, payload)) = archive_active_prefix(&state, 8) {
                 let candidates = archive_mode_candidates(&payload, 3);
-                if matches!((name, step), ("positive", 25 | 31) | ("zero", 2 | 8)) {
+                if name == "positive" {
+                    let expected = match step {
+                        31 => Some((2, 44)),
+                        37 => Some((1, 44)),
+                        43 => Some((0, 44)),
+                        56 => Some((2, 90)),
+                        62 => Some((1, 90)),
+                        68 => Some((0, 90)),
+                        85 => Some((2, 55)),
+                        91 => Some((1, 55)),
+                        97 => Some((0, 55)),
+                        112 => Some((2, 101)),
+                        118 => Some((1, 101)),
+                        124 => Some((0, 101)),
+                        143 => Some((2, 66)),
+                        149 => Some((1, 66)),
+                        155 => Some((0, 66)),
+                        172 => Some((2, 112)),
+                        178 => Some((1, 112)),
+                        184 => Some((0, 112)),
+                        205 => Some((2, 77)),
+                        211 => Some((1, 77)),
+                        217 => Some((0, 77)),
+                        236 => Some((2, 123)),
+                        242 => Some((1, 123)),
+                        248 => Some((0, 123)),
+                        271 => Some((2, 88)),
+                        277 => Some((1, 88)),
+                        283 => Some((0, 88)),
+                        _ => None,
+                    };
+                    if let Some((count, seed_leaves)) = expected {
+                        assert_eq!(index, 2, "active index at +{step}");
+                        let prefix = format!(
+                            "archive_payload_shape(count={count},frame=2,seed_leaves={seed_leaves},"
+                        );
+                        assert!(
+                            candidates.iter().any(|candidate| candidate.starts_with(&prefix)),
+                            "positive payload mode at +{step} did not decode as {prefix}: {candidates:?}"
+                        );
+                    }
+                }
+                if name == "positive" && step >= 85 {
+                    let first_reset_seed = app(tower(3), positive_seed.clone());
+                    let tail_reset_seed = positive_reset_seed(first_reset_seed.clone());
+                    let second_tower_seed = positive_tower_seeds[2].clone();
+                    let second_reset_seed = positive_reset_seed(second_tower_seed.clone());
+                    let third_tower_seed = positive_tower_seeds[3].clone();
+                    let third_reset_seed = positive_reset_seed(third_tower_seed.clone());
+                    let fourth_tower_seed = positive_tower_seeds[4].clone();
+                    let fourth_reset_seed = positive_reset_seed(fourth_tower_seed.clone());
+                    let labels = [
+                        ("base", &positive_seed),
+                        ("first_reset", &first_reset_seed),
+                        ("tail_reset", &tail_reset_seed),
+                        ("second_tower", &second_tower_seed),
+                        ("second_reset", &second_reset_seed),
+                        ("third_tower", &third_tower_seed),
+                        ("third_reset", &third_reset_seed),
+                        ("fourth_tower", &fourth_tower_seed),
+                        ("fourth_reset", &fourth_reset_seed),
+                    ];
+                    let seed_view = spine_arguments(&payload).get(3)
+                        .map(|seed| pretty_labeled(seed, &labels, 12));
+                    let candidate_modes: Vec<_> = candidates.iter()
+                        .map(|candidate| candidate.split(",seed_prefix=").next().unwrap_or(candidate))
+                        .collect();
+                    println!("archive_seed_handoff_late_prefix\tstep={step}\tindex={index}\tpayload_leaves={}\tpayload_arity={}\tmodes={candidate_modes:?}\tseed={seed_view:?}", leaves(&payload), spine_arity(&payload));
+                }
+                if matches!((name, step), ("positive", 56 | 85) | ("zero", 2 | 8)) {
                     let seed_readback = spine_arguments(&payload).get(3).map(|seed| {
                         let (step_term, selected_seed, handoff_tail) = if name == "positive" {
                             (
@@ -6102,6 +6226,15 @@ fn archive_conditional_update_probe() {
                         37 => Some((1, 44)),
                         43 => Some((0, 44)),
                         56 => Some((2, 90)),
+                        85 => Some((2, 55)),
+                        91 => Some((1, 55)),
+                        97 => Some((0, 55)),
+                        112 => Some((2, 101)),
+                        143 => Some((2, 66)),
+                        172 => Some((2, 112)),
+                        205 => Some((2, 77)),
+                        236 => Some((2, 123)),
+                        271 => Some((2, 88)),
                         _ => None,
                     };
                     if let Some((count, seed_leaves)) = expected {
@@ -6114,7 +6247,15 @@ fn archive_conditional_update_probe() {
                         );
                     }
                     let expected_seed = match step {
-                        31 | 37 | 43 => Some(app(tower(3), positive_seed.clone())),
+                        31 | 37 | 43 => Some(positive_tower_seeds[1].clone()),
+                        56 => Some(positive_reset_seed(positive_tower_seeds[1].clone())),
+                        85 | 91 | 97 => Some(positive_tower_seeds[2].clone()),
+                        112 => Some(positive_reset_seed(positive_tower_seeds[2].clone())),
+                        143 => Some(positive_tower_seeds[3].clone()),
+                        172 => Some(positive_reset_seed(positive_tower_seeds[3].clone())),
+                        205 => Some(positive_tower_seeds[4].clone()),
+                        236 => Some(positive_reset_seed(positive_tower_seeds[4].clone())),
+                        271 => Some(positive_tower_seeds[5].clone()),
                         _ => None,
                     };
                     if let Some(expected_seed) = expected_seed {
@@ -6158,7 +6299,7 @@ fn archive_conditional_update_probe() {
                 }
             }
             scanned = step;
-            if leaves(&state) > 250_000 || step == 64 {
+            if leaves(&state) > 250_000 || step == 300 {
                 break;
             }
             let Some(next) = lo_step(&state) else {
