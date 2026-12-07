@@ -184,3 +184,11 @@
   two-step relay lemma for `S frame value frame` into `archiveActive n frame`,
   retaining `value frame` as history. Fresh B06 module compilation passed;
   its axiom audit is emitted by the updated check script run.
+- Added exact eight-step lemmas for each of the two frame re-entries and an
+  exact 16-step theorem for their composition. `archiveFrame_s_continuation_to_BPower_one_lo_exact`
+  composes these with the exact two-step frame relay: 18 selected contractions
+  from the +20 relay source reach active `B frame0`, preserving all records
+  and arbitrary suffix. The Rust probe asserts the +20 prefix is
+  `S frame0 (B (S frame0)) frame0`. Fresh Lean audit passed with
+  `[propext, Classical.choice, Quot.sound]`. The 13-step stage7-to-stage20
+  corridor is still open.

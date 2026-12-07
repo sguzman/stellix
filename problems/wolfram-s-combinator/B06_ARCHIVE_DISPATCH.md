@@ -1758,4 +1758,11 @@ caller suffix retained. Its audit is `[propext, Quot.sound]`; the remaining
 `archiveFrame_s_continuation_activate_lo`, proves the final two-step
 frame-headed relay for any payload and suffix. The +20 Rust checkpoint has
 the corresponding frame-headed shape, but the preceding 13 contractions
-have not yet been connected to it in Lean.
+have not yet been connected to it in Lean. The two frame re-entries are now
+also proved at exact cost 8 each, and
+`archiveFrame_s_continuation_to_BPower_one_lo_exact` composes both rounds
+after the relay: exactly 18 contractions from the +20 shape reach active
+`B frame0`, preserving the complete generated history and arbitrary caller
+suffix. The focused Rust probe asserts the observed +20 spine prefix matches
+the theorem's `S frame0 (B (S frame0)) frame0` source shape. The 13 earlier
+contractions remain the outstanding bridge.

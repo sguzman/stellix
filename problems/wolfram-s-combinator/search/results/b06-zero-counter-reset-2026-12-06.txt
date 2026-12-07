@@ -42,6 +42,18 @@ This narrows the final part of the corridor to two contractions after the
 frame-headed intermediate state. The per-state output is reproducible with
 the pinned command above; it remains a syntactic trace diagnostic.
 
+The probe now asserts that the +20 root-spine arguments begin with
+`frame0`, `B (S frame0)`, `frame0`, which is exactly the source shape of
+`archiveFrame_s_continuation_activate_lo_exact` at value `B (S frame0)`.
+The exact Lean composition
+`archiveFrame_s_continuation_to_BPower_one_lo_exact` proves the following
+18 contractions: the two-step relay, followed by two exact eight-step
+zero-boundary re-entries, reaches active `B frame0` and retains the relay
+argument, every generated cycle record, and arbitrary caller suffix. The
+fresh audit is `[propext, Classical.choice, Quot.sound]`. Thus the observed
++20 to +38 segment is now formally accounted for; the first 20 contractions
+from the payload-zero start remain unproved as one composed path.
+
 The focused mixed-control replay also passed: 27 six-step positive decrements,
 three 21-step count-one zero branches, and three five-step stack-growth
 macros, retaining two passive suffix markers. Fresh
