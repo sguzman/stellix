@@ -789,3 +789,15 @@
   caller marker remained. This is one bounded candidate screen, not a
   no-return claim. Continue seeking an intermediate controller representation
   or a syntax-level obstruction.
+- Proved joint seed injectivity: equality of a tower stack over an archived
+  seed determines both the stack list and reset level. The corresponding
+  active-state theorem decodes `(stack, resetLevel)` jointly for fixed phase
+  and working count; its finite-run corollary rules out alternate stack/reset
+  parses at every explicit machine endpoint. The concrete A `(1,1,[3])`
+  endpoint is formally distinct from next-entry A `(1,2,[])`. Fresh B06 Lean
+  check passed; these declarations audit
+  `[propext, Classical.choice, Quot.sound]` without forbidden axioms.
+- This proves decoding rigidity only inside the A/B state grammar, not a
+  global no-return along all strict-LO contractions. Next seek a controller
+  representation outside the grammar or formulate an obstruction for the
+  invocation bridge itself.

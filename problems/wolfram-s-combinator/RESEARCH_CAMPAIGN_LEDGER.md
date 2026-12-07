@@ -2406,3 +2406,14 @@ searched 600 further contractions for the next-selector encoding A
 guard and retained its marker. This is bounded negative evidence only, not a
 no-return result. Next seek an intermediate controller representation or a
 syntax-level obstruction.
+
+Formalized joint seed decoding: a concrete tower stack over an archived seed
+uniquely determines both its stack list and reset level. The active
+counter/stack term inherits that joint injectivity for fixed phase and working
+counter, and every explicit finite machine endpoint retains this unique
+parse. In particular, A `(1,1,[3])` is not syntactically the next selector's
+entry A `(1,2,[])`. Fresh B06 Lean verification passed; the new theorems audit
+`[propext, Classical.choice, Quot.sound]`. This sharpens the obstruction
+inside the macro grammar but says nothing global about other intermediate LO
+representations. Continue searching for a controller outside this grammar or
+prove a stronger invocation-bridge obstruction.

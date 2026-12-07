@@ -2346,6 +2346,33 @@ whether a term-level controller can initialize a new saved level from the
 previous endpoint; if no representation bridge works, formalize that scope
 boundary and seek a different encoding.
 
+## Joint stack and reset-level decoding — 2026-12-07
+
+The seed syntax now has a joint injectivity theorem:
+`archiveTowerStack_archivedSeed_injective` proves that equality of
+`archiveTowerStack levels (archiveSeed reset frame)` forces equality of both
+the level list and reset level. The proof separates the empty-stack base
+from a nonempty wrapper by leaf count, then decodes matching wrappers and
+uses seed-level injectivity at the base. Consequently,
+`archiveCounterStackStateTerm_stack_reset_injective` proves that, for fixed
+phase and working count, one concrete active term uniquely determines its
+stack and reset level, even when both are varied. The finite-run corollary
+`archiveCounterStackState_run_no_stack_reset_recode` rules out an alternative
+stack/reset parse at any explicit state-machine endpoint.
+
+As a concrete instance,
+`archiveCounterStack_selector_increment_endpoint_ne_next_entry` proves that
+the selector-1 endpoint A `(1,1,[3])` is not the next selector's entry A
+`(1,2,[])`. All new declarations audit to `[propext, Classical.choice,
+Quot.sound]`; fresh pinned B06 verification passed with no forbidden axioms
+or errors.
+
+This closes ambiguity within the explicit state grammar: the grown stack
+cannot be reinterpreted as a changed archived level at a fixed phase/count.
+It does not rule out a different intermediate LO representation or a longer
+path outside this grammar. Continue looking for such a representation, using
+the 600-step post-increment miss only as bounded guidance.
+
 ## Bounded post-increment relevel screen — 2026-12-07
 
 To test whether the proved selector-1 increment can directly reinitialize the

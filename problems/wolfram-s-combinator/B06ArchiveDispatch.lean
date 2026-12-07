@@ -19982,4 +19982,119 @@ theorem archiveInvoke_positive_counterStack_increment_closed_cost_lo_exact
 
 #print axioms archiveInvoke_positive_counterStack_increment_closed_cost_lo_exact
 
+/-- The archived seed beneath any finite positive stack has strictly more
+leaves than the bare callback application. This separates the empty-stack
+base case from a stack wrapper when decoding the concrete syntax. -/
+theorem archiveTowerStack_archivedSeed_leaf_gt (frame : Tpl)
+    (levels : List Nat) (resetLevel : Nat) :
+    tplLeaves (app s frame) <
+      tplLeaves (archiveTowerStack levels (archiveSeed resetLevel frame)) := by
+  induction levels with
+  | nil =>
+      simp [archiveTowerStack, archiveSeed, tplLeaves, tower_tpl_leaves] <;> omega
+  | cons level rest ih =>
+      have htower : 0 < tplLeaves (tower level) := by
+        rw [tower_tpl_leaves]
+        omega
+      simp only [archiveTowerStack, tplLeaves] at ih ⊢
+      rw [tower_tpl_leaves] at htower
+      omega
+
+/-- The concrete seed syntax uniquely determines both its positive wrapper
+stack and archived reset level. This rules out trading a different stack for
+a different saved level while retaining the same seed term. -/
+theorem archiveTowerStack_archivedSeed_injective (frame : Tpl)
+    {levelsLeft levelsRight : List Nat} {left right : Nat}
+    (h : archiveTowerStack levelsLeft (archiveSeed left frame) =
+      archiveTowerStack levelsRight (archiveSeed right frame)) :
+    levelsLeft = levelsRight ∧ left = right := by
+  induction levelsLeft generalizing levelsRight left right with
+  | nil =>
+      cases levelsRight with
+      | nil => exact ⟨rfl, archiveSeed_level_injective frame h⟩
+      | cons level rest =>
+          have hparts := Tpl.app.inj h
+          have hleafEq := congrArg tplLeaves hparts.2
+          have hleafGt := archiveTowerStack_archivedSeed_leaf_gt
+            frame rest right
+          omega
+  | cons level rest ih =>
+      cases levelsRight with
+      | nil =>
+          have hparts := Tpl.app.inj h
+          have hleafEq := congrArg tplLeaves hparts.2
+          have hleafGt := archiveTowerStack_archivedSeed_leaf_gt
+            frame rest left
+          omega
+      | cons nextLevel nextRest =>
+          have hparts := Tpl.app.inj h
+          have hlevelEq : level = nextLevel := by
+            have hleaves := congrArg tplLeaves hparts.1
+            rw [tower_tpl_leaves, tower_tpl_leaves] at hleaves
+            omega
+          subst nextLevel
+          obtain ⟨hlevels, hreset⟩ := ih hparts.2
+          exact ⟨by simp [hlevels], hreset⟩
+
+/-- At a fixed phase and working counter, the active configuration uniquely
+decodes the pair `(stack, resetLevel)`, even when both are allowed to vary. -/
+theorem archiveCounterStackStateTerm_stack_reset_injective
+    (mode : ArchiveCounterStackMode) (counter : Nat) (suffix : List Tpl)
+    {leftLevels rightLevels : List Nat} {leftReset rightReset : Nat}
+    (h : archiveCounterStackStateTerm
+        ⟨mode, counter, leftReset, leftLevels⟩ suffix =
+      archiveCounterStackStateTerm
+        ⟨mode, counter, rightReset, rightLevels⟩ suffix) :
+    leftLevels = rightLevels ∧ leftReset = rightReset := by
+  have hCore := applyLOArguments_suffix_left_injective _ _ suffix h
+  have hPayload := (archiveActive_injective hCore).2
+  have hSeed := (Tpl.app.inj hPayload).2
+  cases mode with
+  | phaseA =>
+      exact archiveTowerStack_archivedSeed_injective (archiveFrame 2) hSeed
+  | phaseB =>
+      have hStack :
+          archiveTowerStack leftLevels (archiveSeed leftReset (archiveFrame 2)) =
+            archiveTowerStack rightLevels (archiveSeed rightReset (archiveFrame 2)) := by
+        simpa [archiveCounterStackStateBSeed, archiveCounterStackStateSeed,
+          towerZeroIteratorTail] using (Tpl.app.inj hSeed).2
+      exact archiveTowerStack_archivedSeed_injective (archiveFrame 2) hStack
+
+/-- No finite machine run can be reinterpreted at its endpoint with a
+different saved level or a different positive stack while keeping the same
+decoded mode and working counter. -/
+theorem archiveCounterStackState_run_no_stack_reset_recode
+    (state : ArchiveCounterStackState) (rounds : Nat) (suffix : List Tpl)
+    (candidateLevels : List Nat) (candidateReset : Nat)
+    (hterm : archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds) suffix =
+      archiveCounterStackStateTerm
+        { archiveCounterStackStateIterate state rounds with
+          resetLevel := candidateReset, levels := candidateLevels } suffix) :
+    candidateLevels = (archiveCounterStackStateIterate state rounds).levels ∧
+      candidateReset = state.resetLevel := by
+  have hdecoded := archiveCounterStackStateTerm_stack_reset_injective
+    (archiveCounterStackStateIterate state rounds).mode
+    (archiveCounterStackStateIterate state rounds).counter suffix hterm
+  rw [archiveCounterStackStateIterate_resetLevel] at hdecoded
+  exact ⟨hdecoded.1.symm, hdecoded.2.symm⟩
+
+/-- The selector-1 endpoint cannot also be the next selector's initial
+counter/stack state: their saved levels and stack parses differ. -/
+theorem archiveCounterStack_selector_increment_endpoint_ne_next_entry
+    (suffix : List Tpl) :
+    archiveCounterStackStateTerm ⟨.phaseA, 1, 1, [3]⟩ suffix ≠
+      archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive 1)) suffix := by
+  intro h
+  have hdecoded := archiveCounterStackStateTerm_stack_reset_injective
+    .phaseA 1 suffix h
+  simp [archiveCounterStackInputState] at hdecoded
+
+#print axioms archiveTowerStack_archivedSeed_leaf_gt
+#print axioms archiveTowerStack_archivedSeed_injective
+#print axioms archiveCounterStackStateTerm_stack_reset_injective
+#print axioms archiveCounterStackState_run_no_stack_reset_recode
+#print axioms archiveCounterStack_selector_increment_endpoint_ne_next_entry
+
 end Lemora.PureS.B06ArchiveDispatch
