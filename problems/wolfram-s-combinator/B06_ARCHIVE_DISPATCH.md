@@ -2420,3 +2420,12 @@ layer. The reset count is consumed, and this result supplies no general
 program-label update or halting reflection. Next test exact pop-to-next-head
 re-entry; if that fails, carry this pop as a useful but incomplete primitive
 and pursue another controller representation.
+
+The follow-up factorization theorem
+`archiveCounterStackState_reset_cycle_pop_unroll_lo_exact` makes the limit
+explicit. Every legal A-state reset cycle factors through the bare residual
+stack: the pop costs `6*head + 6*reset + 2*r + 20`, then the archived-stack
+unroll costs `2*r+6` and reloads the saved reset while pushing one `3` layer.
+Their sum is the existing `6*head + 6*reset + 4*r + 26` cycle cost. Thus the
+pop is a proved intermediate of the old reset-and-push cycle; it does not by
+itself add a second instruction choice to strict LO.

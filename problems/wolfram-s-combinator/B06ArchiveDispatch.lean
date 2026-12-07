@@ -20531,4 +20531,81 @@ theorem archiveActive_counterStack_pop_lo_exact
 #print axioms archiveActive_zero_seed_tail_reentry_lo_exact
 #print axioms archiveActive_counterStack_pop_lo_exact
 
+/-- The counter-encoded pop is followed by the archived-stack unroll. For a
+legal A state, this factors the known reset cycle through a bare active stack
+term; the continuation then reloads the saved level and pushes a `3` layer. -/
+theorem archiveCounterStackState_reset_cycle_pop_unroll_lo_exact
+    (head resetLevel : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let initial : ArchiveCounterStackState :=
+      ⟨.phaseA, head, resetLevel, levels⟩
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, resetLevel, resetLevel, 3 :: levels⟩
+    ∃ popHistory unrollHistory,
+      LOStepsExact
+        (6 * head + 6 * resetLevel + 2 * levels.length + 20)
+        (archiveCounterStackStateTerm initial suffix)
+        (applyLOArguments
+          (archiveActive 2
+            (archiveTowerStack levels
+              (archiveSeed resetLevel (archiveFrame 2))))
+          (popHistory ++ suffix)) ∧
+      LOStepsExact (2 * levels.length + 6)
+        (applyLOArguments
+          (archiveActive 2
+            (archiveTowerStack levels
+              (archiveSeed resetLevel (archiveFrame 2))))
+          (popHistory ++ suffix))
+        (archiveCounterStackStateTerm final
+          (unrollHistory ++ popHistory ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed resetLevel frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let handoffTail := towerZeroIteratorTail step seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) handoffTail
+  let resetPayload := archivePayload resetLevel 2 handoffTail
+  let stackHistory := app handoffTail resetPayload ::
+    archiveTowerStackApplicationHistory levels base handoffTail ++
+      pending :: outerSeed :: outerPredecessor :: []
+  let headHistory := archivePositivePayloadCountdownHistory 1 head seed
+  let resetHistory := archivePositivePayloadCountdownHistory 1 resetLevel handoffTail
+  let tailHistory := archiveActiveZeroSeedTailReentryHistory seed
+  let popHistory := tailHistory ++ resetHistory ++ stackHistory ++ headHistory
+  let unrollOuterSeed := app (tower 3) seed
+  let unrollPredecessor := archivePayload resetLevel 2 unrollOuterSeed
+  let unrollOuterPredecessor :=
+    app (app (tower 1) seed) unrollOuterSeed
+  let unrollHistory := app unrollOuterSeed unrollPredecessor ::
+    archiveTowerStackApplicationHistory levels base unrollOuterSeed ++
+      unrollOuterPredecessor :: []
+  have hPop := archiveActive_counterStack_pop_lo_exact
+    head resetLevel levels hpositive suffix
+  have hUnroll := archiveActive_towerStack_archived_seed_counter_unroll_lo_exact
+    resetLevel levels hpositive (popHistory ++ suffix)
+  refine ⟨popHistory, unrollHistory, ?_, ?_⟩
+  · simpa [frame, base, seed, step, handoffTail, zeroPayload,
+      outerSeed, outerPredecessor, pending, resetPayload, stackHistory,
+      headHistory, resetHistory, tailHistory, popHistory,
+      archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+      archiveActiveZeroSeedTailReentryHistory,
+      archivePositivePayloadCountdownHistory,
+      archivePositivePayloadHistory, archiveTowerStackApplicationHistory,
+      archiveSeed, archivePayload, archiveActive, archiveFrame,
+      archiveTowerStack, towerZeroIteratorTail, tower, B,
+      List.append_assoc, List.cons_append, Nat.reduceAdd] using hPop
+  · simpa [frame, base, seed, unrollOuterSeed,
+      unrollPredecessor, unrollOuterPredecessor, unrollHistory,
+      archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+      archiveSeed, archivePayload, archiveActive, archiveFrame,
+      archiveTowerStack, tower, B, List.append_assoc,
+      List.cons_append, Nat.reduceAdd] using hUnroll
+
+#print axioms archiveCounterStackState_reset_cycle_pop_unroll_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

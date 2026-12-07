@@ -857,3 +857,12 @@
   saved reset count is also drained. Next test exact pop-to-next-head
   re-entry; do not treat the macro alone as a stack machine, compiler, or
   universality result.
+- Added `archiveCounterStackState_reset_cycle_pop_unroll_lo_exact`, factoring
+  every legal A-state cycle through the bare residual stack. The second phase
+  costs `2*tail.length+6`, reloads the saved reset, and pushes one `3` layer;
+  together the two phases recover the already proved cycle cost
+  `6*head+6*reset+4*tail.length+26`. This confirms the pop is an intermediate
+  factorization of the existing deterministic reset-and-push path. Fresh
+  B06 verification passes, audit `[propext, Quot.sound]`; no errors or
+  forbidden axioms. Next seek a different continuation that loads the next
+  head without restoring the popped layer.

@@ -62,3 +62,16 @@ program-label update, two-register invariant, recursive-call semantics, or
 halting reflection follows. Next test whether pop can compose with an exact
 re-entry that decodes the next head without restoring the popped layer; if
 not, record that boundary and pursue a distinct controller representation.
+
+Follow-up factorization
+----------------------
+
+`archiveCounterStackState_reset_cycle_pop_unroll_lo_exact` composes the pop
+with the existing archived-stack unroll. From any legal A state, the first
+part reaches the bare residual stack in `6*head + 6*reset + 2*r + 20` steps;
+the second part takes `2*r+6` steps and reloads the saved reset while pushing
+one `3` wrapper. The sum is the existing reset-cycle cost
+`6*head + 6*reset + 4*r + 26`. This identifies the pop as an exact
+intermediate factorization of the known reset-and-push cycle; strict LO
+continues deterministically into the unroll. The composition theorem audits
+to `[propext, Quot.sound]` in the fresh B06 check.
