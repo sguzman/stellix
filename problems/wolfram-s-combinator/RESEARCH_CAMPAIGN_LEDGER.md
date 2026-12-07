@@ -2417,3 +2417,13 @@ entry A `(1,2,[])`. Fresh B06 Lean verification passed; the new theorems audit
 inside the macro grammar but says nothing global about other intermediate LO
 representations. Continue searching for a controller outside this grammar or
 prove a stronger invocation-bridge obstruction.
+
+Strengthened the state parser to decode the full tuple: phase, working count,
+stack, and saved reset level. The A/B seed constructors are distinct by
+odd/even leaf count. A finite-run endpoint cannot be reinterpreted as another
+state, and its reset remains the initialized one. The bounded post-increment
+scan was expanded to 120 state candidates across reset levels 0,2,3,4, counts
+0–4, both phases, and stack shapes `[]`, `[3]`, `[1,2]`; none matched within
+600 steps (65,196 leaves, marker retained). This is still bounded evidence
+outside macro endpoints, not a global no-return proof. Continue searching for
+a controller outside the current state grammar.

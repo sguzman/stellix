@@ -20091,10 +20091,107 @@ theorem archiveCounterStack_selector_increment_endpoint_ne_next_entry
     .phaseA 1 suffix h
   simp [archiveCounterStackInputState] at hdecoded
 
+/-- An A-phase archived stack seed cannot equal a B-phase seed: the former's
+left child is some tower (odd leaf count), while the latter's fixed dispatcher
+left child has even leaf count. -/
+theorem archiveCounterStack_A_seed_ne_B_seed (frame : Tpl)
+    (leftLevels : List Nat) (leftReset : Nat)
+    (rightLevels : List Nat) (rightReset : Nat) :
+    archiveTowerStack leftLevels (archiveSeed leftReset frame) ≠
+      towerZeroIteratorTail (app s frame)
+        (archiveTowerStack rightLevels (archiveSeed rightReset frame)) := by
+  intro h
+  simp only [towerZeroIteratorTail] at h
+  cases leftLevels with
+  | nil =>
+      simp only [archiveTowerStack, archiveSeed] at h
+      have hparts := Tpl.app.inj h
+      have hleaves := congrArg tplLeaves hparts.1
+      rw [tower_tpl_leaves] at hleaves
+      simp [tplLeaves, B] at hleaves
+      omega
+  | cons level rest =>
+      simp only [archiveTowerStack] at h
+      have hparts := Tpl.app.inj h
+      have hleaves := congrArg tplLeaves hparts.1
+      rw [tower_tpl_leaves] at hleaves
+      simp [tplLeaves, B] at hleaves
+      omega
+
+theorem archivePayload_counter_seed_injective
+    {left right : Nat} {leftSeed rightSeed : Tpl}
+    (h : archivePayload left 2 leftSeed = archivePayload right 2 rightSeed) :
+    left = right ∧ leftSeed = rightSeed := by
+  have hparts := Tpl.app.inj h
+  have hcounterParts := Tpl.app.inj hparts.1
+  have hcounter : left = right := by
+    have hleaves := congrArg tplLeaves hcounterParts.1
+    rw [tower_tpl_leaves, tower_tpl_leaves] at hleaves
+    omega
+  exact ⟨hcounter, hparts.2⟩
+
+/-- The full state syntax is injective: its active term determines phase,
+working counter, stack, and archived reset level. -/
+theorem archiveCounterStackStateTerm_fields_injective
+    (suffix : List Tpl)
+    {leftMode rightMode : ArchiveCounterStackMode}
+    {leftCounter rightCounter leftReset rightReset : Nat}
+    {leftLevels rightLevels : List Nat}
+    (h : archiveCounterStackStateTerm
+        ⟨leftMode, leftCounter, leftReset, leftLevels⟩ suffix =
+      archiveCounterStackStateTerm
+        ⟨rightMode, rightCounter, rightReset, rightLevels⟩ suffix) :
+    leftMode = rightMode ∧ leftCounter = rightCounter ∧
+      leftLevels = rightLevels ∧ leftReset = rightReset := by
+  have hCore := applyLOArguments_suffix_left_injective _ _ suffix h
+  have hPayload := (archiveActive_injective hCore).2
+  have ⟨hcounter, hseed⟩ := archivePayload_counter_seed_injective hPayload
+  cases leftMode <;> cases rightMode
+  · have hdecoded := archiveTowerStack_archivedSeed_injective
+      (archiveFrame 2) (by simpa [archiveCounterStackStateSeed] using hseed)
+    exact ⟨rfl, hcounter, hdecoded.1, hdecoded.2⟩
+  · have hneq := archiveCounterStack_A_seed_ne_B_seed (archiveFrame 2)
+      leftLevels leftReset rightLevels rightReset
+    exact False.elim (hneq (by
+      simpa [archiveCounterStackStateSeed, archiveCounterStackStateBSeed] using hseed))
+  · have hneq := archiveCounterStack_A_seed_ne_B_seed (archiveFrame 2)
+      rightLevels rightReset leftLevels leftReset
+    exact False.elim (hneq (by
+      simpa [archiveCounterStackStateSeed, archiveCounterStackStateBSeed] using hseed.symm))
+  · have hstack :
+        archiveTowerStack leftLevels (archiveSeed leftReset (archiveFrame 2)) =
+          archiveTowerStack rightLevels (archiveSeed rightReset (archiveFrame 2)) := by
+      simpa [archiveCounterStackStateBSeed, archiveCounterStackStateSeed,
+        towerZeroIteratorTail] using (Tpl.app.inj hseed).2
+    have hdecoded := archiveTowerStack_archivedSeed_injective
+      (archiveFrame 2) hstack
+    exact ⟨rfl, hcounter, hdecoded.1, hdecoded.2⟩
+
+/-- A finite-run endpoint has no alternative state parse at any phase or
+working counter; its saved level is the one chosen at initialization. -/
+theorem archiveCounterStackState_run_endpoint_decode
+    (state candidate : ArchiveCounterStackState) (rounds : Nat)
+    (suffix : List Tpl)
+    (hterm : archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds) suffix =
+      archiveCounterStackStateTerm candidate suffix) :
+    candidate.mode = (archiveCounterStackStateIterate state rounds).mode ∧
+      candidate.counter = (archiveCounterStackStateIterate state rounds).counter ∧
+      candidate.levels = (archiveCounterStackStateIterate state rounds).levels ∧
+      candidate.resetLevel = state.resetLevel := by
+  have hdecoded := archiveCounterStackStateTerm_fields_injective suffix hterm
+  rw [archiveCounterStackStateIterate_resetLevel] at hdecoded
+  exact ⟨hdecoded.1.symm, hdecoded.2.1.symm,
+    hdecoded.2.2.1.symm, hdecoded.2.2.2.symm⟩
+
 #print axioms archiveTowerStack_archivedSeed_leaf_gt
 #print axioms archiveTowerStack_archivedSeed_injective
 #print axioms archiveCounterStackStateTerm_stack_reset_injective
 #print axioms archiveCounterStackState_run_no_stack_reset_recode
 #print axioms archiveCounterStack_selector_increment_endpoint_ne_next_entry
+#print axioms archiveCounterStack_A_seed_ne_B_seed
+#print axioms archivePayload_counter_seed_injective
+#print axioms archiveCounterStackStateTerm_fields_injective
+#print axioms archiveCounterStackState_run_endpoint_decode
 
 end Lemora.PureS.B06ArchiveDispatch

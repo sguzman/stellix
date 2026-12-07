@@ -2356,9 +2356,11 @@ from a nonempty wrapper by leaf count, then decodes matching wrappers and
 uses seed-level injectivity at the base. Consequently,
 `archiveCounterStackStateTerm_stack_reset_injective` proves that, for fixed
 phase and working count, one concrete active term uniquely determines its
-stack and reset level, even when both are varied. The finite-run corollary
-`archiveCounterStackState_run_no_stack_reset_recode` rules out an alternative
-stack/reset parse at any explicit state-machine endpoint.
+stack and reset level, even when both are varied. The stronger theorem
+`archiveCounterStackStateTerm_fields_injective` also decodes phase and working
+counter, and `archiveCounterStackState_run_endpoint_decode` rules out any
+alternative state parse at a finite-run endpoint while retaining the
+initialized reset level.
 
 As a concrete instance,
 `archiveCounterStack_selector_increment_endpoint_ne_next_entry` proves that
@@ -2376,15 +2378,18 @@ the 600-step post-increment miss only as bounded guidance.
 ## Bounded post-increment relevel screen — 2026-12-07
 
 To test whether the proved selector-1 increment can directly reinitialize the
-machine at the next saved level, the Rust probe starts at its exact 37-step
-endpoint A `(1,1,[3])` and searches for the active term encoding the next
-selector's entry A `(1,2,[])`. No such candidate appeared in the next 600
-strict-LO contractions. The scan ended at 65,196 leaves, below its 250,000
-guard, with the caller marker retained.
+machine at another saved level, the Rust probe verifies its exact 37-step
+endpoint A `(1,1,[3])`, then searches for any valid machine-state candidate
+with reset level 0, 2, 3, or 4; working count 0–4; either A/B phase; and stack
+shape `[]`, `[3]`, or `[1,2]` (120 candidates). No candidate appeared in the
+next 600 strict-LO contractions. The scan ended at 65,196 leaves, below its
+250,000 guard, with the caller marker retained.
 
-This is a bounded screen of one endpoint and one candidate representation;
-it is not a no-return theorem. The proved finite-run reset-level rigidity
-still applies only to the explicit A/B macro grammar. Next search for an
-intermediate controller representation that can change the saved level, or
-derive a general obstruction from the syntax of the existing invocation
-bridge.
+This is a bounded screen of one endpoint and a finite candidate set; it is
+not a no-return theorem. A separate Lean theorem now proves full state-term
+injectivity: equality of explicit endpoint terms forces equality of phase,
+working count, stack, and reset level. Together with reset preservation, no
+finite run of the A/B macro grammar can reach a differently decoded state.
+This obstruction is limited to macro endpoints; the 600-step scan only samples
+intermediate terms. Next search for a controller representation outside this
+grammar that can initialize another saved level.

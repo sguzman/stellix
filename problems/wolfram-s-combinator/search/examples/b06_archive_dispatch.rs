@@ -5937,25 +5937,56 @@ fn archive_counter_stack_invocation_probe() {
 
 fn archive_counter_stack_relevel_scan_probe() {
     let marker = Expr::Var(95);
-    let suffix = vec![marker.clone(), Expr::Var(96)];
+    let suffix = vec![Expr::Var(96), marker.clone()];
     let frame = archive_frame(2);
     let mut state = apply(archive_invoke(1, frame.clone()), suffix);
     for _ in 0..37 {
         state = lo_step(&state)
             .expect("selector-one invocation and increment cycle remain reducible");
     }
-
-    let next_reset_base = app(tower(3), app(Expr::S, frame));
-    let next_reset_candidate = archive_active(
+    let original_reset_base = app(tower(2), app(Expr::S, frame.clone()));
+    let original_reset_state = archive_active(
         2,
-        archive_payload(1, 2, next_reset_base),
+        archive_payload(1, 2, archive_tower_stack(&[3], original_reset_base)),
     );
+    assert!(has_active_prefix_with_marker(
+        &state,
+        &original_reset_state,
+        &marker,
+    ));
+
+    let mut candidates = Vec::new();
+    for reset_level in 0..=4 {
+        if reset_level == 1 {
+            continue;
+        }
+        let base = app(tower(reset_level + 1), app(Expr::S, frame.clone()));
+        let step = app(Expr::S, frame.clone());
+        for levels in [vec![], vec![3usize], vec![1usize, 2]] {
+            let seed = archive_tower_stack(&levels, base.clone());
+            let b_seed = archive_zero_iterator_tail(&step, &seed);
+            for counter in 0..=4 {
+                for (phase, phase_seed) in [
+                    ("A", seed.clone()),
+                    ("B", b_seed.clone()),
+                ] {
+                    candidates.push((
+                        format!("reset={reset_level},count={counter},levels={levels:?},phase={phase}"),
+                        archive_active(2, archive_payload(counter, 2, phase_seed)),
+                    ));
+                }
+            }
+        }
+    }
     let mut hit = None;
     let mut scanned = 0usize;
     let mut leaf_cap_hit = false;
     for offset in 0..=600 {
-        if has_active_prefix_with_marker(&state, &next_reset_candidate, &marker) {
-            hit = Some(offset);
+        if let Some((label, _)) = candidates
+            .iter()
+            .find(|(_, candidate)| has_active_prefix_with_marker(&state, candidate, &marker))
+        {
+            hit = Some((offset, label.clone()));
             break;
         }
         if offset == 600 {
@@ -5969,10 +6000,10 @@ fn archive_counter_stack_relevel_scan_probe() {
             break;
         }
     }
-    if let Some(offset) = hit {
-        println!("archive_counter_stack_relevel_hit\tsteps_after_increment={offset}\tmarker=retained");
+    if let Some((offset, label)) = hit {
+        println!("archive_counter_stack_relevel_hit\tsteps_after_increment={offset}\t{label}\tcandidates={}", candidates.len());
     } else {
-        println!("archive_counter_stack_relevel_no_hit\tsteps_scanned={scanned}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained", leaves(&state));
+        println!("archive_counter_stack_relevel_no_hit\tsteps_scanned={scanned}\tcandidates={}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained", candidates.len(), leaves(&state));
     }
 }
 

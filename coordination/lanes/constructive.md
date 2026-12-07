@@ -801,3 +801,15 @@
   global no-return along all strict-LO contractions. Next seek a controller
   representation outside the grammar or formulate an obstruction for the
   invocation bridge itself.
+- Strengthened the decoder to the full state tuple. The active term now
+  uniquely determines phase, working counter, positive stack, and reset
+  level; `archiveCounterStackState_run_endpoint_decode` proves every finite
+  macro-run endpoint has exactly the reached parse and the initialized reset
+  level. The A/B seed modes are syntactically disjoint by odd/even leaf count.
+  Fresh pinned B06 verification passes; audits remain within
+  `[propext, Classical.choice, Quot.sound]`.
+- Broadened the post-increment Rust screen to 120 candidate states (reset
+  levels 0,2,3,4; counts 0–4; phases A/B; stacks `[]`, `[3]`, `[1,2]`). No
+  candidate appeared over 600 contractions from the exact selector-1 endpoint;
+  the run reached 65,196 leaves below the 250,000 guard and retained its
+  marker. This remains bounded evidence for the between-macro corridor.
