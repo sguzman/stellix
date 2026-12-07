@@ -95,6 +95,67 @@ def b10DistinctOrigins : Template → Prop
       b10DistinctOrigins l ∧ b10DistinctOrigins r ∧
         Disjoint (b10OriginSet l) (b10OriginSet r)
 
+/-- Two templates have the same tree shape when hole labels are ignored. -/
+inductive b10SameShape : Template → Template → Prop where
+  | s : b10SameShape .s .s
+  | hole (i j : ℕ) : b10SameShape (.hole i) (.hole j)
+  | app {l₁ r₁ l₂ r₂ : Template} :
+      b10SameShape l₁ l₂ → b10SameShape r₁ r₂ →
+      b10SameShape (.app l₁ r₁) (.app l₂ r₂)
+
+theorem b10_same_shape_eval {t u : Template} (h : b10SameShape t u) :
+    symbolicEval 0 1 gOp t = symbolicEval 0 1 gOp u := by
+  induction h with
+  | s => rfl
+  | hole i j => rfl
+  | app hl hr ihl ihr => simp [symbolicEval, ihl, ihr]
+
+theorem b10_same_shape_step {t u v : Template}
+    (hshape : b10SameShape t u) (hstep : SymbolicStep t v) :
+    ∃ w, SymbolicStep u w ∧ b10SameShape v w := by
+  induction hstep generalizing u with
+  | root x y z =>
+      cases hshape with
+      | app hxy hz =>
+        cases hxy with
+        | app hleft hy =>
+          cases hleft with
+          | app hs hx =>
+            cases hs with
+            | s =>
+              refine ⟨_, SymbolicStep.root _ _ _, ?_⟩
+              exact b10SameShape.app (b10SameShape.app hx hz)
+                (b10SameShape.app hy hz)
+  | @left a b r hstep ih =>
+      cases hshape with
+      | app ha hr =>
+        obtain ⟨w, hw, hbw⟩ := ih ha
+        exact ⟨.app w _, SymbolicStep.left _ hw,
+          b10SameShape.app hbw hr⟩
+  | @right l a b hstep ih =>
+      cases hshape with
+      | app hl ha =>
+        obtain ⟨w, hw, hbw⟩ := ih ha
+        exact ⟨.app _ w, SymbolicStep.right _ hw,
+          b10SameShape.app hl hbw⟩
+
+theorem b10_same_shape_symm {t u : Template}
+    (h : b10SameShape t u) : b10SameShape u t := by
+  induction h with
+  | s => exact b10SameShape.s
+  | hole i j => exact b10SameShape.hole j i
+  | app hl hr ihl ihr => exact b10SameShape.app ihl ihr
+
+theorem b10_same_shape_steps {t u v : Template}
+    (hshape : b10SameShape t u) (hsteps : SymbolicSteps t v) :
+    ∃ w, SymbolicSteps u w ∧ b10SameShape v w := by
+  induction hsteps generalizing u with
+  | refl _ => exact ⟨u, SymbolicSteps.refl u, hshape⟩
+  | @next a b c hstep htail ih =>
+      obtain ⟨b', hb', hbb'⟩ := b10_same_shape_step hshape hstep
+      obtain ⟨c', hc', hcc'⟩ := ih hbb'
+      exact ⟨c', SymbolicSteps.next hb' hc', hcc'⟩
+
 theorem b10_occurrence_projection_list (t : Template) :
     (b10OccurrenceOriginProjections t).map Prod.snd =
       b10SingleHoleProjections t := by
@@ -699,6 +760,20 @@ theorem b10_g_origin_projection_closed (origin : ℕ) (t : Template)
 def b10GPredecessor (t : Template) : Prop :=
   ∃ u, SymbolicSteps t u ∧ gAccept (symbolicEval 0 1 gOp u)
 
+theorem b10_g_predecessor_same_shape {t u : Template}
+    (hshape : b10SameShape t u) :
+    b10GPredecessor t ↔ b10GPredecessor u := by
+  constructor
+  · rintro ⟨v, hsteps, haccept⟩
+    obtain ⟨v', hv', hvshape⟩ := b10_same_shape_steps hshape hsteps
+    rw [b10_same_shape_eval hvshape] at haccept
+    exact ⟨v', hv', haccept⟩
+  · rintro ⟨v, hsteps, haccept⟩
+    obtain ⟨v', hv', hvshape⟩ :=
+      b10_same_shape_steps (b10_same_shape_symm hshape) hsteps
+    rw [b10_same_shape_eval hvshape] at haccept
+    exact ⟨v', hv', haccept⟩
+
 theorem b10_g_predecessor_projects (origin : ℕ) {t : Template}
     (h : b10GPredecessor t) :
     b10GPredecessor (b10ProjectOrigin origin t) := by
@@ -1209,5 +1284,9 @@ theorem b10_distinct_origin_product_recognizes_predecessor
 #print axioms b10_g_mark_table_independent
 #print axioms b10_two_group_states_in_table
 #print axioms b10_two_group_mark_independence
+#print axioms b10_same_shape_eval
+#print axioms b10_same_shape_step
+#print axioms b10_same_shape_steps
+#print axioms b10_g_predecessor_same_shape
 
 end Lemora.PureS

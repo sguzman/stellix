@@ -205,3 +205,19 @@ conditional and does not establish the regularity transfer. Afterward,
 investigate whether the restricted predecessor language is regular or has a
 Myhill–Nerode obstruction. Neither question is settled by the current
 characterization or bounded computations.
+
+## Label insensitivity
+
+The unique-label bridge must preserve predecessor membership. The module now
+defines `b10SameShape`, relating templates with identical S/application/hole
+positions while ignoring hole labels. Structural induction proves G evaluation
+is identical for related templates. A one-step simulation in both directions,
+then induction over finite paths, proves
+`b10_g_predecessor_same_shape`: B membership depends only on the unlabeled
+tree shape. The new declarations pass `bash scripts/check-lean.sh
+B10SingleMark`; exact `#print axioms` output is in
+`.stellix/lean/B10SingleMark.log`. These proofs add no axioms beyond Lean's
+propositional extensionality. No forbidden axioms occur. This result removes
+the semantic obstacle to freshening labels, but the structural construction of
+a globally distinct labeling and its occurrence-projection correspondence
+remain open.
