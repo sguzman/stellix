@@ -70,13 +70,41 @@ closed under this projection. The step, path, and conditional predecessor
 theorems are axiom-free. The closure premise remains to be proved for the
 specific G automaton from its independent-mark property.
 
+## Two-group G identity for arbitrary marked templates
+
+Added the exact reachable triple table for the fixed 26-state G algebra.
+The offline Rust exporter `search/examples/b10_mark_triples.rs` reproduced
+136 reachable triples, all 18,496 ordered application transitions, and zero
+acceptance disagreements for the identity
+`accept(all) ↔ accept(group A) ∧ accept(group B)`.
+
+Lean now relates every template and every Boolean partition of its hole labels
+to this triple closure. `b10_marked_eval_eq_symbolicEval` connects the marked
+evaluator to the explicit projections; `b10_two_group_eval_invariant` proves
+by structural induction that all such template triples lie in the table
+closure; `b10_two_group_projection_independence` states the resulting exact
+G acceptance identity. The evaluator correspondence and closure-membership
+theorem audit to `[propext]`. The identity's audit includes
+`Quot.sound` and generated `native_decide` reflection axioms from the finite
+table closure/acceptance checks. No `sorryAx`, `Lean.ofReduceBool`, or
+`trustCompiler` appears, but these finite checks are not kernel-only proofs.
+A kernel-reduction attempt for the 136 × 136 closure exceeded two minutes and
+was stopped; the passing project checker uses the reported reflection proof.
+
+This formalizes the two-group property for arbitrary template syntax and
+arbitrary Boolean label partitions. It does not yet formalize the full W2-AA
+reverse implication for `B = Pre*(G)`: protectedness-dependent lifting of
+projected traces, confluence joins, and the use of forward closure of G remain
+open. It also does not prove B nonregular or regular.
+
 ## Next step
 
-Formalize the independent-mark identity for the specific `G` recognizer in
-Lean, using a reachable product-state invariant rather than a bounded term
-enumeration. Then prove the reverse half of W2-AA's single-origin
-characterization using confluence and forward closure, and establish the
-regularity equivalence between B and its one-mark restriction. Only after
-that should we attempt a Myhill–Nerode witness for nonregularity of `B`, or an
-exact regular recognizer for it. Bounded entry distances remain insufficient
-for either conclusion.
+Formalize the reverse half of W2-AA's single-origin characterization using
+protectedness-dependent lifting of projected traces, confluence joins, and
+forward closure of G; then establish the regularity equivalence between B
+and its one-mark restriction. The current two-group G identity is proved for
+all templates but its finite table subproofs retain generated
+`native_decide` reflection axioms, as recorded above. Only after the
+characterization should we attempt a Myhill–Nerode witness for nonregularity
+of `B`, or an exact regular recognizer for it. Bounded entry distances remain
+insufficient for either conclusion.

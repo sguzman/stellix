@@ -228,6 +228,68 @@ theorem b10_two_group_mark_independence {q : B10GMarkTriple}
   rcases b10_two_group_states_in_table h with ⟨i, rfl⟩
   exact b10_g_mark_table_independent i
 
+/-- Evaluate a template after retaining exactly the hole labels selected by
+`keep`. The hole-free leaf is state 0 and every retained inert mark is state 1. -/
+def b10ProjectOriginMap (keep : ℕ → Bool) : Template → Template
+  | .s => .s
+  | .hole i => if keep i then .hole 0 else .s
+  | .app l r => .app (b10ProjectOriginMap keep l) (b10ProjectOriginMap keep r)
+
+def b10MarkedEval (keep : ℕ → Bool) : Template → Fin 26
+  | .s => 0
+  | .hole i => if keep i then 1 else 0
+  | .app l r => gOp (b10MarkedEval keep l) (b10MarkedEval keep r)
+
+theorem b10_marked_eval_eq_symbolicEval (keep : ℕ → Bool) (t : Template) :
+    b10MarkedEval keep t =
+      symbolicEval 0 1 gOp (b10ProjectOriginMap keep t) := by
+  induction t with
+  | s => rfl
+  | hole i =>
+      simp only [b10MarkedEval, b10ProjectOriginMap]
+      split <;> rfl
+  | app l r ihl ihr => simp [b10MarkedEval, b10ProjectOriginMap,
+      symbolicEval, ihl, ihr]
+
+def b10TwoGroupEval (groupA : ℕ → Bool) (t : Template) : B10GMarkTriple :=
+  (b10MarkedEval (fun _ => true) t,
+    b10MarkedEval groupA t,
+    b10MarkedEval (fun i => !groupA i) t)
+
+theorem b10_two_group_eval_invariant (groupA : ℕ → Bool) (t : Template) :
+    B10TwoGroupState (b10TwoGroupEval groupA t) := by
+  induction t with
+  | s => exact B10TwoGroupState.s
+  | hole i =>
+      simp only [b10TwoGroupEval]
+      cases h : groupA i
+      · simpa [b10MarkedEval, h] using B10TwoGroupState.second
+      · simpa [b10MarkedEval, h] using B10TwoGroupState.first
+  | app l r ihl ihr =>
+      change B10TwoGroupState
+        (b10GMarkOp (b10TwoGroupEval groupA l) (b10TwoGroupEval groupA r))
+      exact B10TwoGroupState.app ihl ihr
+
+theorem b10_two_group_eval_independence (groupA : ℕ → Bool) (t : Template) :
+    gAccept (b10TwoGroupEval groupA t).1 ↔
+      gAccept (b10TwoGroupEval groupA t).2.1 ∧
+        gAccept (b10TwoGroupEval groupA t).2.2 :=
+  b10_two_group_mark_independence (b10_two_group_eval_invariant groupA t)
+
+theorem b10_two_group_projection_independence
+    (groupA : ℕ → Bool) (t : Template) :
+    gAccept (symbolicEval 0 1 gOp (b10ProjectOriginMap (fun _ => true) t)) ↔
+      gAccept (symbolicEval 0 1 gOp (b10ProjectOriginMap groupA t)) ∧
+      gAccept (symbolicEval 0 1 gOp
+        (b10ProjectOriginMap (fun i => !groupA i) t)) := by
+  simpa [b10TwoGroupEval, b10_marked_eval_eq_symbolicEval] using
+    b10_two_group_eval_independence groupA t
+
+#print axioms b10_two_group_eval_invariant
+#print axioms b10_marked_eval_eq_symbolicEval
+#print axioms b10_two_group_eval_independence
+#print axioms b10_two_group_projection_independence
+
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
 #print axioms b10_project_origin_preserves_steps
