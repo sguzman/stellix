@@ -6007,6 +6007,55 @@ fn archive_counter_stack_relevel_scan_probe() {
     }
 }
 
+/// Test whether a positive tower stack layer can act as a countdown whose
+/// zero continuation is the remaining stack. This is a distinct pop route:
+/// the payload count is the top level and its seed is the tail stack.
+fn archive_counter_stack_pop_probe() {
+    let marker = Expr::Var(97);
+    let suffix = vec![Expr::Var(98), marker.clone()];
+    let frame = archive_frame(2);
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    for reset in 0..=3 {
+        let base = app(tower(reset + 1), app(Expr::S, frame.clone()));
+        for levels in [
+            vec![1usize], vec![2usize], vec![3usize], vec![4usize],
+            vec![3usize, 1], vec![3usize, 2], vec![3usize, 3],
+        ] {
+            let Some((&top, rest)) = levels.split_first() else { unreachable!() };
+            let residual_stack = archive_tower_stack(rest, base.clone());
+            let mut state = apply(
+                archive_active(2, archive_payload(top, 2, residual_stack.clone())),
+                suffix.clone(),
+            );
+            let expected_steps = 6 * top + 6 * reset + 2 * rest.len() + 20;
+            let mut endpoint = None;
+            for offset in 0..=expected_steps {
+                if let Some((index, payload)) = archive_active_prefix(&state, 2) {
+                    if index == 2
+                        && payload == residual_stack
+                        && spine_arguments(&state).ends_with(&suffix_refs)
+                    {
+                        endpoint = Some(offset);
+                        break;
+                    }
+                }
+                if offset < expected_steps {
+                    state = lo_step(&state).expect("stack-pop route remains reducible");
+                    assert_eq!(occurrences(&state, 97), 1, "stack-pop route retains marker");
+                }
+            }
+            assert_eq!(endpoint, Some(expected_steps), "exact residual-stack endpoint");
+            assert_eq!(occurrences(&state, 97), 1, "stack-pop endpoint retains marker");
+            max_leaves = max_leaves.max(leaves(&state));
+            cases += 1;
+        }
+    }
+    assert_eq!(cases, 28);
+    println!("archive_counter_stack_pop_summary\tcases={cases}\tformula=6*head+6*reset+2*tail_len+20\tmax_leaves={max_leaves}\tmarkers=retained");
+}
+
 fn archive_stack_counter_bridge_probe() {
     let marker = Expr::Var(94);
     let suffix = vec![marker.clone()];
@@ -10456,6 +10505,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-relevel-scan-only") {
         archive_counter_stack_relevel_scan_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-only") {
+        archive_counter_stack_pop_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-stack-counter-bridge-only") {

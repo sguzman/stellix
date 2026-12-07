@@ -1,0 +1,64 @@
+B06 counter-encoded stack pop
+============================
+
+Date: 2026-12-07
+Branch: agent/constructive
+Source checkpoint before this work: 32a20b0
+
+Hypothesis
+----------
+
+Use a positive stack head `head` as the active payload countdown, store the
+remaining stack in the payload seed, and store the archived reset level in the
+seed base. The strict-LO zero callbacks might consume the head and return to an
+active term carrying exactly the remaining stack.
+
+Formal result
+-------------
+
+`archiveActive_zero_seed_tail_reentry_lo_exact` proves a generic nine-step
+suffix-preserving re-entry from a zero payload whose seed is the zero-iterator
+tail of an arbitrary term, back to that term as the active payload.
+
+`archiveActive_counterStack_pop_lo_exact` composes that lemma with the exact
+positive countdown and archived-stack zero boundary. For any `head`, reset
+level, positive tail stack, and caller suffix, it proves
+
+    active (archivePayload head 2
+      (archiveTowerStack tail (archiveSeed reset frame2)))
+      ->LO^(6*head + 6*reset + 2*|tail| + 20)
+    active (archiveTowerStack tail (archiveSeed reset frame2))
+
+The generated countdown, nested-stack, callback, and zero-boundary history
+remains in exact order before the arbitrary caller suffix. The new Lean
+declarations audit to `[propext, Quot.sound]`. Fresh
+`bash scripts/check-lean.sh B06ArchiveDispatch` exited 0; the log contains no
+errors, `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+
+Rust corroboration
+------------------
+
+Command:
+
+    nix develop .#search -c cargo run --offline --release --locked \
+      --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+      --example b06_archive_dispatch -- --archive-counter-stack-pop-only
+
+Exit: 0. The probe checked 28 cases: reset levels 0..3; heads 1..4 for empty
+tails; and head 3 for tails `[1]`, `[2]`, and `[3]`. It asserts the exact
+formula cost, parses the endpoint payload for exact equality with the residual
+stack, and checks both caller suffix arguments remain at the end. The largest
+term had 4,697 leaves. Existing unrelated warnings remain for `unused n` and
+dead `frontier_side` in `search/src/symbolic.rs`.
+
+Scope and next step
+-------------------
+
+This is a stack-head pop macro under the explicit counter/stack encoding. It
+does not yet compose with a reusable transition that makes the next stack
+head the active counter, so it is not a pushdown machine or arbitrary stack
+machine. The saved reset level is drained during the macro, and no general
+program-label update, two-register invariant, recursive-call semantics, or
+halting reflection follows. Next test whether pop can compose with an exact
+re-entry that decodes the next head without restoring the popped layer; if
+not, record that boundary and pursue a distinct controller representation.

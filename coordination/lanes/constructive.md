@@ -834,3 +834,26 @@
 - Next seek a controller outside this explicit state grammar that changes the
   saved level. Arbitrary writes, general program composition, recursive-call
   semantics, and halting reflection remain open.
+
+## Counter-encoded stack pop — 2026-12-07
+
+- Tested the hypothesis that a positive stack head can be used as an active
+  payload countdown with the residual stack as its seed. The generic helper
+  `archiveActive_zero_seed_tail_reentry_lo_exact` closes the second zero
+  callback in nine contractions. Composed with the exact payload countdown
+  and archived-stack re-entry, `archiveActive_counterStack_pop_lo_exact`
+  returns to the active residual stack in
+  `6*head + 6*resetLevel + 2*tail.length + 20` contractions. All generated
+  history and arbitrary caller suffix are preserved. Fresh pinned B06 Lean
+  check passed; both new theorems audit to `[propext, Quot.sound]`, with no
+  errors or forbidden axioms.
+- Focused Rust `--archive-counter-stack-pop-only` replay passed 28 exact
+  endpoints (reset 0..3, heads 1..4 for empty tails, plus head 3 with tails
+  `[1]`, `[2]`, `[3]`). It checks exact parsed payload equality, the cost
+  formula, and retained suffix arguments; largest observed term was 4,697
+  leaves. Evidence: `search/results/b06-counter-stack-pop-2026-12-07.txt`.
+- This is a stack-head pop macro, but no reusable transition yet loads the
+  next head as the active counter without restoring the popped layer. The
+  saved reset count is also drained. Next test exact pop-to-next-head
+  re-entry; do not treat the macro alone as a stack machine, compiler, or
+  universality result.

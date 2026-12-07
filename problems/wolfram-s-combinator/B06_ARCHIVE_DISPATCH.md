@@ -2393,3 +2393,30 @@ finite run of the A/B macro grammar can reach a differently decoded state.
 This obstruction is limited to macro endpoints; the 600-step scan only samples
 intermediate terms. Next search for a controller representation outside this
 grammar that can initialize another saved level.
+
+## Counter-encoded stack pop — 2026-12-07
+
+The `archivePayload` countdown can use its positive count as a stack head and
+its seed as the residual stack. New theorem
+`archiveActive_zero_seed_tail_reentry_lo_exact` proves the generic nine-step
+tail callback. Composing it with the exact countdown and archived-stack zero
+boundary gives `archiveActive_counterStack_pop_lo_exact`: a head `head`, reset
+level `reset`, and positive residual stack `levels` return to the active
+residual stack in exactly
+`6*head + 6*reset + 2*levels.length + 20` strict-LO contractions. The full
+generated history and an arbitrary caller suffix are retained. Both new
+theorems audit to `[propext, Quot.sound]` in the fresh B06 check.
+
+The focused Rust replay checked 28 exact endpoints over reset levels 0..3,
+heads 1..4 with empty tails, and three one-layer tails `[1]`, `[2]`, `[3]`
+with head 3. It compared the parsed active payload by exact equality with the
+residual stack, checked the closed cost and both retained suffix arguments,
+and reached at most 4,697 leaves. Command and evidence are recorded in
+`search/results/b06-counter-stack-pop-2026-12-07.txt`.
+
+This is a pop macro, not a closed stack machine: no reusable transition yet
+loads the next stack head into the active counter without restoring the popped
+layer. The reset count is consumed, and this result supplies no general
+program-label update or halting reflection. Next test exact pop-to-next-head
+re-entry; if that fails, carry this pop as a useful but incomplete primitive
+and pursue another controller representation.
