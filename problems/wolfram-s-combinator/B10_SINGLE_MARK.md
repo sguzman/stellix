@@ -155,14 +155,18 @@ module. This closes the source-protection step of W2-AA's reverse direction.
 The offline exporter also checks the zero-origin base: pure G evaluation
 reaches 20 states from S, all accepting. The observed states are
 `[0,2,5,6,7,8,9,10,11,12,14,15,16,17,19,20,21,22,23,24]`. This is exact
-finite closure evidence; the corresponding Lean closure proof has not yet
-been added.
+finite closure evidence. `b10_g_pure_table_closed` and
+`b10_g_pure_eval_in_table` formalize the closure and all-term evaluator
+invariant; `b10_g_pure_table_accepting` and
+`b10_g_pure_eval_accepting` prove the all-pure acceptance base. These finite
+checks use generated `native_decide` reflection axioms, consistent with the
+other explicit table computations.
 
 ## Next step
 
 Finish the reverse half of W2-AA's single-origin characterization. The source
-protection lemma, projected-path lifting, and G forward closure are proved.
-Formalize the pure zero-origin base, lift every projected G witness, join the
+protection lemma, projected-path lifting, G forward closure, and pure
+zero-origin base are proved. Lift every projected G witness, join the
 finitely many full descendants using `symbolic_steps_confluent`, preserve
 each projection along the joining paths, and combine all origin acceptances
 using the two-group law. Then establish the regularity equivalence between B

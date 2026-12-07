@@ -495,6 +495,45 @@ theorem b10_g_root_accept_closed (x y z : Fin 26)
     gAccept (gOp (gOp x z) (gOp y z)) := by
   native_decide +revert
 
+def b10GPureStates : List (Fin 26) :=
+  [0, 2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24]
+
+def b10GPureAt (i : Fin 20) : Fin 26 := b10GPureStates.getD i.val 0
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_pure_table_length : b10GPureStates.length = 20 := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_pure_table_closed (i j : Fin 20) :
+    ∃ k : Fin 20, b10GPureAt k = gOp (b10GPureAt i) (b10GPureAt j) := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_pure_table_accepting (i : Fin 20) :
+    gAccept (b10GPureAt i) := by
+  native_decide +revert
+
+theorem b10_g_pure_eval_in_table (t : Term) :
+    ∃ i : Fin 20, b10GPureAt i = eval 0 gOp t := by
+  induction t with
+  | s => exact ⟨0, by decide⟩
+  | app l r ihl ihr =>
+      rcases ihl with ⟨i, hi⟩
+      rcases ihr with ⟨j, hj⟩
+      rcases b10_g_pure_table_closed i j with ⟨k, hk⟩
+      refine ⟨k, ?_⟩
+      simpa [eval, hi, hj] using hk
+
+theorem b10_g_pure_eval_accepting (t : Term) :
+    gAccept (eval 0 gOp t) := by
+  rcases b10_g_pure_eval_in_table t with ⟨i, hi⟩
+  rw [← hi]
+  exact b10_g_pure_table_accepting i
+
 def b10GContextPairs : List (Fin 26 × Fin 26) := [
   (1, 1), (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
   (4, 4), (5, 5), (7, 7), (8, 8), (9, 9), (9, 19), (10, 10),
@@ -653,6 +692,10 @@ theorem b10_all_origin_predecessors_protected {t : Template}
 #print axioms b10_g_origin_projection_closed
 #print axioms b10_g_predecessor_projects
 #print axioms b10_g_root_accept_closed
+#print axioms b10_g_pure_table_closed
+#print axioms b10_g_pure_table_accepting
+#print axioms b10_g_pure_eval_in_table
+#print axioms b10_g_pure_eval_accepting
 #print axioms b10_g_context_root_closed
 #print axioms b10_g_context_left_closed
 #print axioms b10_g_context_right_closed
