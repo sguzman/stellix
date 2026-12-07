@@ -19865,4 +19865,121 @@ theorem archiveInvoke_positive_counterStack_increment_lo_exact
 #print axioms archiveCounterStackState_reset_cycle_lo_exact
 #print axioms archiveInvoke_positive_counterStack_increment_lo_exact
 
+/-- Split the recursively accumulated macro cost at any intermediate state. -/
+theorem archiveCounterStackStateRunCost_add
+    (state : ArchiveCounterStackState) (first second : Nat) :
+    archiveCounterStackStateRunCost state (first + second) =
+      archiveCounterStackStateRunCost state first +
+        archiveCounterStackStateRunCost
+          (archiveCounterStackStateIterate state first) second := by
+  induction first generalizing state with
+  | zero => simp [archiveCounterStackStateRunCost,
+      archiveCounterStackStateIterate]
+  | succ first ih =>
+      rw [show Nat.succ first + second = (first + second) + 1 by omega]
+      simp only [archiveCounterStackStateRunCost,
+        archiveCounterStackStateIterate]
+      rw [ih]
+      omega
+
+/-- Draining a positive working counter costs six contractions per unit in
+either phase; the zero-boundary transition is accounted for separately. -/
+theorem archiveCounterStackStateRunCost_countdown
+    (mode : ArchiveCounterStackMode) (counter resetLevel : Nat)
+    (levels : List Nat) :
+    archiveCounterStackStateRunCost
+      ⟨mode, counter, resetLevel, levels⟩ counter = 6 * counter := by
+  induction counter generalizing mode resetLevel levels with
+  | zero => rfl
+  | succ counter ih =>
+      cases mode <;>
+        simp [archiveCounterStackStateRunCost,
+          archiveCounterStackStateStepCost,
+          archiveCounterStackStateNext, ih, Nat.mul_succ] <;> omega
+
+/-- Closed contraction cost for an arbitrary A-phase reset cycle. -/
+theorem archiveCounterStackState_reset_cycle_cost
+    (counter resetLevel : Nat) (levels : List Nat) :
+    archiveCounterStackStateRunCost
+      ⟨.phaseA, counter, resetLevel, levels⟩
+      (counter + resetLevel + 2) =
+        6 * counter + 6 * resetLevel + 4 * levels.length + 26 := by
+  let initial : ArchiveCounterStackState :=
+    ⟨.phaseA, counter, resetLevel, levels⟩
+  have hAcount := archiveCounterStackState_countdown
+    .phaseA counter resetLevel levels
+  have hBcount := archiveCounterStackState_countdown
+    .phaseB resetLevel resetLevel levels
+  have hAdrain : archiveCounterStackStateRunCost initial counter =
+      6 * counter := by
+    simpa [initial] using archiveCounterStackStateRunCost_countdown
+      .phaseA counter resetLevel levels
+  have hBdrain : archiveCounterStackStateRunCost
+      ⟨.phaseB, resetLevel, resetLevel, levels⟩ resetLevel =
+      6 * resetLevel :=
+    archiveCounterStackStateRunCost_countdown
+      .phaseB resetLevel resetLevel levels
+  have hAstate :
+      archiveCounterStackStateIterate initial (counter + 1) =
+        ⟨.phaseB, resetLevel, resetLevel, levels⟩ := by
+    rw [archiveCounterStackStateIterate_succ, hAcount]
+    rfl
+  have hAcost : archiveCounterStackStateRunCost initial (counter + 1) =
+      6 * counter + (2 * levels.length + 11) := by
+    rw [archiveCounterStackStateRunCost_add]
+    rw [hAcount]
+    rw [hAdrain]
+    simp [archiveCounterStackStateRunCost,
+      archiveCounterStackStateStepCost]
+  have hBcost : archiveCounterStackStateRunCost
+      ⟨.phaseB, resetLevel, resetLevel, levels⟩ (resetLevel + 1) =
+        6 * resetLevel + (2 * levels.length + 15) := by
+    rw [archiveCounterStackStateRunCost_add]
+    rw [hBcount]
+    rw [hBdrain]
+    simp [archiveCounterStackStateRunCost,
+      archiveCounterStackStateStepCost]
+  rw [show counter + resetLevel + 2 = (counter + 1) + (resetLevel + 1) by
+    omega, archiveCounterStackStateRunCost_add, hAstate, hAcost, hBcost]
+  omega
+
+#print axioms archiveCounterStackStateRunCost_add
+#print axioms archiveCounterStackStateRunCost_countdown
+#print axioms archiveCounterStackState_reset_cycle_cost
+
+/-- Closed-cost form of the selector-qualified one-cycle increment. -/
+theorem archiveInvoke_positive_counterStack_increment_closed_cost_lo_exact
+    (counter : Nat) (suffix : List Tpl) :
+    let initial := archiveCounterStackInputState (.positive counter)
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+    LOStepsExact
+      (12 * counter + 37)
+      (applyLOArguments
+        (archiveInvoke (counter + 1) (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm final
+        (archiveCounterStackStateRunHistory initial (2 * counter + 3) ++
+          [archiveInvokePositiveUpdateCallback counter 1] ++ suffix)) := by
+  dsimp only
+  have h := archiveInvoke_positive_counterStack_increment_lo_exact
+    counter suffix
+  have hcost : archiveCounterStackStateRunCost
+      ⟨.phaseA, counter, counter + 1, []⟩ (2 * counter + 3) =
+        12 * counter + 32 := by
+    have hcycle := archiveCounterStackState_reset_cycle_cost
+      counter (counter + 1) []
+    rw [show counter + (counter + 1) + 2 = 2 * counter + 3 by omega] at hcycle
+    calc
+      archiveCounterStackStateRunCost
+          ⟨.phaseA, counter, counter + 1, []⟩ (2 * counter + 3) =
+        6 * counter + 6 * (counter + 1) + 4 * [].length + 26 := hcycle
+      _ = 12 * counter + 32 := by simp; omega
+  simp only [archiveCounterStackInputState] at h ⊢
+  rw [hcost] at h
+  have hnum : 12 * counter + 37 = 5 + (12 * counter + 32) := by omega
+  rw [hnum]
+  exact h
+
+#print axioms archiveInvoke_positive_counterStack_increment_closed_cost_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

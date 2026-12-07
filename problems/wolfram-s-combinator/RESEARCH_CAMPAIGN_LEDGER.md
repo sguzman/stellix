@@ -2381,3 +2381,28 @@ markers retained. This does not make the saved level writable or prove
 arbitrary repeated increments, general instruction composition, recursive
 calls, or halting reflection. Next seek a reusable selector/controller
 bridge or formalize a stronger obstruction.
+
+### B06 follow-on — closed selector increment cost — 2026-12-07
+
+Proved additive state-run costs, countdown cost `6c`, and exact reset-cycle
+cost `6c+6d+4r+26` for stack length `r`. The positive selector theorem now
+has a closed exact path corollary: selector `c+1` reaches A
+`(c+1,c+1,[3])` in `12c+37` contractions, retaining the complete generated
+history, callback, and arbitrary caller suffix. Fresh pinned Lean verification
+passed; new cost declarations audit `[propext, Quot.sound]`, and the closed
+selector path audits `[propext, Classical.choice, Quot.sound]`.
+
+The focused Rust replay ran the full invocation plus cycle for selectors
+1–4. Costs 37, 49, 61, and 73 matched their predicted endpoints, with both
+caller markers retained. The zero invocation entry remains 25. The result is
+one controller-qualified update; the saved level remains fixed, so later
+cycles keep the count unchanged while growing the stack. Next test for a
+controller that initializes a new reset level from the prior endpoint, or
+develop a distinct encoding.
+
+A bounded follow-up started at the selector-1 endpoint A `(1,1,[3])` and
+searched 600 further contractions for the next-selector encoding A
+`(1,2,[])`. No match; the trace reached 65,196 leaves below the 250,000
+guard and retained its marker. This is bounded negative evidence only, not a
+no-return result. Next seek an intermediate controller representation or a
+syntax-level obstruction.

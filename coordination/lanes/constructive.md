@@ -761,3 +761,31 @@
   increments, writable archived levels, program composition, recursive-call
   semantics, and halting reflection remain open. Next investigate a reusable
   selector/controller bridge or a stronger formal obstruction.
+
+## Closed selector increment cost — 2026-12-07
+
+- Proved the additive law for `archiveCounterStackStateRunCost`, the exact
+  countdown cost `6c`, and the closed reset-cycle cost
+  `6c+6d+4r+26` for stack length `r`. The selector theorem now also has a
+  closed exact-cost corollary: positive selector `c+1` reaches A
+  `(c+1,c+1,[3])` in `12c+37` contractions, with complete generated history,
+  callback, and caller suffix preserved.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. Cost
+  lemmas audit `[propext, Quot.sound]`; the closed selector theorem audits
+  `[propext, Classical.choice, Quot.sound]`. No errors or forbidden axioms.
+- Extended Rust invocation replay to complete the reset cycle for selector
+  inputs 1–4. Exact total costs 37, 49, 61, and 73 matched; each endpoint had
+  the incremented count, stack `[3]`, and both markers. Zero entry remains
+  checked at 25. The new flag is `--archive-counter-stack-increment-only`
+  (entry-only flag remains a compatibility alias).
+- This makes the one-cycle controller result quantitative and exact, but
+  does not update the saved reset level. Further machine cycles preserve the
+  resulting count and only grow the stack. Next test for a term-level
+  controller that initializes another reset level from this endpoint, or
+  formalize the boundary and seek a different encoding.
+- Focused bounded scan from the exact selector-1 endpoint A `(1,1,[3])`
+  searched 600 further strict-LO contractions for the next-entry encoding A
+  `(1,2,[])`. No match; 65,196 leaves stayed below the 250,000 guard and the
+  caller marker remained. This is one bounded candidate screen, not a
+  no-return claim. Continue seeking an intermediate controller representation
+  or a syntax-level obstruction.

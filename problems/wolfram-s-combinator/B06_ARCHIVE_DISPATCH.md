@@ -2314,3 +2314,50 @@ arbitrary repeated increments, writable archived levels, general program
 composition, recursive-call semantics, or halting reflection. Continue by
 looking for a reusable selector/controller bridge or a stronger formal
 obstruction, while keeping the fixed-level boundary explicit.
+
+## Closed cost and full selector-to-increment replay — 2026-12-07
+
+Added the cost decomposition theorem
+`archiveCounterStackStateRunCost_add`, its six-contractions-per-unit
+countdown corollary, and the closed reset-cycle cost
+`archiveCounterStackState_reset_cycle_cost`. From A `(c,d,L)` with stack
+length `r`, the `c+d+2` state macros cost exactly
+`6c+6d+4r+26` strict-LO contractions. The corollary
+`archiveInvoke_positive_counterStack_increment_closed_cost_lo_exact` states
+the complete selector path with exact cost `12c+37`, ending at A
+`(c+1,c+1,[3])`; its Lean history contains the full state-run trace, callback,
+and arbitrary caller suffix.
+
+Fresh pinned B06 verification passed. The cost decomposition, countdown,
+reset-cycle cost, and closed selector theorem audit to `[propext, Quot.sound]`
+except the term-level selector theorem, which also uses
+`Classical.choice`; there are no forbidden axioms or errors. The Rust probe
+now accepts `--archive-counter-stack-increment-only` (the previous
+entry-only flag remains an alias) and follows positive selectors 1–4 through
+the whole cycle. Endpoints and total costs matched: 37, 49, 61, and 73
+contractions; each endpoint had the incremented count, stack `[3]`, and both
+caller markers. The zero branch still entered in 25 steps. The existing two
+Rust library warnings remain unrelated (`unused n`, dead `frontier_side`).
+
+The closed formula makes this one-cycle controller result quantitatively
+exact, but does not make the saved level writable. A further cycle leaves
+that level and working count fixed while growing the stack. Continue testing
+whether a term-level controller can initialize a new saved level from the
+previous endpoint; if no representation bridge works, formalize that scope
+boundary and seek a different encoding.
+
+## Bounded post-increment relevel screen — 2026-12-07
+
+To test whether the proved selector-1 increment can directly reinitialize the
+machine at the next saved level, the Rust probe starts at its exact 37-step
+endpoint A `(1,1,[3])` and searches for the active term encoding the next
+selector's entry A `(1,2,[])`. No such candidate appeared in the next 600
+strict-LO contractions. The scan ended at 65,196 leaves, below its 250,000
+guard, with the caller marker retained.
+
+This is a bounded screen of one endpoint and one candidate representation;
+it is not a no-return theorem. The proved finite-run reset-level rigidity
+still applies only to the explicit A/B macro grammar. Next search for an
+intermediate controller representation that can change the saved level, or
+derive a general obstruction from the syntax of the existing invocation
+bridge.

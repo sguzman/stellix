@@ -5899,10 +5899,81 @@ fn archive_counter_stack_invocation_probe() {
         }
         let suffix_refs = suffix.iter().collect::<Vec<_>>();
         assert!(spine_arguments(&state).ends_with(&suffix_refs));
+        if label == "positive" {
+            let cycle_cost = 12 * counter + 32;
+            let mut endpoint = state.clone();
+            for _ in 0..cycle_cost {
+                endpoint = lo_step(&endpoint)
+                    .expect("selector-initialized state completes its reset cycle");
+            }
+            let final_base = app(
+                tower(reset_level + 1),
+                app(Expr::S, frame.clone()),
+            );
+            let final_payload = archive_payload(
+                reset_level,
+                2,
+                archive_tower_stack(&[3], final_base),
+            );
+            assert!(archive_active_prefix(&endpoint, 2)
+                .is_some_and(|(index, payload)| index == 2 && payload == final_payload),
+                "positive selector reaches its incremented counter and pushed stack");
+            assert_eq!(offset + cycle_cost, 12 * counter + 37);
+            for marker in [91, 92] {
+                assert_eq!(occurrences(&endpoint, marker), 1,
+                    "positive reset cycle preserves marker");
+            }
+            assert!(spine_arguments(&endpoint).ends_with(&suffix_refs));
+            println!(
+                "archive_counter_stack_increment\tinput={selector}\tsteps={}\tendpoint_counter={reset_level}\tstack=[3]\tmarkers=2",
+                offset + cycle_cost,
+            );
+        }
         checked += 1;
         println!("archive_counter_stack_entry\tbranch={label}\tsteps={offset}\tmarkers=2");
     }
     assert_eq!(checked, 5);
+}
+
+fn archive_counter_stack_relevel_scan_probe() {
+    let marker = Expr::Var(95);
+    let suffix = vec![marker.clone(), Expr::Var(96)];
+    let frame = archive_frame(2);
+    let mut state = apply(archive_invoke(1, frame.clone()), suffix);
+    for _ in 0..37 {
+        state = lo_step(&state)
+            .expect("selector-one invocation and increment cycle remain reducible");
+    }
+
+    let next_reset_base = app(tower(3), app(Expr::S, frame));
+    let next_reset_candidate = archive_active(
+        2,
+        archive_payload(1, 2, next_reset_base),
+    );
+    let mut hit = None;
+    let mut scanned = 0usize;
+    let mut leaf_cap_hit = false;
+    for offset in 0..=600 {
+        if has_active_prefix_with_marker(&state, &next_reset_candidate, &marker) {
+            hit = Some(offset);
+            break;
+        }
+        if offset == 600 {
+            break;
+        }
+        state = lo_step(&state).expect("post-increment term remains reducible");
+        scanned += 1;
+        assert_eq!(occurrences(&state, 95), 1, "relevel scan retained marker");
+        if leaves(&state) >= 250_000 {
+            leaf_cap_hit = true;
+            break;
+        }
+    }
+    if let Some(offset) = hit {
+        println!("archive_counter_stack_relevel_hit\tsteps_after_increment={offset}\tmarker=retained");
+    } else {
+        println!("archive_counter_stack_relevel_no_hit\tsteps_scanned={scanned}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained", leaves(&state));
+    }
 }
 
 fn archive_stack_counter_bridge_probe() {
@@ -10345,8 +10416,15 @@ fn main() {
         archive_counter_stack_phase_probe();
         return;
     }
-    if std::env::args().any(|arg| arg == "--archive-counter-stack-entry-only") {
+    if std::env::args().any(|arg| {
+        arg == "--archive-counter-stack-entry-only"
+            || arg == "--archive-counter-stack-increment-only"
+    }) {
         archive_counter_stack_invocation_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-relevel-scan-only") {
+        archive_counter_stack_relevel_scan_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-stack-counter-bridge-only") {
