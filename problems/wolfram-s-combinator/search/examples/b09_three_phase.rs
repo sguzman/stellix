@@ -88,6 +88,72 @@ fn exact_chain_formula(a: &Automaton, depth: usize, d: &Term, w: &Term) -> Vec<b
     union(pre, &post)
 }
 
+fn subset_mask(states: &[bool]) -> usize {
+    states.iter().enumerate().fold(0, |mask, (q, yes)| mask | ((*yes as usize) << q))
+}
+
+fn mask_subset(mask: usize, n: usize) -> Vec<bool> {
+    (0..n).map(|q| (mask & (1 << q)) != 0).collect()
+}
+
+// Literal finite table for the recursive chain transformer. Entry (A,B) is
+// the exact state set of P_n for slot summaries A and B. The P_0 row is the
+// inherited one-phase formula; subsequent rows use the Lean recurrence.
+fn finite_chain_tables(a: &Automaton, max_depth: usize) -> Vec<Vec<Vec<bool>>> {
+    let n = a.accept.len();
+    let subset_count = 1usize << n;
+    let mut s = vec![false; n];
+    s[a.leaf] = true;
+    let ss = combine(a, &s, &s);
+    let mut tables = Vec::with_capacity(max_depth + 1);
+    let mut base = vec![vec![false; n]; subset_count * subset_count];
+    for am in 0..subset_count {
+        let av = mask_subset(am, n);
+        for bm in 0..subset_count {
+            let bv = mask_subset(bm, n);
+            let y = combine(a, &s, &av);
+            let pre = combine(a, &combine(a, &ss, &y), &bv);
+            let sdw = combine(a, &combine(a, &s, &av), &bv);
+            let post = combine(a, &combine(a, &s, &bv), &sdw);
+            base[am | (bm << n)] = union(pre, &post);
+        }
+    }
+    tables.push(base);
+    for depth in 0..max_depth {
+        let mut next = vec![vec![false; n]; subset_count * subset_count];
+        for am in 0..subset_count {
+            let av = mask_subset(am, n);
+            for bm in 0..subset_count {
+                let bv = mask_subset(bm, n);
+                let mut y_states = vec![false; n];
+                for q in 0..n {
+                    if av[q] {
+                        let mut singleton = vec![false; n];
+                        singleton[q] = true;
+                        let mut yq = combine(a, &s, &singleton);
+                        for _ in 0..=depth { yq = combine(a, &ss, &yq); }
+                        y_states[yq.iter().position(|present| *present).expect("singleton image")] = true;
+                    }
+                }
+                let pre = combine(a, &combine(a, &ss, &y_states), &bv);
+                let prev = &tables[depth][am | (bm << n)];
+                let post = combine(a, &combine(a, &s, &bv), prev);
+                next[am | (bm << n)] = union(pre, &post);
+            }
+        }
+        tables.push(next);
+    }
+    tables
+}
+
+fn table_chain_summary(tables: &[Vec<Vec<bool>>], depth: usize, a: &Automaton,
+                       d: &Term, w: &Term) -> Vec<bool> {
+    let n = a.accept.len();
+    let am = subset_mask(&eval_set(a, d));
+    let bm = subset_mask(&eval_set(a, w));
+    tables[depth][am | (bm << n)].clone()
+}
+
 fn tower(n: usize) -> Term {
     let b = app(Term::S, Term::S);
     let mut t = app(app(Term::S, b.clone()), b.clone());
@@ -384,11 +450,14 @@ fn main() {
     for n in 2..=5 {
         for seed in 0..7 {
             let a = algebra(n, seed);
+            let finite_tables = finite_chain_tables(&a, 7);
             for depth in 0..=7 {
                 for d in &p2_components {
                     for w in &p2_components {
                         let t = chain(depth, d.clone(), w.clone());
                         let summary = exact_chain_formula(&a, depth, d, w);
+                        assert_eq!(table_chain_summary(&finite_tables, depth, &a, d, w), summary,
+                            "finite table depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");
                         let concrete = concrete_future(&a, &t, 32);
                         assert_eq!(summary, concrete,
                             "chain depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");

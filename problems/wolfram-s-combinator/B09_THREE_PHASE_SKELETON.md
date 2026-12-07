@@ -233,6 +233,14 @@ construction: regularity follows from the finite-state table argument above,
 while the implementation is an executable cross-check of its dispatch and
 summaries.
 
+The example also materializes the finite chain table for every pair of
+subsets `(A,B) ⊆ Q×Q`: the base row uses the inherited `P_0` phase formula and
+each later row applies `Pre_(n+1)(A,B) ∪ δ[δ(s,B),T_n(A,B)]`. Across the tested
+algebras with `|Q|≤5`, all 32,256 actual slot/depth queries (depths 0–7) agree
+with the recursive summary and concrete closures. This validates the finite
+table recurrence on those inputs; the table is still a recurrence replay, not a
+standalone bottom-up parser for arbitrary input trees.
+
 Latest offline run: 51,072 original three-phase, 4,032 two-slot and 32,256
 recursive-chain complete finite-closure comparisons passed. A further 64,680
 grammar-recognizer/event-decision comparisons on protected roots and wrappers
@@ -242,6 +250,7 @@ slots; three further nonnormalizing compositions contributed 4,845 six-round
 chain states. Bounded probes are regression evidence only. The Lean identities
 give all-term soundness and completeness relative to the inherited D summary.
 
-Next: implement a finite table update as a literal bottom-up recognizer and
-cross-check it against the grammar-directed evaluator. The bounded Rust runs
-remain regression evidence only.
+Next: make the table update compositional over the actual input tree syntax,
+including D-state dispatch, and cross-check the resulting bottom-up recognizer
+against the grammar-directed evaluator. The bounded Rust runs remain regression
+evidence only.
