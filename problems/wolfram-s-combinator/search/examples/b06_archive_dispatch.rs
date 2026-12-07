@@ -6056,6 +6056,81 @@ fn archive_counter_stack_pop_probe() {
     println!("archive_counter_stack_pop_summary\tcases={cases}\tformula=6*head+6*reset+2*tail_len+20\tmax_leaves={max_leaves}\tmarkers=retained");
 }
 
+/// Test whether a nonempty stack stored under a target frame survives the
+/// one-to-zero payload branch as an exact mixed-control stack-growth state.
+fn archive_counter_stack_targeted_branch_probe() {
+    let marker = Expr::Var(99);
+    let suffix = vec![Expr::Var(100), marker.clone()];
+    let mut stack_shapes = vec![Vec::new()];
+    for first in 1..=4 {
+        stack_shapes.push(vec![first]);
+        for second in 1..=4 {
+            stack_shapes.push(vec![first, second]);
+            for third in 1..=4 {
+                stack_shapes.push(vec![first, second, third]);
+            }
+        }
+    }
+    let tails = [
+        vec![], vec![1], vec![2], vec![3], vec![4],
+        vec![1, 2], vec![3, 1], vec![3, 2],
+    ];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut capped = 0usize;
+    let mut max_leaves = 0usize;
+    for target in 0..=3 {
+        let frame = archive_frame(target + 1);
+        for tail in &tails {
+            let seed = archive_tower_stack(&tail, frame.clone());
+            let mut state = apply(
+                archive_active(2, archive_payload(1, 2, seed)),
+                suffix.clone(),
+            );
+            let mut hit = None;
+            for offset in 0..=400 {
+                if offset > 0 {
+                    if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                        if index == target + 1
+                            && stack_shapes.iter().any(|levels| {
+                                payload == archive_tower_stack(
+                                    levels,
+                                    archive_frame(target + 1),
+                                )
+                            })
+                            && spine_arguments(&state).ends_with(&suffix_refs)
+                        {
+                            let levels = stack_shapes.iter().find(|levels| {
+                                payload == archive_tower_stack(
+                                    levels,
+                                    archive_frame(target + 1),
+                                )
+                            }).cloned().unwrap();
+                            hit = Some((offset, levels, leaves(&state)));
+                            break;
+                        }
+                    }
+                }
+                if offset == 400 || leaves(&state) >= 250_000 {
+                    if leaves(&state) >= 250_000 { capped += 1; }
+                    break;
+                }
+                state = lo_step(&state).expect("targeted branch remains reducible");
+                assert_eq!(occurrences(&state, 99), 1, "targeted branch retains marker");
+            }
+            if let Some((offset, levels, size)) = hit {
+                println!("archive_counter_stack_targeted_branch_hit\ttarget={target}\ttail={tail:?}\tsteps={offset}\tlevels={levels:?}\tleaves={size}");
+                hits += 1;
+            }
+            max_leaves = max_leaves.max(leaves(&state));
+            assert_eq!(occurrences(&state, 99), 1, "targeted branch endpoint retains marker");
+            cases += 1;
+        }
+    }
+    println!("archive_counter_stack_targeted_branch_summary\tcases={cases}\thits={hits}\tcandidate_stacks={}	step_cap=400	leaf_caps={capped}	max_leaves={max_leaves}	marker=retained", stack_shapes.len());
+}
+
 fn archive_stack_counter_bridge_probe() {
     let marker = Expr::Var(94);
     let suffix = vec![marker.clone()];
@@ -10509,6 +10584,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-only") {
         archive_counter_stack_pop_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-targeted-branch-only") {
+        archive_counter_stack_targeted_branch_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-stack-counter-bridge-only") {

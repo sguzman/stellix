@@ -866,3 +866,11 @@
   B06 verification passes, audit `[propext, Quot.sound]`; no errors or
   forbidden axioms. Next seek a different continuation that loads the next
   head without restoring the popped layer.
+- Ran `--archive-counter-stack-targeted-branch-only` in the pinned offline Rust
+  environment. All 32 cases (targets 0..3; eight selected tails) reached an
+  exact target-labelled active stack endpoint in 18..29 contractions, with
+  markers retained and no caps hit (maximum 1,952 leaves). Target 0 prepends
+  `[3]`; targets 1..3 preserve the stored tail exactly. This is bounded Rust
+  evidence only; the Lean bridge and reusable continuation remain open. Details
+  are appended to `search/results/b06-counter-stack-pop-2026-12-07.txt`.
+  Next formalize this target-indexed endpoint and test a continuation from it.
