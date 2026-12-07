@@ -516,6 +516,31 @@
 - The complete compiler fragment, arbitrary program composition,
   recursive-call semantics, and halting reflection remain open.
 
+## Counter-restoring stack update family — 2026-12-07
+
+- Generalized the separate positive and zero stack cycles to arbitrary
+  `counter : Nat`. A six-step-history iterator theorem runs
+  `archivePayload counter` down to zero, retaining each decrement block and
+  suffix. The A and B phases then restore the same `counter` while advancing
+  the tower-three seed stack. Exact costs are `6c+2r+11` and `6c+2r+15`;
+  one cycle costs `12c+4r+26` at stack length `r`.
+- `archiveActive_archivedCounter_towerStack_orbit_lo_exact` proves `k`
+  repeated updates from a one-layer stack at cost
+  `2k^2+(12c+28)k`. The phase/cycle theorems audit to
+  `[propext, Quot.sound]`; the indexed orbit audits to
+  `[propext, Classical.choice, Quot.sound]`. A fresh pinned B06 check passed
+  with no errors or forbidden axioms.
+- Rust replayed one full cycle for `c=0,1,2,3`, at 30, 42, 54, and 66
+  contractions. Each endpoint matched the exact active payload count and
+  tower-three stack update, and both caller markers remained once. Lean gives
+  the complete generated-history proof; Rust endpoint checks are bounded.
+- Limitation: the stack is rooted at `archiveSeed c frame`, so its encoding is
+  tied to the restored counter level. The result is a parameterized repeatable
+  update family, not arbitrary two-register instructions or a program-label
+  mechanism. Next try to decouple stack base from counter and compose a
+  data-dependent branch/backward transition; keep counterexample evidence if
+  the syntax prevents that bridge.
+
 ## Zero-branch orbit scan — 2026-12-07
 
 - Generalized the archived-seed counter-unroll and zero-seed reentry lemmas to

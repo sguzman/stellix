@@ -6119,6 +6119,28 @@ fn archive_conditional_update_probe() {
         "the zero seed-call residual normalizes to the first count-zero orbit state in eight contractions"
     );
     println!("archive_zero_seed_orbit_normalization\tsteps=8\targuments={}", actual_args.len());
+    for counter in 0..=3 {
+        let frame = archive_frame(2);
+        let base = app(tower(counter + 1), app(Expr::S, frame));
+        let seed = app(tower(3), base);
+        let next_seed = app(tower(3), seed.clone());
+        let mut state = apply(
+            archive_active(2, archive_payload(counter, 2, seed)),
+            suffix.clone(),
+        );
+        let cycle_steps = 12 * counter + 30;
+        for _ in 0..cycle_steps {
+            state = lo_step(&state).expect("indexed counter/stack cycle remains reducible");
+        }
+        let (index, payload) = archive_active_prefix(&state, 8)
+            .expect("counter/stack cycle ends at an active archive state");
+        assert_eq!(index, 2);
+        assert_eq!(payload, archive_payload(counter, 2, next_seed));
+        for marker in [71, 72] {
+            assert_eq!(occurrences(&state, marker), 1);
+        }
+        println!("archive_restored_counter_stack_increment\tcounter={counter}\tsteps={cycle_steps}\tmarkers=2");
+    }
     let mut zero_a_seeds = vec![app(
         tower(3),
         zero_base.clone(),

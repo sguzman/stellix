@@ -2118,6 +2118,28 @@ preservation and reflection. Next pursue a two-register read/write macro or
 an explicit finite program-control construction, keeping every claimed
 transition suffix-uniform and formalized.
 
+### B06 constructive lane — counter-restoring stack update family — 2026-12-07
+
+Generalized the previous positive (`c=2`) and zero (`c=0`) seed cycles to an
+arbitrary restored payload counter `c`. `archiveActive_positive_payload_countdown_lo_exact`
+records every decrement with exact history. The A and B phases now cost
+`6c+2r+11` and `6c+2r+15`, where `r` is the positive tower-stack length; one
+cycle costs `12c+4r+26` and restores counter `c` while adding one tower-three
+stack layer. Induction proves the indexed orbit from a one-layer stack at
+total cost `2k^2+(12c+28)k`, with all histories and arbitrary suffixes
+preserved. Fresh pinned B06 compilation passed. Countdown, phase, and cycle
+audits are `[propext, Quot.sound]`; the indexed orbit audits
+`[propext, Classical.choice, Quot.sound]`; no errors or forbidden axioms.
+
+Rust's `--archive-conditional-update-only` probe replayed one full cycle for
+`c=0,1,2,3`: costs 30, 42, 54, 66, exact active-payload endpoints, and both
+caller markers preserved. This is independent bounded endpoint corroboration
+for the Lean all-parameter proof. The stack base is still coupled to `c`, so
+the result is a paired encoding with a fixed schema rather than two freely
+writable registers. Next attempt to decouple that base and compose a
+data-dependent backward transition; arbitrary instructions, program labels,
+and halting/output preservation and reflection remain open.
+
 ### Zero-index payload counter reset lead — 2026-12-06
 
 Fresh pinned Lean and focused Rust verification passed for the constructive

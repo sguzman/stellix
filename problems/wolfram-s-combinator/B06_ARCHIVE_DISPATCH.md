@@ -2074,3 +2074,27 @@ full-term equality after exactly eight contractions; it passes with all 15
 history/suffix arguments intact. The 600-step scan also retains the bounded
 A/B endpoint readbacks. The general compiler, arbitrary program composition,
 recursive-call semantics, and halting-reflection obligations remain open.
+
+## Counter-restoring tower-stack update — 2026-12-07
+
+The zero and positive two-phase cycles now share a parameterized proof. For
+any counter level `c` and positive stack of length `r` rooted at
+`archiveSeed c (archiveFrame 2)`, the A phase counts down to zero and moves to
+the zero-tail stack state in `6c+2r+11` contractions. The B phase runs the
+restored counter down, advances the stack, and restores `c` in
+`6c+2r+15`. Each full cycle therefore costs `12c+4r+26`, with full history
+blocks preceding an arbitrary suffix. The exact indexed orbit from a one-layer
+stack costs `2k^2+(12c+28)k` after `k` updates. All new Lean declarations
+compile; countdown, phase, and cycle audits are `[propext, Quot.sound]`, and
+the indexed orbit audit is `[propext, Classical.choice, Quot.sound]`.
+
+The focused Rust replay checked one complete cycle for `c=0..3` at 30, 42,
+54, and 66 contractions. Each endpoint had the same active counter and one
+additional tower-three stack layer; both caller markers remained exactly
+once. This verifies sample endpoints, while Lean proves the all-`c`, all-stack
+history-preserving recurrence. The stack base is tied to `c`, so this remains
+a paired encoding with a fixed update schema. It does not supply independent
+register writes, arbitrary instruction composition, program labels or
+backward jumps, or halting/output preservation and reflection. Next try to
+decouple the seed-stack base from `c`, or construct a formal bridge to a
+data-dependent backward transition.
