@@ -146,6 +146,16 @@ fn main() {
         match current.preimage(true, cap).expect("exact preimage") {
             None => {
                 println!("G{stage}_closure=cap:{cap} previous_crossings={crossings}");
+                match current.compressed_reflexive_preimage(cap).expect("compressed exact preimage") {
+                    Some(compressed) => {
+                        let summaries = compressed.algebra.accept.len();
+                        let minimized = compressed.quotient().expect("minimize compressed preimage");
+                        println!("G{stage}_compressed_summaries={summaries} G{stage}_compressed_minimum_states={} G{stage}_compressed_backward_crossings={}",
+                            minimized.algebra.accept.len(),
+                            minimized.backward_crossings().expect("exact contextual relation"));
+                    }
+                    None => println!("G{stage}_compressed_closure=cap:{cap}"),
+                }
                 if let Some((source, target)) = one_hole_crossing_witness(&current) {
                     assert_eq!(hole_count(&source), 1);
                     assert!(is_one_step(&source, &target));
