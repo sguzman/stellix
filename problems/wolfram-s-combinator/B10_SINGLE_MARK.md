@@ -62,12 +62,21 @@ certificate and its all-single-mark transform. This finite calculation
 validates the existing Rust instance; it is not a Lean proof of the
 independence property for `G`, and does not decide `B` regularity.
 
+The module also defines `b10ProjectOrigin`, which retains every residual copy
+of one origin label, and proves that this projection commutes with each
+symbolic step and hence every finite symbolic path. `b10_eventually_projects`
+shows that membership in `Pre*(L)` projects to `Pre*(L)` whenever L itself is
+closed under this projection. The step, path, and conditional predecessor
+theorems are axiom-free. The closure premise remains to be proved for the
+specific G automaton from its independent-mark property.
+
 ## Next step
 
 Formalize the independent-mark identity for the specific `G` recognizer in
 Lean, using a reachable product-state invariant rather than a bounded term
-enumeration. Then lift the single-hole characterization through finite
-rewrite traces to the `Pre*(G)` reduction from W2-AA. Only after that should
-we attempt a Myhill–Nerode witness for nonregularity of `B`, or an exact
-regular recognizer for it. Bounded entry distances remain insufficient for
-either conclusion.
+enumeration. Then prove the reverse half of W2-AA's single-origin
+characterization using confluence and forward closure, and establish the
+regularity equivalence between B and its one-mark restriction. Only after
+that should we attempt a Myhill–Nerode witness for nonregularity of `B`, or an
+exact regular recognizer for it. Bounded entry distances remain insufficient
+for either conclusion.

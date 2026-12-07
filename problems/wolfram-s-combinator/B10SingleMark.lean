@@ -28,6 +28,50 @@ def b10SingleHoleProjections : Template → List Template
         (b10SingleHoleProjections r).map
           (fun p => .app (b10EraseHoles l) p)
 
+/-- Retain every current residual copy of one origin label, erasing other
+origins to S. Distinct initial holes should receive distinct labels. -/
+def b10ProjectOrigin (origin : ℕ) : Template → Template
+  | .s => .s
+  | .hole i => if i = origin then .hole 0 else .s
+  | .app l r => .app (b10ProjectOrigin origin l) (b10ProjectOrigin origin r)
+
+theorem b10_project_origin_preserves_step {origin : ℕ} {a b : Template}
+    (h : SymbolicStep a b) :
+    SymbolicStep (b10ProjectOrigin origin a) (b10ProjectOrigin origin b) := by
+  induction h with
+  | root x y z =>
+      simp only [b10ProjectOrigin]
+      exact SymbolicStep.root _ _ _
+  | left r hs ih =>
+      simpa [b10ProjectOrigin] using
+        (SymbolicStep.left (b10ProjectOrigin origin r) ih)
+  | right l hs ih =>
+      simpa [b10ProjectOrigin] using
+        (SymbolicStep.right (b10ProjectOrigin origin l) ih)
+
+theorem b10_project_origin_preserves_steps {origin : ℕ} {a b : Template}
+    (h : SymbolicSteps a b) :
+    SymbolicSteps (b10ProjectOrigin origin a) (b10ProjectOrigin origin b) := by
+  induction h with
+  | refl t => exact SymbolicSteps.refl _
+  | next hstep hsteps ih =>
+      exact SymbolicSteps.next
+        (b10_project_origin_preserves_step hstep) ih
+
+def b10Eventually {L : Template → Prop} (t : Template) : Prop :=
+  ∃ u, SymbolicSteps t u ∧ L u
+
+/-- A finite witness to membership in a predecessor language projects to a
+finite witness whenever the target is closed under the same origin projection.
+This is the forward half of the W2-AA single-origin reduction. -/
+theorem b10_eventually_projects {L : Template → Prop} {origin : ℕ}
+    (hL : ∀ u, L u → L (b10ProjectOrigin origin u)) {t : Template}
+    (ht : b10Eventually (L := L) t) :
+    b10Eventually (L := L) (b10ProjectOrigin origin t) := by
+  rcases ht with ⟨u, hsteps, htarget⟩
+  exact ⟨b10ProjectOrigin origin u,
+    b10_project_origin_preserves_steps hsteps, hL u htarget⟩
+
 theorem b10_erase_holes_eval {Q : Type} (s0 h0 : Q) (op : Q → Q → Q)
     (t : Template) :
     symbolicEval s0 h0 op (b10EraseHoles t) =
@@ -98,6 +142,9 @@ theorem b10_single_mark_product_state_finite {Q : Type} [Fintype Q]
   infer_instance
 
 #print axioms b10_erase_holes_eval
+#print axioms b10_project_origin_preserves_step
+#print axioms b10_project_origin_preserves_steps
+#print axioms b10_eventually_projects
 #print axioms b10_single_mark_states_exact
 #print axioms b10_single_mark_acceptance_exact
 #print axioms b10_single_mark_product_state_finite
