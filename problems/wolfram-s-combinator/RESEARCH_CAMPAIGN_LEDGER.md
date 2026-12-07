@@ -1,5 +1,19 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 invocation branches enter the common state machine — 2026-12-07 UTC
+
+Formalized exact zero-branch dispatch/update costs (9 and 10 contractions)
+and exact entry into the shared counter/stack state grammar: selector zero
+enters `(counter, resetLevel, levels)=(0,0,[3])` in 25 steps; selector two
+enters `(2,2,[3])` in 49. `archiveInvoke_counterStack_entry_lo_exact` packages
+the branches, and `archiveInvoke_counterStack_finite_run_lo_exact` composes
+either with any finite exact state run, preserving all histories and caller
+suffix. Fresh pinned B06 Lean check passed; audits use only the recorded
+`propext`, `Classical.choice`, and `Quot.sound` dependencies. The focused Rust
+entry readback found both states at the predicted offsets and retained two
+markers. The chosen reset level remains fixed during the run; arbitrary
+program composition and halting reflection remain open.
+
 ### B06 explicit counter/stack state machine cycle closed — 2026-12-07 UTC
 
 `archiveCounterStackState_countdown` proves either phase consumes its working

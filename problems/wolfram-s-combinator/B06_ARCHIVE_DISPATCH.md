@@ -2210,3 +2210,33 @@ change `d`, pop or inspect a stack level, select a new instruction label, or
 establish a general program compiler or halting reflection. The next target
 remains a real transition that changes the archived level or connects this
 cycle to a distinct target branch in the same encoded grammar.
+
+## Invocation entry into the common state grammar — 2026-12-07
+
+The zero callback branch now has exact local costs:
+`archiveInvoke_zero_callback_suffix_lo_exact` gives nine contractions through
+the zero dispatch, and `archiveInvoke_zero_update_suffix_lo_exact` gives ten
+through activation of the common continuation. This sharpens the earlier
+path-only zero update theorem while preserving both callback records and an
+arbitrary suffix.
+
+Both checked invocation cases enter `ArchiveCounterStackState` with exact
+costs. Selector zero enters A with `(counter, resetLevel, levels) =
+(0,0,[3])` in 25 contractions: 10 for the update, 7 for seed-call exposure,
+and 8 for normalization. Selector two enters A with `(2,2,[3])` in 49
+contractions. `archiveInvoke_counterStack_entry_lo_exact` packages these
+cases; `archiveInvoke_counterStack_finite_run_lo_exact` composes either entry
+with any finite number of exact state transitions, adding the entry cost to
+the state-run cost and retaining all generated history and caller suffix.
+Audits are `[propext, Quot.sound]` for the zero callback/update and zero
+entry, and `[propext, Classical.choice, Quot.sound]` for the combined entry
+and finite-run theorems. Fresh pinned B06 verification passed without errors
+or forbidden axioms.
+
+The focused Rust readback
+`--archive-counter-stack-entry-only` independently found the exact expected
+active payload after 25 and 49 contractions, respectively, and retained both
+caller markers. The experiment checks these two selected inputs only. The
+branch chooses its initial reset level, but that level remains fixed during
+the state-machine run; arbitrary register updates, general program-label
+control, recursive-call semantics, and halting reflection remain open.

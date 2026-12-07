@@ -673,3 +673,28 @@
   Next seek an operational archived-level update or a bridge from this cycle
   to a distinct target branch in the same encoding. Details are in
   `problems/wolfram-s-combinator/B06_ARCHIVE_DISPATCH.md`.
+
+## Invocation-to-state grammar bridge — 2026-12-07
+
+- Formalized exact zero callback/update costs in
+  `archiveInvoke_zero_callback_suffix_lo_exact` (9 steps) and
+  `archiveInvoke_zero_update_suffix_lo_exact` (10 steps). The zero invocation
+  now has exact 25-step entry into state A `(counter=0, resetLevel=0,
+  levels=[3])`, factored as 10+7+8. The existing positive index-two
+  invocation enters A `(counter=2, resetLevel=2, levels=[3])` in 49 steps.
+- Added `archiveInvoke_counterStack_entry_lo_exact`, which packages both
+  cases under one initial-state grammar, and
+  `archiveInvoke_counterStack_finite_run_lo_exact`, which composes either
+  branch with any finite state run at the exact sum of entry cost and run
+  cost. All branch and run histories remain before an arbitrary caller
+  suffix. Fresh B06 Lean check passed; audits are `[propext, Quot.sound]`
+  for zero entry and `[propext, Classical.choice, Quot.sound]` for the
+  combined entry/run results; no errors or forbidden axioms.
+- Added Rust `--archive-counter-stack-entry-only`; focused replay passed:
+  zero entry at 25, positive entry at 49, exact active payload readbacks, and
+  both caller markers in both cases. This is bounded corroboration for the
+  two selected invocation inputs.
+- The branch can initialize reset level 0 or 2, but the chosen level remains
+  fixed during the common state run. Next seek an operational level update
+  or a target-selection edge that reaches this grammar; arbitrary program
+  composition and halting reflection remain open.

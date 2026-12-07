@@ -5861,6 +5861,45 @@ fn archive_counter_stack_phase_probe() {
     println!("archive_two_phase_state_machine\tpositive_decrements={positive_steps}\tA_zero_boundaries={a_zero_boundaries}\tB_zero_boundaries={b_zero_boundaries}\tfull_cycles={full_cycles}\tmarkers=2");
 }
 
+fn archive_counter_stack_invocation_probe() {
+    let suffix = vec![Expr::Var(91), Expr::Var(92)];
+    let frame = archive_frame(2);
+    let mut checked = 0usize;
+    for (selector, counter, reset_level, label) in
+        [(0usize, 0usize, 0usize, "zero"), (2, 2, 2, "positive")]
+    {
+        let base = app(tower(reset_level + 1), app(Expr::S, frame.clone()));
+        let seed = archive_tower_stack(&[3], base);
+        let expected_payload = archive_payload(counter, 2, seed);
+        let mut state = apply(archive_invoke(selector, frame.clone()), suffix.clone());
+        let mut found = None;
+        for offset in 0..=256 {
+            if archive_active_prefix(&state, 2)
+                .is_some_and(|(index, payload)| index == 2 && payload == expected_payload)
+            {
+                found = Some(offset);
+                break;
+            }
+            if offset == 256 {
+                break;
+            }
+            state = lo_step(&state).expect("invocation branch remains reducible to state entry");
+        }
+        let offset = found.expect("invocation reaches the shared counter/stack grammar");
+        if label == "positive" {
+            assert_eq!(offset, 49, "positive state entry follows its exact Lean macro");
+        }
+        for marker in [91, 92] {
+            assert_eq!(occurrences(&state, marker), 1, "{label} state entry preserves marker");
+        }
+        let suffix_refs = suffix.iter().collect::<Vec<_>>();
+        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+        checked += 1;
+        println!("archive_counter_stack_entry\tbranch={label}\tsteps={offset}\tmarkers=2");
+    }
+    assert_eq!(checked, 2);
+}
+
 fn archive_mixed_control_probe() {
     let marker = Expr::Var(93);
     let mut positive_decrements = 0usize;
@@ -10239,6 +10278,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-two-phase-state-only") {
         archive_counter_stack_phase_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-entry-only") {
+        archive_counter_stack_invocation_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-conditional-update-only") {

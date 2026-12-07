@@ -17555,6 +17555,91 @@ theorem archiveInvoke_zero_update_suffix_lo (n : Nat)
   rw [applyLOArguments_append] at hactivate
   exact loSteps_trans hdispatch hactivate
 
+/-- The zero callback route has an exact nine-contraction dispatch: one
+archive-frame opening, five zero-iterator contractions, and the three-step
+positive selector dispatch, with the callback's copied tail retained. -/
+theorem archiveInvoke_zero_callback_suffix_lo_exact (x : Tpl)
+    (suffix : List Tpl) :
+    LOStepsExact 9
+      (applyLOArguments (archiveInvoke 0 x) suffix)
+      (applyLOArguments (archiveZeroCallbackResidual x) suffix) := by
+  let step := app s x
+  let seed := archiveSeed 0 x
+  let tail := towerZeroIteratorTail step seed
+  let copiedTail := app (app step seed) tail
+  have hframeStep := archiveInvoke_frame_lo 0 x
+  have hframeArgs : 3 ≤ (spineArgs (archiveInvoke 0 x)).length := by
+    simp [archiveInvoke, archiveFrame, spineArgs]
+  have hframe := loStep_lift_over_argument_suffix
+    hframeStep hframeArgs suffix
+  have hframeExact := LOStepsExact.next hframe (LOStepsExact.refl _)
+  have hzero := tower_zero_iterator_suffix_lo_exact step seed suffix
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 0 x tail
+    (copiedTail :: suffix)
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments (archiveZeroResidual x) suffix)
+        (applyLOArguments (archiveZeroCallbackResidual x) suffix) := by
+    simpa [archiveZeroResidual, archiveZeroCallbackResidual, step, seed,
+      tail, copiedTail, archiveSeed, towerZeroIteratorTail,
+      applyLOArguments, List.append_assoc, List.cons_append,
+      tower, A, B] using hdispatch
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments
+          (app (app (tower 0) (app s x)) (archiveSeed 0 x)) suffix)
+        (applyLOArguments (archiveZeroResidual x) suffix) := by
+    simpa [archiveZeroResidual, step, seed, tail,
+      archiveSeed, towerZeroIteratorTail] using hzero
+  have hframe' :
+      LOStepsExact 1
+        (applyLOArguments (archiveInvoke 0 x) suffix)
+        (applyLOArguments
+          (app (app (tower 0) (app s x)) (archiveSeed 0 x)) suffix) := by
+    simpa [archiveInvoke, archiveFrame, archiveSeed, tower, A, B] using
+      hframeExact
+  simpa [archiveZeroCallbackResidual, step, seed, tail,
+    archiveSeed, towerZeroIteratorTail, applyLOArguments,
+    List.append_assoc, tower, A, B] using
+    loStepsExact_trans hframe'
+      (loStepsExact_trans hzero' hdispatch')
+
+/-- The complete zero-selector callback update takes exactly ten
+contractions, including activation of the shared continuation. -/
+theorem archiveInvoke_zero_update_suffix_lo_exact (n : Nat)
+    (suffix : List Tpl) :
+    LOStepsExact 10
+      (applyLOArguments (archiveInvoke 0 (archiveFrame n)) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))))
+        (app (towerZeroIteratorTail (app s (archiveFrame n))
+            (archiveSeed 0 (archiveFrame n)))
+          (app (app (tower 0) (app s (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n)))) ::
+          app (app (app s (archiveFrame n)) (archiveSeed 0 (archiveFrame n)))
+            (towerZeroIteratorTail (app s (archiveFrame n))
+              (archiveSeed 0 (archiveFrame n))) :: suffix)) := by
+  have hcallback := archiveInvoke_zero_callback_suffix_lo_exact
+    (archiveFrame n) suffix
+  have hactivate := archiveZeroCallback_continuation_activate_lo n
+  have hargs :
+      3 ≤ (spineArgs (archiveZeroCallbackResidual (archiveFrame n))).length := by
+    simp [archiveZeroCallbackResidual, archiveFrame, archiveSeed,
+      towerZeroIteratorTail, spineArgs, tower, B]
+  have hactivate' := loStep_lift_over_argument_suffix hactivate hargs suffix
+  have hactivateExact := LOStepsExact.next hactivate' (LOStepsExact.refl _)
+  simpa [archiveZeroCallbackResidual, archiveFrame, archiveSeed,
+    towerZeroIteratorTail, archiveActive, applyLOArguments,
+    List.cons_append, List.append_assoc, tower, A, B] using
+    loStepsExact_trans hcallback hactivateExact
+
+#print axioms archiveInvoke_zero_callback_suffix_lo_exact
+#print axioms archiveInvoke_zero_update_suffix_lo_exact
+
 /-- Appending callback lists of different lengths to one active tower pair
 cannot make the resulting terms equal, regardless of the payloads or caller
 suffix. This gives a syntax-level branch decoder for retained callback arity. -/
@@ -19201,5 +19286,276 @@ theorem archiveCounterStackState_cycle_lo_exact (resetLevel : Nat)
   exact hrun
 
 #print axioms archiveCounterStackState_cycle_lo_exact
+
+/-- Two concrete selector outcomes that enter the common counter/stack
+transition grammar. The zero selector uses reset level zero; the positive
+selector at index two uses reset level two. -/
+inductive ArchiveCounterStackInvocationBranch where
+  | zeroBranch
+  | positiveBranch
+  deriving DecidableEq, Repr
+
+def archiveCounterStackInvocationIndex : ArchiveCounterStackInvocationBranch → Nat
+  | .zeroBranch => 0
+  | .positiveBranch => 2
+
+def archiveCounterStackInvocationState : ArchiveCounterStackInvocationBranch →
+    ArchiveCounterStackState
+  | .zeroBranch => ⟨.phaseA, 0, 0, [3]⟩
+  | .positiveBranch => ⟨.phaseA, 2, 2, [3]⟩
+
+def archiveCounterStackZeroInvocationHistory : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed 0 frame
+  let handoffSeed := archiveInvokeZeroUpdateTail 1
+  let initialSeed := archiveTowerStack [3] base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step handoffSeed
+  let pending := app (app step handoffSeed) tail
+  let baseCallback := app (app B step) base
+  let initialPredecessor := archivePayload 0 2 initialSeed
+  let outerPredecessor := app (app (tower 1) base) initialSeed
+  [app initialSeed initialPredecessor, outerPredecessor, baseCallback,
+    tail, pending] ++ archiveActivePayloadZeroCallPrefix 1 handoffSeed ++
+      [archiveInvokeZeroUpdateCallback 1, archiveInvokeZeroUpdateCopy 1]
+
+def archiveCounterStackInvocationHistory : ArchiveCounterStackInvocationBranch →
+    List Tpl
+  | .zeroBranch => archiveCounterStackZeroInvocationHistory
+  | .positiveBranch =>
+      let frame := archiveFrame 2
+      let base := archiveSeed 2 frame
+      archiveInvokePositiveSeedResetHistory 1 ++
+        archiveInvokePositiveSeedCounterHistory 1 ++
+          archiveActivePayloadZeroCallPrefix 1 base ++
+            archivePositivePayloadHistory 1 0 base ++
+              [archiveInvokePositiveUpdateCallback 1 1]
+
+/-- Both stored selector outcomes enter the same Lean-verified transition
+grammar, with their branch-specific initial histories preceding any caller
+suffix. -/
+theorem archiveInvoke_counterStack_entry_lo
+    (branch : ArchiveCounterStackInvocationBranch) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInvocationIndex branch)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInvocationState branch)
+        (archiveCounterStackInvocationHistory branch ++ suffix)) := by
+  cases branch with
+  | zeroBranch =>
+      have h := archiveInvoke_zero_seed_two_phase_orbit_lo 0 suffix
+      simpa [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+        archiveCounterStackInvocationState, archiveCounterStackInvocationIndex,
+        archiveCounterStackInvocationHistory,
+        archiveCounterStackZeroInvocationHistory,
+        archiveActivePayloadZeroCall, archiveActivePayloadZeroCallPrefix,
+        archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdatePayload,
+        archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy,
+        archiveZeroTowerStackTwoPhaseRunHistory,
+        archiveTowerStackIterLevels, archiveTowerStack,
+        archivePayload, archiveActive, archiveSeed, archiveFrame,
+        towerZeroIteratorTail, tower, B, List.append_assoc,
+        List.cons_append] using h
+  | positiveBranch =>
+      have h := loStepsExact_to_loSteps
+        (archiveInvoke_positive_seed_two_phase_orbit_lo_exact 0 suffix)
+      simpa [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+        archiveCounterStackInvocationState, archiveCounterStackInvocationIndex,
+        archiveCounterStackInvocationHistory,
+        archiveActivePayloadZeroCall, archiveActivePayloadZeroCallPrefix,
+        archiveInvokePositiveUpdateCallback,
+        archiveTowerStackTwoPhaseRunHistory, archiveTowerStackIterLevels,
+        archiveTowerStack, archivePayload, archiveActive, archiveSeed,
+        archiveFrame, towerZeroIteratorTail, tower, B,
+        List.append_assoc, List.cons_append] using h
+
+/-- After either selector entry, any finite number of transitions from the
+same counter/stack grammar composes into one strict-LO path. The selected
+branch's complete initialization history and the original caller suffix are
+preserved. -/
+theorem archiveInvoke_counterStack_finite_run_lo
+    (branch : ArchiveCounterStackInvocationBranch) (steps : Nat)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInvocationIndex branch)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate
+          (archiveCounterStackInvocationState branch) steps)
+        (archiveCounterStackStateRunHistory
+          (archiveCounterStackInvocationState branch) steps ++
+            archiveCounterStackInvocationHistory branch ++ suffix)) := by
+  have hentry := archiveInvoke_counterStack_entry_lo branch suffix
+  have hrun := archiveCounterStackState_finite_run_lo_exact steps
+    (archiveCounterStackInvocationState branch) (by
+      intro level hmem
+      cases branch <;> simp_all [archiveCounterStackInvocationState])
+    (archiveCounterStackInvocationHistory branch ++ suffix)
+  have h := loSteps_trans hentry (loStepsExact_to_loSteps hrun)
+  simpa [List.append_assoc] using h
+
+/-- The zero invocation reaches the common counter/stack grammar in exactly
+25 strict-LO contractions: ten for callback selection and activation, seven
+to expose the seed call, and eight to normalize that residual to the level-0
+initial state. -/
+theorem archiveInvoke_zero_counterStack_entry_lo_exact (suffix : List Tpl) :
+    LOStepsExact 25
+      (applyLOArguments (archiveInvoke 0 (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInvocationState .zeroBranch)
+        (archiveCounterStackZeroInvocationHistory ++ suffix)) := by
+  let frame := archiveFrame 2
+  let base := archiveSeed 0 frame
+  let handoffSeed := archiveInvokeZeroUpdateTail 1
+  let step := app s frame
+  let tail := towerZeroIteratorTail step handoffSeed
+  let callback := archiveInvokeZeroUpdateCallback 1
+  let copy := archiveInvokeZeroUpdateCopy 1
+  let residualSuffix := archiveActivePayloadZeroCallPrefix 1 handoffSeed ++
+    callback :: copy :: suffix
+  let initialSeed := archiveTowerStack [3] base
+  let predecessor := archivePayload 0 2 initialSeed
+  let outerPredecessor := app (app (tower 1) base) initialSeed
+  let pending := app (app step handoffSeed) tail
+  let baseCallback := app (app B step) base
+  let generated :=
+    [app initialSeed predecessor, outerPredecessor, baseCallback,
+      tail, pending] ++ archiveActivePayloadZeroCallPrefix 1 handoffSeed ++
+        [callback, copy]
+  have hUpdate := archiveInvoke_zero_update_suffix_lo_exact 2 suffix
+  have hUnfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    1 2 handoffSeed (callback :: copy :: suffix)
+  have hNormalize := archiveInvoke_zero_seed_residual_normalize_lo_exact suffix
+  have hUnfold' :
+      LOStepsExact 7
+        (applyLOArguments
+          (archiveActive 2 (archivePayload 0 2 handoffSeed))
+          (callback :: copy :: suffix))
+        (applyLOArguments (archiveActivePayloadZeroCall 1 handoffSeed)
+          residualSuffix) := by
+    simpa [frame, handoffSeed, residualSuffix, callback, copy,
+      archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdateCallback,
+      archiveInvokeZeroUpdateCopy, archiveActivePayloadZeroCallPrefix,
+      archiveActivePayloadZeroCall, archivePayload, archiveActive,
+      archiveFrame, archiveSeed, towerZeroIteratorTail,
+      applyLOArguments, List.append_assoc, List.cons_append,
+      tower, A, B] using hUnfold
+  have hNormalize' :
+      LOStepsExact 8
+        (applyLOArguments (archiveActivePayloadZeroCall 1 handoffSeed)
+          residualSuffix)
+        (archiveCounterStackStateTerm
+          (archiveCounterStackInvocationState .zeroBranch)
+          (generated ++ suffix)) := by
+    simpa [frame, base, handoffSeed, step, tail, callback, copy,
+      residualSuffix, initialSeed, predecessor, outerPredecessor,
+      pending, baseCallback, generated,
+      archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+      archiveCounterStackInvocationState,
+      archiveActivePayloadZeroCallPrefix, archiveActivePayloadZeroCall,
+      archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdateCallback,
+      archiveInvokeZeroUpdateCopy, archivePayload, archiveActive,
+      archiveTowerStack, archiveSeed, archiveFrame,
+      towerZeroIteratorTail, tower, B, applyLOArguments,
+      List.append_assoc, List.cons_append] using hNormalize
+  have hUpdate' :
+      LOStepsExact 10
+        (applyLOArguments (archiveInvoke 0 frame) suffix)
+        (applyLOArguments
+          (archiveActive 2 (archivePayload 0 2 handoffSeed))
+          (callback :: copy :: suffix)) := by
+    simpa [frame, handoffSeed, callback, copy,
+      archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdatePayload,
+      archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy,
+      archivePayload, archiveActive, archiveSeed, archiveFrame,
+      towerZeroIteratorTail, applyLOArguments, tower, A, B,
+      List.cons_append] using hUpdate
+  have htotal := loStepsExact_trans hUpdate'
+    (loStepsExact_trans hUnfold' hNormalize')
+  have hHistory : generated = archiveCounterStackZeroInvocationHistory := by
+    simp [generated, archiveCounterStackZeroInvocationHistory, frame, base,
+      handoffSeed, step, tail, pending, baseCallback, initialSeed,
+      predecessor, outerPredecessor, callback, copy,
+      archiveActivePayloadZeroCallPrefix, archiveInvokeZeroUpdateTail,
+      archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy,
+      archivePayload, archiveTowerStack, archiveSeed, archiveFrame,
+      towerZeroIteratorTail, tower, B, List.append_assoc,
+      List.cons_append]
+  rw [hHistory] at htotal
+  simpa [archiveCounterStackInvocationState,
+    archiveCounterStackInvocationHistory] using htotal
+
+def archiveCounterStackInvocationEntryCost :
+    ArchiveCounterStackInvocationBranch → Nat
+  | .zeroBranch => 25
+  | .positiveBranch => 49
+
+/-- Both selector outcomes enter the same explicit state grammar with exact
+costs: 25 contractions for zero and 49 for positive index two. Their complete
+branch histories and arbitrary caller suffix are retained. -/
+theorem archiveInvoke_counterStack_entry_lo_exact
+    (branch : ArchiveCounterStackInvocationBranch) (suffix : List Tpl) :
+    LOStepsExact (archiveCounterStackInvocationEntryCost branch)
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInvocationIndex branch)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInvocationState branch)
+        (archiveCounterStackInvocationHistory branch ++ suffix)) := by
+  cases branch with
+  | zeroBranch =>
+      simpa [archiveCounterStackInvocationEntryCost,
+        archiveCounterStackInvocationIndex, archiveCounterStackInvocationState,
+        archiveCounterStackInvocationHistory,
+        archiveCounterStackZeroInvocationHistory] using
+        archiveInvoke_zero_counterStack_entry_lo_exact suffix
+  | positiveBranch =>
+      have h := archiveInvoke_positive_seed_two_phase_orbit_lo_exact 0 suffix
+      simpa [archiveCounterStackInvocationEntryCost,
+        archiveCounterStackInvocationIndex, archiveCounterStackInvocationState,
+        archiveCounterStackInvocationHistory,
+        archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+        archiveTowerStackTwoPhaseRunHistory, archiveTowerStackIterLevels,
+        archiveTowerStack, archivePayload, archiveActive, archiveSeed,
+        archiveFrame, towerZeroIteratorTail, tower, B,
+        List.append_assoc, List.cons_append] using h
+
+/-- The exact branch entry composes with any finite run in the common
+state-transition grammar. The total cost is the exact branch-entry cost plus
+the sum of the state-macro costs; both histories and the caller suffix stay
+in their required order. -/
+theorem archiveInvoke_counterStack_finite_run_lo_exact
+    (branch : ArchiveCounterStackInvocationBranch) (steps : Nat)
+    (suffix : List Tpl) :
+    LOStepsExact
+      (archiveCounterStackInvocationEntryCost branch +
+        archiveCounterStackStateRunCost
+          (archiveCounterStackInvocationState branch) steps)
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInvocationIndex branch)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate
+          (archiveCounterStackInvocationState branch) steps)
+        (archiveCounterStackStateRunHistory
+          (archiveCounterStackInvocationState branch) steps ++
+            archiveCounterStackInvocationHistory branch ++ suffix)) := by
+  have hentry := archiveInvoke_counterStack_entry_lo_exact branch suffix
+  have hrun := archiveCounterStackState_finite_run_lo_exact steps
+    (archiveCounterStackInvocationState branch) (by
+      intro level hmem
+      cases branch <;> simp_all [archiveCounterStackInvocationState])
+    (archiveCounterStackInvocationHistory branch ++ suffix)
+  have h := loStepsExact_trans hentry hrun
+  simpa [List.append_assoc] using h
+
+#print axioms archiveInvoke_counterStack_entry_lo
+#print axioms archiveInvoke_counterStack_finite_run_lo
+#print axioms archiveInvoke_zero_counterStack_entry_lo_exact
+#print axioms archiveInvoke_counterStack_entry_lo_exact
+#print axioms archiveInvoke_counterStack_finite_run_lo_exact
 
 end Lemora.PureS.B06ArchiveDispatch
