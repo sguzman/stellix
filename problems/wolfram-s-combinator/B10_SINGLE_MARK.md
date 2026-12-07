@@ -7,6 +7,30 @@ to its one-hole restriction. The reduction is now proved in Lean. Classifying
 that one-hole language, and therefore deciding regularity or separator
 completeness, remains open.
 
+## A context-lifted infinite family in B
+
+The exact `G₃`-but-not-`G₂` one-hole boundary witness found by
+`search/examples/b10_one_mark_preimages.rs` remains a boundary witness under
+arbitrarily many wrappers `L(t) = S t`. If its source and target are `x₀` and
+`y₀`, define `xₙ = Lⁿ(x₀)` and `yₙ = Lⁿ(y₀)`. The one-step relation lifts
+through each wrapper, so `xₙ → yₙ`. In the exact minimized G₂ algebra, the
+ordered state pair reaches `(3,98)` after one wrapper and is fixed there:
+state 3 rejects the source and state 98 accepts the target. Thus for every
+`n ≥ 1`, `xₙ ∉ G₂`, `yₙ ∈ G₂`, and `xₙ ∈ G₃` but not `G₂`, hence `xₙ ∈ B`.
+The terms are pairwise
+distinct because each wrapper adds one S leaf. The replay's exact G₂
+construction and `path_to_accept` also found a two-step G₀ path for a target
+in the fixed cycle. This proves an infinite family of B members outside G₂;
+it does not imply B is nonregular.
+
+The opposite wrapper `R(t) = t S` instead reaches fixed pair `(3,3)`, with both
+components rejecting in G₂, so this experiment proves no B membership for
+that family. Offline replay of `b10_one_mark_preimages` reproduced both pair
+cycles while exact G₃ materialization and its compressed variant each hit the
+20,000-summary cap. The finite G₂ pair cycle, direct one-step checks, and
+cap result are recorded separately; the cap is not treated as a language
+verdict.
+
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
 | `REGULAR_SEPARATORS.md` (W2-A) | Exact finite-algebra one-step relation and a semidecision procedure when a regular inductive separator exists | Whether every unreachable regular event has such a separator |

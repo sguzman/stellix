@@ -1,6 +1,6 @@
 use lemora_pure_s::symbolic::HeadShieldProtection;
 use lemora_pure_s::symbolic::{node, SymbolicAlgebra, Template};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 fn hole_count(t: &Template) -> usize {
     match t {
@@ -75,6 +75,69 @@ fn insert_pair(
     if pairs[x][y].is_none() {
         pairs[x][y] = Some((source, target));
         queue.push_back((x, y));
+    }
+}
+
+fn lift_boundary_by_fixed_context(
+    g0: &SymbolicAlgebra,
+    g2: &SymbolicAlgebra,
+    source: Template,
+    target: Template,
+    left_wrap: bool,
+) {
+    let mut source = source;
+    let mut target = target;
+    let mut first_seen = HashMap::new();
+    let mut index = 0usize;
+    loop {
+        assert!(is_one_step(&source, &target));
+        let source_state = g2.eval(&source).expect("source evaluates in G2");
+        let target_state = g2.eval(&target).expect("target evaluates in G2");
+        let pair = (source_state, target_state);
+        if let Some(&cycle_start) = first_seen.get(&pair) {
+            println!(
+                "boundary_context={} pair_cycle_start={} pair_cycle_period={} pair={pair:?} source_G2_accept={} target_G2_accept={}",
+                if left_wrap { "S[.]" } else { "[.]S" },
+                cycle_start,
+                index - cycle_start,
+                g2.algebra.accept[source_state],
+                g2.algebra.accept[target_state]
+            );
+            if !g2.algebra.accept[source_state] && g2.algebra.accept[target_state] {
+                let path = path_to_accept(g0, &target, 2)
+                    .expect("G2 target has a checked path to G0 within two steps");
+                assert!(is_one_step(&source, &target));
+                println!(
+                    "boundary_context={} infinite_B_family=true first_checked_path_to_G0_steps={}",
+                    if left_wrap { "S[.]" } else { "[.]S" },
+                    path.len() - 1
+                );
+            } else {
+                println!(
+                    "boundary_context={} infinite_B_family=false",
+                    if left_wrap { "S[.]" } else { "[.]S" }
+                );
+            }
+            break;
+        }
+        first_seen.insert(pair, index);
+        if index > 0 && !g2.algebra.accept[source_state] && g2.algebra.accept[target_state] {
+            assert!(is_one_step(&source, &target));
+            let path = path_to_accept(g0, &target, 2)
+                .expect("G2 target has a checked path to G0 within two steps");
+            assert!(path.len() <= 3);
+        }
+        source = if left_wrap {
+            node(Template::S, source)
+        } else {
+            node(source, Template::S)
+        };
+        target = if left_wrap {
+            node(Template::S, target)
+        } else {
+            node(target, Template::S)
+        };
+        index += 1;
     }
 }
 
@@ -194,6 +257,8 @@ fn main() {
                     assert!(path.len() <= 3);
                     println!("one_hole_G{stage}_target_to_G0_steps={}", path.len() - 1);
                     println!("one_hole_G{stage}_witness_leaves={} source={source:?} target={target:?}", leaf_count(&source));
+                    lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
+                    lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {
                     println!("one_hole_G{stage}_witness=none_in_exact_context_pair_closure");
                 }
