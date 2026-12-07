@@ -5824,6 +5824,11 @@ fn archive_zero_counter_reset_probe() {
             let args = spine_arguments(&state);
             if offset == 20 {
                 let relay_value = app(b(), app(Expr::S, frame.clone()));
+                let mut head = &state;
+                while let Expr::App(left, _) = head {
+                    head = left;
+                }
+                assert_eq!(head, &Expr::S, "frame relay root head");
                 assert!(args.len() >= 3, "frame relay source has three arguments");
                 assert_eq!(args[0], &frame, "frame relay first argument");
                 assert_eq!(args[1], &relay_value, "frame relay value argument");
@@ -5834,8 +5839,8 @@ fn archive_zero_counter_reset_probe() {
                 "archive_zero_counter_checkpoint	step={offset}	spine_arity={}	first_args={:?}",
                 args.len(),
                 args.iter()
-                    .take(5)
-                    .map(|arg| pretty_labeled(arg, &labels, 4))
+                    .take(3)
+                    .map(|arg| pretty_labeled(arg, &labels, 9))
                     .collect::<Vec<_>>(),
             );
         }

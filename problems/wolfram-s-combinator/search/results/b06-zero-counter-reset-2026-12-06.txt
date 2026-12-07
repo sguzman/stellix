@@ -35,15 +35,16 @@ selected event before an arbitrary caller suffix. Its fresh audit is
 `[propext, Quot.sound]`. The remaining exact 15-step stage-to-frame bridge
 has not yet been formalized.
 
-The expanded probe now prints the first five root-spine arguments for each
-state from offsets +7 through +22. At +20 the root spine is headed by
-`frame0`; offsets +21 and +22 then expose the active `B B frame0 ...` prefix.
-This narrows the final part of the corridor to two contractions after the
-frame-headed intermediate state. The per-state output is reproducible with
-the pinned command above; it remains a syntactic trace diagnostic.
+The expanded probe now prints the first three root-spine arguments for each
+state from offsets +7 through +22. At +20 the root head is `S` and the first
+three arguments are exactly `frame0`, `B (S frame0)`, `frame0`; offsets +21
+and +22 then expose the active `B B frame0 ...` prefix. Thus the final two
+contractions match the source of the Lean frame relay, with
+`value = B (S frame0)`. The per-state output is reproducible with the pinned
+command above; it remains a syntactic trace diagnostic.
 
-The probe now asserts that the +20 root-spine arguments begin with
-`frame0`, `B (S frame0)`, `frame0`, which is exactly the source shape of
+The probe asserts that the +20 root head is `S` and its first three arguments
+are `frame0`, `B (S frame0)`, `frame0`, exactly the source shape of
 `archiveFrame_s_continuation_activate_lo_exact` at value `B (S frame0)`.
 The exact Lean composition
 `archiveFrame_s_continuation_to_BPower_one_lo_exact` proves the following

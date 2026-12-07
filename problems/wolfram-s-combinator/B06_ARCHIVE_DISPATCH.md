@@ -1764,5 +1764,6 @@ also proved at exact cost 8 each, and
 after the relay: exactly 18 contractions from the +20 shape reach active
 `B frame0`, preserving the complete generated history and arbitrary caller
 suffix. The focused Rust probe asserts the observed +20 spine prefix matches
-the theorem's `S frame0 (B (S frame0)) frame0` source shape. The 13 earlier
+the theorem's full `S frame0 (B (S frame0)) frame0` source shape, including
+the root head. The 13 earlier
 contractions remain the outstanding bridge.

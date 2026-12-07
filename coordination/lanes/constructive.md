@@ -192,3 +192,6 @@
   `S frame0 (B (S frame0)) frame0`. Fresh Lean audit passed with
   `[propext, Classical.choice, Quot.sound]`. The 13-step stage7-to-stage20
   corridor is still open.
+- Strengthened the bounded Rust assertion at offset +20: it now checks the
+  root head is `S`, not only that the spine arguments match, and verifies
+  `frame0`, `B (S frame0)`, `frame0`. The focused reset probe passed again.
