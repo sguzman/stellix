@@ -360,6 +360,18 @@ returns `ErasureDiverges` rather than a complete symbolic descendant set.
 Nonnormalization of the erasure alone does not establish nonnormalization of
 every symbolic path or exclude finite reachability to G.
 
+A follow-up release replay increased the concrete breadth-first frontier bound
+to 100. At each depth `d ≤ 100`, it asserted the exact size
+`1 + d(d+1)/2`; the depth-100 frontier contains 5,051 distinct terms. Every
+frontier term remains protected, has product component `(3,3)`, and is rejected
+by G₂. For every term on every layer, direct enumeration of all rewrite
+successors agrees with `SymbolicAlgebra::one_step_states`, and no immediate
+successor is accepted by G₂. Thus this specific witness has no path to G₀ in
+at most 101 reductions. The run was deliberately interrupted after completing
+depth 100 because it had reached about 20 GB RSS while host memory was under
+pressure; the source cap remains 128, but depths 101–128 were not computed.
+No unbounded claim follows from this resource-limited replay.
+
 Thus every pure context of `S^n(F3)` is excluded from G₃: the exact G₂ context
 closure rejects its source and has no one-step G₂ target, uniformly for
 n≥1. The known G₀/G₁/G₂ and new G₃ exclusions still do not classify
