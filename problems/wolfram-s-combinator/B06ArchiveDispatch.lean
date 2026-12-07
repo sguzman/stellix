@@ -14056,6 +14056,90 @@ theorem archiveMixedControlState_next (state : ArchiveMixedControlState)
 
 #print axioms archiveMixedControlState_next
 
+/-- At counter value one, changing the target encoded in the archive frame
+changes the zero-branch destination. Both target-labelled paths are realized
+under the same caller suffix, and their resulting active configurations are
+distinct. This is a parameterized branch primitive, not a return to the
+payload-counter phase. -/
+theorem archiveMixedControl_zero_branch_distinct_targets
+    (outerLevel targetA targetB : Nat) (suffix : List Tpl)
+    (htarget : targetA ≠ targetB) :
+    ∃ blockA blockB,
+      LOSteps
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.payloadCounter outerLevel 0 targetA)) suffix)
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.stackGrowth
+              ⟨targetA, [outerLevel + 2], by
+                intro level hmem
+                simp only [List.mem_singleton] at hmem
+                subst level
+                omega⟩)) (blockA ++ suffix)) ∧
+      LOSteps
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.payloadCounter outerLevel 0 targetB)) suffix)
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.stackGrowth
+              ⟨targetB, [outerLevel + 2], by
+                intro level hmem
+                simp only [List.mem_singleton] at hmem
+                subst level
+                omega⟩)) (blockB ++ suffix)) ∧
+      archiveMixedControlTerm
+          (.stackGrowth
+            ⟨targetA, [outerLevel + 2], by
+              intro level hmem
+              simp only [List.mem_singleton] at hmem
+              subst level
+              omega⟩) ≠
+        archiveMixedControlTerm
+          (.stackGrowth
+            ⟨targetB, [outerLevel + 2], by
+              intro level hmem
+              simp only [List.mem_singleton] at hmem
+              subst level
+              omega⟩) := by
+  let seedA := archiveFrame (targetA + 1)
+  let seedB := archiveFrame (targetB + 1)
+  let nextPayloadA := app (tower (outerLevel + 2)) seedA
+  let nextPayloadB := app (tower (outerLevel + 2)) seedB
+  let generatedA := app (app (tower outerLevel) seedA) nextPayloadA
+  let generatedB := app (app (tower outerLevel) seedB) nextPayloadB
+  let blockA := generatedA ::
+    archiveTwoFrameCycleHistory outerLevel (outerLevel + 1) targetA ++
+      archivePositivePayloadHistory outerLevel 0 seedA
+  let blockB := generatedB ::
+    archiveTwoFrameCycleHistory outerLevel (outerLevel + 1) targetB ++
+      archivePositivePayloadHistory outerLevel 0 seedB
+  have hpathA := archiveActive_positive_payload_one_zero_branch_reentry_lo
+    outerLevel targetA suffix
+  have hpathB := archiveActive_positive_payload_one_zero_branch_reentry_lo
+    outerLevel targetB suffix
+  refine ⟨blockA, blockB, ?_, ?_, ?_⟩
+  · simpa [archiveMixedControlTerm, archiveActive, archiveTowerStack,
+      archiveFrame, seedA, nextPayloadA, generatedA, blockA,
+      applyLOArguments, List.append_assoc] using hpathA
+  · simpa [archiveMixedControlTerm, archiveActive, archiveTowerStack,
+      archiveFrame, seedB, nextPayloadB, generatedB, blockB,
+      applyLOArguments, List.append_assoc] using hpathB
+  · intro heq
+    have hactive :
+        archiveActive (targetA + 1)
+            (archiveTowerStack [outerLevel + 2]
+              (archiveFrame (targetA + 1))) =
+          archiveActive (targetB + 1)
+            (archiveTowerStack [outerLevel + 2]
+              (archiveFrame (targetB + 1))) := by
+      simpa [archiveMixedControlTerm] using heq
+    obtain ⟨hindex, _⟩ := archiveActive_injective hactive
+    omega
+
+#print axioms archiveMixedControl_zero_branch_distinct_targets
+
 /-- Any finite number of mixed counter/stack macro transitions can be
 composed as one strict-LO path, with all generated blocks retained in reverse
 chronological prefix order and the original caller suffix preserved. -/

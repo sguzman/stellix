@@ -1833,3 +1833,25 @@ It is an obstruction only for these indexed boundary states and this suffix
 calling convention. Other payload grammars or a control tag placed inside the
 active data remain open. Next test whether a tag inside the counter payload can
 select distinct verified next macros without losing the tag or caller data.
+
+## Target-labelled zero branch — 2026-12-07
+
+The theorem `archiveMixedControl_zero_branch_distinct_targets` formalizes the
+count-one branch at the mixed-mode boundary. For any fixed outer level, two
+distinct target labels, and the same arbitrary caller suffix, each
+target-labelled count-one state has a selected strict-LO path into its
+corresponding target-labelled stack-growth state. The two destination active
+terms are proved distinct. The theorem audits to
+`[propext, Classical.choice, Quot.sound]` in a fresh
+`bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` run; the log has
+no errors, `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+
+The focused `--archive-mixed-control-only` Rust replay independently passed
+sampled branches for three target labels, with 21 contractions per branch,
+followed by five-step stack growth and two suffix markers retained. This is
+bounded replay evidence. The formal statement establishes distinct
+target-selected endpoints under one suffix, but the target is already part of
+the input state. It does not show a branch chosen from a shared state by a
+runtime condition, a return to counter mode, or a repeatable instruction
+cycle. Next investigate whether an internal condition can select between
+these target-labelled macros while preserving the rest of the encoded state.

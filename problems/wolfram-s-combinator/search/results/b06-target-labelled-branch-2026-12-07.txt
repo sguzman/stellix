@@ -1,0 +1,43 @@
+B06 target-labelled zero branch checkpoint
+Date: 2026-12-07
+Worktree: existing stellix-constructive, branch agent/constructive
+
+Formal result
+-------------
+`archiveMixedControl_zero_branch_distinct_targets` proves that for any fixed
+outer level, distinct target labels, and a common arbitrary caller suffix,
+the two count-one mixed-control states each have a selected strict-LO path
+to the stack-growth state carrying its own target. The resulting active
+destination terms are distinct. Its Lean axiom audit is
+`[propext, Classical.choice, Quot.sound]`.
+
+Fresh local verification
+------------------------
+Command:
+  bash scripts/check-lean.sh A01Selector B06ArchiveDispatch
+
+Result: exit 0 under the pinned Lean environment. The B06 log has no errors,
+`sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hits. The branch theorem's
+axiom line is present in `.stellix/lean/B06ArchiveDispatch.log`.
+
+Bounded replay
+--------------
+Command:
+  nix develop .#search -c cargo run --release --locked --manifest-path \
+    problems/wolfram-s-combinator/search/Cargo.toml --example \
+    b06_archive_dispatch -- --archive-mixed-control-only
+
+Result: all assertions passed. Twenty-seven positive decrements were checked;
+three sampled zero branches (target labels 0, 2, 1) each took 21
+contractions, followed by a five-contraction stack-growth step. Each sample
+retained two caller suffix markers. This is bounded replay evidence, not a
+generality proof beyond the Lean theorem.
+
+Scope and next question
+-----------------------
+The formal paths show target-labelled endpoint selection when the target is
+already encoded in the input. They do not show two destinations chosen from
+one common input by a runtime predicate, a return to payload-counter mode,
+or a repeatable instruction cycle. The next research step is to test whether
+the counter condition can select distinct macros while preserving the target
+and caller suffix, and to state any one-way boundary precisely.

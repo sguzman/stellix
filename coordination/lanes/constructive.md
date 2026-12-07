@@ -256,3 +256,22 @@
   rule out a tag encoded within active payload data or a different state
   grammar. Next test an internal payload tag against two distinct branch
   targets, with preservation and no-false-branch conditions formalized.
+
+## Target-labelled branch distinction — 2026-12-07
+
+- Added `archiveMixedControl_zero_branch_distinct_targets`. From count-one
+  mixed-mode states with distinct target labels and the same arbitrary caller
+  suffix, the theorem constructs each selected path into its matching
+  target-labelled stack-growth state and proves the destination terms differ.
+  Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0;
+  the theorem audit is `[propext, Classical.choice, Quot.sound]`. No errors,
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` were present in the fresh
+  B06 log.
+- The focused Rust mixed-control replay passed sampled target labels 0, 1,
+  and 2: each zero branch took 21 contractions, each stack-growth step took
+  five, and two caller suffix markers were retained.
+- This proves target-labelled destination selection when the target is
+  already encoded in the input state. It is not a conditional choice from a
+  common runtime state and does not close a loop back to counter mode. Next
+  seek a condition-dependent selector between targets under a shared input
+  encoding; if unavailable, state the one-way limitation precisely.
