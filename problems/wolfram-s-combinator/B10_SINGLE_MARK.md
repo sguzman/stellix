@@ -97,13 +97,27 @@ reverse implication for `B = Pre*(G)`: protectedness-dependent lifting of
 projected traces, confluence joins, and the use of forward closure of G remain
 open. It also does not prove B nonregular or regular.
 
+## Protected path lifting
+
+`b10_project_origin_lift_step` now proves one-step lifting: when the full
+source is safe, a step in its origin projection must come from a matching
+full step. The redex spine is preserved by projection; if the projected head
+were an erased hole, the corresponding full source would be unsafe.
+Induction gives `b10_project_origin_lift_steps`, and
+`b10_projected_path_lifts_from_protected` packages this for every path from a
+permanently protected source. All three declarations audit to `[propext]`.
+This closes the trace-lifting component of W2-AA's converse. The finite
+confluence join over the per-origin full descendants and the final use of G's
+forward closure still need formal proofs.
+
 ## Next step
 
-Formalize the reverse half of W2-AA's single-origin characterization using
-protectedness-dependent lifting of projected traces, confluence joins, and
-forward closure of G; then establish the regularity equivalence between B
-and its one-mark restriction. The current two-group G identity is proved for
-all templates but its finite table subproofs retain generated
+Finish the reverse half of W2-AA's single-origin characterization by
+formalizing confluence joins over the finitely many per-origin full
+descendants and forward closure of G; projected-path lifting is now proved.
+Then establish the regularity equivalence between B and its one-mark
+restriction. The current two-group G identity is proved for all templates
+but its finite table subproofs retain generated
 `native_decide` reflection axioms, as recorded above. Only after the
 characterization should we attempt a Myhill–Nerode witness for nonregularity
 of `B`, or an exact regular recognizer for it. Bounded entry distances remain

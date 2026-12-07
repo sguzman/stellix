@@ -58,6 +58,117 @@ theorem b10_project_origin_preserves_steps {origin : ℕ} {a b : Template}
       exact SymbolicSteps.next
         (b10_project_origin_preserves_step hstep) ih
 
+private theorem b10_projected_redex_shape {origin : ℕ} {a x y z : Template}
+    (hproj : b10ProjectOrigin origin a = .app (.app (.app .s x) y) z) :
+    ∃ head x' y' z', a = .app (.app (.app head x') y') z' ∧
+      b10ProjectOrigin origin head = .s ∧
+      b10ProjectOrigin origin x' = x ∧
+      b10ProjectOrigin origin y' = y ∧
+      b10ProjectOrigin origin z' = z := by
+  cases a with
+  | s => simp [b10ProjectOrigin] at hproj
+  | hole i =>
+      simp only [b10ProjectOrigin] at hproj
+      split at hproj <;> cases hproj
+  | app l r =>
+      injection hproj with hl hr
+      cases l with
+      | s => simp [b10ProjectOrigin] at hl
+      | hole i =>
+          simp only [b10ProjectOrigin] at hl
+          split at hl <;> cases hl
+      | app ll lr =>
+          injection hl with hll hlr
+          cases ll with
+          | s => simp [b10ProjectOrigin] at hll
+          | hole i =>
+              simp only [b10ProjectOrigin] at hll
+              split at hll <;> cases hll
+          | app head arg =>
+              injection hll with hhead harg
+              exact ⟨head, arg, lr, r, rfl, hhead, harg, hlr, hr⟩
+
+private theorem b10_safe_projected_redex_head {origin : ℕ}
+    {head x y z : Template}
+    (hsafe : ¬ Unsafe (.app (.app (.app head x) y) z))
+    (hhead : b10ProjectOrigin origin head = .s) : head = .s := by
+  cases head with
+  | s => rfl
+  | hole i =>
+      apply False.elim (hsafe ?_)
+      simp [Unsafe, isHole]
+  | app l r => simp [b10ProjectOrigin] at hhead
+
+theorem b10_project_origin_lift_step {origin : ℕ} {a p q : Template}
+    (hsafe : ¬ Unsafe a)
+    (hproj : b10ProjectOrigin origin a = p)
+    (hstep : SymbolicStep p q) :
+    ∃ b, SymbolicStep a b ∧ b10ProjectOrigin origin b = q := by
+  induction hstep generalizing a with
+  | root x y z =>
+      obtain ⟨head, x', y', z', rfl, hhead, hx, hy, hz⟩ :=
+        b10_projected_redex_shape hproj
+      have hheadS := b10_safe_projected_redex_head hsafe hhead
+      subst head
+      refine ⟨.app (.app x' z') (.app y' z'), SymbolicStep.root x' y' z', ?_⟩
+      simp [b10ProjectOrigin, hx, hy, hz]
+  | left r h ih =>
+      cases a with
+      | s => simp [b10ProjectOrigin] at hproj
+      | hole i =>
+          simp only [b10ProjectOrigin] at hproj
+          split at hproj <;> cases hproj
+      | app l rr =>
+          injection hproj with hl hr
+          have hsafeL : ¬ Unsafe l := by
+            intro hu
+            apply hsafe
+            simp [Unsafe]
+            exact Or.inr (Or.inl hu)
+          obtain ⟨b, hstep', hb⟩ := ih hsafeL hl
+          refine ⟨.app b rr, SymbolicStep.left rr hstep', ?_⟩
+          simp only [b10ProjectOrigin, hr]
+          exact congrArg (fun t : Template => Template.app t r) hb
+  | right l h ih =>
+      cases a with
+      | s => simp [b10ProjectOrigin] at hproj
+      | hole i =>
+          simp only [b10ProjectOrigin] at hproj
+          split at hproj <;> cases hproj
+      | app ll r =>
+          injection hproj with hl hr
+          have hsafeR : ¬ Unsafe r := by
+            intro hu
+            apply hsafe
+            simp [Unsafe]
+            exact Or.inr (Or.inr hu)
+          obtain ⟨b, hstep', hb⟩ := ih hsafeR hr
+          refine ⟨.app ll b, SymbolicStep.right ll hstep', ?_⟩
+          simp only [b10ProjectOrigin, hl]
+          exact congrArg (fun t : Template => Template.app l t) hb
+
+theorem b10_project_origin_lift_steps {origin : ℕ} {a p q : Template}
+    (hsafe : ∀ u, SymbolicSteps a u → ¬ Unsafe u)
+    (hproj : b10ProjectOrigin origin a = p)
+    (hsteps : SymbolicSteps p q) :
+    ∃ b, SymbolicSteps a b ∧ b10ProjectOrigin origin b = q := by
+  induction hsteps generalizing a with
+  | refl t => exact ⟨a, SymbolicSteps.refl a, hproj⟩
+  | next hstep hrest ih =>
+      obtain ⟨b, hb, hbproj⟩ :=
+        b10_project_origin_lift_step (hsafe a (SymbolicSteps.refl a)) hproj hstep
+      let hbSteps : SymbolicSteps a b :=
+        SymbolicSteps.next hb (SymbolicSteps.refl b)
+      obtain ⟨c, hc, hcproj⟩ := ih
+        (fun u hu => hsafe u (symbolic_steps_trans hbSteps hu)) hbproj
+      exact ⟨c, symbolic_steps_trans hbSteps hc, hcproj⟩
+
+theorem b10_projected_path_lifts_from_protected {origin : ℕ}
+    {t u : Template} (ht : PermanentlyProtected t)
+    (hs : SymbolicSteps (b10ProjectOrigin origin t) u) :
+    ∃ v, SymbolicSteps t v ∧ b10ProjectOrigin origin v = u := by
+  exact b10_project_origin_lift_steps (fun v hv => ht v hv) rfl hs
+
 def b10Eventually {L : Template → Prop} (t : Template) : Prop :=
   ∃ u, SymbolicSteps t u ∧ L u
 
@@ -293,6 +404,9 @@ theorem b10_two_group_projection_independence
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
 #print axioms b10_project_origin_preserves_steps
+#print axioms b10_project_origin_lift_step
+#print axioms b10_project_origin_lift_steps
+#print axioms b10_projected_path_lifts_from_protected
 #print axioms b10_eventually_projects
 #print axioms b10_single_mark_states_exact
 #print axioms b10_single_mark_acceptance_exact
