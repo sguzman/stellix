@@ -1,6 +1,6 @@
 use lemora_pure_s::symbolic::{
-    explore_normalization, f3_recurrence_algebra, node, normalizes, CertifiedClosure,
-    HeadShieldProtection, SymbolicAlgebra, Template,
+    compositional_protection, explore_normalization, f3_recurrence_algebra, node, normalizes,
+    CertifiedClosure, HeadShieldProtection, SymbolicAlgebra, Template,
 };
 use lemora_pure_s::Automaton;
 use std::collections::{HashMap, HashSet};
@@ -436,6 +436,7 @@ fn main() {
                 let mut pending = HashSet::new();
                 let mut g2_witness = None;
                 let mut protected = 0;
+                let mut compositional_certified = 0;
                 let mut normal_forms = 0;
                 let mut unprotected = 0;
                 let mut unsafe_witness = None;
@@ -445,6 +446,9 @@ fn main() {
                         unprotected += 1;
                         unsafe_witness = Some(term.clone());
                         break;
+                    }
+                    if compositional_protection(term) {
+                        compositional_certified += 1;
                     }
                     let gq = g2.eval(term).expect("BFS term evaluates in G2");
                     if g2.algebra.accept[gq] {
@@ -465,7 +469,7 @@ fn main() {
                     }
                 }
                 println!(
-                    "n=2 unresolved_witness_BFS_depth={depth} frontier={} components={frontier_components:?} protected={protected} normal_forms={normal_forms} unresolved_successors={}",
+                    "n=2 unresolved_witness_BFS_depth={depth} frontier={} components={frontier_components:?} invariant_protected={protected} compositional_certified={compositional_certified} normal_forms={normal_forms} unresolved_successors={}",
                     frontier.len(),
                     pending.len()
                 );
@@ -479,6 +483,7 @@ fn main() {
                 }
                 assert_eq!(frontier_components, HashSet::from([(3, 3)]));
                 assert_eq!(protected, 0);
+                assert_eq!(compositional_certified, 0);
                 assert_eq!(normal_forms, 0);
                 assert_eq!(unprotected, 0);
                 assert_eq!(frontier.len(), 1 + depth * (depth + 1) / 2);

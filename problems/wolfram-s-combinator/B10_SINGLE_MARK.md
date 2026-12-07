@@ -345,8 +345,9 @@ two-step terms have that product component. A breadth-first replay of all
 rewrite positions through depth 64 checks the frontier sizes
 `1 + d(d+1)/2` at each depth `d`; the 2,081 terms at depth 64 all still have
 component `(3,3)`. No G₂-accepting term, product-invariant state, unprotected
-template, or normal form appeared through that depth. The existing
-head-protection checker returned `Unknown` for both first reducts at a
+template, or normal form appeared through that depth; the existing
+`compositional_protection` certificate also accepted zero frontier terms.
+The head-protection checker returned `Unknown` for both first reducts at a
 64-step/100,000-leaf budget. These are bounded checks and do not establish
 arbitrary-depth exclusion or membership in B. The published
 strong-normalization decision procedure returns
