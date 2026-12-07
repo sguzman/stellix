@@ -871,9 +871,9 @@
   exact target-labelled active stack endpoint in 18..29 contractions, with
   markers retained and no caps hit (maximum 1,952 leaves). Target 0 prepends
   `[3]`; targets 1..3 preserve the stored tail exactly. This is bounded Rust
-  evidence only; the Lean bridge and reusable continuation remain open. Details
-  are appended to `search/results/b06-counter-stack-pop-2026-12-07.txt`.
-  Next formalize this target-indexed endpoint and test a continuation from it.
+  evidence only at this stage; the matching target-1 family is formalized
+  below. Details are appended to
+  `search/results/b06-counter-stack-pop-2026-12-07.txt`.
 - Formalized the matching-frame case: `archiveTowerStack_frame_activate_suffix_lo_exact`
   peels any positive stack and activates its archived frame in `2*r+1` steps;
   `archiveActive_towerZeroIteratorTail_reentry_lo_exact` closes the ensuing
@@ -891,3 +891,13 @@
   command are recorded in the counter-stack-pop dossier. Next seek an
   intermediate controller that can leave stack growth while retaining a
   separately writable program or data state.
+- Expanded the targeted probe to 56 cases, 156 candidate stacks over levels
+  0..4, and an 800-step horizon. All six new target-1 zero-containing tails
+  preserved their input stack; observed delay was `20+2*firstZeroIndex`, while
+  positive tails retained `18+2*length`. These cases are not yet formalized.
+  For the 18 zero-containing cases at targets 0, 2, and 3, no active stack
+  endpoint or parsed active prefix appeared by step 800; all remained
+  reducible, retained the marker, and stayed below the leaf cap (max 85,293
+  leaves). This is bounded evidence only. Details are in the dossier. Next
+  prove or refute the target-1 first-zero rule with arbitrary suffix, then
+  investigate later active re-entry for the other targets.

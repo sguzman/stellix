@@ -2449,3 +2449,19 @@ the one-way mixed-control phase selector to a branch that preserves an
 existing stack; it supplies no route back from stack growth to counters or a
 programmable instruction set. Next search for an intermediate controller
 that can return while preserving separately writable state.
+
+### B06 follow-on — zero-layer branch screen — 2026-12-07
+
+Expanded the focused Rust screen to 56 cases and 156 stack candidates over
+levels 0..4 (length at most three), with 800 contractions and 250,000 leaves
+as caps. For target 1, all six added zero-containing tails reached the
+unchanged stack; the observed first-hit delay was `20+2j`, where `j` is the
+first zero position. The eight positive target-1 cases continued to match
+`18+2*length`. This first-zero rule is not yet Lean-proved.
+
+The other three targets had no parsed active stack endpoint for their 18
+selected zero-containing tails by step 800. Every case remained reducible,
+retained the marker, and stayed under the cap (maximum 85,293 leaves). This is
+bounded negative evidence only. Next prove or refute the target-1 first-zero
+formula for an arbitrary suffix, then look for later re-entry in the other
+target traces.

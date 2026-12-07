@@ -6062,11 +6062,11 @@ fn archive_counter_stack_targeted_branch_probe() {
     let marker = Expr::Var(99);
     let suffix = vec![Expr::Var(100), marker.clone()];
     let mut stack_shapes = vec![Vec::new()];
-    for first in 1..=4 {
+    for first in 0..=4 {
         stack_shapes.push(vec![first]);
-        for second in 1..=4 {
+        for second in 0..=4 {
             stack_shapes.push(vec![first, second]);
-            for third in 1..=4 {
+            for third in 0..=4 {
                 stack_shapes.push(vec![first, second, third]);
             }
         }
@@ -6074,6 +6074,7 @@ fn archive_counter_stack_targeted_branch_probe() {
     let tails = [
         vec![], vec![1], vec![2], vec![3], vec![4],
         vec![1, 2], vec![3, 1], vec![3, 2],
+        vec![0], vec![0, 1], vec![1, 0], vec![3, 0], vec![0, 3], vec![1, 0, 2],
     ];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
     let mut cases = 0usize;
@@ -6089,7 +6090,7 @@ fn archive_counter_stack_targeted_branch_probe() {
                 suffix.clone(),
             );
             let mut hit = None;
-            for offset in 0..=400 {
+            for offset in 0..=800 {
                 if offset > 0 {
                     if let Some((index, payload)) = archive_active_prefix(&state, 5) {
                         if index == target + 1
@@ -6112,17 +6113,40 @@ fn archive_counter_stack_targeted_branch_probe() {
                         }
                     }
                 }
-                if offset == 400 || leaves(&state) >= 250_000 {
+                if offset == 800 || leaves(&state) >= 250_000 {
                     if leaves(&state) >= 250_000 { capped += 1; }
                     break;
                 }
                 state = lo_step(&state).expect("targeted branch remains reducible");
                 assert_eq!(occurrences(&state, 99), 1, "targeted branch retains marker");
             }
+            if hit.is_none() {
+                if let Some((index, payload)) = archive_active_prefix(&state, 8) {
+                    let counter = (0..=4).find(|count| {
+                        payload == archive_payload(
+                            *count,
+                            index,
+                            archive_frame(target + 1),
+                        )
+                    });
+                    println!("archive_counter_stack_targeted_branch_unclassified\ttarget={target}\ttail={tail:?}\tactive_index={index}\tpayload_spine_args={}\tcounter_match={counter:?}\tleaves={}", spine_arguments(&payload).len(), leaves(&state));
+                } else {
+                    let root_args = spine_arguments(&state);
+                    let head_signature = first_argument_spine_signature(&state, 6);
+                    let argument_shape = root_args.iter().take(8)
+                        .map(|arg| (spine_arguments(arg).len(), leaves(arg)))
+                        .collect::<Vec<_>>();
+                    println!("archive_counter_stack_targeted_branch_unclassified\ttarget={target}\ttail={tail:?}\tactive_prefix=none\troot_args={}\thead_signature={head_signature}\targument_shape={argument_shape:?}\tleaves={}", root_args.len(), leaves(&state));
+                }
+            }
             if let Some((offset, levels, size)) = hit {
                 if target == 1 {
                     assert_eq!(levels.as_slice(), tail.as_slice(), "target 1 preserves stored stack");
-                    assert_eq!(offset, 18 + 2 * tail.len(), "target 1 exact re-entry cost");
+                    let expected_cost = match tail.iter().position(|level| *level == 0) {
+                        Some(zero_position) => 20 + 2 * zero_position,
+                        None => 18 + 2 * tail.len(),
+                    };
+                    assert_eq!(offset, expected_cost, "target 1 exact re-entry cost");
                 }
                 println!("archive_counter_stack_targeted_branch_hit\ttarget={target}\ttail={tail:?}\tsteps={offset}\tlevels={levels:?}\tleaves={size}");
                 hits += 1;
@@ -6132,7 +6156,7 @@ fn archive_counter_stack_targeted_branch_probe() {
             cases += 1;
         }
     }
-    println!("archive_counter_stack_targeted_branch_summary\tcases={cases}\thits={hits}\tcandidate_stacks={}	step_cap=400	leaf_caps={capped}	max_leaves={max_leaves}	marker=retained", stack_shapes.len());
+    println!("archive_counter_stack_targeted_branch_summary\tcases={cases}\thits={hits}\tcandidate_stacks={}	step_cap=800	leaf_caps={capped}	max_leaves={max_leaves}	marker=retained", stack_shapes.len());
 }
 
 fn archive_stack_counter_bridge_probe() {

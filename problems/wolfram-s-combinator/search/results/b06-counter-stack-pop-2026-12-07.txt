@@ -90,9 +90,9 @@ levels were exactly `tail`. Candidate stack lists had entries 1..4 and length
 at most 3; the 400-step and 250,000-leaf caps were not reached (maximum 1,952
 leaves).
 
-This is bounded Rust corroboration of an exact branch endpoint, not yet a
-formal Lean bridge or a reusable counter/stack continuation. Formalize the
-target-indexed result and investigate how to continue from its endpoint.
+At the time of this screen these were bounded Rust endpoints. The matching
+target-1 family was later formalized below; the other targets remain bounded
+observations.
 
 Formal target-1 stack-preserving branch
 ---------------------------------------
@@ -122,3 +122,25 @@ that phase remains one-way in the formal mixed-control grammar. The other
 tested targets (0, 2, 3) still have only bounded endpoint evidence. Next seek
 an intermediate controller that can leave stack growth while preserving a
 separately writable program or data state.
+
+Zero-layer extension screen
+--------------------------
+
+Expanded the same probe to 56 cases: targets 0..3, the original eight tails
+plus `[0]`, `[0,1]`, `[1,0]`, `[3,0]`, `[0,3]`, `[1,0,2]`, and all candidate
+stack lists over levels 0..4 of length at most three (156 candidates). The
+run used an 800-step and 250,000-leaf cap. It found 38 exact stack endpoints:
+the original 32 cases plus all six new target-1 cases. Every target-1 case
+preserved its input levels. For the selected positive tails the cost stayed
+`18+2*length`; for zero-containing tails it matched
+`20+2*(index of the first zero)`. These zero cases are Rust evidence only;
+the current Lean theorem requires positive levels.
+
+For the 18 zero-containing cases at targets 0, 2, and 3, no candidate active
+stack endpoint appeared by step 800, and the final term had no parsed active
+prefix. All cases remained reducible, retained the marker, and stayed below
+the leaf cap; maximum size over the full screen was 85,293 leaves. This is a
+bounded miss for the selected candidates, not a no-return result. Next prove
+or refute the target-1 first-zero cost rule for a positive prefix followed by
+zero and an arbitrary remaining stack; then inspect whether zero-layer routes
+for other targets ever regain an active configuration.
