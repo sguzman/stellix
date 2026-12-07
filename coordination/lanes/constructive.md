@@ -180,3 +180,7 @@
   headed by `frame0`, followed by the active `B B frame0 ...` prefix at +22.
   The last two contractions can now be targeted via the frame-activation
   lemmas; the preceding 13-step path remains to be factored.
+- Added `archiveFrame_s_continuation_activate_lo`, a generic suffix-preserving
+  two-step relay lemma for `S frame value frame` into `archiveActive n frame`,
+  retaining `value frame` as history. Fresh B06 module compilation passed;
+  its axiom audit is emitted by the updated check script run.

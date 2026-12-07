@@ -147,6 +147,23 @@ theorem archiveFrame_activate_one_trailing_lo (n : Nat)
     · exact appended_term_not_root_redex (by simp [spineArgs])
     · exact LOStep.root (tower n) (tower (n + 1)) payload
 
+/-- A two-step frame relay: first the surrounding S duplicates the selected
+frame argument, then that frame activates its stored payload. This exact form
+matches the final two contractions of the zero-payload reset trace. -/
+theorem archiveFrame_s_continuation_activate_lo (n : Nat)
+    (value : Tpl) (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments
+        (app (app (app s (archiveFrame n)) value) (archiveFrame n)) suffix)
+      (applyLOArguments (archiveActive n (archiveFrame n))
+        (app value (archiveFrame n) :: suffix)) := by
+  let frame := archiveFrame n
+  let nextArg := app value frame
+  have hcontinue := s_continuation_push_suffix_lo frame value frame suffix
+  have hactivate := archiveFrame_activate_suffix_lo n frame nextArg suffix
+  simpa [frame, nextArg, applyLOArguments, applyLOArguments_append,
+    List.cons_append, List.append_assoc] using loSteps_trans hcontinue hactivate
+
 /-- Positive tower iteration remains leftmost with an arbitrary external
 suffix. This is used to analyze the counter pair opened by a continuation
 relay. -/
@@ -14241,6 +14258,7 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveFrame_activate_lo
 #print axioms archiveFrame_activate_suffix_lo
 #print axioms archiveFrame_activate_one_trailing_lo
+#print axioms archiveFrame_s_continuation_activate_lo
 #print axioms archiveTower_positive_iterator_suffix_lo
 #print axioms archiveTowerStack_frame_activate_suffix_lo
 #print axioms archiveActive_positive_iterator_suffix_lo

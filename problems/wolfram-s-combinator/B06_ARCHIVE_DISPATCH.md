@@ -1754,4 +1754,8 @@ proving the 22-step reset with arbitrary suffix or by tracing a different
 counter encoding. The prefix through the +7 residual is now an exact theorem,
 `archiveActive_zero_payload_stage7_lo_exact`, with its selected event and
 caller suffix retained. Its audit is `[propext, Quot.sound]`; the remaining
-15-contraction corridor is still open.
+15-contraction corridor is still open. A separate lemma,
+`archiveFrame_s_continuation_activate_lo`, proves the final two-step
+frame-headed relay for any payload and suffix. The +20 Rust checkpoint has
+the corresponding frame-headed shape, but the preceding 13 contractions
+have not yet been connected to it in Lean.
