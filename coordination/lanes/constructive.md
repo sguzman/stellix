@@ -195,3 +195,9 @@
 - Strengthened the bounded Rust assertion at offset +20: it now checks the
   root head is `S`, not only that the spine arguments match, and verifies
   `frame0`, `B (S frame0)`, `frame0`. The focused reset probe passed again.
+- Added root-head diagnostics at each state +7..+22. At +7 the head is `S`
+  but the whole term is overapplied, so the actual LO redex is lower on the
+  left spine. This resolves the apparent mismatch between the spine prefix
+  and the nonempty redex address; do not treat spine arguments as a root
+  redex certificate. Next derive the corridor through saturated-prefix
+  decompositions.

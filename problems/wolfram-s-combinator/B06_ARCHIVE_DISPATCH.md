@@ -1767,3 +1767,6 @@ suffix. The focused Rust probe asserts the observed +20 spine prefix matches
 the theorem's full `S frame0 (B (S frame0)) frame0` source shape, including
 the root head. The 13 earlier
 contractions remain the outstanding bridge.
+At +7 the root is also headed by `S`, but overapplication blocks contraction
+there; the selected redex lies lower on the left spine. The probe records the
+root-redex check to keep the spine display distinct from the actual redex.

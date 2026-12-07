@@ -55,6 +55,13 @@ fresh audit is `[propext, Classical.choice, Quot.sound]`. Thus the observed
 +20 to +38 segment is now formally accounted for; the first 20 contractions
 from the payload-zero start remain unproved as one composed path.
 
+The per-state head diagnostic also resolves an apparent address discrepancy:
+at +7 the root head is `S`, but `root_contract` correctly reports no redex
+at the root because the term is overapplied. Strict LO therefore descends to
+the first saturated prefix. The first-argument spine view alone must not be
+read as a root redex certificate. The Rust probe now records this root-redex
+status alongside the head and spine arguments.
+
 The focused mixed-control replay also passed: 27 six-step positive decrements,
 three 21-step count-one zero branches, and three five-step stack-growth
 macros, retaining two passive suffix markers. Fresh

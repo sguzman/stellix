@@ -5822,12 +5822,19 @@ fn archive_zero_counter_reset_probe() {
                 ("marker", &marker),
             ];
             let args = spine_arguments(&state);
+            let mut head = &state;
+            while let Expr::App(left, _) = head {
+                head = left;
+            }
+            let root_head = pretty_labeled(head, &labels, 9);
+            if offset == 7 {
+                println!(
+                    "archive_zero_counter_root_redex_at7={}",
+                    root_contract(&state).is_some()
+                );
+            }
             if offset == 20 {
                 let relay_value = app(b(), app(Expr::S, frame.clone()));
-                let mut head = &state;
-                while let Expr::App(left, _) = head {
-                    head = left;
-                }
                 assert_eq!(head, &Expr::S, "frame relay root head");
                 assert!(args.len() >= 3, "frame relay source has three arguments");
                 assert_eq!(args[0], &frame, "frame relay first argument");
@@ -5843,6 +5850,7 @@ fn archive_zero_counter_reset_probe() {
                     .map(|arg| pretty_labeled(arg, &labels, 9))
                     .collect::<Vec<_>>(),
             );
+            println!("archive_zero_counter_root_head\tstep={offset}\t{root_head}");
         }
         for depth in 1..=12 {
             let candidate = archive_active(0, b_iter(depth, frame.clone()));
