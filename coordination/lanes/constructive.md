@@ -813,3 +813,24 @@
   candidate appeared over 600 contractions from the exact selector-1 endpoint;
   the run reached 65,196 leaves below the 250,000 guard and retained its
   marker. This remains bounded evidence for the between-macro corridor.
+
+## Fixed-level increment orbit — 2026-12-07
+
+- Proved `archiveCounterStackStateIterate_cycles`: any `k` complete cycles
+  from A `(d,d,L)` preserve the working and saved levels and prepend exactly
+  `k` tower-three stack entries. Proved the closed strict-LO run cost
+  `2k^2 + (12d+4|L|+24)k` with complete generated history.
+- Composed this orbit with positive selector `c+1`'s one-step update. The
+  exact theorem reaches A `(c+1,c+1,replicate (k+1) 3)` in
+  `2k^2 +(12c+40)k +12c+37` contractions, preserving the invocation callback
+  and arbitrary caller suffix. Fresh `bash scripts/check-lean.sh
+  B06ArchiveDispatch` exited 0; new declarations audit within
+  `[propext, Classical.choice, Quot.sound]`, with no errors or forbidden
+  axioms in the log.
+- Replayed the focused Rust relevel screen from the exact selector-1 endpoint:
+  600 contractions, 120 candidate states, no candidate hit, 65,196 leaves,
+  leaf cap not hit, marker retained. This remains bounded negative evidence;
+  the Lean orbit theorem formalizes only cycles at a fixed saved level.
+- Next seek a controller outside this explicit state grammar that changes the
+  saved level. Arbitrary writes, general program composition, recursive-call
+  semantics, and halting reflection remain open.

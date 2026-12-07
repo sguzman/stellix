@@ -20194,4 +20194,154 @@ theorem archiveCounterStackState_run_endpoint_decode
 #print axioms archiveCounterStackStateTerm_fields_injective
 #print axioms archiveCounterStackState_run_endpoint_decode
 
+theorem archiveReplicate_three_stack_succ (rounds : Nat) :
+    List.replicate rounds 3 ++ [3] =
+      List.replicate (rounds + 1) 3 := by
+  induction rounds with
+  | zero => rfl
+  | succ rounds ih =>
+      rw [List.replicate_succ, List.replicate_succ, List.cons_append, ih]
+
+/-- Repeating the A/B cycle at a fixed saved level pushes exactly one `3`
+onto the positive tower stack per cycle. -/
+theorem archiveCounterStackStateIterate_cycles (resetLevel : Nat)
+    (levels : List Nat) (rounds : Nat) :
+    archiveCounterStackStateIterate
+      ⟨.phaseA, resetLevel, resetLevel, levels⟩
+      (rounds * (2 * resetLevel + 2)) =
+        ⟨.phaseA, resetLevel, resetLevel,
+          List.replicate rounds 3 ++ levels⟩ := by
+  induction rounds with
+  | zero => simp [archiveCounterStackStateIterate]
+  | succ rounds ih =>
+      have hmul : (rounds + 1) * (2 * resetLevel + 2) =
+          rounds * (2 * resetLevel + 2) + (2 * resetLevel + 2) := by
+        rw [Nat.succ_mul]
+      rw [hmul, archiveCounterStackStateIterate_add, ih,
+        archiveCounterStackState_cycle_endpoint]
+      simp [List.replicate_succ, List.append_assoc]
+
+/-- Closed contraction cost for any number of repeated fixed-level cycles.
+The initial stack has length `r`; each round adds four cost units per
+previously accumulated stack layer. -/
+theorem archiveCounterStackStateRunCost_cycles (resetLevel : Nat)
+    (levels : List Nat) (rounds : Nat) :
+    archiveCounterStackStateRunCost
+      ⟨.phaseA, resetLevel, resetLevel, levels⟩
+      (rounds * (2 * resetLevel + 2)) =
+        2 * rounds ^ 2 +
+          (12 * resetLevel + 4 * levels.length + 24) * rounds := by
+  induction rounds with
+  | zero => simp [archiveCounterStackStateRunCost]
+  | succ rounds ih =>
+      let state : ArchiveCounterStackState :=
+        ⟨.phaseA, resetLevel, resetLevel, levels⟩
+      have hmul : (rounds + 1) * (2 * resetLevel + 2) =
+          rounds * (2 * resetLevel + 2) + (2 * resetLevel + 2) := by
+        rw [Nat.succ_mul]
+      have hiterate := archiveCounterStackStateIterate_cycles
+        resetLevel levels rounds
+      have hcycleCost : archiveCounterStackStateRunCost
+          (archiveCounterStackStateIterate state
+            (rounds * (2 * resetLevel + 2)))
+          (2 * resetLevel + 2) =
+            12 * resetLevel + 4 * (rounds + levels.length) + 26 := by
+        rw [hiterate]
+        rw [show 2 * resetLevel + 2 =
+          resetLevel + resetLevel + 2 by omega]
+        rw [archiveCounterStackState_reset_cycle_cost]
+        simp only [List.length_append, List.length_replicate]
+        omega
+      rw [hmul, archiveCounterStackStateRunCost_add, ih,
+        hcycleCost]
+      ring
+
+/-- A positive selector performs one `c -> c+1` update, then any number of
+additional stack cycles at the selected saved level. The closed total cost
+is `2k^2 + (12c+40)k + 12c+37`; later cycles grow only the stack and keep
+the counter fixed. -/
+theorem archiveInvoke_positive_counterStack_increment_orbit_lo_exact
+    (counter rounds : Nat) (suffix : List Tpl) :
+    let initial : ArchiveCounterStackState :=
+      ⟨.phaseA, counter, counter + 1, []⟩
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, counter + 1, counter + 1,
+        List.replicate (rounds + 1) 3⟩
+    let runSteps := 2 * counter + 3 + rounds * (2 * counter + 4)
+    LOStepsExact
+      (2 * rounds ^ 2 + (12 * counter + 40) * rounds + 12 * counter + 37)
+      (applyLOArguments
+        (archiveInvoke (counter + 1) (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm final
+        (archiveCounterStackStateRunHistory initial runSteps ++
+          [archiveInvokePositiveUpdateCallback counter 1] ++ suffix)) := by
+  dsimp only
+  let initial : ArchiveCounterStackState :=
+    ⟨.phaseA, counter, counter + 1, []⟩
+  let firstSteps := 2 * counter + 3
+  let orbitSteps := rounds * (2 * counter + 4)
+  let runSteps := firstSteps + orbitSteps
+  have hfirstState : archiveCounterStackStateIterate initial firstSteps =
+      ⟨.phaseA, counter + 1, counter + 1, [3]⟩ := by
+    have h := archiveCounterStackState_reset_cycle_endpoint counter
+      (counter + 1) []
+    rw [show counter + (counter + 1) + 2 = firstSteps by omega] at h
+    simpa [initial, firstSteps] using h
+  have hfirstState' : archiveCounterStackStateIterate initial
+      (2 * counter + 3) = ⟨.phaseA, counter + 1, counter + 1, [3]⟩ := by
+    simpa [firstSteps] using hfirstState
+  have hOrbitState := archiveCounterStackStateIterate_cycles
+    (counter + 1) [3] rounds
+  have hlevels : List.replicate rounds 3 ++ [3] =
+      List.replicate (rounds + 1) 3 :=
+    archiveReplicate_three_stack_succ rounds
+  have hfinalState : archiveCounterStackStateIterate initial runSteps =
+      ⟨.phaseA, counter + 1, counter + 1,
+        List.replicate (rounds + 1) 3⟩ := by
+    dsimp only [runSteps, firstSteps, orbitSteps]
+    rw [show 2 * counter + 3 + rounds * (2 * counter + 4) =
+        (2 * counter + 3) + rounds * (2 * (counter + 1) + 2) by ring,
+      archiveCounterStackStateIterate_add, hfirstState, hOrbitState]
+    simpa [hlevels]
+  have hfirstCost : archiveCounterStackStateRunCost initial firstSteps =
+      12 * counter + 32 := by
+    have h := archiveCounterStackState_reset_cycle_cost counter
+      (counter + 1) []
+    rw [show counter + (counter + 1) + 2 = firstSteps by omega] at h
+    have hnum : 6 * counter + 6 * (counter + 1) + 26 =
+        12 * counter + 32 := by omega
+    simp only [List.length_nil] at h
+    rw [hnum] at h
+    simpa [initial, firstSteps] using h
+  have hOrbitCost := archiveCounterStackStateRunCost_cycles
+    (counter + 1) [3] rounds
+  simp only [List.length_singleton] at hOrbitCost
+  have hrunCost : archiveCounterStackStateRunCost initial runSteps =
+      2 * rounds ^ 2 + (12 * counter + 40) * rounds +
+        12 * counter + 32 := by
+    dsimp only [runSteps, firstSteps, orbitSteps]
+    rw [show 2 * counter + 3 + rounds * (2 * counter + 4) =
+        (2 * counter + 3) + rounds * (2 * (counter + 1) + 2) by ring,
+      archiveCounterStackStateRunCost_add, hfirstCost]
+    rw [hfirstState']
+    rw [hOrbitCost]
+    ring
+  have hrun := archiveInvoke_counterStack_input_finite_run_lo_exact
+    (.positive counter) runSteps suffix
+  simp only [archiveCounterStackInputEntryCost,
+    archiveCounterStackInputIndex, archiveCounterStackInputState,
+    archiveCounterStackInputHistory] at hrun
+  rw [hfinalState, hrunCost] at hrun
+  have hcost : 5 +
+      (2 * rounds ^ 2 + (12 * counter + 40) * rounds +
+        12 * counter + 32) =
+        2 * rounds ^ 2 + (12 * counter + 40) * rounds +
+          12 * counter + 37 := by ring
+  rw [hcost] at hrun
+  simpa [initial, runSteps] using hrun
+
+#print axioms archiveCounterStackStateIterate_cycles
+#print axioms archiveCounterStackStateRunCost_cycles
+#print axioms archiveInvoke_positive_counterStack_increment_orbit_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch
