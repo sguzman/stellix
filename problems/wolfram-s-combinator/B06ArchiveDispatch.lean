@@ -37,6 +37,15 @@ def archiveTowerStackHistory : List Nat → Tpl → Tpl → List Tpl
       archiveTowerStackHistory rest frame seed ++
         [app (app (tower (level - 1)) (archiveTowerStack rest frame)) seed]
 
+/-- Readback records generated while a tower stack is applied to one seed.
+This is the general form of the nested-seed record order used by the B06
+phase recurrence. -/
+def archiveTowerStackApplicationHistory : List Nat → Tpl → Tpl → List Tpl
+  | [], _base, _seed => []
+  | level :: rest, base, seed =>
+      archiveTowerStackApplicationHistory rest base seed ++
+        [app (app (tower (level - 1)) (archiveTowerStack rest base)) seed]
+
 def archiveTowerStackIterLevels (n : Nat) (levels : List Nat) : Nat → List Nat
   | 0 => levels
   | k + 1 => (n + 1) :: archiveTowerStackIterLevels n levels k
@@ -61,6 +70,60 @@ def archivePositivePayloadHistory (m k : Nat) (seed : Tpl) : List Tpl :=
   let outerSeed := app (tower (m + 2)) current
   let outerPredecessor := app (app (tower m) current) outerSeed
   [app seed predecessor, outerSeed, outerPredecessor]
+
+/-- History emitted by the A-to-B phase for a positive tower-stack seed. -/
+def archiveTowerStackAToBHistory (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 2 tail
+  app tail predecessor ::
+    archiveTowerStackApplicationHistory levels base tail ++
+      pending :: outerSeed :: outerPredecessor ::
+        archivePositivePayloadHistory 1 0 seed ++
+          archivePositivePayloadHistory 1 1 seed
+
+/-- History emitted by the B-to-next-A phase for a positive tower-stack seed. -/
+def archiveTowerStackBToNextAHistory (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let Bseed := towerZeroIteratorTail step seed
+  let tail := towerZeroIteratorTail step Bseed
+  let zeroPayload := archivePayload 0 2 Bseed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step Bseed) tail
+  let nextSeed := app (tower 3) seed
+  let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+  let predecessor := archivePayload 2 2 nextSeed
+  let callback := app (app B step) seed
+  app nextSeed predecessor ::
+    archiveTowerStackApplicationHistory levels base nextSeed ++
+      nextOuterPredecessor :: callback :: tail :: pending ::
+        outerSeed :: outerPredecessor ::
+          archivePositivePayloadHistory 1 0 Bseed ++
+            archivePositivePayloadHistory 1 1 Bseed
+
+def archiveTowerStackTwoPhaseHistory (levels : List Nat) : List Tpl :=
+  archiveTowerStackBToNextAHistory levels ++
+    archiveTowerStackAToBHistory levels
+
+/-- Across repeated cycles, later phase records precede earlier records, as
+required by the selected LO history convention. -/
+def archiveTowerStackTwoPhaseRunHistory : Nat → List Nat → List Tpl
+  | 0, _levels => []
+  | rounds + 1, levels =>
+      archiveTowerStackTwoPhaseHistory
+          (archiveTowerStackIterLevels 2 levels rounds) ++
+        archiveTowerStackTwoPhaseRunHistory rounds levels
 
 def archiveZeroPayloadHistory (k : Nat) (seed : Tpl) : List Tpl :=
   let current := archivePayload (k + 1) 0 seed
@@ -523,6 +586,85 @@ theorem archiveTower_positive_iterator_suffix_lo_exact (k : Nat)
   simpa [applyLOArguments, middle] using
     LOStepsExact.next hfirst'
       (LOStepsExact.next hsecond' (LOStepsExact.refl _))
+
+/-- Peel two nested positive tower iterators in four exact LO contractions.
+The outer predecessor is retained while the inner iterator is exposed, so
+this is the local step needed to induct over the repeated tower-three seed
+wrappers in the observed two-phase orbit. -/
+theorem archiveTower_nested_positive_iterators_suffix_lo_exact
+    (outerLevel innerLevel : Nat) (step seed : Tpl)
+    (suffix : List Tpl) :
+    let inner := app (tower (innerLevel + 1)) step
+    let outerRecord := app (app (tower outerLevel) inner) seed
+    LOStepsExact 4
+      (applyLOArguments (app (app (tower (outerLevel + 1)) inner) seed)
+        suffix)
+      (applyLOArguments
+        (app (app step seed) (app (app (tower innerLevel) step) seed))
+        (outerRecord :: suffix)) := by
+  dsimp only
+  let inner := app (tower (innerLevel + 1)) step
+  let outerRecord := app (app (tower outerLevel) inner) seed
+  have hOuter := archiveTower_positive_iterator_suffix_lo_exact
+    outerLevel inner seed suffix
+  have hInner := archiveTower_positive_iterator_suffix_lo_exact
+    innerLevel step seed (outerRecord :: suffix)
+  have hOuter' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (tower (outerLevel + 1)) inner) seed)
+          suffix)
+        (applyLOArguments (app (app inner seed) outerRecord) suffix) := by
+    simpa [inner, outerRecord, applyLOArguments] using hOuter
+  have hInner' :
+      LOStepsExact 2
+        (applyLOArguments (app (app inner seed) outerRecord) suffix)
+        (applyLOArguments
+          (app (app step seed) (app (app (tower innerLevel) step) seed))
+          (outerRecord :: suffix)) := by
+    simpa [inner, outerRecord, applyLOArguments, List.cons_append] using hInner
+  simpa [inner, outerRecord, Nat.reduceAdd] using
+    loStepsExact_trans hOuter' hInner'
+
+#print axioms archiveTower_nested_positive_iterators_suffix_lo_exact
+
+/-- Applying any finite stack of positive tower wrappers to a seed peels in
+exactly two LO contractions per wrapper. The nested predecessor records are
+emitted inner first, before every caller-supplied suffix. -/
+theorem archiveTowerStack_application_suffix_lo_exact
+    (levels : List Nat) (base seed : Tpl)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    LOStepsExact (2 * levels.length)
+      (applyLOArguments (app (archiveTowerStack levels base) seed) suffix)
+      (applyLOArguments (app base seed)
+        (archiveTowerStackApplicationHistory levels base seed ++ suffix)) := by
+  induction levels generalizing suffix with
+  | nil =>
+      exact LOStepsExact.refl _
+  | cons level rest ih =>
+      have hlevel : 0 < level := hpositive level (by simp)
+      have hsub : level - 1 + 1 = level := by omega
+      let inner := archiveTowerStack rest base
+      let record := app (app (tower (level - 1)) inner) seed
+      have hiterate := archiveTower_positive_iterator_suffix_lo_exact
+        (level - 1) inner seed suffix
+      have hiterate' :
+          LOStepsExact 2
+            (applyLOArguments (app (app (tower level) inner) seed) suffix)
+            (applyLOArguments (app inner seed) (record :: suffix)) := by
+        simpa [inner, record, hsub, applyLOArguments_append,
+          applyLOArguments, List.cons_append] using hiterate
+      have hrest := ih
+        (fun k hk => hpositive k (List.mem_cons_of_mem level hk))
+        (record :: suffix)
+      have htotal := loStepsExact_trans hiterate' hrest
+      have hcount : 2 + 2 * rest.length = 2 * (rest.length + 1) := by omega
+      rw [hcount] at htotal
+      simpa [archiveTowerStack, archiveTowerStackApplicationHistory,
+        inner, record, applyLOArguments, List.append_assoc,
+        List.length_cons, Nat.mul_add, hsub] using htotal
+
+#print axioms archiveTowerStack_application_suffix_lo_exact
 
 /-- The positive terminal cell's tower layer and its `B x` payload expose a
 four-contraction subpath. This is the inner cell calculation used by the
@@ -14695,6 +14837,85 @@ theorem archiveTower_positive_s_dispatch_suffix_lo_exact (k : Nat)
 
 #print axioms archiveTower_positive_s_dispatch_suffix_lo_exact
 
+/-- A positive tower stack above the archived level-two seed unrolls to the
+next stack level in `2 * length + 6` exact contractions. Its nested iterator
+records, final outer predecessor, and arbitrary caller suffix stay in order.
+This lifts the observed eight-step base macro to arbitrary finite wrapper
+stacks. -/
+theorem archiveActive_towerStack_archived_seed_counter_unroll_lo_exact
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let seed := archiveTowerStack levels base
+    let outerSeed := app (tower 3) seed
+    let outerPredecessor := app (app (tower 1) seed) outerSeed
+    let predecessor := archivePayload 2 2 outerSeed
+    LOStepsExact (2 * levels.length + 6)
+      (applyLOArguments (archiveActive 2 seed) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (app outerSeed predecessor ::
+          archiveTowerStackApplicationHistory levels base outerSeed ++
+            outerPredecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let outerSeed := app (tower 3) seed
+  let outerPredecessor := app (app (tower 1) seed) outerSeed
+  let predecessor := archivePayload 2 2 outerSeed
+  let stackHistory := archiveTowerStackApplicationHistory levels base outerSeed
+  have hOuter := archiveTower_positive_iterator_suffix_lo_exact 1 seed
+    outerSeed suffix
+  have hOuter' :
+      LOStepsExact 2
+        (applyLOArguments (archiveActive 2 seed) suffix)
+        (applyLOArguments (app (app seed outerSeed) outerPredecessor) suffix) := by
+    simpa [archiveActive, outerSeed, outerPredecessor, tower, B,
+      applyLOArguments] using hOuter
+  have hPeel := archiveTowerStack_application_suffix_lo_exact levels base
+    outerSeed hpositive (outerPredecessor :: suffix)
+  have hPeel' :
+      LOStepsExact (2 * levels.length)
+        (applyLOArguments (app (app seed outerSeed) outerPredecessor) suffix)
+        (applyLOArguments (app base outerSeed)
+          (stackHistory ++ outerPredecessor :: suffix)) := by
+    simpa [seed, stackHistory, applyLOArguments_append,
+      applyLOArguments, List.cons_append, List.append_assoc] using hPeel
+  have hDispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 2
+    frame outerSeed (stackHistory ++ outerPredecessor :: suffix)
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app base outerSeed)
+          (stackHistory ++ outerPredecessor :: suffix))
+        (applyLOArguments
+          (app (app frame predecessor) (app outerSeed predecessor))
+          (stackHistory ++ outerPredecessor :: suffix)) := by
+    simpa [base, predecessor, archiveSeed, archivePayload, frame,
+      archiveFrame, tower, B, applyLOArguments] using hDispatch
+  have hActivate := archiveFrame_activate_suffix_lo_exact 2 predecessor
+    (app outerSeed predecessor) (stackHistory ++ outerPredecessor :: suffix)
+  have hActivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app outerSeed predecessor))
+          (stackHistory ++ outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive 2 predecessor)
+          (app outerSeed predecessor :: stackHistory ++
+            outerPredecessor :: suffix)) := by
+    simpa [frame, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append, List.append_assoc] using hActivate
+  have htotal := loStepsExact_trans hOuter'
+    (loStepsExact_trans hPeel' (loStepsExact_trans hDispatch' hActivate'))
+  have hcount : 2 + (2 * levels.length + 3 + 1) = 2 * levels.length + 6 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, outerSeed, outerPredecessor,
+    predecessor, stackHistory, List.cons_append, List.append_assoc,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_towerStack_archived_seed_counter_unroll_lo_exact
+
 /-- Six exact contractions turn a positive active pair carrying an archived
 level-k seed into its level-k counter encoding after the outer tower step.
 The caller suffix is preserved for every archive level. -/
@@ -14896,6 +15117,485 @@ theorem archiveActive_positive_zero_payload_unfold_lo_exact
     List.cons_append, Nat.reduceAdd] using loStepsExact_trans houter' hzero'
 
 #print axioms archiveActive_positive_zero_payload_unfold_lo_exact
+
+/-- The zero payload with a positive tower-stack seed returns to the archived
+level-two counter after exactly `2 * length + 11` LO contractions. The seven
+zero-unfold steps, every stack peel, dispatcher, activation, and caller suffix
+are accounted for explicitly. -/
+theorem archiveActive_zero_towerStack_archived_seed_reentry_lo_exact
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let seed := archiveTowerStack levels base
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let payload := archivePayload 0 2 seed
+    let outerSeed := app (tower 3) payload
+    let outerPredecessor := app (app (tower 1) payload) outerSeed
+    let pending := app (app step seed) tail
+    let predecessor := archivePayload 2 2 tail
+    LOStepsExact (2 * levels.length + 11)
+      (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (app tail predecessor ::
+          archiveTowerStackApplicationHistory levels base tail ++
+            pending :: outerSeed :: outerPredecessor :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let payload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) payload
+  let outerPredecessor := app (app (tower 1) payload) outerSeed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 2 tail
+  let stackHistory := archiveTowerStackApplicationHistory levels base tail
+  have hUnfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    1 2 seed suffix
+  have hUnfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (app (app seed tail) pending)
+          (outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [frame, seed, step, tail, payload, outerSeed, outerPredecessor,
+      pending, archiveFrame, archivePayload, archiveActive,
+      towerZeroIteratorTail, tower, B, applyLOArguments] using hUnfold
+  have hPeel := archiveTowerStack_application_suffix_lo_exact levels base
+    tail hpositive (pending :: outerSeed :: outerPredecessor :: suffix)
+  have hPeel' :
+      LOStepsExact (2 * levels.length)
+        (applyLOArguments (app (app seed tail) pending)
+          (outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (app base tail)
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [seed, stackHistory, applyLOArguments_append, applyLOArguments,
+      List.cons_append, List.append_assoc] using hPeel
+  have hDispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 2
+    frame tail (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix)
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app base tail)
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix)) := by
+    simpa [base, predecessor, archiveSeed, archivePayload, frame,
+      archiveFrame, tower, B, applyLOArguments] using hDispatch
+  have hActivate := archiveFrame_activate_suffix_lo_exact 2 predecessor
+    (app tail predecessor)
+    (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix)
+  have hActivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app tail predecessor))
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor :: suffix))
+        (applyLOArguments (archiveActive 2 predecessor)
+          (app tail predecessor :: stackHistory ++ pending :: outerSeed ::
+            outerPredecessor :: suffix)) := by
+    simpa [frame, archiveFrame, applyLOArguments_append, applyLOArguments,
+      List.cons_append, List.append_assoc] using hActivate
+  have htotal := loStepsExact_trans hUnfold'
+    (loStepsExact_trans hPeel' (loStepsExact_trans hDispatch' hActivate'))
+  have hcount : 7 + (2 * levels.length + 3 + 1) = 2 * levels.length + 11 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, step, tail, payload, outerSeed,
+    outerPredecessor, pending, predecessor, stackHistory,
+    List.cons_append, List.append_assoc, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_zero_towerStack_archived_seed_reentry_lo_exact
+
+/-- A positive count-two payload with any positive tower-stack seed reaches
+the same seed's zero-tail counter in `2 * length + 23` contractions. Two
+six-step decrements compose with the generalized zero reentry; every history
+entry remains before the caller suffix. -/
+theorem archiveActive_positive_towerStack_A_to_B_lo_exact
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let seed := archiveTowerStack levels base
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let payload := archivePayload 2 2 seed
+    let middlePayload := archivePayload 1 2 seed
+    let zeroPayload := archivePayload 0 2 seed
+    let outerSeed := app (tower 3) zeroPayload
+    let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+    let pending := app (app step seed) tail
+    let predecessor := archivePayload 2 2 tail
+    let firstHistory := archivePositivePayloadHistory 1 1 seed
+    let secondHistory := archivePositivePayloadHistory 1 0 seed
+    LOStepsExact (2 * levels.length + 23)
+      (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (app tail predecessor ::
+          archiveTowerStackApplicationHistory levels base tail ++
+            pending :: outerSeed :: outerPredecessor :: secondHistory ++
+              firstHistory ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let payload := archivePayload 2 2 seed
+  let middlePayload := archivePayload 1 2 seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) tail
+  let predecessor := archivePayload 2 2 tail
+  let firstHistory := archivePositivePayloadHistory 1 1 seed
+  let secondHistory := archivePositivePayloadHistory 1 0 seed
+  let stackHistory := archiveTowerStackApplicationHistory levels base tail
+  have hFirst := archiveActive_positive_payload_decrement_lo_exact 1 1 seed suffix
+  have hSecond := archiveActive_positive_payload_decrement_lo_exact 1 0 seed
+    (firstHistory ++ suffix)
+  have hReset := archiveActive_zero_towerStack_archived_seed_reentry_lo_exact
+    levels hpositive (secondHistory ++ firstHistory ++ suffix)
+  have hFirst' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive 2 middlePayload)
+          (firstHistory ++ suffix)) := by
+    simpa [payload, middlePayload, archivePayload, archiveActive,
+      firstHistory, archivePositivePayloadHistory] using hFirst
+  have hSecond' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive 2 middlePayload)
+          (firstHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [middlePayload, zeroPayload, archivePayload, archiveActive,
+      firstHistory, secondHistory, archivePositivePayloadHistory] using hSecond
+  have hReset' :
+      LOStepsExact (2 * levels.length + 11)
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 predecessor)
+          (app tail predecessor :: stackHistory ++ pending :: outerSeed ::
+            outerPredecessor :: secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [frame, base, seed, step, tail, zeroPayload, outerSeed,
+      outerPredecessor, pending, predecessor, stackHistory,
+      secondHistory, firstHistory, archiveSeed, archivePayload,
+      archivePositivePayloadHistory, archiveActive, archiveFrame,
+      towerZeroIteratorTail, tower, B, List.append_assoc,
+      List.cons_append] using hReset
+  have htotal := loStepsExact_trans hFirst'
+    (loStepsExact_trans hSecond' hReset')
+  have hcount : 6 + (6 + (2 * levels.length + 11)) =
+      2 * levels.length + 23 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, step, tail, payload, middlePayload,
+    zeroPayload, outerSeed, outerPredecessor, pending, predecessor,
+    firstHistory, secondHistory, stackHistory, archiveSeed, archivePayload,
+    archivePositivePayloadHistory, archiveActive, archiveFrame,
+    towerZeroIteratorTail, tower, B, List.append_assoc, List.cons_append,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_positive_towerStack_A_to_B_lo_exact
+
+/-- From a positive count-two payload whose seed is the zero-tail callback
+of a positive tower stack, the exact path reaches the next stack seed in
+`2 * length + 27` contractions. This proves the B-to-next-A phase uniformly
+over every finite positive stack and preserves its generated history. -/
+theorem archiveActive_positive_towerStack_B_to_next_A_lo_exact
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let seed := archiveTowerStack levels base
+    let step := app s frame
+    let Bseed := towerZeroIteratorTail step seed
+    let payload := archivePayload 2 2 Bseed
+    let middlePayload := archivePayload 1 2 Bseed
+    let zeroPayload := archivePayload 0 2 Bseed
+    let tail := towerZeroIteratorTail step Bseed
+    let outerSeed := app (tower 3) zeroPayload
+    let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+    let pending := app (app step Bseed) tail
+    let nextSeed := app (tower 3) seed
+    let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+    let predecessor := archivePayload 2 2 nextSeed
+    let callback := app (app B step) seed
+    let firstHistory := archivePositivePayloadHistory 1 1 Bseed
+    let secondHistory := archivePositivePayloadHistory 1 0 Bseed
+    LOStepsExact (2 * levels.length + 27)
+      (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments (archiveActive 2 predecessor)
+        (app nextSeed predecessor ::
+          archiveTowerStackApplicationHistory levels base nextSeed ++
+            nextOuterPredecessor :: callback :: tail :: pending ::
+              outerSeed :: outerPredecessor :: secondHistory ++
+                firstHistory ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let Bseed := towerZeroIteratorTail step seed
+  let payload := archivePayload 2 2 Bseed
+  let middlePayload := archivePayload 1 2 Bseed
+  let zeroPayload := archivePayload 0 2 Bseed
+  let tail := towerZeroIteratorTail step Bseed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step Bseed) tail
+  let nextSeed := app (tower 3) seed
+  let nextOuterPredecessor := app (app (tower 1) seed) nextSeed
+  let predecessor := archivePayload 2 2 nextSeed
+  let callback := app (app B step) seed
+  let firstHistory := archivePositivePayloadHistory 1 1 Bseed
+  let secondHistory := archivePositivePayloadHistory 1 0 Bseed
+  let stackHistory := archiveTowerStackApplicationHistory levels base nextSeed
+  let resetSuffix := callback :: tail :: pending :: outerSeed :: outerPredecessor ::
+    secondHistory ++ firstHistory ++ suffix
+  have hFirst := archiveActive_positive_payload_decrement_lo_exact
+    1 1 Bseed suffix
+  have hSecond := archiveActive_positive_payload_decrement_lo_exact
+    1 0 Bseed (firstHistory ++ suffix)
+  have hUnfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    1 2 Bseed (secondHistory ++ firstHistory ++ suffix)
+  have hPush := s_continuation_push_suffix_lo_exact frame
+    (app B step) seed (tail :: pending :: outerSeed :: outerPredecessor ::
+      secondHistory ++ firstHistory ++ suffix)
+  have hActivate := archiveFrame_activate_suffix_lo_exact 2 seed callback
+    (tail :: pending :: outerSeed :: outerPredecessor ::
+      secondHistory ++ firstHistory ++ suffix)
+  have hUnroll := archiveActive_towerStack_archived_seed_counter_unroll_lo_exact
+    levels hpositive resetSuffix
+  have hFirst' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive 2 middlePayload)
+          (firstHistory ++ suffix)) := by
+    simpa [payload, middlePayload, archivePayload, archiveActive,
+      firstHistory, archivePositivePayloadHistory] using hFirst
+  have hSecond' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive 2 middlePayload)
+          (firstHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [middlePayload, zeroPayload, archivePayload, archiveActive,
+      firstHistory, secondHistory, archivePositivePayloadHistory] using hSecond
+  have hUnfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (secondHistory ++ firstHistory ++ suffix))
+        (applyLOArguments (app (app Bseed tail) pending)
+          (outerSeed :: outerPredecessor :: secondHistory ++
+            firstHistory ++ suffix)) := by
+    simpa [frame, Bseed, step, tail, pending, zeroPayload, outerSeed,
+      outerPredecessor, archivePayload, archiveActive, archiveFrame,
+      towerZeroIteratorTail, tower, B, List.cons_append,
+      List.append_assoc] using hUnfold
+  have hPush' :
+      LOStepsExact 1
+        (applyLOArguments (app (app Bseed tail) pending)
+          (outerSeed :: outerPredecessor :: secondHistory ++
+            firstHistory ++ suffix))
+        (applyLOArguments (app (app frame seed) callback)
+          (tail :: pending :: outerSeed :: outerPredecessor ::
+            secondHistory ++ firstHistory ++ suffix)) := by
+    simpa [Bseed, step, callback, towerZeroIteratorTail,
+      List.cons_append, List.append_assoc, applyLOArguments] using hPush
+  have hActivate' :
+      LOStepsExact 1
+        (applyLOArguments (app (app frame seed) callback)
+          (tail :: pending :: outerSeed :: outerPredecessor ::
+            secondHistory ++ firstHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 seed) resetSuffix) := by
+    simpa [frame, resetSuffix, archiveFrame, applyLOArguments_append,
+      applyLOArguments, List.cons_append, List.append_assoc] using hActivate
+  have hUnroll' :
+      LOStepsExact (2 * levels.length + 6)
+        (applyLOArguments (archiveActive 2 seed) resetSuffix)
+        (applyLOArguments (archiveActive 2 predecessor)
+          (app nextSeed predecessor :: stackHistory ++
+            nextOuterPredecessor :: resetSuffix)) := by
+    simpa [frame, base, seed, nextSeed, nextOuterPredecessor,
+      predecessor, stackHistory, archiveSeed, archivePayload,
+      archiveTowerStackApplicationHistory, archiveActive, archiveFrame,
+      tower, B, List.append_assoc, List.cons_append] using hUnroll
+  have htotal := loStepsExact_trans hFirst'
+    (loStepsExact_trans hSecond'
+      (loStepsExact_trans hUnfold'
+        (loStepsExact_trans hPush' (loStepsExact_trans hActivate' hUnroll'))))
+  have hcount : 6 + (6 + (7 + (1 + (1 + (2 * levels.length + 6)))) ) =
+      2 * levels.length + 27 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, step, Bseed, payload, middlePayload,
+    zeroPayload, tail, outerSeed, outerPredecessor, pending,
+    nextSeed, nextOuterPredecessor, predecessor, callback,
+    firstHistory, secondHistory, stackHistory, resetSuffix,
+    archiveSeed, archivePayload, archivePositivePayloadHistory,
+    archiveTowerStackApplicationHistory, archiveActive, archiveFrame,
+    towerZeroIteratorTail, tower, B, List.append_assoc, List.cons_append,
+    Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_positive_towerStack_B_to_next_A_lo_exact
+
+/-- Compose both generalized phases into one exact two-phase seed cycle.
+For a stack of length `r`, the cycle costs `4r + 50` contractions and
+preprends its complete two-phase history block before any caller suffix. -/
+theorem archiveActive_positive_towerStack_two_phase_cycle_lo_exact
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let seed := archiveTowerStack levels base
+    let nextSeed := app (tower 3) seed
+    LOStepsExact (4 * levels.length + 50)
+      (applyLOArguments (archiveActive 2 (archivePayload 2 2 seed)) suffix)
+      (applyLOArguments (archiveActive 2 (archivePayload 2 2 nextSeed))
+        (archiveTowerStackTwoPhaseHistory levels ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let seed := archiveTowerStack levels base
+  let nextSeed := app (tower 3) seed
+  let aHistory := archiveTowerStackAToBHistory levels
+  have hA := archiveActive_positive_towerStack_A_to_B_lo_exact
+    levels hpositive suffix
+  have hA' :
+      LOStepsExact (2 * levels.length + 23)
+        (applyLOArguments (archiveActive 2 (archivePayload 2 2 seed)) suffix)
+        (applyLOArguments
+          (archiveActive 2
+            (archivePayload 2 2 (towerZeroIteratorTail (app s frame) seed)))
+          (aHistory ++ suffix)) := by
+    simpa [frame, base, seed, aHistory, archiveTowerStackAToBHistory,
+      archiveTowerStackApplicationHistory, archivePositivePayloadHistory,
+      archivePayload, archiveActive, archiveFrame, towerZeroIteratorTail,
+      tower, B, List.append_assoc, List.cons_append] using hA
+  have hB := archiveActive_positive_towerStack_B_to_next_A_lo_exact
+    levels hpositive (aHistory ++ suffix)
+  have hB' :
+      LOStepsExact (2 * levels.length + 27)
+        (applyLOArguments
+          (archiveActive 2
+            (archivePayload 2 2 (towerZeroIteratorTail (app s frame) seed)))
+          (aHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 (archivePayload 2 2 nextSeed))
+          (archiveTowerStackBToNextAHistory levels ++ aHistory ++ suffix)) := by
+    simpa [frame, base, seed, nextSeed, aHistory,
+      archiveTowerStackBToNextAHistory,
+      archiveTowerStackApplicationHistory, archivePositivePayloadHistory,
+      archivePayload, archiveActive, archiveFrame, towerZeroIteratorTail,
+      tower, B, List.append_assoc, List.cons_append] using hB
+  have htotal := loStepsExact_trans hA' hB'
+  have hcount : (2 * levels.length + 23) +
+      (2 * levels.length + 27) = 4 * levels.length + 50 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, seed, nextSeed, archiveTowerStackTwoPhaseHistory,
+    aHistory, archiveTowerStackAToBHistory, archiveTowerStackBToNextAHistory,
+    archiveTowerStackApplicationHistory, archivePositivePayloadHistory,
+    archivePayload, archiveActive, archiveFrame, towerZeroIteratorTail,
+    tower, B, List.append_assoc, List.cons_append, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_positive_towerStack_two_phase_cycle_lo_exact
+
+theorem archiveTowerStackIterLevels_initial_positive (rounds : Nat) :
+    ∀ level ∈ archiveTowerStackIterLevels 2 [3] rounds, 0 < level := by
+  induction rounds with
+  | zero =>
+      simp [archiveTowerStackIterLevels]
+  | succ rounds ih =>
+      intro level hmem
+      simp [archiveTowerStackIterLevels] at hmem
+      rcases hmem with hhead | htail
+      · omega
+      · exact ih level htail
+
+theorem archiveTowerStackIterLevels_initial_length (rounds : Nat) :
+    (archiveTowerStackIterLevels 2 [3] rounds).length = rounds + 1 := by
+  induction rounds with
+  | zero => rfl
+  | succ rounds ih => simp [archiveTowerStackIterLevels, ih]
+
+/-- The observed A/B seed alternation is now an indexed exact LO orbit. After
+`rounds` cycles the seed has `rounds + 1` positive tower-three wrappers above
+the archived base, the delay is `2*rounds^2 + 52*rounds`, every generated
+history block is retained, and an arbitrary caller suffix remains last. -/
+theorem archiveActive_positive_seed_two_phase_orbit_lo_exact
+    (rounds : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let initialSeed := archiveTowerStack [3] base
+    let finalSeed := archiveTowerStack
+      (archiveTowerStackIterLevels 2 [3] rounds) base
+    LOStepsExact (2 * rounds ^ 2 + 52 * rounds)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload 2 2 initialSeed)) suffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload 2 2 finalSeed))
+        (archiveTowerStackTwoPhaseRunHistory rounds [3] ++ suffix)) := by
+  induction rounds generalizing suffix with
+  | zero =>
+      exact LOStepsExact.refl _
+  | succ rounds ih =>
+      dsimp only
+      let frame := archiveFrame 2
+      let base := archiveSeed 2 frame
+      let levels := archiveTowerStackIterLevels 2 [3] rounds
+      let currentSeed := archiveTowerStack levels base
+      let nextSeed := app (tower 3) currentSeed
+      have hCycle := archiveActive_positive_towerStack_two_phase_cycle_lo_exact
+        levels (archiveTowerStackIterLevels_initial_positive rounds)
+        (archiveTowerStackTwoPhaseRunHistory rounds [3] ++ suffix)
+      have hCycle' :
+          LOStepsExact (4 * levels.length + 50)
+            (applyLOArguments
+              (archiveActive 2 (archivePayload 2 2 currentSeed))
+              (archiveTowerStackTwoPhaseRunHistory rounds [3] ++ suffix))
+            (applyLOArguments
+              (archiveActive 2 (archivePayload 2 2 nextSeed))
+              (archiveTowerStackTwoPhaseHistory levels ++
+                archiveTowerStackTwoPhaseRunHistory rounds [3] ++ suffix)) := by
+        simpa [frame, base, levels, currentSeed, nextSeed,
+          archiveTowerStackTwoPhaseHistory, archiveTowerStackAToBHistory,
+          archiveTowerStackBToNextAHistory,
+          archiveTowerStackApplicationHistory, archivePositivePayloadHistory,
+          archivePayload, archiveActive, archiveFrame, archiveSeed,
+          archiveTowerStackIterLevels, towerZeroIteratorTail, tower, B,
+          List.append_assoc, List.cons_append] using hCycle
+      have hPrevious := ih suffix
+      have hPrevious' :
+          LOStepsExact (2 * rounds ^ 2 + 52 * rounds)
+            (applyLOArguments
+              (archiveActive 2
+                (archivePayload 2 2 (archiveTowerStack [3] base))) suffix)
+            (applyLOArguments (archiveActive 2 (archivePayload 2 2 currentSeed))
+              (archiveTowerStackTwoPhaseRunHistory rounds [3] ++ suffix)) := by
+        simpa [frame, base, levels, currentSeed,
+          archiveTowerStackIterLevels, archiveTowerStack,
+          archivePayload, archiveActive, archiveFrame, archiveSeed,
+          tower, B, List.append_assoc] using hPrevious
+      have htotal := loStepsExact_trans hPrevious' hCycle'
+      have hlength := archiveTowerStackIterLevels_initial_length rounds
+      have hcount :
+          (2 * rounds ^ 2 + 52 * rounds) + (4 * levels.length + 50) =
+            2 * (rounds + 1) ^ 2 + 52 * (rounds + 1) := by
+        rw [hlength]
+        ring
+      rw [hcount] at htotal
+      simpa [frame, base, levels, currentSeed, nextSeed,
+        archiveTowerStackTwoPhaseRunHistory, archiveTowerStackTwoPhaseHistory,
+        archiveTowerStackIterLevels, archiveTowerStack, archivePayload,
+        archiveActive, archiveFrame, archiveSeed, towerZeroIteratorTail,
+        archiveTowerStackAToBHistory, archiveTowerStackBToNextAHistory,
+        archiveTowerStackApplicationHistory, archivePositivePayloadHistory,
+        tower, B, List.append_assoc, List.cons_append, Nat.reduceAdd] using htotal
+
+#print axioms archiveActive_positive_seed_two_phase_orbit_lo_exact
 
 /-- The first selected seed-tail reset closes a full 15-step route from the
 zero counter boundary back to active counter mode. It is specialized to the
