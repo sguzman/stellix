@@ -99,6 +99,14 @@ fn in_g9(g2: &SymbolicAlgebra, t: &Template) -> bool {
     in_stage_from_g2(g2, t, 7)
 }
 
+fn in_g10(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 8)
+}
+
+fn in_g11(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 9)
+}
+
 fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
     let state = g2.eval(t).expect("term evaluates in G2");
     g2.algebra.accept[state]
@@ -680,6 +688,62 @@ fn main() {
                     println!(
                         "contextual_one_hole_G10_not_G9_witness_count={}",
                         exact_g10_witnesses.len()
+                    );
+                    let mut exact_g11_witnesses = HashSet::new();
+                    for g10_term in &exact_g10_witnesses {
+                        assert!(in_g10(&current, g10_term));
+                        for predecessor in one_step_predecessors(g10_term) {
+                            assert!(is_one_step(&predecessor, g10_term));
+                            if in_g10(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 11)
+                                .expect("G10 predecessor reaches G0 within eleven steps");
+                            assert_eq!(path.len() - 1, 11);
+                            exact_g11_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g11_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 11)
+                            .expect("G11 witness reaches G0 within eleven steps");
+                        println!(
+                            "one_hole_G11_not_G10_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G11_not_G10_witness_count={}",
+                        exact_g11_witnesses.len()
+                    );
+                    let mut exact_g12_witnesses = HashSet::new();
+                    for g11_term in &exact_g11_witnesses {
+                        assert!(in_g11(&current, g11_term));
+                        for predecessor in one_step_predecessors(g11_term) {
+                            assert!(is_one_step(&predecessor, g11_term));
+                            if in_g11(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 12)
+                                .expect("G11 predecessor reaches G0 within twelve steps");
+                            assert_eq!(path.len() - 1, 12);
+                            exact_g12_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g12_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 12)
+                            .expect("G12 witness reaches G0 within twelve steps");
+                        println!(
+                            "one_hole_G12_not_G11_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G12_not_G11_witness_count={}",
+                        exact_g12_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);

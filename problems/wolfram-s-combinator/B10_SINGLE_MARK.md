@@ -80,9 +80,17 @@ concrete successor enumeration; these remain finite stage results, not a
 regularity conclusion. Direct inverse expansion of the 35 G₉ witnesses then
 produced seven one-hole `G₁₀`-but-not-`G₉` terms, each with a shortest ten-step
 path to G₀. The negative check is exact through G₉, and each positive witness
-contracts in one step to a verified G₉ term. Next extend context and
-inverse-expansion search from these G₁₀ witnesses toward G₁₁; finite stage
-growth still gives no global stabilization or regularity conclusion.
+contracts in one step to a verified G₉ term. This finite stage growth still
+gives no global stabilization or regularity conclusion.
+
+The same exact direct inverse-expansion check then found two one-hole
+`G₁₁`-but-not-`G₁₀` witnesses, each with a shortest eleven-step path to G₀.
+Direct inverse expansion of those two G₁₁ terms found no G₁₂ witness. This
+does not imply `G₁₂ = G₁₁`: the context-based G₁₂ follow-up was stopped after
+more than ten minutes in the exact depth-nine membership filter and produced
+no result. The next step is to add sharing/memoization to that finite-stage
+filter and retry a bounded context screen; the interrupted run is not a
+negative result.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
