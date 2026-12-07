@@ -275,8 +275,10 @@ to `(S Z) (A Z)`. The G₂ algebra rejects the source and accepts the target,
 so the source is in G₃ minus G₂ and in B. The source has exactly one initial
 hole. The example reconstructs the finite pure and single-hole state sets,
 closes root-redex state pairs under pure application contexts, and asserts the
-reported hole count, exact algebra verdicts, and one-step relation. Neither
-direct nor dominance-compressed G₃ materialization finished at the
+reported hole count, exact algebra verdicts, and one-step relation. A
+breadth-first reduction replay from the target reaches G₀ acceptance in exactly
+two steps, confirming membership in B by an explicit path. Neither direct nor
+dominance-compressed G₃ materialization finished at the
 20,000-summary cap; this is a precise incomplete computation, not a negative
 verdict. Two pre-existing Rust warnings remain (`n` at `symbolic.rs:1779` and
 unused `frontier_side` at

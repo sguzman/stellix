@@ -1,6 +1,6 @@
 use lemora_pure_s::symbolic::HeadShieldProtection;
 use lemora_pure_s::symbolic::{node, SymbolicAlgebra, Template};
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 
 fn hole_count(t: &Template) -> usize {
     match t {
@@ -34,6 +34,33 @@ fn is_one_step(source: &Template, target: &Template) -> bool {
             (sl == tl && is_one_step(sr, tr)),
         _ => false,
     }
+}
+
+fn successors(t: &Template) -> Vec<Template> {
+    let mut out = Vec::new();
+    if let Some(root) = root_contract(t) { out.push(root); }
+    if let Template::App(l, r) = t {
+        out.extend(successors(l).into_iter().map(|u| node(u, r.as_ref().clone())));
+        out.extend(successors(r).into_iter().map(|u| node(l.as_ref().clone(), u)));
+    }
+    out
+}
+
+fn path_to_accept(a: &SymbolicAlgebra, start: &Template, max_steps: usize) -> Option<Vec<Template>> {
+    let mut seen = HashSet::from([start.clone()]);
+    let mut queue = VecDeque::from([(start.clone(), vec![start.clone()])]);
+    while let Some((t, path)) = queue.pop_front() {
+        if a.algebra.accept[a.eval(&t).ok()?] { return Some(path); }
+        if path.len() - 1 == max_steps { continue; }
+        for u in successors(&t) {
+            if seen.insert(u.clone()) {
+                let mut next_path = path.clone();
+                next_path.push(u.clone());
+                queue.push_back((u, next_path));
+            }
+        }
+    }
+    None
 }
 
 fn insert_pair(
@@ -133,6 +160,7 @@ fn main() {
         .quotient()
         .expect("minimize initial algebra");
 
+    let g0 = initial.clone();
     let mut current = initial;
     println!(
         "G0_states={} G0_hole_states={:?}",
@@ -161,6 +189,10 @@ fn main() {
                     assert!(is_one_step(&source, &target));
                     assert!(!current.algebra.accept[current.eval(&source).unwrap()]);
                     assert!(current.algebra.accept[current.eval(&target).unwrap()]);
+                    let path = path_to_accept(&g0, &target, 2)
+                        .expect("a G2 member has a path of at most two steps to G0");
+                    assert!(path.len() <= 3);
+                    println!("one_hole_G{stage}_target_to_G0_steps={}", path.len() - 1);
                     println!("one_hole_G{stage}_witness_leaves={} source={source:?} target={target:?}", leaf_count(&source));
                 } else {
                     println!("one_hole_G{stage}_witness=none_in_exact_context_pair_closure");
