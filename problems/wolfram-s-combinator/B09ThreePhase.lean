@@ -1467,6 +1467,66 @@ theorem b09_tree_product_state_finite {Q : Type} [Fintype Q] [DecidableEq Q] :
     Finite (B09TreeProductState Q) := by
   infer_instance
 
+/-! ## Explicit finite-state machine for the chain index
+
+The previous table theorem identifies the summary at each fixed index. The
+following machine packages the index recurrence as a reusable deterministic
+finite-state computation. Its input is the unary phase depth; its output table
+is queried with the two inherited D-slot summaries. -/
+
+def b09ChainMachineInitial {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) : B09ChainFiniteState Q :=
+  (b09ChainYState s0 op 0, b09ChainP0TableBase s0 op)
+
+def b09ChainMachineStep {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (st : B09ChainFiniteState Q) :
+    B09ChainFiniteState Q :=
+  (b09ChainYMapStep s0 op st.1,
+    b09ChainTableStep s0 op st.1 st.2)
+
+def b09ChainMachineRun {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) : ℕ → B09ChainFiniteState Q
+  | 0 => b09ChainMachineInitial s0 op
+  | n + 1 => b09ChainMachineStep s0 op (b09ChainMachineRun s0 op n)
+
+theorem b09_chain_machine_run_exact {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (n : ℕ) :
+    b09ChainMachineRun s0 op n =
+      (b09ChainYState s0 op n, b09ChainTableSequence s0 op n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [b09ChainMachineRun, b09ChainMachineStep, ih,
+      b09ChainTableSequence, b09_chain_y_map_step_exact]
+
+theorem b09_chain_machine_event_exact {Q : Type} [Fintype Q] [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (n : ℕ) (d w : Term) (q : Q) :
+    q ∈ (b09ChainMachineRun s0 op n).2
+        (b09FutureFinset s0 op d) (b09FutureFinset s0 op w) ↔
+      q ∈ b09FutureStates s0 op (b09ChainP n d w) := by
+  rw [b09_chain_machine_run_exact]
+  exact (b09_chain_table_sequence_exact s0 op n d w q).symm
+
+def b09ChainMachineDetects {Q : Type} [DecidableEq Q]
+    (st : B09ChainFiniteState Q) (A B accepting : Finset Q) : Prop :=
+  ∃ q, q ∈ accepting ∧ q ∈ st.2 A B
+
+theorem b09_chain_machine_detector_exact {Q : Type} [Fintype Q]
+    [DecidableEq Q] (s0 : Q) (op : Q → Q → Q) (n : ℕ) (d w : Term)
+    (accepting : Finset Q) :
+    b09ChainMachineDetects (b09ChainMachineRun s0 op n)
+        (b09FutureFinset s0 op d) (b09FutureFinset s0 op w) accepting ↔
+      ∃ q, q ∈ accepting ∧ q ∈ b09FutureStates s0 op (b09ChainP n d w) := by
+  constructor
+  · rintro ⟨q, hq, htable⟩
+    exact ⟨q, hq, (b09_chain_machine_event_exact s0 op n d w q).mp htable⟩
+  · rintro ⟨q, hq, hfuture⟩
+    exact ⟨q, hq, (b09_chain_machine_event_exact s0 op n d w q).mpr hfuture⟩
+
+theorem b09_chain_machine_state_finite {Q : Type} [Fintype Q]
+    [DecidableEq Q] : Finite (B09ChainFiniteState Q) := by
+  infer_instance
+
 inductive B09ChainDomain (D : Term → Prop) : Term → Prop where
   | old {t : Term} : B09Domain D t → B09ChainDomain D t
   | phase {n : ℕ} {d w : Term} : D d → D w →
@@ -1593,6 +1653,10 @@ theorem b09_chain_domain_step_closed (D : Term → Prop)
 #print axioms b09_chain_under_finset_exact
 #print axioms b09_chain_table_step_exact
 #print axioms b09_chain_table_sequence_exact
+#print axioms b09_chain_machine_run_exact
+#print axioms b09_chain_machine_event_exact
+#print axioms b09_chain_machine_detector_exact
+#print axioms b09_chain_machine_state_finite
 #print axioms b09_chain_p0_table_base_exact
 #print axioms b09_chain_p0_table_base_matches_summary
 #print axioms b09_chain_domain_p_mem

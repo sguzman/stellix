@@ -273,3 +273,26 @@ Next: formalize the product with the inherited regular D grammar as an explicit
 bottom-up tree automaton and expose safe-tree membership as a reusable machine.
 The exact table semantics and all-term recurrence are now proved; the bounded
 Rust runs remain regression evidence only.
+
+## 2026-12-07 — Explicit phase-index machine
+
+`B09ThreePhase.lean` now defines the deterministic state transition
+`b09ChainMachineStep` over the finite state `(Y-map, subset table)`, its initial
+state, and its unary-depth run. `b09_chain_machine_run_exact` proves every run
+state is exactly the previously defined Y-map and table sequence.
+`b09_chain_machine_event_exact` connects table lookup to the exact future-state
+set of `P_n(d,w)` for every finite detector algebra, all slot terms, every
+depth, and each queried state. `b09_chain_machine_detector_exact` proves that
+acceptance by any chosen subset of Q is equivalent to a reachable state in
+that subset. The machine state type is finite for finite Q.
+Lean replay: `bash scripts/check-lean.sh B09ThreePhase`; exact axiom audit for
+the three new theorems is `[propext, Classical.choice, Quot.sound]`, with no
+forbidden axioms.
+
+This is a reusable finite-state machine for phase depth with inherited D-slot
+summaries supplied as its two parameters. It is not yet a bottom-up automaton
+that computes those summaries and recognizes the full D3/Dchain grammar over
+arbitrary input trees. That compositional product and the safe-tree acceptance
+interface remain the next formal obligation. Existing offline Rust closure and
+recognizer comparisons remain regression evidence for the earlier recurrence;
+they are not being counted as a test of this new Lean packaging.
