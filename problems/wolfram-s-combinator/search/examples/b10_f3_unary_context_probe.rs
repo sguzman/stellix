@@ -432,13 +432,20 @@ fn main() {
                 ),
             }
             let mut frontier = HashSet::from([unresolved_term.clone()]);
-            for depth in 0..=32 {
+            for depth in 0..=64 {
                 let mut pending = HashSet::new();
                 let mut g2_witness = None;
                 let mut protected = 0;
                 let mut normal_forms = 0;
+                let mut unprotected = 0;
+                let mut unsafe_witness = None;
                 let mut frontier_components = HashSet::new();
                 for term in &frontier {
+                    if !term.protected() {
+                        unprotected += 1;
+                        unsafe_witness = Some(term.clone());
+                        break;
+                    }
                     let gq = g2.eval(term).expect("BFS term evaluates in G2");
                     if g2.algebra.accept[gq] {
                         g2_witness = Some(term.clone());
@@ -466,9 +473,14 @@ fn main() {
                     println!("n=2 unresolved_witness_reaches_G2_at_depth={depth} witness={witness:?}");
                     break;
                 }
+                if let Some(witness) = unsafe_witness {
+                    println!("n=2 unresolved_witness_exposes_hole_at_depth={depth} witness={witness:?}");
+                    break;
+                }
                 assert_eq!(frontier_components, HashSet::from([(3, 3)]));
                 assert_eq!(protected, 0);
                 assert_eq!(normal_forms, 0);
+                assert_eq!(unprotected, 0);
                 assert_eq!(frontier.len(), 1 + depth * (depth + 1) / 2);
                 if pending.is_empty() {
                     println!("n=2 unresolved_witness_all_branches_closed_safe_at_depth={depth}");

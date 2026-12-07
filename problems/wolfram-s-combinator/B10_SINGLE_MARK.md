@@ -342,13 +342,14 @@ that any source belongs to B.
 For the shortest unresolved context at n=2, the concrete successor check
 realizes the `(3,3)` return: both one-step reducts and all four distinct
 two-step terms have that product component. A breadth-first replay of all
-rewrite positions through depth 32 checks the frontier sizes
-`1 + d(d+1)/2` at each depth `d`; the 529 terms at depth 32 all still have
-component `(3,3)`. No G₂-accepting term, protected product state, or normal form
-appeared through that depth. The existing head-protection checker returned
-`Unknown` for both first reducts at a 64-step/100,000-leaf budget. These are
-bounded checks and do not establish arbitrary-depth exclusion or membership
-in B. The published strong-normalization decision procedure returns
+rewrite positions through depth 64 checks the frontier sizes
+`1 + d(d+1)/2` at each depth `d`; the 2,081 terms at depth 64 all still have
+component `(3,3)`. No G₂-accepting term, product-invariant state, unprotected
+template, or normal form appeared through that depth. The existing
+head-protection checker returned `Unknown` for both first reducts at a
+64-step/100,000-leaf budget. These are bounded checks and do not establish
+arbitrary-depth exclusion or membership in B. The published
+strong-normalization decision procedure returns
 `false` on the witness's pure-S erasure, so the existing exact closure routine
 returns `ErasureDiverges` rather than a complete symbolic descendant set.
 Nonnormalization of the erasure alone does not establish nonnormalization of
