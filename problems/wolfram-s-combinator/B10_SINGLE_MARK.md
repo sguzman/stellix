@@ -53,6 +53,19 @@ or that the union B is nonregular. The complete offline replay command remains
 the `b10_one_mark_preimages` command below; its full G₃ materializers still
 report the 20,000-summary cap.
 
+One further inverse-redex step yields a one-hole `G₆`-but-not-`G₅` witness
+with a shortest six-step path to G₀. Its nonmembership in G₅ is checked by the
+same exact recurrence over the G₂ automaton, now through four additional
+contractions. A direct inverse expansion of this G₆ witness produced no
+`G₇`-but-not-`G₆` witness. We then formed all 1,052 distinct contextual targets
+of the known G₆ witness using pure one-hole contexts with one through seven
+added S leaves, retained the targets that the exact depth-six checker places
+in G₆, and checked every inverse expansion of those targets. This finite
+screen also produced no G₇ witness. These are scoped search failures only;
+they do not show `G₇ = G₆` or that the predecessor chain stabilizes. The next
+direction is to enlarge and structure the context family, or find a finite
+recognizer for the unbounded one-hole language.
+
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
 | `REGULAR_SEPARATORS.md` (W2-A) | Exact finite-algebra one-step relation and a semidecision procedure when a regular inductive separator exists | Whether every unreachable regular event has such a separator |

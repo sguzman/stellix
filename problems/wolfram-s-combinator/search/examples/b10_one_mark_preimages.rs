@@ -75,17 +75,61 @@ fn one_step_predecessors(t: &Template) -> Vec<Template> {
     out
 }
 
-fn in_g3(g2: &SymbolicAlgebra, t: &Template) -> bool {
-    let state = g2.eval(t).expect("term evaluates in G2");
-    g2.algebra.accept[state]
-        || successors(t).iter().any(|u| {
-            let q = g2.eval(u).expect("one-step reduct evaluates in G2");
-            g2.algebra.accept[q]
-        })
+fn in_g4(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 2)
 }
 
-fn in_g4(g2: &SymbolicAlgebra, t: &Template) -> bool {
-    in_g3(g2, t) || successors(t).iter().any(|u| in_g3(g2, u))
+fn in_g5(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 3)
+}
+
+fn in_g6(g2: &SymbolicAlgebra, t: &Template) -> bool {
+    in_stage_from_g2(g2, t, 4)
+}
+
+fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
+    let state = g2.eval(t).expect("term evaluates in G2");
+    g2.algebra.accept[state]
+        || (extra_steps > 0
+            && successors(t)
+                .iter()
+                .any(|u| in_stage_from_g2(g2, u, extra_steps - 1)))
+}
+
+fn pure_terms(leaves: usize) -> Vec<Template> {
+    if leaves == 1 { return vec![Template::S]; }
+    let mut out = Vec::new();
+    for left_leaves in 1..leaves {
+        for left in pure_terms(left_leaves) {
+            for right in pure_terms(leaves - left_leaves) {
+                out.push(node(left.clone(), right));
+            }
+        }
+    }
+    out
+}
+
+fn bounded_contexts(extra_s_leaves: usize) -> Vec<Template> {
+    if extra_s_leaves == 0 { return vec![Template::Hole(0)]; }
+    let mut out = Vec::new();
+    for marked_s_leaves in 0..extra_s_leaves {
+        let pure_s_leaves = extra_s_leaves - marked_s_leaves;
+        for marked in bounded_contexts(marked_s_leaves) {
+            for pure in pure_terms(pure_s_leaves) {
+                out.push(node(marked.clone(), pure.clone()));
+                out.push(node(pure, marked.clone()));
+            }
+        }
+    }
+    out
+}
+
+fn plug(context: &Template, value: &Template) -> Template {
+    match context {
+        Template::S => Template::S,
+        Template::Hole(_) => value.clone(),
+        Template::App(left, right) => node(plug(left, value), plug(right, value)),
+    }
 }
 
 fn path_to_accept(a: &SymbolicAlgebra, start: &Template, max_steps: usize) -> Option<Vec<Template>> {
@@ -359,6 +403,102 @@ fn main() {
                     println!(
                         "one_hole_G5_not_G4_witness_count={}",
                         exact_g5_witnesses.len()
+                    );
+                    let mut exact_g6_witnesses = HashSet::new();
+                    for g5_term in &exact_g5_witnesses {
+                        assert!(in_g5(&current, g5_term));
+                        for predecessor in one_step_predecessors(g5_term) {
+                            assert!(is_one_step(&predecessor, g5_term));
+                            if in_g5(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 6)
+                                .expect("G5 predecessor reaches G0 within six steps");
+                            assert_eq!(path.len() - 1, 6);
+                            exact_g6_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g6_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 6)
+                            .expect("G6 witness reaches G0 within six steps");
+                        println!(
+                            "one_hole_G6_not_G5_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G6_not_G5_witness_count={}",
+                        exact_g6_witnesses.len()
+                    );
+                    let mut exact_g7_witnesses = HashSet::new();
+                    for g6_term in &exact_g6_witnesses {
+                        assert!(in_g6(&current, g6_term));
+                        for predecessor in one_step_predecessors(g6_term) {
+                            assert!(is_one_step(&predecessor, g6_term));
+                            if in_g6(&current, &predecessor) {
+                                continue;
+                            }
+                            assert_eq!(hole_count(&predecessor), 1);
+                            let path = path_to_accept(&g0, &predecessor, 7)
+                                .expect("G6 predecessor reaches G0 within seven steps");
+                            assert_eq!(path.len() - 1, 7);
+                            exact_g7_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &exact_g7_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 7)
+                            .expect("G7 witness reaches G0 within seven steps");
+                        println!(
+                            "one_hole_G7_not_G6_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G7_not_G6_witness_count={}",
+                        exact_g7_witnesses.len()
+                    );
+                    let small_contexts: HashSet<_> = (1..=7)
+                        .flat_map(bounded_contexts)
+                        .collect();
+                    let mut contextual_g6_targets = HashSet::new();
+                    for g6_term in &exact_g6_witnesses {
+                        contextual_g6_targets.insert(g6_term.clone());
+                        for context in &small_contexts {
+                            let contextual = plug(context, g6_term);
+                            if in_g6(&current, &contextual) {
+                                contextual_g6_targets.insert(contextual);
+                            }
+                        }
+                    }
+                    let mut contextual_g7_witnesses = HashSet::new();
+                    for g6_term in &contextual_g6_targets {
+                        for predecessor in one_step_predecessors(g6_term) {
+                            assert!(is_one_step(&predecessor, g6_term));
+                            if in_g6(&current, &predecessor) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 7)
+                                .expect("contextual G6 predecessor reaches G0 within seven steps");
+                            assert_eq!(path.len() - 1, 7);
+                            contextual_g7_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &contextual_g7_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 7)
+                            .expect("contextual G7 witness reaches G0 within seven steps");
+                        println!(
+                            "contextual_one_hole_G7_not_G6_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G6_context_targets_with_1_to_7_S_leaves={} contextual_G7_not_G6_witness_count={}",
+                        contextual_g6_targets.len(),
+                        contextual_g7_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
