@@ -95,7 +95,17 @@ passed the G₁₁ check; inverse expansion produced two one-hole G₁₂-but-no
 witnesses, each with a shortest twelve-step path to G₀. The run used 49,877
 memo entries and completed offline. The failed larger-context attempt remains
 an incomplete computation, not a negative result. Next increase the context
-bound with the memoized checker and continue toward G₁₃.
+bound with the memoized checker and continue the stage search.
+
+Direct inverse expansion of the two G₁₂ witnesses then produced two
+one-hole `G₁₃`-but-not-`G₁₂` witnesses. Exact stage membership rejects each
+candidate through G₁₂, and concrete BFS verifies a shortest thirteen-step path
+to G₀. A follow-up screen for additional G₁₃ witnesses contextualized the two
+G₁₂ terms with one or two added S leaves; that exact depth-ten filter ran for
+over fifteen minutes without returning and was stopped. It yields no result
+for the context screen, but does not affect the two completed G₁₃ witnesses.
+Next seek G₁₄ by direct inverse expansion of the G₁₃ witnesses, then resume
+context search with the memoized checker if needed.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton

@@ -804,6 +804,33 @@ fn main() {
                         contextual_g12_witnesses.len(),
                         stage_memo.len()
                     );
+                    let mut direct_g13_witnesses = HashSet::new();
+                    for g12_term in &contextual_g12_witnesses {
+                        assert!(in_stage_from_g2_cached(&current, g12_term, 10, &mut stage_memo));
+                        for predecessor in one_step_predecessors(g12_term) {
+                            assert!(is_one_step(&predecessor, g12_term));
+                            if in_stage_from_g2_cached(&current, &predecessor, 10, &mut stage_memo) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 13)
+                                .expect("G12 predecessor reaches G0 within thirteen steps");
+                            assert_eq!(path.len() - 1, 13);
+                            direct_g13_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g13_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 13)
+                            .expect("G13 witness reaches G0 within thirteen steps");
+                        println!(
+                            "direct_one_hole_G13_not_G12_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G13_not_G12_witness_count={}",
+                        direct_g13_witnesses.len()
+                    );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {
