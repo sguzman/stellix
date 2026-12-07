@@ -14140,6 +14140,69 @@ theorem archiveMixedControl_zero_branch_distinct_targets
 
 #print axioms archiveMixedControl_zero_branch_distinct_targets
 
+/-- The encoded counter is a one-way phase selector: the count-one boundary
+branches to the stored target's stack, while every larger count decrements
+and remains in counter mode. Both outcomes retain an arbitrary caller suffix.
+This classifies the macro destinations for the zero/nonzero condition; it does
+not claim a return edge from stack growth. -/
+theorem archiveMixedControl_counter_selects_phase
+    (outerLevel countMinusOne target : Nat) (suffix : List Tpl) :
+    (countMinusOne = 0 ∧
+      ∃ block,
+        LOSteps
+          (applyLOArguments
+            (archiveMixedControlTerm
+              (.payloadCounter outerLevel countMinusOne target)) suffix)
+          (applyLOArguments
+            (archiveMixedControlTerm
+              (.stackGrowth
+                ⟨target, [outerLevel + 2], by
+                  intro level hmem
+                  simp only [List.mem_singleton] at hmem
+                  subst level
+                  omega⟩)) (block ++ suffix))) ∨
+    (0 < countMinusOne ∧
+      ∃ block,
+        LOSteps
+          (applyLOArguments
+            (archiveMixedControlTerm
+              (.payloadCounter outerLevel countMinusOne target)) suffix)
+          (applyLOArguments
+            (archiveMixedControlTerm
+              (.payloadCounter outerLevel (countMinusOne - 1) target))
+            (block ++ suffix))) := by
+  cases countMinusOne with
+  | zero =>
+      left
+      constructor
+      · rfl
+      · let seed := archiveFrame (target + 1)
+        let nextPayload := app (tower (outerLevel + 2)) seed
+        let generated := app (app (tower outerLevel) seed) nextPayload
+        let block := generated ::
+          archiveTwoFrameCycleHistory outerLevel (outerLevel + 1) target ++
+            archivePositivePayloadHistory outerLevel 0 seed
+        refine ⟨block, ?_⟩
+        simpa [archiveMixedControlTerm, archiveActive, archiveTowerStack,
+          archivePayload, archiveFrame, seed, nextPayload, generated, block,
+          applyLOArguments, List.append_assoc] using
+            archiveActive_positive_payload_one_zero_branch_reentry_lo
+              outerLevel target suffix
+  | succ countMinusOne =>
+      right
+      constructor
+      · omega
+      · let seed := archiveFrame (target + 1)
+        let block := archivePositivePayloadHistory outerLevel
+          (countMinusOne + 1) seed
+        refine ⟨block, ?_⟩
+        simpa [archiveMixedControlTerm, archiveActive, archivePayload,
+          archiveFrame, seed, block, applyLOArguments] using
+            archiveActive_positive_payload_decrement_lo outerLevel
+              (countMinusOne + 1) seed suffix
+
+#print axioms archiveMixedControl_counter_selects_phase
+
 /-- Any finite number of mixed counter/stack macro transitions can be
 composed as one strict-LO path, with all generated blocks retained in reverse
 chronological prefix order and the original caller suffix preserved. -/

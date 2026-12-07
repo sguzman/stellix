@@ -1855,3 +1855,12 @@ the input state. It does not show a branch chosen from a shared state by a
 runtime condition, a return to counter mode, or a repeatable instruction
 cycle. Next investigate whether an internal condition can select between
 these target-labelled macros while preserving the rest of the encoded state.
+
+The follow-up theorem `archiveMixedControl_counter_selects_phase` makes the
+zero/nonzero test explicit for a fixed target: encoded count one branches to
+that target's stack-growth mode, while every larger count decrements and
+stays in counter mode. Both paths preserve an arbitrary caller suffix. A
+fresh targeted Lean check passed; its audit is `[propext, Classical.choice,
+Quot.sound]`. This is a condition-dependent one-way phase selector. It still
+does not choose between two target labels from a common source state or return
+to counter mode after switching.

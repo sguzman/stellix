@@ -275,3 +275,12 @@
   common runtime state and does not close a loop back to counter mode. Next
   seek a condition-dependent selector between targets under a shared input
   encoding; if unavailable, state the one-way limitation precisely.
+- Added `archiveMixedControl_counter_selects_phase`, which states the
+  zero/nonzero condition directly for any fixed target and caller suffix:
+  count one switches to target-labelled stack growth, and every larger count
+  decrements while remaining in counter mode. Fresh targeted Lean check
+  exited 0; audit `[propext, Classical.choice, Quot.sound]`, with no errors or
+  forbidden axioms. This supplies a formal zero-test-like phase selector,
+  but it is one-way and does not select between two targets from one source
+  encoding. Next test whether the stack phase can return to counter mode while
+  retaining the target and suffix.

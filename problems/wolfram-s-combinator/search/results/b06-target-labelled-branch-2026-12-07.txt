@@ -39,5 +39,9 @@ The formal paths show target-labelled endpoint selection when the target is
 already encoded in the input. They do not show two destinations chosen from
 one common input by a runtime predicate, a return to payload-counter mode,
 or a repeatable instruction cycle. The next research step is to test whether
-the counter condition can select distinct macros while preserving the target
-and caller suffix, and to state any one-way boundary precisely.
+the follow-up theorem `archiveMixedControl_counter_selects_phase` formalizes
+a zero/nonzero test for a fixed target: count one switches to the target
+stack, and larger counts decrement while staying in counter mode, with an
+arbitrary suffix retained. Its audit is `[propext, Classical.choice,
+Quot.sound]`. Next test whether stack growth can return to counter mode while
+retaining the target and caller suffix.
