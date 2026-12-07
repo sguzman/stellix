@@ -2025,3 +2025,34 @@ indexed orbit until both base phases and their induction are proved.
 
 
 The corrected A0-to-B0 composition has now passed a fresh B06 Lean module check and audits to `[propext, Quot.sound]`. The final focused Rust run also asserts the observed B0-to-A1 route: count-zero B0 at +68, a non-mode active-index-two intermediate at +77, no active-prefix parse at +81, then A1 at +85. The 17-step return after the two counter decrements remains bounded evidence; its Lean history-preserving macro is the next target.
+
+## Indexed positive orbit and zero-route scan — 2026-12-07
+
+Lean now proves the arbitrary positive tower-stack phases and their induction:
+for `k` cycles from the positive invocation handoff, the exact cost is
+`2k^2 + 52k + 49`; the generated histories and arbitrary caller suffix remain
+in order. The generalized stack unroll and zero reentry also accept any
+archived counter level, while the positive orbit instantiates level two. The
+fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` run exited 0;
+the invocation orbit audit is `[propext, Classical.choice, Quot.sound]`, with
+no compile errors or forbidden axioms.
+
+The focused Rust command
+`nix develop .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-conditional-update-only` also exited 0 after extending the zero
+branch scan to 600 contractions. It retained both caller markers and ended at
+65,134 leaves, below the 250,000 guard. Candidate count-zero/frame-two
+readbacks alternate at A offsets `8,38,72,110,152,198,248,302,360,422,488,558`
+and B offsets `21,53,89,129,173,221,273,329,389,453,521,593`. Their seed
+leaf counts rise by 11 per family round (A: 40 through 161; B: 86 through
+207). The sampled offsets fit `A_j = 8+2j^2+28j` and
+`B_j = 21+2j^2+30j` for `j=0..11`. These are bounded readbacks only: the zero
+branch recurrence and its exact history blocks remain unproved, and the scan
+found no positive-count candidate. The Rust build retains the existing
+`unused n` and dead `frontier_side` warnings.
+
+Next, formalize the zero-counter A-to-B and B-to-next-A phases with exact
+histories and arbitrary suffixes, then try to connect them to the invocation
+residual. The full compiler fragment, arbitrary program composition,
+recursive-call semantics, and halting reflection remain open.

@@ -490,3 +490,28 @@
 - The original queue objective (indexed B-power transition and exact `8n+10` / `3n+4` block) remains proved and is stronger than its `n>=2` range. This two-phase orbit is a concrete control/update cycle, but still does not establish an arbitrary program fragment, recursive-call semantics, or halting reflection. Next integrate the indexed orbit with the invocation/update grammar and identify the first unresolved compilation or reflection obligation.
 - Integrated the orbit with the positive invocation branch: `archiveInvoke_positive_seed_two_phase_orbit_lo_exact` composes its 49-step exact handoff with any number of indexed cycles, for total cost `2k^2+52k+49`, preserving invocation, update, cycle histories, and an arbitrary suffix. Fresh B06 check passed; audit `[propext, Classical.choice, Quot.sound]` and no forbidden axioms/errors.
 - The positive branch now has an exact path from the shared continuation invocation into an unbounded, repeatable (but data-restricted) state update. The zero branch remains a separate zero-callback route; next test whether its encoded seed admits the same stack-state grammar or prove a precise state-boundary result. General program-label control, arbitrary composition, recursive calls, and halting reflection remain open.
+
+## Zero-branch orbit scan — 2026-12-07
+
+- Generalized the archived-seed counter-unroll and zero-seed reentry lemmas to
+  arbitrary counter levels; the positive orbit callers explicitly use level
+  two. Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0 after
+  this change. The audited positive two-phase invocation theorem still reports
+  `[propext, Classical.choice, Quot.sound]`; the check log has no errors or
+  forbidden axioms.
+- Extended the focused zero-branch Rust scan from 300 to 600 contractions.
+  The focused `--archive-conditional-update-only` replay exited 0, retained
+  both caller markers, and ended at 65,134 leaves below the 250,000 guard.
+  Count-zero/frame-two candidate readbacks alternate between A-family offsets
+  `8,38,72,110,152,198,248,302,360,422,488,558` and B-family offsets
+  `21,53,89,129,173,221,273,329,389,453,521,593`. Within each family the
+  seed leaf count rises by 11 each round (A: 40..161; B: 86..207).
+  Observed offsets fit `A_j = 8+2j^2+28j` and
+  `B_j = 21+2j^2+30j` for the twelve sampled pairs.
+- This is bounded candidate parsing, not a proof of a zero-branch recurrence;
+  no positive-count candidate appeared in this scan. Next formalize the
+  zero-counter A-to-B and B-to-next-A phases with exact histories and arbitrary
+  suffixes, then integrate the invocation residual if possible. The positive
+  invocation orbit remains proved, but the full B06 compiler fragment,
+  arbitrary program composition, recursive-call semantics, and halting
+  reflection remain open.

@@ -6086,8 +6086,10 @@ fn archive_conditional_update_probe() {
         ("zero", zero_handoff_actual.clone()),
     ] {
         let mut active_prefixes = Vec::new();
+        let mut zero_readbacks = Vec::new();
         let mut scanned = 0usize;
-        for step in 0..=300 {
+        let scan_limit = if name == "zero" { 600 } else { 300 };
+        for step in 0..=scan_limit {
             if name == "positive" && matches!(step, 68 | 77 | 81 | 85) {
                 let phase_a = positive_tower_seeds[1].clone();
                 let phase_b = positive_reset_seed(phase_a.clone());
@@ -6143,6 +6145,18 @@ fn archive_conditional_update_probe() {
             }
             if let Some((index, payload)) = archive_active_prefix(&state, 8) {
                 let candidates = archive_mode_candidates(&payload, 3);
+                if name == "zero" && !candidates.is_empty() {
+                    let modes = candidates
+                        .iter()
+                        .map(|candidate| candidate.split(",seed_prefix=").next().unwrap_or(candidate).to_string())
+                        .collect::<Vec<_>>();
+                    let seed_leaves = candidates
+                        .first()
+                        .and_then(|candidate| candidate.split("seed_leaves=").nth(1))
+                        .and_then(|tail| tail.split(',').next())
+                        .and_then(|number| number.parse::<usize>().ok());
+                    zero_readbacks.push((step, index, spine_arity(&payload), seed_leaves, modes));
+                }
                 if name == "positive" {
                     let expected = match step {
                         31 => Some((2, 44)),
@@ -6322,7 +6336,7 @@ fn archive_conditional_update_probe() {
                 }
             }
             scanned = step;
-            if leaves(&state) > 250_000 || step == 300 {
+            if leaves(&state) > 250_000 || step == scan_limit {
                 break;
             }
             let Some(next) = lo_step(&state) else {
@@ -6336,6 +6350,9 @@ fn archive_conditional_update_probe() {
             "archive_seed_handoff_followup\tbranch={name}\tactive_prefixes=(steps,index,payload_leaves,payload_arity,trailing_args,payload_shape,known_mode_matches)={active_prefixes:?}\tsteps_scanned={scanned}\tendpoint_leaves={}",
             leaves(&state)
         );
+        if name == "zero" {
+            println!("archive_zero_branch_counter_candidates\t{zero_readbacks:?}");
+        }
     }
     println!(
         "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tcommon_followup_steps=2\tpositive_seed_handoff_steps={positive_handoff_steps}\tzero_seed_handoff_steps={zero_handoff_steps}\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
