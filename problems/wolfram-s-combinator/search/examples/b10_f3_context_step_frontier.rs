@@ -254,73 +254,74 @@ fn main() {
     let pure = pure_summaries(&g2);
     println!("G2_states={} pure_summaries={}", g2.algebra.accept.len(), pure.len());
 
-    let mut candidate = f3_seed();
-    let mut previous_candidate_summary: Option<Summary> = None;
-    let mut previous_context_keys: Option<std::collections::HashSet<Summary>> = None;
-    for n in 1..=12 {
-        candidate = node(Template::S, candidate);
-        let candidate_summary = summarize(&g2, &candidate);
-        if let Some(previous) = &previous_candidate_summary {
-            assert_eq!(
-                &candidate_summary,
-                previous,
-                "unary-wrapper summary should be a fixed point after n=1"
-            );
-        }
-        previous_candidate_summary = Some(candidate_summary);
-        let contexts = context_summaries(&g2, candidate.clone(), &pure);
-        let context_keys: std::collections::HashSet<_> = contexts.keys().cloned().collect();
-        if let Some(previous) = &previous_context_keys {
-            assert_eq!(
-                &context_keys,
-                previous,
-                "context-summary closure should be stable with the candidate summary"
-            );
-        }
-        previous_context_keys = Some(context_keys);
-        let mut one_step_witnesses = Vec::new();
-        for (summary, term) in &contexts {
-            let computed = target_states(&summary.one_step_targets, g2.algebra.accept.len());
-            let direct = direct_targets(&g2, term);
-            assert_eq!(computed, direct, "summary disagrees with direct successors");
-            let accepted: Vec<_> = computed
-                .into_iter()
-                .filter(|&q| g2.algebra.accept[q])
-                .collect();
-            if !accepted.is_empty() {
-                one_step_witnesses.push((term.clone(), accepted));
-            }
-        }
-        println!(
-            "n={n} candidate_summary_fixed=true context_summaries={} one_step_G2_witnesses={}",
-            contexts.len(),
-            one_step_witnesses.len()
-        );
-        let product_contexts = context_summaries(&f3g2, candidate.clone(), &pure_product);
-        let mut outside_invariant = Vec::new();
-        for (summary, term) in &product_contexts {
-            let computed = target_states(&summary.one_step_targets, f3g2.algebra.accept.len());
-            let direct = direct_targets(&f3g2, term);
-            assert_eq!(computed, direct, "product summary disagrees with direct reducts");
-            let outside: Vec<_> = computed
-                .into_iter()
-                .filter(|&q| !f3g2.algebra.accept[q])
-                .collect();
-            if !outside.is_empty() {
-                outside_invariant.push((term.clone(), outside));
-            }
-        }
-        println!(
-            "n={n} product_context_summaries={} reducts_outside_F3xG2={}",
-            product_contexts.len(),
-            outside_invariant.len()
-        );
-        if let Some((term, targets)) = outside_invariant.first() {
-            let components: Vec<_> = targets.iter().map(|&q| f3g2_states[q]).collect();
-            println!("n={n} unresolved_term={term:?} outside_product_components={components:?}");
-        }
-        if let Some((term, targets)) = one_step_witnesses.first() {
-            println!("n={n} witness={term:?} target_states={targets:?}");
+    let n0 = f3_seed();
+    let n1 = node(Template::S, n0);
+    let n2 = node(Template::S, n1.clone());
+    let n3 = node(Template::S, n2.clone());
+    let g2_n1 = summarize(&g2, &n1);
+    let g2_n2 = summarize(&g2, &n2);
+    assert_eq!(g2_n1, g2_n2, "G2 wrapper summary is fixed from n=1");
+    let wrapped_g2_n1 = combine(&g2, &summarize(&g2, &Template::S), &g2_n1);
+    assert_eq!(
+        g2_n1, wrapped_g2_n1,
+        "G2 unary-wrapper summary is a fixed point from n=1"
+    );
+    let product_n2 = summarize(&f3g2, &n2);
+    let product_n3 = summarize(&f3g2, &n3);
+    assert_eq!(product_n2, product_n3, "F3xG2 wrapper summary is fixed from n=2");
+    let wrapped_product_n2 = combine(
+        &f3g2,
+        &summarize(&f3g2, &Template::S),
+        &product_n2,
+    );
+    assert_eq!(
+        product_n2, wrapped_product_n2,
+        "F3xG2 unary-wrapper summary is a fixed point from n=2"
+    );
+
+    // Context closure is a deterministic operation on the seed Summary. The
+    // wrapper fixed points therefore establish the same G2 closure for every
+    // n >= 1 and the product closure for every n >= 2. Compute each once.
+    let contexts = context_summaries(&g2, n2.clone(), &pure);
+    let mut one_step_witnesses = Vec::new();
+    for (summary, term) in &contexts {
+        let computed = target_states(&summary.one_step_targets, g2.algebra.accept.len());
+        let direct = direct_targets(&g2, term);
+        assert_eq!(computed, direct, "summary disagrees with direct successors");
+        let accepted: Vec<_> = computed
+            .into_iter()
+            .filter(|&q| g2.algebra.accept[q])
+            .collect();
+        if !accepted.is_empty() {
+            one_step_witnesses.push((term.clone(), accepted));
         }
     }
+    println!(
+        "G2_unary_fixed_from_n1=true context_summaries_n_ge_2={} one_step_G2_witnesses={}",
+        contexts.len(),
+        one_step_witnesses.len()
+    );
+
+    let product_contexts = context_summaries(&f3g2, n2, &pure_product);
+    let mut outside_classes = 0;
+    let mut outside_states = std::collections::HashSet::new();
+    for (summary, term) in &product_contexts {
+        let computed = target_states(&summary.one_step_targets, f3g2.algebra.accept.len());
+        let direct = direct_targets(&f3g2, term);
+        assert_eq!(computed, direct, "product summary disagrees with direct reducts");
+        let outside: Vec<_> = computed
+            .into_iter()
+            .filter(|&q| !f3g2.algebra.accept[q])
+            .collect();
+        if !outside.is_empty() {
+            outside_classes += 1;
+            outside_states.extend(outside.into_iter().map(|q| f3g2_states[q]));
+        }
+    }
+    println!(
+        "F3xG2_unary_fixed_from_n2=true product_context_summaries_n_ge_2={} reducts_outside_F3xG2={} outside_components={:?}",
+        product_contexts.len(),
+        outside_classes,
+        outside_states
+    );
 }

@@ -312,12 +312,43 @@ not show that any target is realized by a context of `S^n(F3)`. Directly
 enumerating all 3,538 contexts with at most seven added S leaves that reach
 `(3,3)` found no one-step G₂ target for any `n=1..12`. This finite search does
 not exclude larger contexts or deeper entry into G; B classification remains
-open. Next characterize the unresolved context language and refine the
-one-step relation with enough context provenance to decide whether it can
-enter G₂. Replay command:
+open.
+
+### Exact one-step context-summary frontier
+
+The separate replay `search/examples/b10_f3_context_step_frontier.rs` refines
+the context computation with a compositional summary containing (i) the
+automaton state, (ii) the root S-spine information needed to detect a root
+redex, and (iii) the set of automaton states reached by one contraction
+anywhere in the term. Its composition rule lifts contractions in either child
+and adds the root contraction when the left child has an `S S` spine. For each
+reachable summary class, the executable directly enumerates all one-step
+successors of its representative and asserts equality with the compositional
+target set.
+
+Offline replay completed with exact G₂ size 166 and 10,118 pure-term
+summaries, and exact F3×G₂ product size 227 with 18,665 pure-term summaries.
+The product language remains an inductive safety invariant. The G₂ summary of
+`S^n(F3)` is a fixed point from n=1; its arbitrary pure-context closure has
+174 summary classes and zero one-step targets accepted by G₂. The richer
+F3×G₂ summary reaches its fixed point from n=2; its arbitrary pure-context
+closure has 948 summary classes. Direct successor checks found that 774 of
+those classes have at least one reduct outside the invariant, and the union of
+all such target components is exactly `{(3,3)}`. This confirms the failure of
+the proposed safety-invariant argument: unresolved reducts can return to the
+same unresolved product component. It does not exhibit a path into G or prove
+that any source belongs to B.
+
+Thus every pure context of `S^n(F3)` is excluded from G₃: the exact G₂ context
+closure rejects its source and has no one-step G₂ target, uniformly for
+n≥1. The known G₀/G₁/G₂ and new G₃ exclusions still do not classify
+membership in the unbounded union B. Next enrich the finite summary to track
+the summaries of reducts recursively, or find a different inductive invariant
+that separates all actual reducts from `(3,3)`; keep the distinction between
+an abstract self-return and a realizable path into G explicit. Replay command:
 
 ```sh
 nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
-  --example b10_f3_unary_context_probe
+  --example b10_f3_context_step_frontier
 ```
