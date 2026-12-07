@@ -95,6 +95,44 @@ def b10DistinctOrigins : Template → Prop
       b10DistinctOrigins l ∧ b10DistinctOrigins r ∧
         Disjoint (b10OriginSet l) (b10OriginSet r)
 
+def b10MapLabels (f : ℕ → ℕ) : Template → Template
+  | .s => .s
+  | .hole i => .hole (f i)
+  | .app l r => .app (b10MapLabels f l) (b10MapLabels f r)
+
+theorem b10_origin_set_map_labels (f : ℕ → ℕ) (t : Template) :
+    b10OriginSet (b10MapLabels f t) = (b10OriginSet t).image f := by
+  induction t with
+  | s => simp [b10MapLabels, b10OriginSet]
+  | hole i => simp [b10MapLabels, b10OriginSet]
+  | app l r ihl ihr =>
+      simp only [b10MapLabels, b10OriginSet, ihl, ihr, Finset.image_union]
+
+theorem b10_distinct_map_labels {f : ℕ → ℕ} (hf : Function.Injective f)
+    (t : Template) (h : b10DistinctOrigins t) :
+    b10DistinctOrigins (b10MapLabels f t) := by
+  induction t with
+  | s => exact True.intro
+  | hole i => exact True.intro
+  | app l r ihl ihr =>
+      rcases h with ⟨hl, hr, hdisj⟩
+      refine ⟨ihl hl, ihr hr, ?_⟩
+      rw [b10_origin_set_map_labels, b10_origin_set_map_labels]
+      apply Finset.disjoint_left.mpr
+      intro x hx hy
+      rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
+      rcases Finset.mem_image.mp hy with ⟨b, hb, hab⟩
+      have : a = b := hf hab.symm
+      subst b
+      exact Finset.disjoint_left.mp hdisj ha hb
+
+def b10FreshOccurrences : Template → Template
+  | .s => .s
+  | .hole _ => .hole 0
+  | .app l r =>
+      .app (b10MapLabels (fun i => 2 * i) (b10FreshOccurrences l))
+        (b10MapLabels (fun i => 2 * i + 1) (b10FreshOccurrences r))
+
 /-- Two templates have the same tree shape when hole labels are ignored. -/
 inductive b10SameShape : Template → Template → Prop where
   | s : b10SameShape .s .s
@@ -102,6 +140,89 @@ inductive b10SameShape : Template → Template → Prop where
   | app {l₁ r₁ l₂ r₂ : Template} :
       b10SameShape l₁ l₂ → b10SameShape r₁ r₂ →
       b10SameShape (.app l₁ r₁) (.app l₂ r₂)
+
+theorem b10_map_labels_shape {f : ℕ → ℕ} {t u : Template}
+    (h : b10SameShape t u) :
+    b10SameShape (b10MapLabels f t) (b10MapLabels f u) := by
+  induction h with
+  | s => exact b10SameShape.s
+  | hole i j => exact b10SameShape.hole (f i) (f j)
+  | app hl hr ihl ihr => exact b10SameShape.app ihl ihr
+
+theorem b10_map_labels_right {f : ℕ → ℕ} {t u : Template}
+    (h : b10SameShape t u) : b10SameShape t (b10MapLabels f u) := by
+  induction h with
+  | s => exact b10SameShape.s
+  | hole i j => exact b10SameShape.hole i (f j)
+  | app hl hr ihl ihr => exact b10SameShape.app ihl ihr
+
+theorem b10_erase_holes_same_shape {t u : Template}
+    (h : b10SameShape t u) : b10EraseHoles t = b10EraseHoles u := by
+  induction h with
+  | s => rfl
+  | hole i j => rfl
+  | app hl hr ihl ihr => simp [b10EraseHoles, ihl, ihr]
+
+theorem b10_single_hole_projections_same_shape {t u : Template}
+    (h : b10SameShape t u) :
+    b10SingleHoleProjections t = b10SingleHoleProjections u := by
+  induction h with
+  | s => rfl
+  | hole i j => rfl
+  | app hl hr ihl ihr =>
+      simp [b10SingleHoleProjections, ihl, ihr,
+        b10_erase_holes_same_shape hl, b10_erase_holes_same_shape hr]
+
+theorem b10_shape_map_self (f : ℕ → ℕ) (t : Template) :
+    b10SameShape t (b10MapLabels f t) := by
+  induction t with
+  | s => exact b10SameShape.s
+  | hole i => exact b10SameShape.hole i (f i)
+  | app l r ihl ihr => exact b10SameShape.app ihl ihr
+
+theorem b10_same_shape_trans {t u v : Template}
+    (htu : b10SameShape t u) (huv : b10SameShape u v) :
+    b10SameShape t v := by
+  induction htu generalizing v with
+  | s => cases huv; exact b10SameShape.s
+  | hole i j => cases huv with
+      | hole _ k => exact b10SameShape.hole i k
+  | app hl hr ihl ihr =>
+      cases huv with
+      | app hleft hright => exact b10SameShape.app (ihl hleft) (ihr hright)
+
+theorem b10_fresh_occurrences_same_shape (t : Template) :
+    b10SameShape t (b10FreshOccurrences t) := by
+  induction t with
+  | s => exact b10SameShape.s
+  | hole i => exact b10SameShape.hole i 0
+  | app l r ihl ihr =>
+      refine b10SameShape.app ?_ ?_
+      · exact b10_map_labels_right (f := fun i => 2 * i) ihl
+      · exact b10_map_labels_right (f := fun i => 2 * i + 1) ihr
+
+theorem b10_fresh_occurrences_distinct (t : Template) :
+    b10DistinctOrigins (b10FreshOccurrences t) := by
+  induction t with
+  | s => exact True.intro
+  | hole i => exact True.intro
+  | app l r ihl ihr =>
+      have heven : Function.Injective (fun i : ℕ => 2 * i) := by
+        intro a b hab
+        dsimp at hab
+        omega
+      have hodd : Function.Injective (fun i : ℕ => 2 * i + 1) := by
+        intro a b hab
+        dsimp at hab
+        omega
+      refine ⟨b10_distinct_map_labels heven _ ihl,
+        b10_distinct_map_labels hodd _ ihr, ?_⟩
+      rw [b10_origin_set_map_labels, b10_origin_set_map_labels]
+      apply Finset.disjoint_left.mpr
+      intro n hnEven hnOdd
+      rcases Finset.mem_image.mp hnEven with ⟨a, _, rfl⟩
+      rcases Finset.mem_image.mp hnOdd with ⟨b, _, hab⟩
+      omega
 
 theorem b10_same_shape_eval {t u : Template} (h : b10SameShape t u) :
     symbolicEval 0 1 gOp t = symbolicEval 0 1 gOp u := by
@@ -1193,6 +1314,17 @@ theorem b10_g_predecessor_iff_all_occurrence_projections {t : Template}
     rw [b10_occurrence_origin_projection_correct t hunique origin p hpair]
     exact hacc
 
+theorem b10_g_predecessor_iff_all_occurrence_projections_any
+    (t : Template) :
+    b10GPredecessor t ↔
+      ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p := by
+  let fresh := b10FreshOccurrences t
+  have hshape : b10SameShape t fresh := b10_fresh_occurrences_same_shape t
+  have hdistinct : b10DistinctOrigins fresh := b10_fresh_occurrences_distinct t
+  have hfresh := b10_g_predecessor_iff_all_occurrence_projections hdistinct
+  rw [(b10_single_hole_projections_same_shape hshape).symm] at hfresh
+  exact (b10_g_predecessor_same_shape hshape).trans hfresh
+
 def b10OneMarkRecognizes (Q : Type) (s0 h0 : Q) (op : Q → Q → Q)
     (accept : Q → Bool) : Prop :=
   ∀ t, b10HoleCount t = 1 →
@@ -1205,14 +1337,14 @@ theorem b10_occurrence_product_recognizes_predecessor
     {Q : Type} [DecidableEq Q] (s0 h0 : Q) (op : Q → Q → Q)
     (accept : Q → Bool)
     (hone : b10OneMarkRecognizes Q s0 h0 op accept)
-    (hcriterion : ∀ t, b10DistinctOrigins t →
+    (hcriterion : ∀ t,
       (b10GPredecessor t ↔
         ∀ p ∈ b10SingleHoleProjections t, b10GPredecessor p))
-    {t : Template} (hunique : b10DistinctOrigins t) :
+    {t : Template} :
     b10GPredecessor t ↔
       b10AllSingleMarkAccepts accept
         (b10SingleMarkEval s0 h0 op t) = true := by
-  have hcrit := hcriterion (t := t) hunique
+  have hcrit := hcriterion t
   rw [b10_single_mark_acceptance_exact]
   rw [hcrit]
   constructor
@@ -1221,17 +1353,17 @@ theorem b10_occurrence_product_recognizes_predecessor
   · intro h p hp
     exact (hone p (b10_single_hole_projection_count hp)).mpr (h p hp)
 
-theorem b10_distinct_origin_product_recognizes_predecessor
+theorem b10_single_mark_product_recognizes_predecessor
     {Q : Type} [DecidableEq Q] (s0 h0 : Q) (op : Q → Q → Q)
     (accept : Q → Bool)
     (hone : b10OneMarkRecognizes Q s0 h0 op accept)
-    {t : Template} (hunique : b10DistinctOrigins t) :
+    {t : Template} :
     b10GPredecessor t ↔
       b10AllSingleMarkAccepts accept
         (b10SingleMarkEval s0 h0 op t) = true :=
   @b10_occurrence_product_recognizes_predecessor Q _ s0 h0 op accept hone
-    (fun (u : Template) (hu : b10DistinctOrigins u) =>
-      b10_g_predecessor_iff_all_occurrence_projections hu) t hunique
+    (fun (u : Template) =>
+      b10_g_predecessor_iff_all_occurrence_projections_any u) t
 
 #print axioms b10_two_group_eval_invariant
 #print axioms b10_marked_eval_eq_symbolicEval
@@ -1265,8 +1397,6 @@ theorem b10_distinct_origin_product_recognizes_predecessor
 #print axioms b10_single_hole_projection_count
 #print axioms b10_occurrence_product_recognizes_predecessor
 #print axioms b10_g_predecessor_iff_all_occurrence_projections
-#print axioms b10_distinct_origin_product_recognizes_predecessor
-
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
 #print axioms b10_project_origin_preserves_steps
@@ -1284,6 +1414,15 @@ theorem b10_distinct_origin_product_recognizes_predecessor
 #print axioms b10_g_mark_table_independent
 #print axioms b10_two_group_states_in_table
 #print axioms b10_two_group_mark_independence
+#print axioms b10_origin_set_map_labels
+#print axioms b10_distinct_map_labels
+#print axioms b10_fresh_occurrences_same_shape
+#print axioms b10_fresh_occurrences_distinct
+#print axioms b10_erase_holes_same_shape
+#print axioms b10_single_hole_projections_same_shape
+#print axioms b10_g_predecessor_iff_all_occurrence_projections_any
+#print axioms b10_occurrence_product_recognizes_predecessor
+#print axioms b10_single_mark_product_recognizes_predecessor
 #print axioms b10_same_shape_eval
 #print axioms b10_same_shape_step
 #print axioms b10_same_shape_steps

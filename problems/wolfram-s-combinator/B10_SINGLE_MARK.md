@@ -185,7 +185,7 @@ rejecting crossing, and the 20-state all-accepting pure closure. Two existing
 Rust warnings remain in `src/symbolic.rs` (`n` at line 1779 and unused
 `frontier_side` at line 2479).
 
-The generic product step is now formalized conditionally. `b10HoleCount` and
+The generic product step was first formalized conditionally. `b10HoleCount` and
 `b10_single_hole_projection_count` prove that every element of the projection
 list has exactly one hole occurrence. Given a finite algebra recognizing B on
 one-hole templates and the occurrence-level criterion
@@ -194,30 +194,49 @@ one-hole templates and the occurrence-level criterion
 `b10SingleMarkEval` recognizes B on arbitrary templates. Its state type is
 finite by `b10_single_mark_product_state_finite`. The theorem audits to
 `[propext, Classical.choice, Quot.sound]`; the single-hole count lemma adds
-only `Quot.sound`. No forbidden axioms occur.
+only `Quot.sound`. The criterion assumption is discharged in the arbitrary-
+occurrence result below. No forbidden axioms occur.
 
-The remaining proof gap is to derive the occurrence-level criterion from the
-proved origin-labeled iff. The origin theorem groups residual copies by their
-label, while the product automaton tracks each initial hole occurrence
-separately; a unique-label encoding and its projection correspondence will
-bridge those statements. Until that bridge is proved, the product result is
-conditional and does not establish the regularity transfer. Afterward,
-investigate whether the restricted predecessor language is regular or has a
-Myhill–Nerode obstruction. Neither question is settled by the current
-characterization or bounded computations.
+The remaining question is whether the one-occurrence restriction is regular,
+or has a Myhill–Nerode obstruction. Neither classification follows from the
+current characterization or bounded computations.
 
 ## Label insensitivity
 
-The unique-label bridge must preserve predecessor membership. The module now
-defines `b10SameShape`, relating templates with identical S/application/hole
-positions while ignoring hole labels. Structural induction proves G evaluation
-is identical for related templates. A one-step simulation in both directions,
-then induction over finite paths, proves
-`b10_g_predecessor_same_shape`: B membership depends only on the unlabeled
-tree shape. The new declarations pass `bash scripts/check-lean.sh
-B10SingleMark`; exact `#print axioms` output is in
+`b10SameShape` relates templates with identical S/application/hole positions
+while ignoring hole labels. Structural induction proves G evaluation is
+identical for related templates. A one-step simulation in both directions,
+then induction over finite paths, proves `b10_g_predecessor_same_shape`: B
+membership depends only on the unlabeled tree shape. The new declarations pass
+`bash scripts/check-lean.sh B10SingleMark`; exact `#print axioms` output is in
 `.stellix/lean/B10SingleMark.log`. These proofs add no axioms beyond Lean's
-propositional extensionality. No forbidden axioms occur. This result removes
-the semantic obstacle to freshening labels, but the structural construction of
-a globally distinct labeling and its occurrence-projection correspondence
-remain open.
+propositional extensionality. No forbidden axioms occur. This theorem supports
+the completed fresh-label and occurrence-projection bridge below.
+
+## Arbitrary-occurrence criterion and finite product transfer
+
+The unique-label bridge is now complete. `b10FreshOccurrences` recursively
+renames hole occurrences, using even labels in the left subtree and odd labels
+in the right subtree. Lean proves the freshened template has the same shape and
+distinct origins. Since `b10_g_predecessor_same_shape` establishes B's label
+insensitivity and shape-related terms have identical single-hole projection
+lists, the proved distinct-origin result yields
+`b10_g_predecessor_iff_all_occurrence_projections_any` for every template,
+including repeated input labels.
+
+Consequently `b10_single_mark_product_recognizes_predecessor` removes the
+previous criterion assumption: whenever a finite algebra recognizes B on
+one-hole templates, `b10SingleMarkEval` with its all-projections acceptance
+recognizes B on arbitrary templates. The product state is finite when Q is
+finite by `b10_single_mark_product_state_finite`. This proves the reduction
+from regularity of B to regularity of its one-hole restriction. The converse
+restriction direction is immediate by restricting a finite tree algebra.
+Together these establish the regularity equivalence. They do not classify the
+one-hole language, so neither regularity nor nonregularity of B is settled.
+
+Fresh `bash scripts/check-lean.sh B10SingleMark` passes. Exact axiom reports
+for the fresh-label construction, arbitrary-occurrence characterization, and
+product theorem are in `.stellix/lean/B10SingleMark.log`; the characterization
+inherits the finite G-table `native_decide` reflection axioms, while the
+product theorem also depends on `Classical.choice` and `Quot.sound`. No
+`sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` appears.
