@@ -15048,6 +15048,82 @@ theorem archiveInvoke_update_branches_distinct (k n : Nat)
           (archiveSeed 0 (archiveFrame n)))] suffix
   simp
 
+/-- Data records for the common active-iterator continuation after a positive
+branch. -/
+def archiveInvokePositiveUpdatePayload (k n : Nat) : Tpl :=
+  app (app (tower k) (app s (archiveFrame (n + 1))))
+    (archiveSeed (k + 1) (archiveFrame (n + 1)))
+
+def archiveInvokePositiveUpdateCallback (k n : Nat) : Tpl :=
+  app (archiveSeed (k + 1) (archiveFrame (n + 1)))
+    (archiveInvokePositiveUpdatePayload k n)
+
+/-- Data records for the common active-iterator continuation after a zero
+branch. -/
+def archiveInvokeZeroUpdateTail (n : Nat) : Tpl :=
+  towerZeroIteratorTail (app s (archiveFrame (n + 1)))
+    (archiveSeed 0 (archiveFrame (n + 1)))
+
+def archiveInvokeZeroUpdatePayload (n : Nat) : Tpl :=
+  app (app (tower 0) (app s (archiveFrame (n + 1))))
+    (archiveInvokeZeroUpdateTail n)
+
+def archiveInvokeZeroUpdateCallback (n : Nat) : Tpl :=
+  app (archiveInvokeZeroUpdateTail n) (archiveInvokeZeroUpdatePayload n)
+
+def archiveInvokeZeroUpdateCopy (n : Nat) : Tpl :=
+  app (app (app s (archiveFrame (n + 1)))
+      (archiveSeed 0 (archiveFrame (n + 1))))
+    (archiveInvokeZeroUpdateTail n)
+
+/-- Output of the common positive iterator for arbitrary payload data. -/
+def archiveActivePositiveIteratorOutput (n : Nat) (payload : Tpl) : Tpl :=
+  app (app payload (app (tower (n + 2)) payload))
+    (app (app (tower n) payload) (app (tower (n + 2)) payload))
+
+/-- The positive branch endpoint composes with the same positive active
+iterator used below the zero branch. It updates the payload and retains the
+callback and caller suffix. -/
+theorem archiveInvoke_positive_common_followup_suffix_lo (k n : Nat)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke (k + 1) (archiveFrame (n + 1))) suffix)
+      (applyLOArguments
+        (archiveActivePositiveIteratorOutput n
+          (archiveInvokePositiveUpdatePayload k n))
+        (archiveInvokePositiveUpdateCallback k n :: suffix)) := by
+  have hbranch := archiveInvoke_positive_update_suffix_lo k (n + 1) suffix
+  have hfollow := archiveActive_positive_iterator_suffix_lo n
+    (archiveInvokePositiveUpdatePayload k n)
+    (archiveInvokePositiveUpdateCallback k n :: suffix)
+  exact loSteps_trans
+    (by simpa [archiveInvokePositiveUpdatePayload,
+      archiveInvokePositiveUpdateCallback] using hbranch)
+    (by simpa [archiveActivePositiveIteratorOutput,
+      archiveInvokePositiveUpdatePayload,
+      archiveInvokePositiveUpdateCallback] using hfollow)
+
+/-- The zero callback also composes with that same positive active iterator.
+Its two callback registers and every caller suffix survive the common update. -/
+theorem archiveInvoke_zero_common_followup_suffix_lo (n : Nat)
+    (suffix : List Tpl) :
+    LOSteps
+      (applyLOArguments (archiveInvoke 0 (archiveFrame (n + 1))) suffix)
+      (applyLOArguments
+        (archiveActivePositiveIteratorOutput n (archiveInvokeZeroUpdatePayload n))
+        (archiveInvokeZeroUpdateCallback n :: archiveInvokeZeroUpdateCopy n ::
+          suffix)) := by
+  have hbranch := archiveInvoke_zero_update_suffix_lo (n + 1) suffix
+  have hfollow := archiveActive_positive_iterator_suffix_lo n
+    (archiveInvokeZeroUpdatePayload n)
+    (archiveInvokeZeroUpdateCallback n :: archiveInvokeZeroUpdateCopy n :: suffix)
+  exact loSteps_trans
+    (by simpa [archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdatePayload,
+      archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy] using hbranch)
+    (by simpa [archiveActivePositiveIteratorOutput,
+      archiveInvokeZeroUpdatePayload, archiveInvokeZeroUpdateTail,
+      archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy] using hfollow)
+
 /-- The first selected residual distinguishes zero from positive by its head:
 positive exposes the supplied marker, zero exposes a closed tower head. -/
 theorem archiveInvoke_head_signal (k : Nat) :
@@ -15258,6 +15334,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveInvoke_zero_update_suffix_lo
 #print axioms archiveActive_different_callback_arity
 #print axioms archiveInvoke_update_branches_distinct
+#print axioms archiveInvoke_positive_common_followup_suffix_lo
+#print axioms archiveInvoke_zero_common_followup_suffix_lo
 #print axioms archiveInvoke_head_signal
 #print axioms archiveInvoke_retains_marker
 #print axioms archivePositive_residual_spineArgs

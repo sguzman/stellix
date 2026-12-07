@@ -1906,7 +1906,18 @@ The focused Rust replay at the common `frame2` continuation matches both
 complete endpoints: 5 contractions for positive input and 10 for zero input,
 with two suffix markers preserved on each route. This supplies a conditional
 branch/update primitive in the restricted archive encoding. It does not yet
-provide a common consumer for the different callback arities, repeatable
-instruction composition, recursive calls, or halting reflection. The next
-obligation is to consume both outputs through one follow-on macro while
-retaining their data.
+provide a consumer that inspects the different callback arities, a repeatable
+instruction grammar, recursive calls, or halting reflection. The common
+follow-on result below retains these registers passively.
+
+That common-consumer test now has a first positive result. Theorems
+`archiveInvoke_positive_common_followup_suffix_lo` and
+`archiveInvoke_zero_common_followup_suffix_lo` compose both branch endpoints
+with the same positive active iterator at any outer index `n+1`. The iterator
+updates the active payload and carries the one or two callback arguments
+ahead of any caller suffix. The focused Rust replay confirms the common
+follow-on takes two contractions on either branch and preserves callback
+arguments plus both caller markers. This is composition with passive register
+retention: the follow-on does not inspect the callback data, so a shared
+conditional instruction grammar, recursion, and halting reflection remain
+open.

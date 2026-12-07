@@ -339,5 +339,18 @@
 - This closes a conditional branch/update macro with retained data, but not
   the B06 compiler criterion: no shared repeatable instruction grammar,
   composition of arbitrary calls, recursive call, or halting reflection has
-  been proved. Next test whether the callback output can be consumed as input
-  to one common follow-on macro without losing either retained register.
+  been proved. The common follow-on test below checks only passive retention.
+- The common-consumer test succeeded for a first outer update. Added
+  `archiveInvoke_positive_common_followup_suffix_lo` and
+  `archiveInvoke_zero_common_followup_suffix_lo`; both compose their branch
+  with the same positive active iterator for every outer index `n+1` and
+  arbitrary caller suffix. The callback register(s) remain ahead of the
+  suffix. Their fresh axiom audits are `[propext, Classical.choice,
+  Quot.sound]`.
+- Extended `--archive-conditional-update-only` to replay this shared
+  follow-on macro on both endpoints. It takes exactly two contractions in
+  each case and retains the one positive callback, the two zero callbacks,
+  and both caller markers. This macro preserves the callbacks as passive
+  data; it does not yet interpret them or provide a return edge. Next seek a
+  common macro whose route depends on a retained callback field and maps the
+  two branch outputs into a shared instruction grammar.

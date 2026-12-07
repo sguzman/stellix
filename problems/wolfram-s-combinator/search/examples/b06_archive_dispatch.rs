@@ -5814,14 +5814,31 @@ fn archive_conditional_update_probe() {
     );
     let positive_recursive = app(positive_seed, positive_payload.clone());
     let positive_expected = apply(
-        archive_active(next, positive_payload),
-        [positive_recursive, suffix[0].clone(), suffix[1].clone()],
+        archive_active(next, positive_payload.clone()),
+        [positive_recursive.clone(), suffix[0].clone(), suffix[1].clone()],
     );
     let positive_actual = reduce_exactly(
         apply(archive_invoke(1, continuation.clone()), suffix.clone()),
         5,
     );
     assert_eq!(positive_actual, positive_expected);
+    let positive_next_seed = app(tower(3), positive_payload.clone());
+    let positive_next_record = app(
+        app(tower(1), positive_payload.clone()),
+        positive_next_seed.clone(),
+    );
+    let positive_followup = app(
+        app(positive_payload.clone(), positive_next_seed),
+        positive_next_record,
+    );
+    assert_eq!(
+        reduce_exactly(positive_actual.clone(), 2),
+        apply(
+            positive_followup,
+            [positive_recursive.clone(), suffix[0].clone(), suffix[1].clone()],
+        ),
+        "positive callback feeds the common active iterator"
+    );
 
     let zero_step = app(Expr::S, continuation.clone());
     let zero_seed = app(tower(1), zero_step.clone());
@@ -5833,10 +5850,10 @@ fn archive_conditional_update_probe() {
     let zero_recursive = app(zero_tail.clone(), zero_payload.clone());
     let zero_copied_tail = apply(zero_step, [zero_seed, zero_tail]);
     let zero_expected = apply(
-        archive_active(next, zero_payload),
+        archive_active(next, zero_payload.clone()),
         [
-            zero_recursive,
-            zero_copied_tail,
+            zero_recursive.clone(),
+            zero_copied_tail.clone(),
             suffix[0].clone(),
             suffix[1].clone(),
         ],
@@ -5846,13 +5863,35 @@ fn archive_conditional_update_probe() {
         10,
     );
     assert_eq!(zero_actual, zero_expected);
+    let zero_next_seed = app(tower(3), zero_payload.clone());
+    let zero_next_record = app(
+        app(tower(1), zero_payload.clone()),
+        zero_next_seed.clone(),
+    );
+    let zero_followup = app(
+        app(zero_payload.clone(), zero_next_seed),
+        zero_next_record,
+    );
+    assert_eq!(
+        reduce_exactly(zero_actual.clone(), 2),
+        apply(
+            zero_followup,
+            [
+                zero_recursive.clone(),
+                zero_copied_tail.clone(),
+                suffix[0].clone(),
+                suffix[1].clone(),
+            ],
+        ),
+        "zero callback feeds the common active iterator"
+    );
     assert_ne!(zero_actual, positive_actual);
     for marker in [71, 72] {
         assert_eq!(occurrences(&zero_actual, marker), 1);
         assert_eq!(occurrences(&positive_actual, marker), 1);
     }
     println!(
-        "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
+        "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tcommon_followup_steps=2\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
     );
 }
 
