@@ -347,6 +347,10 @@ rewrite positions through depth 64 checks the frontier sizes
 component `(3,3)`. No G₂-accepting term, product-invariant state, unprotected
 template, or normal form appeared through that depth; the existing
 `compositional_protection` certificate also accepted zero frontier terms.
+For each of the 2,081 terms at depth 64, the exact direct one-step G₂ target
+states matched `SymbolicAlgebra::one_step_states`, and none was accepted by
+G₂. Together with the checks at all earlier layers, this gives a concrete
+lower bound of more than 65 reductions before this witness can reach G₀.
 The head-protection checker returned `Unknown` for both first reducts at a
 64-step/100,000-leaf budget. These are bounded checks and do not establish
 arbitrary-depth exclusion or membership in B. The published

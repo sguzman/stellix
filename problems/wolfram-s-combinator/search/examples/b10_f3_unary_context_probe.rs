@@ -440,6 +440,8 @@ fn main() {
                 let mut normal_forms = 0;
                 let mut unprotected = 0;
                 let mut unsafe_witness = None;
+                let mut g3_witness = None;
+                let mut one_step_g2_sources = 0;
                 let mut frontier_components = HashSet::new();
                 for term in &frontier {
                     if !term.protected() {
@@ -455,13 +457,36 @@ fn main() {
                         g2_witness = Some(term.clone());
                         break;
                     }
+                    let next = successors(term);
+                    let mut direct_g2_targets: Vec<_> = next
+                        .iter()
+                        .map(|u| g2.eval(u).expect("one-step reduct evaluates in G2"))
+                        .collect();
+                    direct_g2_targets.sort_unstable();
+                    direct_g2_targets.dedup();
+                    let summarized_g2_targets: Vec<_> = g2
+                        .one_step_states(term)
+                        .expect("exact one-step G2 summary")
+                        .into_iter()
+                        .enumerate()
+                        .filter_map(|(q, present)| present.then_some(q))
+                        .collect();
+                    assert_eq!(direct_g2_targets, summarized_g2_targets);
+                    if let Some(target) = direct_g2_targets
+                        .iter()
+                        .copied()
+                        .find(|&q| g2.algebra.accept[q])
+                    {
+                        one_step_g2_sources += 1;
+                        g3_witness = Some((term.clone(), target));
+                        break;
+                    }
                     let pq = f3g2.eval(term).expect("BFS term evaluates in F3xG2");
                     frontier_components.insert(f3g2_components[pq]);
                     if f3g2.algebra.accept[pq] {
                         protected += 1;
                         continue;
                     }
-                    let next = successors(term);
                     if next.is_empty() {
                         normal_forms += 1;
                     } else {
@@ -469,7 +494,7 @@ fn main() {
                     }
                 }
                 println!(
-                    "n=2 unresolved_witness_BFS_depth={depth} frontier={} components={frontier_components:?} invariant_protected={protected} compositional_certified={compositional_certified} normal_forms={normal_forms} unresolved_successors={}",
+                    "n=2 unresolved_witness_BFS_depth={depth} frontier={} components={frontier_components:?} invariant_protected={protected} compositional_certified={compositional_certified} G3_sources={one_step_g2_sources} normal_forms={normal_forms} unresolved_successors={}",
                     frontier.len(),
                     pending.len()
                 );
@@ -477,6 +502,14 @@ fn main() {
                     println!("n=2 unresolved_witness_reaches_G2_at_depth={depth} witness={witness:?}");
                     break;
                 }
+                if let Some((witness, target)) = g3_witness {
+                    println!(
+                        "n=2 unresolved_witness_reaches_G2_at_depth={} via_target_state={target} witness={witness:?}",
+                        depth + 1
+                    );
+                    break;
+                }
+                assert_eq!(one_step_g2_sources, 0);
                 if let Some(witness) = unsafe_witness {
                     println!("n=2 unresolved_witness_exposes_hole_at_depth={depth} witness={witness:?}");
                     break;
