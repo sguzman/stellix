@@ -297,13 +297,24 @@ arbitrary context depth, rather than a bounded list of trees. In all 36
 stage/family cases the context state set is the singleton `{3}`, a rejecting
 state; thus no pure context of these candidates is in G₀, G₁, or G₂.
 
-This is only a three-stage exclusion. The exact G₂ contextual step relation
-has accepting successors from source state 3 (states 59, 70, 98, 134, 135), so
-the abstract relation does not exclude G₃. It does not show that any such
-successor is realized by a context of `S^n(F3)`, and it proves no exclusion
-from B. Next refine the product with the F3 recurrence core to preserve
-candidate provenance through contextual contractions; determine whether this
-family reaches G₃ or yields a stronger exact obstruction. Replay command:
+The example also builds the reachable 227-state product of G₂ with the exact
+23-state F3 recurrence algebra. The product language `F3 ∩ complement(G₂)`
+passes the exact finite safety-invariant audit. For every tested n, unbounded
+pure-context saturation reaches precisely product states `(3,3)`, `(3,16)`,
+and `(3,20)`. The latter two lie in that inductive separator, so every pure
+context reaching either state is permanently protected and outside B. The
+single unresolved state `(3,3)` has a shortest context `((S S) S) [·]`.
+
+The exact G₂ contextual step relation has accepting successors from source
+state 3 (states 59, 70, 98, 134, 135), and the product relation likewise has
+abstract G₃ target pairs from `(3,3)`. These existential abstract pairs do
+not show that any target is realized by a context of `S^n(F3)`. Directly
+enumerating all 3,538 contexts with at most seven added S leaves that reach
+`(3,3)` found no one-step G₂ target for any `n=1..12`. This finite search does
+not exclude larger contexts or deeper entry into G; B classification remains
+open. Next characterize the unresolved context language and refine the
+one-step relation with enough context provenance to decide whether it can
+enter G₂. Replay command:
 
 ```sh
 nix develop .#search -c cargo run --offline --release \
