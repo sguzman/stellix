@@ -154,6 +154,113 @@ fn table_chain_summary(tables: &[Vec<Vec<bool>>], depth: usize, a: &Automaton,
     tables[depth][am | (bm << n)].clone()
 }
 
+#[derive(Clone)]
+struct ChainYState {
+    d_states: Vec<bool>,
+    y_map: Vec<usize>,
+    table: Vec<Vec<bool>>,
+    positive: bool,
+}
+
+#[derive(Clone, Default)]
+struct BottomUpState {
+    d_states: Option<Vec<bool>>,
+    is_s: bool,
+    is_ss: bool,
+    under1: Option<Vec<bool>>,
+    chain_y: Option<ChainYState>,
+    extended: Option<Vec<bool>>,
+}
+
+fn base_chain_table(a: &Automaton) -> Vec<Vec<bool>> {
+    finite_chain_tables(a, 0).remove(0)
+}
+
+fn update_chain_table(a: &Automaton, previous: &[Vec<bool>], y_map: &[usize]) -> Vec<Vec<bool>> {
+    let n = a.accept.len();
+    let subset_count = 1usize << n;
+    let mut s = vec![false; n];
+    s[a.leaf] = true;
+    let ss = combine(a, &s, &s);
+    let mut next = vec![vec![false; n]; subset_count * subset_count];
+    for am in 0..subset_count {
+        let av = mask_subset(am, n);
+        let mut y_states = vec![false; n];
+        for (q, present) in av.iter().enumerate() {
+            if *present { y_states[y_map[q]] = true; }
+        }
+        for bm in 0..subset_count {
+            let bv = mask_subset(bm, n);
+            let pre = combine(a, &combine(a, &ss, &y_states), &bv);
+            let prev = &previous[am | (bm << n)];
+            let post = combine(a, &combine(a, &s, &bv), prev);
+            next[am | (bm << n)] = union(pre, &post);
+        }
+    }
+    next
+}
+
+fn bottom_up_state_inner(a: &Automaton, t: &Term, base_table: &[Vec<bool>]) -> BottomUpState {
+    match t {
+        Term::S => BottomUpState { d_states: try_eval_set(a, t), is_s: true, ..Default::default() },
+        Term::App(left, right) => {
+            let n = a.accept.len();
+            let l = bottom_up_state_inner(a, left, base_table);
+            let r = bottom_up_state_inner(a, right, base_table);
+            let d_states = try_eval_set(a, t);
+            let under1 = if l.is_s { r.d_states.clone() } else { None };
+            let is_ss = l.is_s && r.is_s;
+
+            let chain_y = if l.is_s {
+                r.d_states.as_ref().map(|d_states| {
+                    let y_map = (0..n).map(|q| a.delta[a.leaf][q]).collect::<Vec<_>>();
+                    ChainYState { d_states: d_states.clone(), y_map,
+                        table: base_table.to_vec(), positive: false }
+                })
+            } else if l.is_ss {
+                r.chain_y.as_ref().map(|inner| {
+                    let ss = a.delta[a.leaf][a.leaf];
+                    let table = if inner.positive {
+                        update_chain_table(a, &inner.table, &inner.y_map)
+                    } else {
+                        base_table.to_vec()
+                    };
+                    let y_map = inner.y_map.iter().map(|q| a.delta[ss][*q]).collect::<Vec<_>>();
+                    ChainYState { d_states: inner.d_states.clone(), y_map, table, positive: true }
+                })
+            } else { None };
+
+            let old_shape = old_b09_slots(t).and_then(|slots| {
+                slots.iter().all(|slot| try_eval_set(a, slot).is_some())
+                    .then(|| exact_formula(a, t))
+            });
+            let chain_root = l.chain_y.as_ref().and_then(|y| {
+                if !y.positive { return None; }
+                let w = r.d_states.as_ref()?;
+                let n = a.accept.len();
+                let am = subset_mask(&y.d_states);
+                let bm = subset_mask(w);
+                Some(y.table[am | (bm << n)].clone())
+            });
+            let wrapper = l.under1.as_ref().and_then(|w| r.extended.as_ref().map(|child| {
+                let mut s = vec![false; a.accept.len()];
+                s[a.leaf] = true;
+                combine(a, &combine(a, &s, w), child)
+            }));
+            let extended = old_shape.or(chain_root).or(wrapper).or_else(|| d_states.clone());
+            if let (Some(extension), Some(inherited)) = (&extended, &d_states) {
+                assert_eq!(extension, inherited, "overlapping B09 and D summaries differ for {t:?}");
+            }
+            BottomUpState { d_states, is_s: false, is_ss, under1, chain_y, extended }
+        }
+    }
+}
+
+fn bottom_up_state(a: &Automaton, t: &Term) -> BottomUpState {
+    let base = base_chain_table(a);
+    bottom_up_state_inner(a, t, &base)
+}
+
 fn tower(n: usize) -> Term {
     let b = app(Term::S, Term::S);
     let mut t = app(app(Term::S, b.clone()), b.clone());
@@ -447,6 +554,7 @@ fn main() {
     let p2_components = components.iter().take(12).cloned().collect::<Vec<_>>();
     let mut chain_comparisons = 0usize;
     let mut recognizer_comparisons = 0usize;
+    let mut bottom_up_comparisons = 0usize;
     for n in 2..=5 {
         for seed in 0..7 {
             let a = algebra(n, seed);
@@ -458,6 +566,16 @@ fn main() {
                         let summary = exact_chain_formula(&a, depth, d, w);
                         assert_eq!(table_chain_summary(&finite_tables, depth, &a, d, w), summary,
                             "finite table depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");
+                        if d == &p2_components[0] && w == &p2_components[1] {
+                            assert_eq!(bottom_up_state(&a, &t).extended.as_ref(), Some(&summary),
+                                "bottom-up chain depth={depth}, algebra={n}/{seed}");
+                            bottom_up_comparisons += 1;
+                            let wrapped = under2(w.clone(), t.clone());
+                            let wrapped_states = concrete_future(&a, &wrapped, 64);
+                            assert_eq!(bottom_up_state(&a, &wrapped).extended.as_ref(), Some(&wrapped_states),
+                                "bottom-up wrapper depth={depth}, algebra={n}/{seed}");
+                            bottom_up_comparisons += 1;
+                        }
                         let concrete = concrete_future(&a, &t, 32);
                         assert_eq!(summary, concrete,
                             "chain depth={depth}, algebra={n}/{seed}, d={d:?}, w={w:?}");
@@ -501,6 +619,8 @@ fn main() {
             for root in old_roots {
                 let summary = concrete_future(&a, &root, 32);
                 assert_eq!(dchain_states(&a, &root).as_ref(), Some(&summary));
+                assert_eq!(bottom_up_state(&a, &root).extended.as_ref(), Some(&summary));
+                bottom_up_comparisons += 1;
                 assert_eq!(dchain_reaches_event(&a, &root), Some(intersects_event(&summary, &a)));
                 recognizer_comparisons += 1;
                 let wrapped = under2(under1(tower(0)), root);
@@ -541,8 +661,11 @@ fn main() {
         for depth in 0..=3 {
             let start = chain(depth, d.clone(), w.clone());
             let summary = exact_chain_formula(&a, depth, &d, &w);
+            assert_eq!(bottom_up_state(&a, &start).extended.as_ref(), Some(&summary),
+                "bottom-up nonnormalizing chain depth={depth}, d={d:?}, w={w:?}");
+            bottom_up_comparisons += 1;
             extra_nonnormalizing += bounded_summary_inclusion(&a, start, &summary, 6, 800);
         }
     }
-    println!("B09 concrete comparisons: {comparisons} three-phase, {p2_comparisons} two-slot, and {chain_comparisons} recursive-chain completions matched complete finite reachability; {recognizer_comparisons} grammar-recognizer and event-decision comparisons matched concrete closures; bounded eight-round checks covered {bounded_terms} three-phase, {p2_bounded} two-slot, and {chain_bounded} recursive-chain states from nonnormalizing D slots, plus {extra_nonnormalizing} six-round states from further nonnormalizing compositions (bounded evidence only).\n");
+    println!("B09 concrete comparisons: {comparisons} three-phase, {p2_comparisons} two-slot, and {chain_comparisons} recursive-chain completions matched complete finite reachability; {recognizer_comparisons} grammar-recognizer/event-decision comparisons and {bottom_up_comparisons} bottom-up product-state checks matched complete closures; bounded eight-round checks covered {bounded_terms} three-phase, {p2_bounded} two-slot, and {chain_bounded} recursive-chain states from nonnormalizing D slots, plus {extra_nonnormalizing} six-round states from further nonnormalizing compositions (bounded evidence only).\n");
 }

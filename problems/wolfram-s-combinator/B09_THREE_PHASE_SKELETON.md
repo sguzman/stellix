@@ -234,12 +234,31 @@ while the implementation is an executable cross-check of its dispatch and
 summaries.
 
 The example also materializes the finite chain table for every pair of
-subsets `(A,B) ⊆ Q×Q`: the base row uses the inherited `P_0` phase formula and
+subsets `(A,B) ⊆ Q×Q`: the base row uses the proved `P_0` phase formula and
 each later row applies `Pre_(n+1)(A,B) ∪ δ[δ(s,B),T_n(A,B)]`. Across the tested
 algebras with `|Q|≤5`, all 32,256 actual slot/depth queries (depths 0–7) agree
 with the recursive summary and concrete closures. This validates the finite
 table recurrence on those inputs; the table is still a recurrence replay, not a
 standalone bottom-up parser for arbitrary input trees.
+
+A postorder product-state evaluator now tracks inherited D summaries,
+underapplied `S w` prefixes, chain-spine annotations `(V(d),YState_n,T_n)`, and
+the extended future-state subset. Its local transitions update the Y map and
+table at `S S` nodes, select a table row at the protected root, and apply the
+wrapper transformer. The inherited D recognizer supplies D-state tags at
+subtrees. On selected inputs from all 28 algebras, 448 chain/wrapper folds, 84
+old-root folds, and 12 further nonnormalizing-chain folds matched concrete
+closures. This exercises the bottom-up product transition against the exact D
+evaluator. Lean now also proves the all-term `P_0` phase classification and
+finite summary, defines the finite `P_0` table row, and proves that row matches
+the summary sets. The table sequence theorem proves, for every finite algebra,
+every `n`, every `d,w`, and every state `q`, that `q` is in the concrete future
+state set of `P_n(d,w)` exactly when it is in the finite table entry selected by
+the D-slot summaries. The pointwise Y-map update, Finset pre/post table update,
+and finite product-state type are Lean-checked. These declarations audit to
+permitted `[propext]`, `[Classical.choice]`, and `[Quot.sound]`; no `sorryAx`,
+`Lean.ofReduceBool`, or `trustCompiler` appears. A standalone emitted DFA object
+and a formal encoding of the inherited D grammar as that machine remain open.
 
 Latest offline run: 51,072 original three-phase, 4,032 two-slot and 32,256
 recursive-chain complete finite-closure comparisons passed. A further 64,680
@@ -250,7 +269,7 @@ slots; three further nonnormalizing compositions contributed 4,845 six-round
 chain states. Bounded probes are regression evidence only. The Lean identities
 give all-term soundness and completeness relative to the inherited D summary.
 
-Next: make the table update compositional over the actual input tree syntax,
-including D-state dispatch, and cross-check the resulting bottom-up recognizer
-against the grammar-directed evaluator. The bounded Rust runs remain regression
-evidence only.
+Next: formalize the product with the inherited regular D grammar as an explicit
+bottom-up tree automaton and expose safe-tree membership as a reusable machine.
+The exact table semantics and all-term recurrence are now proved; the bounded
+Rust runs remain regression evidence only.

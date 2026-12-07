@@ -293,6 +293,17 @@ theorem b09_steps_from_normal_eq {t u : Term}
 def b09FutureStates {Q : Type} (s0 : Q) (op : Q → Q → Q) (t : Term) : Set Q :=
   {q | ∃ u, Steps t u ∧ eval s0 op u = q}
 
+noncomputable def b09FutureFinset {Q : Type} [Fintype Q] [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (t : Term) : Finset Q := by
+  classical
+  exact Finset.univ.filter (fun q => q ∈ b09FutureStates s0 op t)
+
+theorem b09_mem_future_finset {Q : Type} [Fintype Q] [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (t : Term) (q : Q) :
+    q ∈ b09FutureFinset s0 op t ↔ q ∈ b09FutureStates s0 op t := by
+  classical
+  simp [b09FutureFinset]
+
 def b09A {Q : Type} (s0 : Q) (op : Q → Q → Q) (q : Q) : Q :=
   op (op (op s0 s0) (op (op s0 s0) s0)) q
 
@@ -845,6 +856,31 @@ def b09ChainP (n : ℕ) (d w : Term) : Term :=
 
 def b09ChainW (w t : Term) : Term := app (app s w) t
 
+inductive B09ChainP0Reach (d w : Term) : Term → Prop where
+  | pre {d' w' : Term} : Steps d d' → Steps w w' →
+      B09ChainP0Reach d w (b09ChainP 0 d' w')
+  | post {d' w₁ w₂ : Term} : Steps d d' → Steps w w₁ → Steps w w₂ →
+      B09ChainP0Reach d w (b09ChainW w₁ (app (app s d') w₂))
+
+theorem b09_chain_p0_step_classify {d w t : Term}
+    (h : Step (b09ChainP 0 d w) t) :
+    (∃ d', Step d d' ∧ t = b09ChainP 0 d' w) ∨
+      (∃ w', Step w w' ∧ t = b09ChainP 0 d w') ∨
+      t = b09ChainW w (app (app s d) w) := by
+  unfold b09ChainP b09ChainY at h
+  cases h with
+  | root x y z => exact Or.inr (Or.inr rfl)
+  | left r leftStep =>
+    rcases b09_step_s_two_args_inv leftStep with hhead | hy
+    · obtain ⟨s', hs, _⟩ := hhead
+      exact False.elim (b09_normal_s _ hs)
+    · obtain ⟨y', hy', hterm⟩ := hy
+      obtain ⟨d', hd, hY⟩ := b09_step_s_arg_inv hy'
+      exact Or.inl ⟨d', hd, by
+        simpa [b09ChainP, b09ChainY] using
+          congrArg (fun x => app x w) (hterm.trans (congrArg (app (app s s)) hY))⟩
+  | right l rightStep => exact Or.inr (Or.inl ⟨_, rightStep, rfl⟩)
+
 theorem b09_chain_y_spine (n : ℕ) (d : Term) :
     spine (b09ChainY (n + 1) d) = 2 := by
   simp [b09ChainY, spine]
@@ -1149,6 +1185,129 @@ theorem b09_under2_future_finite_summary {Q : Type} (s0 : Q) (op : Q → Q → Q
     rw [b09_eval_under2_state]
     exact hq.symm
 
+theorem b09_chain_p0_reach_closed_step {d w t t' : Term}
+    (hclass : B09ChainP0Reach d w t) (hstep : Step t t') :
+    B09ChainP0Reach d w t' := by
+  cases hclass with
+  | pre hd hw =>
+    rcases b09_chain_p0_step_classify hstep with hleft | hrest
+    · obtain ⟨d', hslot, rfl⟩ := hleft
+      exact B09ChainP0Reach.pre (steps_trans hd (Steps.next hslot (Steps.refl _))) hw
+    · rcases hrest with hright | hroot
+      · obtain ⟨w', hslot, rfl⟩ := hright
+        exact B09ChainP0Reach.pre hd (steps_trans hw (Steps.next hslot (Steps.refl _)))
+      · subst t'
+        exact B09ChainP0Reach.post hd hw hw
+  | post hd hw₁ hw₂ =>
+    rcases b09_under2_step_classify hstep with houter | hinner
+    · obtain ⟨w', hslot, rfl⟩ := houter
+      exact B09ChainP0Reach.post hd
+        (steps_trans hw₁ (Steps.next hslot (Steps.refl _))) hw₂
+    · obtain ⟨inner', hslot, rfl⟩ := hinner
+      rcases b09_step_s_two_args_inv hslot with hd' | hw'
+      · obtain ⟨d', hchild, hinner⟩ := hd'
+        rw [hinner]
+        exact B09ChainP0Reach.post (steps_trans hd (Steps.next hchild (Steps.refl _))) hw₁ hw₂
+      · obtain ⟨w', hchild, hinner⟩ := hw'
+        rw [hinner]
+        exact B09ChainP0Reach.post hd hw₁
+          (steps_trans hw₂ (Steps.next hchild (Steps.refl _)))
+
+theorem b09_chain_p0_reach_closed_steps {d w t t' : Term}
+    (hclass : B09ChainP0Reach d w t) (hsteps : Steps t t') :
+    B09ChainP0Reach d w t' := by
+  induction hsteps with
+  | refl _ => exact hclass
+  | next hstep _ ih => exact ih (b09_chain_p0_reach_closed_step hclass hstep)
+
+theorem b09_chain_p0_reaches_class {d w t : Term}
+    (hsteps : Steps (b09ChainP 0 d w) t) : B09ChainP0Reach d w t := by
+  exact b09_chain_p0_reach_closed_steps
+    (B09ChainP0Reach.pre (Steps.refl _) (Steps.refl _)) hsteps
+
+theorem b09_chain_p0_pre_realizable {d w d' w' : Term}
+    (hd : Steps d d') (hw : Steps w w') :
+    Steps (b09ChainP 0 d w) (b09ChainP 0 d' w') := by
+  exact steps_trans (steps_right (app (app s s) (app s d)) hw)
+    (steps_left (steps_right (app s s) (steps_right s hd)) w')
+
+theorem b09_chain_p0_reach_realizable {d w t : Term}
+    (h : B09ChainP0Reach d w t) : Steps (b09ChainP 0 d w) t := by
+  cases h with
+  | pre hd hw => exact b09_chain_p0_pre_realizable hd hw
+  | post hd hw₁ hw₂ =>
+    apply steps_trans (b09_chain_p0_pre_realizable hd (Steps.refl _))
+    apply steps_trans
+    · exact Steps.next (Step.root s (app s _) w) (Steps.refl _)
+    · exact b09_under2_pre_realizable hw₁ (steps_right (app s _) hw₂)
+
+theorem b09_chain_p0_reach_iff {d w t : Term} :
+    Steps (b09ChainP 0 d w) t ↔ B09ChainP0Reach d w t := by
+  constructor
+  · exact b09_chain_p0_reaches_class
+  · exact b09_chain_p0_reach_realizable
+
+theorem b09_chain_p0_future_formula {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) (q : Q) :
+    q ∈ b09FutureStates s0 op (b09ChainP 0 d w) ↔
+      (∃ d' w', Steps d d' ∧ Steps w w' ∧
+        q = eval s0 op (b09ChainP 0 d' w')) ∨
+      (∃ d' w₁ w₂, Steps d d' ∧ Steps w w₁ ∧ Steps w w₂ ∧
+        q = eval s0 op (b09ChainW w₁ (app (app s d') w₂))) := by
+  constructor
+  · rintro ⟨t, hsteps, hq⟩
+    cases b09_chain_p0_reaches_class hsteps with
+    | pre hd hw => exact Or.inl ⟨_, _, hd, hw, hq.symm⟩
+    | post hd hw₁ hw₂ => exact Or.inr ⟨_, _, _, hd, hw₁, hw₂, hq.symm⟩
+  · rintro (⟨d', w', hd, hw, hq⟩ | ⟨d', w₁, w₂, hd, hw₁, hw₂, hq⟩)
+    · exact ⟨b09ChainP 0 d' w', b09_chain_p0_pre_realizable hd hw, hq.symm⟩
+    · exact ⟨b09ChainW w₁ (app (app s d') w₂),
+        b09_chain_p0_reach_realizable (B09ChainP0Reach.post hd hw₁ hw₂), hq.symm⟩
+
+def b09ChainP0State {Q : Type} (s0 : Q) (op : Q → Q → Q) (qd qw : Q) : Q :=
+  op (op (op s0 s0) (op s0 qd)) qw
+
+def b09ChainP0PreStates {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (A B : Set Q) : Set Q :=
+  {q | ∃ qd, qd ∈ A ∧ ∃ qw, qw ∈ B ∧ q = b09ChainP0State s0 op qd qw}
+
+def b09ChainP0PostStates {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (A B : Set Q) : Set Q :=
+  {q | ∃ qd, qd ∈ A ∧ ∃ qw₁, qw₁ ∈ B ∧ ∃ qw₂, qw₂ ∈ B ∧
+    q = op (op s0 qw₁) (op (op s0 qd) qw₂)}
+
+theorem b09_eval_chain_p0_state {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) :
+    eval s0 op (b09ChainP 0 d w) =
+      b09ChainP0State s0 op (eval s0 op d) (eval s0 op w) := by
+  rfl
+
+theorem b09_chain_p0_future_finite_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (d w : Term) :
+    b09FutureStates s0 op (b09ChainP 0 d w) =
+      b09ChainP0PreStates s0 op (b09FutureStates s0 op d) (b09FutureStates s0 op w) ∪
+      b09ChainP0PostStates s0 op (b09FutureStates s0 op d) (b09FutureStates s0 op w) := by
+  ext q
+  rw [b09_chain_p0_future_formula]
+  constructor
+  · rintro (⟨d', w', hd, hw, hq⟩ | ⟨d', w₁, w₂, hd, hw₁, hw₂, hq⟩)
+    · apply Or.inl
+      refine ⟨eval s0 op d', ⟨d', hd, rfl⟩, eval s0 op w', ⟨w', hw, rfl⟩, ?_⟩
+      rw [b09_eval_chain_p0_state] at hq
+      exact hq
+    · apply Or.inr
+      refine ⟨eval s0 op d', ⟨d', hd, rfl⟩, eval s0 op w₁, ⟨w₁, hw₁, rfl⟩,
+        eval s0 op w₂, ⟨w₂, hw₂, rfl⟩, ?_⟩
+      simpa [b09ChainW, eval, b09Under2State] using hq
+  · rintro (⟨qd, hqd, qw, hqw, hq⟩ | ⟨qd, hqd, qw₁, hqw₁, qw₂, hqw₂, hq⟩)
+    · rcases hqd with ⟨d', hd, rfl⟩
+      rcases hqw with ⟨w', hw, rfl⟩
+      exact Or.inl ⟨d', w', hd, hw, hq⟩
+    · rcases hqd with ⟨d', hd, rfl⟩
+      rcases hqw₁ with ⟨w₁, hw₁, rfl⟩
+      rcases hqw₂ with ⟨w₂, hw₂, rfl⟩
+      exact Or.inr ⟨d', w₁, w₂, hd, hw₁, hw₂, hq⟩
+
 theorem b09_chain_p_recursive_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
     (n : ℕ) (d w : Term) :
     b09FutureStates s0 op (b09ChainP (n + 1) d w) =
@@ -1156,6 +1315,157 @@ theorem b09_chain_p_recursive_summary {Q : Type} (s0 : Q) (op : Q → Q → Q)
         b09Under2States s0 op (b09FutureStates s0 op w)
           (b09FutureStates s0 op (b09ChainP n d w)) := by
   rw [b09_chain_p_future_finite_summary, b09_under2_future_finite_summary]
+
+/-- A bottom-up chain state stores the pointwise Y map and a table over all
+pairs of finite-algebra summary sets. Both components range over finite types. -/
+abbrev B09ChainTable (Q : Type) := Finset Q → Finset Q → Finset Q
+abbrev B09ChainFiniteState (Q : Type) := (Q → Q) × B09ChainTable Q
+abbrev B09TreeProductState (Q : Type) :=
+  Finset Q × Bool × Bool × Finset Q × B09ChainFiniteState Q
+
+def b09ChainYMapStep {Q : Type} (s0 : Q) (op : Q → Q → Q) (f : Q → Q) : Q → Q :=
+  fun q => op (op s0 s0) (f q)
+
+theorem b09_chain_y_map_step_exact {Q : Type} (s0 : Q) (op : Q → Q → Q)
+    (n : ℕ) :
+    b09ChainYMapStep s0 op (b09ChainYState s0 op n) =
+      b09ChainYState s0 op (n + 1) := by
+  funext q
+  cases n <;> rfl
+
+def b09ChainPreFinset {Q : Type} [DecidableEq Q] (s0 : Q) (op : Q → Q → Q)
+    (f : Q → Q) (A B : Finset Q) : Finset Q :=
+  (A.product B).image (fun p => op (op (op s0 s0) (f p.1)) p.2)
+
+def b09ChainUnderFinset {Q : Type} [DecidableEq Q] (s0 : Q) (op : Q → Q → Q)
+    (A B : Finset Q) : Finset Q :=
+  (A.product B).image (fun p => op (op s0 p.1) p.2)
+
+/-- The finite table update is exactly the recursive pre/post image operation. -/
+def b09ChainTableStep {Q : Type} [DecidableEq Q] (s0 : Q) (op : Q → Q → Q)
+    (f : Q → Q) (T : B09ChainTable Q) : B09ChainTable Q :=
+  fun A B => b09ChainPreFinset s0 op (b09ChainYMapStep s0 op f) A B ∪
+    b09ChainUnderFinset s0 op B (T A B)
+
+def b09ChainP0TableBase {Q : Type} [DecidableEq Q] (s0 : Q) (op : Q → Q → Q) :
+    B09ChainTable Q := fun A B =>
+      (A.product B).image (fun p => b09ChainP0State s0 op p.1 p.2) ∪
+      ((B.product A).product B).image (fun p =>
+        op (op s0 p.1.1) (op (op s0 p.1.2) p.2))
+
+theorem b09_chain_p0_table_base_exact {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainP0TableBase s0 op A B ↔
+      (∃ qd, qd ∈ A ∧ ∃ qw, qw ∈ B ∧
+        q = b09ChainP0State s0 op qd qw) ∨
+      (∃ qd, qd ∈ A ∧ ∃ qw₁, qw₁ ∈ B ∧ ∃ qw₂, qw₂ ∈ B ∧
+        q = op (op s0 qw₁) (op (op s0 qd) qw₂)) := by
+  constructor
+  · intro h
+    rcases Finset.mem_union.mp h with hpre | hpost
+    · rcases Finset.mem_image.mp hpre with ⟨⟨qd, qw⟩, hp, hq⟩
+      rcases Finset.mem_product.mp hp with ⟨hqd, hqw⟩
+      exact Or.inl ⟨qd, hqd, qw, hqw, hq.symm⟩
+    · rcases Finset.mem_image.mp hpost with ⟨⟨⟨qw₁, qd⟩, qw₂⟩, hp, hq⟩
+      rcases Finset.mem_product.mp hp with ⟨hp', hqw₂⟩
+      rcases Finset.mem_product.mp hp' with ⟨hqw₁, hqd⟩
+      exact Or.inr ⟨qd, hqd, qw₁, hqw₁, qw₂, hqw₂, hq.symm⟩
+  · rintro (⟨qd, hqd, qw, hqw, hq⟩ | ⟨qd, hqd, qw₁, hqw₁, qw₂, hqw₂, hq⟩)
+    · apply Finset.mem_union_left
+      apply Finset.mem_image.mpr
+      exact ⟨(qd, qw), Finset.mem_product.mpr ⟨hqd, hqw⟩, hq.symm⟩
+    · apply Finset.mem_union_right
+      apply Finset.mem_image.mpr
+      refine ⟨((qw₁, qd), qw₂), Finset.mem_product.mpr
+        ⟨Finset.mem_product.mpr ⟨hqw₁, hqd⟩, hqw₂⟩, ?_⟩
+      exact hq.symm
+
+theorem b09_chain_p0_table_base_matches_summary {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainP0TableBase s0 op A B ↔
+      q ∈ b09ChainP0PreStates s0 op (A : Set Q) (B : Set Q) ∨
+      q ∈ b09ChainP0PostStates s0 op (A : Set Q) (B : Set Q) := by
+  rw [b09_chain_p0_table_base_exact]
+  simp [b09ChainP0PreStates, b09ChainP0PostStates]
+
+theorem b09_chain_pre_finset_exact {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (f : Q → Q) (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainPreFinset s0 op f A B ↔
+      ∃ qd, qd ∈ A ∧ ∃ qw, qw ∈ B ∧
+        q = op (op (op s0 s0) (f qd)) qw := by
+  constructor
+  · intro h
+    rcases Finset.mem_image.mp h with ⟨⟨qd, qw⟩, hp, hq⟩
+    rcases Finset.mem_product.mp hp with ⟨hqd, hqw⟩
+    exact ⟨qd, hqd, qw, hqw, hq.symm⟩
+  · rintro ⟨qd, hqd, qw, hqw, hq⟩
+    apply Finset.mem_image.mpr
+    refine ⟨(qd, qw), Finset.mem_product.mpr ⟨hqd, hqw⟩, ?_⟩
+    exact hq.symm
+
+theorem b09_chain_under_finset_exact {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainUnderFinset s0 op A B ↔
+      ∃ qw, qw ∈ A ∧ ∃ qp, qp ∈ B ∧
+        q = op (op s0 qw) qp := by
+  constructor
+  · intro h
+    rcases Finset.mem_image.mp h with ⟨⟨qw, qp⟩, hp, hq⟩
+    rcases Finset.mem_product.mp hp with ⟨hqw, hqp⟩
+    exact ⟨qw, hqw, qp, hqp, hq.symm⟩
+  · rintro ⟨qw, hqw, qp, hqp, hq⟩
+    apply Finset.mem_image.mpr
+    refine ⟨(qw, qp), Finset.mem_product.mpr ⟨hqw, hqp⟩, ?_⟩
+    exact hq.symm
+
+theorem b09_chain_table_step_exact {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (f : Q → Q) (T : B09ChainTable Q)
+    (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainTableStep s0 op f T A B ↔
+      (∃ qd, qd ∈ A ∧ ∃ qw, qw ∈ B ∧
+        q = op (op (op s0 s0) (b09ChainYMapStep s0 op f qd)) qw) ∨
+      (∃ qw, qw ∈ B ∧ ∃ qp, qp ∈ T A B ∧ q = op (op s0 qw) qp) := by
+  simp [b09ChainTableStep, b09_chain_pre_finset_exact, b09_chain_under_finset_exact]
+
+def b09ChainTableSequence {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) : ℕ → B09ChainTable Q
+  | 0 => b09ChainP0TableBase s0 op
+  | n + 1 => b09ChainTableStep s0 op (b09ChainYState s0 op n)
+      (b09ChainTableSequence s0 op n)
+
+theorem b09_chain_table_step_as_sets {Q : Type} [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (n : ℕ) (T : B09ChainTable Q)
+    (A B : Finset Q) (q : Q) :
+    q ∈ b09ChainTableStep s0 op (b09ChainYState s0 op n) T A B ↔
+      q ∈ b09ChainPreStates s0 op n (A : Set Q) (B : Set Q) ∨
+      q ∈ b09Under2States s0 op (B : Set Q) {x | x ∈ T A B} := by
+  rw [b09_chain_table_step_exact, b09_chain_y_map_step_exact]
+  simp [b09ChainPreStates, b09ChainPState, b09ChainYState,
+    b09Under2States, b09Under2State]
+
+theorem b09_chain_table_sequence_exact {Q : Type} [Fintype Q] [DecidableEq Q]
+    (s0 : Q) (op : Q → Q → Q) (n : ℕ) (d w : Term) (q : Q) :
+    q ∈ b09FutureStates s0 op (b09ChainP n d w) ↔
+      q ∈ b09ChainTableSequence s0 op n
+        (b09FutureFinset s0 op d) (b09FutureFinset s0 op w) := by
+  induction n generalizing q with
+  | zero =>
+    rw [b09_chain_p0_future_finite_summary, b09ChainTableSequence,
+      b09_chain_p0_table_base_matches_summary]
+    simp [b09ChainP0PreStates, b09ChainP0PostStates, b09_mem_future_finset]
+  | succ n ih =>
+    rw [b09_chain_p_recursive_summary, b09ChainTableSequence,
+      b09_chain_table_step_as_sets]
+    simp [b09ChainPreStates, b09ChainPState, b09ChainYState,
+      b09Under2States, b09Under2State, b09_mem_future_finset, ih]
+
+theorem b09_chain_finite_state_finite {Q : Type} [Fintype Q] [DecidableEq Q] :
+    Finite (B09ChainFiniteState Q) := by
+  infer_instance
+
+theorem b09_tree_product_state_finite {Q : Type} [Fintype Q] [DecidableEq Q] :
+    Finite (B09TreeProductState Q) := by
+  infer_instance
 
 inductive B09ChainDomain (D : Term → Prop) : Term → Prop where
   | old {t : Term} : B09Domain D t → B09ChainDomain D t
@@ -1271,6 +1581,20 @@ theorem b09_chain_domain_step_closed (D : Term → Prop)
 #print axioms b09_under2_reach_iff
 #print axioms b09_under2_future_finite_summary
 #print axioms b09_chain_p_recursive_summary
+#print axioms b09_chain_p0_step_classify
+#print axioms b09_chain_p0_reach_iff
+#print axioms b09_chain_p0_future_formula
+#print axioms b09_chain_p0_future_finite_summary
+#print axioms b09_chain_finite_state_finite
+#print axioms b09_tree_product_state_finite
+#print axioms b09ChainTableStep
+#print axioms b09_chain_y_map_step_exact
+#print axioms b09_chain_pre_finset_exact
+#print axioms b09_chain_under_finset_exact
+#print axioms b09_chain_table_step_exact
+#print axioms b09_chain_table_sequence_exact
+#print axioms b09_chain_p0_table_base_exact
+#print axioms b09_chain_p0_table_base_matches_summary
 #print axioms b09_chain_domain_p_mem
 #print axioms b09_chain_domain_step_closed
 #print axioms b09_chain_p_future_finite_summary
