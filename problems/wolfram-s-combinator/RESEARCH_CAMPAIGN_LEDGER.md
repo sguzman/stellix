@@ -1,5 +1,15 @@
 # Research campaign ledger — initialized 2026-12-01
 
+### B06 archived-level rigidity for the explicit state grammar — 2026-12-07 UTC
+
+Proved that finite transition iterates preserve `resetLevel` and that the
+encoded term uniquely determines this field when mode, working counter, and
+stack are fixed. `archiveCounterStackState_run_no_reset_recode` states the
+result for finite-run endpoints. Fresh Lean audit uses
+`[propext, Classical.choice, Quot.sound]`, with no forbidden axioms. This is
+specific to the current grammar. Next test the exact syntactic bridge from
+the target-labelled stack-growth branch into this machine.
+
 ### B06 invocation branches enter the common state machine — 2026-12-07 UTC
 
 Formalized exact zero-branch dispatch/update costs (9 and 10 contractions)

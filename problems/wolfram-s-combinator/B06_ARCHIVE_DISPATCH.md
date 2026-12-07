@@ -2240,3 +2240,20 @@ caller markers. The experiment checks these two selected inputs only. The
 branch chooses its initial reset level, but that level remains fixed during
 the state-machine run; arbitrary register updates, general program-label
 control, recursive-call semantics, and halting reflection remain open.
+
+## Archived-level rigidity of the state grammar — 2026-12-07
+
+`archiveCounterStackStateIterate_resetLevel` proves that every finite
+transition run retains its starting reset level. In addition,
+`archiveCounterStackStateTerm_resetLevel_injective` proves that for fixed
+phase, working counter, and stack, the concrete active term uniquely
+determines that level. The combined theorem
+`archiveCounterStackState_run_no_reset_recode` rules out reaching another
+reset-level encoding while keeping the decoded phase, counter, and stack.
+Audits use `[propext, Classical.choice, Quot.sound]`; fresh B06 compilation
+passed with no errors or forbidden axioms.
+
+This is an exact limitation of the present state grammar, not a general
+impossibility result for other S-combinator encodings. The next test is whether
+the existing target-labelled stack-growth branch has any syntactic bridge into
+this counter/stack grammar; if not, the two control routes remain separate.

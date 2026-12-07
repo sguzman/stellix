@@ -698,3 +698,20 @@
   fixed during the common state run. Next seek an operational level update
   or a target-selection edge that reaches this grammar; arbitrary program
   composition and halting reflection remain open.
+
+## Archived-level rigidity — 2026-12-07
+
+- Added `archiveCounterStackStateIterate_resetLevel` and
+  `archiveCounterStackStateTerm_resetLevel_injective`. Every finite state run
+  preserves its saved reset level, and with phase/counter/stack fixed, the
+  concrete active term uniquely identifies that level.
+  `archiveCounterStackState_run_no_reset_recode` combines these facts to rule
+  out a different reset-level decoding at any finite-run endpoint with the
+  same other fields. Fresh B06 Lean check passed; audit
+  `[propext, Classical.choice, Quot.sound]`, with no errors or forbidden
+  axioms.
+- This is a grammar-specific boundary, not an impossibility result for other
+  encodings. Next test whether the existing target-labelled stack-growth
+  branch can bridge into the counter/stack state grammar. The invocation
+  bridge and its exact run composition remain limited to reset levels 0 and 2
+  chosen at entry.

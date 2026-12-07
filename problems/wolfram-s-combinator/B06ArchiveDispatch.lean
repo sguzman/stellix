@@ -19558,4 +19558,88 @@ theorem archiveInvoke_counterStack_finite_run_lo_exact
 #print axioms archiveInvoke_counterStack_entry_lo_exact
 #print axioms archiveInvoke_counterStack_finite_run_lo_exact
 
+/-- Every explicit state transition preserves the archived reset level, so
+all finite iterates retain its original value. -/
+theorem archiveCounterStackStateIterate_resetLevel
+    (state : ArchiveCounterStackState) (rounds : Nat) :
+    (archiveCounterStackStateIterate state rounds).resetLevel =
+      state.resetLevel := by
+  induction rounds generalizing state with
+  | zero => rfl
+  | succ rounds ih =>
+      change (archiveCounterStackStateIterate
+        (archiveCounterStackStateNext state) rounds).resetLevel =
+          state.resetLevel
+      rw [ih]
+      cases state with
+      | mk mode counter resetLevel levels =>
+          cases mode <;> cases counter <;> rfl
+
+theorem archiveTowerStack_injective (levels : List Nat) {left right : Tpl}
+    (h : archiveTowerStack levels left = archiveTowerStack levels right) :
+    left = right := by
+  induction levels with
+  | nil => simpa [archiveTowerStack] using h
+  | cons level rest ih =>
+      exact ih (Tpl.app.inj h).2
+
+theorem archiveSeed_level_injective (frame : Tpl) {left right : Nat}
+    (h : archiveSeed left frame = archiveSeed right frame) :
+    left = right := by
+  have hLeaves := congrArg tplLeaves h
+  simp [archiveSeed, tplLeaves, tower_tpl_leaves] at hLeaves
+  omega
+
+/-- For a fixed mode, working counter, and stack, the concrete active term
+uniquely determines the archived reset level. Thus a different reset value
+cannot be hidden by reinterpreting the same encoded configuration. -/
+theorem archiveCounterStackStateTerm_resetLevel_injective
+    (mode : ArchiveCounterStackMode) (counter : Nat) (levels : List Nat)
+    (suffix : List Tpl) {left right : Nat}
+    (h : archiveCounterStackStateTerm
+        ⟨mode, counter, left, levels⟩ suffix =
+      archiveCounterStackStateTerm
+        ⟨mode, counter, right, levels⟩ suffix) :
+    left = right := by
+  have hCore := applyLOArguments_suffix_left_injective _ _ suffix h
+  have hPayload := (archiveActive_injective hCore).2
+  have hSeed := (Tpl.app.inj hPayload).2
+  cases mode with
+  | phaseA =>
+      exact archiveSeed_level_injective (archiveFrame 2)
+        (archiveTowerStack_injective levels hSeed)
+  | phaseB =>
+      have hStack :
+          archiveTowerStack levels (archiveSeed left (archiveFrame 2)) =
+            archiveTowerStack levels (archiveSeed right (archiveFrame 2)) := by
+        simpa [archiveCounterStackStateBSeed, archiveCounterStackStateSeed,
+          towerZeroIteratorTail] using (Tpl.app.inj hSeed).2
+      exact archiveSeed_level_injective (archiveFrame 2)
+        (archiveTowerStack_injective levels hStack)
+
+/-- A finite run cannot end at another reset-level encoding while keeping
+the decoded mode, working count, and stack fixed. This is the exact boundary
+of the present state grammar's archived-level control. -/
+theorem archiveCounterStackState_run_no_reset_recode
+    (state : ArchiveCounterStackState) (rounds : Nat) (suffix : List Tpl)
+    (candidateLevel : Nat)
+    (hterm : archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds) suffix =
+      archiveCounterStackStateTerm
+        { archiveCounterStackStateIterate state rounds with
+          resetLevel := candidateLevel } suffix) :
+    candidateLevel = state.resetLevel := by
+  have hdecoded := archiveCounterStackStateTerm_resetLevel_injective
+    (archiveCounterStackStateIterate state rounds).mode
+    (archiveCounterStackStateIterate state rounds).counter
+    (archiveCounterStackStateIterate state rounds).levels suffix hterm
+  rw [archiveCounterStackStateIterate_resetLevel] at hdecoded
+  exact hdecoded.symm
+
+#print axioms archiveCounterStackStateIterate_resetLevel
+#print axioms archiveTowerStack_injective
+#print axioms archiveSeed_level_injective
+#print axioms archiveCounterStackStateTerm_resetLevel_injective
+#print axioms archiveCounterStackState_run_no_reset_recode
+
 end Lemora.PureS.B06ArchiveDispatch
