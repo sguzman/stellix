@@ -5815,7 +5815,7 @@ fn archive_zero_counter_reset_probe() {
         if has_active_prefix_with_marker(&state, &archive_active(0, frame.clone()), &marker) {
             first_archive_frame = Some(offset);
         }
-        if [7usize, 22].contains(&offset) {
+        if (7..=22).contains(&offset) {
             let labels = [
                 ("frame0", &frame),
                 ("zero_payload", &expected_zero),
@@ -5826,8 +5826,8 @@ fn archive_zero_counter_reset_probe() {
                 "archive_zero_counter_checkpoint	step={offset}	spine_arity={}	first_args={:?}",
                 args.len(),
                 args.iter()
-                    .take(10)
-                    .map(|arg| pretty_labeled(arg, &labels, 7))
+                    .take(5)
+                    .map(|arg| pretty_labeled(arg, &labels, 4))
                     .collect::<Vec<_>>(),
             );
         }

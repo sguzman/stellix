@@ -176,3 +176,7 @@
   `archiveActive_zero_payload_stage7_lo_exact`; its audit is
   `[propext, Quot.sound]`. The B-power state at +38 remains a bounded
   continuation lead.
+- Expanded Rust checkpoints for every state +7..+22 show the +20 root spine
+  headed by `frame0`, followed by the active `B B frame0 ...` prefix at +22.
+  The last two contractions can now be targeted via the frame-activation
+  lemmas; the preceding 13-step path remains to be factored.

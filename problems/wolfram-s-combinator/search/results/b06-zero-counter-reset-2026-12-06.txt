@@ -35,6 +35,13 @@ selected event before an arbitrary caller suffix. Its fresh audit is
 `[propext, Quot.sound]`. The remaining exact 15-step stage-to-frame bridge
 has not yet been formalized.
 
+The expanded probe now prints the first five root-spine arguments for each
+state from offsets +7 through +22. At +20 the root spine is headed by
+`frame0`; offsets +21 and +22 then expose the active `B B frame0 ...` prefix.
+This narrows the final part of the corridor to two contractions after the
+frame-headed intermediate state. The per-state output is reproducible with
+the pinned command above; it remains a syntactic trace diagnostic.
+
 The focused mixed-control replay also passed: 27 six-step positive decrements,
 three 21-step count-one zero branches, and three five-step stack-growth
 macros, retaining two passive suffix markers. Fresh
