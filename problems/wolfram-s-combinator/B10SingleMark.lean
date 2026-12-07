@@ -35,6 +35,59 @@ def b10ProjectOrigin (origin : ℕ) : Template → Template
   | .hole i => if i = origin then .hole 0 else .s
   | .app l r => .app (b10ProjectOrigin origin l) (b10ProjectOrigin origin r)
 
+def b10HasOrigin : Template → ℕ → Prop
+  | .s, _ => False
+  | .hole i, origin => i = origin
+  | .app l r, origin => b10HasOrigin l origin ∨ b10HasOrigin r origin
+
+theorem b10_has_origin_preserved_backward {a b : Template}
+    (h : SymbolicStep a b) {origin : ℕ} :
+    b10HasOrigin b origin → b10HasOrigin a origin := by
+  induction h with
+  | root x y z =>
+      simp only [b10HasOrigin]
+      tauto
+  | left r hs ih =>
+      simp only [b10HasOrigin]
+      intro hb
+      rcases hb with hb | hr
+      · exact Or.inl (ih hb)
+      · exact Or.inr hr
+  | right l hs ih =>
+      simp only [b10HasOrigin]
+      intro hb
+      rcases hb with hl | hb
+      · exact Or.inl hl
+      · exact Or.inr (ih hb)
+
+theorem b10_has_origin_steps_preserved_backward {a b : Template}
+    (h : SymbolicSteps a b) {origin : ℕ} :
+    b10HasOrigin b origin → b10HasOrigin a origin := by
+  induction h with
+  | refl _ => exact id
+  | next hs ht ih => exact b10_has_origin_preserved_backward hs ∘ ih
+
+theorem b10_unsafe_has_projected_origin {t : Template} (h : Unsafe t) :
+    ∃ origin, b10HasOrigin t origin ∧
+      Unsafe (b10ProjectOrigin origin t) := by
+  induction t with
+  | s => simp [Unsafe] at h
+  | hole i => simp [Unsafe] at h
+  | app l r ihl ihr =>
+      simp only [Unsafe] at h
+      rcases h with hh | hl | hr
+      · cases l with
+        | s => simp [isHole] at hh
+        | hole i =>
+            refine ⟨i, ?_, ?_⟩
+            · simp [b10HasOrigin]
+            · simp [b10ProjectOrigin, Unsafe, isHole]
+        | app a b => simp [isHole] at hh
+      · rcases ihl hl with ⟨origin, hhas, hbad⟩
+        exact ⟨origin, Or.inl hhas, Or.inr (Or.inl hbad)⟩
+      · rcases ihr hr with ⟨origin, hhas, hbad⟩
+        exact ⟨origin, Or.inr hhas, Or.inr (Or.inr hbad)⟩
+
 theorem b10_project_origin_preserves_step {origin : ℕ} {a b : Template}
     (h : SymbolicStep a b) :
     SymbolicStep (b10ProjectOrigin origin a) (b10ProjectOrigin origin b) := by
@@ -396,14 +449,228 @@ theorem b10_two_group_projection_independence
   simpa [b10TwoGroupEval, b10_marked_eval_eq_symbolicEval] using
     b10_two_group_eval_independence groupA t
 
+theorem b10_all_marked_eval_eq (t : Template) :
+    b10MarkedEval (fun _ => true) t = symbolicEval 0 1 gOp t := by
+  induction t with
+  | s => rfl
+  | hole i => rfl
+  | app l r ihl ihr => simp [b10MarkedEval, symbolicEval, ihl, ihr]
+
+theorem b10_project_origin_eq_origin_map (origin : ℕ) (t : Template) :
+    b10ProjectOrigin origin t =
+      b10ProjectOriginMap (fun i => decide (i = origin)) t := by
+  induction t with
+  | s => rfl
+  | hole i => simp [b10ProjectOrigin, b10ProjectOriginMap]
+  | app l r ihl ihr => simp [b10ProjectOrigin, b10ProjectOriginMap, ihl, ihr]
+
+theorem b10_g_origin_projection_closed (origin : ℕ) (t : Template)
+    (h : gAccept (symbolicEval 0 1 gOp t)) :
+    gAccept (symbolicEval 0 1 gOp (b10ProjectOrigin origin t)) := by
+  have htwo :=
+    b10_two_group_projection_independence (fun i => decide (i = origin)) t
+  have hall : gAccept
+      (symbolicEval 0 1 gOp (b10ProjectOriginMap (fun _ => true) t)) := by
+    rw [← b10_marked_eval_eq_symbolicEval (fun _ => true) t]
+    rw [b10_all_marked_eval_eq]
+    exact h
+  have hgroups := htwo.mp hall
+  rw [b10_project_origin_eq_origin_map origin t]
+  exact hgroups.1
+
+def b10GPredecessor (t : Template) : Prop :=
+  ∃ u, SymbolicSteps t u ∧ gAccept (symbolicEval 0 1 gOp u)
+
+theorem b10_g_predecessor_projects (origin : ℕ) {t : Template}
+    (h : b10GPredecessor t) :
+    b10GPredecessor (b10ProjectOrigin origin t) := by
+  rcases h with ⟨u, hs, hu⟩
+  exact ⟨b10ProjectOrigin origin u, b10_project_origin_preserves_steps hs,
+    b10_g_origin_projection_closed origin u hu⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_root_accept_closed (x y z : Fin 26)
+    (h : gAccept (gOp (gOp (gOp 0 x) y) z)) :
+    gAccept (gOp (gOp x z) (gOp y z)) := by
+  native_decide +revert
+
+def b10GContextPairs : List (Fin 26 × Fin 26) := [
+  (1, 1), (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
+  (4, 4), (5, 5), (7, 7), (8, 8), (9, 9), (9, 19), (10, 10),
+  (13, 13), (14, 9), (14, 14), (14, 19), (15, 15), (16, 16),
+  (17, 17), (18, 18), (19, 19), (20, 20), (23, 23), (24, 24),
+  (25, 25)
+]
+
+def b10GContextPairAt (i : Fin 27) : Fin 26 × Fin 26 :=
+  b10GContextPairs.getD i.val (0, 0)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_context_pairs_length : b10GContextPairs.length = 27 := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_context_root_closed (x y z : Fin 26) :
+    ∃ i : Fin 27, b10GContextPairAt i =
+      (gOp (gOp (gOp 0 x) y) z, gOp (gOp x z) (gOp y z)) := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_context_left_closed (i : Fin 27) (r : Fin 26) :
+    ∃ j : Fin 27, b10GContextPairAt j =
+      (gOp (b10GContextPairAt i).1 r, gOp (b10GContextPairAt i).2 r) := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_context_right_closed (i : Fin 27) (l : Fin 26) :
+    ∃ j : Fin 27, b10GContextPairAt j =
+      (gOp l (b10GContextPairAt i).1, gOp l (b10GContextPairAt i).2) := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_context_pair_accepts (i : Fin 27)
+    (h : gAccept (b10GContextPairAt i).1) :
+    gAccept (b10GContextPairAt i).2 := by
+  native_decide +revert
+
+inductive B10GContextPair : Fin 26 → Fin 26 → Prop where
+  | root (x y z : Fin 26) :
+      B10GContextPair (gOp (gOp (gOp 0 x) y) z)
+        (gOp (gOp x z) (gOp y z))
+  | left {a b : Fin 26} : B10GContextPair a b →
+      (r : Fin 26) → B10GContextPair (gOp a r) (gOp b r)
+  | right {a b : Fin 26} : B10GContextPair a b →
+      (l : Fin 26) → B10GContextPair (gOp l a) (gOp l b)
+
+theorem b10_g_context_pair_in_table {a b : Fin 26}
+    (h : B10GContextPair a b) :
+    ∃ i : Fin 27, b10GContextPairAt i = (a, b) := by
+  induction h with
+  | root x y z => exact b10_g_context_root_closed x y z
+  | left hab r ih =>
+      rcases ih with ⟨i, hi⟩
+      obtain ⟨j, hj⟩ := b10_g_context_left_closed i r
+      refine ⟨j, ?_⟩
+      rw [hi] at hj
+      exact hj
+  | right hab l ih =>
+      rcases ih with ⟨i, hi⟩
+      obtain ⟨j, hj⟩ := b10_g_context_right_closed i l
+      refine ⟨j, ?_⟩
+      rw [hi] at hj
+      exact hj
+
+theorem b10_g_context_pair_accept {a b : Fin 26}
+    (h : B10GContextPair a b) (ha : gAccept a) : gAccept b := by
+  obtain ⟨i, hi⟩ := b10_g_context_pair_in_table h
+  have ha' : gAccept (b10GContextPairAt i).1 := by simpa [hi] using ha
+  have hb' := b10_g_context_pair_accepts i ha'
+  simpa [hi] using hb'
+
+theorem b10_g_symbolic_step_pair {a b : Template} (h : SymbolicStep a b) :
+    B10GContextPair (symbolicEval 0 1 gOp a) (symbolicEval 0 1 gOp b) := by
+  induction h with
+  | root x y z => exact B10GContextPair.root _ _ _
+  | left r hs ih => exact B10GContextPair.left ih (symbolicEval 0 1 gOp r)
+  | right l hs ih => exact B10GContextPair.right ih (symbolicEval 0 1 gOp l)
+
+theorem b10_g_accept_step {a b : Template} (h : SymbolicStep a b) :
+    gAccept (symbolicEval 0 1 gOp a) →
+      gAccept (symbolicEval 0 1 gOp b) := by
+  obtain ⟨i, hi⟩ := b10_g_context_pair_in_table (b10_g_symbolic_step_pair h)
+  intro ha
+  have ha' : gAccept (b10GContextPairAt i).1 := by simpa [hi] using ha
+  have hb' := b10_g_context_pair_accepts i ha'
+  simpa [hi] using hb'
+
+theorem b10_g_accept_steps {a b : Template} (h : SymbolicSteps a b) :
+    gAccept (symbolicEval 0 1 gOp a) →
+      gAccept (symbolicEval 0 1 gOp b) := by
+  induction h with
+  | refl _ => exact id
+  | next hs ht ih => exact ih ∘ b10_g_accept_step hs
+
+def b10GProtectionCertificate : SymbolicSafetyCertificate (Fin 26) where
+  s0 := 0
+  h0 := 1
+  op := gOp
+  rel := B10GContextPair
+  bad := fun q => q = 3
+  accept := gAccept
+  root := B10GContextPair.root
+  left := fun _ _ _ h => B10GContextPair.left h _
+  right := fun _ _ _ h => B10GContextPair.right h _
+  applied := by
+    intro r
+    fin_cases r <;> decide
+  badLeft := by
+    intro l r hl
+    subst l
+    fin_cases r <;> decide
+  badRight := by
+    intro l r hr
+    subst r
+    fin_cases l <;> decide
+  closed := fun _ _ h ha => b10_g_context_pair_accept h ha
+  disjoint := by
+    intro q hq hbad
+    subst q
+    exact (by decide : ¬ gAccept (3 : Fin 26)) hq
+
+theorem b10_g_accept_permanently_protected {t : Template}
+    (h : gAccept (symbolicEval 0 1 gOp t)) : PermanentlyProtected t := by
+  exact symbolic_certificate_sound b10GProtectionCertificate h
+
+theorem b10_g_predecessor_permanently_protected {t : Template}
+    (h : b10GPredecessor t) : PermanentlyProtected t := by
+  rcases h with ⟨u, hs, hu⟩
+  exact permanently_protected_predecessor hs
+    (b10_g_accept_permanently_protected hu)
+
+theorem b10_all_origin_predecessors_protected {t : Template}
+    (hall : ∀ origin, b10HasOrigin t origin →
+      b10GPredecessor (b10ProjectOrigin origin t)) :
+    PermanentlyProtected t := by
+  intro u hsteps hunsafe
+  obtain ⟨origin, hhas, hbad⟩ := b10_unsafe_has_projected_origin hunsafe
+  have hhasSource := b10_has_origin_steps_preserved_backward hsteps hhas
+  have hprotected := b10_g_predecessor_permanently_protected (hall origin hhasSource)
+  exact hprotected (b10ProjectOrigin origin u)
+    (b10_project_origin_preserves_steps hsteps) hbad
+
 #print axioms b10_two_group_eval_invariant
 #print axioms b10_marked_eval_eq_symbolicEval
 #print axioms b10_two_group_eval_independence
 #print axioms b10_two_group_projection_independence
+#print axioms b10_all_marked_eval_eq
+#print axioms b10_project_origin_eq_origin_map
+#print axioms b10_g_origin_projection_closed
+#print axioms b10_g_predecessor_projects
+#print axioms b10_g_root_accept_closed
+#print axioms b10_g_context_root_closed
+#print axioms b10_g_context_left_closed
+#print axioms b10_g_context_right_closed
+#print axioms b10_g_context_pair_accepts
+#print axioms b10_g_context_pair_accept
+#print axioms b10_g_accept_step
+#print axioms b10_g_accept_steps
+#print axioms b10GProtectionCertificate
+#print axioms b10_g_accept_permanently_protected
+#print axioms b10_g_predecessor_permanently_protected
+#print axioms b10_all_origin_predecessors_protected
 
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
 #print axioms b10_project_origin_preserves_steps
+#print axioms b10_unsafe_has_projected_origin
+#print axioms b10_has_origin_preserved_backward
+#print axioms b10_has_origin_steps_preserved_backward
 #print axioms b10_project_origin_lift_step
 #print axioms b10_project_origin_lift_steps
 #print axioms b10_projected_path_lifts_from_protected
