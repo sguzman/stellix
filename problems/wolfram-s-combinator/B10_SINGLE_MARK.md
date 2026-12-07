@@ -11,7 +11,7 @@ regularity question.
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
 | `REGULAR_SEPARATORS.md` (W2-A) | Exact finite-algebra one-step relation and a semidecision procedure when a regular inductive separator exists | Whether every unreachable regular event has such a separator |
-| `SYMBOLIC_CERTIFICATION.md` (W2-AA) | Analytic single-origin characterization of `Pre*(G)` and equivalence of its regularity/decidability questions to the one-mark restriction | The characterization and its finite automaton reduction have not been replayed as Lean theorems in Stellix |
+| `SYMBOLIC_CERTIFICATION.md` (W2-AA) | Analytic single-origin characterization of `Pre*(G)` and equivalence of its regularity/decidability questions to the one-mark restriction | The characterization is now proved in Lean; the regularity transfer and the one-mark language's classification remain open |
 | W2-W and W2-AD/AS | Unbounded minimum entry distances; a permanently protected seed outside `B` | Neither unbounded distance nor one safe seed proves `B` nonregular; the F3 seed has its own regular invariant |
 
 Prior art remains the exact one-step certificate method and the normalization
@@ -164,15 +164,33 @@ other explicit table computations.
 
 ## Next step
 
-Finish the reverse half of W2-AA's single-origin characterization. The source
-protection lemma, projected-path lifting, G forward closure, and pure
-zero-origin base are proved. Lift every projected G witness, join the
-finitely many full descendants using `symbolic_steps_confluent`, preserve
-each projection along the joining paths, and combine all origin acceptances
-using the two-group law. Then establish the regularity equivalence between B
-and its one-mark restriction. The current two-group and contextual finite
-table subproofs retain generated
-`native_decide` reflection axioms, as recorded above. Only after the
-characterization should we attempt a Myhill–Nerode witness for nonregularity
-of `B`, or an exact regular recognizer for it. Bounded entry distances remain
-insufficient for either conclusion.
+The reverse half of W2-AA's single-origin characterization is now formalized.
+`b10_g_accept_from_all_origins` combines the finitely many accepted
+single-origin projections using a label-preserving restriction and repeated
+two-group splits; its empty-origin case uses the verified pure-G table.
+`b10_finite_descendant_join` derives a common descendant for any finite
+family of descendants from the same source by induction and
+`symbolic_steps_confluent`. `b10_g_predecessor_from_all_origin_projections`
+then uses source protection and protected path lifting to establish the
+reverse direction, while `b10_g_predecessor_iff_all_origin_projections`
+packages the exact equivalence.
+
+Fresh `bash scripts/check-lean.sh B10SingleMark` passes. The finite-origin
+acceptance theorem audits to `[propext, Classical.choice, Quot.sound]` and the
+existing generated `native_decide` table reflection axioms. The finite join
+uses `[propext, Classical.choice, Quot.sound]`; the reverse and iff theorems
+inherit the contextual/pure/two-group table reflection axioms as well. No
+`sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` occurs. The offline Rust
+exporter `nix develop .#search -c cargo run --offline --release
+--manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example
+b10_mark_triples` passed again: 136 mark triples, 18,496 ordered transitions,
+zero independence violations, 27 contextual pairs with no accepting-to-
+rejecting crossing, and the 20-state all-accepting pure closure. Two existing
+Rust warnings remain in `src/symbolic.rs` (`n` at line 1779 and unused
+`frontier_side` at line 2479).
+
+Next, formalize the exact regularity transfer between `B` and its single-mark
+restriction using the established iff and finite product automaton. Then
+assess whether the restricted predecessor language is regular or has a
+Myhill–Nerode obstruction. Neither question is settled by this characterization
+or the bounded computations; no nonregularity claim is made.

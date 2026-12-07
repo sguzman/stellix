@@ -45,11 +45,40 @@ def b10OriginSet : Template → Finset ℕ
   | .hole i => {i}
   | .app l r => b10OriginSet l ∪ b10OriginSet r
 
+/-- Erase every origin outside a selected finite set, preserving the labels
+that remain so the restriction can be split recursively. -/
+def b10RestrictOrigins (keep : Finset ℕ) : Template → Template
+  | .s => .s
+  | .hole i => if i ∈ keep then .hole i else .s
+  | .app l r => .app (b10RestrictOrigins keep l) (b10RestrictOrigins keep r)
+
+theorem b10_restrict_origin_set (keep : Finset ℕ) (t : Template) :
+    b10OriginSet (b10RestrictOrigins keep t) = b10OriginSet t ∩ keep := by
+  induction t with
+  | s => simp [b10OriginSet, b10RestrictOrigins]
+  | hole i => by_cases hi : i ∈ keep <;> simp [b10OriginSet, b10RestrictOrigins, hi]
+  | app l r ihl ihr => simp [b10OriginSet, b10RestrictOrigins, ihl, ihr,
+      Finset.union_inter_distrib_right]
+
+theorem b10_project_restriction_eq (origin : ℕ) (keep : Finset ℕ)
+    (hin : origin ∈ keep) (t : Template) :
+    b10ProjectOrigin origin (b10RestrictOrigins keep t) =
+      b10ProjectOrigin origin t := by
+  induction t with
+  | s => rfl
+  | hole i =>
+      by_cases hi : i = origin
+      · subst i
+        simp [b10ProjectOrigin, b10RestrictOrigins, hin]
+      · by_cases hk : i ∈ keep <;>
+          simp [b10ProjectOrigin, b10RestrictOrigins, hi, hk]
+  | app l r ihl ihr => simp [b10ProjectOrigin, b10RestrictOrigins, ihl, ihr]
+
 theorem b10_hasOrigin_iff_mem_originSet (t : Template) (origin : ℕ) :
     b10HasOrigin t origin ↔ origin ∈ b10OriginSet t := by
   induction t with
   | s => simp [b10HasOrigin, b10OriginSet]
-  | hole i => simp [b10HasOrigin, b10OriginSet]
+  | hole i => simp [b10HasOrigin, b10OriginSet, eq_comm]
   | app l r ihl ihr => simp [b10HasOrigin, b10OriginSet, ihl, ihr]
 
 theorem b10_has_origin_preserved_backward {a b : Template}
@@ -427,6 +456,16 @@ theorem b10_marked_eval_eq_symbolicEval (keep : ℕ → Bool) (t : Template) :
   | app l r ihl ihr => simp [b10MarkedEval, b10ProjectOriginMap,
       symbolicEval, ihl, ihr]
 
+theorem b10_restrict_eval_eq_marked (keep : Finset ℕ) (t : Template) :
+    symbolicEval 0 1 gOp (b10RestrictOrigins keep t) =
+      b10MarkedEval (fun i => decide (i ∈ keep)) t := by
+  induction t with
+  | s => rfl
+  | hole i => by_cases hi : i ∈ keep <;> simp [b10RestrictOrigins,
+      b10MarkedEval, symbolicEval, hi]
+  | app l r ihl ihr => simp [b10RestrictOrigins, b10MarkedEval,
+      symbolicEval, ihl, ihr]
+
 def b10TwoGroupEval (groupA : ℕ → Bool) (t : Template) : B10GMarkTriple :=
   (b10MarkedEval (fun _ => true) t,
     b10MarkedEval groupA t,
@@ -475,6 +514,12 @@ theorem b10_project_origin_eq_origin_map (origin : ℕ) (t : Template) :
   | s => rfl
   | hole i => simp [b10ProjectOrigin, b10ProjectOriginMap]
   | app l r ihl ihr => simp [b10ProjectOrigin, b10ProjectOriginMap, ihl, ihr]
+
+theorem b10_origin_eval_eq_marked (origin : ℕ) (t : Template) :
+    symbolicEval 0 1 gOp (b10ProjectOrigin origin t) =
+      b10MarkedEval (fun i => decide (i = origin)) t := by
+  rw [b10_project_origin_eq_origin_map]
+  exact (b10_marked_eval_eq_symbolicEval (fun i => decide (i = origin)) t).symm
 
 theorem b10_g_origin_projection_closed (origin : ℕ) (t : Template)
     (h : gAccept (symbolicEval 0 1 gOp t)) :
@@ -545,6 +590,131 @@ theorem b10_g_pure_eval_accepting (t : Term) :
   rcases b10_g_pure_eval_in_table t with ⟨i, hi⟩
   rw [← hi]
   exact b10_g_pure_table_accepting i
+
+theorem b10_restrict_empty_eq_of_no_origins {t : Template}
+    (h : ∀ i, i ∈ b10OriginSet t → False) : b10RestrictOrigins ∅ t = t := by
+  induction t with
+  | s => rfl
+  | hole i => exact False.elim (h i (by simp [b10OriginSet]))
+  | app l r ihl ihr =>
+      have hl : ∀ i, i ∈ b10OriginSet l → False :=
+        fun i hi => h i (Finset.mem_union_left _ hi)
+      have hr : ∀ i, i ∈ b10OriginSet r → False :=
+        fun i hi => h i (Finset.mem_union_right _ hi)
+      simp [b10RestrictOrigins, ihl hl, ihr hr]
+
+theorem b10_marked_eval_empty_eq_erasure (t : Template) :
+    b10MarkedEval (fun _ => false) t =
+      symbolicEval 0 1 gOp (b10EraseHoles t) := by
+  induction t with
+  | s => rfl
+  | hole i => rfl
+  | app l r ihl ihr => simp [b10MarkedEval, b10EraseHoles,
+      symbolicEval, ihl, ihr]
+
+theorem b10_eval_erasure_eq_term_eval (t : Template) :
+    symbolicEval 0 1 gOp (b10EraseHoles t) =
+      eval 0 gOp (eraseTemplate t) := by
+  induction t with
+  | s => rfl
+  | hole i => rfl
+  | app l r ihl ihr => simp [b10EraseHoles, eraseTemplate,
+      symbolicEval, eval, ihl, ihr]
+
+theorem b10_complement_eval_eq_restriction (a : ℕ) (S : Finset ℕ)
+    (ha : a ∉ S) (t : Template) (hcover : b10OriginSet t ⊆ insert a S) :
+    symbolicEval 0 1 gOp (b10ProjectOriginMap (fun i => !decide (i = a)) t) =
+      symbolicEval 0 1 gOp (b10RestrictOrigins S t) := by
+  induction t with
+  | s => rfl
+  | hole i =>
+      have hmem : i ∈ insert a S := hcover (by simp [b10OriginSet])
+      by_cases hi : i = a
+      · subst i
+        simp [b10ProjectOriginMap, b10RestrictOrigins, symbolicEval, ha]
+      · have hiS : i ∈ S := by simpa [hi] using hmem
+        simp [b10ProjectOriginMap, b10RestrictOrigins, symbolicEval, hi, hiS]
+  | app l r ihl ihr =>
+      have hcoverL : b10OriginSet l ⊆ insert a S :=
+        fun i hi => hcover (Finset.mem_union_left _ hi)
+      have hcoverR : b10OriginSet r ⊆ insert a S :=
+        fun i hi => hcover (Finset.mem_union_right _ hi)
+      simp [b10ProjectOriginMap, b10RestrictOrigins, symbolicEval,
+        ihl hcoverL, ihr hcoverR]
+
+/-- G acceptance is determined by the singleton-origin projections. -/
+theorem b10_g_accept_from_all_origins (S : Finset ℕ) (t : Template)
+    (hcover : b10OriginSet t ⊆ S)
+    (hproj : ∀ i ∈ S,
+      gAccept (symbolicEval 0 1 gOp (b10ProjectOrigin i t))) :
+    gAccept (symbolicEval 0 1 gOp t) := by
+  induction S using Finset.induction_on generalizing t with
+  | empty =>
+      have hno : ∀ i, i ∈ b10OriginSet t → False := by
+        intro i hi
+        have : i ∈ (∅ : Finset ℕ) := hcover hi
+        simp at this
+      have hrestrict := b10_restrict_empty_eq_of_no_origins hno
+      have heval := b10_restrict_eval_eq_marked (∅ : Finset ℕ) t
+      rw [hrestrict] at heval
+      have hEval : symbolicEval 0 1 gOp t = eval 0 gOp (eraseTemplate t) := by
+        calc
+          symbolicEval 0 1 gOp t = b10MarkedEval (fun i => decide (i ∈ (∅ : Finset ℕ))) t := heval
+          _ = b10MarkedEval (fun _ => false) t := by simp
+          _ = symbolicEval 0 1 gOp (b10EraseHoles t) := b10_marked_eval_empty_eq_erasure t
+          _ = eval 0 gOp (eraseTemplate t) := b10_eval_erasure_eq_term_eval t
+      rw [hEval]
+      exact b10_g_pure_eval_accepting (eraseTemplate t)
+  | @insert a S ha ih =>
+      let rest := b10RestrictOrigins S t
+      have hrestCover : b10OriginSet rest ⊆ S := by
+        rw [b10_restrict_origin_set]
+        exact Finset.inter_subset_right
+      have hrestProj : ∀ i ∈ S,
+          gAccept (symbolicEval 0 1 gOp (b10ProjectOrigin i rest)) := by
+        intro i hi
+        rw [show b10ProjectOrigin i rest = b10ProjectOrigin i t from
+          b10_project_restriction_eq i S hi t]
+        exact hproj i (Finset.mem_insert_of_mem hi)
+      have hrest : gAccept (symbolicEval 0 1 gOp rest) := ih rest hrestCover hrestProj
+      have hsingle : gAccept (symbolicEval 0 1 gOp (b10ProjectOrigin a t)) :=
+        hproj a (Finset.mem_insert_self a S)
+      have hcomplement := b10_complement_eval_eq_restriction a S ha t hcover
+      have hfirst : gAccept (symbolicEval 0 1 gOp
+          (b10ProjectOriginMap (fun i => decide (i = a)) t)) := by
+        simpa [b10_project_origin_eq_origin_map] using hsingle
+      have hsecond : gAccept (symbolicEval 0 1 gOp
+          (b10ProjectOriginMap (fun i => !decide (i = a)) t)) := by
+        simpa [hcomplement] using hrest
+      have hsplit := b10_two_group_projection_independence
+        (fun i => decide (i = a)) t
+      have hall : gAccept (symbolicEval 0 1 gOp
+          (b10ProjectOriginMap (fun _ => true) t)) := hsplit.mpr ⟨hfirst, hsecond⟩
+      have heq : symbolicEval 0 1 gOp
+          (b10ProjectOriginMap (fun _ => true) t) =
+          symbolicEval 0 1 gOp t := by
+        rw [← b10_marked_eval_eq_symbolicEval (fun _ => true) t,
+          b10_all_marked_eval_eq]
+      rw [heq] at hall
+      exact hall
+
+/-- Any finite family of descendants of one source has a common descendant. -/
+theorem b10_finite_descendant_join (S : Finset ℕ) (t : Template)
+    (w : ℕ → Template) (h : ∀ i ∈ S, SymbolicSteps t (w i)) :
+    ∃ v, SymbolicSteps t v ∧ ∀ i ∈ S, SymbolicSteps (w i) v := by
+  induction S using Finset.induction_on generalizing t w with
+  | empty => exact ⟨t, SymbolicSteps.refl t, by simp⟩
+  | @insert a S ha ih =>
+      obtain ⟨v, htv, hjoin⟩ := ih t w (by
+        intro i hi
+        exact h i (Finset.mem_insert_of_mem hi))
+      obtain ⟨d, haw, hvd⟩ := symbolic_steps_confluent (h a (Finset.mem_insert_self a S)) htv
+      refine ⟨d, symbolic_steps_trans htv hvd, ?_⟩
+      intro i hi
+      rcases Finset.mem_insert.mp hi with hia | hiS
+      · subst i
+        exact haw
+      · exact symbolic_steps_trans (hjoin i hiS) hvd
 
 def b10GContextPairs : List (Fin 26 × Fin 26) := [
   (1, 1), (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
@@ -695,6 +865,72 @@ theorem b10_all_origin_predecessors_protected {t : Template}
   exact hprotected (b10ProjectOrigin origin u)
     (b10_project_origin_preserves_steps hsteps) hbad
 
+/-- Reverse W2-AA direction: witnesses for every present single origin lift,
+join by confluence, and their G endpoints combine by the finite-origin law. -/
+theorem b10_g_predecessor_from_all_origin_projections {t : Template}
+    (h : ∀ origin ∈ b10OriginSet t,
+      b10GPredecessor (b10ProjectOrigin origin t)) :
+    b10GPredecessor t := by
+  classical
+  let origins := b10OriginSet t
+  have hprotect : PermanentlyProtected t :=
+    b10_all_origin_predecessors_protected (fun origin hhas =>
+      h origin ((b10_hasOrigin_iff_mem_originSet t origin).mp hhas))
+  let endpoint (i : ℕ) : Template :=
+    if hi : i ∈ origins then
+      Classical.choose (h i hi)
+    else t
+  let lifted (i : ℕ) : Template :=
+    if hi : i ∈ origins then
+      Classical.choose (b10_projected_path_lifts_from_protected hprotect
+        (Classical.choose_spec (h i hi)).1)
+    else t
+  have hliftPaths : ∀ i ∈ origins, SymbolicSteps t (lifted i) := by
+    intro i hi
+    dsimp [lifted]
+    rw [dif_pos hi]
+    exact (Classical.choose_spec
+      (b10_projected_path_lifts_from_protected hprotect
+        (Classical.choose_spec (h i hi)).1)).1
+  obtain ⟨d, htd, hjoin⟩ := b10_finite_descendant_join origins t lifted hliftPaths
+  have hjoinedProjections : ∀ i ∈ origins,
+      gAccept (symbolicEval 0 1 gOp (b10ProjectOrigin i d)) := by
+    intro i hi
+    have hendpoint : gAccept (symbolicEval 0 1 gOp (endpoint i)) := by
+      dsimp [endpoint]
+      rw [dif_pos hi]
+      exact (Classical.choose_spec (h i hi)).2
+    have hliftProjection : b10ProjectOrigin i (lifted i) = endpoint i := by
+      dsimp [lifted, endpoint]
+      rw [dif_pos hi, dif_pos hi]
+      exact (Classical.choose_spec
+        (b10_projected_path_lifts_from_protected hprotect
+          (Classical.choose_spec (h i hi)).1)).2
+    have hacceptedLift : gAccept
+        (symbolicEval 0 1 gOp (b10ProjectOrigin i (lifted i))) := by
+      rw [hliftProjection]
+      exact hendpoint
+    exact b10_g_accept_steps (b10_project_origin_preserves_steps (hjoin i hi)) hacceptedLift
+  have hdOrigins : b10OriginSet d ⊆ origins := by
+    intro i hi
+    have hhasD : b10HasOrigin d i :=
+      (b10_hasOrigin_iff_mem_originSet d i).mpr hi
+    have hhasT := b10_has_origin_steps_preserved_backward htd hhasD
+    exact (b10_hasOrigin_iff_mem_originSet t i).mp hhasT
+  have hd : gAccept (symbolicEval 0 1 gOp d) :=
+    b10_g_accept_from_all_origins (b10OriginSet d) d Finset.Subset.rfl
+      (fun i hi => hjoinedProjections i (hdOrigins hi))
+  exact ⟨d, htd, hd⟩
+
+theorem b10_g_predecessor_iff_all_origin_projections {t : Template} :
+    b10GPredecessor t ↔
+      ∀ origin ∈ b10OriginSet t,
+        b10GPredecessor (b10ProjectOrigin origin t) := by
+  constructor
+  · intro h origin _
+    exact b10_g_predecessor_projects origin h
+  · exact b10_g_predecessor_from_all_origin_projections
+
 #print axioms b10_two_group_eval_invariant
 #print axioms b10_marked_eval_eq_symbolicEval
 #print axioms b10_two_group_eval_independence
@@ -719,6 +955,10 @@ theorem b10_all_origin_predecessors_protected {t : Template}
 #print axioms b10_g_accept_permanently_protected
 #print axioms b10_g_predecessor_permanently_protected
 #print axioms b10_all_origin_predecessors_protected
+#print axioms b10_g_accept_from_all_origins
+#print axioms b10_finite_descendant_join
+#print axioms b10_g_predecessor_from_all_origin_projections
+#print axioms b10_g_predecessor_iff_all_origin_projections
 
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
