@@ -471,3 +471,12 @@
 - The queued fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed after correcting the A0-to-B0 history block. `archiveActive_positive_seed_A0_to_B0_lo_exact` audits to `[propext, Quot.sound]`; no forbidden axioms were reported.
 - Final focused Rust replay passed with assertions for every counter state through +283 and the B0-to-A1 endpoints. B0 is count-zero at +68; +77 is an active-index-two non-mode intermediate; +81 has no active-prefix parse; A1 is the next count-two state at +85. The 17-step return after the 12-step countdown is still only a bounded trace.
 - Next formalize B0-to-A1 with arbitrary suffix and exact history, then establish both phase base cases before attempting indexed induction. The compiler-fragment and halting-reflection obligations remain open.
+
+
+## Two-phase base cycle — 2026-12-07
+
+- Generalized the six-step archived-seed counter unroll to every archived level `k`, retaining arbitrary caller suffixes: `archiveActive_archived_seed_counter_unroll_indexed_lo_exact`. Audit: `[propext, Quot.sound]`.
+- Proved the eight-step nested-seed unroll `archiveActive_tower3_archived_seed_counter_unroll_lo_exact`, then the 17-step zero-state B0→A1 return `archiveActive_zero_B0_to_A1_reentry_lo_exact`. The latter factors as seven zero-unfold steps, one S continuation, one frame activation, and the eight-step nested unroll. Both preserve the complete record list before arbitrary suffixes and audit to `[propext, Quot.sound]`.
+- Composed two six-step decrements with that return: `archiveActive_positive_seed_B0_to_A1_lo_exact`, exactly 29 steps. Composed this with the proved 25-step A0→B0 phase to obtain `archiveActive_positive_seed_A0_to_A1_lo_exact`, exactly 54 steps. Both audit to `[propext, Quot.sound]`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0 after these additions. The existing focused 300-step Rust replay had already asserted the corresponding B0 count-zero state at +68 and A1 at +85, including exact seed equality; the ten intervening LO redex parameter leaf counts were recorded in the B06 result dossier. Rust assertions remain bounded evidence.
+- This closes both exact base phases for the observed two-phase seed pattern. It does not prove the observed `25+2k` and `29+2k` indexed delays, seed recurrence, arbitrary program composition, recursive-call semantics, or halting reflection. Next derive a level/index-parameterized phase macro or identify the first structural obstruction to induction.

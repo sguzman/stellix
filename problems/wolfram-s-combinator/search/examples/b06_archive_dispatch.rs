@@ -238,6 +238,20 @@ fn root_contract(term: &Expr) -> Option<Expr> {
     ))
 }
 
+fn expr_at_address<'a>(mut term: &'a Expr, address: &str) -> &'a Expr {
+    for side in address.chars() {
+        let Expr::App(left, right) = term else {
+            panic!("invalid redex address {address}");
+        };
+        term = match side {
+            'L' => left,
+            'R' => right,
+            _ => panic!("invalid redex address {address}"),
+        };
+    }
+    term
+}
+
 fn lo_step(term: &Expr) -> Option<Expr> {
     if let Some(next) = root_contract(term) {
         return Some(next);
@@ -6099,6 +6113,15 @@ fn archive_conditional_update_probe() {
                     (index, modes, seed)
                 });
                 println!("archive_seed_handoff_B0_to_A1_trace\tstep={step}\treadback={readback:?}");
+            }
+            if name == "positive" && (75..85).contains(&step) {
+                let (_, address) = lo_step_with_address(&state)
+                    .expect("B0-to-A1 trace remains reducible before its endpoint");
+                let redex_argument_leaves: Vec<_> = spine_arguments(expr_at_address(&state, &address))
+                    .iter()
+                    .map(|arg| leaves(arg))
+                    .collect();
+                println!("archive_seed_handoff_B0_to_A1_step\tstep={step}\tredex={address}\tredex_arg_leaves={redex_argument_leaves:?}");
             }
             if name == "positive" && matches!(step, 31 | 37 | 43 | 56 | 77 | 81 | 85) {
                 let decoded = archive_active_prefix(&state, 8).map(|(index, payload)| {
