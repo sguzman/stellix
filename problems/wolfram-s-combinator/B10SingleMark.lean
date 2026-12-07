@@ -141,6 +141,93 @@ theorem b10_single_mark_product_state_finite {Q : Type} [Fintype Q]
     [DecidableEq Q] : Finite (Q × Finset Q) := by
   infer_instance
 
+/-! ## The two-origin law for the fixed G algebra
+
+The tuples below are the exact reachable product states for two independent
+hole groups: coordinate one retains both groups, and coordinates two and
+three retain one group each. The list is emitted in deterministic discovery
+order by `b10_mark_triples.rs`. Closure and acceptance are checked below in
+Lean, so the Rust run supplies the finite candidate set, not the proof.
+-/
+
+abbrev B10GMarkTriple := Fin 26 × Fin 26 × Fin 26
+
+def b10GMarkTriples : List B10GMarkTriple := [
+  (0, 0, 0), (1, 1, 0), (1, 0, 1), (2, 2, 2), (3, 3, 2), (4, 4, 2),
+  (3, 2, 3), (4, 2, 4), (3, 4, 3), (3, 3, 4), (5, 5, 5), (6, 6, 6),
+  (1, 1, 5), (3, 3, 6), (1, 5, 1), (3, 6, 3), (3, 3, 5), (3, 3, 1),
+  (3, 3, 3), (4, 4, 6), (1, 1, 1), (4, 4, 5), (3, 5, 3), (3, 1, 3),
+  (4, 6, 4), (4, 5, 4), (1, 4, 1), (1, 1, 4), (7, 7, 7), (3, 3, 7),
+  (3, 7, 3), (8, 8, 8), (3, 3, 8), (1, 1, 8), (3, 8, 3), (1, 8, 1),
+  (9, 9, 9), (10, 10, 10), (11, 11, 11), (1, 1, 10), (3, 3, 11),
+  (1, 10, 1), (3, 11, 3), (12, 12, 12), (3, 3, 12), (13, 13, 8),
+  (1, 1, 12), (3, 12, 3), (13, 8, 13), (1, 12, 1), (3, 13, 3), (3, 3, 13),
+  (14, 14, 14), (4, 4, 7), (3, 3, 9), (1, 1, 9), (3, 3, 14), (3, 3, 10),
+  (4, 7, 4), (3, 9, 3), (1, 9, 1), (3, 14, 3), (3, 10, 3), (4, 4, 11),
+  (4, 4, 12), (1, 1, 13), (1, 1, 14), (4, 4, 4), (4, 11, 4), (4, 12, 4),
+  (1, 13, 1), (1, 14, 1), (15, 15, 15), (16, 16, 16), (1, 1, 15),
+  (3, 3, 16), (1, 15, 1), (3, 16, 3), (17, 17, 17), (3, 3, 17),
+  (18, 18, 9), (1, 1, 17), (3, 17, 3), (18, 9, 18), (1, 17, 1),
+  (3, 18, 3), (3, 3, 18), (1, 18, 1), (1, 1, 18), (3, 3, 15), (3, 15, 3),
+  (4, 4, 16), (4, 16, 4), (19, 19, 19), (3, 3, 19), (3, 19, 3), (20, 20, 20),
+  (21, 21, 21), (1, 1, 20), (3, 3, 21), (1, 20, 1), (3, 21, 3),
+  (22, 22, 22), (3, 3, 22), (1, 1, 22), (3, 22, 3), (1, 22, 1),
+  (3, 3, 20), (3, 20, 3), (4, 4, 17), (4, 17, 4), (4, 4, 21), (4, 4, 22),
+  (13, 13, 13), (18, 18, 18), (4, 21, 4), (4, 22, 4), (23, 23, 23),
+  (3, 3, 23), (1, 1, 23), (3, 23, 3), (1, 23, 1), (24, 24, 24),
+  (3, 3, 24), (1, 1, 24), (3, 24, 3), (1, 24, 1), (18, 18, 14),
+  (18, 14, 18), (4, 4, 24), (4, 24, 4), (25, 25, 19), (25, 19, 25),
+  (3, 25, 3), (3, 3, 25), (25, 25, 25)
+]
+
+def b10GMarkAt (i : Fin 136) : B10GMarkTriple := b10GMarkTriples.getD i.val (0, 0, 0)
+
+def b10GMarkOp (x y : B10GMarkTriple) : B10GMarkTriple :=
+  (gOp x.1 y.1, gOp x.2.1 y.2.1, gOp x.2.2 y.2.2)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_mark_table_length : b10GMarkTriples.length = 136 := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_mark_table_closed (i j : Fin 136) :
+    ∃ k : Fin 136, b10GMarkAt k = b10GMarkOp (b10GMarkAt i) (b10GMarkAt j) := by
+  native_decide +revert
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem b10_g_mark_table_independent (i : Fin 136) :
+    gAccept (b10GMarkAt i).1 ↔
+      gAccept (b10GMarkAt i).2.1 ∧ gAccept (b10GMarkAt i).2.2 := by
+  native_decide +revert
+
+inductive B10TwoGroupState : B10GMarkTriple → Prop where
+  | s : B10TwoGroupState (0, 0, 0)
+  | first : B10TwoGroupState (1, 1, 0)
+  | second : B10TwoGroupState (1, 0, 1)
+  | app {l r : B10GMarkTriple} : B10TwoGroupState l →
+      B10TwoGroupState r → B10TwoGroupState (b10GMarkOp l r)
+
+theorem b10_two_group_states_in_table {q : B10GMarkTriple}
+    (h : B10TwoGroupState q) : ∃ i : Fin 136, b10GMarkAt i = q := by
+  induction h with
+  | s => exact ⟨0, by native_decide⟩
+  | first => exact ⟨1, by native_decide⟩
+  | second => exact ⟨2, by native_decide⟩
+  | app hl hr ihl ihr =>
+      rcases ihl with ⟨i, rfl⟩
+      rcases ihr with ⟨j, rfl⟩
+      rcases b10_g_mark_table_closed i j with ⟨k, hk⟩
+      exact ⟨k, hk⟩
+
+theorem b10_two_group_mark_independence {q : B10GMarkTriple}
+    (h : B10TwoGroupState q) :
+    gAccept q.1 ↔ gAccept q.2.1 ∧ gAccept q.2.2 := by
+  rcases b10_two_group_states_in_table h with ⟨i, rfl⟩
+  exact b10_g_mark_table_independent i
+
 #print axioms b10_erase_holes_eval
 #print axioms b10_project_origin_preserves_step
 #print axioms b10_project_origin_preserves_steps
@@ -148,5 +235,9 @@ theorem b10_single_mark_product_state_finite {Q : Type} [Fintype Q]
 #print axioms b10_single_mark_states_exact
 #print axioms b10_single_mark_acceptance_exact
 #print axioms b10_single_mark_product_state_finite
+#print axioms b10_g_mark_table_closed
+#print axioms b10_g_mark_table_independent
+#print axioms b10_two_group_states_in_table
+#print axioms b10_two_group_mark_independence
 
 end Lemora.PureS
