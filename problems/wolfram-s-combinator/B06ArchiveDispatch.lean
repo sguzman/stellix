@@ -19697,4 +19697,172 @@ theorem archiveCounterStackState_run_not_stackGrowth
 
 #print axioms archiveCounterStackState_run_not_stackGrowth
 
+/-- Input cases for a selector-controlled entry into the shared machine. The
+zero branch initializes the explicit zero-state orbit; every positive input
+`counter + 1` initializes working count `counter` and archived level
+`counter + 1`. -/
+inductive ArchiveCounterStackInput where
+  | zero
+  | positive (counter : Nat)
+  deriving DecidableEq, Repr
+
+def archiveCounterStackInputIndex : ArchiveCounterStackInput → Nat
+  | .zero => 0
+  | .positive counter => counter + 1
+
+def archiveCounterStackInputState : ArchiveCounterStackInput →
+    ArchiveCounterStackState
+  | .zero => ⟨.phaseA, 0, 0, [3]⟩
+  | .positive counter => ⟨.phaseA, counter, counter + 1, []⟩
+
+def archiveCounterStackInputHistory : ArchiveCounterStackInput → List Tpl
+  | .zero => archiveCounterStackZeroInvocationHistory
+  | .positive counter => [archiveInvokePositiveUpdateCallback counter 1]
+
+def archiveCounterStackInputEntryCost : ArchiveCounterStackInput → Nat
+  | .zero => 25
+  | .positive _ => 5
+
+/-- Zero and every positive selector value enter one common state grammar.
+The positive case initializes an arbitrary saved level in five contractions;
+the zero case takes the exact 25-step callback and normalization route. -/
+theorem archiveInvoke_counterStack_input_entry_lo_exact
+    (input : ArchiveCounterStackInput) (suffix : List Tpl) :
+    LOStepsExact (archiveCounterStackInputEntryCost input)
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInputIndex input)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInputState input)
+        (archiveCounterStackInputHistory input ++ suffix)) := by
+  cases input with
+  | zero =>
+      simpa [archiveCounterStackInputEntryCost,
+        archiveCounterStackInputIndex, archiveCounterStackInputState,
+        archiveCounterStackInputHistory,
+        archiveCounterStackInvocationState,
+        archiveCounterStackInvocationHistory] using
+        archiveInvoke_zero_counterStack_entry_lo_exact suffix
+  | positive counter =>
+      have h := archiveInvoke_positive_update_suffix_lo_exact counter 2 suffix
+      simpa [archiveCounterStackInputEntryCost,
+        archiveCounterStackInputIndex, archiveCounterStackInputState,
+        archiveCounterStackInputHistory, archiveCounterStackStateTerm,
+        archiveCounterStackStateSeed, archiveInvokePositiveUpdateCallback,
+        archiveInvokePositiveUpdatePayload, archivePayload, archiveActive,
+        archiveTowerStack, archiveSeed, archiveFrame, tower, B,
+        List.append_assoc, List.cons_append] using h
+
+/-- Every selector-initialized state may be followed by an arbitrary finite
+run of the common machine. The exact total is the branch-specific entry
+cost plus the state-run cost, with complete history and caller suffix intact.
+-/
+theorem archiveInvoke_counterStack_input_finite_run_lo_exact
+    (input : ArchiveCounterStackInput) (steps : Nat) (suffix : List Tpl) :
+    LOStepsExact
+      (archiveCounterStackInputEntryCost input +
+        archiveCounterStackStateRunCost
+          (archiveCounterStackInputState input) steps)
+      (applyLOArguments
+        (archiveInvoke (archiveCounterStackInputIndex input)
+          (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate
+          (archiveCounterStackInputState input) steps)
+        (archiveCounterStackStateRunHistory
+          (archiveCounterStackInputState input) steps ++
+            archiveCounterStackInputHistory input ++ suffix)) := by
+  have hentry := archiveInvoke_counterStack_input_entry_lo_exact input suffix
+  have hrun := archiveCounterStackState_finite_run_lo_exact steps
+    (archiveCounterStackInputState input) (by
+      intro level hmem
+      cases input <;> simp_all [archiveCounterStackInputState])
+    (archiveCounterStackInputHistory input ++ suffix)
+  have h := loStepsExact_trans hentry hrun
+  simpa [List.append_assoc] using h
+
+/-- Starting at an arbitrary working count `c` with archived level `d`, one
+complete A/B reset cycle takes `c+d+2` state transitions and returns to A at
+count `d`, preserving the saved level and pushing one stack layer. -/
+theorem archiveCounterStackState_reset_cycle_endpoint
+    (counter resetLevel : Nat) (levels : List Nat) :
+    archiveCounterStackStateIterate
+      ⟨.phaseA, counter, resetLevel, levels⟩ (counter + resetLevel + 2) =
+        ⟨.phaseA, resetLevel, resetLevel, 3 :: levels⟩ := by
+  have hA := archiveCounterStackState_countdown .phaseA counter
+    resetLevel levels
+  have hB := archiveCounterStackState_countdown .phaseB resetLevel
+    resetLevel levels
+  rw [show counter + resetLevel + 2 =
+    (counter + 1) + (resetLevel + 1) by omega]
+  rw [archiveCounterStackStateIterate_add]
+  have hAthenB :
+      archiveCounterStackStateIterate
+        ⟨.phaseA, counter, resetLevel, levels⟩ (counter + 1) =
+        ⟨.phaseB, resetLevel, resetLevel, levels⟩ := by
+    rw [archiveCounterStackStateIterate_succ, hA]
+    rfl
+  rw [hAthenB, archiveCounterStackStateIterate_succ, hB]
+  rfl
+
+/-- Term-level form of the parameterized reset cycle, with all transition
+histories and the arbitrary caller suffix preserved exactly. -/
+theorem archiveCounterStackState_reset_cycle_lo_exact
+    (counter resetLevel : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let initial : ArchiveCounterStackState :=
+      ⟨.phaseA, counter, resetLevel, levels⟩
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, resetLevel, resetLevel, 3 :: levels⟩
+    LOStepsExact
+      (archiveCounterStackStateRunCost initial (counter + resetLevel + 2))
+      (archiveCounterStackStateTerm initial suffix)
+      (archiveCounterStackStateTerm final
+        (archiveCounterStackStateRunHistory initial
+          (counter + resetLevel + 2) ++ suffix)) := by
+  dsimp only
+  have hrun := archiveCounterStackState_finite_run_lo_exact
+    (counter + resetLevel + 2)
+    ⟨.phaseA, counter, resetLevel, levels⟩ hpositive suffix
+  rw [archiveCounterStackState_reset_cycle_endpoint] at hrun
+  exact hrun
+
+/-- Every positive selector input `c+1` uses its archived successor level to
+perform one exact counter update `c → c+1`, while pushing the first stack
+layer. The callback and arbitrary caller suffix are retained. -/
+theorem archiveInvoke_positive_counterStack_increment_lo_exact
+    (counter : Nat) (suffix : List Tpl) :
+    let initial := archiveCounterStackInputState (.positive counter)
+    let final : ArchiveCounterStackState :=
+      ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+    LOStepsExact
+      (5 + archiveCounterStackStateRunCost initial (2 * counter + 3))
+      (applyLOArguments
+        (archiveInvoke (counter + 1) (archiveFrame 2)) suffix)
+      (archiveCounterStackStateTerm final
+        (archiveCounterStackStateRunHistory initial (2 * counter + 3) ++
+          [archiveInvokePositiveUpdateCallback counter 1] ++ suffix)) := by
+  dsimp only
+  have h := archiveInvoke_counterStack_input_finite_run_lo_exact
+    (.positive counter) (2 * counter + 3) suffix
+  simp only [archiveCounterStackInputState] at h
+  have hiter :
+      archiveCounterStackStateIterate
+        ⟨.phaseA, counter, counter + 1, []⟩ (2 * counter + 3) =
+          ⟨.phaseA, counter + 1, counter + 1, [3]⟩ := by
+    rw [show 2 * counter + 3 = counter + (counter + 1) + 2 by omega]
+    exact archiveCounterStackState_reset_cycle_endpoint counter
+      (counter + 1) []
+  rw [hiter] at h
+  simpa [archiveCounterStackInputEntryCost,
+    archiveCounterStackInputIndex, archiveCounterStackInputState,
+    archiveCounterStackInputHistory, List.append_assoc] using h
+
+#print axioms archiveInvoke_counterStack_input_entry_lo_exact
+#print axioms archiveInvoke_counterStack_input_finite_run_lo_exact
+#print axioms archiveCounterStackState_reset_cycle_endpoint
+#print axioms archiveCounterStackState_reset_cycle_lo_exact
+#print axioms archiveInvoke_positive_counterStack_increment_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

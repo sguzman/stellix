@@ -2363,3 +2363,21 @@ updated B06 paper compiled in the pinned `.#paper` shell with
 `-halt-on-error` and no LaTeX errors. Checkpoint
 `c2abe64f196f33f8b4c4032547bc1ce57ccb7a19` is pushed to
 `origin/research/frontier14-proof-resume` and confirmed by `git ls-remote`.
+
+### B06 follow-on — selector-qualified counter increment — 2026-12-07
+
+Generalized the invocation entry bridge: zero enters A `(0,0,[3])` in 25
+contractions and every positive selector `c+1` enters A `(c,c+1,[])` in
+five. The common finite-run theorem retains exact generated histories and
+caller suffixes. A reset cycle from A `(c,d,L)` returns to A `(d,d,3::L)`
+after `c+d+2` macro transitions, so the positive selector branch proves one
+controller-qualified `c -> c+1` cycle. The LO cost is left in the exact
+recursive run-cost form; no closed cost polynomial is claimed.
+
+Fresh pinned B06 Lean verification passed, with the new declaration audits
+recorded in `coordination/lanes/constructive.md`. The focused Rust invocation
+entry replay passed at zero and positive selectors 1–4, with two caller
+markers retained. This does not make the saved level writable or prove
+arbitrary repeated increments, general instruction composition, recursive
+calls, or halting reflection. Next seek a reusable selector/controller
+bridge or formalize a stronger obstruction.

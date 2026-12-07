@@ -735,3 +735,29 @@
   machine encodings (reset/count 0–3, stack `[3]` or `[1,2]`, A/B). No match;
   the trace reached 91,164 leaves below the 250,000 guard and retained its
   marker. This remains bounded negative evidence, not a no-return proof.
+
+## Selector-qualified counter increment — 2026-12-07
+
+- Added `ArchiveCounterStackInput` and generic exact invocation entry: zero
+  initializes A `(0,0,[3])` in 25 contractions; each positive selector `c+1`
+  initializes A `(c,c+1,[])` in five. Generic finite-run composition retains
+  the generated history and caller suffix.
+- `archiveCounterStackState_reset_cycle_endpoint` proves that A
+  `(counter=c, resetLevel=d, levels=L)` returns after `c+d+2` macro
+  transitions to A `(d,d,3::L)`. Thus the positive selector case provides a
+  proved one-cycle `c -> c+1` update. Exact LO cost remains expressed with
+  the recursive `archiveCounterStackStateRunCost` function.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. New entry
+  and cycle endpoint audits are `[propext, Quot.sound]`; composition/exact
+  cycle results use `[propext, Classical.choice, Quot.sound]`. No errors or
+  forbidden axioms in the fresh log.
+- Focused pinned Rust replay
+  `nix develop .#search -c cargo run --offline --release --locked
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-counter-stack-entry-only` passed for the
+  zero selector and positive selectors 1–4, preserving both caller markers.
+- This is selector-qualified initialization and one selected update. The
+  archived level remains fixed across later runs; arbitrary repeated
+  increments, writable archived levels, program composition, recursive-call
+  semantics, and halting reflection remain open. Next investigate a reusable
+  selector/controller bridge or a stronger formal obstruction.

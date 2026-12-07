@@ -5865,11 +5865,14 @@ fn archive_counter_stack_invocation_probe() {
     let suffix = vec![Expr::Var(91), Expr::Var(92)];
     let frame = archive_frame(2);
     let mut checked = 0usize;
-    for (selector, counter, reset_level, label) in
-        [(0usize, 0usize, 0usize, "zero"), (2, 2, 2, "positive")]
-    {
+    let mut cases = vec![(0usize, 0usize, 0usize, "zero")];
+    for counter in 0..=3 {
+        cases.push((counter + 1, counter, counter + 1, "positive"));
+    }
+    for (selector, counter, reset_level, label) in cases {
         let base = app(tower(reset_level + 1), app(Expr::S, frame.clone()));
-        let seed = archive_tower_stack(&[3], base);
+        let levels = if selector == 0 { vec![3usize] } else { Vec::new() };
+        let seed = archive_tower_stack(&levels, base);
         let expected_payload = archive_payload(counter, 2, seed);
         let mut state = apply(archive_invoke(selector, frame.clone()), suffix.clone());
         let mut found = None;
@@ -5887,7 +5890,9 @@ fn archive_counter_stack_invocation_probe() {
         }
         let offset = found.expect("invocation reaches the shared counter/stack grammar");
         if label == "positive" {
-            assert_eq!(offset, 49, "positive state entry follows its exact Lean macro");
+            assert_eq!(offset, 5, "positive state entry follows its exact Lean macro");
+        } else {
+            assert_eq!(offset, 25, "zero state entry follows its exact Lean macro");
         }
         for marker in [91, 92] {
             assert_eq!(occurrences(&state, marker), 1, "{label} state entry preserves marker");
@@ -5897,7 +5902,7 @@ fn archive_counter_stack_invocation_probe() {
         checked += 1;
         println!("archive_counter_stack_entry\tbranch={label}\tsteps={offset}\tmarkers=2");
     }
-    assert_eq!(checked, 2);
+    assert_eq!(checked, 5);
 }
 
 fn archive_stack_counter_bridge_probe() {

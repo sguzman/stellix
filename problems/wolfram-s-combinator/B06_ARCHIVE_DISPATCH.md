@@ -2284,3 +2284,33 @@ contractions against 64 counter-machine candidates: reset levels and counts
 candidate matched; the trace ended at 91,164 leaves below the 250,000-leaf
 guard with its marker retained. This narrows the tested normalization route
 but is not an unbounded no-return proof.
+
+## Selector-qualified counter increment — 2026-12-07
+
+`ArchiveCounterStackInput` packages both invocation branches in one state
+grammar. The zero selector enters A `(counter=0, resetLevel=0, levels=[3])`
+in 25 contractions. Every positive selector `c+1` enters A
+`(counter=c, resetLevel=c+1, levels=[])` in five contractions. The generic
+entry and arbitrary finite-run composition preserve the complete generated
+history and caller suffix. `archiveCounterStackState_reset_cycle_endpoint`
+shows that from A `(counter=c, resetLevel=d, levels=L)`, `c+d+2` macro
+transitions return to A `(counter=d, resetLevel=d, levels=3::L)`. Therefore
+positive selector `c+1` followed by its cycle gives a proved one-cycle
+`c -> c+1` update and pushes the first stack layer. Its exact contraction
+cost is retained as `5 + archiveCounterStackStateRunCost ...`; no closed
+arithmetic simplification of that recursive cost is claimed here.
+
+Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed. New entry and
+cycle-endpoint audits are `[propext, Quot.sound]`; finite-run and term-level
+cycle audits are `[propext, Classical.choice, Quot.sound]`. The focused Rust
+`--archive-counter-stack-entry-only` replay passed for zero and positive
+selectors 1 through 4: the zero entry took 25 contractions, each positive
+entry took 5, and both caller markers were retained. Existing Rust warnings
+are an unused `n` and dead `frontier_side` in `symbolic.rs`.
+
+This is controller-qualified initialization plus one selected update; the
+saved reset level stays fixed during subsequent runs. It does not establish
+arbitrary repeated increments, writable archived levels, general program
+composition, recursive-call semantics, or halting reflection. Continue by
+looking for a reusable selector/controller bridge or a stronger formal
+obstruction, while keeping the fixed-level boundary explicit.
