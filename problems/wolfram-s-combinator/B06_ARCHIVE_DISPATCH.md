@@ -1770,3 +1770,40 @@ contractions remain the outstanding bridge.
 At +7 the root is also headed by `S`, but overapplication blocks contraction
 there; the selected redex lies lower on the left spine. The probe records the
 root-redex check to keep the spine display distinct from the actual redex.
+
+## Exact zero-payload reset to the B-power family — 2026-12-07
+
+The previously open 13-step corridor from the +7 payload residual to the +20
+relay source is now factored into five zero-iterator contractions, one frame
+activation, and seven generic active-zero contractions. The theorem
+`archiveActive_zero_payload_stage7_to_stage20_lo_exact` preserves the full
+history prefix and arbitrary caller suffix. Composing it with the seven-step
+payload prefix and the 18-step frame relay/cycle yields
+`archiveActive_zero_payload_to_BPower_one_lo_exact`: exactly 38 contractions
+from `archiveActive 0 (archivePayload 0 0 frame0)` to
+`archiveActive 0 (B frame0)`, with 14 generated entries before the caller
+suffix. Its fresh Lean axiom audit is `[propext, Quot.sound]`; targeted
+`bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed without
+errors or forbidden axioms.
+
+The count-one decrement is now separately formalized as
+`archiveActive_zero_payload_decrement_lo_exact`, with exact cost 11 from
+`archivePayload 1 0 frame0` to `archivePayload 0 0 frame0`. Its four phases
+cost 5+2+3+1 and preserve the four-entry decrement history plus arbitrary
+caller suffix. Composing it with the 38-step reset gives
+`archiveActive_positive_payload_to_BPower_one_lo_exact`: exactly 49
+contractions from count one to active `B frame0`, retaining all 18 generated
+entries and the caller suffix. Both new results audit to `[propext,
+Quot.sound]`.
+
+The focused Rust reset replay passed again. It found the frame prefix at
+offset 22 and B-power depth 1 at offset 38 after the zero state, hence at
+total offset 49 from count one. It stopped below its 250,000-leaf guard
+(2,394 leaves) and retained the marker once.
+
+The reset joins the payload countdown to the indexed B-power increment
+family, producing a countdown-then-grow path. It still has no return from the
+B-power family to a payload counter and supplies no repeatable conditional
+update architecture, second writable register, or program composition. Next
+test whether an encoded branch/control field can select a different macro;
+otherwise retain this as a one-way construction.

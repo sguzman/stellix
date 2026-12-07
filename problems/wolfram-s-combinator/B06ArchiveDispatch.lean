@@ -14152,6 +14152,224 @@ theorem archiveActive_zero_payload_stage7_lo_exact
       List.cons_append, List.append_assoc] using hpositive
   simpa using loStepsExact_trans hzero' hpositive'
 
+/-- The same seven-contraction zero-iterator prefix for any active payload,
+not only archivePayload terms. -/
+theorem archiveActive_zero_stage7_lo_exact
+    (payload : Tpl) (suffix : List Tpl) :
+    let outerSeed := app (tower 1) payload
+    let tail := towerZeroIteratorTail payload outerSeed
+    let selected := app (app payload outerSeed) tail
+    LOStepsExact 7
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments
+        (app (app payload tail) (app (app (tower 0) payload) tail))
+        (selected :: suffix)) := by
+  dsimp only
+  let outerSeed := app (tower 1) payload
+  let tail := towerZeroIteratorTail payload outerSeed
+  let selected := app (app payload outerSeed) tail
+  have hzero := tower_zero_iterator_suffix_lo_exact payload outerSeed suffix
+  have hpositive := archiveTower_positive_iterator_suffix_lo_exact 0 payload
+    tail (selected :: suffix)
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments (archiveActive 0 payload) suffix)
+        (applyLOArguments (app (app outerSeed tail) selected) suffix) := by
+    simpa [archiveActive, applyLOArguments] using hzero
+  have hpositive' :
+      LOStepsExact 2
+        (applyLOArguments (app (app outerSeed tail) selected) suffix)
+        (applyLOArguments
+          (app (app payload tail) (app (app (tower 0) payload) tail))
+          (selected :: suffix)) := by
+    simpa [outerSeed, selected, applyLOArguments, applyLOArguments_append,
+      List.cons_append, List.append_assoc] using hpositive
+  simpa using loStepsExact_trans hzero' hpositive'
+
+#print axioms archiveActive_zero_stage7_lo_exact
+
+/-- Exact 13-contraction corridor from the archivePayload zero-prefix stage
+to the frame-headed relay source. It is the five-step iterator unfold inside
+the payload, one frame activation, and the generic seven-step active prefix
+on the resulting zero tail. All intermediate data and caller arguments are
+retained in order. -/
+theorem archiveActive_zero_payload_stage7_to_stage20_lo_exact
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := archivePayload 0 0 frame
+    let outerSeed := app (tower 1) payload
+    let outerTail := towerZeroIteratorTail payload outerSeed
+    let selected := app (app payload outerSeed) outerTail
+    let outerPredecessor := app (app (tower 0) payload) outerTail
+    let innerStep := app s frame
+    let innerTail := towerZeroIteratorTail innerStep frame
+    let innerEvent := app (app innerStep frame) innerTail
+    let relayValue := app B innerStep
+    let innerOuterSeed := app (tower 1) innerTail
+    let relayTail := towerZeroIteratorTail innerTail innerOuterSeed
+    let relaySelected := app (app innerTail innerOuterSeed) relayTail
+    let relayPredecessor := app (app (tower 0) innerTail) relayTail
+    LOStepsExact 13
+      (applyLOArguments
+        (app (app payload outerTail) outerPredecessor)
+        (selected :: suffix))
+      (applyLOArguments
+        (app (app (app s frame) relayValue) frame)
+        (relayTail :: relayPredecessor :: relaySelected :: innerEvent ::
+          outerTail :: outerPredecessor :: selected :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := archivePayload 0 0 frame
+  let outerSeed := app (tower 1) payload
+  let outerTail := towerZeroIteratorTail payload outerSeed
+  let selected := app (app payload outerSeed) outerTail
+  let outerPredecessor := app (app (tower 0) payload) outerTail
+  let innerStep := app s frame
+  let innerTail := towerZeroIteratorTail innerStep frame
+  let innerEvent := app (app innerStep frame) innerTail
+  let relayValue := app B innerStep
+  let innerOuterSeed := app (tower 1) innerTail
+  let relayTail := towerZeroIteratorTail innerTail innerOuterSeed
+  let relaySelected := app (app innerTail innerOuterSeed) relayTail
+  let relayPredecessor := app (app (tower 0) innerTail) relayTail
+  let innerSuffix := [outerTail, outerPredecessor, selected] ++ suffix
+  let relaySuffix := [relayTail, relayPredecessor, relaySelected,
+    innerEvent, outerTail, outerPredecessor, selected] ++ suffix
+  have hzero := tower_zero_iterator_suffix_lo_exact innerStep frame innerSuffix
+  have hframe := archiveFrame_activate_suffix_lo_exact 0 innerTail innerEvent
+    (outerTail :: outerPredecessor :: selected :: suffix)
+  have hstage := archiveActive_zero_stage7_lo_exact innerTail
+    (innerEvent :: outerTail :: outerPredecessor :: selected :: suffix)
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments
+          (app (app payload outerTail) outerPredecessor)
+          (selected :: suffix))
+        (applyLOArguments (app (app frame innerTail) innerEvent)
+          (outerTail :: outerPredecessor :: selected :: suffix)) := by
+    simpa [payload, frame, innerStep, innerTail, innerEvent, innerSuffix,
+      archivePayload, applyLOArguments, applyLOArguments_append,
+      List.cons_append, List.append_assoc] using hzero
+  have hframe' :
+      LOStepsExact 1
+        (applyLOArguments (app (app frame innerTail) innerEvent)
+          (outerTail :: outerPredecessor :: selected :: suffix))
+        (applyLOArguments (archiveActive 0 innerTail)
+          (innerEvent :: outerTail :: outerPredecessor :: selected :: suffix)) := by
+    simpa [frame, archiveFrame, archiveActive, applyLOArguments,
+      applyLOArguments_append, List.cons_append, List.append_assoc] using hframe
+  have hstage' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive 0 innerTail)
+          (innerEvent :: outerTail :: outerPredecessor :: selected :: suffix))
+        (applyLOArguments
+          (app (app innerTail relayTail) relayPredecessor)
+          (relaySelected :: innerEvent :: outerTail :: outerPredecessor ::
+            selected :: suffix)) := by
+    simpa [innerOuterSeed, relayTail, relaySelected, relayPredecessor,
+      archiveActive, applyLOArguments, applyLOArguments_append,
+      List.cons_append, List.append_assoc] using hstage
+  simpa [frame, payload, outerSeed, outerTail, selected, outerPredecessor,
+    innerStep, innerTail, innerEvent, relayValue, innerOuterSeed, relayTail,
+    relayPredecessor, relaySelected, relaySuffix, archivePayload, archiveFrame,
+    archiveActive, towerZeroIteratorTail, tower, A, B, applyLOArguments,
+    applyLOArguments_append, List.cons_append, List.append_assoc] using
+      loStepsExact_trans hzero' (loStepsExact_trans hframe' hstage')
+
+#print axioms archiveActive_zero_payload_stage7_to_stage20_lo_exact
+
+/-- Complete exact reset path from the zero-index archivePayload state to the
+first B-power state. The seven-step iterator prefix, 13-step payload corridor,
+and 18-step frame relay/cycle compose to 38 LO contractions with all history
+and an arbitrary caller suffix retained. -/
+theorem archiveActive_zero_payload_to_BPower_one_lo_exact
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let payload := archivePayload 0 0 frame
+    let outerSeed := app (tower 1) payload
+    let outerTail := towerZeroIteratorTail payload outerSeed
+    let selected := app (app payload outerSeed) outerTail
+    let outerPredecessor := app (app (tower 0) payload) outerTail
+    let innerStep := app s frame
+    let innerTail := towerZeroIteratorTail innerStep frame
+    let innerEvent := app (app innerStep frame) innerTail
+    let relayValue := app B innerStep
+    let innerOuterSeed := app (tower 1) innerTail
+    let relayTail := towerZeroIteratorTail innerTail innerOuterSeed
+    let relaySelected := app (app innerTail innerOuterSeed) relayTail
+    let relayPredecessor := app (app (tower 0) innerTail) relayTail
+    let firstSeed := app (tower 1) frame
+    let firstTail := towerZeroIteratorTail frame firstSeed
+    let firstEvent := app (app frame firstSeed) firstTail
+    let firstGenerated := app (app (tower 0) frame) firstTail
+    let secondTail := towerZeroIteratorTail firstTail (app (tower 1) firstTail)
+    let secondEvent := app (app firstTail (app (tower 1) firstTail)) secondTail
+    let secondGenerated := app (app (tower 0) firstTail) secondTail
+    LOStepsExact 38
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 (app B frame))
+        (firstSeed :: secondTail :: secondGenerated :: secondEvent ::
+          firstGenerated :: firstEvent :: app relayValue frame :: relayTail ::
+          relayPredecessor :: relaySelected :: innerEvent :: outerTail ::
+          outerPredecessor :: selected :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := archivePayload 0 0 frame
+  let outerSeed := app (tower 1) payload
+  let outerTail := towerZeroIteratorTail payload outerSeed
+  let selected := app (app payload outerSeed) outerTail
+  let outerPredecessor := app (app (tower 0) payload) outerTail
+  let innerStep := app s frame
+  let innerTail := towerZeroIteratorTail innerStep frame
+  let innerEvent := app (app innerStep frame) innerTail
+  let relayValue := app B innerStep
+  let innerOuterSeed := app (tower 1) innerTail
+  let relayTail := towerZeroIteratorTail innerTail innerOuterSeed
+  let relaySelected := app (app innerTail innerOuterSeed) relayTail
+  let relayPredecessor := app (app (tower 0) innerTail) relayTail
+  let firstSeed := app (tower 1) frame
+  let firstTail := towerZeroIteratorTail frame firstSeed
+  let firstEvent := app (app frame firstSeed) firstTail
+  let firstGenerated := app (app (tower 0) frame) firstTail
+  let secondSeed := app (tower 1) firstTail
+  let secondTail := towerZeroIteratorTail firstTail secondSeed
+  let secondEvent := app (app firstTail secondSeed) secondTail
+  let secondGenerated := app (app (tower 0) firstTail) secondTail
+  let relaySuffix := [relayTail, relayPredecessor, relaySelected, innerEvent,
+    outerTail, outerPredecessor, selected] ++ suffix
+  have hstage7 := archiveActive_zero_payload_stage7_lo_exact frame suffix
+  have hcorridor := archiveActive_zero_payload_stage7_to_stage20_lo_exact
+    suffix
+  have hrelay := archiveFrame_s_continuation_to_BPower_one_lo_exact
+    relayValue relaySuffix
+  have hcorridor' :
+      LOStepsExact 13
+        (applyLOArguments
+          (app (app payload outerTail) outerPredecessor)
+          (selected :: suffix))
+        (applyLOArguments
+          (app (app (app s frame) relayValue) frame) relaySuffix) := by
+    simpa [frame, payload, outerSeed, outerTail, selected, outerPredecessor,
+      innerStep, innerTail, innerEvent, relayValue, innerOuterSeed, relayTail,
+      relaySelected, relayPredecessor, relaySuffix, archivePayload,
+      archiveFrame, archiveActive, towerZeroIteratorTail, tower, A, B,
+      applyLOArguments, applyLOArguments_append, List.cons_append,
+      List.append_assoc] using hcorridor
+  have hrelay' :
+      LOStepsExact 18
+        (applyLOArguments
+          (app (app (app s frame) relayValue) frame) relaySuffix)
+        (applyLOArguments (archiveActive 0 (app B frame))
+          (firstSeed :: secondTail :: secondGenerated :: secondEvent ::
+            firstGenerated :: firstEvent :: app relayValue frame ::
+            relaySuffix)) := by
+    simpa [frame, firstSeed, firstTail, firstEvent, firstGenerated,
+      secondTail, secondEvent, secondGenerated, archiveActive,
+      applyLOArguments, List.append_assoc] using hrelay
+  exact loStepsExact_trans hstage7 (loStepsExact_trans hcorridor' hrelay')
+
+#print axioms archiveActive_zero_payload_to_BPower_one_lo_exact
+
 /-- The zero active-pair branch also decreases a positive payload counter.
 Its iterator creates an additional retained argument, so this boundary
 transition appends four data-bearing history entries. -/
@@ -14207,6 +14425,150 @@ theorem archiveActive_zero_payload_decrement_lo (k : Nat)
     predecessor, outerSeed, tail, outerPredecessor, selected, retained,
     archiveActive, applyLOArguments, List.append_assoc] using
     loSteps_trans hzero' (loSteps_trans hseed' (loSteps_trans hdispatch hresult))
+
+/-- Exact three-step form of the positive `S`-tower dispatch, with a caller
+suffix preserved throughout. -/
+theorem archiveTower_positive_s_dispatch_suffix_lo_exact (k : Nat)
+    (x y : Tpl) (suffix : List Tpl) :
+    LOStepsExact 3
+      (applyLOArguments
+        (app (app (tower (k + 1)) (app s x)) y) suffix)
+      (applyLOArguments
+        (app (app x (app (app (tower k) (app s x)) y))
+          (app y (app (app (tower k) (app s x)) y))) suffix) := by
+  let step := app s x
+  let predecessor := app (app (tower k) step) y
+  let middle := app (app (app s step) (app (tower k) step)) y
+  have hfirst :
+      LOStep
+        (app (app (tower (k + 1)) step) y)
+        middle := by
+    apply LOStep.left y
+    · exact appended_term_not_root_redex (by simp [spineArgs, tower, B])
+    · exact LOStep.root s (tower k) step
+  have hargs :
+      3 ≤ (spineArgs (app (app (tower (k + 1)) step) y)).length := by
+    simp [tower, B, spineArgs]
+  have hfirst' := loStep_lift_over_argument_suffix hfirst hargs suffix
+  have hfirstExact := LOStepsExact.next hfirst' (LOStepsExact.refl _)
+  have hsecond := s_continuation_push_suffix_lo_exact step
+    (app (tower k) step) y suffix
+  have hthird := s_continuation_push_suffix_lo_exact x y predecessor suffix
+  simpa [step, predecessor, middle, applyLOArguments, tower, B,
+    List.cons_append] using
+      loStepsExact_trans hfirstExact
+        (loStepsExact_trans hsecond hthird)
+
+#print axioms archiveTower_positive_s_dispatch_suffix_lo_exact
+
+/-- The count-one payload decrement is eleven exact selected contractions:
+five zero-iterator steps, two positive-iterator steps, three dispatcher
+steps, and one frame activation. All generated records and caller arguments
+are retained. -/
+theorem archiveActive_zero_payload_decrement_lo_exact (seed : Tpl)
+    (suffix : List Tpl) :
+    LOStepsExact 11
+      (applyLOArguments
+        (archiveActive 0 (archivePayload 1 0 seed)) suffix)
+      (applyLOArguments
+        (archiveActive 0 (archivePayload 0 0 seed))
+        (archiveZeroPayloadHistory 0 seed ++ suffix)) := by
+  let frame := archiveFrame 0
+  let current := archivePayload 1 0 seed
+  let predecessor := archivePayload 0 0 seed
+  let outerSeed := app (tower 1) current
+  let tail := towerZeroIteratorTail current outerSeed
+  let outerPredecessor := app (app (tower 0) current) tail
+  let selected := app (app current outerSeed) tail
+  let retained := [tail, outerPredecessor, selected] ++ suffix
+  have hzero := tower_zero_iterator_suffix_lo_exact current outerSeed suffix
+  have hseed := archiveTower_positive_iterator_suffix_lo_exact 0 current tail
+    (selected :: suffix)
+  have hdispatch := archiveTower_positive_s_dispatch_suffix_lo_exact 0
+    frame seed retained
+  have hactivate := archiveFrame_activate_suffix_lo_exact 0 predecessor
+    (app seed predecessor) retained
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments (archiveActive 0 current) suffix)
+        (applyLOArguments (app (app outerSeed tail) selected) suffix) := by
+    simpa [archiveActive, outerSeed, tail, selected, applyLOArguments] using hzero
+  have hseed' :
+      LOStepsExact 2
+        (applyLOArguments (app (app outerSeed tail) selected) suffix)
+        (applyLOArguments current
+          (tail :: outerPredecessor :: selected :: suffix)) := by
+    simpa [outerSeed, outerPredecessor, selected, applyLOArguments_append,
+      applyLOArguments, List.cons_append, List.append_assoc] using hseed
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments current retained)
+        (applyLOArguments
+          (app (app frame predecessor) (app seed predecessor)) retained) := by
+    simpa [archivePayload, frame, current, predecessor, retained,
+      applyLOArguments_append, applyLOArguments, List.cons_append,
+      List.append_assoc, tower, B] using hdispatch
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app frame predecessor) (app seed predecessor)) retained)
+        (applyLOArguments (archiveActive 0 predecessor)
+          (app seed predecessor :: retained)) := by
+    simpa [frame, applyLOArguments_append, applyLOArguments] using hactivate
+  simpa [archivePayload, archiveZeroPayloadHistory, frame, current,
+    predecessor, outerSeed, tail, outerPredecessor, selected, retained,
+    archiveActive, applyLOArguments, List.append_assoc] using
+      loStepsExact_trans hzero'
+        (loStepsExact_trans hseed'
+          (loStepsExact_trans hdispatch' hactivate'))
+
+#print axioms archiveActive_zero_payload_decrement_lo_exact
+
+/-- A count-one payload reaches the first B-power state in exactly 49 selected
+contractions: the eleven-step decrement followed by the 38-step reset. -/
+theorem archiveActive_positive_payload_to_BPower_one_lo_exact
+    (suffix : List Tpl) :
+    let frame := archiveFrame 0
+    let firstSeed := app (tower 1) frame
+    let firstTail := towerZeroIteratorTail frame firstSeed
+    let firstEvent := app (app frame firstSeed) firstTail
+    let firstGenerated := app (app (tower 0) frame) firstTail
+    let innerStep := app s frame
+    let innerTail := towerZeroIteratorTail innerStep frame
+    let innerEvent := app (app innerStep frame) innerTail
+    let relayValue := app B innerStep
+    let innerOuterSeed := app (tower 1) innerTail
+    let relayTail := towerZeroIteratorTail innerTail innerOuterSeed
+    let relaySelected := app (app innerTail innerOuterSeed) relayTail
+    let relayPredecessor := app (app (tower 0) innerTail) relayTail
+    let payload := archivePayload 1 0 frame
+    let zeroHistory := archiveZeroPayloadHistory 0 frame
+    let outerSeed := app (tower 1) (archivePayload 0 0 frame)
+    let outerTail := towerZeroIteratorTail (archivePayload 0 0 frame) outerSeed
+    let selected := app (app (archivePayload 0 0 frame) outerSeed) outerTail
+    let outerPredecessor := app (app (tower 0) (archivePayload 0 0 frame)) outerTail
+    let secondTail := towerZeroIteratorTail firstTail (app (tower 1) firstTail)
+    let secondEvent := app (app firstTail (app (tower 1) firstTail)) secondTail
+    let secondGenerated := app (app (tower 0) firstTail) secondTail
+    LOStepsExact 49
+      (applyLOArguments (archiveActive 0 payload) suffix)
+      (applyLOArguments (archiveActive 0 (app B frame))
+        (firstSeed :: secondTail :: secondGenerated :: secondEvent ::
+          firstGenerated :: firstEvent :: app relayValue frame :: relayTail ::
+          relayPredecessor :: relaySelected :: innerEvent :: outerTail ::
+          outerPredecessor :: selected :: zeroHistory ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 0
+  let payload := archivePayload 1 0 frame
+  let zeroHistory := archiveZeroPayloadHistory 0 frame
+  have hdecrement := archiveActive_zero_payload_decrement_lo_exact frame suffix
+  have hreset := archiveActive_zero_payload_to_BPower_one_lo_exact
+    (zeroHistory ++ suffix)
+  simpa [frame, payload, zeroHistory, archiveActive, archivePayload,
+    archiveZeroPayloadHistory, applyLOArguments, List.append_assoc] using
+      loStepsExact_trans hdecrement hreset
+
+#print axioms archiveActive_positive_payload_to_BPower_one_lo_exact
 
 /-- The retained zero tower dispatches to its archived successor seed. -/
 theorem archiveInvoke_zero_lo (x : Tpl) :

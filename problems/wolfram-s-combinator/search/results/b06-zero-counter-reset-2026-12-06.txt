@@ -70,7 +70,22 @@ exit 0. New syntactic separation lemmas for stack mode vs payload-counter mode
 and mixed-mode states vs the zero-index B-power family audit to
 `[propext, Quot.sound]`. No forbidden axiom or compiler escape was reported.
 
-Next proof target: expose and compose the exact 22 contractions from
-`archiveActive 0 (archivePayload 0 0 frame0)` to active `frame0`, retaining
-the complete history and arbitrary caller suffix. Until then, treat the
-countdown-to-B-power route as a concrete bounded lead only.
+The stage7-to-stage20 gap is now closed by
+`archiveActive_zero_payload_stage7_to_stage20_lo_exact`, and the full exact
+38-step reset from `archiveActive 0 (archivePayload 0 0 frame0)` to active
+`B frame0` is proved by `archiveActive_zero_payload_to_BPower_one_lo_exact`.
+It preserves 14 generated history entries and arbitrary caller suffix. The
+fresh targeted Lean check passed with audit `[propext, Quot.sound]`. The Rust
+replay remains independent bounded corroboration, not the proof.
+
+The remaining architecture question is whether the B-power increment orbit
+can return to payload-counter mode or select a different macro from an
+encoded control field. Until such a bridge is proved, this is a one-way
+countdown-then-grow path rather than a repeatable conditional update.
+
+The count-one decrement is also now exact: `archiveActive_zero_payload_decrement_lo_exact`
+proves eleven contractions with the four-entry decrement history and caller
+suffix preserved. Its composition with the 38-step reset is
+`archiveActive_positive_payload_to_BPower_one_lo_exact`, an exact 49-step
+path from count one to active `B frame0`, preserving 18 generated entries.
+Both the fresh Lean audit and the focused Rust replay passed.

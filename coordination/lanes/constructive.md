@@ -201,3 +201,36 @@
   and the nonempty redex address; do not treat spine arguments as a root
   redex certificate. Next derive the corridor through saturated-prefix
   decompositions.
+
+## Exact zero-payload reset composition — 2026-12-07
+
+- Resumed the same worktree and branch; new session permissions allowed the
+  pinned Lean check and focused Rust replay. No new worktree was created.
+- Factored the stage7-to-stage20 corridor as five zero-iterator contractions,
+  one frame activation, and seven generic active-zero contractions. The exact
+  13-step theorem preserves all generated history and the caller suffix.
+- Composed the 7-step payload prefix, 13-step corridor, and 18-step relay /
+  two-round frame cycle. `archiveActive_zero_payload_to_BPower_one_lo_exact`
+  proves the exact 38-step path from the zero payload state to active
+  `B frame0`, preserving 14 generated entries and any caller suffix. Fresh
+  targeted Lean check exited 0. The new generic stage7, corridor, and reset
+  audit to `[propext, Quot.sound]`; no errors, `sorryAx`, `Lean.ofReduceBool`,
+  or `trustCompiler` occurred in the B06 check log.
+- Replayed
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-zero-counter-reset-only`. It found active
+  frame at +22 and active B-power depth 1 at +38 after zero; from count one,
+  total offset is 49 including the 11-step decrement. Replay stayed below the
+  250,000-leaf guard (2,394 leaves) and retained its marker once. This is
+  bounded corroboration.
+- Added `archiveActive_zero_payload_decrement_lo_exact`, proving the count-one
+  decrement in exactly 11 steps as 5+2+3+1 with the four-entry decrement
+  history and arbitrary suffix preserved. Composed it with the reset theorem
+  in `archiveActive_positive_payload_to_BPower_one_lo_exact`, an exact
+  49-step path to active `B frame0` preserving 18 generated entries and the
+  caller suffix. Both audit to `[propext, Quot.sound]` in the fresh Lean run.
+- The countdown now feeds a proved B-power increment orbit, but no return to
+  payload-counter mode or repeatable conditional update is established. Next
+  investigate whether an encoded branch field can select a different macro;
+  preserve the current one-way limitation if no such bridge is found.
