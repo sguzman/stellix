@@ -16504,6 +16504,83 @@ theorem archiveInvoke_positive_next_counter_lo_exact (n : Nat)
 
 #print axioms archiveInvoke_positive_next_counter_lo_exact
 
+/-- The positive invocation/update branch enters the indexed two-phase orbit
+after its proved 49-step handoff. Any number of exact seed cycles then follow,
+with invocation, branch, phase histories and caller suffix retained in order.
+-/
+theorem archiveInvoke_positive_seed_two_phase_orbit_lo_exact
+    (rounds : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let base := archiveSeed 2 frame
+    let finalSeed := archiveTowerStack
+      (archiveTowerStackIterLevels 2 [3] rounds) base
+    let handoffPrefix := archiveActivePayloadZeroCallPrefix 1 base ++
+      archivePositivePayloadHistory 1 0 base ++
+      [archiveInvokePositiveUpdateCallback 1 1]
+    let initialHistory := archiveInvokePositiveSeedResetHistory 1 ++
+      archiveInvokePositiveSeedCounterHistory 1 ++ handoffPrefix
+    LOStepsExact (2 * rounds ^ 2 + 52 * rounds + 49)
+      (applyLOArguments (archiveInvoke 2 frame) suffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload 2 2 finalSeed))
+        (archiveTowerStackTwoPhaseRunHistory rounds [3] ++
+          initialHistory ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let base := archiveSeed 2 frame
+  let finalSeed := archiveTowerStack
+    (archiveTowerStackIterLevels 2 [3] rounds) base
+  let handoffPrefix := archiveActivePayloadZeroCallPrefix 1 base ++
+    archivePositivePayloadHistory 1 0 base ++
+    [archiveInvokePositiveUpdateCallback 1 1]
+  let initialHistory := archiveInvokePositiveSeedResetHistory 1 ++
+    archiveInvokePositiveSeedCounterHistory 1 ++ handoffPrefix
+  have hEntry := archiveInvoke_positive_next_counter_lo_exact 1 suffix
+  have hOrbit := archiveActive_positive_seed_two_phase_orbit_lo_exact rounds
+    (initialHistory ++ suffix)
+  have hEntry' :
+      LOStepsExact 49
+        (applyLOArguments (archiveInvoke 2 frame) suffix)
+        (applyLOArguments
+          (archiveActive 2
+            (archivePayload 2 2 (archiveTowerStack [3] base)))
+          (initialHistory ++ suffix)) := by
+    simpa [frame, base, handoffPrefix, initialHistory,
+      archiveInvokePositiveSeedResetHistory,
+      archiveInvokePositiveSeedCounterHistory,
+      archiveActivePayloadZeroCallPrefix,
+      archivePositivePayloadHistory, archiveInvokePositiveUpdateCallback,
+      archivePayload, archiveActive, archiveFrame, archiveSeed,
+      archiveTowerStack, towerZeroIteratorTail, tower, B,
+      List.append_assoc, List.cons_append] using hEntry
+  have hOrbit' :
+      LOStepsExact (2 * rounds ^ 2 + 52 * rounds)
+        (applyLOArguments
+          (archiveActive 2
+            (archivePayload 2 2 (archiveTowerStack [3] base)))
+          (initialHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 (archivePayload 2 2 finalSeed))
+          (archiveTowerStackTwoPhaseRunHistory rounds [3] ++
+            initialHistory ++ suffix)) := by
+    simpa [frame, base, finalSeed, initialHistory, archivePayload,
+      archiveActive, archiveFrame, archiveSeed, archiveTowerStack,
+      archiveTowerStackIterLevels, archiveTowerStackTwoPhaseRunHistory,
+      tower, B, List.append_assoc] using hOrbit
+  have htotal := loStepsExact_trans hEntry' hOrbit'
+  have hcount : 49 + (2 * rounds ^ 2 + 52 * rounds) =
+      2 * rounds ^ 2 + 52 * rounds + 49 := by omega
+  rw [hcount] at htotal
+  simpa [frame, base, finalSeed, handoffPrefix, initialHistory,
+    archiveTowerStackTwoPhaseRunHistory, archivePayload, archiveActive,
+    archiveFrame, archiveSeed, archiveTowerStack, archiveTowerStackIterLevels,
+    archiveInvokePositiveSeedResetHistory,
+    archiveInvokePositiveSeedCounterHistory,
+    archiveActivePayloadZeroCallPrefix, archivePositivePayloadHistory,
+    archiveInvokePositiveUpdateCallback, towerZeroIteratorTail, tower, B,
+    List.append_assoc, List.cons_append, Nat.reduceAdd] using htotal
+
+#print axioms archiveInvoke_positive_seed_two_phase_orbit_lo_exact
+
 /-- The zero selector starts directly at a zero payload counter and hands
 control to its callback seed. Its two selected data arguments and any caller
 suffix survive that same seed-call residual. -/
