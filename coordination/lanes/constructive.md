@@ -160,3 +160,16 @@
   stack growth to a fresh counter state or a precise obstruction. Rustfmt's
   whole-file check still reports pre-existing formatting differences; new
   code has no formatting diff. Evidence dossier updated at the path above.
+
+## Zero-index reset corridor localization — 2026-12-07
+
+- Replayed the reset probe with exact LO redex addresses. The first seven
+  contractions after the proved zero-payload decrement split as the known
+  five-step zero iterator and two-step positive iterator. The remaining
+  15-step corridor reaches the active `frame0` prefix at total offset +22;
+  all redexes are on the left spine. Its path-depth sequence is recorded in
+  `search/results/b06-zero-counter-reset-2026-12-06.txt`.
+- This is diagnostic evidence, not a Lean proof. Next characterize the +7
+  residual syntactically and factor its exact 15-step path into reusable
+  left-spine lemmas with arbitrary suffixes. The B-power state at +38 remains
+  a bounded continuation lead.

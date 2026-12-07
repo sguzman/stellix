@@ -5805,12 +5805,17 @@ fn archive_zero_counter_reset_probe() {
     let mut checked_steps = 0usize;
     let mut stopped_by_leaf_cap = false;
     for offset in 1..=500 {
-        state = lo_step(&state).expect("zero-index counter tail remains reducible");
+        let (next, address) = lo_step_with_address(&state)
+            .expect("zero-index counter tail remains reducible");
+        if offset <= 22 {
+            println!("archive_zero_counter_redex\toffset={offset}\taddress={address}");
+        }
+        state = next;
         checked_steps = offset;
         if has_active_prefix_with_marker(&state, &archive_active(0, frame.clone()), &marker) {
             first_archive_frame = Some(offset);
         }
-        if [5usize, 7, 10, 15, 20, 22].contains(&offset) {
+        if [7usize, 22].contains(&offset) {
             let labels = [
                 ("frame0", &frame),
                 ("zero_payload", &expected_zero),

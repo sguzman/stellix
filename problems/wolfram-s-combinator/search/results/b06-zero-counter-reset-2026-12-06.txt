@@ -22,6 +22,12 @@ offsets match a possible composition with the existing 16-step
 `archiveActive_zero_archiveFrame_two_rounds_lo`, but the 22-step reset bridge
 from the zero payload to active `frame0` has not yet been proved in Lean.
 
+The 22 post-decrement redex addresses are all left-spine paths. The first
+seven (lengths 6,6,5,6,5,7,6) correspond to the five-step zero iterator and
+two-step positive iterator. The remaining 15 redex path lengths are
+9,9,8,9,8,9,10,10,9,10,9,11,10,12,13. This isolates the unproved corridor
+from the +7 residual to the active `frame0` prefix at +22.
+
 The focused mixed-control replay also passed: 27 six-step positive decrements,
 three 21-step count-one zero branches, and three five-step stack-growth
 macros, retaining two passive suffix markers. Fresh
