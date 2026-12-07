@@ -1921,3 +1921,22 @@ arguments plus both caller markers. This is composition with passive register
 retention: the follow-on does not inspect the callback data, so a shared
 conditional instruction grammar, recursion, and halting reflection remain
 open.
+
+## Branch-selected seed handoff — 2026-12-07
+
+The branch endpoints also admit a common seed-call residual. From the
+positive index-two branch, the unit payload counter decrements once and then
+hands control to its stored seed. From the zero branch, the zero payload
+unfolds directly to its selected seed. Theorems
+`archiveInvoke_positive_seed_handoff_suffix_lo` and
+`archiveInvoke_zero_seed_handoff_suffix_lo` state these paths for every outer
+frame index and arbitrary caller suffix. Their audits are
+`[propext, Classical.choice, Quot.sound]`.
+
+The focused Rust replay at `frame2` matched the complete seed-call endpoints
+after 18 contractions from the positive input and 17 from zero, preserving
+both caller markers and all branch callback entries. These are branch-selected
+finite handoffs; the seeds differ, and the result does not call a shared
+program state or prove recursion. The next obligation is to see whether these
+residuals can normalize to one active instruction grammar without losing the
+selected seed or pending callback.

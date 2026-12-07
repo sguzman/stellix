@@ -354,3 +354,20 @@
   data; it does not yet interpret them or provide a return edge. Next seek a
   common macro whose route depends on a retained callback field and maps the
   two branch outputs into a shared instruction grammar.
+- Added generic same-frame seed-call composition theorems
+  `archiveInvoke_positive_seed_handoff_suffix_lo` and
+  `archiveInvoke_zero_seed_handoff_suffix_lo`. At the shared `frame2` sample,
+  the positive index-two branch initializes a unit payload counter, decrements
+  it, then hands off to its stored seed; the zero branch hands off directly
+  to its zero-selected seed. Both retain branch callback data and arbitrary
+  caller suffixes. The B06 Lean audit passes; each theorem audits to
+  `[propext, Classical.choice, Quot.sound]`.
+- The focused Rust replay reaches the exact seed-call endpoint after 18
+  contractions from the positive input and 17 from the zero input. Both
+  endpoints preserve two caller markers. These are indexed seed handoffs,
+  not recursive calls to a fixed program: their selected seeds differ, and no
+  return to a shared instruction state has been established.
+- Next test whether the seed-call residuals can be normalized into the same
+  active state grammar while preserving the selected seed and pending
+  callback; if they cannot, retain the exact branch-specific handoff formulas
+  as the strongest current control result.

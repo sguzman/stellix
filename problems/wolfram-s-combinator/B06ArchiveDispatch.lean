@@ -15124,6 +15124,73 @@ theorem archiveInvoke_zero_common_followup_suffix_lo (n : Nat)
       archiveInvokeZeroUpdatePayload, archiveInvokeZeroUpdateTail,
       archiveInvokeZeroUpdateCallback, archiveInvokeZeroUpdateCopy] using hfollow)
 
+/-- The seed-call residual reached when a positive active counter is at zero.
+Its pending frame callback is the second application argument. -/
+def archiveActivePayloadZeroCall (m : Nat) (seed : Tpl) : Tpl :=
+  let step := app s (archiveFrame (m + 1))
+  let tail := towerZeroIteratorTail step seed
+  app (app seed tail) (app (app step seed) tail)
+
+/-- Two history entries emitted by the outer positive active iterator before
+the zero counter hands control to its stored seed. -/
+def archiveActivePayloadZeroCallPrefix (m : Nat) (seed : Tpl) : List Tpl :=
+  let payload := archivePayload 0 (m + 1) seed
+  let outerSeed := app (tower (m + 2)) payload
+  let outerPredecessor := app (app (tower m) payload) outerSeed
+  [outerSeed, outerPredecessor]
+
+/-- A positive selector at level two initializes a unit payload counter and
+its seed. The counter decrements to zero, then hands control to that seed;
+the branch callback and arbitrary suffix remain in history. -/
+theorem archiveInvoke_positive_seed_handoff_suffix_lo (n : Nat)
+    (suffix : List Tpl) :
+    let seed := archiveSeed 2 (archiveFrame (n + 1))
+    LOSteps
+      (applyLOArguments (archiveInvoke 2 (archiveFrame (n + 1))) suffix)
+      (applyLOArguments (archiveActivePayloadZeroCall n seed)
+        (archiveActivePayloadZeroCallPrefix n seed ++
+          archivePositivePayloadHistory n 0 seed ++
+          archiveInvokePositiveUpdateCallback 1 n :: suffix)) := by
+  dsimp only
+  let seed := archiveSeed 2 (archiveFrame (n + 1))
+  have hbranch := archiveInvoke_positive_update_suffix_lo 1 (n + 1) suffix
+  have hhandoff := archiveActive_positive_payload_decrement_to_zero_handoff_lo
+    n seed (archiveInvokePositiveUpdateCallback 1 n :: suffix)
+  exact loSteps_trans
+    (by simpa [archiveInvokePositiveUpdatePayload, archivePayload, seed]
+      using hbranch)
+    (by simpa [archiveActivePayloadZeroCall,
+      archiveActivePayloadZeroCallPrefix, archivePayload, seed,
+      archiveInvokePositiveUpdatePayload, archiveInvokePositiveUpdateCallback,
+      List.append_assoc] using hhandoff)
+
+/-- The zero selector starts directly at a zero payload counter and hands
+control to its callback seed. Its two selected data arguments and any caller
+suffix survive that same seed-call residual. -/
+theorem archiveInvoke_zero_seed_handoff_suffix_lo (n : Nat)
+    (suffix : List Tpl) :
+    let seed := archiveInvokeZeroUpdateTail n
+    LOSteps
+      (applyLOArguments (archiveInvoke 0 (archiveFrame (n + 1))) suffix)
+      (applyLOArguments (archiveActivePayloadZeroCall n seed)
+        (archiveActivePayloadZeroCallPrefix n seed ++
+          archiveInvokeZeroUpdateCallback n ::
+            archiveInvokeZeroUpdateCopy n :: suffix)) := by
+  dsimp only
+  let seed := archiveInvokeZeroUpdateTail n
+  have hbranch := archiveInvoke_zero_update_suffix_lo (n + 1) suffix
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo n (n + 1)
+    seed (archiveInvokeZeroUpdateCallback n ::
+      archiveInvokeZeroUpdateCopy n :: suffix)
+  exact loSteps_trans
+    (by simpa [archiveInvokeZeroUpdatePayload, archiveInvokeZeroUpdateTail,
+      archivePayload, seed] using hbranch)
+    (by simpa [archiveActivePayloadZeroCall,
+      archiveActivePayloadZeroCallPrefix, archivePayload,
+      archiveInvokeZeroUpdateTail, archiveInvokeZeroUpdatePayload,
+      archiveInvokeZeroUpdateCallback,
+      archiveInvokeZeroUpdateCopy, seed, List.append_assoc] using hunfold)
+
 /-- The first selected residual distinguishes zero from positive by its head:
 positive exposes the supplied marker, zero exposes a closed tower head. -/
 theorem archiveInvoke_head_signal (k : Nat) :
@@ -15336,6 +15403,8 @@ theorem terminalSnapshot_spineArgs_succ (i : Nat) (a x y q cell : Tpl)
 #print axioms archiveInvoke_update_branches_distinct
 #print axioms archiveInvoke_positive_common_followup_suffix_lo
 #print axioms archiveInvoke_zero_common_followup_suffix_lo
+#print axioms archiveInvoke_positive_seed_handoff_suffix_lo
+#print axioms archiveInvoke_zero_seed_handoff_suffix_lo
 #print axioms archiveInvoke_head_signal
 #print axioms archiveInvoke_retains_marker
 #print axioms archivePositive_residual_spineArgs

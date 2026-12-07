@@ -5859,7 +5859,7 @@ fn archive_conditional_update_probe() {
         ],
     );
     let zero_actual = reduce_exactly(
-        apply(archive_invoke(0, continuation), suffix.clone()),
+        apply(archive_invoke(0, continuation.clone()), suffix.clone()),
         10,
     );
     assert_eq!(zero_actual, zero_expected);
@@ -5890,8 +5890,94 @@ fn archive_conditional_update_probe() {
         assert_eq!(occurrences(&zero_actual, marker), 1);
         assert_eq!(occurrences(&positive_actual, marker), 1);
     }
+
+    let positive_seed = app(tower(3), app(Expr::S, continuation.clone()));
+    let positive_one = archive_payload(1, next, positive_seed.clone());
+    let positive_call_callback = app(positive_seed.clone(), positive_one);
+    let positive_zero = archive_payload(0, next, positive_seed.clone());
+    let positive_outer_seed = app(tower(next + 1), positive_zero.clone());
+    let positive_outer_predecessor = app(
+        app(tower(next - 1), positive_zero.clone()),
+        positive_outer_seed.clone(),
+    );
+    let positive_step = app(Expr::S, continuation.clone());
+    let positive_tail = app(
+        app(positive_step.clone(), app(b(), positive_step.clone())),
+        positive_seed.clone(),
+    );
+    let positive_handoff_call = app(
+        app(positive_seed.clone(), positive_tail.clone()),
+        app(app(positive_step.clone(), positive_seed), positive_tail),
+    );
+    let mut positive_handoff_history = vec![positive_outer_seed, positive_outer_predecessor];
+    positive_handoff_history.extend(archive_positive_payload_history(
+        next - 1,
+        0,
+        &app(tower(3), app(Expr::S, continuation.clone())),
+    ));
+    positive_handoff_history.extend([
+        positive_call_callback,
+        suffix[0].clone(),
+        suffix[1].clone(),
+    ]);
+    let positive_handoff_expected = apply(positive_handoff_call, positive_handoff_history);
+    let mut positive_handoff_actual = apply(
+        archive_invoke(2, continuation.clone()),
+        suffix.clone(),
+    );
+    let mut positive_handoff_steps = 0;
+    while positive_handoff_actual != positive_handoff_expected && positive_handoff_steps < 128 {
+        positive_handoff_actual = lo_step(&positive_handoff_actual)
+            .expect("positive branch remains reducible before the seed handoff");
+        positive_handoff_steps += 1;
+    }
+    assert_eq!(positive_handoff_actual, positive_handoff_expected);
+
+    let zero_step = app(Expr::S, continuation.clone());
+    let zero_seed = apply(
+        zero_step.clone(),
+        [app(b(), zero_step.clone()), app(tower(1), zero_step.clone())],
+    );
+    let zero_seed_callback = app(zero_seed.clone(), zero_payload.clone());
+    let zero_seed_copy = app(
+        app(zero_step.clone(), app(tower(1), zero_step.clone())),
+        zero_seed.clone(),
+    );
+    let zero_handoff_tail = app(
+        app(zero_step.clone(), app(b(), zero_step.clone())),
+        zero_seed.clone(),
+    );
+    let zero_handoff_call = app(
+        app(zero_seed.clone(), zero_handoff_tail.clone()),
+        app(app(zero_step.clone(), zero_seed), zero_handoff_tail),
+    );
+    let zero_outer_seed = app(tower(next + 1), zero_payload.clone());
+    let zero_outer_predecessor = app(
+        app(tower(next - 1), zero_payload.clone()),
+        zero_outer_seed.clone(),
+    );
+    let zero_handoff_expected = apply(
+        zero_handoff_call,
+        [
+            zero_outer_seed,
+            zero_outer_predecessor,
+            zero_seed_callback,
+            zero_seed_copy,
+            suffix[0].clone(),
+            suffix[1].clone(),
+        ],
+    );
+    let mut zero_handoff_actual =
+        apply(archive_invoke(0, continuation.clone()), suffix.clone());
+    let mut zero_handoff_steps = 0;
+    while zero_handoff_actual != zero_handoff_expected && zero_handoff_steps < 128 {
+        zero_handoff_actual = lo_step(&zero_handoff_actual)
+            .expect("zero branch remains reducible before the seed handoff");
+        zero_handoff_steps += 1;
+    }
+    assert_eq!(zero_handoff_actual, zero_handoff_expected);
     println!(
-        "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tcommon_followup_steps=2\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
+        "archive_conditional_update\tpositive_steps=5\tzero_steps=10\tcommon_followup_steps=2\tpositive_seed_handoff_steps={positive_handoff_steps}\tzero_seed_handoff_steps={zero_handoff_steps}\tpositive_suffix=2\tzero_suffix=2\tpositive_retained=1\tzero_retained=2\tcommon_continuation=frame2"
     );
 }
 
