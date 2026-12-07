@@ -252,3 +252,26 @@ negative side but gives no infinite distinguishability result. The next
 research step is to find a computable one-hole family with regular contexts
 that separates infinitely many B states, or a finite recognizer that settles
 the one-hole classification.
+
+## Exact finite predecessor stages on the one-hole alphabet
+
+The new offline replay `search/examples/b10_one_mark_preimages.rs` starts from
+the fixed 26-state G algebra with one inert-hole state, computes exact
+reflexive predecessor algebras, and minimizes each completed stage. Command:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages
+```
+
+Observed exact minima are 26 states for G₀, 57 for G₁, and 166 for G₂. The
+unminimized G₁ and G₂ summary counts are 1,379 and 5,756, respectively. The
+exact contextual backward-crossing counts are five at G₁ and five at G₂;
+therefore G₂ is strictly contained in G₃, witnessed by a rejecting-to-accepting
+context pair, even though G₃ itself did not finish materializing at the
+20,000-summary cap. This is a precise incomplete computation, not a negative
+verdict. Two pre-existing Rust warnings remain (`n` at `symbolic.rs:1779` and
+unused `frontier_side` at `symbolic.rs:2479`). The stage growth does not prove
+that the union B is nonregular; regular languages can be increasing unions
+whose stages never stabilize.
