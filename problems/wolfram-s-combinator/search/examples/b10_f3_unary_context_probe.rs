@@ -336,6 +336,45 @@ fn main() {
                 g2.algebra.accept[q].then_some(q)
             })
             .collect();
+        let mut concrete_product_targets: Vec<_> = successors(&unresolved_term)
+            .into_iter()
+            .map(|u| f3g2.eval(&u).expect("successor evaluates in F3xG2"))
+            .collect();
+        concrete_product_targets.sort_unstable();
+        concrete_product_targets.dedup();
+        let summarized_product_targets: Vec<_> = f3g2
+            .one_step_states(&unresolved_term)
+            .expect("exact product one-step summary")
+            .into_iter()
+            .enumerate()
+            .filter_map(|(q, present)| present.then_some(q))
+            .collect();
+        assert_eq!(concrete_product_targets, summarized_product_targets);
+        let concrete_product_target_components: Vec<_> = concrete_product_targets
+            .iter()
+            .map(|&q| (q, f3g2_components[q], f3g2.algebra.accept[q]))
+            .collect();
+        let first_reducts = successors(&unresolved_term);
+        let mut depth_two_terms = HashSet::new();
+        let mut depth_two_states = HashSet::new();
+        let mut depth_two_g2_accepting = HashSet::new();
+        for first in &first_reducts {
+            for second in successors(first) {
+                let gq = g2.eval(&second).expect("two-step reduct evaluates in G2");
+                let pq = f3g2
+                    .eval(&second)
+                    .expect("two-step reduct evaluates in F3xG2");
+                depth_two_terms.insert(second);
+                depth_two_states.insert(pq);
+                if g2.algebra.accept[gq] {
+                    depth_two_g2_accepting.insert(gq);
+                }
+            }
+        }
+        let depth_two_components: Vec<_> = depth_two_states
+            .iter()
+            .map(|&q| (q, f3g2_components[q], f3g2.algebra.accept[q]))
+            .collect();
         let mut unresolved_context_count = 0;
         let mut bounded_context_g3_witnesses = Vec::new();
         for context in &contexts {
@@ -348,6 +387,70 @@ fn main() {
                     bounded_context_g3_witnesses.push((context.clone(), q));
                     break;
                 }
+            }
+        }
+        if n == 2 {
+            println!(
+                "n=2 shortest_unresolved_term={unresolved_term:?} concrete_product_one_step_targets={concrete_product_target_components:?}"
+            );
+            println!(
+                "n=2 shortest_unresolved_first_reducts={} distinct_two_step_terms={} two_step_product_states={depth_two_components:?} two_step_G2_accepting={depth_two_g2_accepting:?}",
+                first_reducts.len(),
+                depth_two_terms.len()
+            );
+            let head_certificates: Vec<_> = first_reducts
+                .iter()
+                .map(|term| shield.head_predecessor(term, 64, 100_000))
+                .collect();
+            println!("n=2 first_reduct_head_certificates={head_certificates:?}");
+            let mut frontier = HashSet::from([unresolved_term.clone()]);
+            for depth in 0..=32 {
+                let mut pending = HashSet::new();
+                let mut g2_witness = None;
+                let mut protected = 0;
+                let mut normal_forms = 0;
+                let mut frontier_components = HashSet::new();
+                for term in &frontier {
+                    let gq = g2.eval(term).expect("BFS term evaluates in G2");
+                    if g2.algebra.accept[gq] {
+                        g2_witness = Some(term.clone());
+                        break;
+                    }
+                    let pq = f3g2.eval(term).expect("BFS term evaluates in F3xG2");
+                    frontier_components.insert(f3g2_components[pq]);
+                    if f3g2.algebra.accept[pq] {
+                        protected += 1;
+                        continue;
+                    }
+                    let next = successors(term);
+                    if next.is_empty() {
+                        normal_forms += 1;
+                    } else {
+                        pending.extend(next);
+                    }
+                }
+                println!(
+                    "n=2 unresolved_witness_BFS_depth={depth} frontier={} components={frontier_components:?} protected={protected} normal_forms={normal_forms} unresolved_successors={}",
+                    frontier.len(),
+                    pending.len()
+                );
+                if let Some(witness) = g2_witness {
+                    println!("n=2 unresolved_witness_reaches_G2_at_depth={depth} witness={witness:?}");
+                    break;
+                }
+                assert_eq!(frontier_components, HashSet::from([(3, 3)]));
+                assert_eq!(protected, 0);
+                assert_eq!(normal_forms, 0);
+                assert_eq!(frontier.len(), 1 + depth * (depth + 1) / 2);
+                if pending.is_empty() {
+                    println!("n=2 unresolved_witness_all_branches_closed_safe_at_depth={depth}");
+                    break;
+                }
+                if pending.len() > 50_000 {
+                    println!("n=2 unresolved_witness_BFS_cap_hit={}", pending.len());
+                    break;
+                }
+                frontier = pending;
             }
         }
         assert_eq!(unresolved_context_count, 3538);

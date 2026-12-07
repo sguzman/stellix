@@ -306,13 +306,13 @@ context reaching either state is permanently protected and outside B. The
 single unresolved state `(3,3)` has a shortest context `((S S) S) [·]`.
 
 The exact G₂ contextual step relation has accepting successors from source
-state 3 (states 59, 70, 98, 134, 135), and the product relation likewise has
-abstract G₃ target pairs from `(3,3)`. These existential abstract pairs do
-not show that any target is realized by a context of `S^n(F3)`. Directly
-enumerating all 3,538 contexts with at most seven added S leaves that reach
-`(3,3)` found no one-step G₂ target for any `n=1..12`. This finite search does
-not exclude larger contexts or deeper entry into G; B classification remains
-open.
+state 3 (states 59, 70, 98, 134, 135), and the product relation has abstract
+G₃ target pairs from `(3,3)`. For the shortest unresolved context
+`((S S) S) [·]` at n=2, direct replay realizes a one-step return to product
+component `(3,3)`, but no one-step G₂ target. Directly enumerating all 3,538
+contexts with at most seven added S leaves that reach `(3,3)` found no
+one-step G₂ target for any `n=1..12`. This finite search does not exclude
+larger contexts or deeper entry into G; B classification remains open.
 
 ### Exact one-step context-summary frontier
 
@@ -339,16 +339,31 @@ the proposed safety-invariant argument: unresolved reducts can return to the
 same unresolved product component. It does not exhibit a path into G or prove
 that any source belongs to B.
 
+For the shortest unresolved context at n=2, the concrete successor check
+realizes the `(3,3)` return: both one-step reducts and all four distinct
+two-step terms have that product component. A breadth-first replay of all
+rewrite positions through depth 32 checks the frontier sizes
+`1 + d(d+1)/2` at each depth `d`; the 529 terms at depth 32 all still have
+component `(3,3)`. No G₂-accepting term, protected product state, or normal form
+appeared through that depth. The existing head-protection checker returned
+`Unknown` for both first reducts at a 64-step/100,000-leaf budget. These are
+bounded checks and do not establish arbitrary-depth exclusion or membership
+in B.
+
 Thus every pure context of `S^n(F3)` is excluded from G₃: the exact G₂ context
 closure rejects its source and has no one-step G₂ target, uniformly for
 n≥1. The known G₀/G₁/G₂ and new G₃ exclusions still do not classify
-membership in the unbounded union B. Next enrich the finite summary to track
-the summaries of reducts recursively, or find a different inductive invariant
-that separates all actual reducts from `(3,3)`; keep the distinction between
-an abstract self-return and a realizable path into G explicit. Replay command:
+membership in the unbounded union B. Next derive a recursive grammar or
+inductive invariant for the persistent reduction frontier at `(3,3)`, and
+check whether it eventually reaches G₂ or admits a proof that it never does.
+Keep the distinction between a repeated unresolved state and a path into G
+explicit. Replay commands:
 
 ```sh
 nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
   --example b10_f3_context_step_frontier
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_f3_unary_context_probe
 ```
