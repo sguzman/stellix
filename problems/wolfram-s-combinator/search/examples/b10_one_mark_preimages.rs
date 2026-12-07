@@ -108,12 +108,30 @@ fn in_g11(g2: &SymbolicAlgebra, t: &Template) -> bool {
 }
 
 fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
+    in_stage_from_g2_cached(g2, t, extra_steps, &mut HashMap::new())
+}
+
+fn in_stage_from_g2_cached(
+    g2: &SymbolicAlgebra,
+    t: &Template,
+    extra_steps: usize,
+    memo: &mut HashMap<(Template, usize), bool>,
+) -> bool {
+    let key = (t.clone(), extra_steps);
+    if let Some(&answer) = memo.get(&key) {
+        return answer;
+    }
     let state = g2.eval(t).expect("term evaluates in G2");
-    g2.algebra.accept[state]
+    let answer = g2.algebra.accept[state]
         || (extra_steps > 0
             && successors(t)
                 .iter()
-                .any(|u| in_stage_from_g2(g2, u, extra_steps - 1)))
+                .any(|u| in_stage_from_g2_cached(g2, u, extra_steps - 1, memo)));
+    // Bound the optional cache; an uncached query is still evaluated exactly.
+    if memo.len() < 100_000 {
+        memo.insert(key, answer);
+    }
+    answer
 }
 
 fn pure_terms(leaves: usize) -> Vec<Template> {
@@ -744,6 +762,47 @@ fn main() {
                     println!(
                         "one_hole_G12_not_G11_witness_count={}",
                         exact_g12_witnesses.len()
+                    );
+                    let tiny_contexts: HashSet<_> = (1..=2)
+                        .flat_map(bounded_contexts)
+                        .collect();
+                    let mut contextual_g11_targets = exact_g11_witnesses.clone();
+                    let mut stage_memo = HashMap::new();
+                    for g11_term in &exact_g11_witnesses {
+                        for context in &tiny_contexts {
+                            let contextual = plug(context, g11_term);
+                            if in_stage_from_g2_cached(&current, &contextual, 9, &mut stage_memo) {
+                                contextual_g11_targets.insert(contextual);
+                            }
+                        }
+                    }
+                    let mut contextual_g12_witnesses = HashSet::new();
+                    for g11_term in &contextual_g11_targets {
+                        for predecessor in one_step_predecessors(g11_term) {
+                            assert!(is_one_step(&predecessor, g11_term));
+                            if in_stage_from_g2_cached(&current, &predecessor, 9, &mut stage_memo) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 12)
+                                .expect("contextual G11 predecessor reaches G0 within twelve steps");
+                            assert_eq!(path.len() - 1, 12);
+                            contextual_g12_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &contextual_g12_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 12)
+                            .expect("contextual G12 witness reaches G0 within twelve steps");
+                        println!(
+                            "contextual_one_hole_G12_not_G11_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G11_context_targets_with_1_to_2_S_leaves={} contextual_G12_not_G11_witness_count={} memo_entries={}",
+                        contextual_g11_targets.len(),
+                        contextual_g12_witnesses.len(),
+                        stage_memo.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);

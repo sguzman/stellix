@@ -86,11 +86,16 @@ gives no global stabilization or regularity conclusion.
 The same exact direct inverse-expansion check then found two one-hole
 `G₁₁`-but-not-`G₁₀` witnesses, each with a shortest eleven-step path to G₀.
 Direct inverse expansion of those two G₁₁ terms found no G₁₂ witness. This
-does not imply `G₁₂ = G₁₁`: the context-based G₁₂ follow-up was stopped after
-more than ten minutes in the exact depth-nine membership filter and produced
-no result. The next step is to add sharing/memoization to that finite-stage
-filter and retry a bounded context screen; the interrupted run is not a
-negative result.
+does not imply `G₁₂ = G₁₁`. An initial context-based follow-up using contexts
+with up to three added S leaves was stopped after more than ten minutes in
+the exact depth-nine membership filter and produced no result. We then added
+a memoized exact stage checker with a 100,000-entry cache bound and retried
+contexts with one or two added S leaves. Ten distinct contextual targets
+passed the G₁₁ check; inverse expansion produced two one-hole G₁₂-but-not-G₁₁
+witnesses, each with a shortest twelve-step path to G₀. The run used 49,877
+memo entries and completed offline. The failed larger-context attempt remains
+an incomplete computation, not a negative result. Next increase the context
+bound with the memoized checker and continue toward G₁₃.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
