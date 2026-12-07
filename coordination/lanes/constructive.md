@@ -730,3 +730,8 @@
   A separate normalization/state grammar could still bridge them. Next test
   for such a bridge through a proved active representation; do not claim a
   global no-return result from this endpoint separation.
+- Focused Rust screen `--archive-stack-counter-bridge-only` scanned 600 LO
+  steps from the target-1, `[3]` stack-growth state against 64 candidate
+  machine encodings (reset/count 0–3, stack `[3]` or `[1,2]`, A/B). No match;
+  the trace reached 91,164 leaves below the 250,000 guard and retained its
+  marker. This remains bounded negative evidence, not a no-return proof.

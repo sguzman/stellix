@@ -2276,3 +2276,11 @@ branch and this counter machine at their encoded endpoints. It does not rule
 out a different normalization macro or another state grammar. Next seek a
 formal bridge through a distinct active representation; if no candidate
 survives, the direct-join route is precisely parked.
+
+The bounded intermediate-state screen used the only matching active label
+(target `1`, hence active index `2`) and stack `[3]`. It scanned 600 strict-LO
+contractions against 64 counter-machine candidates: reset levels and counts
+0–3, stack shapes `[3]` and `[1,2]`, and both A/B phases. No intermediate
+candidate matched; the trace ended at 91,164 leaves below the 250,000-leaf
+guard with its marker retained. This narrows the tested normalization route
+but is not an unbounded no-return proof.

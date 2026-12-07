@@ -20,6 +20,12 @@ endpoint with its complete history. Fresh Lean audit is `[propext,
 Quot.sound]`. This parks only the direct endpoint join between these two
 grammars, not a bridge through another normalized state representation.
 
+The focused `--archive-stack-counter-bridge-only` Rust trace checked 600
+strict-LO steps from target 1 / stack `[3]` against 64 counter-machine
+candidates (reset and count 0–3, stacks `[3]` and `[1,2]`, A/B phases). No
+match appeared; 91,164 leaves stayed below the 250,000 guard and the marker
+remained. This only narrows the sampled intermediate route.
+
 ### B06 invocation branches enter the common state machine — 2026-12-07 UTC
 
 Formalized exact zero-branch dispatch/update costs (9 and 10 contractions)

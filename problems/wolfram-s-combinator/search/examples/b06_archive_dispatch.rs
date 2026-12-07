@@ -5900,6 +5900,66 @@ fn archive_counter_stack_invocation_probe() {
     assert_eq!(checked, 2);
 }
 
+fn archive_stack_counter_bridge_probe() {
+    let marker = Expr::Var(94);
+    let suffix = vec![marker.clone()];
+    let frame = archive_frame(2);
+    let stack_levels = vec![3usize];
+    let mut candidates = Vec::new();
+    for reset_level in 0..=3 {
+        let base = app(tower(reset_level + 1), app(Expr::S, frame.clone()));
+        let step = app(Expr::S, frame.clone());
+        for levels in [vec![3usize], vec![1usize, 2]] {
+            let seed = archive_tower_stack(&levels, base.clone());
+            let b_seed = archive_zero_iterator_tail(&step, &seed);
+            for counter in 0..=3 {
+                for (phase, phase_seed) in [("A", seed.clone()), ("B", b_seed.clone())] {
+                    candidates.push((
+                        format!("reset={reset_level},levels={levels:?},counter={counter},phase={phase}"),
+                        archive_active(2, archive_payload(counter, 2, phase_seed)),
+                    ));
+                }
+            }
+        }
+    }
+
+    let start = apply(
+        archive_active(2, archive_tower_stack(&stack_levels, frame)),
+        suffix,
+    );
+    let mut state = start;
+    let mut hit = None;
+    let mut scanned = 0usize;
+    let mut leaf_cap_hit = false;
+    let cap = 600usize;
+    for offset in 0..=cap {
+        if spine_arguments(&state).last().copied() == Some(&marker) {
+            if let Some((label, _)) = candidates
+                .iter()
+                .find(|(_, candidate)| has_active_prefix_with_marker(&state, candidate, &marker))
+            {
+                hit = Some((offset, label.clone()));
+                break;
+            }
+        }
+        if offset == cap {
+            break;
+        }
+        state = lo_step(&state).expect("target stack-growth term remains reducible");
+        scanned += 1;
+        assert_eq!(occurrences(&state, 94), 1, "bridge scan retained marker");
+        if leaves(&state) >= 250_000 {
+            leaf_cap_hit = true;
+            break;
+        }
+    }
+    if let Some((offset, label)) = hit {
+        println!("archive_stack_counter_bridge_hit\tsteps={offset}\t{label}\tcandidates={}", candidates.len());
+    } else {
+        println!("archive_stack_counter_bridge_no_hit\tsteps_scanned={scanned}\tcandidates={}	leaf_cap_hit={leaf_cap_hit}	leaves={}	marker=retained", candidates.len(), leaves(&state));
+    }
+}
+
 fn archive_mixed_control_probe() {
     let marker = Expr::Var(93);
     let mut positive_decrements = 0usize;
@@ -10282,6 +10342,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-entry-only") {
         archive_counter_stack_invocation_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-stack-counter-bridge-only") {
+        archive_stack_counter_bridge_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-conditional-update-only") {
