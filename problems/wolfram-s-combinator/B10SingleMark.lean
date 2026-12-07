@@ -40,6 +40,18 @@ def b10HasOrigin : Template → ℕ → Prop
   | .hole i, origin => i = origin
   | .app l r, origin => b10HasOrigin l origin ∨ b10HasOrigin r origin
 
+def b10OriginSet : Template → Finset ℕ
+  | .s => ∅
+  | .hole i => {i}
+  | .app l r => b10OriginSet l ∪ b10OriginSet r
+
+theorem b10_hasOrigin_iff_mem_originSet (t : Template) (origin : ℕ) :
+    b10HasOrigin t origin ↔ origin ∈ b10OriginSet t := by
+  induction t with
+  | s => simp [b10HasOrigin, b10OriginSet]
+  | hole i => simp [b10HasOrigin, b10OriginSet]
+  | app l r ihl ihr => simp [b10HasOrigin, b10OriginSet, ihl, ihr]
+
 theorem b10_has_origin_preserved_backward {a b : Template}
     (h : SymbolicStep a b) {origin : ℕ} :
     b10HasOrigin b origin → b10HasOrigin a origin := by
