@@ -2485,3 +2485,13 @@ zero-containing costs `20+2*firstZeroIndex`; the two caller arguments remained
 in place. Maximum endpoint size was 1,947 leaves. The other targets' zero-layer
 cases remain bounded misses from the earlier 800-step screen. Next inspect
 those target-specific residuals for another active controller representation.
+
+### B06 follow-on — delayed other-target zero-layer screen — 2026-12-07
+
+The extended Rust screen checked five zero-containing tails at targets 0, 2,
+and 3 against active stack candidates over levels 0..4 and length at most
+three. It found no parsed active stack endpoint in 15 cases through 2,000
+contractions. Fourteen reached the step cap; target 3 with tail `[0,3]` hit
+the 250,000-leaf guard at step 1,958 (250,008 leaves). All branches retained
+the marker. This is bounded negative evidence, not a no-return result. Next
+seek a principled alternative intermediate-state grammar or controller path.

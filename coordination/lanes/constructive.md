@@ -925,3 +925,14 @@
 - The 18 zero-containing cases at targets 0, 2, and 3 remain bounded misses
   through 800 contractions, not no-return results. Next trace those
   target-specific residuals for an alternative active-state representation.
+
+## Delayed other-target zero-layer screen — 2026-12-07
+
+- Added `--archive-counter-stack-zero-target-delayed-only` and ran the pinned
+  offline search on five zero-containing tails at targets 0, 2, and 3, with
+  candidate stack levels 0..4 and length at most three.
+- No active-stack endpoint appeared in 15 cases through 2,000 contractions.
+  Fourteen hit the step cap; target 3 with tail `[0,3]` hit the 250,000-leaf
+  guard at step 1,958 (250,008 leaves). All branches retained the marker.
+- This remains bounded negative evidence. Next seek a principled alternate
+  intermediate-state grammar or controller path; do not infer no return.

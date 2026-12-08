@@ -2461,3 +2461,16 @@ The earlier 56-case screen still has only bounded misses for the zero-layer
 routes at targets 0, 2, and 3. Next trace those residuals for a distinct
 active-state or controller representation; the 800-step miss is not a
 no-return theorem.
+
+Delayed other-target screen
+---------------------------
+
+The bounded follow-up `--archive-counter-stack-zero-target-delayed-only`
+checked five zero-containing tails (`[0]`, `[1,0]`, `[3,0]`, `[0,3]`,
+`[1,0,2]`) at targets 0, 2, and 3 against active stack candidates over
+levels 0..4 with length at most three. It searched up to 2,000 contractions
+and retained the 250,000-leaf guard. No parsed active stack endpoint appeared
+in 15 cases. Fourteen reached the step cap; target 3 with `[0,3]` reached the
+leaf guard at step 1,958 (250,008 leaves). Every branch retained the marker.
+These are bounded misses, not no-return results; continue with alternate
+intermediate-state grammars or a better-motivated controller hypothesis.

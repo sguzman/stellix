@@ -171,3 +171,21 @@ stack and predicted cost across every list of length at most three over levels
 Lean theorem. The separate 56-case multi-target screen remains the only
 evidence for targets 0, 2, and 3; their zero-layer searches missed active
 states through 800 contractions.
+
+Delayed other-target screen
+---------------------------
+
+Pinned offline command:
+
+```text
+nix develop --offline .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-zero-target-delayed-only
+```
+
+The screen checked tails `[0]`, `[1,0]`, `[3,0]`, `[0,3]`, and `[1,0,2]` at
+targets 0, 2, and 3, scanning candidate active stack encodings over levels
+0..4 and length at most three. All 15 cases missed an active stack endpoint.
+Fourteen reached 2,000 contractions; target 3 with `[0,3]` reached 250,008
+leaves at step 1,958 and tripped the 250,000-leaf guard. Summary:
+`cases=15 hits=0 leaf_caps=1 max_leaves=250008 marker=retained`. This screen
+does not establish no return; larger terms and other active-state grammars
+remain possible.

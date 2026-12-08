@@ -6216,6 +6216,91 @@ fn archive_counter_stack_first_zero_probe() {
     println!("archive_counter_stack_first_zero_summary\tcases={}\tstep_cap=26\tmax_leaves={max_leaves}\tmarker=retained", stacks.len());
 }
 
+/// Extend the zero-layer screen for targets other than one, searching parsed
+/// active stack states while keeping the leaf guard and classifying the stop.
+fn archive_counter_stack_zero_target_delayed_probe() {
+    let marker = Expr::Var(99);
+    let suffix = vec![Expr::Var(100), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut stack_shapes = vec![Vec::new()];
+    for first in 0..=4 {
+        stack_shapes.push(vec![first]);
+        for second in 0..=4 {
+            stack_shapes.push(vec![first, second]);
+            for third in 0..=4 {
+                stack_shapes.push(vec![first, second, third]);
+            }
+        }
+    }
+    let tails = [vec![0], vec![1, 0], vec![3, 0], vec![0, 3], vec![1, 0, 2]];
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut capped = 0usize;
+    let mut max_leaves = 0usize;
+    for target in [0usize, 2, 3] {
+        let frame = archive_frame(target + 1);
+        for tail in &tails {
+            let seed = archive_tower_stack(tail, frame.clone());
+            let mut state = apply(
+                archive_active(2, archive_payload(1, 2, seed)),
+                suffix.clone(),
+            );
+            let mut found = None;
+            let mut stop = "step_cap";
+            let mut stopped_at = 0usize;
+            for offset in 0..=2_000 {
+                stopped_at = offset;
+                if offset > 0 {
+                    if let Some((index, payload)) = archive_active_prefix(&state, 8) {
+                        if index == target + 1 {
+                            if let Some(levels) = stack_shapes.iter().find(|levels| {
+                                payload == archive_tower_stack(
+                                    levels,
+                                    archive_frame(target + 1),
+                                )
+                            }) {
+                                if spine_arguments(&state).ends_with(&suffix_refs) {
+                                    found = Some((offset, levels.clone(), leaves(&state)));
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                if leaves(&state) >= 250_000 {
+                    stop = "leaf_cap";
+                    capped += 1;
+                    break;
+                }
+                if offset == 2_000 {
+                    break;
+                }
+                match lo_step(&state) {
+                    Some(next) => state = next,
+                    None => {
+                        stop = "normal_form";
+                        break;
+                    }
+                }
+                assert_eq!(occurrences(&state, 99), 1, "zero target retains marker");
+            }
+            max_leaves = max_leaves.max(leaves(&state));
+            assert_eq!(occurrences(&state, 99), 1, "zero target endpoint retains marker");
+            if let Some((offset, levels, size)) = found {
+                println!("archive_counter_stack_zero_target_delayed_hit\ttarget={target}\ttail={tail:?}\tsteps={offset}\tlevels={levels:?}\tleaves={size}");
+                hits += 1;
+            } else {
+                let parsed = archive_active_prefix(&state, 8)
+                    .map(|(index, payload)| format!("{index}:{}", bounded_spine_operand_signature(&payload)))
+                    .unwrap_or_else(|| "none".to_string());
+                println!("archive_counter_stack_zero_target_delayed_miss\ttarget={target}\ttail={tail:?}\tsteps={stopped_at}\tstop={stop}\tactive={parsed}\tleaves={}", leaves(&state));
+            }
+            cases += 1;
+        }
+    }
+    println!("archive_counter_stack_zero_target_delayed_summary\tcases={cases}\thits={hits}\tleaf_caps={capped}\tmax_leaves={max_leaves}\tmarker=retained");
+}
+
 fn archive_stack_counter_bridge_probe() {
     let marker = Expr::Var(94);
     let suffix = vec![marker.clone()];
@@ -10673,6 +10758,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-only") {
         archive_counter_stack_first_zero_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-zero-target-delayed-only") {
+        archive_counter_stack_zero_target_delayed_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-targeted-branch-only") {
