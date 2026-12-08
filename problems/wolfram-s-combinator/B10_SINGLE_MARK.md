@@ -113,32 +113,37 @@ witness by direct inverse expansion. This is a bounded miss for that direct
 frontier only; it does not imply stabilization. A further exact screen put the
 G₁₄ witness in both one-extra-S contexts. Both contextual terms passed the
 G₁₄ recurrence filter, but their direct inverse expansions produced no
-G₁₅\G₁₄ witness. The memo table reached its 100,000-entry cap; uncached
-membership queries continued exactly. This is a bounded context-family miss,
-not a stabilization result. A follow-up attempt extended the screen to one or
-two extra S leaves. It was interrupted after 15 minutes at about 2 GB RSS
-while still evaluating the exact depth-twelve filter; it produced no result
-for the two-leaf extension. Replaying the completed one-leaf screen remains
-the default, while `--context-up-to-2` enables the slower unfinished extension.
-Raising the configured memo cap from 100,000 to 250,000 did not produce a
-result within a second 15-minute run, which stayed near 2 GB RSS; that attempt
-was also interrupted, and the default cap is 100,000. Neither run gives a
-negative result for the two-leaf extension.
-The completed offline replay also reproduced the earlier G₁₃ witnesses and
-contextual G₁₂ results. Next optimize the exact depth-twelve membership filter
-before retrying the larger context family, or seek a context-separation
-argument for the one-hole language. No regularity or nonregularity conclusion
-follows from finite-stage growth through G₁₄.
+G₁₅\G₁₄ witness. The recursive depth-twelve membership filter reached its
+100,000-entry cache cap. Replacing that query path with breadth-first
+reachability and a global visited-term set completed the exact search: each
+distinct term is processed at most once, at its shortest rewrite distance.
+The one-extra-S subset still has two G₁₄ targets (including the base witness)
+and no G₁₅\G₁₄ predecessor. With one- and two-extra-S contexts, five distinct
+targets pass the exact G₁₄ check, and inverse expansion yields one 34-leaf
+one-hole G₁₅\G₁₄ witness. Its shortest path to G₀ is exactly fifteen
+contractions. The witness appears only when the two-extra-S contexts are
+included. Direct inverse expansion of it produces one one-hole G₁₆\G₁₅
+witness, also 34 leaves with shortest path 16; expanding that witness once
+more produces one G₁₇\G₁₆ witness with shortest path 17. Every candidate is
+checked outside its preceding stage by complete BFS through the corresponding
+finite depth, with direct one-step links and one-hole counts asserted. These
+finite-stage results do not prove unbounded growth or nonregularity. The
+earlier recursive one-or-two-leaf attempts, including the 250,000-entry cache
+trial, remain documented as incomplete experiments superseded by the
+completed BFS replay. Next continue the exact chain from G₁₇ and seek a
+context-separation argument; no global regularity conclusion follows from
+the finite witnesses.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
 materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the
-exact term-level witness checks. The result above used:
+exact term-level witness checks. The one-extra-S screen and completed
+one-to-two-extra-S breadth-first screen used:
 
 ```sh
 nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
-  --example b10_one_mark_preimages -- --quick-stage-witnesses
+  --example b10_one_mark_preimages -- --quick-stage-witnesses --context-up-to-2
 ```
 
 | Existing result | What it establishes | Open point for B10 |

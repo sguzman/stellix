@@ -113,6 +113,29 @@ fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> b
     in_stage_from_g2_cached(g2, t, extra_steps, &mut HashMap::new())
 }
 
+/// Exact bounded reachability with breadth-first duplicate elimination. Unlike
+/// the recursive checker, this stores each reachable term once, at its
+/// shortest distance from the input.
+fn in_stage_from_g2_bfs(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
+    let mut seen = HashSet::from([t.clone()]);
+    let mut queue = VecDeque::from([(t.clone(), 0usize)]);
+    while let Some((term, depth)) = queue.pop_front() {
+        let state = g2.eval(&term).expect("term evaluates in G2");
+        if g2.algebra.accept[state] {
+            return true;
+        }
+        if depth == extra_steps {
+            continue;
+        }
+        for next in successors(&term) {
+            if seen.insert(next.clone()) {
+                queue.push_back((next, depth + 1));
+            }
+        }
+    }
+    false
+}
+
 fn in_stage_from_g2_cached(
     g2: &SymbolicAlgebra,
     t: &Template,
@@ -897,7 +920,7 @@ fn main() {
                         for added_s_leaves in 1..=max_context_leaves {
                             for context in bounded_contexts(added_s_leaves) {
                                 let contextual = plug(&context, g14_term);
-                                if in_stage_from_g2_cached(&current, &contextual, 12, &mut stage_memo) {
+                                if in_stage_from_g2_bfs(&current, &contextual, 12) {
                                     contextual_g14_targets.insert(contextual);
                                 }
                             }
@@ -907,7 +930,8 @@ fn main() {
                     for g14_term in &contextual_g14_targets {
                         for predecessor in one_step_predecessors(g14_term) {
                             assert!(is_one_step(&predecessor, g14_term));
-                            if in_stage_from_g2_cached(&current, &predecessor, 12, &mut stage_memo) {
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 12) {
                                 continue;
                             }
                             let path = path_to_accept(&g0, &predecessor, 15)
@@ -926,11 +950,64 @@ fn main() {
                         );
                     }
                     println!(
-                        "one_hole_G14_context_targets_with_1_to_{}_S_leaves={} contextual_G15_not_G14_witness_count={} memo_entries={}",
+                        "one_hole_G14_context_targets_with_1_to_{}_S_leaves={} contextual_G15_not_G14_witness_count={}",
                         max_context_leaves,
                         contextual_g14_targets.len(),
-                        contextual_g15_witnesses.len(),
-                        stage_memo.len()
+                        contextual_g15_witnesses.len()
+                    );
+                    let mut direct_g16_witnesses = HashSet::new();
+                    for g15_term in &contextual_g15_witnesses {
+                        for predecessor in one_step_predecessors(g15_term) {
+                            assert!(is_one_step(&predecessor, g15_term));
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 13) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 16)
+                                .expect("G15 predecessor reaches G0 within sixteen steps");
+                            assert_eq!(path.len() - 1, 16);
+                            direct_g16_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g16_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 16)
+                            .expect("G16 witness reaches G0 within sixteen steps");
+                        println!(
+                            "direct_one_hole_G16_not_G15_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G16_not_G15_witness_count={}",
+                        direct_g16_witnesses.len()
+                    );
+                    let mut direct_g17_witnesses = HashSet::new();
+                    for g16_term in &direct_g16_witnesses {
+                        for predecessor in one_step_predecessors(g16_term) {
+                            assert!(is_one_step(&predecessor, g16_term));
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 14) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 17)
+                                .expect("G16 predecessor reaches G0 within seventeen steps");
+                            assert_eq!(path.len() - 1, 17);
+                            direct_g17_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g17_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 17)
+                            .expect("G17 witness reaches G0 within seventeen steps");
+                        println!(
+                            "direct_one_hole_G17_not_G16_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G17_not_G16_witness_count={}",
+                        direct_g17_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
