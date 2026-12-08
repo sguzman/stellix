@@ -2652,3 +2652,45 @@ suffix. Tested remainders were `[]`, `[1]`, and `[2]`; each trace had a
 target-labelled counter-shaped lead, not a Lean proof or an unbounded result.
 Next prove the transition and exact history list, then test whether its zero
 boundary preserves enough state for a second update.
+
+### B06 follow-on — target-indexed stack increment refinement — 2026-12-08
+
+Re-ran the updated pinned offline replay after expanding the zero-containing
+tail family to 14 tails. Across source levels 0..3, targets 0..3, and those
+tails (224 traces), every first target-active state matched
+`B (archiveTowerStack active_rest (archiveFrame (target+1)))`, where
+`active_rest` is the suffix after the last zero of the remainder following
+the first zero of the original stack. The entry delay was
+`15+4*j+sum(rest weights)`, with weight 7 for each zero and 2 for each
+positive level. This separates the discarded zero-delimited segments in
+these traces.
+
+Within the 512-step post-entry scan, the target-active B-stack grammar had
+1,736 hits and 1,512 consecutive increments through depth 8. For target
+index `i=target+1`, prior depth `d`, and `L=active_rest.length`, each observed
+increment cost `8*(d+i)+10+2*L`, increased retained-history length by
+`3*d+3*i+4+L`, and kept the complete prior history as a suffix. All 224
+traces hit the horizon; no leaf guard fired; maximum state size was 51,620
+leaves and each marker remained unique. Command:
+`nix develop --offline .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-counter-stack-selector-follow-on-only` (exit 0).
+
+The fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+also exited 0. The inherited `archiveActive_zero_BPower_indexed_transition_lo_exact`
+audits `[propext, Classical.choice, Quot.sound]`; no forbidden axioms or
+errors were found. No Lean declaration was added for this target-indexed
+family. The local queue bridge is specialized to `archiveFrame 0`, and the
+bounded replay has not yielded the generalized history terms. See
+`search/results/b06-target-indexed-stack-increment-2026-12-08.txt`; next prove
+the target-index-one, empty-stack transition and its exact history. This is
+finite evidence, not a reusable update or an unbounded transition theorem.
+
+A focused attempt to generalize the exact history terms for the case `i=1`,
+depth `d=1`, and empty positive suffix matched entries 0 through 6, then
+failed at entry 7. The candidate used seed `T_(i+1) current`, generated terms
+with `T_i current`, and extended the index-zero relay range by `i`. The exact
+LO trace has entry 7 `T_1 x (T_0 x seed)`; the candidate has
+`T_1 x ((B x) (B x) seed)`. The Rust replay records this bounded mismatch
+without failing the broader probe. The target-indexed history therefore needs
+a distinct terminal-record schema; a simple relay-range extension is false.

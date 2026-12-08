@@ -6554,6 +6554,51 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     let expected_delta = 3 * *previous_depth + 3 * target + 7 + active_rest.len();
                                     assert_eq!(delta, expected_delta,
                                         "B-stack increment prepends the predicted history block length");
+                                    if outer_level == 0 && target == 0
+                                        && levels.as_slice() == [0] && *previous_depth == 1
+                                    {
+                                        let current = b_iter(*previous_depth, frame.clone());
+                                        let next = b_iter(*previous_depth + 1, frame.clone());
+                                        let predecessor = b_iter(*previous_depth - 1, frame.clone());
+                                        let indexed_seed = app(tower(active_index + 1), current.clone());
+                                        let mut expected_history = vec![indexed_seed.clone()];
+                                        for relay_index in 0..(*previous_depth + active_index + 1) {
+                                            let relay_base = if relay_index == 0 {
+                                                frame.clone()
+                                            } else {
+                                                b_iter(relay_index, frame.clone())
+                                            };
+                                            let relay = apply(relay_base, [next.clone(), indexed_seed.clone()]);
+                                            let generated = app(
+                                                app(tower(active_index), current.clone()),
+                                                relay.clone(),
+                                            );
+                                            expected_history.extend([
+                                                generated.clone(),
+                                                apply(predecessor.clone(), [relay.clone(), generated]),
+                                                apply(current.clone(), [indexed_seed.clone(), relay]),
+                                            ]);
+                                        }
+                                        let labels = [
+                                            ("frame", &frame),
+                                            ("seed", &seed),
+                                            ("rest_stack", &rest_stack),
+                                            ("target_payload", &target_payload),
+                                            ("indexed_seed", &indexed_seed),
+                                        ];
+                                        if let Some(entry) = current_history[..delta]
+                                            .iter().zip(&expected_history)
+                                            .position(|(actual, expected)| actual != expected)
+                                        {
+                                            println!("archive_counter_stack_selector_follow_on_history_candidate_miss\tindex={active_index}\tdepth={}	entry={entry}\tactual={}\texpected={}",
+                                                previous_depth,
+                                                pretty_labeled(&current_history[entry], &labels, 48),
+                                                pretty_labeled(&expected_history[entry], &labels, 48));
+                                        } else {
+                                            println!("archive_counter_stack_selector_follow_on_history_block_matched\tindex={active_index}\tdepth={}	entries={}",
+                                                previous_depth, expected_history.len());
+                                        }
+                                    }
                                     *history_delta_counts.entry(delta).or_default() += 1;
                                     tower_stack_transitions += 1;
                                 } else {

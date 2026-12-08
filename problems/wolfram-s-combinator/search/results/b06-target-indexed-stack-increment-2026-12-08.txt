@@ -1,0 +1,75 @@
+B06 target-indexed stack increment refinement — 2026-12-08
+
+Worktree/branch: stellix-constructive / agent/constructive
+Starting pushed commit: acf99e2
+
+Replay command:
+nix develop --offline .#search -c cargo run --release --locked --manifest-path \
+  problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch \
+  -- --archive-counter-stack-selector-follow-on-only
+
+The pinned replay exited 0. It covered source active levels 0..3, target
+parameters 0..3, and 14 zero-containing tails, for 224 traces. The scan
+started from the exact first-zero stack re-entry endpoint, then followed up
+to 512 strict LO contractions. Per-trace leaf guard: 250,000. Every trace
+retained its caller marker, reached the horizon, and stayed below the guard;
+maximum size was 51,620 leaves.
+
+Definitions used to state the observations:
+
+- `j` is the first zero index in the original stack `levels`.
+- `rest = levels[j+1..]`.
+- `active_rest` begins strictly after the last zero in `rest`, or is all of
+  `rest` if `rest` has no zero.
+- `i = target + 1` is the stored target active index.
+- `d` is the B-iterate depth relative to `archiveTowerStack active_rest
+  (archiveFrame i)`; the first hit has `d=1`.
+- `L = active_rest.length`.
+
+Observed assertions and aggregate:
+
+- All 224 first target-active states had payload exactly
+  `B (archiveTowerStack active_rest (archiveFrame i))`.
+- First target-active delay from the same-stack re-entry was
+  `15 + 4*j + sum(rest weights)`, where zero contributes 7 and every
+  positive level contributes 2.
+- 1,736 target-active B-stack states were recognized; 1,512 consecutive
+  transitions passed. Each transition from depth `d` had gap
+  `8*(d+i)+10+2*L`.
+- Each transition prepended history whose length increased by
+  `3*d+3*i+4+L`; the previous complete history remained an exact suffix.
+- No same-stack return or member of the finite A/B counter-candidate grammar
+  was hit. This negative observation is bounded by the 512-step horizon.
+
+The hypothesized theorem is that for positive `levels`, a state
+`archiveActive i (bIter d (archiveTowerStack levels (archiveFrame i)))`
+transitions to the next B-depth at cost `8*(d+i)+10+2*levels.length`, with
+an exact history prefix of length `3*d+3*i+4+levels.length`. The index-zero
+theorem `archiveActive_zero_BPower_indexed_transition_lo_exact` is already
+proved for `archiveFrame 0`, but its queue dispatch bridge is specialized to
+that frame. This replay does not establish any generalized Lean path or exact
+history terms.
+
+Failed formulations retained from refinement: using all of `rest` as the
+payload fails if it contains zero; the surviving payload uses the suffix
+after its last zero. The first-entry cost `15+4*j+2*|rest|` fails when `rest`
+contains zero; per-level weights 7 for zero and 2 for positive levels passed
+the expanded 224-case family. These remain finite observations, not infinite
+formulas.
+
+Next proof target: isolate target index one with empty stack, recover the
+exact history terms from the LO residuals, then generalize over index and
+positive stack length. The campaign still lacks a return to counter mode, an
+independent writable register, and arbitrary program composition.
+
+Focused failed history-block hypothesis:
+
+For index `i=1`, source depth `d=1`, and `active_rest=[]`, the natural direct
+extension of `archiveBPowerHistoryBlock` was tested: use seed `T_(i+1) x`,
+generated terms headed by `T_i x`, predecessor `B^(d-1) frame`, and relays
+`j=0..d+i`. Entries 0..6 matched the exact new history prefix; entry 7 did
+not. With `x = B (archiveFrame 1)` and `seed = T_2 x`, the LO trace's entry
+is `T_1 x (T_0 x seed)`, while the candidate is
+`T_1 x ((B x) (B x) seed)`. The candidate miss is printed by the updated
+Rust mode and does not abort its other assertions. This disproves only the
+simple relay-range extension, not the existence of a different exact block.

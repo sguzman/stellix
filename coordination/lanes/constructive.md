@@ -1137,3 +1137,51 @@
   one-layer remainder by exactly two contractions; the corrected formula
   includes `2*rest.length`. Earlier payload equality keyed only by `rest`
   also failed across targets; the surviving formula includes the target frame.
+
+## Target-indexed stack increment refinement — 2026-12-08
+
+- Resumed at pushed commit `acf99e2` on `agent/constructive`; no new worktree
+  was created. Re-ran the pinned B06 Lean check and the updated offline Rust
+  follow-on replay. `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  exited 0; the existing active-index-zero theorem
+  `archiveActive_zero_BPower_indexed_transition_lo_exact` audits to
+  `[propext, Classical.choice, Quot.sound]`. Its log has no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors. The Rust command exited 0
+  with 224 cases, 224 first-target hits, 1,736 target-active B-stack hits and
+  1,512 consecutive transitions; no leaf caps, all 224 traces reached the
+  512-step horizon, maximum state 51,620 leaves, marker retained.
+- Broadened tails put zeros both before and after positive layers. For each
+  tail, let `j` be the first zero, `rest` the suffix after it, and
+  `active_rest` the suffix after the last zero in `rest` (or all of `rest` if
+  there is no later zero). The first target-active payload was exactly
+  `B (archiveTowerStack active_rest (archiveFrame (target+1)))`. Its entry
+  delay from the same-stack re-entry was `15 + 4*j + sum(rest weights)`,
+  where each zero weighs 7 and each positive layer weighs 2, across all 224
+  cases. Intervening zero-delimited segments contribute time but are absent
+  from the residual payload.
+- For target index `i=target+1`, active positive suffix length `L`, and
+  previous B-depth `d`, consecutive states in the target-active grammar had
+  contraction gap `8*(d+i)+10+2*L` and history-length increment
+  `3*d+3*i+4+L`. Each old history remained an exact suffix. This suggests a
+  generalization to `archiveActive i (bIter d
+  (archiveTowerStack levels (archiveFrame i)))`, with a retained block of
+  length `3*d+3*i+4+levels.length`; the bounded replay did not recover the
+  block's exact terms and proves no such Lean theorem. The existing queue
+  bridge is specialized to `archiveFrame 0`, so it does not directly prove
+  this target-indexed statement.
+- Evidence dossier:
+  `search/results/b06-target-indexed-stack-increment-2026-12-08.txt`. Next
+  isolate the local transition at active index one with empty stack and
+  derive its exact history list from LO residuals. Then seek induction on
+  active index and positive stack length. Counter-mode return and independent
+  state remain open.
+- A focused diagnostic at active index 1, source depth 1, and empty positive
+  suffix tested the direct relay-block extension: replace the seed by
+  `T_(i+1) current`, use `T_i current` in each generated term, and extend the
+  relay range by `i`. It matched history entries 0..6, then failed at entry 7.
+  The actual entry is `T_1 x (T_0 x seed)`; the candidate is
+  `T_1 x ((B x) (B x) seed)`. The replay still exits 0 and prints this
+  bounded candidate miss without asserting the false block. The new dossier
+  records the evidence. The extra terminal records need a separate schema;
+  do not generalize `archiveBPowerHistoryBlock` by merely extending its relay
+  range.
