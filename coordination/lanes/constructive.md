@@ -1215,3 +1215,26 @@
   queue macro. The 224-case replay exited 0 with the prior aggregate intact.
   Next recover the history prefix from the captured 26-step LO residual and
   factor its middle contractions into Lean lemmas.
+
+## Indexed B-power history schema — 2026-12-08
+
+- Recovered a candidate exact block for positive active index `i` and
+  B-depth `d`. It begins with `T_(i+1) (B^d (archiveFrame i))`, appends
+  ordinary relay triples for levels `0..d`, then terminal relay triples for
+  levels `1..i`. The Lean definitions
+  `archiveIndexedBPowerHistoryEntry`, `archiveIndexedBPowerTerminalEntry`,
+  and `archiveIndexedBPowerHistoryBlock` encode this list and prove its length
+  is `3*d+3*i+4`.
+- The pinned offline Rust screen
+  `--archive-target-indexed-history-screen-only` passed 25 cases over
+  `i,d=1..5`. It checked the indexed active endpoint after exactly
+  `8*(d+i)+10` strict-LO contractions, term-by-term history equality, and
+  caller-suffix retention. The previous candidate screens were narrow
+  direct queue-block misses; this hybrid list matches all tested cases.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0.
+  `archiveIndexedBPowerHistoryBlock_length` audits to `[propext, Quot.sound]`;
+  no errors or forbidden axioms were found. The result remains a candidate
+  history lemma plus bounded Rust evidence: no suffix-preserving general LO
+  transition proof has yet been established. Next factor the indexed active
+  path so the ordinary countdown relays and the additional terminal relays
+  compose from exact Lean macros.

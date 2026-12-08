@@ -402,6 +402,89 @@ theorem archiveBPowerHistoryBlock_length (n : Nat) :
     List.length_range]
   omega
 
+/-- One ordinary relay record in the candidate transition for an active
+index `i`. At `i = 0` this is the existing B-power history entry. -/
+def archiveIndexedBPowerHistoryEntry (i n j : Nat) : List Tpl :=
+  let frame := archiveFrame i
+  let current := bIter n frame
+  let next := bIter (n + 1) frame
+  let predecessor := bIter (n - 1) frame
+  let seed := app (tower (i + 1)) current
+  let relayBase := if j = 0 then frame else bIter j frame
+  let relay := app (app relayBase next) seed
+  let generated := app (app (tower i) current) relay
+  [generated,
+    app (app predecessor relay) generated,
+    app (app current seed) relay]
+
+/-- One additional terminal relay record contributed by a positive active
+index. The relay level ranges from zero through `i - 1`. -/
+def archiveIndexedBPowerTerminalEntry (i n k : Nat) : List Tpl :=
+  let frame := archiveFrame i
+  let current := bIter n frame
+  let predecessor := bIter (n - 1) frame
+  let seed := app (tower (i + 1)) current
+  let relay := app (app (tower (k - 1)) current) seed
+  let generated := app (app (tower i) current) relay
+  [generated,
+    app (app predecessor relay) generated,
+    app (app predecessor seed) relay]
+
+/-- Recovered candidate history for an indexed active B-power increment.
+It consists of the usual B-depth relays followed by one terminal relay for
+each positive index layer. Rust checks currently match this list for indices
+and depths 1..5; the LO transition theorem remains open. -/
+def archiveIndexedBPowerHistoryBlock (i n : Nat) : List Tpl :=
+  let frame := archiveFrame i
+  let current := bIter n frame
+  let seed := app (tower (i + 1)) current
+  seed ::
+    ((List.range (n + 1)).flatMap (archiveIndexedBPowerHistoryEntry i n) ++
+      (List.range i).flatMap (fun k =>
+        archiveIndexedBPowerTerminalEntry i n (k + 1)))
+
+theorem archiveIndexedBPowerHistoryEntry_length (i n j : Nat) :
+    (archiveIndexedBPowerHistoryEntry i n j).length = 3 := by
+  rfl
+
+theorem archiveIndexedBPowerTerminalEntry_length (i n k : Nat) :
+    (archiveIndexedBPowerTerminalEntry i n k).length = 3 := by
+  rfl
+
+theorem archiveIndexedBPowerHistoryEntry_zero (n j : Nat) :
+    archiveIndexedBPowerHistoryEntry 0 n j = archiveBPowerHistoryEntry n j := by
+  by_cases hj : j = 0 <;>
+    simp [archiveIndexedBPowerHistoryEntry, archiveBPowerHistoryEntry,
+      archiveBPowerHistoryRelay, archiveFrame, hj]
+
+theorem archiveIndexedBPowerHistoryBlock_length (i n : Nat) :
+    (archiveIndexedBPowerHistoryBlock i n).length = 3 * n + 3 * i + 4 := by
+  have hrelay (xs : List Nat) :
+      ((xs.flatMap (archiveIndexedBPowerHistoryEntry i n)).length) =
+        3 * xs.length := by
+    induction xs with
+    | nil => simp
+    | cons j xs ih =>
+        simp [archiveIndexedBPowerHistoryEntry_length, ih,
+          Nat.mul_add, Nat.add_comm]
+  have hterminal (xs : List Nat) :
+      ((xs.flatMap (fun k =>
+        archiveIndexedBPowerTerminalEntry i n (k + 1))).length) =
+        3 * xs.length := by
+    induction xs with
+    | nil => simp
+    | cons k xs ih =>
+        simp [archiveIndexedBPowerTerminalEntry_length, ih,
+          Nat.mul_add, Nat.add_comm]
+  simp only [archiveIndexedBPowerHistoryBlock, List.length_cons,
+    List.length_append]
+  rw [hrelay (List.range (n + 1)),
+    hterminal (List.range i), List.length_range, List.length_range]
+  omega
+
+#print axioms archiveIndexedBPowerHistoryBlock_length
+#print axioms archiveIndexedBPowerHistoryEntry_zero
+
 #print axioms archiveBPowerHistoryEntry_length
 #print axioms archiveBPowerHistoryBlock_length
 

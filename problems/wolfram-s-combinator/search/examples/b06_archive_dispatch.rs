@@ -6435,6 +6435,8 @@ fn archive_counter_stack_selector_probe() {
 /// Inspect the concrete LO corridor after a proved zero-sentinel re-entry,
 /// checking for immediate same-stack recurrence or another active state.
 fn archive_counter_stack_selector_follow_on_probe() {
+    let screen_only = std::env::args()
+        .any(|arg| arg == "--archive-target-indexed-history-screen-only");
     let marker = Expr::Var(96);
     let suffix = vec![Expr::Var(95), marker.clone()];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
@@ -6699,6 +6701,253 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                             }
                                             println!("archive_counter_stack_selector_follow_on_queue_block_screen\tindex={queue_index}\tdepth={queue_depth}\tmatches={}",
                                                 current_history[..delta] == queue_block);
+                                        }
+                                        let target_base = frame.clone();
+                                        let target_depth = *previous_depth;
+                                        let target_q = b_iter(target_depth - 1, target_base.clone());
+                                        let target_x = b_iter(target_depth, target_base.clone());
+                                        let target_y = apply(tower(active_index + 1), [target_x.clone()]);
+                                        let target_a = b_iter(target_depth + 1, target_base.clone());
+                                        let mut target_block = Vec::new();
+                                        for terminal_layer in 0..active_index {
+                                            target_block.extend(terminal_runtime_record(
+                                                terminal_layer,
+                                                &target_a,
+                                                &target_x,
+                                            ));
+                                        }
+                                        let target_cell = apply(
+                                            target_base.clone(),
+                                            [target_a.clone(), target_y.clone()],
+                                        );
+                                        let target_z = app(
+                                            app(tower(0), target_x.clone()),
+                                            target_cell.clone(),
+                                        );
+                                        let target_q_cell = apply(
+                                            target_q.clone(),
+                                            [target_cell.clone(), target_z.clone()],
+                                        );
+                                        let target_g = apply(
+                                            target_x.clone(),
+                                            [target_y.clone(), target_cell],
+                                        );
+                                        target_block.extend([
+                                            target_y.clone(),
+                                            target_z,
+                                            target_q_cell,
+                                            target_g,
+                                        ]);
+                                        for cell_depth in 1..=target_depth {
+                                            let cell = apply(
+                                                b_iter(cell_depth, target_base.clone()),
+                                                [target_a.clone(), target_y.clone()],
+                                            );
+                                            let z = app(
+                                                app(tower(0), target_x.clone()),
+                                                cell.clone(),
+                                            );
+                                            let w = apply(
+                                                target_q.clone(),
+                                                [cell.clone(), z.clone()],
+                                            );
+                                            let v = apply(
+                                                target_x.clone(),
+                                                [target_y.clone(), cell],
+                                            );
+                                            target_block.extend([z, w, v]);
+                                        }
+                                        println!("archive_counter_stack_selector_follow_on_indexed_queue_block_screen\tindex={active_index}\tdepth={target_depth}\tmatches={}",
+                                            current_history[..delta] == target_block);
+                                        if let Some(entry) = current_history[..delta]
+                                            .iter().zip(&target_block)
+                                            .position(|(actual, expected)| actual != expected)
+                                        {
+                                            let labels = [
+                                                ("frame", &frame),
+                                                ("current", &current),
+                                                ("next", &next),
+                                                ("indexed_seed", &indexed_seed),
+                                                ("target_y", &target_y),
+                                                ("target_base", &target_base),
+                                            ];
+                                            println!("archive_counter_stack_selector_follow_on_indexed_queue_block_miss\tentry={entry}\tactual={}\texpected={}",
+                                                pretty_labeled(&current_history[entry], &labels, 64),
+                                                pretty_labeled(&target_block[entry], &labels, 64));
+                                        }
+                                        let mut hybrid_block = vec![indexed_seed.clone()];
+                                        for relay_index in 0..target_depth + 1 {
+                                            let relay_base = if relay_index == 0 {
+                                                frame.clone()
+                                            } else {
+                                                b_iter(relay_index, frame.clone())
+                                            };
+                                            let relay = apply(
+                                                relay_base,
+                                                [next.clone(), indexed_seed.clone()],
+                                            );
+                                            let generated = apply(
+                                                tower(active_index),
+                                                [current.clone(), relay.clone()],
+                                            );
+                                            hybrid_block.extend([
+                                                generated.clone(),
+                                                apply(predecessor.clone(), [relay.clone(), generated]),
+                                                apply(current.clone(), [indexed_seed.clone(), relay]),
+                                            ]);
+                                        }
+                                        for terminal_level in 1..=active_index {
+                                            let relay = apply(
+                                                tower(terminal_level - 1),
+                                                [current.clone(), indexed_seed.clone()],
+                                            );
+                                            let generated = apply(
+                                                tower(terminal_level),
+                                                [current.clone(), relay.clone()],
+                                            );
+                                            hybrid_block.extend([
+                                                generated.clone(),
+                                                apply(frame.clone(), [relay, generated]),
+                                                apply(frame.clone(), [indexed_seed.clone(),
+                                                    apply(tower(terminal_level - 1),
+                                                        [current.clone(), indexed_seed.clone()])]),
+                                            ]);
+                                        }
+                                        println!("archive_counter_stack_selector_follow_on_hybrid_history_screen\tindex={active_index}\tdepth={target_depth}\tmatches={}",
+                                            current_history[..delta] == hybrid_block);
+                                        if let Some(entry) = current_history[..delta]
+                                            .iter().zip(&hybrid_block)
+                                            .position(|(actual, expected)| actual != expected)
+                                        {
+                                            let labels = [
+                                                ("frame", &frame),
+                                                ("current", &current),
+                                                ("next", &next),
+                                                ("indexed_seed", &indexed_seed),
+                                            ];
+                                            println!("archive_counter_stack_selector_follow_on_hybrid_history_miss\tentry={entry}\tactual={}\texpected={}",
+                                                pretty_labeled(&current_history[entry], &labels, 64),
+                                                pretty_labeled(&hybrid_block[entry], &labels, 64));
+                                        }
+                                        if screen_only {
+                                            let labels = [
+                                                ("frame", &frame),
+                                                ("current", &current),
+                                                ("next", &next),
+                                                ("indexed_seed", &indexed_seed),
+                                            ];
+                                            for (entry, term) in current_history[..delta].iter().enumerate() {
+                                                println!("archive_target_indexed_history_entry\tindex={entry}\tterm={}",
+                                                    pretty_labeled(term, &labels, 80));
+                                            }
+                                            let mut cases = 0usize;
+                                            let mut matches = 0usize;
+                                            for test_index in 1..=5 {
+                                                let test_frame = archive_frame(test_index);
+                                                for test_depth in 1..=5 {
+                                                    cases += 1;
+                                                    let test_current = b_iter(test_depth, test_frame.clone());
+                                                    let test_next = b_iter(test_depth + 1, test_frame.clone());
+                                                    let test_predecessor = b_iter(test_depth - 1, test_frame.clone());
+                                                    let test_seed = apply(
+                                                        tower(test_index + 1),
+                                                        [test_current.clone()],
+                                                    );
+                                                    let mut test_block = vec![test_seed.clone()];
+                                                    for relay_index in 0..=test_depth {
+                                                        let relay_base = if relay_index == 0 {
+                                                            test_frame.clone()
+                                                        } else {
+                                                            b_iter(relay_index, test_frame.clone())
+                                                        };
+                                                        let relay = apply(
+                                                            relay_base,
+                                                            [test_next.clone(), test_seed.clone()],
+                                                        );
+                                                        let generated = apply(
+                                                            tower(test_index),
+                                                            [test_current.clone(), relay.clone()],
+                                                        );
+                                                        test_block.extend([
+                                                            generated.clone(),
+                                                            apply(test_predecessor.clone(),
+                                                                [relay.clone(), generated]),
+                                                            apply(test_current.clone(),
+                                                                [test_seed.clone(), relay]),
+                                                        ]);
+                                                    }
+                                                    for terminal_level in 1..=test_index {
+                                                        let relay = apply(
+                                                            tower(terminal_level - 1),
+                                                            [test_current.clone(), test_seed.clone()],
+                                                        );
+                                                        let generated = apply(
+                                                            tower(test_index),
+                                                            [test_current.clone(), relay.clone()],
+                                                        );
+                                                        test_block.extend([
+                                                            generated.clone(),
+                                                            apply(test_predecessor.clone(),
+                                                                [relay, generated]),
+                                                            apply(test_predecessor.clone(),
+                                                                [test_seed.clone(), apply(
+                                                                    tower(terminal_level - 1),
+                                                                    [test_current.clone(), test_seed.clone()],
+                                                                )]),
+                                                        ]);
+                                                    }
+                                                    let test_cost = 8 * (test_depth + test_index) + 10;
+                                                    let mut test_state = apply(
+                                                        archive_active(test_index, test_current.clone()),
+                                                        suffix.clone(),
+                                                    );
+                                                    for _ in 0..test_cost {
+                                                        test_state = lo_step(&test_state)
+                                                            .expect("screened target-active state remains reducible");
+                                                    }
+                                                    let active = archive_active_prefix(&test_state, 5)
+                                                        .expect("indexed B-power transition reaches an active state");
+                                                    let test_args = spine_arguments(&test_state);
+                                                    assert!(test_args.ends_with(&suffix_refs),
+                                                        "indexed B-power transition retains its caller suffix");
+                                                    let test_arity = spine_arguments(
+                                                        &archive_active(test_index, test_next.clone()),
+                                                    ).len();
+                                                    let test_history = &test_args[
+                                                        test_arity..test_args.len() - suffix.len()
+                                                    ];
+                                                    let matched = active == (test_index, test_next.clone())
+                                                        && test_history.len() == test_block.len()
+                                                        && test_history.iter().zip(&test_block)
+                                                            .all(|(actual, expected)| *actual == expected);
+                                                    if matched {
+                                                        matches += 1;
+                                                    } else {
+                                                        let entry = test_history.iter()
+                                                            .zip(&test_block)
+                                                            .position(|(actual, expected)| *actual != expected);
+                                                        println!("archive_target_indexed_history_case_miss\tindex={test_index}\tdepth={test_depth}\tactive={:?}\thistory_len={}	expected_len={}	entry={entry:?}",
+                                                            active.0,
+                                                            test_history.len(),
+                                                            test_block.len());
+                                                        if let Some(entry) = entry {
+                                                            let labels = [
+                                                                ("frame", &test_frame),
+                                                                ("current", &test_current),
+                                                                ("next", &test_next),
+                                                                ("indexed_seed", &test_seed),
+                                                            ];
+                                                            println!("archive_target_indexed_history_case_mismatch\tindex={test_index}\tdepth={test_depth}\tentry={entry}\tactual={}\texpected={}",
+                                                                pretty_labeled(test_history[entry], &labels, 72),
+                                                                pretty_labeled(&test_block[entry], &labels, 72));
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            println!("archive_target_indexed_history_case_summary\tcases={cases}\tmatches={matches}");
+                                            assert_eq!(matches, cases,
+                                                "indexed B-power history candidate matches every bounded case");
+                                            return;
                                         }
                                     }
                                     *history_delta_counts.entry(delta).or_default() += 1;
@@ -11499,7 +11748,9 @@ fn main() {
         archive_counter_stack_selector_probe();
         return;
     }
-    if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only") {
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only")
+        || std::env::args().any(|arg| arg == "--archive-target-indexed-history-screen-only")
+    {
         archive_counter_stack_selector_follow_on_probe();
         return;
     }

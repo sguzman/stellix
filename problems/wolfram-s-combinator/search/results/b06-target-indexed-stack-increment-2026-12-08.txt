@@ -113,3 +113,29 @@ The updated focused replay compared the exact 10-entry history prefix for
 `(0,1)` and `(1,0)`). Neither matched. This rules out those two direct block
 identifications only; the target-indexed history prefix still needs to be
 derived from the 26-step local LO path.
+
+Recovered indexed history schema:
+
+For active index `i >= 1` and B-depth `d >= 1`, set
+`F_i = archiveFrame i`, `C = B^d F_i`, `N = B^(d+1) F_i`,
+`P = B^(d-1) F_i`, and `s = T_(i+1) C`. The matching candidate block is
+`s`, followed by one ordinary relay triple for each `j = 0..d`, then one
+terminal relay triple for each `k = 1..i`:
+
+- Ordinary relay: `R_j = (F_i if j=0 else B^j F_i) N s`; the triple is
+  `[T_i C R_j, P R_j (T_i C R_j), C s R_j]`.
+- Terminal relay: `Q_k = T_(k-1) C s`; the triple is
+  `[T_i C Q_k, P Q_k (T_i C Q_k), P s Q_k]`.
+
+This gives length `1 + 3(d+1) + 3i = 3d+3i+4`, matching the measured
+history increment. The new Lean definitions
+`archiveIndexedBPowerHistoryEntry`, `archiveIndexedBPowerTerminalEntry`, and
+`archiveIndexedBPowerHistoryBlock` formalize this candidate; Lean verifies
+the length formula. The pinned Rust screen
+`--archive-target-indexed-history-screen-only` checked all 25 combinations
+`i,d = 1..5`: each reached `archiveActive i (B^(d+1) F_i)` at exactly
+`8(d+i)+10` contractions, the generated prefix matched the candidate term by
+term, and the two-entry caller suffix remained. This is bounded computational
+evidence. No general Lean transition theorem has yet been proved. The failed
+direct queue-block identities remain as bounded negative screens; the recovered
+block is a reordered/composed schema and needs a suffix-preserving LO proof.
