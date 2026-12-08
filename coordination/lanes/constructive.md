@@ -1205,3 +1205,13 @@
   B-depth. The full 224-trace replay passed again. The exact path remains Rust
   evidence only; next split its middle 23 contractions into reusable
   suffix-preserving Lean macros.
+
+- Continued the local history investigation with two direct
+  `archiveQueueTowerPairCycleBlock`-shaped candidates for the smallest target
+  case (`i=1`, `d=1`, empty positive suffix), at queue index/depth `(0,1)` and
+  `(1,0)`. Both screens returned `matches=false`. This is a narrow negative
+  result: neither queue block is the exact 10-entry target history prefix as
+  constructed; it does not rule out a differently parameterized or composed
+  queue macro. The 224-case replay exited 0 with the prior aggregate intact.
+  Next recover the history prefix from the captured 26-step LO residual and
+  factor its middle contractions into Lean lemmas.

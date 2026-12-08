@@ -6639,6 +6639,67 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                             }
                                         }
                                         println!("archive_counter_stack_selector_follow_on_terminal_record_screen\thits={terminal_record_hits}");
+                                        for (queue_index, queue_depth) in [(0usize, 1usize), (1, 0)] {
+                                            let queue_base = apply(
+                                                Expr::S,
+                                                [tower(queue_index), tower(1)],
+                                            );
+                                            let queue_q = b_iter(queue_depth, queue_base.clone());
+                                            let queue_x = app(b(), queue_q.clone());
+                                            let queue_y = app(tower(1), queue_x.clone());
+                                            let queue_a = app(b(), queue_x.clone());
+                                            let mut queue_block = Vec::new();
+                                            for terminal_layer in 0..queue_index {
+                                                queue_block.extend(terminal_runtime_record(
+                                                    terminal_layer,
+                                                    &queue_a,
+                                                    &queue_x,
+                                                ));
+                                            }
+                                            let terminal_cell = apply(
+                                                queue_base.clone(),
+                                                [queue_a.clone(), queue_y.clone()],
+                                            );
+                                            let terminal_z = app(
+                                                app(tower(0), queue_x.clone()),
+                                                terminal_cell.clone(),
+                                            );
+                                            let terminal_q_cell = apply(
+                                                queue_q.clone(),
+                                                [terminal_cell.clone(), terminal_z.clone()],
+                                            );
+                                            let terminal_g = apply(
+                                                queue_x.clone(),
+                                                [queue_y.clone(), terminal_cell],
+                                            );
+                                            queue_block.extend([
+                                                queue_y.clone(),
+                                                terminal_z,
+                                                terminal_q_cell,
+                                                terminal_g,
+                                            ]);
+                                            for cell_depth in 1..=queue_depth + 1 {
+                                                let cell = apply(
+                                                    b_iter(cell_depth, queue_base.clone()),
+                                                    [queue_a.clone(), queue_y.clone()],
+                                                );
+                                                let z = app(
+                                                    app(tower(0), queue_x.clone()),
+                                                    cell.clone(),
+                                                );
+                                                let w = apply(
+                                                    queue_q.clone(),
+                                                    [cell.clone(), z.clone()],
+                                                );
+                                                let v = apply(
+                                                    queue_x.clone(),
+                                                    [queue_y.clone(), cell],
+                                                );
+                                                queue_block.extend([z, w, v]);
+                                            }
+                                            println!("archive_counter_stack_selector_follow_on_queue_block_screen\tindex={queue_index}\tdepth={queue_depth}\tmatches={}",
+                                                current_history[..delta] == queue_block);
+                                        }
                                     }
                                     *history_delta_counts.entry(delta).or_default() += 1;
                                     tower_stack_transitions += 1;

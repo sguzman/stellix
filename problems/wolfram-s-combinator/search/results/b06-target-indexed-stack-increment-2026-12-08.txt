@@ -104,3 +104,12 @@ The first redex is the `T_1 x` expansion at the left edge of
 contractions are not yet factored into Lean lemmas. The full 224-case Rust
 mode exited 0 after collecting this local trace and retained the prior
 aggregate.
+
+Queue-cycle block screen:
+
+The updated focused replay compared the exact 10-entry history prefix for
+`i=1`, `d=1`, and empty positive suffix against the two smallest
+`archiveQueueTowerPairCycleBlock`-shaped candidates (queue index/depth
+`(0,1)` and `(1,0)`). Neither matched. This rules out those two direct block
+identifications only; the target-indexed history prefix still needs to be
+derived from the 26-step local LO path.
