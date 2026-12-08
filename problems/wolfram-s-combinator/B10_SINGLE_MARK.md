@@ -136,6 +136,16 @@ imply stabilization. Next contextualize the G₁₇ witness with wider bounded
 contexts or seek a context-separation argument; no global regularity
 conclusion follows from the finite witnesses.
 
+The exact one-extra-S context screen around G₁₇ completes with two G₁₇
+targets (including the base witness) and no G₁₈\G₁₇ predecessor; direct
+expansion consequently finds no G₁₉ candidate. A wider one-to-two-extra-S
+G₁₇ screen was attempted twice. The full-tree BFS reached about 28 GB RSS,
+and the compact-key, layer-frontier BFS reached about 39 GB RSS after roughly
+seven minutes; both were interrupted before returning a context summary. The
+two-leaf G₁₇ extension is therefore unknown. `--g17-context-up-to-2` enables
+that resource-intensive extension; by default, even with `--context-up-to-2`,
+the G₁₇ context bound remains one extra S leaf.
+
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
 materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the

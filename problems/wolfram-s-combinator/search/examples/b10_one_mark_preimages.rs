@@ -113,25 +113,74 @@ fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> b
     in_stage_from_g2_cached(g2, t, extra_steps, &mut HashMap::new())
 }
 
-/// Exact bounded reachability with breadth-first duplicate elimination. Unlike
-/// the recursive checker, this stores each reachable term once, at its
-/// shortest distance from the input.
+/// Exact bounded reachability with breadth-first duplicate elimination. Store
+/// compact exact syntax keys for every visited term and retain full terms only
+/// for the current frontier.
+fn one_hole_key(t: &Template, out: &mut Vec<u8>) {
+    match t {
+        Template::S => out.push(0),
+        Template::Hole(i) => {
+            assert_eq!(*i, 0, "B10 stage search uses only hole label zero");
+            out.push(1);
+        }
+        Template::App(l, r) => {
+            out.push(2);
+            one_hole_key(l, out);
+            one_hole_key(r, out);
+        }
+    }
+}
+
+fn compact_one_hole_key(t: &Template) -> Vec<u8> {
+    let mut out = Vec::with_capacity(leaf_count(t) * 2 - 1);
+    one_hole_key(t, &mut out);
+    out
+}
+
+fn decode_one_hole_key(key: &[u8], pos: &mut usize) -> Template {
+    let tag = key[*pos];
+    *pos += 1;
+    match tag {
+        0 => Template::S,
+        1 => Template::Hole(0),
+        2 => {
+            let left = decode_one_hole_key(key, pos);
+            let right = decode_one_hole_key(key, pos);
+            node(left, right)
+        }
+        _ => panic!("invalid compact one-hole template tag"),
+    }
+}
+
+fn template_from_one_hole_key(key: &[u8]) -> Template {
+    let mut pos = 0;
+    let term = decode_one_hole_key(key, &mut pos);
+    assert_eq!(pos, key.len(), "compact template key has trailing bytes");
+    term
+}
+
 fn in_stage_from_g2_bfs(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
-    let mut seen = HashSet::from([t.clone()]);
-    let mut queue = VecDeque::from([(t.clone(), 0usize)]);
-    while let Some((term, depth)) = queue.pop_front() {
-        let state = g2.eval(&term).expect("term evaluates in G2");
-        if g2.algebra.accept[state] {
-            return true;
-        }
-        if depth == extra_steps {
-            continue;
-        }
-        for next in successors(&term) {
-            if seen.insert(next.clone()) {
-                queue.push_back((next, depth + 1));
+    let initial = compact_one_hole_key(t);
+    let mut seen = HashSet::from([initial.clone()]);
+    let mut frontier = vec![initial];
+    for depth in 0..=extra_steps {
+        let mut next_frontier = Vec::new();
+        for key in frontier {
+            let term = template_from_one_hole_key(&key);
+            let state = g2.eval(&term).expect("term evaluates in G2");
+            if g2.algebra.accept[state] {
+                return true;
+            }
+            if depth < extra_steps {
+                for next in successors(&term) {
+                    let key = compact_one_hole_key(&next);
+                    if seen.insert(key.clone()) {
+                        next_frontier.push(key);
+                    }
+                }
             }
         }
+        frontier = next_frontier;
     }
     false
 }
@@ -1035,6 +1084,78 @@ fn main() {
                     println!(
                         "direct_one_hole_G18_not_G17_witness_count={}",
                         direct_g18_witnesses.len()
+                    );
+                    let mut contextual_g17_targets = direct_g17_witnesses.clone();
+                    let max_g17_context_leaves = if std::env::args().any(|arg| arg == "--g17-context-up-to-2") {
+                        2
+                    } else {
+                        1
+                    };
+                    for g17_term in &direct_g17_witnesses {
+                        for added_s_leaves in 1..=max_g17_context_leaves {
+                            for context in bounded_contexts(added_s_leaves) {
+                                let contextual = plug(&context, g17_term);
+                                if in_stage_from_g2_bfs(&current, &contextual, 15) {
+                                    contextual_g17_targets.insert(contextual);
+                                }
+                            }
+                        }
+                    }
+                    let mut contextual_g18_witnesses = HashSet::new();
+                    for g17_term in &contextual_g17_targets {
+                        for predecessor in one_step_predecessors(g17_term) {
+                            assert!(is_one_step(&predecessor, g17_term));
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 15) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 18)
+                                .expect("contextual G17 predecessor reaches G0 within eighteen steps");
+                            assert_eq!(path.len() - 1, 18);
+                            contextual_g18_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &contextual_g18_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 18)
+                            .expect("contextual G18 witness reaches G0 within eighteen steps");
+                        println!(
+                            "contextual_one_hole_G18_not_G17_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G17_context_targets_with_1_to_{}_S_leaves={} contextual_G18_not_G17_witness_count={}",
+                        max_g17_context_leaves,
+                        contextual_g17_targets.len(),
+                        contextual_g18_witnesses.len()
+                    );
+                    let mut direct_g19_witnesses = HashSet::new();
+                    for g18_term in &contextual_g18_witnesses {
+                        for predecessor in one_step_predecessors(g18_term) {
+                            assert!(is_one_step(&predecessor, g18_term));
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 16) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 19)
+                                .expect("G18 predecessor reaches G0 within nineteen steps");
+                            assert_eq!(path.len() - 1, 19);
+                            direct_g19_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g19_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 19)
+                            .expect("G19 witness reaches G0 within nineteen steps");
+                        println!(
+                            "direct_one_hole_G19_not_G18_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G19_not_G18_witness_count={}",
+                        direct_g19_witnesses.len()
                     );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
