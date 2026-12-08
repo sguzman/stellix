@@ -6154,6 +6154,11 @@ fn archive_counter_stack_targeted_branch_probe() {
                         None => 18 + 2 * tail.len(),
                     };
                     assert_eq!(offset, expected_cost, "target 1 exact re-entry cost");
+                } else if tail.iter().all(|level| *level > 0) {
+                    let mut expected_levels = vec![3];
+                    expected_levels.extend(tail);
+                    assert_eq!(levels, expected_levels, "other targets prepend level three");
+                    assert_eq!(offset, 21 + 4 * tail.len(), "other-target branch cost");
                 }
                 println!("archive_counter_stack_targeted_branch_hit\ttarget={target}\ttail={tail:?}\tsteps={offset}\tlevels={levels:?}\tleaves={size}");
                 hits += 1;

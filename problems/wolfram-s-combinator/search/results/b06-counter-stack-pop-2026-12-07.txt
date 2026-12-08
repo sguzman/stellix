@@ -85,10 +85,15 @@ as an exact active stack-growth state. The pinned offline command exited 0 and
 checked 32 cases: targets 0..3 and tails `[]`, `[1]`, `[2]`, `[3]`, `[4]`,
 `[1,2]`, `[3,1]`, `[3,2]`. All 32 reached a parsed target-labelled stack
 state within 18..29 contractions, retaining the caller marker. For target 0,
-the resulting levels were `[3] ++ tail`; for targets 1..3, the resulting
-levels were exactly `tail`. Candidate stack lists had entries 1..4 and length
-at most 3; the 400-step and 250,000-leaf caps were not reached (maximum 1,952
-leaves).
+the resulting levels were `[3] ++ tail`; target 1 preserved `tail`; and
+targets 2 and 3 also produced `[3] ++ tail`. The observed exact costs were
+`18+2*length` for target 1 and `21+4*length` for targets 0, 2, and 3.
+Candidate stack lists had entries 1..4 and length at most 3; the 400-step and
+250,000-leaf caps were not reached (maximum 1,952 leaves).
+
+A fresh pinned offline replay now asserts these outcomes and costs directly
+for every positive tail in the 32-case screen. All assertions passed; the
+complete 56-case screen again reported 38 hits, no caps, and marker retention.
 
 At the time of this screen these were bounded Rust endpoints. The matching
 target-1 family was later formalized below; the other targets remain bounded

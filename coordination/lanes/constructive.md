@@ -869,9 +869,10 @@
 - Ran `--archive-counter-stack-targeted-branch-only` in the pinned offline Rust
   environment. All 32 cases (targets 0..3; eight selected tails) reached an
   exact target-labelled active stack endpoint in 18..29 contractions, with
-  markers retained and no caps hit (maximum 1,952 leaves). Target 0 prepends
-  `[3]`; targets 1..3 preserve the stored tail exactly. This is bounded Rust
-  evidence only at this stage; the matching target-1 family is formalized
+  markers retained and no caps hit (maximum 1,952 leaves). Target 1 preserves
+  the stored tail with observed cost `18+2*r`; targets 0, 2, and 3 prepend
+  `[3]` with observed cost `21+4*r`. A fresh replay confirms these outcomes;
+  they remain bounded Rust evidence except for the target-1 family formalized
   below. Details are appended to
   `search/results/b06-counter-stack-pop-2026-12-07.txt`.
 - Formalized the matching-frame case: `archiveTowerStack_frame_activate_suffix_lo_exact`
