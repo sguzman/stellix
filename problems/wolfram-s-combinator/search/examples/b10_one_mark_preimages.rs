@@ -831,6 +831,60 @@ fn main() {
                         "direct_one_hole_G13_not_G12_witness_count={}",
                         direct_g13_witnesses.len()
                     );
+                    let mut direct_g14_witnesses = HashSet::new();
+                    for g13_term in &direct_g13_witnesses {
+                        assert!(in_stage_from_g2_cached(&current, g13_term, 11, &mut stage_memo));
+                        for predecessor in one_step_predecessors(g13_term) {
+                            assert!(is_one_step(&predecessor, g13_term));
+                            if in_stage_from_g2_cached(&current, &predecessor, 11, &mut stage_memo) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 14)
+                                .expect("G13 predecessor reaches G0 within fourteen steps");
+                            assert_eq!(path.len() - 1, 14);
+                            direct_g14_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g14_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 14)
+                            .expect("G14 witness reaches G0 within fourteen steps");
+                        println!(
+                            "direct_one_hole_G14_not_G13_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G14_not_G13_witness_count={}",
+                        direct_g14_witnesses.len()
+                    );
+                    let mut direct_g15_witnesses = HashSet::new();
+                    for g14_term in &direct_g14_witnesses {
+                        assert!(in_stage_from_g2_cached(&current, g14_term, 12, &mut stage_memo));
+                        for predecessor in one_step_predecessors(g14_term) {
+                            assert!(is_one_step(&predecessor, g14_term));
+                            if in_stage_from_g2_cached(&current, &predecessor, 12, &mut stage_memo) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 15)
+                                .expect("G14 predecessor reaches G0 within fifteen steps");
+                            assert_eq!(path.len() - 1, 15);
+                            direct_g15_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g15_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 15)
+                            .expect("G15 witness reaches G0 within fifteen steps");
+                        println!(
+                            "direct_one_hole_G15_not_G14_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G15_not_G14_witness_count={}",
+                        direct_g15_witnesses.len()
+                    );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {

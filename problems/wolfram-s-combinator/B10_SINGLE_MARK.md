@@ -104,8 +104,17 @@ to G₀. A follow-up screen for additional G₁₃ witnesses contextualized the 
 G₁₂ terms with one or two added S leaves; that exact depth-ten filter ran for
 over fifteen minutes without returning and was stopped. It yields no result
 for the context screen, but does not affect the two completed G₁₃ witnesses.
-Next seek G₁₄ by direct inverse expansion of the G₁₃ witnesses, then resume
-context search with the memoized checker if needed.
+Direct inverse expansion of the two G₁₃ witnesses then produced one
+one-hole `G₁₄`-but-not-`G₁₃` witness with 32 leaves and a shortest path of
+fourteen contractions to G₀. Its negative stage check is exact through G₁₃
+using the G₂-based recurrence, and its positive check contracts to a verified
+G₁₃ witness. Expanding this sole G₁₄ witness once more produced no G₁₅
+witness by direct inverse expansion. This is a bounded miss for that direct
+frontier only; it does not imply stabilization. The completed offline replay
+also reproduced the earlier G₁₃ witnesses and contextual G₁₂ results. Next
+search contextual G₁₄ targets with a tractable exact membership filter, or
+seek a context-separation argument for the one-hole language. No regularity or
+nonregularity conclusion follows from finite-stage growth through G₁₄.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
