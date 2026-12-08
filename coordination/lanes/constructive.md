@@ -956,3 +956,27 @@
   counter update: the counter is consumed and no return edge to counter mode
   is proved. Next continue searching for a representation bridge that
   preserves separately writable state; keep other-target zero misses bounded.
+
+## Positive foreign-frame stack branch — 2026-12-08
+
+- Proved `archiveActive_anySeed_towerZeroIteratorTail_reentry_lo_exact`, a
+  four-step relay through any archived seed, and
+  `archiveActive_positive_foreignTowerStack_step_lo_exact`, which dispatches
+  any positive tower stack over a frame at a different active label in
+  `3+2*r` steps.
+- Composed those lemmas with count-one decrement, zero-payload unfold, and
+  stack application to prove
+  `archiveActive_counter_one_foreignTowerStack_branch_lo_exact`. For every
+  target and every positive stack, it reaches active target `target+1` with
+  level `3` prepended in exactly `21+4*r` contractions, retaining all
+  generated history and an arbitrary caller suffix. Fresh pinned B06 Lean
+  verification passed; all three new declarations audit to
+  `[propext, Quot.sound]` with no forbidden axioms or errors.
+- Added `--archive-counter-stack-positive-branch-exact-only`. Its pinned
+  offline replay checked 32 cases (targets 0..3; eight positive tails),
+  including target 1's later stack-growth endpoint after its earlier
+  same-stack return. All exact costs, endpoints, and caller arguments passed;
+  maximum endpoint size was 1,952 leaves and the marker remained.
+- This formalizes entry into the positive stack-growth mode across all target
+  labels. The next transition still does not return to counter mode or update
+  a separate register; continue probing for a reusable controller bridge.

@@ -221,3 +221,34 @@ caller arguments and the marker, and stayed at or below 3,421 leaves. This is
 bounded corroboration of the arbitrary-list/count Lean theorem. The counter
 is drained before stack re-entry; this does not provide a reusable counter
 update or a return path to counter mode.
+
+Positive foreign-frame stack branch
+-----------------------------------
+
+The Rust positive-tail observations now have an exact Lean proof. The helper
+`archiveActive_anySeed_towerZeroIteratorTail_reentry_lo_exact` generalizes the
+four-step zero-tail relay to any seed and active target. The helper
+`archiveActive_positive_foreignTowerStack_step_lo_exact` proves a positive
+stack over a frame with an arbitrary target label dispatches in `3+2*r`
+steps. Composing these with the exact counter decrement, zero unfold, stack
+application, and frame activation gives
+`archiveActive_counter_one_foreignTowerStack_branch_lo_exact`: from payload
+count one at frame 2 over any positive stack above `archiveFrame (target+1)`,
+the path reaches active target `target+1` with level three prepended in
+exactly `21+4*r` contractions. Generated history and an arbitrary caller
+suffix are retained. The three declarations audit to `[propext, Quot.sound]`
+in a fresh successful B06 check, with no forbidden axioms.
+
+Pinned offline replay command:
+
+```text
+nix develop --offline .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-positive-branch-exact-only
+```
+
+All 32 cases passed (targets 0..3 and tails `[]`, `[1]`, `[2]`, `[3]`, `[4]`,
+`[1,2]`, `[3,1]`, `[3,2]`). This includes target 1's later level-three
+stack-growth endpoint after its earlier same-stack endpoint. Summary:
+`cases=32 targets=0..3 formula=21+4*tail_len max_leaves=1952
+marker=retained`. This proves a uniformly indexed entry into positive stack
+growth; it does not prove a return to counter mode, an independent register
+update, or program control.

@@ -2512,3 +2512,21 @@ cost, and caller-marker checks, with maximum endpoint size 3,421 leaves. This
 is bounded corroboration. The counter is consumed before stack re-entry, so
 the result is not a reusable update or a return-to-counter bridge. Continue
 the search for a controller that preserves separately writable state.
+
+### B06 follow-on — positive foreign-frame stack branch — 2026-12-08
+
+Generalized the four-step zero-tail relay to any archived seed and active
+label, then proved positive dispatch through a tower stack over a foreign
+frame. `archiveActive_counter_one_foreignTowerStack_branch_lo_exact` composes
+these with the count-one decrement and zero unfold: for every target and
+positive stack, it reaches active target `target+1` with a level-three
+wrapper prepended in exactly `21+4*r` contractions, preserving generated
+history and caller suffix. Fresh B06 verification passed; each new declaration
+audits `[propext, Quot.sound]` with no forbidden axioms.
+
+The pinned Rust probe checked 32 exact cases over targets 0..3 and eight
+positive tails, including target 1's later growth endpoint after its earlier
+same-stack return. Costs, endpoints, and markers matched; maximum endpoint
+size was 1,952 leaves. This proves cross-target entry to the positive
+stack-growth mode, still without a return to counter mode or an independent
+writable register.
