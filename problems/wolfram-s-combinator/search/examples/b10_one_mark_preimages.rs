@@ -2,6 +2,8 @@ use lemora_pure_s::symbolic::HeadShieldProtection;
 use lemora_pure_s::symbolic::{node, SymbolicAlgebra, Template};
 use std::collections::{HashMap, HashSet, VecDeque};
 
+const STAGE_MEMO_LIMIT: usize = 100_000;
+
 fn hole_count(t: &Template) -> usize {
     match t {
         Template::S => 0,
@@ -127,8 +129,8 @@ fn in_stage_from_g2_cached(
             && successors(t)
                 .iter()
                 .any(|u| in_stage_from_g2_cached(g2, u, extra_steps - 1, memo)));
-    // Bound the optional cache; an uncached query is still evaluated exactly.
-    if memo.len() < 100_000 {
+    // Bound the cache; an uncached query is still evaluated exactly.
+    if memo.len() < STAGE_MEMO_LIMIT {
         memo.insert(key, answer);
     }
     answer

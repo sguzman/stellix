@@ -120,6 +120,10 @@ two extra S leaves. It was interrupted after 15 minutes at about 2 GB RSS
 while still evaluating the exact depth-twelve filter; it produced no result
 for the two-leaf extension. Replaying the completed one-leaf screen remains
 the default, while `--context-up-to-2` enables the slower unfinished extension.
+Raising the configured memo cap from 100,000 to 250,000 did not produce a
+result within a second 15-minute run, which stayed near 2 GB RSS; that attempt
+was also interrupted, and the default cap is 100,000. Neither run gives a
+negative result for the two-leaf extension.
 The completed offline replay also reproduced the earlier G₁₃ witnesses and
 contextual G₁₂ results. Next optimize the exact depth-twelve membership filter
 before retrying the larger context family, or seek a context-separation
