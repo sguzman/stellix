@@ -1,0 +1,588 @@
+# B10 — Single-hole automaton reduction
+
+## Scope and overlap
+
+B10 reduces regularity of the unbounded predecessor language `B = Pre*(G)`
+to its one-hole restriction. The reduction is now proved in Lean. Classifying
+that one-hole language, and therefore deciding regularity or separator
+completeness, remains open.
+
+## A context-lifted infinite family in B
+
+The exact `G₃`-but-not-`G₂` one-hole boundary witness found by
+`search/examples/b10_one_mark_preimages.rs` remains a boundary witness under
+arbitrarily many wrappers `L(t) = S t`. If its source and target are `x₀` and
+`y₀`, define `xₙ = Lⁿ(x₀)` and `yₙ = Lⁿ(y₀)`. The one-step relation lifts
+through each wrapper, so `xₙ → yₙ`. In the exact minimized G₂ algebra, the
+ordered state pair reaches `(3,98)` after one wrapper and is fixed there:
+state 3 rejects the source and state 98 accepts the target. Thus for every
+`n ≥ 1`, `xₙ ∉ G₂`, `yₙ ∈ G₂`, and `xₙ ∈ G₃` but not `G₂`, hence `xₙ ∈ B`.
+The terms are pairwise distinct because each wrapper adds one S leaf. The
+replay's exact G₂
+construction and `path_to_accept` also found a two-step G₀ path for a target
+in the fixed cycle. This proves an infinite family of B members outside G₂;
+it does not imply B is nonregular.
+
+The opposite wrapper `R(t) = t S` instead reaches fixed pair `(3,3)`, with both
+components rejecting in G₂, so this experiment proves no B membership for
+that family. Offline replay of `b10_one_mark_preimages` reproduced both pair
+cycles while exact G₃ materialization and its compressed variant each hit the
+20,000-summary cap. The finite G₂ pair cycle, direct one-step checks, and
+cap result are recorded separately; the cap is not treated as a language
+verdict.
+
+## Exact finite-stage witnesses beyond G₃
+
+The same executable now enumerates inverse contractions at every subterm of
+the 16-leaf G₃-but-not-G₂ source. A target subterm of shape `(a z) (b z)` is
+expanded to `((S a) b) z`, then embedded at its original tree position. Two
+resulting one-hole terms are in `G₄` but not `G₃`: each contracts to the known
+G₃ source, rejects in G₂ itself, and every direct reduct rejects in G₂. The
+last two checks are the exact characterization of nonmembership in G₃. A
+breadth-first concrete replay finds shortest paths of exactly four reductions
+to G₀ for both witnesses.
+
+Expanding those G₄ witnesses once more yields two one-hole witnesses in `G₅`
+but not `G₄`. Their positive paths to G₀ have shortest length five. For the
+negative side, the replay computes `G₃` membership from G₂ acceptance of the
+term or any direct reduct, and `G₄` membership from G₃ acceptance of the term
+or any direct reduct. Thus the filter for the G₅ witnesses is exact without
+materializing the capped G₃ automaton. This establishes strict growth through
+`G₅` on the one-hole alphabet; it does not show that growth continues forever
+or that the union B is nonregular. The complete offline replay command remains
+the `b10_one_mark_preimages` command below; its full G₃ materializers still
+report the 20,000-summary cap.
+
+One further inverse-redex step yields a one-hole `G₆`-but-not-`G₅` witness
+with a shortest six-step path to G₀. Its nonmembership in G₅ is checked by the
+same exact recurrence over the G₂ automaton, now through four additional
+contractions. A direct inverse expansion of this G₆ witness produced no
+`G₇`-but-not-`G₆` witness. We then formed all 1,052 distinct contextual targets
+of the known G₆ witness using pure one-hole contexts with one through seven
+added S leaves, retained the targets that the exact depth-six checker places
+in G₆, and checked every inverse expansion of those targets. This finite
+screen also produced no G₇ witness. These are scoped search failures only;
+they do not show `G₇ = G₆` or that the predecessor chain stabilizes. The next
+step was to enlarge the context family and continue the exact finite-stage
+search.
+
+Extending the same exact search to contexts with up to nine added S leaves
+produced 12 one-hole `G₇`-but-not-`G₆` witnesses, each with shortest distance
+seven to G₀. Inverse expansion of those witnesses produced one `G₈`-but-not-`G₇`
+term at shortest distance eight. Direct expansion of the G₈ term and all of its
+left/right unary S wrappers through ten levels found no G₉ witness. A broader
+screen applied all pure one-hole contexts with one through five added S leaves
+to the G₈ term: 268 distinct resulting terms passed the exact G₈ membership
+check, and their inverse expansions yielded 35 one-hole `G₉`-but-not-`G₈`
+witnesses, each with a shortest nine-step path to G₀. Membership at each
+finite stage is checked exactly by recurrence from the G₂ automaton plus
+concrete successor enumeration; these remain finite stage results, not a
+regularity conclusion. Direct inverse expansion of the 35 G₉ witnesses then
+produced seven one-hole `G₁₀`-but-not-`G₉` terms, each with a shortest ten-step
+path to G₀. The negative check is exact through G₉, and each positive witness
+contracts in one step to a verified G₉ term. This finite stage growth still
+gives no global stabilization or regularity conclusion.
+
+The same exact direct inverse-expansion check then found two one-hole
+`G₁₁`-but-not-`G₁₀` witnesses, each with a shortest eleven-step path to G₀.
+Direct inverse expansion of those two G₁₁ terms found no G₁₂ witness. This
+does not imply `G₁₂ = G₁₁`. An initial context-based follow-up using contexts
+with up to three added S leaves was stopped after more than ten minutes in
+the exact depth-nine membership filter and produced no result. We then added
+a memoized exact stage checker with a 100,000-entry cache bound and retried
+contexts with one or two added S leaves. Ten distinct contextual targets
+passed the G₁₁ check; inverse expansion produced two one-hole G₁₂-but-not-G₁₁
+witnesses, each with a shortest twelve-step path to G₀. The run used 49,877
+memo entries and completed offline. The failed larger-context attempt remains
+an incomplete computation, not a negative result. Next increase the context
+bound with the memoized checker and continue the stage search.
+
+Direct inverse expansion of the two G₁₂ witnesses then produced two
+one-hole `G₁₃`-but-not-`G₁₂` witnesses. Exact stage membership rejects each
+candidate through G₁₂, and concrete BFS verifies a shortest thirteen-step path
+to G₀. A follow-up screen for additional G₁₃ witnesses contextualized the two
+G₁₂ terms with one or two added S leaves; that exact depth-ten filter ran for
+over fifteen minutes without returning and was stopped. It yields no result
+for the context screen, but does not affect the two completed G₁₃ witnesses.
+Direct inverse expansion of the two G₁₃ witnesses then produced one
+one-hole `G₁₄`-but-not-`G₁₃` witness with 32 leaves and a shortest path of
+fourteen contractions to G₀. Its negative stage check is exact through G₁₃
+using the G₂-based recurrence, and its positive check contracts to a verified
+G₁₃ witness. Expanding this sole G₁₄ witness once more produced no G₁₅
+witness by direct inverse expansion. This is a bounded miss for that direct
+frontier only; it does not imply stabilization. A further exact screen put the
+G₁₄ witness in both one-extra-S contexts. Both contextual terms passed the
+G₁₄ recurrence filter, but their direct inverse expansions produced no
+G₁₅\G₁₄ witness. The recursive depth-twelve membership filter reached its
+100,000-entry cache cap. Replacing that query path with breadth-first
+reachability and a global visited-term set completed the exact search: each
+distinct term is processed at most once, at its shortest rewrite distance.
+The one-extra-S subset still has two G₁₄ targets (including the base witness)
+and no G₁₅\G₁₄ predecessor. With one- and two-extra-S contexts, five distinct
+targets pass the exact G₁₄ check, and inverse expansion yields one 34-leaf
+one-hole G₁₅\G₁₄ witness. Its shortest path to G₀ is exactly fifteen
+contractions. The witness appears only when the two-extra-S contexts are
+included. Direct inverse expansion of it produces one one-hole G₁₆\G₁₅
+witness, also 34 leaves with shortest path 16; expanding that witness once
+more produces one G₁₇\G₁₆ witness with shortest path 17. Every candidate is
+checked outside its preceding stage by complete BFS through the corresponding
+finite depth, with direct one-step links and one-hole counts asserted. These
+finite-stage results do not prove unbounded growth or nonregularity. The
+earlier recursive one-or-two-leaf attempts, including the 250,000-entry cache
+trial, remain documented as incomplete experiments superseded by the
+completed BFS replay. Direct inverse expansion of the G₁₇ witness produced no
+G₁₈\G₁₇ witness; this is a miss on that direct frontier only and does not
+imply stabilization. Next contextualize the G₁₇ witness with wider bounded
+contexts or seek a context-separation argument; no global regularity
+conclusion follows from the finite witnesses.
+
+The exact one-extra-S context screen around G₁₇ completes with two G₁₇
+targets (including the base witness) and no G₁₈\G₁₇ predecessor; direct
+expansion consequently finds no G₁₉ candidate. A wider one-to-two-extra-S
+G₁₇ screen was attempted with full-tree BFS (about 28 GB RSS), compact-key
+layer-frontier BFS (about 39 GB RSS), and hash-consed DAG BFS. The DAG replay
+used both `--context-up-to-2` and `--g17-context-up-to-2`; it reproduced the
+five G₁₄ context targets, then one 34-leaf G₁₅\G₁₄ witness (shortest distance
+15), one 34-leaf G₁₆\G₁₅ witness (distance 16), and one 34-leaf G₁₇\G₁₆
+witness (distance 17). Direct G₁₈ expansion again found none. The DAG process
+was then killed with exit status 137 at about 31 GB RSS, before returning the
+G₁₇ context summary. Thus all three attempts leave the two-leaf G₁₇ extension
+unknown. Hash-consing reproduces the earlier finite-stage witnesses but does
+not make the depth-15 exhaustive context membership query resource-bounded.
+The exact one-leaf result remains the latest completed G₁₇ context screen.
+Next derive a shared exact stage-membership summary or pursue a
+context-separation argument. `--g17-context-up-to-2` enables the extension;
+by default, even with `--context-up-to-2`, the G₁₇ context bound remains one
+extra S leaf.
+
+A sound shortcut now lifts a verified 17-step path through each fixed
+context, checks every lifted edge with the one-step relation, and tests the
+lifted endpoint in G₀. This gives exact positive G₁₇ certificates for the
+one-leaf context `S[·]` and three of the six two-leaf contexts:
+`(S S)[·]`, `(S[·])S`, and `S(S[·])`. It does not classify the other three
+two-leaf contexts, whose single lifted paths end outside G₀. The complete
+one-leaf screen independently shows `[·]S` is not in G₁₇. A full replay with
+the shortcut and exact fallback was again killed (exit 137) before its
+two-leaf summary, at about 27 GB RSS. Use
+`--g17-lifted-context-only` to reproduce the four positive path certificates
+without invoking the exhaustive fallback; its printed path misses are not
+negative membership results.
+
+For the three remaining two-leaf contexts, a second screen enumerated
+reductions strictly inside the original G₁₇ seed while holding the outer
+context fixed, checking each result in G₂. The initial 100,000-root cap was
+reached in all three searches. Raising the cap to 250,000 let each search
+finish completely through 15 additional steps with no G₂ endpoint. This
+excludes only paths whose contractions all stay inside the original seed;
+redexes that cross the context boundary remain unexamined, so full G₁₇
+membership is still unknown for these contexts. Command: add
+`--g17-inner-path-screen --g17-inner-root-cap=250000` to the fallback-free
+command above.
+
+For rapid witness iterations the executable accepts
+`--quick-stage-witnesses`, which lowers only the optional G₃ automaton
+materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the
+exact term-level witness checks. The completed one-to-two-extra-S G₁₄ screen
+and default one-extra-S G₁₇ screen used:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages -- --quick-stage-witnesses --context-up-to-2
+```
+
+The bounded positive-path screen for the G₁₇ context family used:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages -- --quick-stage-witnesses \
+  --context-up-to-2 --g17-context-up-to-2 --g17-lifted-context-only
+```
+
+The incomplete hash-consed G₁₇ extension additionally enabled
+`--g17-context-up-to-2`; its exact command and resource cutoff are recorded
+above.
+
+| Existing result | What it establishes | Open point for B10 |
+|---|---|---|
+| `REGULAR_SEPARATORS.md` (W2-A) | Exact finite-algebra one-step relation and a semidecision procedure when a regular inductive separator exists | Whether every unreachable regular event has such a separator |
+| `SYMBOLIC_CERTIFICATION.md` (W2-AA) | Analytic single-origin characterization of `Pre*(G)` and equivalence of its regularity/decidability questions to the one-mark restriction | The characterization and regularity transfer are now proved in Lean; the one-mark language's classification remains open |
+| W2-W and W2-AD/AS | Unbounded minimum entry distances; a permanently protected seed outside `B` | Neither unbounded distance nor one safe seed proves `B` nonregular; the F3 seed has its own regular invariant |
+
+Prior art remains the exact one-step certificate method and the normalization
+results recorded in `REGULAR_SEPARATORS.md`; no novelty claim is made here.
+
+## Finite product invariant
+
+For a finite deterministic algebra `(Q, s0, op, h0)`, each template `t` is
+assigned a product state `(e, M)`. `e` is the algebra value after erasing all
+holes to `S`; `M` is the finite set of algebra values obtained by retaining
+exactly one hole occurrence and erasing all other holes. At an application
+with child states `(eL, ML)` and `(eR, MR)`, the transition is
+
+```text
+(op(eL,eR), {op(q,eR) | q in ML} union {op(eL,q) | q in MR}).
+```
+
+The product state is finite whenever `Q` is finite. Accepting iff every state
+in `M` is accepted recognizes exactly the templates whose every one-hole
+projection belongs to the original regular language. Hole-free templates are
+accepted vacuously by this transform.
+
+`B10SingleMark.lean` proves the recursive projection-state identity and this
+acceptance characterization for arbitrary finite algebras. Exact theorem axiom
+outputs are:
+
+```text
+b10_erase_holes_eval: [propext]
+b10_single_mark_states_exact: [propext, Classical.choice, Quot.sound]
+b10_single_mark_acceptance_exact: [propext, Classical.choice, Quot.sound]
+b10_single_mark_product_state_finite: [propext, Classical.choice, Quot.sound]
+```
+
+No `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` appears. Replay:
+
+```sh
+bash scripts/check-lean.sh B10SingleMark
+nix develop .#search -c cargo test --offline --locked --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  head_shield_independent_marks_exact_audit
+```
+
+The focused existing Rust test passed. It exactly materialized the
+head-shield certificate's independent-mark product (136 reachable states,
+18,496 ordered application transitions), found zero violations of
+acceptance-on-all-single-marks, and verified language equivalence between the
+certificate and its all-single-mark transform. This finite calculation
+validates the existing Rust instance; it is not a Lean proof of the
+independence property for `G`, and does not decide `B` regularity.
+
+The module also defines `b10ProjectOrigin`, which retains every residual copy
+of one origin label, and proves that this projection commutes with each
+symbolic step and hence every finite symbolic path. `b10_eventually_projects`
+shows that membership in `Pre*(L)` projects to `Pre*(L)` whenever L itself is
+closed under this projection. The step, path, and conditional predecessor
+theorems are axiom-free. The specific G projection-closure theorem is now
+proved below from the two-group identity.
+
+## Two-group G identity for arbitrary marked templates
+
+Added the exact reachable triple table for the fixed 26-state G algebra.
+The offline Rust exporter `search/examples/b10_mark_triples.rs` reproduced
+136 reachable triples, all 18,496 ordered application transitions, and zero
+acceptance disagreements for the identity
+`accept(all) ↔ accept(group A) ∧ accept(group B)`.
+
+Lean now relates every template and every Boolean partition of its hole labels
+to this triple closure. `b10_marked_eval_eq_symbolicEval` connects the marked
+evaluator to the explicit projections; `b10_two_group_eval_invariant` proves
+by structural induction that all such template triples lie in the table
+closure; `b10_two_group_projection_independence` states the resulting exact
+G acceptance identity. The evaluator correspondence and closure-membership
+theorem audit to `[propext]`. The identity's audit includes
+`Quot.sound` and generated `native_decide` reflection axioms from the finite
+table closure/acceptance checks. No `sorryAx`, `Lean.ofReduceBool`, or
+`trustCompiler` appears, but these finite checks are not kernel-only proofs.
+A kernel-reduction attempt for the 136 × 136 closure exceeded two minutes and
+was stopped; the passing project checker uses the reported reflection proof.
+
+This formalizes the two-group property for arbitrary template syntax and
+arbitrary Boolean label partitions. The full W2-AA reverse implication for
+`B = Pre*(G)` is now proved below. It does not decide whether B is regular.
+
+## Protected path lifting
+
+`b10_project_origin_lift_step` now proves one-step lifting: when the full
+source is safe, a step in its origin projection must come from a matching
+full step. The redex spine is preserved by projection; if the projected head
+were an erased hole, the corresponding full source would be unsafe.
+Induction gives `b10_project_origin_lift_steps`, and
+`b10_projected_path_lifts_from_protected` packages this for every path from a
+permanently protected source. All three declarations audit to `[propext]`.
+This closes the trace-lifting component of W2-AA's converse. The finite
+confluence join and endpoint combination are recorded below.
+
+## Fixed G closure and safety certificate
+
+The offline Rust exporter now also emits the fixed G quotient's exact
+contextual state-pair closure and unsafe-state set. It reproduces 27 pairs,
+zero accepting-to-rejecting crossings, and unsafe set `{3}` with no accepting
+unsafe state. The pair list is embedded as `b10GContextPairs`. Lean checks the
+root-pair inclusion, left and right context closure, and acceptance
+preservation on every listed pair. Together with the unsafe-state checks,
+these build `b10GProtectionCertificate`; consequently
+`b10_g_accept_permanently_protected` proves every G member permanently
+protected. `b10_g_accept_steps` separately proves G forward closure under
+every finite symbolic path.
+
+Combining the arbitrary two-group theorem with origin-map equality yields
+`b10_g_origin_projection_closed`; `b10_g_predecessor_projects` proves the
+forward half of W2-AA for `b10GPredecessor = Pre*(G)`. All declarations pass
+`bash scripts/check-lean.sh B10SingleMark`. Finite table theorems use
+generated `native_decide` reflection axioms (and `Quot.sound` where finite
+indices are selected); the safety construction also inherits
+`Classical.choice` from the generic certificate theorem. No `sorryAx`,
+`Lean.ofReduceBool`, or `trustCompiler` appears. These are not kernel-only
+finite computations.
+
+A direct induction that tried to lift acceptance through an application
+context from acceptance of the rewritten child was invalid: acceptance is
+not itself context-monotone. The verified proof instead tracks the finite
+relation of state pairs generated by root contractions and all application
+contexts, then audits acceptance on that relation.
+
+## Reverse-direction protection lemma
+
+`b10_unsafe_has_projected_origin` proves that every unsafe template has an
+origin label already present in it whose origin projection is unsafe.
+`b10_has_origin_preserved_backward` and its path version show that symbolic
+rewriting never deletes the last residual copy of an origin label. These
+facts, projection of steps, and permanent protection of G imply
+`b10_all_origin_predecessors_protected`: if every present origin projection
+belongs to B, then the full template is permanently protected. The new
+declarations pass the Lean check; their exact axioms are printed in the
+module. This closes the source-protection step of W2-AA's reverse direction.
+
+The offline exporter also checks the zero-origin base: pure G evaluation
+reaches 20 states from S, all accepting. The observed states are
+`[0,2,5,6,7,8,9,10,11,12,14,15,16,17,19,20,21,22,23,24]`. This is exact
+finite closure evidence. `b10_g_pure_table_closed` and
+`b10_g_pure_eval_in_table` formalize the closure and all-term evaluator
+invariant; `b10_g_pure_table_accepting` and
+`b10_g_pure_eval_accepting` prove the all-pure acceptance base. These finite
+checks use generated `native_decide` reflection axioms, consistent with the
+other explicit table computations.
+
+## Next step
+
+The reverse half of W2-AA's single-origin characterization is now formalized.
+`b10_g_accept_from_all_origins` combines the finitely many accepted
+single-origin projections using a label-preserving restriction and repeated
+two-group splits; its empty-origin case uses the verified pure-G table.
+`b10_finite_descendant_join` derives a common descendant for any finite
+family of descendants from the same source by induction and
+`symbolic_steps_confluent`. `b10_g_predecessor_from_all_origin_projections`
+then uses source protection and protected path lifting to establish the
+reverse direction, while `b10_g_predecessor_iff_all_origin_projections`
+packages the exact equivalence.
+
+Fresh `bash scripts/check-lean.sh B10SingleMark` passes. The finite-origin
+acceptance theorem audits to `[propext, Classical.choice, Quot.sound]` and the
+existing generated `native_decide` table reflection axioms. The finite join
+uses `[propext, Classical.choice, Quot.sound]`; the reverse and iff theorems
+inherit the contextual/pure/two-group table reflection axioms as well. No
+`sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` occurs. The offline Rust
+exporter `nix develop .#search -c cargo run --offline --release
+--manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example
+b10_mark_triples` passed again: 136 mark triples, 18,496 ordered transitions,
+zero independence violations, 27 contextual pairs with no accepting-to-
+rejecting crossing, and the 20-state all-accepting pure closure. Two existing
+Rust warnings remain in `src/symbolic.rs` (`n` at line 1779 and unused
+`frontier_side` at line 2479).
+
+The generic product step was first formalized conditionally. `b10HoleCount` and
+`b10_single_hole_projection_count` prove that every element of the projection
+list has exactly one hole occurrence. Given a finite algebra recognizing B on
+one-hole templates and the occurrence-level criterion
+`B(t) ↔ ∀ p ∈ b10SingleHoleProjections(t), B(p)`,
+`b10_occurrence_product_recognizes_predecessor` proves that
+`b10SingleMarkEval` recognizes B on arbitrary templates. Its state type is
+finite by `b10_single_mark_product_state_finite`. The theorem audits to
+`[propext, Classical.choice, Quot.sound]`; the single-hole count lemma adds
+only `Quot.sound`. The criterion assumption is discharged in the arbitrary-
+occurrence result below. No forbidden axioms occur.
+
+The remaining question is whether the one-occurrence restriction is regular,
+or has a Myhill–Nerode obstruction. Neither classification follows from the
+current characterization or bounded computations.
+
+## Label insensitivity
+
+`b10SameShape` relates templates with identical S/application/hole positions
+while ignoring hole labels. Structural induction proves G evaluation is
+identical for related templates. A one-step simulation in both directions,
+then induction over finite paths, proves `b10_g_predecessor_same_shape`: B
+membership depends only on the unlabeled tree shape. The new declarations pass
+`bash scripts/check-lean.sh B10SingleMark`; exact `#print axioms` output is in
+`.stellix/lean/B10SingleMark.log`. These proofs add no axioms beyond Lean's
+propositional extensionality. No forbidden axioms occur. This theorem supports
+the completed fresh-label and occurrence-projection bridge below.
+
+## Arbitrary-occurrence criterion and finite product transfer
+
+The unique-label bridge is now complete. `b10FreshOccurrences` recursively
+renames hole occurrences, using even labels in the left subtree and odd labels
+in the right subtree. Lean proves the freshened template has the same shape and
+distinct origins. Since `b10_g_predecessor_same_shape` establishes B's label
+insensitivity and shape-related terms have identical single-hole projection
+lists, the proved distinct-origin result yields
+`b10_g_predecessor_iff_all_occurrence_projections_any` for every template,
+including repeated input labels.
+
+Consequently `b10_single_mark_product_recognizes_predecessor` removes the
+previous criterion assumption: whenever a finite algebra recognizes B on
+one-hole templates, `b10SingleMarkEval` with its all-projections acceptance
+recognizes B on arbitrary templates. The product state is finite when Q is
+finite by `b10_single_mark_product_state_finite`. This proves the reduction
+from regularity of B to regularity of its one-hole restriction. The converse
+restriction direction is immediate by restricting a finite tree algebra.
+Together these establish the regularity equivalence. They do not classify the
+one-hole language, so neither regularity nor nonregularity of B is settled.
+
+Fresh `bash scripts/check-lean.sh B10SingleMark` passes. Exact axiom reports
+for the fresh-label construction, arbitrary-occurrence characterization, and
+product theorem are in `.stellix/lean/B10SingleMark.log`; the characterization
+inherits the finite G-table `native_decide` reflection axioms, while the
+product theorem also depends on `Classical.choice` and `Quot.sound`. No
+`sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` appears.
+
+## Concrete one-hole boundary
+
+The module now also packages the preserved F3 seed as a one-hole instance:
+`b10_f3_seed_one_hole` proves its hole count is one, and
+`b10_f3_seed_not_predecessor` derives its exclusion from B using the existing
+exact `f3_no_g_table_descendant` proof. The new wrapper adds only
+`[propext, Classical.choice, Quot.sound]`, inherited from the exact Foundation
+certificate; no forbidden axioms occur. This anchors the one-hole language's
+negative side but gives no infinite distinguishability result. The next
+research step is to find a computable one-hole family with regular contexts
+that separates infinitely many B states, or a finite recognizer that settles
+the one-hole classification.
+
+## Exact finite predecessor stages on the one-hole alphabet
+
+The new offline replay `search/examples/b10_one_mark_preimages.rs` starts from
+the fixed 26-state G algebra with one inert-hole state, computes exact
+reflexive predecessor algebras, and minimizes each completed stage. Command:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages
+```
+
+Observed exact minima are 26 states for G₀, 57 for G₁, and 166 for G₂. The
+unminimized G₁ and G₂ summary counts are 1,379 and 5,756, respectively. The
+exact contextual backward-crossing counts are five at G₁ and five at G₂;
+therefore G₂ is strictly contained in G₃. The replay also finds and validates a
+concrete one-hole witness. Let `E = (S S) S`, `A = S (S S) S`, and
+`Z = ((E E) E) H`. Then the 16-leaf term `((S S) A) Z` contracts at its root
+to `(S Z) (A Z)`. The G₂ algebra rejects the source and accepts the target,
+so the source is in G₃ minus G₂ and in B. The source has exactly one initial
+hole. The example reconstructs the finite pure and single-hole state sets,
+closes root-redex state pairs under pure application contexts, and asserts the
+reported hole count, exact algebra verdicts, and one-step relation. A
+breadth-first reduction replay from the target reaches G₀ acceptance in exactly
+two steps, confirming membership in B by an explicit path. Neither direct nor
+dominance-compressed G₃ materialization finished at the
+20,000-summary cap; this is a precise incomplete computation, not a negative
+verdict. Two pre-existing Rust warnings remain (`n` at `symbolic.rs:1779` and
+unused `frontier_side` at
+`symbolic.rs:2479`). The stage growth does not prove that the union B is
+nonregular; regular languages can be increasing unions whose stages never
+stabilize.
+
+## F3 unary-wrapper context probe
+
+The offline example `search/examples/b10_f3_unary_context_probe.rs` tests the
+one-hole family `S^n(F3)` for `1 ≤ n ≤ 12`. For each term and each of the exact
+G₀, G₁, and G₂ algebras, it computes the full state set of every pure one-hole
+context by finite saturation: start at the candidate state and close under
+application on either side by every pure-S-realizable state. This covers
+arbitrary context depth, rather than a bounded list of trees. In all 36
+stage/family cases the context state set is the singleton `{3}`, a rejecting
+state; thus no pure context of these candidates is in G₀, G₁, or G₂.
+
+The example also builds the reachable 227-state product of G₂ with the exact
+23-state F3 recurrence algebra. The product language `F3 ∩ complement(G₂)`
+passes the exact finite safety-invariant audit. For every tested n, unbounded
+pure-context saturation reaches precisely product states `(3,3)`, `(3,16)`,
+and `(3,20)`. The latter two lie in that inductive separator, so every pure
+context reaching either state is permanently protected and outside B. The
+single unresolved state `(3,3)` has a shortest context `((S S) S) [·]`.
+
+The exact G₂ contextual step relation has accepting successors from source
+state 3 (states 59, 70, 98, 134, 135), and the product relation has abstract
+G₃ target pairs from `(3,3)`. For the shortest unresolved context
+`((S S) S) [·]` at n=2, direct replay realizes a one-step return to product
+component `(3,3)`, but no one-step G₂ target. Directly enumerating all 3,538
+contexts with at most seven added S leaves that reach `(3,3)` found no
+one-step G₂ target for any `n=1..12`. This finite search does not exclude
+larger contexts or deeper entry into G; B classification remains open.
+
+### Exact one-step context-summary frontier
+
+The separate replay `search/examples/b10_f3_context_step_frontier.rs` refines
+the context computation with a compositional summary containing (i) the
+automaton state, (ii) the root S-spine information needed to detect a root
+redex, and (iii) the set of automaton states reached by one contraction
+anywhere in the term. Its composition rule lifts contractions in either child
+and adds the root contraction when the left child has an `S S` spine. For each
+reachable summary class, the executable directly enumerates all one-step
+successors of its representative and asserts equality with the compositional
+target set.
+
+Offline replay completed with exact G₂ size 166 and 10,118 pure-term
+summaries, and exact F3×G₂ product size 227 with 18,665 pure-term summaries.
+The product language remains an inductive safety invariant. The G₂ summary of
+`S^n(F3)` is a fixed point from n=1; its arbitrary pure-context closure has
+174 summary classes and zero one-step targets accepted by G₂. The richer
+F3×G₂ summary reaches its fixed point from n=2; its arbitrary pure-context
+closure has 948 summary classes. Direct successor checks found that 774 of
+those classes have at least one reduct outside the invariant, and the union of
+all such target components is exactly `{(3,3)}`. This confirms the failure of
+the proposed safety-invariant argument: unresolved reducts can return to the
+same unresolved product component. It does not exhibit a path into G or prove
+that any source belongs to B.
+
+For the shortest unresolved context at n=2, the concrete successor check
+realizes the `(3,3)` return: both one-step reducts and all four distinct
+two-step terms have that product component. A breadth-first replay of all
+rewrite positions through depth 64 checks the frontier sizes
+`1 + d(d+1)/2` at each depth `d`; the 2,081 terms at depth 64 all still have
+component `(3,3)`. No G₂-accepting term, product-invariant state, unprotected
+template, or normal form appeared through that depth; the existing
+`compositional_protection` certificate also accepted zero frontier terms.
+For each of the 2,081 terms at depth 64, the exact direct one-step G₂ target
+states matched `SymbolicAlgebra::one_step_states`, and none was accepted by
+G₂. Together with the checks at all earlier layers, this gives a concrete
+lower bound of more than 65 reductions before this witness can reach G₀.
+The head-protection checker returned `Unknown` for both first reducts at a
+64-step/100,000-leaf budget. These are bounded checks and do not establish
+arbitrary-depth exclusion or membership in B. The published
+strong-normalization decision procedure returns
+`false` on the witness's pure-S erasure, so the existing exact closure routine
+returns `ErasureDiverges` rather than a complete symbolic descendant set.
+Nonnormalization of the erasure alone does not establish nonnormalization of
+every symbolic path or exclude finite reachability to G.
+
+A follow-up release replay increased the concrete breadth-first frontier bound
+to 100. At each depth `d ≤ 100`, it asserted the exact size
+`1 + d(d+1)/2`; the depth-100 frontier contains 5,051 distinct terms. Every
+frontier term remains protected, has product component `(3,3)`, and is rejected
+by G₂. For every term on every layer, direct enumeration of all rewrite
+successors agrees with `SymbolicAlgebra::one_step_states`, and no immediate
+successor is accepted by G₂. Thus this specific witness has no path to G₀ in
+at most 101 reductions. The run was deliberately interrupted after completing
+depth 100 because it had reached about 20 GB RSS while host memory was under
+pressure; the source cap remains 128, but depths 101–128 were not computed.
+No unbounded claim follows from this resource-limited replay.
+
+Thus every pure context of `S^n(F3)` is excluded from G₃: the exact G₂ context
+closure rejects its source and has no one-step G₂ target, uniformly for
+n≥1. The known G₀/G₁/G₂ and new G₃ exclusions still do not classify
+membership in the unbounded union B. Next derive a recursive grammar or
+inductive invariant for the persistent reduction frontier at `(3,3)`, and
+check whether it eventually reaches G₂ or admits a proof that it never does.
+Keep the distinction between a repeated unresolved state and a path into G
+explicit. Replay commands:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_f3_context_step_frontier
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_f3_unary_context_probe
+```
