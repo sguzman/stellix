@@ -1009,6 +1009,33 @@ fn main() {
                         "direct_one_hole_G17_not_G16_witness_count={}",
                         direct_g17_witnesses.len()
                     );
+                    let mut direct_g18_witnesses = HashSet::new();
+                    for g17_term in &direct_g17_witnesses {
+                        for predecessor in one_step_predecessors(g17_term) {
+                            assert!(is_one_step(&predecessor, g17_term));
+                            assert_eq!(hole_count(&predecessor), 1);
+                            if in_stage_from_g2_bfs(&current, &predecessor, 15) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 18)
+                                .expect("G17 predecessor reaches G0 within eighteen steps");
+                            assert_eq!(path.len() - 1, 18);
+                            direct_g18_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &direct_g18_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 18)
+                            .expect("G18 witness reaches G0 within eighteen steps");
+                        println!(
+                            "direct_one_hole_G18_not_G17_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "direct_one_hole_G18_not_G17_witness_count={}",
+                        direct_g18_witnesses.len()
+                    );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {

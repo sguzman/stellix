@@ -130,9 +130,11 @@ finite depth, with direct one-step links and one-hole counts asserted. These
 finite-stage results do not prove unbounded growth or nonregularity. The
 earlier recursive one-or-two-leaf attempts, including the 250,000-entry cache
 trial, remain documented as incomplete experiments superseded by the
-completed BFS replay. Next continue the exact chain from G₁₇ and seek a
-context-separation argument; no global regularity conclusion follows from
-the finite witnesses.
+completed BFS replay. Direct inverse expansion of the G₁₇ witness produced no
+G₁₈\G₁₇ witness; this is a miss on that direct frontier only and does not
+imply stabilization. Next contextualize the G₁₇ witness with wider bounded
+contexts or seek a context-separation argument; no global regularity
+conclusion follows from the finite witnesses.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
