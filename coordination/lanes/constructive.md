@@ -999,3 +999,19 @@
   to drive another instruction, and no update of a separate register or
   backward program edge is proved. Continue looking for a representation that
   reconnects the positive stack mode to a writable counter state.
+
+## Cross-target stack-to-counter bridge screen — 2026-12-08
+
+- Added `--archive-counter-stack-cross-target-bridge-only` to test whether
+  the new target-labelled stack endpoints enter a same-label payload-counter
+  grammar. It checked 16 traces: targets 0..3 crossed with starting tails
+  `[]`, `[1]`, `[2]`, `[1,2]` below the proved prepended level three.
+- Each trace scanned 600 LO contractions against 96 counter candidates:
+  active label matched the target; counter and reset levels ranged 0..3;
+  stack shapes were `[]`, `[3]`, `[1,2]`; phases A and B were included. No
+  candidate hit. The 250,000-leaf guard was not reached (maximum 122,432), and
+  every trace retained its marker.
+- This only excludes the finite candidate grammar within the scanned prefix.
+  It does not prove no transition back to counter mode. Next formulate a
+  representation from the residual shape or search a broader candidate
+  grammar with a specific syntactic motivation; do not simply enlarge bounds.

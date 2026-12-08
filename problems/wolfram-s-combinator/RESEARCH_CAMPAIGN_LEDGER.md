@@ -2546,3 +2546,15 @@ positive tails), including exact costs and endpoints, with maximum size 3,584
 leaves and the marker retained. This remains a one-way transition; no
 separate writable register, return to counter mode, or backward control edge
 has been established.
+
+### B06 follow-on — cross-target stack-to-counter bridge screen — 2026-12-08
+
+The focused Rust probe searched from the proved target-labelled stack-growth
+endpoints for active payload-counter states at the same target label. Across
+16 traces (targets 0..3 and tails `[]`, `[1]`, `[2]`, `[1,2]`), it tested 96
+candidate states per trace: counts/resets 0..3, stack shapes `[]`, `[3]`,
+`[1,2]`, and both A/B phase seeds, for 600 LO contractions. No hit occurred;
+all markers remained, no leaf cap was reached, and maximum size was 122,432
+leaves. This only records bounded absence in that candidate grammar. Next
+derive a broader intermediate-state grammar from residual structure rather
+than simply increasing the horizon.

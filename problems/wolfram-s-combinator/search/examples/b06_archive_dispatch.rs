@@ -6471,6 +6471,73 @@ fn archive_stack_counter_bridge_probe() {
     }
 }
 
+/// Search for a decoded payload-counter bridge from positive stack states
+/// produced by the cross-target branch, using target-matched active labels.
+fn archive_counter_stack_cross_target_bridge_probe() {
+    let marker = Expr::Var(92);
+    let suffix = vec![marker.clone()];
+    let tails = [vec![], vec![1], vec![2], vec![1, 2]];
+    let candidate_levels = [vec![], vec![3], vec![1, 2]];
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut capped = 0usize;
+    let mut max_leaves = 0usize;
+    for target in 0..=3 {
+        let frame = archive_frame(target + 1);
+        let step = app(Expr::S, frame.clone());
+        let mut candidates = Vec::new();
+        for reset in 0..=3 {
+            let archived = app(tower(reset + 1), app(Expr::S, frame.clone()));
+            for levels in &candidate_levels {
+                let seed = archive_tower_stack(levels, archived.clone());
+                let b_seed = archive_zero_iterator_tail(&step, &seed);
+                for count in 0..=3 {
+                    for (phase, phase_seed) in [("A", seed.clone()), ("B", b_seed.clone())] {
+                        candidates.push((
+                            format!("target={target},reset={reset},levels={levels:?},count={count},phase={phase}"),
+                            archive_active(target + 1, archive_payload(count, target + 1, phase_seed)),
+                        ));
+                    }
+                }
+            }
+        }
+        for tail in &tails {
+            let mut stack_levels = vec![3];
+            stack_levels.extend(tail);
+            let start_payload = archive_tower_stack(&stack_levels, frame.clone());
+            let mut state = apply(archive_active(target + 1, start_payload), suffix.clone());
+            let mut hit = None;
+            let mut scanned = 0usize;
+            for offset in 0..=600 {
+                if spine_arguments(&state).last().copied() == Some(&marker) {
+                    if let Some((label, _)) = candidates.iter().find(|(_, candidate)| {
+                        has_active_prefix_with_marker(&state, candidate, &marker)
+                    }) {
+                        hit = Some((offset, label.clone()));
+                        break;
+                    }
+                }
+                if offset == 600 || leaves(&state) >= 250_000 {
+                    if leaves(&state) >= 250_000 { capped += 1; }
+                    break;
+                }
+                state = lo_step(&state).expect("cross-target bridge scan remains reducible");
+                scanned += 1;
+                assert_eq!(occurrences(&state, 92), 1, "bridge scan retains marker");
+            }
+            max_leaves = max_leaves.max(leaves(&state));
+            if let Some((offset, label)) = hit {
+                println!("archive_counter_stack_cross_target_bridge_hit\\ttarget={target}\\ttail={tail:?}\\tsteps={offset}\\t{label}\\tcandidates={}", candidates.len());
+                hits += 1;
+            } else {
+                println!("archive_counter_stack_cross_target_bridge_miss\\ttarget={target}\\ttail={tail:?}\\tsteps={scanned}\\tcandidates={}\\tleaves={}\\tmarker=retained", candidates.len(), leaves(&state));
+            }
+            cases += 1;
+        }
+    }
+    println!("archive_counter_stack_cross_target_bridge_summary\\tcases={cases}\\thits={hits}\\tleaf_caps={capped}\\tmax_leaves={max_leaves}\\tmarker=retained");
+}
+
 fn archive_mixed_control_probe() {
     let marker = Expr::Var(93);
     let mut positive_decrements = 0usize;
@@ -10884,6 +10951,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-targeted-branch-only") {
         archive_counter_stack_targeted_branch_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-cross-target-bridge-only") {
+        archive_counter_stack_cross_target_bridge_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-stack-counter-bridge-only") {

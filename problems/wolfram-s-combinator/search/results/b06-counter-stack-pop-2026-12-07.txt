@@ -270,3 +270,22 @@ and the eight positive tails `[]`, `[1]`, `[2]`, `[3]`, `[4]`, `[1,2]`,
 maximum endpoint size was 3,584 leaves. This establishes a countdown-to-stack
 macro for a fixed target label, but the count is consumed and no second
 instruction can yet be selected from the endpoint.
+
+Cross-target stack-to-counter bridge screen
+-------------------------------------------
+
+Pinned offline command:
+
+```text
++nix develop --offline .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-cross-target-bridge-only
+```
+
+The probe starts from the proved level-three stack endpoint at each target
+0..3, with additional positive tails `[]`, `[1]`, `[2]`, or `[1,2]`. For each
+of the 16 cases it scans 600 LO contractions for 96 target-matched
+`archivePayload` counter candidates: counts and reset levels 0..3, stack shapes
+`[]`, `[3]`, `[1,2]`, and A/B phase seeds. It found no candidate endpoint.
+All runs retained the marker, none reached the 250,000-leaf cap, and the
+largest term had 122,432 leaves. This is a bounded grammar-specific miss,
+not a no-return theorem; arbitrary intermediate representations remain
+unexamined.
