@@ -2725,6 +2725,20 @@ activation contractions. No general active transition or controllable update
 is proved. Next derive an indexed-seed prelude matching the actual terminal
 records, then seek induction over index and depth.
 
+### B06 follow-on — terminal macro state screen — 2026-12-08
+
+Extended the indexed-history Rust probe to compare each of the 25 local states
+in the `i=d=1` transition corridor against `terminal_positive_macro_state`.
+The finite screen tried remaining terminal layers 0..4 and both macro
+parameters independently selected from the frame, current/next B-depth,
+indexed seed, and `B current`; it checked 3,125 exact state instantiations
+and found zero matches. The same run exited 0 and retained all 25/25
+indexed-history endpoint, block, suffix, and cost matches. This is a bounded
+negative result for direct substitutions only; it does not rule out a
+reparameterized terminal macro or a composed prelude. Next derive the state
+and exact three-record production from the concrete residual rather than
+extending this parameter screen.
+
 The selected index-one transition was traced from its depth-one active state
 at offset 15 through the depth-two active state at offset 41. All 26 strict-LO
 redex addresses lie on the left spine; their lengths are

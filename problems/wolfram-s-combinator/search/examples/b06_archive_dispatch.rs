@@ -6515,6 +6515,8 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 let mut found = false;
                 let mut first_target_seen = false;
                 let mut previous_tower_hit: Option<(usize, usize, Vec<Expr>)> = None;
+                let mut terminal_macro_state_checks = 0usize;
+                let mut terminal_macro_state_matches = 0usize;
                 for offset in 1..=512 {
                     let (next_state, redex_address) = lo_step_with_address(&state)
                         .expect("zero-sentinel follow-on remains reducible");
@@ -6530,7 +6532,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         let redex = expr_at_address(&state, &redex_address);
                         println!("archive_counter_stack_selector_follow_on_local_step\toffset={offset}\taddress={redex_address}\tredex={}",
                             pretty_labeled(redex, &labels, 24));
-                        if screen_only && matches!(offset, 23 | 31 | 39 | 41) {
+                        if screen_only && (17..=41).contains(&offset) {
                             let local_current = b_iter(1, frame.clone());
                             let local_next = b_iter(2, frame.clone());
                             let local_seed = app(tower(2), local_current.clone());
@@ -6542,11 +6544,46 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                 ("target_payload", &target_payload),
                             ];
                             let state_args = spine_arguments(&next_state);
-                            let state_prefix = state_args.iter().take(6)
-                                .map(|term| pretty_labeled(term, &state_labels, 24))
-                                .collect::<Vec<_>>().join(" | ");
-                            println!("archive_counter_stack_selector_follow_on_local_state\toffset={offset}\targs={}\tprefix={state_prefix}",
-                                state_args.len());
+                            if matches!(offset, 23 | 31 | 39 | 41) {
+                                let state_prefix = state_args.iter().take(6)
+                                    .map(|term| pretty_labeled(term, &state_labels, 24))
+                                    .collect::<Vec<_>>().join(" | ");
+                                println!("archive_counter_stack_selector_follow_on_local_state\toffset={offset}\targs={}\tprefix={state_prefix}",
+                                    state_args.len());
+                            }
+                            let macro_candidates = [
+                                ("frame", frame.clone()),
+                                ("current", local_current.clone()),
+                                ("next", local_next.clone()),
+                                ("indexed_seed", local_seed.clone()),
+                                ("B_current", app(b(), local_current.clone())),
+                            ];
+                            for remaining in 0..=4 {
+                                for (a_name, a_term) in &macro_candidates {
+                                    for (x_name, x_term) in &macro_candidates {
+                                        if state_args.len() >= 4 {
+                                            terminal_macro_state_checks += 1;
+                                            let suffix = state_args[4..]
+                                                .iter()
+                                                .map(|term| (*term).clone())
+                                                .collect::<Vec<_>>();
+                                            if terminal_positive_macro_state(
+                                                remaining,
+                                                a_term,
+                                                x_term,
+                                                suffix,
+                                            ) == next_state
+                                            {
+                                                terminal_macro_state_matches += 1;
+                                                println!("archive_counter_stack_selector_follow_on_terminal_state_match\toffset={offset}\tremaining={remaining}\ta={a_name}\tx={x_name}");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if offset == 41 {
+                                println!("archive_counter_stack_selector_follow_on_terminal_state_screen\tchecks={terminal_macro_state_checks}\tmatches={terminal_macro_state_matches}");
+                            }
                         }
                     }
                     state = next_state;

@@ -1268,3 +1268,10 @@
   tower leaf formula to prove these seed terms differ for every `i>0`. Thus
   direct substitution into this queue dispatcher is structurally impossible;
   a new indexed-seed prelude must account for the additional terminal records.
+- Screened every state in the `i=d=1` 26-step corridor against the existing
+  `terminal_positive_macro_state` schema, trying remaining layer 0..4 and
+  both parameters independently selected from frame, current/next B-depth,
+  indexed seed, and `B current`. The pinned Rust mode checked 3,125 state
+  instantiations and found no exact state match; all 25 indexed endpoint and
+  history cases still passed. This excludes only those direct substitutions.
+  Next derive the terminal prelude from the actual indexed-seed residual.
