@@ -1055,3 +1055,30 @@
   reusable program-control architecture. Next derive a residual-state grammar
   for a return path using the new independent source/target parameters; avoid
   widening search bounds without a structural invariant.
+
+## Arbitrary-frame zero-sentinel re-entry — 2026-12-08
+
+- Generalized the zero-layer continuation to any frame level, then proved
+  `archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact`
+  and its arbitrary-count form
+  `archiveActive_counter_towerStack_firstZero_atLevel_reentry_lo_exact`.
+  The seed stack may be archived under a target frame independent of the
+  source active index. If its first zero is at position `j`, the path returns
+  to the same source index with the identical stack in exactly
+  `6*k+20+2*j` contractions. Full generated history and caller suffix stay
+  ahead of the suffix. Fresh B06 Lean check passed; the helper and both
+  theorems audit to `[propext, Quot.sound]`, with no errors or forbidden
+  axioms.
+- Focused pinned offline Rust replay passed 5,680 cases across source levels
+  0..3, target parameters 0..3 (frame labels 1..4), counts 1..5, and every
+  stack of length at most three over levels 0..4 that contains zero. It
+  asserted exact same-stack endpoints, costs, and suffix retention; maximum
+  endpoint size was 4,157 leaves.
+- Together with the source-level-parametric positive branch, this gives a
+  conditional stack macro: a positive stack pushes `outerLevel+2` and can
+  route to its stored target; a first-zero stack re-enters the source index
+  without changing the stack. Both drain the count. This is selected-path
+  stack control, not a preserved counter, repeatable arbitrary instruction,
+  or complete program architecture. Next package the cases as a single
+  case-split selector theorem, then seek a return that preserves a separately
+  writable count or program label.

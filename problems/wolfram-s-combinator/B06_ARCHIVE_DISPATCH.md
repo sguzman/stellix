@@ -2424,6 +2424,36 @@ retain a working counter, return to counter mode, or establish a repeatable
 programmable instruction set. The next research step is a structurally
 motivated residual-state grammar connecting the new branch family back to a
 counter state; larger blind horizon scans are not a substitute.
+
+## Arbitrary-frame first-zero re-entry — 2026-12-08
+
+Generalized `archiveActive_zeroTowerStack_tail_reentry_lo_exact` to
+`archiveActive_zeroTowerStack_tail_reentry_atLevel_lo_exact`, allowing the
+stored stack frame and source active frame to differ. This supports
+`archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact` for
+any source index and target-frame label, and
+`archiveActive_counter_towerStack_firstZero_atLevel_reentry_lo_exact` for any
+positive starting count. For a stack whose first zero layer is at index `j`,
+the path restores the identical stack at the source active index after exactly
+`6*k+20+2*j` contractions for input count `k+1`. All path history and an
+arbitrary caller suffix are retained. Each new declaration audits to
+`[propext, Quot.sound]` in the fresh pinned B06 check.
+
+The focused pinned offline replay
+`--archive-counter-stack-first-zero-at-level-only` passed 5,680 cases across
+source indices 1..4, independent target labels 1..4, counts 1..5, and every
+stack of length at most three over levels 0..4 containing zero. It checked the
+same-stack endpoint, exact cost, and caller suffix; maximum endpoint size was
+4,157 leaves.
+
+Paired with the source-level-parametric positive branch, this establishes a
+conditional stack operation in the selected strict-LO grammar: a positive
+stack grows by a source-derived tower layer and routes to its archived target;
+a zero-containing stack returns to the source index with its stack intact.
+Both routes consume the positive counter payload. No reusable counter,
+arbitrary repeated call, or complete controller follows yet. Next package the
+two input cases under one explicit stack selector theorem, then test whether a
+return can preserve separately writable program state.
 The `archivePayload` countdown can use its positive count as a stack head and
 its seed as the residual stack. New theorem
 `archiveActive_zero_seed_tail_reentry_lo_exact` proves the generic nine-step

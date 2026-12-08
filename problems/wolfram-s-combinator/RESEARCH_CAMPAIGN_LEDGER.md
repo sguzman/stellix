@@ -2586,3 +2586,25 @@ leaves. This strengthens the selected branch/update macro but consumes the
 count and does not establish counter re-entry, repeatable calls, or program
 composition. Next derive a structurally motivated residual-state grammar for
 the branch family rather than expanding search bounds without an invariant.
+
+### B06 follow-on — arbitrary-frame zero-sentinel re-entry — 2026-12-08
+
+Generalized the zero-tower tail re-entry to any source frame level and proved
+count-one and arbitrary-positive-count first-zero stack re-entry for any
+target frame stored in the stack. If the first zero layer is at index `j`, a
+count `k+1` returns to the source active index with the identical stack in
+`6*k+20+2*j` contractions. The fresh B06 check reports
+`[propext, Quot.sound]` for all new theorems, with no errors or forbidden
+axioms.
+
+The focused offline Rust replay passed 5,680 cases across source levels 0..3,
+target parameters 0..3 (frame labels 1..4), counts 1..5, and all
+zero-containing stacks of length at most three over levels 0..4. Exact
+endpoints, costs, and suffix retention passed;
+maximum endpoint size was 4,157 leaves. Paired with the positive-stack branch,
+this gives a one-way conditional stack operation: positive stacks push a
+source-derived layer and route to the stored target; a zero layer preserves
+the stack and re-enters the source. The count is consumed on both routes.
+Next package the cases under one explicit selector theorem and seek a return
+that preserves separately writable program state; this does not yet establish
+repeatable calls or program composition.

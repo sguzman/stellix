@@ -6289,6 +6289,69 @@ fn archive_counter_stack_branch_at_level_probe() {
     );
 }
 
+/// Replay arbitrary-index first-zero stack re-entry across positive counts.
+fn archive_counter_stack_first_zero_at_level_probe() {
+    let marker = Expr::Var(96);
+    let suffix = vec![Expr::Var(95), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut stacks = vec![Vec::new()];
+    for first in 0..=4 {
+        stacks.push(vec![first]);
+        for second in 0..=4 {
+            stacks.push(vec![first, second]);
+            for third in 0..=4 {
+                stacks.push(vec![first, second, third]);
+            }
+        }
+    }
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    for outer_level in 0..=3 {
+      for target in 0..=3 {
+        let frame = archive_frame(target + 1);
+        for levels in &stacks {
+            let Some(first_zero) = levels.iter().position(|level| *level == 0) else {
+                continue;
+            };
+            let seed = archive_tower_stack(levels, frame.clone());
+            for count_minus_one in 0..=4 {
+                let expected_cost = 6 * count_minus_one + 20 + 2 * first_zero;
+                let mut state = apply(
+                    archive_active(
+                        outer_level + 1,
+                        archive_payload(count_minus_one + 1, outer_level + 1, seed.clone()),
+                    ),
+                    suffix.clone(),
+                );
+                for offset in 0..expected_cost {
+                    if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                        assert!(
+                            index != outer_level + 1 || payload != seed
+                                || !spine_arguments(&state).ends_with(&suffix_refs),
+                            "first-zero endpoint occurred early: outer={outer_level}, target={target}, count={count_minus_one}, levels={levels:?}, offset={offset}"
+                        );
+                    }
+                    state = lo_step(&state)
+                        .expect("first-zero branch remains reducible before endpoint");
+                    assert_eq!(occurrences(&state, 96), 1, "first-zero branch retains marker");
+                }
+                let (index, payload) = archive_active_prefix(&state, 5)
+                    .expect("first-zero branch returns to an active stack");
+                assert_eq!(index, outer_level + 1);
+                assert_eq!(payload, seed, "first-zero branch restores identical stack");
+                assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                assert_eq!(occurrences(&state, 96), 1);
+                max_leaves = max_leaves.max(leaves(&state));
+                cases += 1;
+            }
+        }
+      }
+    }
+    println!(
+        "archive_counter_stack_first_zero_at_level_summary\tcases={cases}\tcounts=1..5\touter_levels=0..3\ttargets=0..3\tformula=6*count_minus_one+20+2*first_zero_index\tmax_leaves={max_leaves}\tmarker=retained"
+    );
+}
+
 fn archive_counter_stack_first_zero_probe() {
     let marker = Expr::Var(99);
     let suffix = vec![Expr::Var(100), marker.clone()];
@@ -11010,6 +11073,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-branch-at-level-only") {
         archive_counter_stack_branch_at_level_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-at-level-only") {
+        archive_counter_stack_first_zero_at_level_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-counts-only") {
