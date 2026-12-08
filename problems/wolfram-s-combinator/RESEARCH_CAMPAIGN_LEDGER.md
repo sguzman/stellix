@@ -2694,3 +2694,12 @@ LO trace has entry 7 `T_1 x (T_0 x seed)`; the candidate has
 `T_1 x ((B x) (B x) seed)`. The Rust replay records this bounded mismatch
 without failing the broader probe. The target-indexed history therefore needs
 a distinct terminal-record schema; a simple relay-range extension is false.
+
+A second bounded structural screen compared every contiguous triple in the
+10-entry example block against `terminalRuntimeRecord` for indices 1..4, with
+each parameter drawn from the target frame, current/next B state, indexed
+seed, and `B current`. It found no match. This only rejects those direct
+substitutions; the run still passed all 224 transition assertions, with the
+same 1,512 consecutive transitions and resource bounds. Next derive the
+three extra records from the exact local LO residual and identify their
+actual arguments before invoking or extending the existing terminal macro.

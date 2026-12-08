@@ -6598,6 +6598,32 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                             println!("archive_counter_stack_selector_follow_on_history_block_matched\tindex={active_index}\tdepth={}	entries={}",
                                                 previous_depth, expected_history.len());
                                         }
+                                        let candidates = [
+                                            ("frame", frame.clone()),
+                                            ("current", current.clone()),
+                                            ("next", next.clone()),
+                                            ("indexed_seed", indexed_seed.clone()),
+                                            ("B_current", app(b(), current.clone())),
+                                        ];
+                                        let mut terminal_record_hits = 0usize;
+                                        for (x_label, x_term) in &candidates {
+                                            for (a_label, a_term) in &candidates {
+                                                for terminal_index in 1..=4 {
+                                                    let record = terminal_runtime_record(
+                                                        terminal_index, a_term, x_term,
+                                                    );
+                                                    for start in 0..=delta - record.len() {
+                                                        if current_history[start..start + record.len()]
+                                                            == record
+                                                        {
+                                                            terminal_record_hits += 1;
+                                                            println!("archive_counter_stack_selector_follow_on_terminal_record_hit\tstart={start}\tindex={terminal_index}\tx={x_label}\ta={a_label}");
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        println!("archive_counter_stack_selector_follow_on_terminal_record_screen\thits={terminal_record_hits}");
                                     }
                                     *history_delta_counts.entry(delta).or_default() += 1;
                                     tower_stack_transitions += 1;

@@ -1185,3 +1185,13 @@
   records the evidence. The extra terminal records need a separate schema;
   do not generalize `archiveBPowerHistoryBlock` by merely extending its relay
   range.
+- Followed the entry-7 mismatch with a narrowly bounded screen against the
+  existing `terminalRuntimeRecord` constructor: terminal indices 1..4 and
+  both parameters selected from `frame`, `current`, `next`, indexed seed,
+  and `B current`, at every contiguous triple position in the 10-entry
+  block. No triple matched. This does not refute the terminal recurrence
+  with different parameters or a different block placement; it means the
+  extra records are not obtained by this direct component substitution.
+  The 224-case Rust replay still exits 0 with the same aggregate. Next derive
+  the full three-term residual from the concrete LO path, rather than widening
+  this finite parameter screen.

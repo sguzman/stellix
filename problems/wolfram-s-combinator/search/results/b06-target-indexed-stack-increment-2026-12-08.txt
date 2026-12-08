@@ -73,3 +73,16 @@ is `T_1 x (T_0 x seed)`, while the candidate is
 `T_1 x ((B x) (B x) seed)`. The candidate miss is printed by the updated
 Rust mode and does not abort its other assertions. This disproves only the
 simple relay-range extension, not the existence of a different exact block.
+
+Direct terminal-record parameter screen:
+
+The updated replay also compared every contiguous triple in the concrete
+10-entry history prefix against the existing Rust `terminal_runtime_record`
+constructor. Terminal indices 1..4 were tried; both parameters ranged over
+`frame`, `current`, `next`, `indexed_seed`, and `B current`. It found zero
+matches. This is a narrow finite screen and does not refute the terminal
+macro with different arguments or a different position/order in the full
+block. The expanded 224-trace replay still exited 0 with the original
+aggregate: 1,736 hits, 1,512 transitions, 224 horizon misses, no leaf caps,
+51,620 maximum leaves, and marker retained. Next recover the exact extra
+three-term residual and its parameters from the local LO path.
