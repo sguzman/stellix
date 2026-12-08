@@ -113,69 +113,111 @@ fn in_stage_from_g2(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> b
     in_stage_from_g2_cached(g2, t, extra_steps, &mut HashMap::new())
 }
 
-/// Exact bounded reachability with breadth-first duplicate elimination. Store
-/// compact exact syntax keys for every visited term and retain full terms only
-/// for the current frontier.
-fn one_hole_key(t: &Template, out: &mut Vec<u8>) {
-    match t {
-        Template::S => out.push(0),
-        Template::Hole(i) => {
-            assert_eq!(*i, 0, "B10 stage search uses only hole label zero");
-            out.push(1);
+type DagId = usize;
+
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+enum DagNode {
+    S,
+    Hole(usize),
+    App(DagId, DagId),
+}
+
+#[derive(Default)]
+struct DagArena {
+    nodes: Vec<DagNode>,
+    intern: HashMap<DagNode, DagId>,
+    eval_cache: Vec<Option<usize>>,
+}
+
+impl DagArena {
+    fn intern(&mut self, node: DagNode) -> DagId {
+        if let Some(&id) = self.intern.get(&node) {
+            return id;
         }
-        Template::App(l, r) => {
-            out.push(2);
-            one_hole_key(l, out);
-            one_hole_key(r, out);
+        let id = self.nodes.len();
+        self.nodes.push(node);
+        self.eval_cache.push(None);
+        self.intern.insert(node, id);
+        id
+    }
+
+    fn from_template(&mut self, t: &Template) -> DagId {
+        match t {
+            Template::S => self.intern(DagNode::S),
+            Template::Hole(i) => self.intern(DagNode::Hole(*i)),
+            Template::App(l, r) => {
+                let l = self.from_template(l);
+                let r = self.from_template(r);
+                self.intern(DagNode::App(l, r))
+            }
         }
+    }
+
+    fn eval(&mut self, a: &SymbolicAlgebra, id: DagId) -> usize {
+        if let Some(q) = self.eval_cache[id] {
+            return q;
+        }
+        let q = match self.nodes[id] {
+            DagNode::S => a.algebra.leaf,
+            DagNode::Hole(i) => *a.hole_states.get(i).expect("hole state exists"),
+            DagNode::App(l, r) => {
+                let l = self.eval(a, l);
+                let r = self.eval(a, r);
+                a.algebra.delta[l][r]
+            }
+        };
+        self.eval_cache[id] = Some(q);
+        q
+    }
+
+    fn root_contract(&mut self, id: DagId) -> Option<DagId> {
+        let DagNode::App(left, z) = self.nodes[id] else { return None };
+        let DagNode::App(left, b) = self.nodes[left] else { return None };
+        let DagNode::App(s, a) = self.nodes[left] else { return None };
+        if self.nodes[s] != DagNode::S {
+            return None;
+        }
+        let az = self.intern(DagNode::App(a, z));
+        let bz = self.intern(DagNode::App(b, z));
+        Some(self.intern(DagNode::App(az, bz)))
+    }
+
+    fn successors(&mut self, id: DagId) -> Vec<DagId> {
+        let node = self.nodes[id];
+        let mut out = HashSet::new();
+        if let Some(root) = self.root_contract(id) {
+            out.insert(root);
+        }
+        if let DagNode::App(l, r) = node {
+            for next in self.successors(l) {
+                out.insert(self.intern(DagNode::App(next, r)));
+            }
+            for next in self.successors(r) {
+                out.insert(self.intern(DagNode::App(l, next)));
+            }
+        }
+        out.into_iter().collect()
     }
 }
 
-fn compact_one_hole_key(t: &Template) -> Vec<u8> {
-    let mut out = Vec::with_capacity(leaf_count(t) * 2 - 1);
-    one_hole_key(t, &mut out);
-    out
-}
-
-fn decode_one_hole_key(key: &[u8], pos: &mut usize) -> Template {
-    let tag = key[*pos];
-    *pos += 1;
-    match tag {
-        0 => Template::S,
-        1 => Template::Hole(0),
-        2 => {
-            let left = decode_one_hole_key(key, pos);
-            let right = decode_one_hole_key(key, pos);
-            node(left, right)
-        }
-        _ => panic!("invalid compact one-hole template tag"),
-    }
-}
-
-fn template_from_one_hole_key(key: &[u8]) -> Template {
-    let mut pos = 0;
-    let term = decode_one_hole_key(key, &mut pos);
-    assert_eq!(pos, key.len(), "compact template key has trailing bytes");
-    term
-}
-
+/// Exact bounded reachability over hash-consed syntax trees. Node IDs are
+/// canonical by structure, so visited-root deduplication is exact while
+/// unchanged subtrees are shared across all generated reducts.
 fn in_stage_from_g2_bfs(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) -> bool {
-    let initial = compact_one_hole_key(t);
-    let mut seen = HashSet::from([initial.clone()]);
-    let mut frontier = vec![initial];
+    let mut arena = DagArena::default();
+    let start = arena.from_template(t);
+    let mut seen = HashSet::from([start]);
+    let mut frontier = vec![start];
     for depth in 0..=extra_steps {
         let mut next_frontier = Vec::new();
-        for key in frontier {
-            let term = template_from_one_hole_key(&key);
-            let state = g2.eval(&term).expect("term evaluates in G2");
-            if g2.algebra.accept[state] {
+        for term in frontier {
+            if g2.algebra.accept[arena.eval(g2, term)] {
                 return true;
             }
             if depth < extra_steps {
-                for next in successors(&term) {
-                    let key = compact_one_hole_key(&next);
-                    if seen.insert(key.clone()) {
-                        next_frontier.push(key);
+                for next in arena.successors(term) {
+                    if seen.insert(next) {
+                        next_frontier.push(next);
                     }
                 }
             }
