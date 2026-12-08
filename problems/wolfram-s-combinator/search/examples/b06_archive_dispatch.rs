@@ -6352,6 +6352,205 @@ fn archive_counter_stack_first_zero_at_level_probe() {
     );
 }
 
+/// Exercise the exhaustive Lean selector over the complete bounded stack
+/// grammar, choosing growth or first-zero re-entry from the stack contents.
+fn archive_counter_stack_selector_probe() {
+    let marker = Expr::Var(96);
+    let suffix = vec![Expr::Var(95), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut stacks = vec![Vec::new()];
+    for first in 0..=4 {
+        stacks.push(vec![first]);
+        for second in 0..=4 {
+            stacks.push(vec![first, second]);
+            for third in 0..=4 {
+                stacks.push(vec![first, second, third]);
+            }
+        }
+    }
+    let mut cases = 0usize;
+    let mut growth_cases = 0usize;
+    let mut zero_cases = 0usize;
+    let mut max_leaves = 0usize;
+    for outer_level in 0..=3 {
+        for target in 0..=3 {
+            let frame = archive_frame(target + 1);
+            for levels in &stacks {
+                let seed = archive_tower_stack(levels, frame.clone());
+                let first_zero = levels.iter().position(|level| *level == 0);
+                for count_minus_one in 0..=4 {
+                    let (expected_index, expected_payload, expected_cost) =
+                        if let Some(first_zero) = first_zero {
+                            zero_cases += 1;
+                            (
+                                outer_level + 1,
+                                seed.clone(),
+                                6 * count_minus_one + 20 + 2 * first_zero,
+                            )
+                        } else {
+                            growth_cases += 1;
+                            let mut pushed = vec![outer_level + 2];
+                            pushed.extend(levels);
+                            (
+                                target + 1,
+                                archive_tower_stack(&pushed, frame.clone()),
+                                6 * count_minus_one + 21 + 4 * levels.len(),
+                            )
+                        };
+                    let mut state = apply(
+                        archive_active(
+                            outer_level + 1,
+                            archive_payload(count_minus_one + 1, outer_level + 1, seed.clone()),
+                        ),
+                        suffix.clone(),
+                    );
+                    for offset in 0..expected_cost {
+                        if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                            assert!(
+                                index != expected_index || payload != expected_payload
+                                    || !spine_arguments(&state).ends_with(&suffix_refs),
+                                "selector endpoint occurred early: outer={outer_level}, target={target}, count={count_minus_one}, levels={levels:?}, offset={offset}"
+                            );
+                        }
+                        state = lo_step(&state).expect("selected branch remains reducible");
+                        assert_eq!(occurrences(&state, 96), 1, "selector retains marker");
+                    }
+                    let (index, payload) = archive_active_prefix(&state, 5)
+                        .expect("selector endpoint is active");
+                    assert_eq!(index, expected_index);
+                    assert_eq!(payload, expected_payload);
+                    assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                    assert_eq!(occurrences(&state, 96), 1);
+                    max_leaves = max_leaves.max(leaves(&state));
+                    cases += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "archive_counter_stack_selector_summary\tcases={cases}\tgrowth_cases={growth_cases}\tfirst_zero_cases={zero_cases}\tcounts=1..5\touter_levels=0..3\ttargets=0..3\tmax_leaves={max_leaves}\tmarker=retained"
+    );
+}
+
+/// Inspect the concrete LO corridor after a proved zero-sentinel re-entry,
+/// checking for immediate same-stack recurrence or another active state.
+fn archive_counter_stack_selector_follow_on_probe() {
+    let marker = Expr::Var(96);
+    let suffix = vec![Expr::Var(95), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let tails = [
+        vec![0], vec![1, 0], vec![2, 0], vec![1, 2, 0],
+        vec![1, 0, 2], vec![2, 1, 0], vec![2, 0, 1],
+    ];
+    let mut cases = 0usize;
+    let mut same_stack_hits = 0usize;
+    let mut first_target_hits = 0usize;
+    let mut counter_bridge_hits = 0usize;
+    let mut unique_payloads: Vec<Expr> = Vec::new();
+    let mut step_caps = 0usize;
+    let mut leaf_caps = 0usize;
+    let mut max_leaves = 0usize;
+    for outer_level in 0..=3 {
+        for target in 0..=3 {
+            let frame = archive_frame(target + 1);
+            let active_index = target + 1;
+            let counter_stacks = [
+                vec![], vec![0], vec![1], vec![2], vec![3], vec![1, 2],
+                vec![2, 1], vec![1, 0],
+            ];
+            let mut counter_candidates = Vec::new();
+            for reset in 0..=3 {
+                let archived = app(tower(reset + 1), app(Expr::S, frame.clone()));
+                let step = app(Expr::S, frame.clone());
+                for levels in &counter_stacks {
+                    let seed = archive_tower_stack(levels, archived.clone());
+                    let b_seed = archive_zero_iterator_tail(&step, &seed);
+                    for count in 0..=3 {
+                        for (phase, phase_seed) in
+                            [("A", seed.clone()), ("B", b_seed.clone())]
+                        {
+                            counter_candidates.push((
+                                format!("reset={reset},levels={levels:?},count={count},phase={phase}"),
+                                archive_payload(count, active_index, phase_seed),
+                            ));
+                        }
+                    }
+                }
+            }
+            for levels in &tails {
+                let first_zero = levels.iter().position(|level| *level == 0).unwrap();
+                let seed = archive_tower_stack(levels, frame.clone());
+                let entry_cost = 20 + 2 * first_zero;
+                let mut state = apply(
+                    archive_active(
+                        outer_level + 1,
+                        archive_payload(1, outer_level + 1, seed.clone()),
+                    ),
+                    suffix.clone(),
+                );
+                for _ in 0..entry_cost {
+                    state = lo_step(&state).expect("zero-sentinel entry path remains reducible");
+                }
+                let (index, payload) = archive_active_prefix(&state, 5)
+                    .expect("proved zero-sentinel entry is active");
+                assert_eq!(index, outer_level + 1);
+                assert_eq!(payload, seed);
+                assert!(spine_arguments(&state).ends_with(&suffix_refs));
+
+                let mut found = false;
+                let mut first_target_seen = false;
+                for offset in 1..=512 {
+                    state = lo_step(&state).expect("zero-sentinel follow-on remains reducible");
+                    assert_eq!(occurrences(&state, 96), 1, "follow-on retains marker");
+                    if let Some((active_index, active_payload)) = archive_active_prefix(&state, 5) {
+                        if active_index == outer_level + 1 && active_payload == seed {
+                            same_stack_hits += 1;
+                            println!("archive_counter_stack_selector_follow_on_same_stack\touter={outer_level}\ttarget={target}\tlevels={levels:?}\toffset={offset}");
+                            found = true;
+                            break;
+                        }
+                        let grammar_match = counter_candidates
+                            .iter()
+                            .find(|(_, candidate)| *candidate == active_payload)
+                            .map(|(label, _)| label.as_str());
+                        if let Some(label) = grammar_match {
+                            counter_bridge_hits += 1;
+                            println!("archive_counter_stack_selector_follow_on_counter_hit\touter={outer_level}\ttarget={target}\tlevels={levels:?}\toffset={offset}\tactive={active_index}\t{label}");
+                            found = true;
+                            break;
+                        }
+                        if !first_target_seen && active_index == target + 1 {
+                            first_target_hits += 1;
+                            first_target_seen = true;
+                            let rest = levels[first_zero + 1..].to_vec();
+                            let expected_offset = 15 + 4 * first_zero + 2 * rest.len();
+                            assert_eq!(offset, expected_offset,
+                                "first-zero continuation cost depends only on prefix/rest lengths");
+                            if !unique_payloads.contains(&active_payload) {
+                                println!("archive_counter_stack_selector_follow_on_payload\touter={outer_level}\ttarget={target}\tlevels={levels:?}\trest={rest:?}\t{active_payload:?}");
+                                unique_payloads.push(active_payload.clone());
+                            }
+                        }
+                    }
+                    if leaves(&state) >= 250_000 {
+                        leaf_caps += 1;
+                        break;
+                    }
+                }
+                if !found && leaves(&state) < 250_000 {
+                    step_caps += 1;
+                }
+                max_leaves = max_leaves.max(leaves(&state));
+                cases += 1;
+            }
+        }
+    }
+    println!(
+        "archive_counter_stack_selector_follow_on_summary\tcases={cases}\tscan_cap=512\tfirst_target_hits={first_target_hits}\tunique_payloads={}\tcounter_bridge_hits={counter_bridge_hits}\tsame_stack_hits={same_stack_hits}\thorizon_misses={step_caps}\tleaf_caps={leaf_caps}\tmax_leaves={max_leaves}\tmarker=retained",
+        unique_payloads.len()
+    );
+}
+
 fn archive_counter_stack_first_zero_probe() {
     let marker = Expr::Var(99);
     let suffix = vec![Expr::Var(100), marker.clone()];
@@ -11077,6 +11276,14 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-at-level-only") {
         archive_counter_stack_first_zero_at_level_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-only") {
+        archive_counter_stack_selector_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only") {
+        archive_counter_stack_selector_follow_on_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-counts-only") {

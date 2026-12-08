@@ -1082,3 +1082,40 @@
   or complete program architecture. Next package the cases as a single
   case-split selector theorem, then seek a return that preserves a separately
   writable count or program label.
+
+## Exhaustive stack selector theorem — 2026-12-08
+
+- Defined `archiveTowerStackBranchCases` and proved
+  `archiveTowerStackBranchCases_complete`: every finite stack is either
+  all-positive or decomposes at its first zero into a positive prefix and
+  arbitrary remainder.
+- `archiveActive_counter_towerStack_branch_selector_lo_exact` packages the
+  two transition schemas. The all-positive case reaches the stored target and
+  pushes the source-derived tower layer at cost `6*k+21+4*r`; the first-zero
+  case restores the source index and identical stack at cost
+  `6*k+20+2*j`. Both preserve all generated history and an arbitrary caller
+  suffix. Fresh pinned B06 Lean verification passed. The completeness lemma
+  and selector theorem audit to `[propext, Quot.sound]`; no errors or
+  forbidden axioms appear in the log.
+- Unified pinned offline Rust mode `--archive-counter-stack-selector-only`
+  followed the same list classifier and passed 12,480 cases: 6,800 positive
+  stack routes and 5,680 first-zero routes across counts 1..5, source levels
+  0..3, targets 0..3, and all stack shapes of length at most three over
+  levels 0..4. Exact endpoints, costs, and marker suffixes passed; maximum
+  endpoint size was 5,139 leaves.
+- This closes the explicit stack-case selector on the existing two branch
+  families. It still consumes the positive payload count on either route and
+  does not restore counter mode or compile a reusable instruction sequence.
+- Follow-on probe `--archive-counter-stack-selector-follow-on-only` started
+  from the exact zero-sentinel re-entry endpoint for 112 combinations of
+  source levels 0..3, targets 0..3, and seven zero-containing tails. In every
+  case the first target-active state arrived at offset
+  `15+4*j+2*|rest|`, where `j` is the first-zero index and `rest` follows that
+  zero. Across the next 512 strict-LO steps, the bounded candidate screen
+  found no same-stack return and no match among 256 A/B counter candidates
+  per target; all 112 traces reached the horizon, none hit the leaf cap, the
+  marker suffix remained, and the largest state had 51,487 leaves. This is a
+  bounded miss, not a no-return theorem. Exact payload terms vary across
+  cases, so a structural payload formula is still needed before formalizing a
+  second-stage transition. Next seek that formula and a return to a count
+  state while preserving the archived target and caller suffix.

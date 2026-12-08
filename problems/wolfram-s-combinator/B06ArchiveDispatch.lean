@@ -21643,6 +21643,96 @@ theorem archiveActive_foreignTowerStack_branch_atLevel_lo_exact
 
 #print axioms archiveActive_foreignTowerStack_branch_atLevel_lo_exact
 
+/-- A finite tower stack is either entirely positive or has a first zero
+after a positive prefix. -/
+def archiveTowerStackBranchCases (levels : List Nat) : Prop :=
+  (∀ level, level ∈ levels → 0 < level) ∨
+    (∃ positivePrefix rest,
+      levels = positivePrefix ++ (0 :: rest) ∧
+        ∀ level, level ∈ positivePrefix → 0 < level)
+
+theorem archiveTowerStackBranchCases_complete (levels : List Nat) :
+    archiveTowerStackBranchCases levels := by
+  induction levels with
+  | nil =>
+      left
+      intro level hmem
+      simp at hmem
+  | cons head tail ih =>
+      by_cases hzero : head = 0
+      · right
+        refine ⟨[], tail, ?_, ?_⟩
+        · simp [hzero]
+        · intro level hmem
+          simp at hmem
+      · have hpositive : 0 < head := by omega
+        rcases ih with htail | ⟨positivePrefix, rest, hlevels, hprefix⟩
+        · left
+          intro level hmem
+          simp only [List.mem_cons] at hmem
+          rcases hmem with hmem | hmem
+          · subst level
+            exact hpositive
+          · exact htail level hmem
+        · right
+          refine ⟨head :: positivePrefix, rest, ?_, ?_⟩
+          · simp [hlevels]
+          · intro level hmem
+            simp only [List.mem_cons] at hmem
+            rcases hmem with hmem | hmem
+            · subst level
+              exact hpositive
+            · exact hprefix level hmem
+
+#print axioms archiveTowerStackBranchCases_complete
+
+/-- Package the positive-stack growth route and first-zero re-entry as one
+selector theorem. On positive stacks the archived target is selected and a
+source-derived layer is pushed; at the first zero the same stack is restored
+at the source index. Both routes preserve suffixes and have exact costs. -/
+theorem archiveActive_counter_towerStack_branch_selector_lo_exact
+    (countMinusOne outerLevel target : Nat) (levels : List Nat)
+    (suffix : List Tpl) (hcase : archiveTowerStackBranchCases levels) :
+    (∃ history,
+      LOStepsExact (6 * countMinusOne + 21 + 4 * levels.length)
+        (applyLOArguments
+          (archiveActive (outerLevel + 1)
+            (archivePayload (countMinusOne + 1) (outerLevel + 1)
+              (archiveTowerStack levels (archiveFrame (target + 1)))))
+          suffix)
+        (applyLOArguments
+          (archiveActive (target + 1)
+            (app (tower (outerLevel + 2))
+              (archiveTowerStack levels (archiveFrame (target + 1)))) )
+          (history ++ suffix))) ∨
+    (∃ positivePrefix rest,
+      levels = positivePrefix ++ (0 :: rest) ∧
+        (∀ level, level ∈ positivePrefix → 0 < level) ∧
+        ∃ history,
+          LOStepsExact (6 * countMinusOne + 20 +
+              2 * positivePrefix.length)
+            (applyLOArguments
+              (archiveActive (outerLevel + 1)
+                (archivePayload (countMinusOne + 1) (outerLevel + 1)
+                  (archiveTowerStack levels (archiveFrame (target + 1)))))
+              suffix)
+            (applyLOArguments
+              (archiveActive (outerLevel + 1)
+                (archiveTowerStack levels (archiveFrame (target + 1))))
+              (history ++ suffix))) := by
+  rcases hcase with hpositive | ⟨positivePrefix, rest, hlevels, hprefix⟩
+  · left
+    exact archiveActive_foreignTowerStack_branch_atLevel_lo_exact
+      countMinusOne outerLevel target levels hpositive suffix
+  · right
+    refine ⟨positivePrefix, rest, hlevels, hprefix, ?_⟩
+    subst levels
+    simpa using
+      (archiveActive_counter_towerStack_firstZero_atLevel_reentry_lo_exact
+        countMinusOne outerLevel target positivePrefix rest hprefix suffix)
+
+#print axioms archiveActive_counter_towerStack_branch_selector_lo_exact
+
 
 /-- A positive payload count is completely drained before the selected
 foreign-frame stack branch. The initial count only delays entry: after

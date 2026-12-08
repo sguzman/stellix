@@ -2608,3 +2608,35 @@ the stack and re-enters the source. The count is consumed on both routes.
 Next package the cases under one explicit selector theorem and seek a return
 that preserves separately writable program state; this does not yet establish
 repeatable calls or program composition.
+
+### B06 follow-on — exhaustive stack-shape selector — 2026-12-08
+
+Defined `archiveTowerStackBranchCases` and proved its completeness for every
+finite list. The single theorem `archiveActive_counter_towerStack_branch_selector_lo_exact`
+packages the all-positive growth branch and first-zero re-entry branch as the
+two outcomes. Costs are `6*k+21+4*r` and `6*k+20+2*j`; both preserve generated
+history and caller suffix. The new declarations audit to
+`[propext, Quot.sound]` in the fresh pinned B06 check, with no errors or
+forbidden axioms.
+
+The explicit stack selector is now closed, but both branches consume the
+counter and neither establishes a return to the counter grammar. Continue by
+deriving a return that preserves the archived target, then test repeated
+instruction composition and control-flow closure.
+
+The unified pinned offline Rust mode `--archive-counter-stack-selector-only`
+mirrored the classifier and passed 12,480 cases (6,800 positive-stack growth,
+5,680 first-zero re-entry) over counts 1..5, source levels 0..3, target
+parameters 0..3, and every level-list of length at most three over 0..4.
+Exact costs, endpoints, and caller-marker retention passed; maximum endpoint
+size was 5,139 leaves. This finite replay corroborates the exhaustive Lean
+schema but does not add an unbounded computational claim.
+
+The bounded follow-on probe began at 112 exact first-zero endpoints and found
+the first target-active state at offset `15+4*j+2*|rest|` in every trace.
+Scanning up to 512 additional strict-LO steps found no same-stack or 256-per-
+target A/B counter-candidate hits; all 112 reached the horizon, none hit the
+leaf cap, and the caller marker remained (maximum size 51,487 leaves). The
+exact target-active payload varies, and the bounded misses are not a no-return
+result. Derive the payload structure before attempting a formal second-stage
+transition.

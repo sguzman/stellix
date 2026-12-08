@@ -2454,6 +2454,44 @@ Both routes consume the positive counter payload. No reusable counter,
 arbitrary repeated call, or complete controller follows yet. Next package the
 two input cases under one explicit stack selector theorem, then test whether a
 return can preserve separately writable program state.
+
+## Exhaustive stack-shape selector — 2026-12-08
+
+`archiveTowerStackBranchCases` classifies a finite stack as either all
+positive or as `positivePrefix ++ (0 :: rest)`. The theorem
+`archiveTowerStackBranchCases_complete` proves this split for every list.
+`archiveActive_counter_towerStack_branch_selector_lo_exact` then packages the
+two exact transitions into one disjunction. An all-positive stack dispatches
+to its archived target and pushes `outerLevel+2`, costing
+`6*k+21+4*r`. A first-zero stack re-enters the source index with the identical
+stack, costing `6*k+20+2*j`, where `j` is the zero's index. Each transition
+retains the full generated history and caller suffix. Fresh pinned Lean audit
+reports `[propext, Quot.sound]` for both declarations, with no errors or
+forbidden axioms.
+
+The unified pinned offline Rust replay `--archive-counter-stack-selector-only`
+used the same list classifier and passed 12,480 cases: 6,800 growth routes
+and 5,680 first-zero routes across counts 1..5, source levels 0..3, target
+parameters 0..3, and every stack shape of length at most three over levels
+0..4. It checked endpoint, exact cost, and marker suffix; maximum endpoint
+size was 5,139 leaves.
+
+The bounded follow-on mode `--archive-counter-stack-selector-follow-on-only`
+started from 112 exact first-zero re-entry endpoints. In all 112 traces the
+first active state at the stored target label arrived after
+`15+4*j+2*|rest|` further contractions, where `j` is the first-zero position
+and `rest` is the stack suffix after it. The next 512 steps were screened
+against the same-stack endpoint and 256 A/B counter candidates per target:
+there were no hits, all traces reached the horizon, no leaf cap was reached,
+and the marker suffix remained (maximum state size 51,487 leaves). This is
+bounded evidence only. Exact payload terms vary, so a general second-stage
+transition still needs a derived payload formula.
+
+This is an exhaustive finite stack-shape selector over the two proved
+selected-path macros. Both cases drain the encoded count; the selector does
+not establish return to counter mode, reusable arbitrary calls, or program
+composition. The next target is a counter-state return that also preserves the
+archived target field.
 The `archivePayload` countdown can use its positive count as a stack head and
 its seed as the residual stack. New theorem
 `archiveActive_zero_seed_tail_reentry_lo_exact` proves the generic nine-step
