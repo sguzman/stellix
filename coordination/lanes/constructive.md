@@ -1195,3 +1195,13 @@
   The 224-case Rust replay still exits 0 with the same aggregate. Next derive
   the full three-term residual from the concrete LO path, rather than widening
   this finite parameter screen.
+- Captured the complete local transition from the target-active state at
+  offset 15 (index 1, depth 1, empty positive suffix) to depth 2 at offset 41.
+  It is exactly 26 LO contractions. Every redex address is on the left spine,
+  with successive lengths
+  `18,17,18,17,19,18,19,18,21,21,20,21,20,22,21,22,21,24,23,24,23,25,24,25,24,27`.
+  The first two are the generic positive-active-iterator exposure; the last
+  contracts stored `archiveFrame 1` on `B x` and reaches the next active
+  B-depth. The full 224-trace replay passed again. The exact path remains Rust
+  evidence only; next split its middle 23 contractions into reusable
+  suffix-preserving Lean macros.

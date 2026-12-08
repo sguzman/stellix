@@ -6514,7 +6514,22 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 let mut first_target_seen = false;
                 let mut previous_tower_hit: Option<(usize, usize, Vec<Expr>)> = None;
                 for offset in 1..=512 {
-                    state = lo_step(&state).expect("zero-sentinel follow-on remains reducible");
+                    let (next_state, redex_address) = lo_step_with_address(&state)
+                        .expect("zero-sentinel follow-on remains reducible");
+                    if outer_level == 0 && target == 0 && levels.as_slice() == [0]
+                        && (16..=41).contains(&offset)
+                    {
+                        let labels = [
+                            ("frame", &frame),
+                            ("seed", &seed),
+                            ("rest_stack", &rest_stack),
+                            ("target_payload", &target_payload),
+                        ];
+                        let redex = expr_at_address(&state, &redex_address);
+                        println!("archive_counter_stack_selector_follow_on_local_step\toffset={offset}\taddress={redex_address}\tredex={}",
+                            pretty_labeled(redex, &labels, 24));
+                    }
+                    state = next_state;
                     assert_eq!(occurrences(&state, 96), 1, "follow-on retains marker");
                     if let Some((active_index, active_payload)) = archive_active_prefix(&state, 5) {
                         if active_index == outer_level + 1 && active_payload == seed {

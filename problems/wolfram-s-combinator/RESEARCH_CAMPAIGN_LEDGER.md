@@ -2703,3 +2703,22 @@ substitutions; the run still passed all 224 transition assertions, with the
 same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
+
+The selected index-one transition was traced from its depth-one active state
+at offset 15 through the depth-two active state at offset 41. All 26 strict-LO
+redex addresses lie on the left spine; their lengths are
+`18,17,18,17,19,18,19,18,21,21,20,21,20,22,21,22,21,24,23,24,23,25,24,25,24,27`.
+The first two contractions are the existing positive-active-iterator
+exposure; the last applies stored frame 1 to `B x` and yields the next active
+depth. The updated Rust mode logs each address and redex and still passes the
+224-trace replay. No exact Lean path has yet been constructed. Next factor
+the middle 23 contractions through reusable exact suffix macros.
+
+A second bounded structural screen compared every contiguous triple in the
+10-entry example block against `terminalRuntimeRecord` for indices 1..4, with
+each parameter drawn from the target frame, current/next B state, indexed
+seed, and `B current`. It found no match. This only rejects those direct
+substitutions; the run still passed all 224 transition assertions, with the
+same 1,512 consecutive transitions and resource bounds. Next derive the
+three extra records from the exact local LO residual and identify their
+actual arguments before invoking or extending the existing terminal macro.

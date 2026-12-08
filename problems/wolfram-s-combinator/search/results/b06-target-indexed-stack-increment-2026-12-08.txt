@@ -86,3 +86,21 @@ block. The expanded 224-trace replay still exited 0 with the original
 aggregate: 1,736 hits, 1,512 transitions, 224 horizon misses, no leaf caps,
 51,620 maximum leaves, and marker retained. Next recover the exact extra
 three-term residual and its parameters from the local LO path.
+
+Local strict-LO path for the smallest target case:
+
+For `i=1`, source depth `d=1`, and empty `active_rest`, the target-active
+state at follow-on offset 15 reaches depth 2 at offset 41 in exactly 26
+contractions. The replay captured each selected redex. Every address is a
+string of `L` only, with lengths in order:
+
+`18, 17, 18, 17, 19, 18, 19, 18, 21, 21, 20, 21, 20, 22, 21, 22, 21, 24,
+23, 24, 23, 25, 24, 25, 24, 27`.
+
+The first redex is the `T_1 x` expansion at the left edge of
+`archiveActive 1 x`; the first two contractions are already covered by
+`archiveActive_positive_iterator_suffix_lo_exact`. The final redex is
+`archiveFrame 1 (B x)`, which activates the next target state. The middle 23
+contractions are not yet factored into Lean lemmas. The full 224-case Rust
+mode exited 0 after collecting this local trace and retained the prior
+aggregate.
