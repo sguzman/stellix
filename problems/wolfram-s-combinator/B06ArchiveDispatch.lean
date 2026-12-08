@@ -21006,4 +21006,50 @@ theorem archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact
 
 #print axioms archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact
 
+/-- A positive payload count can be fully drained before the first zero stack
+layer redirects control back to the same archived stack. Each extra count
+unit costs six contractions; the first-zero corridor and its complete
+generated history are preserved together with the caller suffix. -/
+theorem archiveActive_counter_towerStack_firstZero_reentry_lo_exact
+    (countMinusOne : Nat) (positivePrefix rest : List Nat)
+    (hpositive : ∀ level, level ∈ positivePrefix → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let levels := positivePrefix ++ (0 :: rest)
+    let seed := archiveTowerStack levels frame
+    ∃ history,
+      LOStepsExact (6 * countMinusOne + 20 + 2 * positivePrefix.length)
+        (applyLOArguments
+          (archiveActive 2
+            (archivePayload (countMinusOne + 1) 2 seed)) suffix)
+        (applyLOArguments (archiveActive 2 seed) (history ++ suffix)) := by
+  induction countMinusOne generalizing suffix with
+  | zero =>
+      obtain ⟨history, _, hpath⟩ :=
+        archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact
+          positivePrefix rest hpositive suffix
+      exact ⟨history, by simpa using hpath⟩
+  | succ countMinusOne ih =>
+      let frame := archiveFrame 2
+      let levels := positivePrefix ++ (0 :: rest)
+      let seed := archiveTowerStack levels frame
+      let decrementHistory :=
+        archivePositivePayloadHistory 1 (countMinusOne + 1) seed
+      have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+        1 (countMinusOne + 1) seed suffix
+      have hrest := ih
+        (suffix := decrementHistory ++ suffix)
+      obtain ⟨restHistory, hrestPath⟩ := hrest
+      have hcost :
+          6 + (6 * countMinusOne + 20 + 2 * positivePrefix.length) =
+            6 * (countMinusOne + 1) + 20 + 2 * positivePrefix.length := by
+        omega
+      refine ⟨restHistory ++ decrementHistory, ?_⟩
+      have htotal := loStepsExact_trans hdecrement hrestPath
+      rw [hcost] at htotal
+      simpa [frame, levels, seed, decrementHistory, archivePayload,
+        applyLOArguments, List.append_assoc] using htotal
+
+#print axioms archiveActive_counter_towerStack_firstZero_reentry_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

@@ -937,3 +937,22 @@
   guard at step 1,958 (250,008 leaves). All branches retained the marker.
 - This remains bounded negative evidence. Next seek a principled alternate
   intermediate-state grammar or controller path; do not infer no return.
+
+## Positive-count first-zero re-entry — 2026-12-07
+
+- Generalized the target-1 first-zero theorem to every positive payload count:
+  `archiveActive_counter_towerStack_firstZero_reentry_lo_exact` proves exact
+  cost `6*k + 20 + 2*j` for payload count `k+1`, where the first zero layer is
+  at stack index `j`. The identical stack, full generated history, and
+  arbitrary caller suffix are preserved. Fresh `bash
+  scripts/check-lean.sh B06ArchiveDispatch` exited 0; the declaration audits
+  to `[propext, Quot.sound]`, with no forbidden axioms or errors.
+- Added `--archive-counter-stack-first-zero-counts-only` and replayed all
+  zero-containing stack lists over levels 0..4 and length at most three for
+  counts 1..5. All 355 exact endpoints and costs passed, both caller
+  arguments remained, maximum endpoint size was 3,421 leaves, and the marker
+  was retained.
+- This is a positive-count drain followed by stack re-entry, not a reusable
+  counter update: the counter is consumed and no return edge to counter mode
+  is proved. Next continue searching for a representation bridge that
+  preserves separately writable state; keep other-target zero misses bounded.

@@ -2495,3 +2495,20 @@ contractions. Fourteen reached the step cap; target 3 with tail `[0,3]` hit
 the 250,000-leaf guard at step 1,958 (250,008 leaves). All branches retained
 the marker. This is bounded negative evidence, not a no-return result. Next
 seek a principled alternative intermediate-state grammar or controller path.
+
+### B06 follow-on — positive-count first-zero re-entry — 2026-12-07
+
+Generalized the target-1 first-zero stack branch from payload count one to
+every positive count. `archiveActive_counter_towerStack_firstZero_reentry_lo_exact`
+proves exact cost `6*k + 20 + 2*j` for payload count `k+1` and first zero at
+stack index `j`, returning to the identical active stack while retaining all
+generated history and any caller suffix. A fresh pinned B06 module check
+passed; the declaration audits `[propext, Quot.sound]`, with no forbidden
+axioms or errors.
+
+The focused Rust replay covered every zero-containing stack over levels 0..4
+of length at most three at counts 1..5: 355 cases passed exact endpoint,
+cost, and caller-marker checks, with maximum endpoint size 3,421 leaves. This
+is bounded corroboration. The counter is consumed before stack re-entry, so
+the result is not a reusable update or a return-to-counter bridge. Continue
+the search for a controller that preserves separately writable state.

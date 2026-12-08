@@ -194,3 +194,30 @@ leaves at step 1,958 and tripped the 250,000-leaf guard. Summary:
 `cases=15 hits=0 leaf_caps=1 max_leaves=250008 marker=retained`. This screen
 does not establish no return; larger terms and other active-state grammars
 remain possible.
+
+Positive-count first-zero branch
+--------------------------------
+
+The target-1 first-zero re-entry now handles every positive stored payload
+count. `archiveActive_counter_towerStack_firstZero_reentry_lo_exact` proves
+that payload count `k+1` on levels
+`positivePrefix ++ (0 :: rest)` returns to the exact same active stack in
+`6*k + 20 + 2*positivePrefix.length` contractions. All preceding positive
+stack layers are peeled, the first zero redirects to the saved seed, and the
+complete generated history and arbitrary caller suffix are retained. Its
+Lean audit is `[propext, Quot.sound]` in a fresh successful B06 check, with
+no forbidden axioms.
+
+Pinned offline replay command:
+
+```text
+nix develop --offline .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-counts-only
+```
+
+The replay checked 355 cases: every stack over levels 0..4 of length at most
+three that contains a zero, crossed with payload counts 1..5. Each exact
+endpoint returned the unchanged stack at the predicted cost, retained both
+caller arguments and the marker, and stayed at or below 3,421 leaves. This is
+bounded corroboration of the arbitrary-list/count Lean theorem. The counter
+is drained before stack re-entry; this does not provide a reusable counter
+update or a return path to counter mode.

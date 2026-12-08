@@ -6221,6 +6221,58 @@ fn archive_counter_stack_first_zero_probe() {
     println!("archive_counter_stack_first_zero_summary\tcases={}\tstep_cap=26\tmax_leaves={max_leaves}\tmarker=retained", stacks.len());
 }
 
+/// Replay the formally generalized first-zero re-entry for several positive
+/// payload counts over every bounded stack containing a zero layer.
+fn archive_counter_stack_first_zero_counts_probe() {
+    let marker = Expr::Var(99);
+    let suffix = vec![Expr::Var(100), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut stacks = vec![Vec::new()];
+    for first in 0..=4 {
+        stacks.push(vec![first]);
+        for second in 0..=4 {
+            stacks.push(vec![first, second]);
+            for third in 0..=4 {
+                stacks.push(vec![first, second, third]);
+            }
+        }
+    }
+    let frame = archive_frame(2);
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    for levels in stacks.iter().filter(|levels| levels.contains(&0)) {
+        let first_zero = levels.iter().position(|level| *level == 0).unwrap();
+        let seed = archive_tower_stack(levels, frame.clone());
+        for count_minus_one in 0..=4 {
+            let expected_cost = 6 * count_minus_one + 20 + 2 * first_zero;
+            let mut state = apply(
+                archive_active(2, archive_payload(count_minus_one + 1, 2, seed.clone())),
+                suffix.clone(),
+            );
+            for offset in 0..expected_cost {
+                if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                    assert!(
+                        index != 2 || payload != seed
+                            || !spine_arguments(&state).ends_with(&suffix_refs),
+                        "first-zero endpoint occurred early: count={count_minus_one}, levels={levels:?}, offset={offset}"
+                    );
+                }
+                state = lo_step(&state).expect("positive counter branch remains reducible");
+                assert_eq!(occurrences(&state, 99), 1, "first-zero branch retains marker");
+            }
+            let (index, payload) = archive_active_prefix(&state, 5)
+                .expect("generalized first-zero endpoint is an active state");
+            assert_eq!(index, 2);
+            assert_eq!(payload, seed, "first-zero endpoint preserves complete stack");
+            assert!(spine_arguments(&state).ends_with(&suffix_refs));
+            assert_eq!(occurrences(&state, 99), 1);
+            max_leaves = max_leaves.max(leaves(&state));
+            cases += 1;
+        }
+    }
+    println!("archive_counter_stack_first_zero_counts_summary\tcases={cases}\tcounts=1..5\tmax_leaves={max_leaves}\tmarker=retained");
+}
+
 /// Extend the zero-layer screen for targets other than one, searching parsed
 /// active stack states while keeping the leaf guard and classifying the stop.
 fn archive_counter_stack_zero_target_delayed_probe() {
@@ -10763,6 +10815,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-only") {
         archive_counter_stack_first_zero_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-counts-only") {
+        archive_counter_stack_first_zero_counts_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-zero-target-delayed-only") {
