@@ -210,6 +210,16 @@ impl DagArena {
             }
         }
     }
+
+    fn to_template(&self, id: DagId) -> Template {
+        match self.nodes[id] {
+            DagNode::S => Template::S,
+            DagNode::Hole(i) => Template::Hole(i),
+            DagNode::App(left, right) => {
+                node(self.to_template(left), self.to_template(right))
+            }
+        }
+    }
 }
 
 /// Exact bounded reachability over hash-consed syntax trees. Node IDs are
@@ -276,6 +286,114 @@ fn in_stage_from_g2_inside_context_bfs(
         frontier = next_frontier;
     }
     Some(false)
+}
+
+fn in_stage_from_g2_capped(
+    g2: &SymbolicAlgebra,
+    t: &Template,
+    extra_steps: usize,
+    root_cap: usize,
+) -> Option<bool> {
+    let mut arena = DagArena::default();
+    let start = arena.from_template(t);
+    let mut seen = HashSet::from([start]);
+    let mut frontier = vec![start];
+    for depth in 0..=extra_steps {
+        let mut next_frontier = Vec::new();
+        for term in frontier {
+            if g2.algebra.accept[arena.eval(g2, term)] {
+                return Some(true);
+            }
+            if depth < extra_steps {
+                for next in arena.successors(term) {
+                    if seen.insert(next) {
+                        if seen.len() > root_cap {
+                            return None;
+                        }
+                        next_frontier.push(next);
+                    }
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+    Some(false)
+}
+
+/// Split finite reachability at the first contraction that is not wholly
+/// inside the plugged term. The inner BFS covers every prefix with a fixed
+/// context; each boundary successor is then searched freely for the
+/// remaining depth. A cap produces None, never a negative answer.
+fn in_stage_from_g2_boundary_split(
+    g2: &SymbolicAlgebra,
+    context: &Template,
+    t: &Template,
+    extra_steps: usize,
+    inner_root_cap: usize,
+    suffix_root_cap: usize,
+    suffix_query_cap: usize,
+) -> (Option<bool>, usize, usize, usize) {
+    let mut arena = DagArena::default();
+    let context = arena.from_template(context);
+    let start = arena.from_template(t);
+    let mut seen = HashSet::from([start]);
+    let mut frontier = vec![start];
+    let mut boundary_edges = 0usize;
+    let mut suffix_queries = 0usize;
+    let mut unknown_suffix = false;
+    for depth in 0..=extra_steps {
+        let mut next_frontier = Vec::new();
+        for term in frontier {
+            let contextual = arena.plug_context(context, term);
+            if g2.algebra.accept[arena.eval(g2, contextual)] {
+                return (Some(true), seen.len(), boundary_edges, suffix_queries);
+            }
+            if depth < extra_steps {
+                let inner_next = arena.successors(term);
+                let inner_contextual: HashSet<_> = inner_next
+                    .iter()
+                    .map(|&next| arena.plug_context(context, next))
+                    .collect();
+                for next in arena.successors(contextual) {
+                    if !inner_contextual.contains(&next) {
+                        boundary_edges += 1;
+                        if suffix_queries >= suffix_query_cap {
+                            return (None, seen.len(), boundary_edges, suffix_queries);
+                        }
+                        suffix_queries += 1;
+                        let suffix = arena.to_template(next);
+                        match in_stage_from_g2_capped(
+                            g2,
+                            &suffix,
+                            extra_steps - depth - 1,
+                            suffix_root_cap,
+                        ) {
+                            Some(true) => {
+                                return (Some(true), seen.len(), boundary_edges, suffix_queries)
+                            }
+                            Some(false) => {}
+                            None => unknown_suffix = true,
+                        }
+                    }
+                }
+                for next in inner_next {
+                    if seen.insert(next) {
+                        if seen.len() > inner_root_cap {
+                            return (None, seen.len(), boundary_edges, suffix_queries);
+                        }
+                        next_frontier.push(next);
+                    }
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+    (
+        if unknown_suffix { None } else { Some(false) },
+        seen.len(),
+        boundary_edges,
+        suffix_queries,
+    )
 }
 
 fn in_stage_from_g2_cached(
@@ -1205,12 +1323,22 @@ fn main() {
                         std::env::args().any(|arg| arg == "--g17-lifted-context-only");
                     let inner_path_screen =
                         std::env::args().any(|arg| arg == "--g17-inner-path-screen");
+                    let boundary_split_screen =
+                        std::env::args().any(|arg| arg == "--g17-boundary-split-screen");
+                    let boundary_split_expand =
+                        std::env::args().any(|arg| arg == "--g17-boundary-split-expand");
                     let inner_root_cap = std::env::args()
                         .find_map(|arg| {
                             arg.strip_prefix("--g17-inner-root-cap=")
                                 .and_then(|value| value.parse::<usize>().ok())
                         })
                         .unwrap_or(100_000);
+                    let boundary_query_cap = std::env::args()
+                        .find_map(|arg| {
+                            arg.strip_prefix("--g17-boundary-query-cap=")
+                                .and_then(|value| value.parse::<usize>().ok())
+                        })
+                        .unwrap_or(100);
                     let mut lifted_context_count = 0usize;
                     let mut lifted_context_counts_by_size = [0usize; 3];
                     let mut fallback_context_count = 0usize;
@@ -1232,6 +1360,30 @@ fn main() {
                                         );
                                     }
                                     contextual_g17_targets.insert(contextual);
+                                } else if boundary_split_screen && added_s_leaves == 2 {
+                                    let (result, inner_roots, boundary_edges, suffix_queries) =
+                                        in_stage_from_g2_boundary_split(
+                                            &current,
+                                            &context,
+                                            g17_term,
+                                            15,
+                                            inner_root_cap,
+                                            100_000,
+                                            boundary_query_cap,
+                                        );
+                                    println!(
+                                        "g17_context_boundary_split leaf_count={added_s_leaves} context={context:?} result={result:?} inner_roots={inner_roots} boundary_edges={boundary_edges} suffix_queries={suffix_queries}"
+                                    );
+                                    if boundary_split_expand && result.is_none() {
+                                        panic!("refusing stage expansion from an incomplete G17 context screen");
+                                    }
+                                    if result == Some(true) {
+                                        contextual_g17_targets.insert(contextual);
+                                    }
+                                } else if boundary_split_screen {
+                                    println!(
+                                        "g17_context_boundary_split leaf_count={added_s_leaves} context={context:?} result=skipped"
+                                    );
                                 } else if inner_path_screen && added_s_leaves == 2 {
                                     let result = in_stage_from_g2_inside_context_bfs(
                                         &current,
@@ -1264,18 +1416,26 @@ fn main() {
                         }
                     }
                     println!(
-                        "one_hole_G17_context_lifted_path_certificates={} lifted_1S={} lifted_2S={} exact_fallback_queries={}",
+                        "one_hole_G17_context_targets={} lifted_path_certificates={} lifted_1S={} lifted_2S={} exact_fallback_queries={}",
+                        contextual_g17_targets.len(),
                         lifted_context_count,
                         lifted_context_counts_by_size[1],
                         lifted_context_counts_by_size[2],
                         fallback_context_count
                     );
+                    if boundary_split_expand {
+                        assert_eq!(contextual_g17_targets.len(), 5);
+                    }
                     if lifted_context_only {
                         println!("g17_lifted_context_screen_only=true");
                         return;
                     }
                     if inner_path_screen {
                         println!("g17_inner_path_screen_only=true");
+                        return;
+                    }
+                    if boundary_split_screen && !boundary_split_expand {
+                        println!("g17_boundary_split_screen_only=true");
                         return;
                     }
                     let mut contextual_g18_witnesses = HashSet::new();

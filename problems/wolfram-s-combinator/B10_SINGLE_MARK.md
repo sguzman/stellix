@@ -146,14 +146,8 @@ five G₁₄ context targets, then one 34-leaf G₁₅\G₁₄ witness (shortest
 15), one 34-leaf G₁₆\G₁₅ witness (distance 16), and one 34-leaf G₁₇\G₁₆
 witness (distance 17). Direct G₁₈ expansion again found none. The DAG process
 was then killed with exit status 137 at about 31 GB RSS, before returning the
-G₁₇ context summary. Thus all three attempts leave the two-leaf G₁₇ extension
-unknown. Hash-consing reproduces the earlier finite-stage witnesses but does
-not make the depth-15 exhaustive context membership query resource-bounded.
-The exact one-leaf result remains the latest completed G₁₇ context screen.
-Next derive a shared exact stage-membership summary or pursue a
-context-separation argument. `--g17-context-up-to-2` enables the extension;
-by default, even with `--context-up-to-2`, the G₁₇ context bound remains one
-extra S leaf.
+G₁₇ context summary. At that checkpoint the two-leaf G₁₇ extension was
+unknown. The boundary-split result below supersedes that status.
 
 A sound shortcut now lifts a verified 17-step path through each fixed
 context, checks every lifted edge with the one-step relation, and tests the
@@ -162,22 +156,58 @@ one-leaf context `S[·]` and three of the six two-leaf contexts:
 `(S S)[·]`, `(S[·])S`, and `S(S[·])`. It does not classify the other three
 two-leaf contexts, whose single lifted paths end outside G₀. The complete
 one-leaf screen independently shows `[·]S` is not in G₁₇. A full replay with
-the shortcut and exact fallback was again killed (exit 137) before its
-two-leaf summary, at about 27 GB RSS. Use
+the shortcut and exact fallback was killed (exit 137) before its two-leaf
+summary, at about 27 GB RSS. The boundary-split replay below later classified
+those contexts. Use
 `--g17-lifted-context-only` to reproduce the four positive path certificates
 without invoking the exhaustive fallback; its printed path misses are not
 negative membership results.
 
-For the three remaining two-leaf contexts, a second screen enumerated
+For the three remaining two-leaf contexts, an intermediate screen enumerated
 reductions strictly inside the original G₁₇ seed while holding the outer
 context fixed, checking each result in G₂. The initial 100,000-root cap was
 reached in all three searches. Raising the cap to 250,000 let each search
 finish completely through 15 additional steps with no G₂ endpoint. This
-excludes only paths whose contractions all stay inside the original seed;
-redexes that cross the context boundary remain unexamined, so full G₁₇
-membership is still unknown for these contexts. Command: add
-`--g17-inner-path-screen --g17-inner-root-cap=250000` to the fallback-free
-command above.
+excludes paths whose contractions all stay inside the original seed, but by
+itself does not cover redexes crossing the context boundary. The exact
+boundary-split replay now covers those as well.
+
+### Complete G₁₇ screen through two added S leaves
+
+The boundary-split search partitions every path at its first contraction
+outside the fixed context. It exhausts all internal-only prefixes through 15
+steps, then searches each boundary successor freely for the remaining depth.
+For each of the three unresolved two-leaf contexts it completed with
+`Some(false)`: 133,568 internal roots, 14,191 boundary successors, and 14,191
+completed suffix searches. The inner-root cap was 250,000, the suffix-root
+cap was 100,000 per query, and the boundary-query cap was 30,000; none was
+reached. Thus `[·](S S)`, `([·]S)S`, and `S([·]S)` are outside G₁₇. Combined
+with the four lifted-path certificates and the exact one-leaf result, the
+bounded family has exactly five G₁₇ targets including the base witness.
+
+The exact command was:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages -- --quick-stage-witnesses \
+  --context-up-to-2 --g17-context-up-to-2 --g17-boundary-split-screen \
+  --g17-inner-root-cap=250000 --g17-boundary-query-cap=30000
+```
+
+A combined replay repeated this exact context classification, asserted five
+targets, and began checking their immediate predecessors for G₁₈\G₁₇. It was
+killed with exit status 137 at about 31 GB RSS during exact predecessor
+stage-membership checks, before producing a G₁₈ count. No G₁₈ conclusion is
+drawn from that interrupted continuation. Next optimize or decompose those
+predecessor membership checks, then pursue context separation; this completed
+bounded G₁₇ classification is finite evidence only.
+
+Appending `--g17-boundary-split-expand` to the command above asserts the
+complete bounded context screen before proceeding to the resource-intensive
+G₁₈ check. The earlier internal-only diagnostic uses
+`--g17-inner-path-screen --g17-inner-root-cap=250000` and remains a restricted
+screen, superseded by the boundary split for these three contexts.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
