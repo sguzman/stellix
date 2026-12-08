@@ -2704,6 +2704,27 @@ same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
 
+### B06 follow-on — indexed seed mismatch with queue dispatcher — 2026-12-08
+
+The exact positive-iterator exposure is now a reusable Lean lemma with an
+arbitrary caller suffix. A direct attempt to generalize the six-step
+`archiveQueue_cell_dispatch_prefix_lo_exact` to an arbitrary iterator seed
+does not follow: its second continuation must start at `tower 1 x cell`, which
+requires the seed to be exactly `tower 1 x`. The positive indexed transition
+uses `tower (i+1) payload`; Lean theorem
+`archiveActive_positive_indexed_seed_ne_tower_one_seed` proves this differs
+for every positive `i` by the existing tower leaf-count invariant. This is a
+formal exclusion of direct parameter substitution, not an obstruction to a
+different composed macro. Fresh targeted Lean check passed; the new theorem
+audits `[propext, Quot.sound]` with no forbidden axioms or errors.
+
+The bounded Rust history screen again passed 25 cases for indices/depths
+1..5. At `i=d=1`, the trace still splits into two iterator-exposure
+contractions, three eight-step relay-shaped portions, and two final frame
+activation contractions. No general active transition or controllable update
+is proved. Next derive an indexed-seed prelude matching the actual terminal
+records, then seek induction over index and depth.
+
 The selected index-one transition was traced from its depth-one active state
 at offset 15 through the depth-two active state at offset 41. All 26 strict-LO
 redex addresses lie on the left spine; their lengths are

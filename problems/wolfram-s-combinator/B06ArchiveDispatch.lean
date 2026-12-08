@@ -1512,6 +1512,19 @@ theorem archiveActive_positive_iterator_suffix_lo_exact (k : Nat)
 
 #print axioms archiveActive_positive_iterator_suffix_lo_exact
 
+/-- Positive indexed iterator seeds are structurally distinct from the
+tower-one seed required by the existing six-step queue dispatcher. This
+prevents direct reuse of that dispatcher by mere parameter substitution. -/
+theorem archiveActive_positive_indexed_seed_ne_tower_one_seed
+    (i : Nat) (hi : 0 < i) (payload : Tpl) :
+    app (tower (i + 1)) payload ≠ app (tower 1) payload := by
+  intro h
+  have hLeaves := congrArg tplLeaves h
+  simp [tplLeaves, tower_tpl_leaves] at hLeaves
+  omega
+
+#print axioms archiveActive_positive_indexed_seed_ne_tower_one_seed
+
 /-- At the zero second-counter boundary, the generic zero iterator applies
 with the relayed payload as its step and preserves all trailing data. -/
 theorem archiveActive_zero_iterator_suffix_lo (payload : Tpl)

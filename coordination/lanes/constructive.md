@@ -1260,3 +1260,11 @@
 - Next derive suffix-preserving macros for those residuals, compose the
   indexed transition, and generalize by active index and depth. No general
   transition theorem or controllable update has been established.
+- Tested direct reuse of `archiveQueue_cell_dispatch_prefix_lo_exact` as the
+  middle macro. Its proof needs the seed to be exactly `tower 1 x` so that the
+  second continuation exposes `tower 1 x cell`; the positive indexed source
+  instead supplies `tower (i+1) payload`. Added and verified
+  `archiveActive_positive_indexed_seed_ne_tower_one_seed`, using the exact
+  tower leaf formula to prove these seed terms differ for every `i>0`. Thus
+  direct substitution into this queue dispatcher is structurally impossible;
+  a new indexed-seed prelude must account for the additional terminal records.
