@@ -6091,6 +6091,13 @@ fn archive_counter_stack_targeted_branch_probe() {
             );
             let mut hit = None;
             for offset in 0..=800 {
+                if target == 1 && tail.as_slice() == [0] && (12..=21).contains(&offset) {
+                    println!(
+                        "archive_counter_stack_first_zero_trace\toffset={offset}\tspine={}\thead={}",
+                        bounded_spine_operand_signature(&state),
+                        first_argument_spine_signature(&state, 8),
+                    );
+                }
                 if offset > 0 {
                     if let Some((index, payload)) = archive_active_prefix(&state, 5) {
                         if index == target + 1
@@ -6157,6 +6164,56 @@ fn archive_counter_stack_targeted_branch_probe() {
         }
     }
     println!("archive_counter_stack_targeted_branch_summary\tcases={cases}\thits={hits}\tcandidate_stacks={}	step_cap=800	leaf_caps={capped}	max_leaves={max_leaves}	marker=retained", stack_shapes.len());
+}
+
+/// Exhaustively replay the target-one unchanged-stack formula over the
+/// bounded level-0..4 stack grammar used by the targeted branch screen.
+fn archive_counter_stack_first_zero_probe() {
+    let marker = Expr::Var(99);
+    let suffix = vec![Expr::Var(100), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut stacks = vec![Vec::new()];
+    for first in 0..=4 {
+        stacks.push(vec![first]);
+        for second in 0..=4 {
+            stacks.push(vec![first, second]);
+            for third in 0..=4 {
+                stacks.push(vec![first, second, third]);
+            }
+        }
+    }
+    let frame = archive_frame(2);
+    let mut max_leaves = 0usize;
+    for levels in &stacks {
+        let seed = archive_tower_stack(levels, frame.clone());
+        let mut state = apply(
+            archive_active(2, archive_payload(1, 2, seed.clone())),
+            suffix.clone(),
+        );
+        let expected_cost = match levels.iter().position(|level| *level == 0) {
+            Some(first_zero) => 20 + 2 * first_zero,
+            None => 18 + 2 * levels.len(),
+        };
+        for offset in 0..=expected_cost {
+            if offset > 0 {
+                if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                    if index == 2 && payload == seed
+                        && spine_arguments(&state).ends_with(&suffix_refs)
+                    {
+                        assert_eq!(offset, expected_cost, "target-1 cost for {levels:?}");
+                        assert_eq!(occurrences(&state, 99), 1);
+                        max_leaves = max_leaves.max(leaves(&state));
+                        break;
+                    }
+                }
+                assert!(offset < expected_cost, "missing endpoint for {levels:?}");
+            }
+            state = lo_step(&state).expect("target-1 stack path remains reducible");
+            assert_eq!(occurrences(&state, 99), 1, "target-1 retains marker");
+        }
+        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+    }
+    println!("archive_counter_stack_first_zero_summary\tcases={}\tstep_cap=26\tmax_leaves={max_leaves}\tmarker=retained", stacks.len());
 }
 
 fn archive_stack_counter_bridge_probe() {
@@ -10612,6 +10669,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-only") {
         archive_counter_stack_pop_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-only") {
+        archive_counter_stack_first_zero_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-targeted-branch-only") {

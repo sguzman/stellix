@@ -144,3 +144,30 @@ bounded miss for the selected candidates, not a no-return result. Next prove
 or refute the target-1 first-zero cost rule for a positive prefix followed by
 zero and an arbitrary remaining stack; then inspect whether zero-layer routes
 for other targets ever regain an active configuration.
+
+First-zero formula: formal proof and exhaustive bounded replay
+--------------------------------------------------------------
+
+Lean now proves the arbitrary-list target-1 case as
+`archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact`. The exact
+cost is `20+2*positivePrefix.length` for levels
+`positivePrefix ++ (0 :: rest)`, where every prefix element is positive and
+`rest` is unrestricted. It preserves the exact stack, full generated history,
+and caller suffix. The zero layer's continuation is isolated in
+`archiveActive_zeroTowerStack_tail_reentry_lo_exact`. Both declarations audit
+`[propext, Quot.sound]`; `bash scripts/check-lean.sh B06ArchiveDispatch`
+completed with exit 0 and no forbidden axioms.
+
+Pinned offline replay command:
+
+```text
+nix develop --offline .#search -c cargo run --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-only
+```
+
+Output: `archive_counter_stack_first_zero_summary cases=156 step_cap=26
+max_leaves=1947 marker=retained`. All endpoints matched the unchanged input
+stack and predicted cost across every list of length at most three over levels
+0..4; both caller arguments remained. This is bounded corroboration of the
+Lean theorem. The separate 56-case multi-target screen remains the only
+evidence for targets 0, 2, and 3; their zero-layer searches missed active
+states through 800 contractions.

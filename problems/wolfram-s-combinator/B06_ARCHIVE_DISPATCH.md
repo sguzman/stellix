@@ -2429,3 +2429,35 @@ unroll costs `2*r+6` and reloads the saved reset while pushing one `3` layer.
 Their sum is the existing `6*head + 6*reset + 4*r + 26` cycle cost. Thus the
 pop is a proved intermediate of the old reset-and-push cycle; it does not by
 itself add a second instruction choice to strict LO.
+
+Zero-layer extension proof
+--------------------------
+
+The target-1 first-zero formula is now proved. The helper
+`archiveActive_zeroTowerStack_tail_reentry_lo_exact` formalizes the seven-step
+zero-layer continuation: five contractions expose the zero iterator, then
+two more use its S continuation to activate the original seed. The helper
+accepts an arbitrary suffix, allowing it to compose after positive stack
+peeling.
+
+`archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact` covers every
+positive prefix before the first zero, every remaining stack after it, and
+every caller suffix. For seed
+`archiveTowerStack (positivePrefix ++ (0 :: rest)) (archiveFrame 2)`, the
+count-one active term returns to that same stack in exactly
+`20 + 2*positivePrefix.length` strict-LO contractions. Generated history and
+caller suffix are preserved. The theorem audits to `[propext, Quot.sound]`;
+fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0 with no errors
+or forbidden axioms.
+
+The focused Rust mode `--archive-counter-stack-first-zero-only` replayed all
+156 stack lists over levels 0..4 of length at most three. It checked exact
+same-stack endpoints and costs: `20+2j` when the first zero is at index `j`,
+otherwise `18+2*length`. All 156 assertions passed, the two caller arguments
+remained in place, and maximum endpoint size was 1,947 leaves. This is finite
+corroboration; Lean proves the arbitrary-list result.
+
+The earlier 56-case screen still has only bounded misses for the zero-layer
+routes at targets 0, 2, and 3. Next trace those residuals for a distinct
+active-state or controller representation; the 800-step miss is not a
+no-return theorem.

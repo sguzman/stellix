@@ -20826,4 +20826,184 @@ theorem archiveActive_counter_one_towerStack_reentry_lo_exact
 #print axioms archiveActive_towerZeroIteratorTail_reentry_lo_exact
 #print axioms archiveActive_counter_one_towerStack_reentry_lo_exact
 
+/-- A zero tower wrapper redirects the pending tail through its own
+five-contraction iterator. The tail's S continuation then activates the
+original seed in two more contractions, while preserving an arbitrary
+caller suffix. -/
+theorem archiveActive_zeroTowerStack_tail_reentry_lo_exact
+    (inner seed : Tpl) (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let tail' := towerZeroIteratorTail inner tail
+    let innerCall := app (app inner tail) tail'
+    let copied := app (app B step) seed
+    LOStepsExact 7
+      (applyLOArguments (app (app (tower 0) inner) tail)
+        suffix)
+      (applyLOArguments (archiveActive 2 seed)
+        ([copied, tail', innerCall] ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let tail' := towerZeroIteratorTail inner tail
+  let innerCall := app (app inner tail) tail'
+  let copied := app (app B step) seed
+  have hzero := tower_zero_iterator_suffix_lo_exact inner tail
+    suffix
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments (app (app (tower 0) inner) tail)
+          suffix)
+        (applyLOArguments (app (app tail tail') innerCall)
+          suffix) := by
+    simpa [tail', innerCall, towerZeroIteratorTail,
+      applyLOArguments, List.cons_append, List.append_assoc] using hzero
+  have hpush := s_continuation_push_suffix_lo_exact frame
+    (app B step) seed (tail' :: innerCall :: suffix)
+  have hactivate := archiveFrame_activate_suffix_lo_exact 2 seed copied
+    (tail' :: innerCall :: suffix)
+  have hpush' :
+      LOStepsExact 1
+        (applyLOArguments (app (app tail tail') innerCall)
+          suffix)
+        (applyLOArguments (app (app frame seed) copied)
+          (tail' :: innerCall :: suffix)) := by
+    simpa [tail, tail', step, frame, copied, towerZeroIteratorTail,
+      B, applyLOArguments, List.cons_append, List.append_assoc] using hpush
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments (app (app frame seed) copied)
+          (tail' :: innerCall :: suffix))
+        (applyLOArguments (archiveActive 2 seed)
+          (copied :: tail' :: innerCall :: suffix)) := by
+    simpa [frame, copied, archiveFrame, applyLOArguments,
+      List.cons_append, List.append_assoc] using hactivate
+  simpa [frame, step, tail, tail', innerCall, copied,
+    archiveActive, archiveFrame, towerZeroIteratorTail, tower, B,
+    applyLOArguments, List.cons_append, List.append_assoc] using
+      loStepsExact_trans hzero' (loStepsExact_trans hpush' hactivate')
+
+#print axioms archiveActive_zeroTowerStack_tail_reentry_lo_exact
+
+private theorem archiveTowerStack_append (left right : List Nat) (frame : Tpl) :
+    archiveTowerStack (left ++ right) frame =
+      archiveTowerStack left (archiveTowerStack right frame) := by
+  induction left with
+  | nil => rfl
+  | cons level rest ih => simp [archiveTowerStack, ih]
+
+/-- The target-one counter branch re-enters the same archived stack whenever
+its first zero tower occurs after a positive prefix. The zero layer absorbs
+the entire remaining stack into the continuation, so the cost depends on the
+prefix only; every generated record and caller argument remains in order. -/
+theorem archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact
+    (positivePrefix rest : List Nat)
+    (hpositive : ∀ level, level ∈ positivePrefix → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame 2
+    let levels := positivePrefix ++ (0 :: rest)
+    let seed := archiveTowerStack levels frame
+    let payload := archivePayload 1 2 seed
+    let firstHistory := archivePositivePayloadHistory 1 0 seed
+    let base := archiveTowerStack (0 :: rest) frame
+    let step := app s frame
+    let tail := towerZeroIteratorTail step seed
+    let tail' := towerZeroIteratorTail (archiveTowerStack rest frame) tail
+    let pending := app (app step seed) tail
+    let innerCall := app (app (archiveTowerStack rest frame) tail) tail'
+    let copied := app (app B step) seed
+    let prefixHistory := archiveTowerStackApplicationHistory positivePrefix base tail
+    let history := [copied, tail', innerCall] ++ prefixHistory ++
+      pending :: app (tower 3) (archivePayload 0 2 seed) ::
+        app (app (tower 1) (archivePayload 0 2 seed))
+          (app (tower 3) (archivePayload 0 2 seed)) :: firstHistory
+    ∃ generated, generated = history ∧
+      LOStepsExact (20 + 2 * positivePrefix.length)
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive 2 seed) (generated ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 2
+  let levels := positivePrefix ++ (0 :: rest)
+  let seed := archiveTowerStack levels frame
+  let payload := archivePayload 1 2 seed
+  let zeroPayload := archivePayload 0 2 seed
+  let firstHistory := archivePositivePayloadHistory 1 0 seed
+  let base := archiveTowerStack (0 :: rest) frame
+  let step := app s frame
+  let tail := towerZeroIteratorTail step seed
+  let tail' := towerZeroIteratorTail (archiveTowerStack rest frame) tail
+  let pending := app (app step seed) tail
+  let innerCall := app (app (archiveTowerStack rest frame) tail) tail'
+  let copied := app (app B step) seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let prefixHistory := archiveTowerStackApplicationHistory positivePrefix base tail
+  let history := [copied, tail', innerCall] ++ prefixHistory ++
+    pending :: outerSeed :: outerPredecessor :: firstHistory
+  have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+    1 0 seed suffix
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    1 2 seed (firstHistory ++ suffix)
+  have hpeel := archiveTowerStack_application_suffix_lo_exact
+    positivePrefix base tail hpositive
+    (pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix)
+  have hzero := archiveActive_zeroTowerStack_tail_reentry_lo_exact
+    (archiveTowerStack rest frame) seed
+    (prefixHistory ++ pending :: outerSeed :: outerPredecessor ::
+      firstHistory ++ suffix)
+  have hdecrement' :
+      LOStepsExact 6
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (firstHistory ++ suffix)) := by
+    simpa [payload, zeroPayload, firstHistory, archivePayload,
+      archiveActive, archivePositivePayloadHistory] using hdecrement
+  have hunfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive 2 zeroPayload)
+          (firstHistory ++ suffix))
+        (applyLOArguments (app (app seed tail) pending)
+          (outerSeed :: outerPredecessor :: firstHistory ++ suffix)) := by
+    simpa [zeroPayload, step, tail, pending, outerSeed, outerPredecessor,
+      frame, firstHistory, archivePayload, archiveActive,
+      towerZeroIteratorTail, tower, B, applyLOArguments,
+      List.cons_append, List.append_assoc] using hunfold
+  have hpeel' :
+      LOStepsExact (2 * positivePrefix.length)
+        (applyLOArguments (app seed tail)
+          (pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix))
+        (applyLOArguments (app base tail)
+          (prefixHistory ++ pending :: outerSeed :: outerPredecessor ::
+            firstHistory ++ suffix)) := by
+    simpa [seed, levels, base, prefixHistory, archiveTowerStack,
+      archiveTowerStack_append,
+      archiveTowerStackApplicationHistory, applyLOArguments,
+      List.cons_append, List.append_assoc] using hpeel
+  have hzero' :
+      LOStepsExact 7
+        (applyLOArguments
+          (app (app (tower 0) (archiveTowerStack rest frame)) tail)
+          (prefixHistory ++ pending :: outerSeed :: outerPredecessor ::
+            firstHistory ++ suffix))
+        (applyLOArguments (archiveActive 2 seed)
+          ([copied, tail', innerCall] ++ prefixHistory ++
+            pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix)) := by
+    simpa [base, tail, tail', pending, innerCall, copied, step, frame,
+      archiveTowerStack, archiveActive, archiveFrame,
+      towerZeroIteratorTail, tower, B, applyLOArguments,
+      List.cons_append, List.append_assoc] using hzero
+  have htotal := loStepsExact_trans hdecrement'
+    (loStepsExact_trans hunfold' (loStepsExact_trans hpeel' hzero'))
+  have hcost : 6 + (7 + (2 * positivePrefix.length + 7)) =
+      20 + 2 * positivePrefix.length := by omega
+  rw [hcost] at htotal
+  refine ⟨history, ?_, ?_⟩
+  · rfl
+  · simpa [history, outerSeed, outerPredecessor,
+      List.append_assoc, List.cons_append] using htotal
+
+#print axioms archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

@@ -901,3 +901,27 @@
   leaves). This is bounded evidence only. Details are in the dossier. Next
   prove or refute the target-1 first-zero rule with arbitrary suffix, then
   investigate later active re-entry for the other targets.
+
+## Target-1 first-zero re-entry — 2026-12-07
+
+- Proved `archiveActive_zeroTowerStack_tail_reentry_lo_exact`: any zero tower
+  layer redirects the generated tail through five iterator contractions, then
+  the tail's S continuation activates the original seed in two more. It
+  preserves an arbitrary suffix and audits `[propext, Quot.sound]`.
+- Proved `archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact`
+  for arbitrary `positivePrefix`, arbitrary `rest`, and arbitrary caller
+  suffix. For levels `positivePrefix ++ (0 :: rest)`, the target-1 count-one
+  branch returns to the identical active stack in exactly
+  `20 + 2*positivePrefix.length` contractions. Full generated history and the
+  caller suffix are retained. It audits `[propext, Quot.sound]`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0; the module
+  audit for both declarations contains no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or errors.
+- Added `--archive-counter-stack-first-zero-only`. Its pinned offline replay
+  checked all 156 stack lists over levels 0..4 and length at most three,
+  including exact same-stack endpoints, cost, and retained caller arguments.
+  All passed; maximum endpoint size was 1,947 leaves. This is bounded
+  corroboration of the arbitrary-list Lean theorem.
+- The 18 zero-containing cases at targets 0, 2, and 3 remain bounded misses
+  through 800 contractions, not no-return results. Next trace those
+  target-specific residuals for an alternative active-state representation.

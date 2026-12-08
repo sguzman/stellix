@@ -2465,3 +2465,23 @@ retained the marker, and stayed under the cap (maximum 85,293 leaves). This is
 bounded negative evidence only. Next prove or refute the target-1 first-zero
 formula for an arbitrary suffix, then look for later re-entry in the other
 target traces.
+
+### B06 follow-on — formal first-zero stack branch — 2026-12-07
+
+Proved `archiveActive_zeroTowerStack_tail_reentry_lo_exact` for an arbitrary
+caller suffix, then composed it with positive-prefix peeling, the count-one
+decrement, and zero-payload unfold. The resulting theorem
+`archiveActive_counter_one_towerStack_firstZero_reentry_lo_exact` handles any
+positive prefix before the first zero and any arbitrary remainder after it.
+It returns to the identical target-1 active stack in exactly
+`20+2*positivePrefix.length` contractions while preserving complete history
+and caller suffix. Fresh pinned B06 verification passed; both new theorems
+audit `[propext, Quot.sound]`, with no forbidden axioms or errors.
+
+Added `--archive-counter-stack-first-zero-only` and replayed all 156 tower
+stacks over levels 0..4 with length at most three. Every exact endpoint and
+cost assertion passed, including positive-only costs `18+2*length` and
+zero-containing costs `20+2*firstZeroIndex`; the two caller arguments remained
+in place. Maximum endpoint size was 1,947 leaves. The other targets' zero-layer
+cases remain bounded misses from the earlier 800-step screen. Next inspect
+those target-specific residuals for another active controller representation.
