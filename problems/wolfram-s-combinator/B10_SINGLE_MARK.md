@@ -168,6 +168,17 @@ two-leaf summary, at about 27 GB RSS. Use
 without invoking the exhaustive fallback; its printed path misses are not
 negative membership results.
 
+For the three remaining two-leaf contexts, a second screen enumerated
+reductions strictly inside the original G₁₇ seed while holding the outer
+context fixed, checking each result in G₂. The initial 100,000-root cap was
+reached in all three searches. Raising the cap to 250,000 let each search
+finish completely through 15 additional steps with no G₂ endpoint. This
+excludes only paths whose contractions all stay inside the original seed;
+redexes that cross the context boundary remain unexamined, so full G₁₇
+membership is still unknown for these contexts. Command: add
+`--g17-inner-path-screen --g17-inner-root-cap=250000` to the fallback-free
+command above.
+
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
 materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the

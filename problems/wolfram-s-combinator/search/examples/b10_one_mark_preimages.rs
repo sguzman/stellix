@@ -198,6 +198,18 @@ impl DagArena {
         }
         out.into_iter().collect()
     }
+
+    fn plug_context(&mut self, context: DagId, value: DagId) -> DagId {
+        match self.nodes[context] {
+            DagNode::S => self.intern(DagNode::S),
+            DagNode::Hole(_) => value,
+            DagNode::App(left, right) => {
+                let left = self.plug_context(left, value);
+                let right = self.plug_context(right, value);
+                self.intern(DagNode::App(left, right))
+            }
+        }
+    }
 }
 
 /// Exact bounded reachability over hash-consed syntax trees. Node IDs are
@@ -225,6 +237,45 @@ fn in_stage_from_g2_bfs(g2: &SymbolicAlgebra, t: &Template, extra_steps: usize) 
         frontier = next_frontier;
     }
     false
+}
+
+/// Exact positive screen for paths that contract only inside `t`, while
+/// testing each contextualized descendant in G2. `None` means the finite
+/// root-state budget was reached; `Some(false)` excludes only this restricted
+/// path family, since reductions may also occur across the context boundary.
+fn in_stage_from_g2_inside_context_bfs(
+    g2: &SymbolicAlgebra,
+    context: &Template,
+    t: &Template,
+    extra_steps: usize,
+    root_cap: usize,
+) -> Option<bool> {
+    let mut arena = DagArena::default();
+    let context = arena.from_template(context);
+    let start = arena.from_template(t);
+    let mut seen = HashSet::from([start]);
+    let mut frontier = vec![start];
+    for depth in 0..=extra_steps {
+        let mut next_frontier = Vec::new();
+        for term in frontier {
+            let contextual = arena.plug_context(context, term);
+            if g2.algebra.accept[arena.eval(g2, contextual)] {
+                return Some(true);
+            }
+            if depth < extra_steps {
+                for next in arena.successors(term) {
+                    if seen.insert(next) {
+                        if seen.len() > root_cap {
+                            return None;
+                        }
+                        next_frontier.push(next);
+                    }
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+    Some(false)
 }
 
 fn in_stage_from_g2_cached(
@@ -1152,6 +1203,14 @@ fn main() {
                     };
                     let lifted_context_only =
                         std::env::args().any(|arg| arg == "--g17-lifted-context-only");
+                    let inner_path_screen =
+                        std::env::args().any(|arg| arg == "--g17-inner-path-screen");
+                    let inner_root_cap = std::env::args()
+                        .find_map(|arg| {
+                            arg.strip_prefix("--g17-inner-root-cap=")
+                                .and_then(|value| value.parse::<usize>().ok())
+                        })
+                        .unwrap_or(100_000);
                     let mut lifted_context_count = 0usize;
                     let mut lifted_context_counts_by_size = [0usize; 3];
                     let mut fallback_context_count = 0usize;
@@ -1173,6 +1232,24 @@ fn main() {
                                         );
                                     }
                                     contextual_g17_targets.insert(contextual);
+                                } else if inner_path_screen && added_s_leaves == 2 {
+                                    let result = in_stage_from_g2_inside_context_bfs(
+                                        &current,
+                                        &context,
+                                        g17_term,
+                                        15,
+                                        inner_root_cap,
+                                    );
+                                    println!(
+                                        "g17_context_inner_path_screen leaf_count={added_s_leaves} context={context:?} result={result:?}"
+                                    );
+                                    if result == Some(true) {
+                                        contextual_g17_targets.insert(contextual);
+                                    }
+                                } else if inner_path_screen {
+                                    println!(
+                                        "g17_context_inner_path_screen leaf_count={added_s_leaves} context={context:?} result=skipped"
+                                    );
                                 } else if !lifted_context_only {
                                     fallback_context_count += 1;
                                     if in_stage_from_g2_bfs(&current, &contextual, 15) {
@@ -1195,6 +1272,10 @@ fn main() {
                     );
                     if lifted_context_only {
                         println!("g17_lifted_context_screen_only=true");
+                        return;
+                    }
+                    if inner_path_screen {
+                        println!("g17_inner_path_screen_only=true");
                         return;
                     }
                     let mut contextual_g18_witnesses = HashSet::new();
