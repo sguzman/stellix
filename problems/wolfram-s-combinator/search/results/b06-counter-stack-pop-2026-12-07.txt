@@ -289,3 +289,14 @@ All runs retained the marker, none reached the 250,000-leaf cap, and the
 largest term had 122,432 leaves. This is a bounded grammar-specific miss,
 not a no-return theorem; arbitrary intermediate representations remain
 unexamined.
+
+Fixed-index-2 candidate refinement
+----------------------------------
+
+The bridge probe was expanded to search both target-matched counter states
+and the existing fixed active-index-2 A/B machine grammar. For targets 0, 2,
+and 3 this gave 192 candidates per trace; target 1 already has active index
+2, so it retained 96. The same 16 traces produced no hit through 600
+contractions, no leaf cap (maximum 122,432), and marker retention. This
+includes the current machine's explicit endpoint grammar but remains finite
+and horizon-bounded; it is not a no-return proof.

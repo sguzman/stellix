@@ -2558,3 +2558,11 @@ all markers remained, no leaf cap was reached, and maximum size was 122,432
 leaves. This only records bounded absence in that candidate grammar. Next
 derive a broader intermediate-state grammar from residual structure rather
 than simply increasing the horizon.
+
+A follow-up expanded each bridge scan to include fixed active-index-2 A/B
+counter states as well as target-matched states. It tested 192 candidates per
+trace for targets 0, 2, and 3, and 96 for target 1 (same label). The 16 traces
+again found no hit through 600 contractions, stayed below the 250,000-leaf
+guard (maximum 122,432), and retained their marker. This remains bounded
+negative evidence. Continue from residual syntax or controller invariants,
+not from a larger horizon alone.

@@ -1015,3 +1015,16 @@
   It does not prove no transition back to counter mode. Next formulate a
   representation from the residual shape or search a broader candidate
   grammar with a specific syntactic motivation; do not simply enlarge bounds.
+
+## Fixed-index counter grammar refinement — 2026-12-08
+
+- Expanded the cross-target bridge probe to include the repository's existing
+  fixed active-index-2 counter grammar in addition to each target-matched
+  grammar. This gives 192 candidates per trace for targets 0, 2, and 3, and
+  96 for target 1 where the labels coincide.
+- The same 16 traces again had no counter-state hits within 600 contractions.
+  No trace reached 250,000 leaves; maximum was 122,432, with every marker
+  retained. This refines the bounded miss to include the known fixed-index
+  A/B machine encodings, but still does not prove an obstruction.
+- Next derive candidate states from the residual syntax or a controller
+  invariant; avoid further horizon growth without such a structural lead.

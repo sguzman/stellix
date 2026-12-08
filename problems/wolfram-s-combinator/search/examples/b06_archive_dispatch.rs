@@ -6484,19 +6484,23 @@ fn archive_counter_stack_cross_target_bridge_probe() {
     let mut max_leaves = 0usize;
     for target in 0..=3 {
         let frame = archive_frame(target + 1);
-        let step = app(Expr::S, frame.clone());
+        let candidate_labels = if target + 1 == 2 { vec![2] } else { vec![target + 1, 2] };
         let mut candidates = Vec::new();
-        for reset in 0..=3 {
-            let archived = app(tower(reset + 1), app(Expr::S, frame.clone()));
-            for levels in &candidate_levels {
-                let seed = archive_tower_stack(levels, archived.clone());
-                let b_seed = archive_zero_iterator_tail(&step, &seed);
-                for count in 0..=3 {
-                    for (phase, phase_seed) in [("A", seed.clone()), ("B", b_seed.clone())] {
-                        candidates.push((
-                            format!("target={target},reset={reset},levels={levels:?},count={count},phase={phase}"),
-                            archive_active(target + 1, archive_payload(count, target + 1, phase_seed)),
-                        ));
+        for candidate_label in candidate_labels {
+            let candidate_frame = archive_frame(candidate_label);
+            let step = app(Expr::S, candidate_frame.clone());
+            for reset in 0..=3 {
+                let archived = app(tower(reset + 1), app(Expr::S, candidate_frame.clone()));
+                for levels in &candidate_levels {
+                    let seed = archive_tower_stack(levels, archived.clone());
+                    let b_seed = archive_zero_iterator_tail(&step, &seed);
+                    for count in 0..=3 {
+                        for (phase, phase_seed) in [("A", seed.clone()), ("B", b_seed.clone())] {
+                            candidates.push((
+                                format!("target={target},active={candidate_label},reset={reset},levels={levels:?},count={count},phase={phase}"),
+                                archive_active(candidate_label, archive_payload(count, candidate_label, phase_seed)),
+                            ));
+                        }
                     }
                 }
             }
