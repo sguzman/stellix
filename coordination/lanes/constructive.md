@@ -1238,3 +1238,25 @@
   transition proof has yet been established. Next factor the indexed active
   path so the ordinary countdown relays and the additional terminal relays
   compose from exact Lean macros.
+
+## Indexed transition residual decomposition — 2026-12-08
+
+- Added `archiveActive_positive_iterator_suffix_lo_exact`, a reusable exact
+  two-contraction Lean lemma exposing the positive active iterator while
+  preserving an arbitrary caller suffix. Fresh
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0; the
+  theorem audits to `[propext, Quot.sound]`, with no forbidden axioms or
+  errors.
+- Replayed `--archive-target-indexed-history-screen-only` offline. All 25
+  indexed cases (`i,d=1..5`) again matched the exact endpoint, candidate
+  history block, and caller suffix at cost `8*(d+i)+10`.
+- Captured compact LO checkpoints at offsets 23, 31, 39, and 41 for the
+  smallest transition (`i=1,d=1`). The 26 contractions split into the exact
+  two-step iterator exposure, three eight-step relay-shaped portions, then
+  the target-frame activation. At offset 23, the dispatcher prefix is
+  `S S current indexed_seed`; offset 41 reaches the next indexed B-depth.
+  These are residual diagnostics only; the middle relay portions and their
+  terminal history entries are not yet factored as Lean lemmas.
+- Next derive suffix-preserving macros for those residuals, compose the
+  indexed transition, and generalize by active index and depth. No general
+  transition theorem or controllable update has been established.

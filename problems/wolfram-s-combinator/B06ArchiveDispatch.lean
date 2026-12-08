@@ -1499,6 +1499,19 @@ theorem archiveActive_positive_iterator_suffix_lo (k : Nat)
     archiveTower_positive_iterator_suffix_lo k payload
       (app (tower (k + 2)) payload) suffix
 
+/-- Exact two-contraction exposure of a positive active iterator. This form
+keeps the indexed residual available for composing the B-power transition. -/
+theorem archiveActive_positive_iterator_suffix_lo_exact (k : Nat)
+    (payload : Tpl) (suffix : List Tpl) :
+    LOStepsExact 2
+      (applyLOArguments (archiveActive (k + 1) payload) suffix)
+      (applyLOArguments (archiveActivePositiveIteratorNext k payload) suffix) := by
+  simpa [archiveActive, archiveActivePositiveIteratorNext, applyLOArguments] using
+    archiveTower_positive_iterator_suffix_lo_exact k payload
+      (app (tower (k + 2)) payload) suffix
+
+#print axioms archiveActive_positive_iterator_suffix_lo_exact
+
 /-- At the zero second-counter boundary, the generic zero iterator applies
 with the relayed payload as its step and preserves all trailing data. -/
 theorem archiveActive_zero_iterator_suffix_lo (payload : Tpl)

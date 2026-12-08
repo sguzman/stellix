@@ -6530,6 +6530,24 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         let redex = expr_at_address(&state, &redex_address);
                         println!("archive_counter_stack_selector_follow_on_local_step\toffset={offset}\taddress={redex_address}\tredex={}",
                             pretty_labeled(redex, &labels, 24));
+                        if screen_only && matches!(offset, 23 | 31 | 39 | 41) {
+                            let local_current = b_iter(1, frame.clone());
+                            let local_next = b_iter(2, frame.clone());
+                            let local_seed = app(tower(2), local_current.clone());
+                            let state_labels = [
+                                ("frame", &frame),
+                                ("current", &local_current),
+                                ("next", &local_next),
+                                ("indexed_seed", &local_seed),
+                                ("target_payload", &target_payload),
+                            ];
+                            let state_args = spine_arguments(&next_state);
+                            let state_prefix = state_args.iter().take(6)
+                                .map(|term| pretty_labeled(term, &state_labels, 24))
+                                .collect::<Vec<_>>().join(" | ");
+                            println!("archive_counter_stack_selector_follow_on_local_state\toffset={offset}\targs={}\tprefix={state_prefix}",
+                                state_args.len());
+                        }
                     }
                     state = next_state;
                     assert_eq!(occurrences(&state, 96), 1, "follow-on retains marker");
