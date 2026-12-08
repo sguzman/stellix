@@ -6441,6 +6441,9 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let tails = [
         vec![0], vec![1, 0], vec![2, 0], vec![1, 2, 0],
         vec![1, 0, 2], vec![2, 1, 0], vec![2, 0, 1],
+        vec![0, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
+        vec![2, 0, 0, 1], vec![2, 0, 1, 0],
+        vec![1, 0, 0, 0, 2], vec![2, 0, 0, 0, 1],
     ];
     let mut cases = 0usize;
     let mut same_stack_hits = 0usize;
@@ -6484,8 +6487,12 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 let first_zero = levels.iter().position(|level| *level == 0).unwrap();
                 let seed = archive_tower_stack(levels, frame.clone());
                 let rest = levels[first_zero + 1..].to_vec();
-                let rest_stack = archive_tower_stack(&rest, frame.clone());
+                let active_rest_start = rest.iter().rposition(|level| *level == 0)
+                    .map_or(0, |last_zero| last_zero + 1);
+                let active_rest = rest[active_rest_start..].to_vec();
+                let rest_stack = archive_tower_stack(&active_rest, frame.clone());
                 let target_payload = app(b(), rest_stack.clone());
+                let rest_cost = rest.iter().map(|level| if *level == 0 { 7 } else { 2 }).sum::<usize>();
                 let entry_cost = 20 + 2 * first_zero;
                 let mut state = apply(
                     archive_active(
@@ -6538,13 +6545,13 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                 if let Some((previous_depth, previous_offset, previous_history)) = &previous_tower_hit {
                                     assert_eq!(depth, *previous_depth + 1,
                                         "target-active B-stack depths advance consecutively");
-                                    let expected_gap = 8 * (*previous_depth + target + 1) + 10 + 2 * rest.len();
+                                    let expected_gap = 8 * (*previous_depth + target + 1) + 10 + 2 * active_rest.len();
                                     assert_eq!(offset - *previous_offset, expected_gap,
                                         "target-active B-stack increment has the indexed delay after peeling the rest stack");
                                     assert!(current_history.ends_with(previous_history.as_slice()),
                                         "a B-stack increment prepends new history before the previous history");
                                     let delta = current_history.len() - previous_history.len();
-                                    let expected_delta = 3 * *previous_depth + 3 * target + 7 + rest.len();
+                                    let expected_delta = 3 * *previous_depth + 3 * target + 7 + active_rest.len();
                                     assert_eq!(delta, expected_delta,
                                         "B-stack increment prepends the predicted history block length");
                                     *history_delta_counts.entry(delta).or_default() += 1;
@@ -6561,14 +6568,19 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         if !first_target_seen && active_index == target + 1 {
                             first_target_hits += 1;
                             first_target_seen = true;
-                            let rest = levels[first_zero + 1..].to_vec();
-                            let expected_offset = 15 + 4 * first_zero + 2 * rest.len();
+                            let expected_offset = 15 + 4 * first_zero + rest_cost;
                             assert_eq!(offset, expected_offset,
                                 "first-zero continuation cost depends only on prefix/rest lengths");
+                            let payload_labels = [
+                                ("frame", &frame),
+                                ("seed", &seed),
+                                ("rest_stack", &rest_stack),
+                            ];
                             assert_eq!(active_payload, target_payload,
-                                "first target-active payload is B applied to the unconsumed rest stack");
+                                "first target-active payload outer={outer_level} target={target} levels={levels:?} rest={rest:?} active_rest={active_rest:?}: actual={}, expected={}",
+                                pretty_labeled(&active_payload, &payload_labels, 12),
+                                pretty_labeled(&target_payload, &payload_labels, 12));
                             if !unique_payloads.contains(&active_payload) {
-                                let rest_stack = archive_tower_stack(&rest, frame.clone());
                                 let source_frame = archive_frame(outer_level + 1);
                                 let source_step = app(Expr::S, source_frame.clone());
                                 let target_step = app(Expr::S, frame.clone());
@@ -6604,7 +6616,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
         }
     }
     println!(
-        "archive_counter_stack_selector_follow_on_summary\tcases={cases}\tscan_cap=512\tfirst_target_hits={first_target_hits}\tunique_payloads={}\ttower_stack_hits={tower_stack_hits}\ttower_stack_transitions={tower_stack_transitions}\thistory_delta_counts={history_delta_counts:?}\tcost_gap=8*(depth+target+1)+10+2*rest.length\thistory_delta=3*depth+3*target+7+rest.length\tcounter_bridge_hits={counter_bridge_hits}\tsame_stack_hits={same_stack_hits}\thorizon_misses={step_caps}\tleaf_caps={leaf_caps}\tmax_leaves={max_leaves}\tmarker=retained",
+        "archive_counter_stack_selector_follow_on_summary\tcases={cases}\tscan_cap=512\tfirst_target_hits={first_target_hits}\tunique_payloads={}\ttower_stack_hits={tower_stack_hits}\ttower_stack_transitions={tower_stack_transitions}\thistory_delta_counts={history_delta_counts:?}\tentry_cost=15+4*j+sum(rest: zero=7,positive=2)\tcost_gap=8*(depth+target+1)+10+2*active_rest.length\thistory_delta=3*depth+3*target+7+active_rest.length\tcounter_bridge_hits={counter_bridge_hits}\tsame_stack_hits={same_stack_hits}\thorizon_misses={step_caps}\tleaf_caps={leaf_caps}\tmax_leaves={max_leaves}\tmarker=retained",
         unique_payloads.len()
     );
 }
