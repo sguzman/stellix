@@ -286,6 +286,23 @@ fn plug(context: &Template, value: &Template) -> Template {
     }
 }
 
+/// Lift a concrete rewrite path through a fixed context. If its endpoint
+/// remains accepted by G0, this is an exact positive certificate for the
+/// contextual term's finite-stage membership (otherwise callers may fall
+/// back to exhaustive reachability).
+fn context_lifts_path_to_g0(
+    g0: &SymbolicAlgebra,
+    context: &Template,
+    path: &[Template],
+) -> bool {
+    assert!(!path.is_empty());
+    let lifted: Vec<_> = path.iter().map(|term| plug(context, term)).collect();
+    for pair in lifted.windows(2) {
+        assert!(is_one_step(&pair[0], &pair[1]));
+    }
+    g0.algebra.accept[g0.eval(lifted.last().unwrap()).unwrap()]
+}
+
 fn path_to_accept(a: &SymbolicAlgebra, start: &Template, max_steps: usize) -> Option<Vec<Template>> {
     let mut seen = HashSet::from([start.clone()]);
     let mut queue = VecDeque::from([(start.clone(), vec![start.clone()])]);
@@ -1133,15 +1150,52 @@ fn main() {
                     } else {
                         1
                     };
+                    let lifted_context_only =
+                        std::env::args().any(|arg| arg == "--g17-lifted-context-only");
+                    let mut lifted_context_count = 0usize;
+                    let mut lifted_context_counts_by_size = [0usize; 3];
+                    let mut fallback_context_count = 0usize;
                     for g17_term in &direct_g17_witnesses {
+                        let path = path_to_accept(&g0, g17_term, 17)
+                            .expect("G17 context seed reaches G0 within seventeen steps");
+                        assert_eq!(path.len() - 1, 17);
                         for added_s_leaves in 1..=max_g17_context_leaves {
                             for context in bounded_contexts(added_s_leaves) {
                                 let contextual = plug(&context, g17_term);
-                                if in_stage_from_g2_bfs(&current, &contextual, 15) {
+                                let lifted_path_works =
+                                    context_lifts_path_to_g0(&g0, &context, &path);
+                                if lifted_path_works {
+                                    lifted_context_count += 1;
+                                    lifted_context_counts_by_size[added_s_leaves] += 1;
+                                    if lifted_context_only {
+                                        println!(
+                                            "g17_context_lifted_path leaf_count={added_s_leaves} context={context:?}"
+                                        );
+                                    }
                                     contextual_g17_targets.insert(contextual);
+                                } else if !lifted_context_only {
+                                    fallback_context_count += 1;
+                                    if in_stage_from_g2_bfs(&current, &contextual, 15) {
+                                        contextual_g17_targets.insert(contextual);
+                                    }
+                                } else {
+                                    println!(
+                                        "g17_context_single_path_miss leaf_count={added_s_leaves} context={context:?}"
+                                    );
                                 }
                             }
                         }
+                    }
+                    println!(
+                        "one_hole_G17_context_lifted_path_certificates={} lifted_1S={} lifted_2S={} exact_fallback_queries={}",
+                        lifted_context_count,
+                        lifted_context_counts_by_size[1],
+                        lifted_context_counts_by_size[2],
+                        fallback_context_count
+                    );
+                    if lifted_context_only {
+                        println!("g17_lifted_context_screen_only=true");
+                        return;
                     }
                     let mut contextual_g18_witnesses = HashSet::new();
                     for g17_term in &contextual_g17_targets {

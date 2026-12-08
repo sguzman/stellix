@@ -155,6 +155,19 @@ context-separation argument. `--g17-context-up-to-2` enables the extension;
 by default, even with `--context-up-to-2`, the G₁₇ context bound remains one
 extra S leaf.
 
+A sound shortcut now lifts a verified 17-step path through each fixed
+context, checks every lifted edge with the one-step relation, and tests the
+lifted endpoint in G₀. This gives exact positive G₁₇ certificates for the
+one-leaf context `S[·]` and three of the six two-leaf contexts:
+`(S S)[·]`, `(S[·])S`, and `S(S[·])`. It does not classify the other three
+two-leaf contexts, whose single lifted paths end outside G₀. The complete
+one-leaf screen independently shows `[·]S` is not in G₁₇. A full replay with
+the shortcut and exact fallback was again killed (exit 137) before its
+two-leaf summary, at about 27 GB RSS. Use
+`--g17-lifted-context-only` to reproduce the four positive path certificates
+without invoking the exhaustive fallback; its printed path misses are not
+negative membership results.
+
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
 materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the
@@ -165,6 +178,15 @@ and default one-extra-S G₁₇ screen used:
 nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
   --example b10_one_mark_preimages -- --quick-stage-witnesses --context-up-to-2
+```
+
+The bounded positive-path screen for the G₁₇ context family used:
+
+```sh
+nix develop .#search -c cargo run --offline --release \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_one_mark_preimages -- --quick-stage-witnesses \
+  --context-up-to-2 --g17-context-up-to-2 --g17-lifted-context-only
 ```
 
 The incomplete hash-consed G₁₇ extension additionally enabled
