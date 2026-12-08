@@ -110,10 +110,15 @@ fourteen contractions to G₀. Its negative stage check is exact through G₁₃
 using the G₂-based recurrence, and its positive check contracts to a verified
 G₁₃ witness. Expanding this sole G₁₄ witness once more produced no G₁₅
 witness by direct inverse expansion. This is a bounded miss for that direct
-frontier only; it does not imply stabilization. The completed offline replay
-also reproduced the earlier G₁₃ witnesses and contextual G₁₂ results. Next
-search contextual G₁₄ targets with a tractable exact membership filter, or
-seek a context-separation argument for the one-hole language. No regularity or
+frontier only; it does not imply stabilization. A further exact screen put the
+G₁₄ witness in both one-extra-S contexts. Both contextual terms passed the
+G₁₄ recurrence filter, but their direct inverse expansions produced no
+G₁₅\G₁₄ witness. The memo table reached its 100,000-entry cap; uncached
+membership queries continued exactly. This is a bounded context-family miss,
+not a stabilization result. The completed offline replay also reproduced the
+earlier G₁₃ witnesses and contextual G₁₂ results. Next try a two-extra-S
+context screen only if its exact filter remains tractable, or seek a
+context-separation argument for the one-hole language. No regularity or
 nonregularity conclusion follows from finite-stage growth through G₁₄.
 
 For rapid witness iterations the executable accepts

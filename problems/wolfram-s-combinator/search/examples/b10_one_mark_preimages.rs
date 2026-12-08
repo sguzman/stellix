@@ -885,6 +885,43 @@ fn main() {
                         "direct_one_hole_G15_not_G14_witness_count={}",
                         direct_g15_witnesses.len()
                     );
+                    let mut contextual_g14_targets = direct_g14_witnesses.clone();
+                    for g14_term in &direct_g14_witnesses {
+                        for context in bounded_contexts(1) {
+                            let contextual = plug(&context, g14_term);
+                            if in_stage_from_g2_cached(&current, &contextual, 12, &mut stage_memo) {
+                                contextual_g14_targets.insert(contextual);
+                            }
+                        }
+                    }
+                    let mut contextual_g15_witnesses = HashSet::new();
+                    for g14_term in &contextual_g14_targets {
+                        for predecessor in one_step_predecessors(g14_term) {
+                            assert!(is_one_step(&predecessor, g14_term));
+                            if in_stage_from_g2_cached(&current, &predecessor, 12, &mut stage_memo) {
+                                continue;
+                            }
+                            let path = path_to_accept(&g0, &predecessor, 15)
+                                .expect("contextual G14 predecessor reaches G0 within fifteen steps");
+                            assert_eq!(path.len() - 1, 15);
+                            contextual_g15_witnesses.insert(predecessor);
+                        }
+                    }
+                    for predecessor in &contextual_g15_witnesses {
+                        let path = path_to_accept(&g0, predecessor, 15)
+                            .expect("contextual G15 witness reaches G0 within fifteen steps");
+                        println!(
+                            "contextual_one_hole_G15_not_G14_witness_leaves={} shortest_G0_path_steps={} predecessor={predecessor:?}",
+                            leaf_count(predecessor),
+                            path.len() - 1
+                        );
+                    }
+                    println!(
+                        "one_hole_G14_context_targets_with_1_S_leaves={} contextual_G15_not_G14_witness_count={} memo_entries={}",
+                        contextual_g14_targets.len(),
+                        contextual_g15_witnesses.len(),
+                        stage_memo.len()
+                    );
                     lift_boundary_by_fixed_context(&g0, &current, source.clone(), target.clone(), true);
                     lift_boundary_by_fixed_context(&g0, &current, source, target, false);
                 } else {
