@@ -2530,3 +2530,19 @@ same-stack return. Costs, endpoints, and markers matched; maximum endpoint
 size was 1,952 leaves. This proves cross-target entry to the positive
 stack-growth mode, still without a return to counter mode or an independent
 writable register.
+
+### B06 follow-on — arbitrary-count foreign-frame branch — 2026-12-08
+
+Composed the exact six-step payload decrement with the cross-target positive
+stack branch. `archiveActive_foreignTowerStack_countdown_branch_lo_exact`
+proves that any positive payload count `k+1` drains and then enters the
+level-three stack-growth state at any target, with exact cost
+`6*k+21+4*r`. Generated history and caller suffix are retained. Fresh B06
+Lean verification passed; the theorem audits `[propext, Quot.sound]` with no
+forbidden axioms.
+
+The pinned Rust probe passed 160 cases (counts 1..5, targets 0..3, eight
+positive tails), including exact costs and endpoints, with maximum size 3,584
+leaves and the marker retained. This remains a one-way transition; no
+separate writable register, return to counter mode, or backward control edge
+has been established.

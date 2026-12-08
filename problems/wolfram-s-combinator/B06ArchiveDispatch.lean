@@ -21265,4 +21265,50 @@ theorem archiveActive_counter_one_foreignTowerStack_branch_lo_exact
 
 #print axioms archiveActive_counter_one_foreignTowerStack_branch_lo_exact
 
+
+/-- A positive payload count is completely drained before the selected
+foreign-frame stack branch. The initial count only delays entry: after
+`countMinusOne` six-step decrements, the same exact level-three stack push
+runs, preserving all generated history and the caller suffix. -/
+theorem archiveActive_foreignTowerStack_countdown_branch_lo_exact
+    (countMinusOne target : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (target + 1)
+    let seed := archiveTowerStack levels frame
+    let payload := archivePayload (countMinusOne + 1) 2 seed
+    let nextPayload := app (tower 3) seed
+    let generated := app (app (tower 1) seed) nextPayload
+    ∃ history,
+      LOStepsExact (6 * countMinusOne + 21 + 4 * levels.length)
+        (applyLOArguments (archiveActive 2 payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (history ++ suffix)) := by
+  induction countMinusOne generalizing suffix with
+  | zero =>
+      exact archiveActive_counter_one_foreignTowerStack_branch_lo_exact
+        target levels hpositive suffix
+  | succ countMinusOne ih =>
+      dsimp only
+      let frame := archiveFrame (target + 1)
+      let seed := archiveTowerStack levels frame
+      let payload := archivePayload (countMinusOne + 2) 2 seed
+      let decrementHistory :=
+        archivePositivePayloadHistory 1 (countMinusOne + 1) seed
+      have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+        1 (countMinusOne + 1) seed suffix
+      have hrest := ih (suffix := decrementHistory ++ suffix)
+      obtain ⟨restHistory, hrestPath⟩ := hrest
+      have hcost :
+          6 + (6 * countMinusOne + 21 + 4 * levels.length) =
+            6 * (countMinusOne + 1) + 21 + 4 * levels.length := by
+        omega
+      refine ⟨restHistory ++ decrementHistory, ?_⟩
+      have htotal := loStepsExact_trans hdecrement hrestPath
+      rw [hcost] at htotal
+      simpa [frame, seed, payload, decrementHistory, archivePayload,
+        applyLOArguments, List.append_assoc] using htotal
+
+#print axioms archiveActive_foreignTowerStack_countdown_branch_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

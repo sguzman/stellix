@@ -6185,7 +6185,8 @@ fn archive_counter_stack_positive_branch_exact_probe() {
     ];
     let mut cases = 0usize;
     let mut max_leaves = 0usize;
-    for target in 0..=3 {
+    for count_minus_one in 0..=4 {
+      for target in 0..=3 {
         let frame = archive_frame(target + 1);
         for tail in &tails {
             let seed = archive_tower_stack(tail, frame.clone());
@@ -6195,9 +6196,9 @@ fn archive_counter_stack_positive_branch_exact_probe() {
                 &expected_levels,
                 archive_frame(target + 1),
             );
-            let expected_cost = 21 + 4 * tail.len();
+            let expected_cost = 6 * count_minus_one + 21 + 4 * tail.len();
             let mut state = apply(
-                archive_active(2, archive_payload(1, 2, seed)),
+                archive_active(2, archive_payload(count_minus_one + 1, 2, seed)),
                 suffix.clone(),
             );
             for offset in 0..expected_cost {
@@ -6220,8 +6221,9 @@ fn archive_counter_stack_positive_branch_exact_probe() {
             max_leaves = max_leaves.max(leaves(&state));
             cases += 1;
         }
+      }
     }
-    println!("archive_counter_stack_positive_branch_exact_summary\tcases={cases}\ttargets=0..3\tformula=21+4*tail_len\tmax_leaves={max_leaves}\tmarker=retained");
+    println!("archive_counter_stack_positive_branch_exact_summary\tcases={cases}\tcounts=1..5\ttargets=0..3\tformula=6*count_minus_one+21+4*tail_len\tmax_leaves={max_leaves}\tmarker=retained");
 }
 
 fn archive_counter_stack_first_zero_probe() {

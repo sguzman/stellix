@@ -980,3 +980,22 @@
 - This formalizes entry into the positive stack-growth mode across all target
   labels. The next transition still does not return to counter mode or update
   a separate register; continue probing for a reusable controller bridge.
+
+## Arbitrary-count foreign-frame stack branch — 2026-12-08
+
+- Generalized the exact foreign-frame stack branch to every positive initial
+  payload count with `archiveActive_foreignTowerStack_countdown_branch_lo_exact`.
+  It first drains the count via six-step decrements, then reaches the same
+  target-indexed stack-growth endpoint. Exact total cost is
+  `6*k + 21 + 4*r` for input count `k+1` and stack length `r`; generated
+  history and an arbitrary caller suffix are retained. Fresh pinned B06
+  verification passed; the theorem audits `[propext, Quot.sound]` with no
+  forbidden axioms or errors.
+- Extended `--archive-counter-stack-positive-branch-exact-only` to counts
+  1..5. The pinned Rust replay passed 160 cases across targets 0..3 and eight
+  positive tails. Maximum endpoint size was 3,584 leaves and the marker was
+  retained.
+- This is still a one-way countdown-to-stack transition. No counter remains
+  to drive another instruction, and no update of a separate register or
+  backward program edge is proved. Continue looking for a representation that
+  reconnects the positive stack mode to a writable counter state.

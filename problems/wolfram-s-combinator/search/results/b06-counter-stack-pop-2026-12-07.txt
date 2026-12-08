@@ -252,3 +252,21 @@ stack-growth endpoint after its earlier same-stack endpoint. Summary:
 marker=retained`. This proves a uniformly indexed entry into positive stack
 growth; it does not prove a return to counter mode, an independent register
 update, or program control.
+
+Arbitrary-count foreign-frame branch
+------------------------------------
+
+`archiveActive_foreignTowerStack_countdown_branch_lo_exact` generalizes the
+count-one foreign-frame theorem. For any input payload count `k+1`, target,
+and positive stack of length `r` over `archiveFrame (target+1)`, it proves
+exactly `6*k + 21 + 4*r` contractions to active target `target+1` with level
+three prepended. The complete generated history and any caller suffix remain.
+The fresh B06 module check passed; the theorem audits to
+`[propext, Quot.sound]`, with no forbidden axioms.
+
+The focused pinned replay expanded to all five counts 1..5, targets 0..3,
+and the eight positive tails `[]`, `[1]`, `[2]`, `[3]`, `[4]`, `[1,2]`,
+`[3,1]`, and `[3,2]`. All 160 endpoint, exact-cost, and marker checks passed;
+maximum endpoint size was 3,584 leaves. This establishes a countdown-to-stack
+macro for a fixed target label, but the count is consumed and no second
+instruction can yet be selected from the endpoint.
