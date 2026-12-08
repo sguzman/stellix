@@ -1115,7 +1115,25 @@
   found no same-stack return and no match among 256 A/B counter candidates
   per target; all 112 traces reached the horizon, none hit the leaf cap, the
   marker suffix remained, and the largest state had 51,487 leaves. This is a
-  bounded miss, not a no-return theorem. Exact payload terms vary across
-  cases, so a structural payload formula is still needed before formalizing a
-  second-stage transition. Next seek that formula and a return to a count
-  state while preserving the archived target and caller suffix.
+  bounded miss, not a no-return theorem.
+- Refinement of the same probe identified the target-active payload exactly
+  as `B (archiveTowerStack rest frame)`, where `rest` follows the first zero
+  and `frame` stores the target. The first such state arrived at the asserted
+  offset `15+4*j+2*rest.length` in all 112 cases. A further bounded grammar
+  check found 868 target-active B-iterate states and verified 756 consecutive
+  increments, each with observed gap
+  `8*(depth+index)+10+2*rest.length`, where `index=target+1`. Each of those
+  increments prepended a history block of length
+  `3*(depth+index)+4+rest.length`, and the prior history remained an exact
+  suffix. The replay command was `nix develop --offline .#search -c cargo run
+  --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-counter-stack-selector-follow-on-only`.
+  Tested remainders were `[]`, `[1]`, and `[2]`; depths were checked through
+  8, with a 512-step cap and a 250,000-leaf guard. This is finite evidence
+  only. A Lean transition and its exact history list remain open; proving
+  that macro is the next step toward a reusable, target-preserving update.
+- A provisional gap formula that omitted the remainder length failed on a
+  one-layer remainder by exactly two contractions; the corrected formula
+  includes `2*rest.length`. Earlier payload equality keyed only by `rest`
+  also failed across targets; the surviving formula includes the target frame.

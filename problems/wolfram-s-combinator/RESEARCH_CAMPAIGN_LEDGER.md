@@ -2637,6 +2637,18 @@ the first target-active state at offset `15+4*j+2*|rest|` in every trace.
 Scanning up to 512 additional strict-LO steps found no same-stack or 256-per-
 target A/B counter-candidate hits; all 112 reached the horizon, none hit the
 leaf cap, and the caller marker remained (maximum size 51,487 leaves). The
-exact target-active payload varies, and the bounded misses are not a no-return
-result. Derive the payload structure before attempting a formal second-stage
-transition.
+bounded misses are not a no-return result.
+
+The refined replay identified the first target-active payload as
+`B (archiveTowerStack rest frame)`, where `rest` follows the first zero and
+`frame` stores the target. This exact payload assertion passed all 112 cases.
+Across depths through 8 it recorded 868 target-active B-iterate states and
+verified 756 consecutive increments with gap
+`8*(depth+index)+10+2*rest.length`, where `index=target+1`. The 756
+increments each prepended a history block of length
+`3*(depth+index)+4+rest.length`, and the prior history remained an exact
+suffix. Tested remainders were `[]`, `[1]`, and `[2]`; each trace had a
+512-step cap, 250,000-leaf guard, and retained marker. This is a promising
+target-labelled counter-shaped lead, not a Lean proof or an unbounded result.
+Next prove the transition and exact history list, then test whether its zero
+boundary preserves enough state for a second update.

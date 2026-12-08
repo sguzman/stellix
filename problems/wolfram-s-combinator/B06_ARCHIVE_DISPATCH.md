@@ -2484,8 +2484,28 @@ and `rest` is the stack suffix after it. The next 512 steps were screened
 against the same-stack endpoint and 256 A/B counter candidates per target:
 there were no hits, all traces reached the horizon, no leaf cap was reached,
 and the marker suffix remained (maximum state size 51,487 leaves). This is
-bounded evidence only. Exact payload terms vary, so a general second-stage
-transition still needs a derived payload formula.
+bounded evidence only.
+
+Refining the probe showed that the first target-active payload is exactly
+`B (archiveTowerStack rest frame)`, where `rest` follows the first zero and
+`frame` contains the stored target. This held in all 112 cases at offset
+`15+4*j+2*rest.length`. Extending the bounded grammar through B-iterate
+depth 8 found 868 target-active states and 756 consecutive increments. Every
+observed increment gap matched
+`8*(depth+index)+10+2*rest.length`, where `index=target+1`. The tested
+remainders were `[]`, `[1]`, and `[2]`; the search retained its 512-step cap,
+250,000-leaf guard, and caller marker. This suggests a target-labelled
+B-counter over the untouched remainder, but remains bounded Rust evidence.
+A Lean transition and exact history list are still needed before treating it
+as a reusable update.
+
+Across all 756 observed consecutive target-active increments, the newly
+generated prefix had `3*(depth+index)+4+rest.length` arguments, and each
+previous history was an exact suffix of the next. The Rust replay asserts the
+cost and history-length formulas. At index zero and an empty remainder, these
+expressions reduce to the inherited B-depth recurrence `8*depth+10` and
+`3*depth+4`; the positive-index stack result remains an unproved
+generalization.
 
 This is an exhaustive finite stack-shape selector over the two proved
 selected-path macros. Both cases drain the encoded count; the selector does

@@ -6446,6 +6446,9 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let mut same_stack_hits = 0usize;
     let mut first_target_hits = 0usize;
     let mut counter_bridge_hits = 0usize;
+    let mut tower_stack_hits = 0usize;
+    let mut tower_stack_transitions = 0usize;
+    let mut history_delta_counts: BTreeMap<usize, usize> = BTreeMap::new();
     let mut unique_payloads: Vec<Expr> = Vec::new();
     let mut step_caps = 0usize;
     let mut leaf_caps = 0usize;
@@ -6480,6 +6483,9 @@ fn archive_counter_stack_selector_follow_on_probe() {
             for levels in &tails {
                 let first_zero = levels.iter().position(|level| *level == 0).unwrap();
                 let seed = archive_tower_stack(levels, frame.clone());
+                let rest = levels[first_zero + 1..].to_vec();
+                let rest_stack = archive_tower_stack(&rest, frame.clone());
+                let target_payload = app(b(), rest_stack.clone());
                 let entry_cost = 20 + 2 * first_zero;
                 let mut state = apply(
                     archive_active(
@@ -6499,6 +6505,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
 
                 let mut found = false;
                 let mut first_target_seen = false;
+                let mut previous_tower_hit: Option<(usize, usize, Vec<Expr>)> = None;
                 for offset in 1..=512 {
                     state = lo_step(&state).expect("zero-sentinel follow-on remains reducible");
                     assert_eq!(occurrences(&state, 96), 1, "follow-on retains marker");
@@ -6519,6 +6526,38 @@ fn archive_counter_stack_selector_follow_on_probe() {
                             found = true;
                             break;
                         }
+                        if active_index == target + 1 {
+                            if let Some(depth) = (0..=8).find(|depth|
+                                active_payload == b_iter(*depth, rest_stack.clone()))
+                            {
+                                tower_stack_hits += 1;
+                                let args = spine_arguments(&state);
+                                let active_arity = spine_arguments(&archive_active(active_index, active_payload.clone())).len();
+                                let current_history = args[active_arity..args.len() - suffix.len()]
+                                    .iter().map(|term| (*term).clone()).collect::<Vec<_>>();
+                                if let Some((previous_depth, previous_offset, previous_history)) = &previous_tower_hit {
+                                    assert_eq!(depth, *previous_depth + 1,
+                                        "target-active B-stack depths advance consecutively");
+                                    let expected_gap = 8 * (*previous_depth + target + 1) + 10 + 2 * rest.len();
+                                    assert_eq!(offset - *previous_offset, expected_gap,
+                                        "target-active B-stack increment has the indexed delay after peeling the rest stack");
+                                    assert!(current_history.ends_with(previous_history.as_slice()),
+                                        "a B-stack increment prepends new history before the previous history");
+                                    let delta = current_history.len() - previous_history.len();
+                                    let expected_delta = 3 * *previous_depth + 3 * target + 7 + rest.len();
+                                    assert_eq!(delta, expected_delta,
+                                        "B-stack increment prepends the predicted history block length");
+                                    *history_delta_counts.entry(delta).or_default() += 1;
+                                    tower_stack_transitions += 1;
+                                } else {
+                                    assert_eq!(depth, 1, "first target-active state is B applied to rest stack");
+                                }
+                                previous_tower_hit = Some((depth, offset, current_history));
+                                if outer_level == 0 && target == 0 && levels.as_slice() == [0] {
+                                    println!("archive_counter_stack_selector_follow_on_tower_stack_hit\toffset={offset}\tdepth={depth}\tleaves={}\thistory_len={}", leaves(&active_payload), args.len() - active_arity - suffix.len());
+                                }
+                            }
+                        }
                         if !first_target_seen && active_index == target + 1 {
                             first_target_hits += 1;
                             first_target_seen = true;
@@ -6526,8 +6565,27 @@ fn archive_counter_stack_selector_follow_on_probe() {
                             let expected_offset = 15 + 4 * first_zero + 2 * rest.len();
                             assert_eq!(offset, expected_offset,
                                 "first-zero continuation cost depends only on prefix/rest lengths");
+                            assert_eq!(active_payload, target_payload,
+                                "first target-active payload is B applied to the unconsumed rest stack");
                             if !unique_payloads.contains(&active_payload) {
-                                println!("archive_counter_stack_selector_follow_on_payload\touter={outer_level}\ttarget={target}\tlevels={levels:?}\trest={rest:?}\t{active_payload:?}");
+                                let rest_stack = archive_tower_stack(&rest, frame.clone());
+                                let source_frame = archive_frame(outer_level + 1);
+                                let source_step = app(Expr::S, source_frame.clone());
+                                let target_step = app(Expr::S, frame.clone());
+                                let zero_tail = archive_zero_iterator_tail(&target_step, &rest_stack);
+                                let labels = [
+                                    ("frame", &frame),
+                                    ("source_frame", &source_frame),
+                                    ("source_step", &source_step),
+                                    ("target_step", &target_step),
+                                    ("seed", &seed),
+                                    ("rest_stack", &rest_stack),
+                                    ("zero_tail", &zero_tail),
+                                ];
+                                println!("archive_counter_stack_selector_follow_on_payload\touter={outer_level}\ttarget={target}\tlevels={levels:?}\trest={rest:?}\tleaves={}\tspine={:?}\tshape={}",
+                                    leaves(&active_payload),
+                                    spine_arguments(&active_payload).iter().map(|arg| leaves(arg)).collect::<Vec<_>>(),
+                                    pretty_labeled(&active_payload, &labels, 12));
                                 unique_payloads.push(active_payload.clone());
                             }
                         }
@@ -6546,7 +6604,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
         }
     }
     println!(
-        "archive_counter_stack_selector_follow_on_summary\tcases={cases}\tscan_cap=512\tfirst_target_hits={first_target_hits}\tunique_payloads={}\tcounter_bridge_hits={counter_bridge_hits}\tsame_stack_hits={same_stack_hits}\thorizon_misses={step_caps}\tleaf_caps={leaf_caps}\tmax_leaves={max_leaves}\tmarker=retained",
+        "archive_counter_stack_selector_follow_on_summary\tcases={cases}\tscan_cap=512\tfirst_target_hits={first_target_hits}\tunique_payloads={}\ttower_stack_hits={tower_stack_hits}\ttower_stack_transitions={tower_stack_transitions}\thistory_delta_counts={history_delta_counts:?}\tcost_gap=8*(depth+target+1)+10+2*rest.length\thistory_delta=3*depth+3*target+7+rest.length\tcounter_bridge_hits={counter_bridge_hits}\tsame_stack_hits={same_stack_hits}\thorizon_misses={step_caps}\tleaf_caps={leaf_caps}\tmax_leaves={max_leaves}\tmarker=retained",
         unique_payloads.len()
     );
 }
