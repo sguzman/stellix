@@ -139,24 +139,37 @@ conclusion follows from the finite witnesses.
 The exact one-extra-S context screen around G₁₇ completes with two G₁₇
 targets (including the base witness) and no G₁₈\G₁₇ predecessor; direct
 expansion consequently finds no G₁₉ candidate. A wider one-to-two-extra-S
-G₁₇ screen was attempted twice. The full-tree BFS reached about 28 GB RSS,
-and the compact-key, layer-frontier BFS reached about 39 GB RSS after roughly
-seven minutes; both were interrupted before returning a context summary. The
-two-leaf G₁₇ extension is therefore unknown. `--g17-context-up-to-2` enables
-that resource-intensive extension; by default, even with `--context-up-to-2`,
-the G₁₇ context bound remains one extra S leaf.
+G₁₇ screen was attempted with full-tree BFS (about 28 GB RSS), compact-key
+layer-frontier BFS (about 39 GB RSS), and hash-consed DAG BFS. The DAG replay
+used both `--context-up-to-2` and `--g17-context-up-to-2`; it reproduced the
+five G₁₄ context targets, then one 34-leaf G₁₅\G₁₄ witness (shortest distance
+15), one 34-leaf G₁₆\G₁₅ witness (distance 16), and one 34-leaf G₁₇\G₁₆
+witness (distance 17). Direct G₁₈ expansion again found none. The DAG process
+was then killed with exit status 137 at about 31 GB RSS, before returning the
+G₁₇ context summary. Thus all three attempts leave the two-leaf G₁₇ extension
+unknown. Hash-consing reproduces the earlier finite-stage witnesses but does
+not make the depth-15 exhaustive context membership query resource-bounded.
+The exact one-leaf result remains the latest completed G₁₇ context screen.
+Next derive a shared exact stage-membership summary or pursue a
+context-separation argument. `--g17-context-up-to-2` enables the extension;
+by default, even with `--context-up-to-2`, the G₁₇ context bound remains one
+extra S leaf.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
 materialization cap to 1 and still constructs exact G₀/G₁/G₂ and runs the
-exact term-level witness checks. The one-extra-S screen and completed
-one-to-two-extra-S breadth-first screen used:
+exact term-level witness checks. The completed one-to-two-extra-S G₁₄ screen
+and default one-extra-S G₁₇ screen used:
 
 ```sh
 nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
   --example b10_one_mark_preimages -- --quick-stage-witnesses --context-up-to-2
 ```
+
+The incomplete hash-consed G₁₇ extension additionally enabled
+`--g17-context-up-to-2`; its exact command and resource cutoff are recorded
+above.
 
 | Existing result | What it establishes | Open point for B10 |
 |---|---|---|
