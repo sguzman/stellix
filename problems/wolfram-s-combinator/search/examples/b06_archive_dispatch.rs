@@ -6226,6 +6226,69 @@ fn archive_counter_stack_positive_branch_exact_probe() {
     println!("archive_counter_stack_positive_branch_exact_summary\tcases={cases}\tcounts=1..5\ttargets=0..3\tformula=6*count_minus_one+21+4*tail_len\tmax_leaves={max_leaves}\tmarker=retained");
 }
 
+/// Replay the source-index-parametric foreign-frame branch. The source index
+/// chooses the pushed tower level independently of the destination label.
+fn archive_counter_stack_branch_at_level_probe() {
+    let marker = Expr::Var(98);
+    let suffix = vec![Expr::Var(97), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let tails = [vec![], vec![1], vec![2], vec![3], vec![4], vec![1, 2], vec![3, 1], vec![3, 2]];
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    for count_minus_one in 0..=4 {
+        for outer_level in 0..=3 {
+            for target in 0..=3 {
+                let frame = archive_frame(target + 1);
+                for tail in &tails {
+                    let seed = archive_tower_stack(tail, frame.clone());
+                    let expected_payload =
+                        archive_tower_stack(&[outer_level + 2], seed.clone());
+                    let expected_cost =
+                        6 * count_minus_one + 21 + 4 * tail.len();
+                    let mut state = apply(
+                        archive_active(
+                            outer_level + 1,
+                            archive_payload(
+                                count_minus_one + 1,
+                                outer_level + 1,
+                                seed,
+                            ),
+                        ),
+                        suffix.clone(),
+                    );
+                    for offset in 0..expected_cost {
+                        if let Some((index, payload)) = archive_active_prefix(&state, 5) {
+                            assert!(
+                                index != target + 1 || payload != expected_payload
+                                    || !spine_arguments(&state).ends_with(&suffix_refs),
+                                "parameterized endpoint occurred early: outer={outer_level}, target={target}, tail={tail:?}, offset={offset}"
+                            );
+                        }
+                        state = lo_step(&state)
+                            .expect("parameterized branch remains reducible");
+                        assert_eq!(occurrences(&state, 98), 1, "branch retains marker");
+                    }
+                    let (index, payload) = archive_active_prefix(&state, 5)
+                        .expect("parameterized branch endpoint is active");
+                    assert_eq!(index, target + 1);
+                    assert_eq!(
+                        payload,
+                        expected_payload,
+                        "source level controls pushed tower; target controls destination"
+                    );
+                    assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                    assert_eq!(occurrences(&state, 98), 1);
+                    max_leaves = max_leaves.max(leaves(&state));
+                    cases += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "archive_counter_stack_branch_at_level_summary\tcases={cases}\tcounts=1..5\touter_levels=0..3\ttargets=0..3\tformula=6*count_minus_one+21+4*tail_len\tmax_leaves={max_leaves}\tmarker=retained"
+    );
+}
+
 fn archive_counter_stack_first_zero_probe() {
     let marker = Expr::Var(99);
     let suffix = vec![Expr::Var(100), marker.clone()];
@@ -10943,6 +11006,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {
         archive_counter_stack_positive_branch_exact_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-branch-at-level-only") {
+        archive_counter_stack_branch_at_level_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-counts-only") {

@@ -1028,3 +1028,30 @@
   A/B machine encodings, but still does not prove an obstruction.
 - Next derive candidate states from the residual syntax or a controller
   invariant; avoid further horizon growth without such a structural lead.
+
+## Source-level-parametric branch update — 2026-12-08
+
+- Generalized the count-one cross-target branch to
+  `archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact`.
+  For source active level `outerLevel+1`, the pushed tower layer is
+  `outerLevel+2`, while the target independently chooses destination label
+  `target+1`. Its exact cost remains `21+4*r`, preserving generated history
+  and arbitrary caller suffix. Extended this by induction to
+  `archiveActive_foreignTowerStack_branch_atLevel_lo_exact` for every positive
+  payload count, with total cost `6*k+21+4*r`.
+- The fresh pinned B06 check completed. Both declarations audit to
+  `[propext, Quot.sound]`; the log contains no errors or `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler`. Local bootstrap also passed this
+  session: Mathlib smoke `[propext]`; Rust library 114 passed, 0 failed, 12
+  ignored (not a replay of inherited proofs).
+- Added Rust mode `--archive-counter-stack-branch-at-level-only`. The pinned
+  offline replay passed 640 exact cases over counts 1..5, source levels 0..3,
+  targets 0..3, and eight positive tails. It checked exact endpoints, formula
+  `6*k+21+4*r`, and retained caller suffix; maximum endpoint size was 3,976
+  leaves.
+- This is a stronger selected branch/update macro, but still drains its input
+  count and pushes one source-level-derived stack layer. It does not preserve
+  a counter for a following instruction, return to counter mode, or prove a
+  reusable program-control architecture. Next derive a residual-state grammar
+  for a return path using the new independent source/target parameters; avoid
+  widening search bounds without a structural invariant.

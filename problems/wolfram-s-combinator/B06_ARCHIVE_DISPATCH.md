@@ -2396,6 +2396,34 @@ grammar that can initialize another saved level.
 
 ## Counter-encoded stack pop — 2026-12-07
 
+## Source-level-parametric foreign-frame branch — 2026-12-08
+
+The branch now separates source level from destination label. The new exact
+count-one theorem `archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact`
+starts at active `outerLevel+1`, decrements a unit payload at that source
+level, and routes through a tower stack over `archiveFrame (target+1)`. Its
+destination is active `target+1` with `tower (outerLevel+2)` prepended. The
+selected path costs `21+4*r` for input stack length `r`; its complete generated
+history and arbitrary caller suffix are preserved.
+
+Induction over the positive payload count gives
+`archiveActive_foreignTowerStack_branch_atLevel_lo_exact`, with cost
+`6*k+21+4*r` for count `k+1`. The fresh pinned B06 check completed; both new
+declarations audit to `[propext, Quot.sound]`, with no errors or forbidden
+axioms.
+
+The pinned offline Rust replay `--archive-counter-stack-branch-at-level-only`
+passed 640 cases across counts 1..5, source levels 0..3, targets 0..3, and
+eight positive tails. It checks exact endpoint, cost, and suffix retention;
+maximum endpoint size was 3,976 leaves. This is exact finite corroboration of
+the Lean schemas.
+
+The result gives the branch a source-level-derived pushed symbol and an
+independently selected target. It still drains the input count and does not
+retain a working counter, return to counter mode, or establish a repeatable
+programmable instruction set. The next research step is a structurally
+motivated residual-state grammar connecting the new branch family back to a
+counter state; larger blind horizon scans are not a substitute.
 The `archivePayload` countdown can use its positive count as a stack head and
 its seed as the residual stack. New theorem
 `archiveActive_zero_seed_tail_reentry_lo_exact` proves the generic nine-step

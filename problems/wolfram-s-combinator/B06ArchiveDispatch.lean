@@ -21265,6 +21265,181 @@ theorem archiveActive_counter_one_foreignTowerStack_branch_lo_exact
 
 #print axioms archiveActive_counter_one_foreignTowerStack_branch_lo_exact
 
+/-- A count-one branch can dispatch from any positive source index to an
+independently selected target label. The source index also determines the
+pushed tower level, while the target determines the destination active label.
+The exact cost remains `21 + 4*r`; all generated history and the caller
+suffix are retained. -/
+theorem archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact
+    (outerLevel target : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (target + 1)
+    let seed := archiveTowerStack levels frame
+    let payload := archivePayload 1 (outerLevel + 1) seed
+    let nextPayload := app (tower (outerLevel + 2)) seed
+    let generated := app (app (tower outerLevel) seed) nextPayload
+    ∃ history,
+      LOStepsExact (21 + 4 * levels.length)
+        (applyLOArguments
+          (archiveActive (outerLevel + 1) payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame (target + 1)
+  let seed := archiveTowerStack levels frame
+  let payload := archivePayload 1 (outerLevel + 1) seed
+  let zeroPayload := archivePayload 0 (outerLevel + 1) seed
+  let firstHistory := archivePositivePayloadHistory outerLevel 0 seed
+  let outerSeed := app (tower (outerLevel + 2)) zeroPayload
+  let outerPredecessor := app (app (tower outerLevel) zeroPayload) outerSeed
+  let step := app s (archiveFrame (outerLevel + 1))
+  let tail := towerZeroIteratorTail step seed
+  let pending := app (app step seed) tail
+  let stackHistory := archiveTowerStackApplicationHistory levels frame tail
+  let relayNext := app (tower (target + 2)) tail
+  let relayPredecessor := app (app (tower target) tail) relayNext
+  let copied := app (app B step) seed
+  let nextPayload := app (tower (outerLevel + 2)) seed
+  let generated := app (app (tower outerLevel) seed) nextPayload
+  let growthHistory :=
+    archiveTowerStackApplicationHistory levels frame nextPayload
+  let history := growthHistory ++ generated :: copied :: relayNext ::
+    relayPredecessor :: stackHistory ++ pending :: outerSeed ::
+      outerPredecessor :: firstHistory
+  have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+    outerLevel 0 seed suffix
+  have hunfold := archiveActive_positive_zero_payload_unfold_lo_exact
+    outerLevel (outerLevel + 1) seed (firstHistory ++ suffix)
+  have hstack := archiveTowerStack_application_suffix_lo_exact
+    levels frame tail hpositive
+    (pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix)
+  have hactivate := archiveFrame_activate_nonempty_suffix_lo_exact
+    (target + 1) tail
+    (stackHistory ++ pending :: outerSeed :: outerPredecessor ::
+      firstHistory ++ suffix) (by simp)
+  have hrelay := archiveActive_anySeed_towerZeroIteratorTail_reentry_lo_exact
+    target (outerLevel + 1) seed
+    (stackHistory ++ pending :: outerSeed :: outerPredecessor ::
+      firstHistory ++ suffix)
+  have hgrowth := archiveActive_positive_foreignTowerStack_step_lo_exact
+    outerLevel target levels hpositive
+    (copied :: relayNext :: relayPredecessor :: stackHistory ++
+      pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix)
+  have hdecrement' :
+      LOStepsExact 6
+        (applyLOArguments
+          (archiveActive (outerLevel + 1) payload) suffix)
+        (applyLOArguments (archiveActive (outerLevel + 1) zeroPayload)
+          (firstHistory ++ suffix)) := by
+    simpa [payload, zeroPayload, firstHistory, archivePayload,
+      archiveActive, archivePositivePayloadHistory] using hdecrement
+  have hunfold' :
+      LOStepsExact 7
+        (applyLOArguments (archiveActive (outerLevel + 1) zeroPayload)
+          (firstHistory ++ suffix))
+        (applyLOArguments (app (app seed tail) pending)
+          (outerSeed :: outerPredecessor :: firstHistory ++ suffix)) := by
+    simpa [zeroPayload, step, tail, pending, outerSeed, outerPredecessor,
+      firstHistory, archivePayload, archiveActive, archiveFrame,
+      towerZeroIteratorTail, tower, B, applyLOArguments,
+      List.cons_append, List.append_assoc] using hunfold
+  have hstack' :
+      LOStepsExact (2 * levels.length)
+        (applyLOArguments (app seed tail)
+          (pending :: outerSeed :: outerPredecessor :: firstHistory ++ suffix))
+        (applyLOArguments (app frame tail)
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor ::
+            firstHistory ++ suffix)) := by
+    simpa [seed, frame, stackHistory, archiveTowerStack,
+      archiveTowerStackApplicationHistory, applyLOArguments,
+      List.append_assoc] using hstack
+  have hactivate' := hactivate
+  have hrelay' :
+      LOStepsExact 4
+        (applyLOArguments (archiveActive (target + 1) tail)
+          (stackHistory ++ pending :: outerSeed :: outerPredecessor ::
+            firstHistory ++ suffix))
+        (applyLOArguments (archiveActive (outerLevel + 1) seed)
+          (copied :: relayNext :: relayPredecessor :: stackHistory ++
+            pending :: outerSeed :: outerPredecessor :: firstHistory ++
+            suffix)) := by
+    simpa [frame, step, tail, relayNext, relayPredecessor, copied,
+      archiveActive, archiveFrame, towerZeroIteratorTail, tower, B,
+      applyLOArguments, List.cons_append, List.append_assoc] using hrelay
+  have hgrowth' :
+      LOStepsExact (3 + 2 * levels.length)
+        (applyLOArguments (archiveActive (outerLevel + 1) seed)
+          (copied :: relayNext :: relayPredecessor :: stackHistory ++
+            pending :: outerSeed :: outerPredecessor :: firstHistory ++
+            suffix))
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (growthHistory ++ generated :: copied :: relayNext ::
+            relayPredecessor :: stackHistory ++ pending :: outerSeed ::
+            outerPredecessor :: firstHistory ++ suffix)) := by
+    simpa [frame, seed, nextPayload, generated, growthHistory,
+      archiveActive, archiveTowerStack,
+      archiveTowerStackApplicationHistory, applyLOArguments,
+      List.append_assoc] using hgrowth
+  have htotal := loStepsExact_trans hdecrement'
+    (loStepsExact_trans hunfold'
+      (loStepsExact_trans hstack'
+        (loStepsExact_trans hactivate'
+          (loStepsExact_trans hrelay' hgrowth'))))
+  have hcost :
+      6 + (7 + (2 * levels.length + (1 + (4 +
+        (3 + 2 * levels.length)))) ) = 21 + 4 * levels.length := by
+    omega
+  rw [hcost] at htotal
+  refine ⟨history, ?_⟩
+  simpa [history, List.append_assoc, List.cons_append] using htotal
+
+#print axioms archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact
+
+/-- Every positive archived count drains before the source-level-parameterized
+target branch. The source active index fixes the pushed tower layer; the
+destination label is independently selected. -/
+theorem archiveActive_foreignTowerStack_branch_atLevel_lo_exact
+    (countMinusOne outerLevel target : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame (target + 1)
+    let seed := archiveTowerStack levels frame
+    let payload := archivePayload (countMinusOne + 1) (outerLevel + 1) seed
+    let nextPayload := app (tower (outerLevel + 2)) seed
+    ∃ history,
+      LOStepsExact (6 * countMinusOne + 21 + 4 * levels.length)
+        (applyLOArguments
+          (archiveActive (outerLevel + 1) payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (history ++ suffix)) := by
+  induction countMinusOne generalizing suffix with
+  | zero =>
+      exact archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact
+        outerLevel target levels hpositive suffix
+  | succ countMinusOne ih =>
+      dsimp only
+      let frame := archiveFrame (target + 1)
+      let seed := archiveTowerStack levels frame
+      let payload := archivePayload (countMinusOne + 2) (outerLevel + 1) seed
+      let decrementHistory :=
+        archivePositivePayloadHistory outerLevel (countMinusOne + 1) seed
+      have hdecrement := archiveActive_positive_payload_decrement_lo_exact
+        outerLevel (countMinusOne + 1) seed suffix
+      have hrest := ih (suffix := decrementHistory ++ suffix)
+      obtain ⟨restHistory, hrestPath⟩ := hrest
+      have hcost :
+          6 + (6 * countMinusOne + 21 + 4 * levels.length) =
+            6 * (countMinusOne + 1) + 21 + 4 * levels.length := by
+        omega
+      refine ⟨restHistory ++ decrementHistory, ?_⟩
+      have htotal := loStepsExact_trans hdecrement hrestPath
+      rw [hcost] at htotal
+      simpa [frame, seed, payload, decrementHistory, archivePayload,
+        applyLOArguments, List.append_assoc] using htotal
+
+#print axioms archiveActive_foreignTowerStack_branch_atLevel_lo_exact
+
 
 /-- A positive payload count is completely drained before the selected
 foreign-frame stack branch. The initial count only delays entry: after

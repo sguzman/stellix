@@ -2566,3 +2566,23 @@ again found no hit through 600 contractions, stayed below the 250,000-leaf
 guard (maximum 122,432), and retained their marker. This remains bounded
 negative evidence. Continue from residual syntax or controller invariants,
 not from a larger horizon alone.
+
+### B06 follow-on — source-level-parametric foreign-frame branch — 2026-12-08
+
+Proved `archiveActive_counter_one_foreignTowerStack_branch_atLevel_lo_exact`
+for a unit payload at any source active level and any independently selected
+target. The source level determines the pushed tower layer; the target
+determines the destination active label. The exact branch cost is `21+4*r`
+for stack length `r`, with complete history and arbitrary caller suffix
+preserved. Induction over positive payload counts gives
+`archiveActive_foreignTowerStack_branch_atLevel_lo_exact` with cost
+`6*k+21+4*r` from count `k+1`. Both declarations audit to
+`[propext, Quot.sound]` in the fresh pinned B06 check.
+
+The focused pinned offline Rust replay passed 640 cases over counts 1..5,
+source levels 0..3, targets 0..3, and eight positive tails, checking exact
+endpoints, costs, and suffix retention; maximum endpoint size was 3,976
+leaves. This strengthens the selected branch/update macro but consumes the
+count and does not establish counter re-entry, repeatable calls, or program
+composition. Next derive a structurally motivated residual-state grammar for
+the branch family rather than expanding search bounds without an invariant.
