@@ -886,11 +886,18 @@ fn main() {
                         direct_g15_witnesses.len()
                     );
                     let mut contextual_g14_targets = direct_g14_witnesses.clone();
+                    let max_context_leaves = if std::env::args().any(|arg| arg == "--context-up-to-2") {
+                        2
+                    } else {
+                        1
+                    };
                     for g14_term in &direct_g14_witnesses {
-                        for context in bounded_contexts(1) {
-                            let contextual = plug(&context, g14_term);
-                            if in_stage_from_g2_cached(&current, &contextual, 12, &mut stage_memo) {
-                                contextual_g14_targets.insert(contextual);
+                        for added_s_leaves in 1..=max_context_leaves {
+                            for context in bounded_contexts(added_s_leaves) {
+                                let contextual = plug(&context, g14_term);
+                                if in_stage_from_g2_cached(&current, &contextual, 12, &mut stage_memo) {
+                                    contextual_g14_targets.insert(contextual);
+                                }
                             }
                         }
                     }
@@ -917,7 +924,8 @@ fn main() {
                         );
                     }
                     println!(
-                        "one_hole_G14_context_targets_with_1_S_leaves={} contextual_G15_not_G14_witness_count={} memo_entries={}",
+                        "one_hole_G14_context_targets_with_1_to_{}_S_leaves={} contextual_G15_not_G14_witness_count={} memo_entries={}",
+                        max_context_leaves,
                         contextual_g14_targets.len(),
                         contextual_g15_witnesses.len(),
                         stage_memo.len()

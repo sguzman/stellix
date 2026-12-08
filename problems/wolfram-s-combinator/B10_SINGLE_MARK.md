@@ -115,11 +115,16 @@ G₁₄ witness in both one-extra-S contexts. Both contextual terms passed the
 G₁₄ recurrence filter, but their direct inverse expansions produced no
 G₁₅\G₁₄ witness. The memo table reached its 100,000-entry cap; uncached
 membership queries continued exactly. This is a bounded context-family miss,
-not a stabilization result. The completed offline replay also reproduced the
-earlier G₁₃ witnesses and contextual G₁₂ results. Next try a two-extra-S
-context screen only if its exact filter remains tractable, or seek a
-context-separation argument for the one-hole language. No regularity or
-nonregularity conclusion follows from finite-stage growth through G₁₄.
+not a stabilization result. A follow-up attempt extended the screen to one or
+two extra S leaves. It was interrupted after 15 minutes at about 2 GB RSS
+while still evaluating the exact depth-twelve filter; it produced no result
+for the two-leaf extension. Replaying the completed one-leaf screen remains
+the default, while `--context-up-to-2` enables the slower unfinished extension.
+The completed offline replay also reproduced the earlier G₁₃ witnesses and
+contextual G₁₂ results. Next optimize the exact depth-twelve membership filter
+before retrying the larger context family, or seek a context-separation
+argument for the one-hole language. No regularity or nonregularity conclusion
+follows from finite-stage growth through G₁₄.
 
 For rapid witness iterations the executable accepts
 `--quick-stage-witnesses`, which lowers only the optional G₃ automaton
