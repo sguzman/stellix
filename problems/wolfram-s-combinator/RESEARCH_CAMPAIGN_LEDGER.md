@@ -2704,6 +2704,19 @@ same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
 
+Positive stack-tail increment refinement (2026-12-08):
+`archiveActive_positive_BPower_stack_transition_lo_exact` generalizes the
+positive-index B-depth increment across a preserved tower-stack tail and
+caller suffix. Its exact cost is `8*n + 8*i + 10 + 2*levels.length`, with
+history length `3*n + 3*i + 4 + levels.length`. The fresh focused B06 Lean
+check passed; the theorem audits to `[propext, Classical.choice, Quot.sound]`
+with no forbidden axioms or errors. The active stack is preserved; a
+decrement or return to counter mode remains unproved. The 224-trace replay
+exited 0 with 1,512 stack transitions and 224 target hits, but no counter
+bridge hits. Its observed cost gap was
+`8*(depth+target+1)+10+2*active_rest.length`; the history delta was
+`3*depth+3*target+7+active_rest.length`.
+
 Resumed B06 verification and local residual refinement (2026-12-08): fresh
 pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0;
 the new terminal-layer/countdown declarations audit to

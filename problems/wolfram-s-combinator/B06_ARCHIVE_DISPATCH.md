@@ -2659,3 +2659,27 @@ indices and depths 1..5, matching endpoint, exact history terms, cost, and
 suffix. The increment is now formally closed for this family. It still has no
 proved decrement or return to counter mode, so this result is not a
 controllable register or a machine update.
+
+Positive stack-tail increment refinement (2026-12-08)
+-----------------------------------------------------
+
+The indexed transition now generalizes to a preserved nonempty tower-stack
+tail. `archiveActive_positive_BPower_stack_transition_lo_exact` advances
+`B^n (archiveFrame i)` to the next B-depth over
+`archiveTowerStack levels (archiveFrame i)`, retaining `levels` and an
+arbitrary caller suffix. Its exact cost is `8*n + 8*i + 10 + 2*levels.length`;
+the emitted history length is `3*n + 3*i + 4 + levels.length`. The focused
+B06 Lean check passed; the composed theorem audits to
+`[propext, Classical.choice, Quot.sound]` with no forbidden axioms or errors.
+
+The theorem still describes an increment phase over a fixed stack. It proves
+no stack decrement or return to the payload counter phase. The selector and
+counter routes must still be composed into a repeatable state update before
+claiming controllability.
+
+The target-active stack-selector replay exited 0 on 224 cases, finding 1,512
+stack transitions and 224 target hits, with no leaf caps and no counter-bridge
+hits. The observed cost gap was
+`8*(depth+target+1)+10+2*active_rest.length`, and the history delta was
+`3*depth+3*target+7+active_rest.length`. This is bounded corroboration of the
+stack-tail recurrence; it also leaves the counter-mode boundary unresolved.

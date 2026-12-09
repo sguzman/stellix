@@ -1356,3 +1356,28 @@
   Next test whether the new exact transitions can join the existing decrement
   and branch macros into one repeatable state grammar; otherwise record the
   precise state-boundary obstruction.
+
+## Positive stack-tail increment refinement — 2026-12-08
+
+- Generalized the positive-index transition from the empty tower-stack tail
+  to any finite positive tower stack over `archiveFrame i`. The theorem
+  `archiveActive_positive_BPower_stack_transition_lo_exact` advances the
+  B-depth by one, preserves the stack and arbitrary caller suffix, and has
+  exact cost `8*n + 8*i + 10 + 2*levels.length`. The prepended history has
+  length `3*n + 3*i + 4 + levels.length`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. The generic
+  queue seed return audits to `[propext, Quot.sound]`; the composed stack
+  transition audits to `[propext, Classical.choice, Quot.sound]`. No forbidden
+  axioms or errors were reported; existing linter warnings remain.
+- The target-active stack-selector replay exited 0: 224 cases, 1,512
+  stack transitions, 1,736 tower-stack hits, 224 target hits, no leaf caps,
+  and no counter-bridge hits. The observed cost gap was
+  `8*(depth+target+1)+10+2*active_rest.length`; history deltas were
+  `3*depth+3*target+7+active_rest.length`. This supports the generalized
+  stack-tail formula on the bounded cases but does not supply a counter
+  bridge. The separate indexed screen remains 25/25 for indices and depths
+  1..5.
+- This proves stack-preserving B-depth increment only. It does not return to
+  counter mode or establish an independently writable state. Continue by
+  composing with the existing decrement/selector route, or record the exact
+  boundary where their residual states fail to join.
