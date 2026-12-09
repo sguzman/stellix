@@ -3119,6 +3119,46 @@ theorem archiveTowerZero_queue_dispatch_seed_lo_exact
 
 #print axioms archiveTowerZero_queue_dispatch_seed_lo_exact
 
+/-- The smallest positive-index first-zero stack case exposes its first
+queue cell in five exact contractions. This records the precise residual
+that precedes the remaining ten-step handoff to active `B x`. -/
+theorem archiveActive_firstZero_stack_queue_prefix_lo_exact (x : Tpl)
+    (suffix : List Tpl) :
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let tail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    LOStepsExact 5
+      (applyLOArguments (archiveActive 1 payload) suffix)
+      (applyLOArguments (app (app (app s s) x) seed)
+        (cell :: tail :: suffix)) := by
+  dsimp only
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let tail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  have hpositive := archiveActive_positive_iterator_suffix_lo_exact
+    0 payload suffix
+  have hdispatch := archiveTowerZero_queue_dispatch_seed_lo_exact x seed
+    (tail :: suffix)
+  have hpositive' :
+      LOStepsExact 2
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (app (app (tower 0) x) seed) (tail :: suffix)) := by
+    simpa [payload, seed, tail, archiveActivePositiveIteratorNext,
+      applyLOArguments, tower, A, B] using hpositive
+  have hdispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app (tower 0) x) seed) (tail :: suffix))
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: tail :: suffix)) := by
+    simpa [seed, tail, cell, applyLOArguments, tower, A, B,
+      List.cons_append, List.append_assoc] using
+      hdispatch
+  simpa using loStepsExact_trans hpositive' hdispatch'
+
+#print axioms archiveActive_firstZero_stack_queue_prefix_lo_exact
+
 /-- Across `n` repeated cycles the most recently generated history is at the
 front of the retained suffix. -/
 def archiveQueueTowerPairCycleHistory (i m : Nat) : Nat → List Tpl

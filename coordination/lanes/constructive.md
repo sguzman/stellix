@@ -1449,3 +1449,19 @@
   from the first five contractions (positive iterator suffix, then zero-queue
   dispatch) and factor the remaining ten contractions into exact
   suffix-preserving Lean lemmas before generalizing.
+
+## Formal first-zero queue boundary — 2026-12-09
+
+- Added `archiveActive_firstZero_stack_queue_prefix_lo_exact`. For arbitrary
+  `x` and caller suffix, it proves the exact five-contraction prefix from
+  `archiveActive 1 (tower 0 x)` to the residual queue state, preserving the
+  generated queue cell, its continuation argument, and the complete caller
+  suffix.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` compiled the module.
+  The new theorem audits to `[propext, Quot.sound]`; its log has no errors,
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`. Existing linter warnings
+  remain. `git diff --check` passed.
+- This establishes only the first five of the observed 15 contractions. The
+  exact ten-step path from the new queue residual to active `B x` remains the
+  immediate proof target; then prove its six-entry history update and
+  generalize the handoff beyond the smallest stack.
