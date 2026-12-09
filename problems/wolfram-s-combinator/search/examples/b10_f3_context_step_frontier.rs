@@ -83,22 +83,23 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
-fn probe_level2_pure_closure(
+fn probe_level2_pure_and_seed_context_closure(
     a: &SymbolicAlgebra,
     state_cap: usize,
     successor_cap: usize,
     total_successor_cap: usize,
 ) {
     let initial = level2_summary(a, &Template::S);
-    let mut known = vec![initial.clone()];
-    let mut seen = HashSet::from([initial.clone()]);
-    let mut queue = VecDeque::from([initial]);
-    let mut total_successors = known[0].successors.len();
+    let mut pure = vec![initial.clone()];
+    let mut pure_seen = HashSet::from([initial.clone()]);
+    let mut pure_queue = VecDeque::from([initial]);
+    let mut context = Vec::new();
+    let mut total_successors = 0;
 
-    while let Some(next_state) = queue.pop_front() {
-        let previous_count = known.len();
+    while let Some(next_state) = pure_queue.pop_front() {
+        let previous_count = pure.len();
         for index in 0..previous_count {
-            let previous = known[index].clone();
+            let previous = pure[index].clone();
             let candidates = [
                 combine_level2(a, &next_state, &previous),
                 combine_level2(a, &previous, &next_state),
@@ -106,42 +107,103 @@ fn probe_level2_pure_closure(
             for candidate in candidates {
                 if candidate.successors.len() > successor_cap {
                     println!(
-                        "level2_pure_closure=unknown reason=successor_cap states={} total_successor_entries={} candidate_successors={} successor_cap={successor_cap}",
-                        known.len(),
+                        "level2_seed_context_closure=unknown phase=pure reason=successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} successor_cap={successor_cap}",
+                        pure.len(), context.len(),
                         total_successors,
                         candidate.successors.len()
                     );
                     return;
                 }
-                if !seen.contains(&candidate) {
-                    if known.len() >= state_cap {
+                if !pure_seen.contains(&candidate) {
+                    if pure.len() >= state_cap {
                         println!(
-                            "level2_pure_closure=unknown reason=state_cap states={} total_successor_entries={} state_cap={state_cap}",
-                            known.len(),
+                            "level2_seed_context_closure=unknown phase=pure reason=state_cap pure_states={} context_states={} total_successor_entries={} state_cap={state_cap}",
+                            pure.len(), context.len(),
                             total_successors
                         );
                         return;
                     }
                     if total_successors + candidate.successors.len() > total_successor_cap {
                         println!(
-                            "level2_pure_closure=unknown reason=total_successor_cap states={} total_successor_entries={} candidate_successors={} total_successor_cap={total_successor_cap}",
-                            known.len(),
+                            "level2_seed_context_closure=unknown phase=pure reason=total_successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} total_successor_cap={total_successor_cap}",
+                            pure.len(), context.len(),
                             total_successors,
                             candidate.successors.len()
                         );
                         return;
                     }
                     total_successors += candidate.successors.len();
-                    seen.insert(candidate.clone());
-                    known.push(candidate.clone());
-                    queue.push_back(candidate);
+                    pure_seen.insert(candidate.clone());
+                    pure.push(candidate.clone());
+                    pure_queue.push_back(candidate);
+                }
+            }
+        }
+    }
+
+    // Every one-hole context is built from the seed by repeatedly applying
+    // either a pure left operand or a pure right operand.
+    let seed = node(Template::S, node(Template::S, f3_seed()));
+    let initial_context = level2_summary(a, &seed);
+    let mut context_seen = HashSet::from([initial_context.clone()]);
+    let mut context_queue = VecDeque::from([initial_context.clone()]);
+    context.push(initial_context.clone());
+    if initial_context.successors.len() > successor_cap {
+        println!(
+            "level2_seed_context_closure=unknown phase=context reason=successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} successor_cap={successor_cap}",
+            pure.len(), context.len(), total_successors, initial_context.successors.len()
+        );
+        return;
+    }
+    if total_successors + initial_context.successors.len() > total_successor_cap {
+        println!(
+            "level2_seed_context_closure=unknown phase=context reason=total_successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} total_successor_cap={total_successor_cap}",
+            pure.len(), context.len(), total_successors, initial_context.successors.len()
+        );
+        return;
+    }
+    total_successors += initial_context.successors.len();
+
+    while let Some(context_state) = context_queue.pop_front() {
+        for pure_state in &pure {
+            let candidates = [
+                combine_level2(a, &context_state, pure_state),
+                combine_level2(a, pure_state, &context_state),
+            ];
+            for candidate in candidates {
+                if candidate.successors.len() > successor_cap {
+                    println!(
+                        "level2_seed_context_closure=unknown phase=context reason=successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} successor_cap={successor_cap}",
+                        pure.len(), context.len(), total_successors, candidate.successors.len()
+                    );
+                    return;
+                }
+                if !context_seen.contains(&candidate) {
+                    if context.len() >= state_cap {
+                        println!(
+                            "level2_seed_context_closure=unknown phase=context reason=state_cap pure_states={} context_states={} total_successor_entries={} state_cap={state_cap}",
+                            pure.len(), context.len(), total_successors
+                        );
+                        return;
+                    }
+                    if total_successors + candidate.successors.len() > total_successor_cap {
+                        println!(
+                            "level2_seed_context_closure=unknown phase=context reason=total_successor_cap pure_states={} context_states={} total_successor_entries={} candidate_successors={} total_successor_cap={total_successor_cap}",
+                            pure.len(), context.len(), total_successors, candidate.successors.len()
+                        );
+                        return;
+                    }
+                    total_successors += candidate.successors.len();
+                    context_seen.insert(candidate.clone());
+                    context.push(candidate.clone());
+                    context_queue.push_back(candidate);
                 }
             }
         }
     }
     println!(
-        "level2_pure_closure=complete states={} total_successor_entries={} state_cap={state_cap} successor_cap={successor_cap} total_successor_cap={total_successor_cap}",
-        known.len(),
+        "level2_seed_context_closure=complete pure_states={} context_states={} total_successor_entries={} state_cap={state_cap} successor_cap={successor_cap} total_successor_cap={total_successor_cap}",
+        pure.len(), context.len(),
         total_successors
     );
 }
@@ -482,7 +544,7 @@ fn main() {
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
     if std::env::args().any(|arg| arg == "--level2-pure-closure-probe") {
-        probe_level2_pure_closure(&g2, 128, 256, 16_384);
+        probe_level2_pure_and_seed_context_closure(&g2, 768, 256, 32_768);
         return;
     }
     if std::env::args().any(|arg| arg == "--successor-profile-probe") {

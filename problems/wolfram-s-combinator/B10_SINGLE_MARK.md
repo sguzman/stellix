@@ -758,14 +758,43 @@ fallback.
 
 ### Closure-probe scope correction — 2026-12-09 UTC
 
-Static review of the newly added `--level2-pure-closure-probe` mode found that
-it starts from the signature of the leaf `S` and closes under application of
-known signatures in both orders. That computes the reachable summary algebra
-of pure-S terms; it does **not** compute signatures of contexts around the
-unresolved seed `S²(F3)`. Therefore it cannot by itself settle the context
-closure question recorded above, and it has not been run. The mode's explicit
-caps (128 states, 256 successor signatures per candidate, 16,384 retained
-successor entries) are resource guards, not evidence about seed contexts.
-Next adjust the closure construction to retain the pure-S operand algebra and
-separately close the seed's contextual signatures under left and right
-application by pure-S summaries, then verify the transition before execution.
+Static review found the initial `--level2-pure-closure-probe` implementation
+only closed signatures from the pure leaf `S`. It was corrected to retain that
+pure-S operand algebra separately and then close the level-two signature of
+the actual seed `S²(F3)` under left and right application by each pure
+signature. This is the right finite closure construction for all contexts
+whose hole occurs once: their grammar is the seed, extended recursively by a
+pure left or right sibling.
+
+The corrected replay compiled and ran offline with one Cargo job, release
+mode, and a 6 GiB virtual-address-space limit. It stopped at the pure-operand
+state cap on three bounded attempts:
+
+| State cap | Pure signatures reached | Seed-context signatures | Successor entries retained | Result |
+|---:|---:|---:|---:|---|
+| 128 | 128 | 0 | 110 | unknown: pure state cap |
+| 512 | 512 | 0 | 538 | unknown: pure state cap |
+| 768 | 768 | 0 | 832 | unknown: pure state cap |
+
+The observed RSS samples were about 41 MiB, 321 MiB, and 282 MiB respectively;
+these are samples, not measured peaks. All three processes ran under the 6 GiB
+address-space ceiling. The finite pure-S `Σ₂` carrier therefore has at least
+769 distinct signatures, assuming the paper-argued composition transition;
+the seed-context closure was not reached, so this probe gives no classification
+of `S²(F3)` contexts. No G₁₇/G₁₈ search was run.
+
+Replay command (change the source cap to reproduce each row):
+
+```sh
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 nix develop --offline .#search -c \
+  bash -c 'ulimit -Sv 6291456; exec cargo run --offline --release --locked \
+    --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+    --example b10_f3_context_step_frontier -- --level2-pure-closure-probe'
+```
+
+The direct level-two summary composition compiled and was exercised by this
+closure, but its general correctness remains a paper induction, not a Lean
+theorem. Next derive a smaller transition-preserving quotient for pure
+operands, or a proof that the distinctions in the large pure `Σ₂` carrier are
+irrelevant to the seed-context stages. Do not simply raise the cap again or
+launch the G₁₇/G₁₈ breadth-first fallback.
