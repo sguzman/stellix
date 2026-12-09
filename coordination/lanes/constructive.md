@@ -1461,6 +1461,11 @@
   The new theorem audits to `[propext, Quot.sound]`; its log has no errors,
   `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`. Existing linter warnings
   remain. `git diff --check` passed.
+- Compared the theorem's five-step endpoint directly with the target-indexed
+  Rust trace at offset 5; the full state, including old suffix, generated
+  history, and both queued arguments, matched exactly. The same pinned offline
+  run retained the 25/25 indexed-history result. Diagnostic-only trace edits
+  were removed after the comparison.
 - This establishes only the first five of the observed 15 contractions. The
   exact ten-step path from the new queue residual to active `B x` remains the
   immediate proof target; then prove its six-entry history update and
