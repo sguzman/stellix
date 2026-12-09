@@ -6531,6 +6531,19 @@ fn archive_counter_stack_selector_follow_on_probe() {
                     if outer_level == 0 && target == 0 && levels.as_slice() == [0]
                         && (1..=41).contains(&offset)
                     {
+                        if offset == 5 {
+                            let prefix_payload = seed.clone();
+                            let prefix_seed = apply(tower(2), [prefix_payload.clone()]);
+                            let prefix_tail = apply(tower(0), [prefix_payload, prefix_seed.clone()]);
+                            let prefix_cell = apply(frame.clone(), [app(b(), frame.clone()), prefix_seed.clone()]);
+                            let mut prefix_args = vec![prefix_seed, prefix_cell, prefix_tail];
+                            prefix_args.extend(entry_history.clone());
+                            prefix_args.extend(suffix.clone());
+                            let expected_prefix = apply(Expr::S, std::iter::once(Expr::S)
+                                .chain(std::iter::once(frame.clone())).chain(prefix_args));
+                            assert_eq!(next_state, expected_prefix,
+                                "five-step Rust state matches the formal first-zero queue residual");
+                        }
                         let labels = [
                             ("frame", &frame),
                             ("seed", &seed),

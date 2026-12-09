@@ -1466,6 +1466,9 @@
   history, and both queued arguments, matched exactly. The same pinned offline
   run retained the 25/25 indexed-history result. Diagnostic-only trace edits
   were removed after the comparison.
+- Made that correspondence a permanent assertion in the focused Rust probe;
+  the pinned offline mode passed again with the new exact residual check and
+  all 25 indexed cases matching.
 - This establishes only the first five of the observed 15 contractions. The
   exact ten-step path from the new queue residual to active `B x` remains the
   immediate proof target; then prove its six-entry history update and
