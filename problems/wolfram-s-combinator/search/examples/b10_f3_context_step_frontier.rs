@@ -83,6 +83,18 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
+fn level2_component_counts(states: &[Level2Summary]) -> (usize, usize, usize, usize) {
+    let current: HashSet<_> = states.iter().map(|state| &state.current).collect();
+    let heads: HashSet<_> = states.iter().map(|state| &state.head).collect();
+    let successor_sets: HashSet<_> = states.iter().map(|state| &state.successors).collect();
+    let max_successors = states
+        .iter()
+        .map(|state| state.successors.len())
+        .max()
+        .unwrap_or(0);
+    (current.len(), heads.len(), successor_sets.len(), max_successors)
+}
+
 fn probe_level2_pure_and_seed_context_closure(
     a: &SymbolicAlgebra,
     state_cap: usize,
@@ -116,10 +128,11 @@ fn probe_level2_pure_and_seed_context_closure(
                 }
                 if !pure_seen.contains(&candidate) {
                     if pure.len() >= state_cap {
+                        let (current_classes, head_classes, successor_profiles, max_successors) =
+                            level2_component_counts(&pure);
                         println!(
-                            "level2_seed_context_closure=unknown phase=pure reason=state_cap pure_states={} context_states={} total_successor_entries={} state_cap={state_cap}",
-                            pure.len(), context.len(),
-                            total_successors
+                            "level2_seed_context_closure=unknown phase=pure reason=state_cap pure_states={} context_states={} total_successor_entries={} current_classes={current_classes} head_classes={head_classes} successor_profiles={successor_profiles} max_successors={max_successors} state_cap={state_cap}",
+                            pure.len(), context.len(), total_successors
                         );
                         return;
                     }

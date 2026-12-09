@@ -783,6 +783,22 @@ address-space ceiling. The finite pure-S `Σ₂` carrier therefore has at least
 the seed-context closure was not reached, so this probe gives no classification
 of `S²(F3)` contexts. No G₁₇/G₁₈ search was run.
 
+A repeat of the same 768-state cap counted the component projections of the
+reached pure signatures: 300 distinct current `Σ₁` summaries, 453 root-head
+profiles, and 438 successor profiles; no signature had more than three
+successors. These projections overlap and their counts do not add. The result
+shows carrier growth comes from combinations of fields, rather than a single
+successor set becoming large. It does not identify a valid smaller quotient
+or prove that any field distinctions are irrelevant.
+
+The obvious alternative of repeatedly calling the existing
+`SymbolicAlgebra::preimage` is also memory-sensitive: its
+`materialize_symbolic` helper stores a dense `Vec<Vec<usize>>` transition
+matrix. At a 20,000-state cap, the indices alone can require
+`20,000² × size_of::<usize>() = 3.2 GB` (about 2.98 GiB), before state,
+hash-map, and allocator overhead. This is a source-level bound, not a measured
+run. Avoid treating that cap as a low-memory minimization route.
+
 Replay command (change the source cap to reproduce each row):
 
 ```sh
