@@ -649,6 +649,12 @@ the seed itself is already proved outside it. This is an exact ancestor-cone
 exclusion, not a classification of all one-hole terms and not a regularity
 result.
 
+The follow-up theorem `b10_f3_joinable_not_predecessor` strengthens the
+ancestor result: if `t` and `f3Seed` have any common reduct, then `t` is
+outside `Pre*(G)`. Thus the entire rewrite-joinability class of the exact seed
+is excluded, not only its direct ancestor cone. Its axiom report inherits the
+same G context-closure table reflection axioms as the B10 predecessor lemma.
+
 The exact Lean check completed offline with one thread and `-M 8192` (8 GiB
 Lean memory cap), under the shared `.stellix-lean.lock`. An observed process
 sample was about 6.3 GiB RSS; this is not a measured peak. The `.olean` was

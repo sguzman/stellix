@@ -1208,11 +1208,17 @@ theorem b10_g_predecessor_steps_iff {t u : Template}
   | next hstep hrest ih =>
       exact (b10_g_predecessor_step_iff hstep).trans ih
 
-theorem b10_f3_ancestors_not_predecessor {t : Template}
-    (hsteps : SymbolicSteps t f3Seed) : ¬ b10GPredecessor t := by
+theorem b10_f3_joinable_not_predecessor {t v : Template}
+    (htv : SymbolicSteps t v) (hseedv : SymbolicSteps f3Seed v) :
+    ¬ b10GPredecessor t := by
   intro ht
   exact b10_f3_seed_not_predecessor
-    ((b10_g_predecessor_steps_iff hsteps).mp ht)
+    ((b10_g_predecessor_steps_iff hseedv).mpr
+      ((b10_g_predecessor_steps_iff htv).mp ht))
+
+theorem b10_f3_ancestors_not_predecessor {t : Template}
+    (hsteps : SymbolicSteps t f3Seed) : ¬ b10GPredecessor t := by
+  exact b10_f3_joinable_not_predecessor hsteps (SymbolicSteps.refl f3Seed)
 
 def b10GProtectionCertificate : SymbolicSafetyCertificate (Fin 26) where
   s0 := 0
@@ -1472,6 +1478,7 @@ theorem b10_single_mark_product_recognizes_predecessor
 #print axioms b10_g_predecessor_steps_iff
 #print axioms b10_f3_seed_one_hole
 #print axioms b10_f3_seed_not_predecessor
+#print axioms b10_f3_joinable_not_predecessor
 #print axioms b10_f3_ancestors_not_predecessor
 
 end Lemora.PureS
