@@ -83,6 +83,69 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
+fn probe_level2_pure_closure(
+    a: &SymbolicAlgebra,
+    state_cap: usize,
+    successor_cap: usize,
+    total_successor_cap: usize,
+) {
+    let initial = level2_summary(a, &Template::S);
+    let mut known = vec![initial.clone()];
+    let mut seen = HashSet::from([initial.clone()]);
+    let mut queue = VecDeque::from([initial]);
+    let mut total_successors = known[0].successors.len();
+
+    while let Some(next_state) = queue.pop_front() {
+        let previous_count = known.len();
+        for index in 0..previous_count {
+            let previous = known[index].clone();
+            let candidates = [
+                combine_level2(a, &next_state, &previous),
+                combine_level2(a, &previous, &next_state),
+            ];
+            for candidate in candidates {
+                if candidate.successors.len() > successor_cap {
+                    println!(
+                        "level2_pure_closure=unknown reason=successor_cap states={} total_successor_entries={} candidate_successors={} successor_cap={successor_cap}",
+                        known.len(),
+                        total_successors,
+                        candidate.successors.len()
+                    );
+                    return;
+                }
+                if !seen.contains(&candidate) {
+                    if known.len() >= state_cap {
+                        println!(
+                            "level2_pure_closure=unknown reason=state_cap states={} total_successor_entries={} state_cap={state_cap}",
+                            known.len(),
+                            total_successors
+                        );
+                        return;
+                    }
+                    if total_successors + candidate.successors.len() > total_successor_cap {
+                        println!(
+                            "level2_pure_closure=unknown reason=total_successor_cap states={} total_successor_entries={} candidate_successors={} total_successor_cap={total_successor_cap}",
+                            known.len(),
+                            total_successors,
+                            candidate.successors.len()
+                        );
+                        return;
+                    }
+                    total_successors += candidate.successors.len();
+                    seen.insert(candidate.clone());
+                    known.push(candidate.clone());
+                    queue.push_back(candidate);
+                }
+            }
+        }
+    }
+    println!(
+        "level2_pure_closure=complete states={} total_successor_entries={} state_cap={state_cap} successor_cap={successor_cap} total_successor_cap={total_successor_cap}",
+        known.len(),
+        total_successors
+    );
+}
+
 fn direct_level2_head(a: &SymbolicAlgebra, t: &Template) -> Level2Head {
     match t {
         Template::S => Level2Head::S0,
@@ -418,6 +481,10 @@ fn main() {
     let g2 = g1.preimage(true, 20_000).expect("compute G2").expect("G2 fits cap")
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
+    if std::env::args().any(|arg| arg == "--level2-pure-closure-probe") {
+        probe_level2_pure_closure(&g2, 128, 256, 16_384);
+        return;
+    }
     if std::env::args().any(|arg| arg == "--successor-profile-probe") {
         let seed = node(Template::S, node(Template::S, f3_seed()));
         probe_successor_summary_collisions(&g2, &seed, 7);
