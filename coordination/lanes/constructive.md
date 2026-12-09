@@ -1296,3 +1296,33 @@
   current 26-step transition does not expose it directly under this bounded
   parameter grammar. Next derive the contextual prelude that creates those
   records in the actual transition.
+
+## Evening verification refresh and residual refinement — 2026-12-08
+
+- Resumed the existing `stellix-constructive` worktree on
+  `agent/constructive`; no worktree was created. Fresh pinned
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` completed with
+  exit 0 using the session's local permissions. The terminal seed expansion
+  audits to `[propext, Quot.sound]`; the indexed terminal layer and countdown
+  audit to `[propext, Classical.choice, Quot.sound]`. The B06 audit log has no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. Existing Lean
+  linter warnings remain.
+- Replayed the pinned offline
+  `--archive-target-indexed-history-screen-only` mode: all 25 cases
+  (`i,d=1..5`) again matched endpoint, exact candidate history, cost, and
+  caller suffix. The 1,200-candidate subterm screen still has one match, only
+  the next active endpoint at offset 41. Existing Rust warnings are an
+  unused `n` and dead `frontier_side`.
+- Enriched the local trace labels for the exact index-one/depth-one transition.
+  At offset 23, the suffix already contains the terminal triple at level 1:
+  `tower 1 current relay`, `frame relay generated`, `frame indexed_seed relay`,
+  where `relay = tower 0 current indexed_seed` and
+  `generated = tower 1 current relay`. The same triple remains in the suffix
+  at offsets 31 and 39. This explains where the terminal records are assembled
+  in the actual path, though it is not yet an exact Lean composition theorem.
+- The next proof target is the eight-contraction contextual prelude that
+  creates this level-`i` terminal triple, followed by the already proved
+  `8*(i-1)` countdown on the resulting relay. Then factor the ordinary
+  history-producing residual and compose the full indexed transition. No
+  general positive-index transition or controllable counter return has yet
+  been proved.

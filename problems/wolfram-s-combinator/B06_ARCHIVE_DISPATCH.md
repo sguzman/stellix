@@ -2621,3 +2621,20 @@ the terminal-cell source was the next active endpoint at offset 41, not an
 interior state. Thus the terminal countdown is an exact proved submacro for
 the candidate history schema, but a contextual prelude connecting it to the
 active transition remains open.
+
+Evening residual refinement (2026-12-08)
+----------------------------------------
+
+The indexed-history screen was rerun in the resumed session: all 25 cases for
+indices and depths 1..5 again matched the exact endpoint, candidate history,
+step count, and suffix. A new subterm scan still found the terminal-cell
+source only at the endpoint (offset 41) in the smallest transition.
+
+The labeled local trace clarifies the contextual mismatch. At offset 23, the
+terminal level-one triple is already present in the history suffix:
+`generated = T_1 current relay`, `frame relay generated`, and
+`frame indexed_seed relay`, with `relay = T_0 current indexed_seed`. It
+persists at offsets 31 and 39. This is a candidate eight-step contextual
+prelude plus the existing terminal countdown, not yet a Lean theorem. The
+remaining ordinary residual must still be factored before asserting the full
+`8*(d+i)+10` transition.

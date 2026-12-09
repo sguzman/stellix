@@ -6540,7 +6540,27 @@ fn archive_counter_stack_selector_follow_on_probe() {
                             let local_current = b_iter(1, frame.clone());
                             let local_next = b_iter(2, frame.clone());
                             let local_seed = app(tower(2), local_current.clone());
+                            let terminal_relay = apply(
+                                tower(0),
+                                [local_current.clone(), local_seed.clone()],
+                            );
+                            let terminal_generated = apply(
+                                tower(1),
+                                [local_current.clone(), terminal_relay.clone()],
+                            );
+                            let terminal_entry8 = apply(
+                                frame.clone(),
+                                [terminal_relay.clone(), terminal_generated.clone()],
+                            );
+                            let terminal_entry9 = apply(
+                                frame.clone(),
+                                [local_seed.clone(), terminal_relay.clone()],
+                            );
                             let state_labels = [
+                                ("terminal_generated", &terminal_generated),
+                                ("terminal_entry8", &terminal_entry8),
+                                ("terminal_entry9", &terminal_entry9),
+                                ("terminal_relay", &terminal_relay),
                                 ("frame", &frame),
                                 ("current", &local_current),
                                 ("next", &local_next),
@@ -6549,7 +6569,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
                             ];
                             let state_args = spine_arguments(&next_state);
                             if matches!(offset, 23 | 31 | 39 | 41) {
-                                let state_prefix = state_args.iter().take(6)
+                                let state_prefix = state_args.iter().take(10)
                                     .map(|term| pretty_labeled(term, &state_labels, 24))
                                     .collect::<Vec<_>>().join(" | ");
                                 println!("archive_counter_stack_selector_follow_on_local_state\toffset={offset}\targs={}\tprefix={state_prefix}",

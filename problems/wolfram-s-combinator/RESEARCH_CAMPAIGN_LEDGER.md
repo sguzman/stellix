@@ -2704,6 +2704,17 @@ same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
 
+Resumed B06 verification and local residual refinement (2026-12-08): fresh
+pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0;
+the new terminal-layer/countdown declarations audit to
+`[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or errors.
+The offline indexed-history replay again passed all 25 `(i,d)=1..5` cases.
+Enriched labels show the exact level-one terminal triple already assembled
+in the history suffix at offset 23 and retained at offsets 31 and 39 of the
+smallest transition. This narrows the open task to a contextual prelude and
+the ordinary residual; it does not yet establish the positive-index LO
+transition. See the constructive lane checkpoint and B06 dossier for details.
+
 ### B06 follow-on — indexed seed mismatch with queue dispatcher — 2026-12-08
 
 The exact positive-iterator exposure is now a reusable Lean lemma with an
