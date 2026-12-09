@@ -1181,16 +1181,24 @@ theorem b10_g_accept_steps {a b : Template} (h : SymbolicSteps a b) :
   | refl _ => exact id
   | next hs ht ih => exact ih ∘ b10_g_accept_step hs
 
-theorem b10_g_predecessor_step_iff {t u : Template}
+theorem symbolic_predecessor_step_iff_of_forward_closed
+    {P : Template → Prop} {t u : Template}
+    (hforward : ∀ {a b}, SymbolicSteps a b → P a → P b)
     (hstep : SymbolicStep t u) :
-    b10GPredecessor t ↔ b10GPredecessor u := by
+    (∃ v, SymbolicSteps t v ∧ P v) ↔ (∃ v, SymbolicSteps u v ∧ P v) := by
   constructor
   · rintro ⟨v, htv, hv⟩
     obtain ⟨w, huw, hvw⟩ := symbolic_steps_confluent
       (SymbolicSteps.next hstep (SymbolicSteps.refl u)) htv
-    exact ⟨w, huw, b10_g_accept_steps hvw hv⟩
+    exact ⟨w, huw, hforward hvw hv⟩
   · rintro ⟨v, huv, hv⟩
     exact ⟨v, SymbolicSteps.next hstep huv, hv⟩
+
+theorem b10_g_predecessor_step_iff {t u : Template}
+    (hstep : SymbolicStep t u) :
+    b10GPredecessor t ↔ b10GPredecessor u := by
+  exact symbolic_predecessor_step_iff_of_forward_closed
+    b10_g_accept_steps hstep
 
 theorem b10_g_predecessor_steps_iff {t u : Template}
     (hsteps : SymbolicSteps t u) :
@@ -1459,6 +1467,7 @@ theorem b10_single_mark_product_recognizes_predecessor
 #print axioms b10_same_shape_step
 #print axioms b10_same_shape_steps
 #print axioms b10_g_predecessor_same_shape
+#print axioms symbolic_predecessor_step_iff_of_forward_closed
 #print axioms b10_g_predecessor_step_iff
 #print axioms b10_g_predecessor_steps_iff
 #print axioms b10_f3_seed_one_hole

@@ -635,11 +635,15 @@ candidate checks.
 
 ## Rewrite invariance of the G-predecessor set — 2026-12-09 UTC
 
-The B10 Lean module now proves `b10_g_predecessor_step_iff`: membership in
-`Pre*(G)` is invariant across any single symbolic rewrite. Forward invariance
-uses confluence to join a path from the source to G with the given rewrite,
-then uses forward closure of G. Reverse invariance appends the rewrite to the
-predecessor path. Induction lifts the equivalence to `SymbolicSteps`.
+The B10 Lean module now proves the generic
+`symbolic_predecessor_step_iff_of_forward_closed`: for any target predicate
+forward-closed under finite rewrites, its predecessor set is invariant across
+any single symbolic rewrite. Forward invariance uses confluence to join a
+path from the source to the target predicate with the given rewrite, then
+uses forward closure. Reverse invariance appends the rewrite to the
+predecessor path. Its axiom report is `[propext, Classical.choice,
+Quot.sound]`. The B10 instance `b10_g_predecessor_step_iff` specializes this
+principle to G; induction lifts the equivalence to `SymbolicSteps`.
 Consequently, every term that reduces to `f3Seed` is outside `Pre*(G)`, since
 the seed itself is already proved outside it. This is an exact ancestor-cone
 exclusion, not a classification of all one-hole terms and not a regularity
@@ -652,8 +656,8 @@ written, and the full axiom log contains no `sorryAx`, `Lean.ofReduceBool`,
 `trustCompiler`, or sorry declaration. The two new iff lemmas and the ancestor
 exclusion inherit the existing context-closure table's `native_decide`
 reflection axioms, as do the existing G-acceptance proofs; they add no new
-finite table or trust mechanism. The module emitted one existing-style unused
-`Prod.fst` simp-argument warning at line 387.
+finite table or trust mechanism. The module emitted one unused `Prod.fst`
+simp-argument warning at line 387.
 
 Replay from this worktree (serialized by the shared lock):
 
