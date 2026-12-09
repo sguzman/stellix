@@ -3605,6 +3605,78 @@ theorem archiveActive_positive_BPower_stack_transition_lo_exact
 
 #print axioms archiveActive_positive_BPower_stack_transition_lo_exact
 
+/-- Histories for repeating the positive stack-tail B-depth increment. Each
+new block is prepended to all earlier records, as required by LO argument
+retention. -/
+def archiveIndexedBPowerStackRunHistory (i m : Nat) (levels : List Nat) :
+    Nat → List Tpl
+  | 0 => []
+  | rounds + 1 =>
+      archiveIndexedBPowerStackHistoryBlock i (m + rounds + 1) levels ++
+        archiveIndexedBPowerStackRunHistory i m levels rounds
+
+/-- The stack-tail increment is repeatable for every finite number of rounds.
+Starting at depth `m+1`, `rounds` applications reach depth `m+rounds+1`; the
+quadratic cost accounts for the increasing indexed countdown at each round.
+The preserved stack, every history block, and an arbitrary caller suffix are
+retained exactly. -/
+theorem archiveActive_positive_BPower_stack_orbit_lo_exact
+    (i m rounds : Nat) (hi : 0 < i) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let base := archiveTowerStack levels (archiveFrame i)
+    LOStepsExact
+      (4 * rounds ^ 2 + (8 * m + 8 * i + 14 + 2 * levels.length) * rounds)
+      (applyLOArguments (archiveActive i (bIter (m + 1) base)) suffix)
+      (applyLOArguments
+        (archiveActive i (bIter (m + rounds + 1) base))
+        (archiveIndexedBPowerStackRunHistory i m levels rounds ++ suffix)) := by
+  induction rounds generalizing suffix with
+  | zero =>
+      exact LOStepsExact.refl _
+  | succ rounds ih =>
+      dsimp only
+      let base := archiveTowerStack levels (archiveFrame i)
+      let priorHistory := archiveIndexedBPowerStackRunHistory i m levels rounds
+      have hprior := ih (suffix := suffix)
+      have hstep := archiveActive_positive_BPower_stack_transition_lo_exact
+        i (m + rounds) hi levels hpositive (priorHistory ++ suffix)
+      have hprior' :
+          LOStepsExact
+            (4 * rounds ^ 2 +
+              (8 * m + 8 * i + 14 + 2 * levels.length) * rounds)
+            (applyLOArguments
+              (archiveActive i (bIter (m + 1) base)) suffix)
+            (applyLOArguments
+              (archiveActive i (bIter (m + rounds + 1) base))
+              (priorHistory ++ suffix)) := by
+        simpa [base] using hprior
+      have hstep' :
+          LOStepsExact
+            (8 * (m + rounds + 1) + 8 * i + 10 + 2 * levels.length)
+            (applyLOArguments
+              (archiveActive i (bIter (m + rounds + 1) base))
+              (priorHistory ++ suffix))
+            (applyLOArguments
+              (archiveActive i (bIter (m + rounds + 2) base))
+              (archiveIndexedBPowerStackHistoryBlock i
+                (m + rounds + 1) levels ++ priorHistory ++ suffix)) := by
+        simpa [base, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hstep
+      have htotal := loStepsExact_trans hprior' hstep'
+      have hcost :
+          (4 * rounds ^ 2 +
+              (8 * m + 8 * i + 14 + 2 * levels.length) * rounds) +
+            (8 * (m + rounds + 1) + 8 * i + 10 + 2 * levels.length) =
+              4 * (rounds + 1) ^ 2 +
+                (8 * m + 8 * i + 14 + 2 * levels.length) * (rounds + 1) := by
+        ring
+      rw [hcost] at htotal
+      simpa [base, priorHistory, archiveIndexedBPowerStackRunHistory,
+        Nat.add_assoc, Nat.add_left_comm, Nat.add_comm,
+        List.append_assoc] using htotal
+
+#print axioms archiveActive_positive_BPower_stack_orbit_lo_exact
+
 /-- Repeat the B-depth-incrementing native cycle any finite number of times.
 The control reaches `B^(m+n) (S T_i T_1)` and the complete retained history
 is given by `archiveQueueTowerPairCycleHistory`. This is an unbounded family
@@ -15341,6 +15413,25 @@ theorem archiveZeroBPower_ne_archivePayload
 
 #print axioms bIter_positive_spineArgs_length
 #print axioms archiveZeroBPower_ne_archivePayload
+
+/-- At every positive B-depth, the active stack-tail state is syntactically
+disjoint from every `archivePayload` counter state. Their payload spine
+arities are two and four, so the proved increment orbit has no direct
+counter-macro endpoint at these indexed boundaries. This is a boundary for
+direct composition, not an obstruction to a different conversion path. -/
+theorem archiveActive_positive_BPower_stack_ne_archivePayload
+    (i j m counter frameLevel : Nat) (levels : List Nat) (seed : Tpl) :
+    archiveActive i
+        (bIter (m + 1) (archiveTowerStack levels (archiveFrame i))) ≠
+      archiveActive j (archivePayload counter frameLevel seed) := by
+  intro h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rw [bIter_positive_spineArgs_length,
+    archivePayload_spineArgs_length] at harity
+  omega
+
+#print axioms archiveActive_positive_BPower_stack_ne_archivePayload
 
 /-- The two endpoint modes have disjoint payload syntax: a positive stack
 over an archived frame has two or three spine arguments, while every

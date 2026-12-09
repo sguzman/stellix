@@ -2704,6 +2704,20 @@ same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
 
+Finite stack-tail orbit and boundary audit (2026-12-09): added
+`archiveActive_positive_BPower_stack_orbit_lo_exact`, composing any finite
+number of exact increments at cost
+`4*r^2 + (8*m+8*i+14+2*levels.length)*r`, with all history and suffixes
+retained. Added `archiveActive_positive_BPower_stack_ne_archivePayload`, a
+spine-arity proof that the B-power endpoint (arity 2) cannot be a payload-
+counter endpoint (arity 4); this excludes direct composition at orbit
+boundaries only. Fresh pinned bootstrap passed (114 Rust tests, 12 ignored),
+and focused B06 Lean compilation/audit passed without forbidden axioms or
+errors. The offline 224-case selector replay checked 1,512 transitions and
+found no counter bridge within the 512-step horizon. Continue by deriving a
+conversion path or a genuinely shared update encoding; bounded misses are
+not a global obstruction.
+
 Positive stack-tail increment refinement (2026-12-08):
 `archiveActive_positive_BPower_stack_transition_lo_exact` generalizes the
 positive-index B-depth increment across a preserved tower-stack tail and

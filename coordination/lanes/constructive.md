@@ -1381,3 +1381,33 @@
   counter mode or establish an independently writable state. Continue by
   composing with the existing decrement/selector route, or record the exact
   boundary where their residual states fail to join.
+
+## Finite stack-tail orbit and counter-boundary audit — 2026-12-09
+
+- Proved `archiveActive_positive_BPower_stack_orbit_lo_exact`: for every
+  positive active index, positive tower stack, initial depth `m+1`, and finite
+  `rounds`, the B-depth reaches `m+rounds+1` with exact cost
+  `4*rounds^2 + (8*m+8*i+14+2*levels.length)*rounds`. Every per-depth history
+  block is retained in LO order ahead of the caller suffix. The B06 check
+  passed; the theorem audits to `[propext, Classical.choice, Quot.sound]`.
+- Proved `archiveActive_positive_BPower_stack_ne_archivePayload`. At every
+  positive B-depth, the B-power stack payload has spine arity 2, while every
+  `archivePayload` counter state has arity 4. Thus no finite B-power orbit
+  endpoint is directly the source encoding of the existing payload-counter
+  decrement theorem. This exact endpoint mismatch does not exclude an
+  intermediate conversion path or a different shared encoding.
+- Fresh pinned bootstrap passed (Lean Mathlib smoke and Rust: 114 passed,
+  0 failed, 12 ignored). Fresh
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed before
+  the new theorems; focused `bash scripts/check-lean.sh B06ArchiveDispatch`
+  passed after them. No forbidden axioms or errors; existing linter warnings
+  remain.
+- Offline Rust replay
+  `--archive-counter-stack-selector-follow-on-only` exited 0: 224 cases,
+  1,512 B-stack transitions matched consecutive depth, exact delay and
+  history delta; 224 first target hits; 1,736 tower-stack hits; no leaf caps.
+  The bounded scan found no counter-bridge hits in its 512-step horizon.
+- Next derive a real LO conversion/handoff from a B-power active state to a
+  counter or shared update grammar, or prove a stronger invariant that rules
+  out the candidate handoffs. Do not treat endpoint arity mismatch or bounded
+  horizon misses as a global no-return theorem.

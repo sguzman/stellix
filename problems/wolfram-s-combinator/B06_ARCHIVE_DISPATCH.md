@@ -2683,3 +2683,28 @@ hits. The observed cost gap was
 `8*(depth+target+1)+10+2*active_rest.length`, and the history delta was
 `3*depth+3*target+7+active_rest.length`. This is bounded corroboration of the
 stack-tail recurrence; it also leaves the counter-mode boundary unresolved.
+
+Finite stack-tail orbit and counter boundary (2026-12-09)
+----------------------------------------------------------
+
+`archiveActive_positive_BPower_stack_orbit_lo_exact` composes the one-depth
+theorem for any finite number of rounds. From depth `m+1`, `r` rounds reach
+depth `m+r+1` at exact cost
+`4*r^2 + (8*m + 8*i + 14 + 2*levels.length)*r`, preserving the stack and
+prepending each depth's full history block. Its audit is
+`[propext, Classical.choice, Quot.sound]`.
+
+The endpoint audit `archiveActive_positive_BPower_stack_ne_archivePayload`
+proves that every positive-depth stack-tail B-power state differs from every
+`archivePayload` counter state: payload spine arities are respectively two
+and four. This rules out direct composition at those endpoints; it does not
+rule out a multi-step conversion or another state encoding. The theorem
+audits to `[propext, Quot.sound]`.
+
+The offline 224-case target-active replay was rerun. It checked 1,512
+consecutive B-stack transitions, with exact cost gap
+`8*(depth+target+1)+10+2*active_rest.length` and history delta
+`3*depth+3*target+7+active_rest.length`; all target hits, suffix markers, and
+resource caps passed. It recorded zero counter-bridge hits through the
+512-step horizon. Next search for an exact conversion/handoff macro; the
+bounded misses are not a no-return proof.
