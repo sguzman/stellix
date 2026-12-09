@@ -616,3 +616,19 @@ nix develop .#search -c cargo run --offline --release \
   --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
   --example b10_f3_unary_context_probe
 ```
+
+### G₁₈ predecessor search resource cutoff — 2026-12-08 UTC
+
+Two experimental shared-DAG approaches attempted to classify immediate
+predecessors of the five completed bounded G₁₇ context targets. The first
+memoized G₂ reachability across candidate roots; its process disappeared
+before printing candidate totals, with observed RSS up to about 21.6 GB. A
+successor-based variant used the known 17-step target path to omit that branch
+and tested alternate first successors for G₁₆ membership. It reproduced all
+five G₁₇ targets, then was killed while processing the G₁₈ candidates; observed
+RSS reached 38,461,868 KB, and the user-facing cgroup OOM-kill counter
+increased from 4 to 5. Neither run classifies any G₁₈ candidate, and neither
+supports a positive or negative G₁₈ result. The unbounded experimental code
+was discarded. Do not rerun these broad screens; next seek an algebraic or
+structural summary with an explicit low memory bound before attempting more
+candidate checks.
