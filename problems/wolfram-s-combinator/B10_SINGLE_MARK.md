@@ -755,3 +755,17 @@ the bounded probe was moved before that work. Next prove the stage-indexed
 transition by induction and measure reachable `Σ₂` growth under an explicit
 cap before extending to higher levels. Do not launch the G₁₇/G₁₈ breadth-first
 fallback.
+
+### Closure-probe scope correction — 2026-12-09 UTC
+
+Static review of the newly added `--level2-pure-closure-probe` mode found that
+it starts from the signature of the leaf `S` and closes under application of
+known signatures in both orders. That computes the reachable summary algebra
+of pure-S terms; it does **not** compute signatures of contexts around the
+unresolved seed `S²(F3)`. Therefore it cannot by itself settle the context
+closure question recorded above, and it has not been run. The mode's explicit
+caps (128 states, 256 successor signatures per candidate, 16,384 retained
+successor entries) are resource guards, not evidence about seed contexts.
+Next adjust the closure construction to retain the pure-S operand algebra and
+separately close the seed's contextual signatures under left and right
+application by pure-S summaries, then verify the transition before execution.
