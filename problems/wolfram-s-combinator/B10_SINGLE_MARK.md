@@ -689,12 +689,17 @@ stage from G₂. It discards the structural summaries of the reduct terms, so
 those successor states cannot be recursively reused to decide depth 15.
 The current G₁₇ context check instead enumerates exact term reducts.
 
-The next compositional candidate is a finite summary that retains, for each
-one-step reduct, its own G₂ state, root-spine descriptor, and one-step target
-set; its composition must account for root contraction as well as lifted
-child contractions. No finite closure or memory bound for that enriched
-summary has yet been established, so it is a research hypothesis, not a
-replacement verifier. Any implementation must prove direct-successor
-equality on representatives and report `unknown` if its summary cap is
-reached. Do not launch the existing G₁₇/G₁₈ breadth-first fallback while this
-closure question is open.
+The first enrichment candidate is a finite summary that retains, for each
+one-step reduct, its G₂ state, root-spine descriptor, and one-step target set.
+However, root contraction exposes an additional dependency: the current
+`Head::S2` stores only the G₂ states of redex arguments `x` and `y`, while
+computing the enriched summary of `((x z) (y z))` needs their enriched
+signatures as well as that of `z`. Storing those argument signatures in the
+spine descriptor can recursively increase the abstract state space. Thus
+finite closure is not automatic, and simply wrapping the current summary in a
+set is insufficient. A viable design must find a finite quotient for these
+argument signatures under `combine`, prove its closure, and impose an explicit
+cap. It remains a research hypothesis, not a replacement verifier. Any
+implementation must prove direct-successor equality on representatives and
+report `unknown` if its cap is reached. Do not launch the existing G₁₇/G₁₈
+breadth-first fallback while this closure question is open.
