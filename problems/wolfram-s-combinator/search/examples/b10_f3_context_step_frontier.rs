@@ -83,6 +83,320 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+enum PureRepresentative {
+    Leaf,
+    App(usize, usize),
+}
+
+fn pure_summary_states_capped(
+    a: &SymbolicAlgebra,
+    cap: usize,
+) -> Result<(Vec<Summary>, Vec<PureRepresentative>), (Vec<Summary>, Vec<PureRepresentative>)> {
+    let initial = summarize(a, &Template::S);
+    let mut states = vec![initial.clone()];
+    let mut representatives = vec![PureRepresentative::Leaf];
+    let mut seen = HashSet::from([initial.clone()]);
+    let mut queue = VecDeque::from([0usize]);
+    while let Some(next_index) = queue.pop_front() {
+        let next_state = states[next_index].clone();
+        let previous_count = states.len();
+        for index in 0..previous_count {
+            let previous = states[index].clone();
+            for (candidate, representative) in [
+                (
+                    combine(a, &next_state, &previous),
+                    PureRepresentative::App(next_index, index),
+                ),
+                (
+                    combine(a, &previous, &next_state),
+                    PureRepresentative::App(index, next_index),
+                ),
+            ] {
+                if !seen.contains(&candidate) {
+                    if states.len() >= cap {
+                        return Err((states, representatives));
+                    }
+                    seen.insert(candidate.clone());
+                    states.push(candidate.clone());
+                    representatives.push(representative);
+                    queue.push_back(states.len() - 1);
+                }
+            }
+        }
+    }
+    Ok((states, representatives))
+}
+
+fn minimized_pure_g3(
+    a: &SymbolicAlgebra,
+    states: Vec<Summary>,
+) -> Result<SymbolicAlgebra, String> {
+    let ids: HashMap<_, _> = states
+        .iter()
+        .cloned()
+        .enumerate()
+        .map(|(index, state)| (state, index))
+        .collect();
+    let Some(delta) = states
+        .iter()
+        .map(|left| {
+            states
+                .iter()
+                .map(|right| ids.get(&combine(a, left, right)).copied())
+                .collect::<Option<Vec<_>>>()
+        })
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Err("summary_transition_missing_from_closure".to_string());
+    };
+    let accept = states
+        .iter()
+        .map(|state| pure_g3_accepts(a, state))
+        .collect();
+    let leaf = ids[&states[0]];
+    let raw = SymbolicAlgebra {
+        algebra: Automaton { leaf, delta, accept },
+        hole_states: Vec::new(),
+    };
+    raw.quotient()
+        .map_err(|error| format!("summary_quotient_error={error:?}"))
+}
+
+fn pure_g3_accepts(a: &SymbolicAlgebra, summary: &Summary) -> bool {
+    a.algebra.accept[summary.state]
+        || target_states(&summary.one_step_targets, a.algebra.accept.len())
+            .into_iter()
+            .any(|q| a.algebra.accept[q])
+}
+
+fn pure_context_profile_lower_bound(a: &SymbolicAlgebra, states: &[Summary], context_cap: usize) -> usize {
+    let contexts = states.len().min(context_cap);
+    let profile_bits = 1 + 2 * contexts;
+    let mut profiles = Vec::with_capacity(states.len());
+    for state in states {
+        let mut profile = vec![0u64; profile_bits.div_ceil(64)];
+        if pure_g3_accepts(a, state) {
+            profile[0] |= 1;
+        }
+        profiles.push(profile);
+    }
+    for context_index in 0..contexts {
+        let context = &states[context_index];
+        for (state_index, state) in states.iter().enumerate() {
+            if pure_g3_accepts(a, &combine(a, state, context)) {
+                let bit = 1 + 2 * context_index;
+                profiles[state_index][bit / 64] |= 1u64 << (bit % 64);
+            }
+            if pure_g3_accepts(a, &combine(a, context, state)) {
+                let bit = 2 + 2 * context_index;
+                profiles[state_index][bit / 64] |= 1u64 << (bit % 64);
+            }
+        }
+        let distinct: HashSet<_> = profiles.iter().collect();
+        if distinct.len() == states.len() {
+            return distinct.len();
+        }
+    }
+    profiles.iter().collect::<HashSet<_>>().len()
+}
+
+fn pure_representatives_valid(representatives: &[PureRepresentative]) -> bool {
+    representatives.iter().enumerate().all(|(index, representative)| {
+        match representative {
+            PureRepresentative::Leaf => index == 0,
+            PureRepresentative::App(left, right) => *left < index && *right < index,
+        }
+    })
+}
+
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+enum QuotientHead {
+    S0,
+    S1(usize),
+    S2(usize, usize),
+    Other,
+}
+
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+struct QuotientStageSummary {
+    current: usize,
+    head: QuotientHead,
+    successors: Vec<usize>,
+}
+
+fn combine_quotient_stage(
+    a: &Automaton,
+    left: &QuotientStageSummary,
+    right: &QuotientStageSummary,
+) -> QuotientStageSummary {
+    let current = a.delta[left.current][right.current];
+    let head = match left.head {
+        QuotientHead::S0 => QuotientHead::S1(right.current),
+        QuotientHead::S1(x) => QuotientHead::S2(x, right.current),
+        QuotientHead::S2(_, _) | QuotientHead::Other => QuotientHead::Other,
+    };
+    let mut successors = HashSet::new();
+    for &next in &left.successors {
+        successors.insert(a.delta[next][right.current]);
+    }
+    for &next in &right.successors {
+        successors.insert(a.delta[left.current][next]);
+    }
+    if let QuotientHead::S2(x, y) = left.head {
+        let xz = a.delta[x][right.current];
+        let yz = a.delta[y][right.current];
+        successors.insert(a.delta[xz][yz]);
+    }
+    let mut successors: Vec<_> = successors.into_iter().collect();
+    successors.sort_unstable();
+    QuotientStageSummary {
+        current,
+        head,
+        successors,
+    }
+}
+
+fn pure_quotient_stage_closure(
+    a: &Automaton,
+    state_cap: usize,
+    successor_cap: usize,
+    total_successor_cap: usize,
+) -> Result<Vec<QuotientStageSummary>, String> {
+    let initial = QuotientStageSummary {
+        current: a.leaf,
+        head: QuotientHead::S0,
+        successors: Vec::new(),
+    };
+    let mut states = vec![initial.clone()];
+    let mut seen = HashSet::from([initial.clone()]);
+    let mut queue = VecDeque::from([initial]);
+    let mut total_successors = 0;
+    while let Some(next_state) = queue.pop_front() {
+        let previous_count = states.len();
+        for index in 0..previous_count {
+            let previous = states[index].clone();
+            for candidate in [
+                combine_quotient_stage(a, &next_state, &previous),
+                combine_quotient_stage(a, &previous, &next_state),
+            ] {
+                if candidate.successors.len() > successor_cap {
+                    return Err(format!(
+                        "successor cap: states={} total_successors={} candidate_successors={}",
+                        states.len(), total_successors, candidate.successors.len()
+                    ));
+                }
+                if !seen.contains(&candidate) {
+                    if states.len() >= state_cap {
+                        return Err(format!(
+                            "state cap: states={} total_successors={total_successors}",
+                            states.len()
+                        ));
+                    }
+                    if total_successors + candidate.successors.len() > total_successor_cap {
+                        return Err(format!(
+                            "total-successor cap: states={} total_successors={} candidate_successors={}",
+                            states.len(), total_successors, candidate.successors.len()
+                        ));
+                    }
+                    total_successors += candidate.successors.len();
+                    seen.insert(candidate.clone());
+                    states.push(candidate.clone());
+                    queue.push_back(candidate);
+                }
+            }
+        }
+    }
+    Ok(states)
+}
+
+fn pure_g4_quotient_probe(a: &SymbolicAlgebra) {
+    let (states, representatives) = match pure_summary_states_capped(a, 2_048) {
+        Ok((states, representatives)) => (states, representatives),
+        Err((states, representatives)) => {
+            let context_profiles = pure_context_profile_lower_bound(a, &states, 256);
+            let accepting = states.iter().filter(|state| pure_g3_accepts(a, state)).count();
+            println!(
+                "pure_stage_quotient=unknown phase=g3_pure_summary reason=summary_state_cap known_states={} raw_state_lower_bound={} g3_accepting_states={accepting} one_step_context_basis=256 distinguishable_profiles={context_profiles} representative_dag_valid={}",
+                states.len(), states.len() + 1,
+                pure_representatives_valid(&representatives)
+            );
+            return;
+        }
+    };
+    let raw_g3_states = states.len();
+    assert!(pure_representatives_valid(&representatives));
+    let g3 = match minimized_pure_g3(a, states) {
+        Ok(g3) => g3,
+        Err(reason) => {
+            println!("pure_stage_quotient=unknown phase=g3_pure_minimization reason={reason}");
+            return;
+        }
+    };
+    let stage_states = match pure_quotient_stage_closure(&g3.algebra, 2_048, 256, 32_768) {
+        Ok(states) => states,
+        Err(reason) => {
+            println!(
+                "pure_stage_quotient=unknown phase=g4_pure_summary g3_raw_states={raw_g3_states} g3_minimized_states={} reason={reason}",
+                g3.algebra.accept.len()
+            );
+            return;
+        }
+    };
+    let ids: HashMap<_, _> = stage_states
+        .iter()
+        .cloned()
+        .enumerate()
+        .map(|(index, state)| (state, index))
+        .collect();
+    let delta = stage_states
+        .iter()
+        .map(|left| {
+            stage_states
+                .iter()
+                .map(|right| ids.get(&combine_quotient_stage(&g3.algebra, left, right)).copied())
+                .collect::<Option<Vec<_>>>()
+        })
+        .collect::<Option<Vec<_>>>();
+    let Some(delta) = delta else {
+        println!("pure_stage_quotient=invalid reason=closure_missing_transition");
+        return;
+    };
+    let accept = stage_states
+        .iter()
+        .map(|state| {
+            g3.algebra.accept[state.current]
+                || state.successors.iter().any(|&q| g3.algebra.accept[q])
+        })
+        .collect();
+    let initial = QuotientStageSummary {
+        current: g3.algebra.leaf,
+        head: QuotientHead::S0,
+        successors: Vec::new(),
+    };
+    let raw_g4 = SymbolicAlgebra {
+        algebra: Automaton {
+            leaf: ids[&initial],
+            delta,
+            accept,
+        },
+        hole_states: Vec::new(),
+    };
+    let minimized_g4 = match raw_g4.quotient() {
+        Ok(automaton) => automaton,
+        Err(error) => {
+            println!("pure_stage_quotient=invalid reason=quotient_{error:?}");
+            return;
+        }
+    };
+    println!(
+        "pure_stage_quotient=complete g3_pure_summary_states={raw_g3_states} g3_minimized_states={} g4_pure_summary_states={} g4_minimized_states={}",
+        g3.algebra.accept.len(),
+        stage_states.len(),
+        minimized_g4.algebra.accept.len()
+    );
+}
+
 fn level2_component_counts(states: &[Level2Summary]) -> (usize, usize, usize, usize) {
     let current: HashSet<_> = states.iter().map(|state| &state.current).collect();
     let heads: HashSet<_> = states.iter().map(|state| &state.head).collect();
@@ -243,9 +557,19 @@ fn insert_target(targets: &mut [u64], state: usize) {
 }
 
 fn target_states(targets: &[u64], states: usize) -> Vec<usize> {
-    (0..states)
-        .filter(|&q| targets[q / 64] & (1u64 << (q % 64)) != 0)
-        .collect()
+    let mut out = Vec::new();
+    for (word_index, &word) in targets.iter().enumerate() {
+        let mut bits = word;
+        while bits != 0 {
+            let bit = bits.trailing_zeros() as usize;
+            let state = word_index * 64 + bit;
+            if state < states {
+                out.push(state);
+            }
+            bits &= bits - 1;
+        }
+    }
+    out
 }
 
 fn pure_terms(leaves: usize) -> Vec<Template> {
@@ -556,6 +880,10 @@ fn main() {
     let g2 = g1.preimage(true, 20_000).expect("compute G2").expect("G2 fits cap")
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
+    if std::env::args().any(|arg| arg == "--pure-g4-quotient-probe") {
+        pure_g4_quotient_probe(&g2);
+        return;
+    }
     if std::env::args().any(|arg| arg == "--level2-pure-closure-probe") {
         probe_level2_pure_and_seed_context_closure(&g2, 768, 256, 32_768);
         return;

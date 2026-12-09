@@ -814,3 +814,38 @@ theorem. Next derive a smaller transition-preserving quotient for pure
 operands, or a proof that the distinctions in the large pure `Σ₂` carrier are
 irrelevant to the seed-context stages. Do not simply raise the cap again or
 launch the G₁₇/G₁₈ breadth-first fallback.
+
+### Pure-only quotient pivot — 2026-12-09 UTC
+
+A capped pure-stage quotient pilot built pure `Σ₁` summaries with a
+signature-only work queue, retaining a parent-pair DAG instead of expanded
+representative terms. At the 2,048-state cap it had a lower bound of 2,049
+reachable raw pure summaries. All 2,048 retained summaries accepted `G₃`, and
+their acceptance profiles agreed over identity plus 256 sampled one-level
+left/right pure contexts (one profile class). The executable was sampled at
+about 241 MiB RSS under the 6 GiB address-space limit; this is not a peak
+measurement. The cap prevented construction of the minimized automaton.
+
+Replay:
+
+```sh
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 nix develop --offline .#search -c \
+  bash -c 'ulimit -Sv 6291456; exec cargo run --offline --release --locked \
+    --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+    --example b10_f3_context_step_frontier -- --pure-g4-quotient-probe'
+```
+
+More decisively, the existing Lean theorem
+`b10_g_pure_eval_accepting : ∀ t : Term, gAccept (eval 0 gOp t)` proves that
+every pure S term lies in G. Since each finite predecessor stage contains G,
+the pure-only restriction of every Gₖ is the universal pure language and has a
+one-state accepting recognizer. Its large raw `Σ₁`/`Σ₂` signature carriers
+therefore cannot explain or resolve the one-hole bottleneck. The theorem's
+recorded axiom report includes the generated `native_decide` reflection axioms
+for the 20-state pure table closure/acceptance, plus `propext` and
+`Quot.sound`; no forbidden axiom marker is recorded.
+
+The next quotient must preserve how pure siblings act on hole-bearing states.
+It must also account for reducts with duplicated holes, so a quotient proved
+only on pure terms is insufficient. Do not use this pure-only probe as evidence
+for B regularity or for any G₁₇ context classification.
