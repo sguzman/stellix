@@ -1469,7 +1469,30 @@
 - Made that correspondence a permanent assertion in the focused Rust probe;
   the pinned offline mode passed again with the new exact residual check and
   all 25 indexed cases matching.
-- This establishes only the first five of the observed 15 contractions. The
-  exact ten-step path from the new queue residual to active `B x` remains the
-  immediate proof target; then prove its six-entry history update and
-  generalize the handoff beyond the smallest stack.
+- The ten-step continuation and six-entry history update are proved in the
+  following checkpoint; the remaining gap is generalization beyond the
+  single-level stack.
+
+## Exact first-zero re-entry-to-growth handoff — 2026-12-09
+
+- Proved `archiveActive_firstZero_stack_queue_return_lo_exact`: the explicit
+  noncanonical queue residual returns in ten contractions to the selected
+  frame's active `B` state. Its six-entry suffix block is retained in order
+  ahead of any caller arguments.
+- Composed the five-step queue prefix and ten-step return in
+  `archiveActive_firstZero_stack_handoff_lo_exact`. For every frame level and
+  arbitrary caller suffix, `archiveActive 1 (tower 0 frame)` reaches
+  `archiveActive frameLevel (B frame)` in exactly 15 LO contractions. The
+  history list is explicit: `seed`, `nextCell`, `branch`, `middle`, `other`,
+  and `tail` as defined in the theorem. Both declarations audit to
+  `[propext, Quot.sound]`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` compiled the theorem
+  with no errors or forbidden axioms. The offline focused Rust replay now
+  asserts the offset-five residual and compares all six offset-fifteen history
+  entries against the Lean block; it passed, as did all 25 indexed-history
+  cases. Existing unused-variable/dead-code Rust warnings remain.
+- The formal handoff currently covers the single-level stack `[0]`. Next
+  generalize it across the zero layer's remaining stack, including later zero
+  layers and the exact `15 + 4*first_zero + rest_cost` continuation, then
+  compose that route with the existing indexed B-depth increment and control
+  branch macros. This still does not establish a repeatable register update.

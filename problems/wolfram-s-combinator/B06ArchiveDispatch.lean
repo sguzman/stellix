@@ -3159,6 +3159,145 @@ theorem archiveActive_firstZero_stack_queue_prefix_lo_exact (x : Tpl)
 
 #print axioms archiveActive_firstZero_stack_queue_prefix_lo_exact
 
+/-- The noncanonical first-zero queue residual returns to the frame's active
+branch in ten exact contractions. Its six argument records are explicit and
+remain ahead of every caller suffix. -/
+theorem archiveActive_firstZero_stack_queue_return_lo_exact
+    (frameLevel : Nat) (suffix : List Tpl) :
+    let x := archiveFrame frameLevel
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let tail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    LOStepsExact 10
+      (applyLOArguments (app (app (app s s) x) seed)
+        (cell :: tail :: suffix))
+      (applyLOArguments (archiveActive frameLevel (app B x))
+        (seed :: nextCell :: branch :: middle :: other :: tail :: suffix)) := by
+  dsimp only
+  let x := archiveFrame frameLevel
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let tail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  have hB1first := s_continuation_push_suffix_lo_exact s x seed
+    (cell :: tail :: suffix)
+  have hB1second := s_continuation_push_suffix_lo_exact seed
+    (app x seed) cell (tail :: suffix)
+  have hB1 := loStepsExact_trans hB1first hB1second
+  have hB1' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: tail :: suffix))
+        (applyLOArguments (app (app seed cell) other) (tail :: suffix)) := by
+    simpa [other, B, applyLOArguments, List.cons_append] using hB1
+  have hTower := archiveTower_positive_iterator_suffix_lo_exact
+    1 payload cell (other :: tail :: suffix)
+  have hTower' :
+      LOStepsExact 2
+        (applyLOArguments (app (app seed cell) other) (tail :: suffix))
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: tail :: suffix)) := by
+    simpa [seed, middle, applyLOArguments, List.cons_append] using hTower
+  have hDispatch := archiveTowerZero_queue_dispatch_seed_lo_exact
+    x cell (middle :: other :: tail :: suffix)
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: tail :: suffix))
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: tail :: suffix)) := by
+    simpa [payload, nextCell, applyLOArguments, List.cons_append,
+      List.append_assoc] using hDispatch
+  have hB2first := s_continuation_push_suffix_lo_exact s x cell
+    (nextCell :: middle :: other :: tail :: suffix)
+  have hB2second := s_continuation_push_suffix_lo_exact cell
+    (app x cell) nextCell (middle :: other :: tail :: suffix)
+  have hB2 := loStepsExact_trans hB2first hB2second
+  have hB2' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: tail :: suffix))
+        (applyLOArguments (app (app cell nextCell) branch)
+          (middle :: other :: tail :: suffix)) := by
+    simpa [branch, B, applyLOArguments, List.cons_append] using hB2
+  have hroot : LOStep (app x (app B x))
+      (archiveActive frameLevel (app B x)) := by
+    simpa [x, archiveFrame, archiveActive, tower] using
+      LOStep.root (tower frameLevel) (tower (frameLevel + 1)) (app B x)
+  have hactivate := loStep_lift_over_argument_suffix hroot (by
+    simp [x, archiveFrame, spineArgs])
+    (seed :: nextCell :: branch :: middle :: other :: tail :: suffix)
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments (app (app cell nextCell) branch)
+          (middle :: other :: tail :: suffix))
+        (applyLOArguments (archiveActive frameLevel (app B x))
+          (seed :: nextCell :: branch :: middle :: other :: tail :: suffix)) := by
+    simpa [cell, branch, applyLOArguments, List.cons_append,
+      List.append_assoc] using LOStepsExact.next hactivate (LOStepsExact.refl _)
+  have htotal := loStepsExact_trans hB1'
+    (loStepsExact_trans hTower'
+      (loStepsExact_trans hDispatch'
+        (loStepsExact_trans hB2' hactivate')))
+  simpa using htotal
+
+#print axioms archiveActive_firstZero_stack_queue_return_lo_exact
+
+/-- Compose the positive-index iterator prefix with the noncanonical queue
+return. The first-zero stack handoff takes exactly fifteen contractions and
+prepends the six concrete history entries while preserving an arbitrary
+caller suffix. -/
+theorem archiveActive_firstZero_stack_handoff_lo_exact
+    (frameLevel : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let payload := app (tower 0) frame
+    let seed := app (tower 2) payload
+    let tail := app (app (tower 0) payload) seed
+    let cell := app (app frame (app B frame)) seed
+    let nextCell := app (app frame (app B frame)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app frame seed) cell
+    let branch := app (app frame cell) nextCell
+    let history := [seed, nextCell, branch, middle, other, tail]
+    LOStepsExact 15
+      (applyLOArguments (archiveActive 1 payload) suffix)
+      (applyLOArguments (archiveActive frameLevel (app B frame))
+        (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame frameLevel
+  let payload := app (tower 0) frame
+  let seed := app (tower 2) payload
+  let tail := app (app (tower 0) payload) seed
+  let cell := app (app frame (app B frame)) seed
+  let nextCell := app (app frame (app B frame)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app frame seed) cell
+  let branch := app (app frame cell) nextCell
+  have hPrefix := archiveActive_firstZero_stack_queue_prefix_lo_exact frame suffix
+  have hReturn := archiveActive_firstZero_stack_queue_return_lo_exact
+    frameLevel suffix
+  have hReturn' :
+      LOStepsExact 10
+        (applyLOArguments (app (app (app s s) frame) seed)
+          (cell :: tail :: suffix))
+        (applyLOArguments (archiveActive frameLevel (app B frame))
+          (seed :: nextCell :: branch :: middle :: other :: tail :: suffix)) := by
+    simpa [frame, payload, seed, tail, cell, nextCell, middle, other, branch]
+      using hReturn
+  have htotal := loStepsExact_trans hPrefix hReturn'
+  simpa [List.cons_append] using htotal
+
+#print axioms archiveActive_firstZero_stack_handoff_lo_exact
+
 /-- Across `n` repeated cycles the most recently generated history is at the
 front of the retained suffix. -/
 def archiveQueueTowerPairCycleHistory (i m : Nat) : Nat → List Tpl

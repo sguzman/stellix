@@ -7105,6 +7105,27 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                         let delta = current_history.len() - entry_history.len();
                                         assert_eq!(delta, 6,
                                             "the concrete first-zero-to-B handoff prepends six history entries");
+                                        let handoff_payload = archive_tower_stack(&[0], frame.clone());
+                                        let handoff_seed = apply(tower(2), [handoff_payload.clone()]);
+                                        let handoff_tail = apply(tower(0), [handoff_payload.clone(), handoff_seed.clone()]);
+                                        let handoff_cell = apply(frame.clone(), [app(b(), frame.clone()), handoff_seed.clone()]);
+                                        let handoff_next_cell = apply(frame.clone(), [app(b(), frame.clone()), handoff_cell.clone()]);
+                                        let handoff_middle = apply(tower(1), [handoff_payload, handoff_cell.clone()]);
+                                        let handoff_other = apply(frame.clone(), [handoff_seed.clone(), handoff_cell.clone()]);
+                                        let handoff_branch = apply(frame.clone(), [handoff_cell, handoff_next_cell.clone()]);
+                                        let expected_handoff_history = vec![
+                                            handoff_seed,
+                                            handoff_next_cell,
+                                            handoff_branch,
+                                            handoff_middle,
+                                            handoff_other,
+                                            handoff_tail,
+                                        ];
+                                        assert_eq!(
+                                            &current_history[..delta],
+                                            expected_handoff_history.as_slice(),
+                                            "the six first-zero history entries match the exact Lean handoff block",
+                                        );
                                         let handoff_labels = [
                                             ("frame", &frame),
                                             ("target_payload", &target_payload),
