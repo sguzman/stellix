@@ -850,33 +850,36 @@ It must also account for reducts with duplicated holes, so a quotient proved
 only on pure terms is insufficient. Do not use this pure-only probe as evidence
 for B regularity or for any G₁₇ context classification.
 
-### Streamed finite-stage construction: memory bound
+### On-demand signature closure and scaling limit
 
-The generic `materialize_symbolic` helper retains a dense transition matrix for
-every summary state. If closure reaches `N` signatures, this costs
-`N² * size_of::<usize>()` bytes for transition indices alone. A 20,000-state
-carrier therefore needs 3.2 GB for that matrix, before summaries, the
-interning map, and allocator overhead. This cost is independent of whether a
-later quotient would merge most of those states.
+The generic `materialize_symbolic` helper retains a dense transition matrix
+over its summary states. A carrier with 20,000 states would require
+`20,000² * size_of::<usize>() = 3.2 GB` for transition indices alone. That is
+a source-level bound for a full 20,000-state materialization, not a measured
+allocation in the B10 runs.
 
-For a fixed stage-indexed signature, its application transition is already a
-function of the two operand signatures and the finite lower-stage algebra. A
-closure enumerator can therefore compute `combine(left, right)` on demand and
-retain only the signature set and its interning map; it need not retain a
-transition table over the reached signatures. If `P` is the pure-operand
-closure and `C` the seed-context closure, this visits at most
-`P(P+1)` ordered pure combinations (counting both orientations) and `2PC`
-context-extension combinations, while retaining `O((P+C) * B)` signature
-payload, where `B` is the encoded size of one signature. This removes the
-quadratic transition-table term, but leaves quadratic pure-closure time and
-does not bound `P`, `C`, or `B`; it is not a practical-memory guarantee by
-itself.
+The level-two probe already avoids that matrix: `probe_level2_pure_and_seed_context_closure`
+uses `combine_level2` on demand and retains canonical signatures in a vector,
+hash set, and work queue. The existing capped run stopped during pure-operand
+closure at 768 states, before processing any seed-context state. It retained
+832 successor entries; sampled RSS was about 282 MiB under a 6 GiB virtual
+address-space ceiling (not a peak measurement). This is a completed level-two
+implementation and bounded run, not a higher-level closure result.
 
-For the proposed implementation, preserve exactness by: (1) using the exact
-lower-stage transition function, with its inductive correctness proof; (2)
-interning the complete canonical signature, including the full successor set
-and root-spine data; (3) processing every pair when the later operand state is
-dequeued, in both orders; and (4) asserting each generated successor against
-the concrete one-step relation on small representatives. A bounded run must
-report `unknown` on any state or signature-byte cap. No streamed closure has
-been implemented or run yet, and no G₁₇ conclusion follows from this design.
+For a generalized fixed-stage signature with encoded size `B`, let `P` be the
+pure-operand closure and `C` the seed-context closure. On-demand saturation
+visits at most `P(P+1)` pure combinations and `2PC` context extensions, while
+retaining `O((P+C)B)` signature payload plus hash-index overhead. This avoids
+the quadratic transition table over the reached carrier, but leaves
+quadratic pure-closure time and does not bound `P`, `C`, or `B`. The existing
+level-two implementation is a prototype of this storage strategy; extending
+it to recursively indexed higher levels still needs implementation and proof.
+
+For that extension, preserve exactness by (1) using each lower-stage
+application transition with its inductive correctness proof, (2) interning
+the complete canonical signature, including successor set and root-spine
+data, (3) processing every newly exposed pair in both orders, and (4)
+checking generated successors against the concrete one-step relation on small
+representatives. Any bounded run must report `unknown` on a state or
+signature-byte cap. This design and the existing level-two probe give no
+G₁₇ classification.
