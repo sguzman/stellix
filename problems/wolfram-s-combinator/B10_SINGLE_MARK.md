@@ -849,3 +849,34 @@ The next quotient must preserve how pure siblings act on hole-bearing states.
 It must also account for reducts with duplicated holes, so a quotient proved
 only on pure terms is insufficient. Do not use this pure-only probe as evidence
 for B regularity or for any G₁₇ context classification.
+
+### Streamed finite-stage construction: memory bound
+
+The generic `materialize_symbolic` helper retains a dense transition matrix for
+every summary state. If closure reaches `N` signatures, this costs
+`N² * size_of::<usize>()` bytes for transition indices alone. A 20,000-state
+carrier therefore needs 3.2 GB for that matrix, before summaries, the
+interning map, and allocator overhead. This cost is independent of whether a
+later quotient would merge most of those states.
+
+For a fixed stage-indexed signature, its application transition is already a
+function of the two operand signatures and the finite lower-stage algebra. A
+closure enumerator can therefore compute `combine(left, right)` on demand and
+retain only the signature set and its interning map; it need not retain a
+transition table over the reached signatures. If `P` is the pure-operand
+closure and `C` the seed-context closure, this visits at most
+`P(P+1)` ordered pure combinations (counting both orientations) and `2PC`
+context-extension combinations, while retaining `O((P+C) * B)` signature
+payload, where `B` is the encoded size of one signature. This removes the
+quadratic transition-table term, but leaves quadratic pure-closure time and
+does not bound `P`, `C`, or `B`; it is not a practical-memory guarantee by
+itself.
+
+For the proposed implementation, preserve exactness by: (1) using the exact
+lower-stage transition function, with its inductive correctness proof; (2)
+interning the complete canonical signature, including the full successor set
+and root-spine data; (3) processing every pair when the later operand state is
+dequeued, in both orders; and (4) asserting each generated successor against
+the concrete one-step relation on small representatives. A bounded run must
+report `unknown` on any state or signature-byte cap. No streamed closure has
+been implemented or run yet, and no G₁₇ conclusion follows from this design.
