@@ -1323,6 +1323,36 @@
 - The next proof target is the eight-contraction contextual prelude that
   creates this level-`i` terminal triple, followed by the already proved
   `8*(i-1)` countdown on the resulting relay. Then factor the ordinary
-  history-producing residual and compose the full indexed transition. No
-  general positive-index transition or controllable counter return has yet
-  been proved.
+  history-producing residual and compose the full indexed transition. This
+  local next-step note is superseded by the following section; the control
+  return question remains open.
+
+## Positive-index B-power transition — 2026-12-08
+
+- Proved `archiveActive_indexed_terminal_prelude_lo_exact`: for every `i>0`,
+  active payload `B^(m+1) (archiveFrame i)`, and caller suffix, the first
+  eight contractions emit terminal relay entry `i` and leave the exact
+  level-`i-1` seed relay. Composed the existing countdown into
+  `archiveActive_indexed_terminal_suffix_lo_exact`, which emits the entire
+  terminal suffix in exactly `8*i` contractions.
+- Generalized the six-step queue-cell dispatcher to seed `tower (i+1) x`,
+  proved arbitrary-base indexed-cell decrement and countdown lemmas with
+  exact ordinary relay entries, and proved the seven-step indexed terminal
+  seed re-entry.
+- Composed these pieces in
+  `archiveActive_positive_BPower_indexed_transition_lo_exact`. For every
+  `i>0`, `n=m+1>=1`, it proves the exact transition
+  `archiveActive i (B^n (archiveFrame i)) ->
+  archiveActive i (B^(n+1) (archiveFrame i))`, with cost `8*(n+i)+10`,
+  history block `archiveIndexedBPowerHistoryBlock i n` of length
+  `3*n+3*i+4`, and arbitrary suffix preserved. The B06 audit reports
+  `[propext, Classical.choice, Quot.sound]` for the composed transition and
+  no forbidden axioms or errors.
+- Replayed the pinned offline indexed-history Rust screen: all 25 tested
+  `(i,n)` cases for 1..5 matched the exact endpoint, history list, cost, and
+  suffix. This is independent bounded corroboration of the new theorem.
+- This establishes an indexed increment orbit, not a controllable update:
+  no decrement or return from this B-power family to counter mode is proved.
+  Next test whether the new exact transitions can join the existing decrement
+  and branch macros into one repeatable state grammar; otherwise record the
+  precise state-boundary obstruction.

@@ -2715,6 +2715,22 @@ smallest transition. This narrows the open task to a contextual prelude and
 the ordinary residual; it does not yet establish the positive-index LO
 transition. See the constructive lane checkpoint and B06 dossier for details.
 
+### B06 follow-on — positive-index B-power transition — 2026-12-08
+
+The open residual was factored into an eight-step indexed terminal prelude,
+the existing `8*i` terminal countdown, an indexed-seed queue dispatcher, an
+arbitrary-base indexed cell countdown, and a seven-step indexed terminal
+re-entry. The Lean theorem
+`archiveActive_positive_BPower_indexed_transition_lo_exact` proves, for every
+positive index `i` and depth `n>=1`, the transition from
+`archiveActive i (B^n (archiveFrame i))` to the next depth with exact cost
+`8*(n+i)+10`, the full candidate history block of length `3*n+3*i+4`, and an
+arbitrary caller suffix preserved. Fresh pinned B06 verification exited 0;
+the theorem audits to `[propext, Classical.choice, Quot.sound]` without
+forbidden axioms. The Rust indexed-history replay passed all 25 cases for
+indices and depths 1..5. This closes the indexed increment recurrence, not a
+controllable update: decrement or return to counter mode remains unproved.
+
 ### B06 follow-on — indexed seed mismatch with queue dispatcher — 2026-12-08
 
 The exact positive-iterator exposure is now a reusable Lean lemma with an

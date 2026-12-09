@@ -432,8 +432,8 @@ def archiveIndexedBPowerTerminalEntry (i n k : Nat) : List Tpl :=
 
 /-- Recovered candidate history for an indexed active B-power increment.
 It consists of the usual B-depth relays followed by one terminal relay for
-each positive index layer. Rust checks currently match this list for indices
-and depths 1..5; the LO transition theorem remains open. -/
+each positive index layer. The positive-index exact LO transition theorem
+below proves this block is emitted for every positive index and B-depth. -/
 def archiveIndexedBPowerHistoryBlock (i n : Nat) : List Tpl :=
   let frame := archiveFrame i
   let current := bIter n frame
@@ -1034,6 +1034,130 @@ theorem archiveIndexedBPowerTerminalCountdown_lo_exact
         hrecords] using h
 
 #print axioms archiveIndexedBPowerTerminalCountdown_lo_exact
+
+/-- The positive active iterator creates the highest indexed terminal relay
+record in eight exact LO contractions. Its residual is the next lower relay,
+so the proved terminal countdown can consume levels `i-1` through one. -/
+theorem archiveActive_indexed_terminal_prelude_lo_exact
+    (i depth : Nat) (hi : 0 < i) (suffix : List Tpl) :
+    let frame := archiveFrame i
+    let predecessor := bIter depth frame
+    let current := bIter (depth + 1) frame
+    let seed := app (tower (i + 1)) current
+    let relay := app (app (tower (i - 1)) current) seed
+    LOStepsExact 8
+      (applyLOArguments (archiveActive i current) suffix)
+      (applyLOArguments relay
+        (archiveIndexedBPowerTerminalEntry i (depth + 1) i ++ suffix)) := by
+  dsimp
+  let frame := archiveFrame i
+  let predecessor := bIter depth frame
+  let current := bIter (depth + 1) frame
+  let seed := app (tower (i + 1)) current
+  let relay := app (app (tower (i - 1)) current) seed
+  let predecessorSeedRelay := app (app predecessor seed) relay
+  let generated := app (app (tower i) current) relay
+  let predecessorRelayGenerated := app (app predecessor relay) generated
+  have hsub : i - 1 + 1 = i := Nat.sub_add_cancel hi
+  have hActive := archiveTower_positive_iterator_suffix_lo_exact
+    (i - 1) current seed suffix
+  have hCurrent := bIter_positive_iterator_suffix_lo_exact
+    0 predecessor seed relay suffix
+  have hSeed := archiveTower_positive_iterator_suffix_lo_exact
+    i current relay (predecessorSeedRelay :: suffix)
+  have hRelay := bIter_positive_iterator_suffix_lo_exact
+    0 predecessor relay generated (predecessorSeedRelay :: suffix)
+  have hActive' :
+      LOStepsExact 2
+        (applyLOArguments (archiveActive i current) suffix)
+        (applyLOArguments (app (app current seed) relay) suffix) := by
+    simpa [archiveActive, hsub, frame, current, seed, relay,
+      applyLOArguments] using hActive
+  have hCurrent' :
+      LOStepsExact 2
+        (applyLOArguments (app (app current seed) relay) suffix)
+        (applyLOArguments (app (app seed relay) predecessorSeedRelay) suffix) := by
+    simpa [frame, current, predecessor, seed, relay, predecessorSeedRelay,
+      bIter, B,
+      Nat.add_assoc, applyLOArguments] using hCurrent
+  have hSeed' :
+      LOStepsExact 2
+        (applyLOArguments (app (app seed relay) predecessorSeedRelay) suffix)
+        (applyLOArguments
+          (app (app current relay) generated)
+          (predecessorSeedRelay :: suffix)) := by
+    simpa [seed, generated, applyLOArguments, List.cons_append] using hSeed
+  have hRelay' :
+      LOStepsExact 2
+        (applyLOArguments
+          (app (app current relay) generated)
+          (predecessorSeedRelay :: suffix))
+        (applyLOArguments relay
+          (generated :: predecessorRelayGenerated :: predecessorSeedRelay :: suffix)) := by
+    simpa [frame, current, predecessor, relay, generated,
+      predecessorRelayGenerated, bIter, B, Nat.add_assoc, applyLOArguments,
+      List.cons_append, List.append_assoc] using hRelay
+  have h := loStepsExact_trans hActive'
+    (loStepsExact_trans hCurrent' (loStepsExact_trans hSeed' hRelay'))
+  simpa [archiveIndexedBPowerTerminalEntry, frame, predecessor, current,
+    seed, relay, generated, predecessorSeedRelay, predecessorRelayGenerated,
+    bIter, B, Nat.add_assoc, List.append_assoc] using h
+
+#print axioms archiveActive_indexed_terminal_prelude_lo_exact
+
+/-- The indexed terminal suffix is emitted in exactly `8*i` contractions:
+first the active prelude emits level `i`, then the countdown emits levels
+`i-1` through one in front of it. -/
+theorem archiveActive_indexed_terminal_suffix_lo_exact
+    (i depth : Nat) (hi : 0 < i) (suffix : List Tpl) :
+    let frame := archiveFrame i
+    let current := bIter (depth + 1) frame
+    let seed := app (tower (i + 1)) current
+    LOStepsExact (8 * i)
+      (applyLOArguments (archiveActive i current) suffix)
+      (applyLOArguments (app (app (tower 0) current) seed)
+        (((List.range i).flatMap (fun k =>
+          archiveIndexedBPowerTerminalEntry i (depth + 1) (k + 1))) ++
+          suffix)) := by
+  dsimp
+  let frame := archiveFrame i
+  let current := bIter (depth + 1) frame
+  let seed := app (tower (i + 1)) current
+  let entry := archiveIndexedBPowerTerminalEntry i (depth + 1) i
+  let relay := app (app (tower (i - 1)) current) seed
+  have hPrelude := archiveActive_indexed_terminal_prelude_lo_exact
+    i depth hi suffix
+  have hCountdown := archiveIndexedBPowerTerminalCountdown_lo_exact
+    i depth (i - 1) (entry ++ suffix)
+  have hPrelude' :
+      LOStepsExact 8
+        (applyLOArguments (archiveActive i current) suffix)
+        (applyLOArguments relay (entry ++ suffix)) := by
+    simpa [frame, current, seed, relay, entry, applyLOArguments] using hPrelude
+  have hCountdown' :
+      LOStepsExact (8 * (i - 1))
+        (applyLOArguments relay (entry ++ suffix))
+        (applyLOArguments (app (app (tower 0) current) seed)
+          (((List.range (i - 1)).flatMap (fun k =>
+            archiveIndexedBPowerTerminalEntry i (depth + 1) (k + 1))) ++
+            entry ++ suffix)) := by
+    simpa [frame, current, seed, relay, applyLOArguments,
+      List.append_assoc] using hCountdown
+  have h := loStepsExact_trans hPrelude' hCountdown'
+  have hcost : 8 + 8 * (i - 1) = 8 * i := by omega
+  rw [hcost] at h
+  have hrecords :
+      (List.range i).flatMap (fun k =>
+        archiveIndexedBPowerTerminalEntry i (depth + 1) (k + 1)) =
+      (List.range (i - 1)).flatMap (fun k =>
+        archiveIndexedBPowerTerminalEntry i (depth + 1) (k + 1)) ++ entry := by
+    have hindex : i - 1 + 1 = i := Nat.sub_add_cancel hi
+    rw [← hindex, List.range_succ, List.flatMap_append]
+    simp [entry, hindex]
+  simpa [frame, current, seed, applyLOArguments, List.append_assoc,
+    hrecords] using h
+
+#print axioms archiveActive_indexed_terminal_suffix_lo_exact
 
 theorem terminalRuntimeCell_positive_expand_lo_exact (k : Nat) (x : Tpl)
     (suffix : List Tpl) :
@@ -1762,6 +1886,40 @@ theorem archiveQueue_cell_dispatch_prefix_lo_exact (q cell : Tpl)
 
 #print axioms archiveQueue_cell_dispatch_prefix_lo_exact
 
+/-- Indexed-seed form of the six-step queue-cell dispatcher. When its control
+argument is `T_(i+1) (B q)`, it emits `T_i (B q) cell` as the first indexed
+relay record and retains the arbitrary suffix. -/
+theorem archiveQueue_indexed_cell_dispatch_prefix_lo_exact
+    (q : Tpl) (i : Nat) (cell : Tpl) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower (i + 1)) x
+    let z := app (app (tower i) x) cell
+    let g := app (app x y) cell
+    LOStepsExact 6
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments (app (app cell z) (app (app q cell) z))
+        (g :: suffix)) := by
+  dsimp
+  let x := app B q
+  let y := app (tower (i + 1)) x
+  let z := app (app (tower i) x) cell
+  let g := app (app x y) cell
+  have h0 := s_continuation_push_suffix_lo_exact s x y (cell :: suffix)
+  have h1 := s_continuation_push_suffix_lo_exact y (app x y) cell suffix
+  have h2 := archiveTower_positive_iterator_suffix_lo_exact i x cell
+    (g :: suffix)
+  have h3 := s_continuation_push_suffix_lo_exact s q cell
+    (z :: g :: suffix)
+  have h4 := s_continuation_push_suffix_lo_exact cell (app q cell) z
+    (g :: suffix)
+  have h01 := loStepsExact_trans h0 h1
+  have h012 := loStepsExact_trans h01 h2
+  have h0123 := loStepsExact_trans h012 h3
+  have hfinal := loStepsExact_trans h0123 h4
+  simpa [applyLOArguments, x, y, z, g, B] using hfinal
+
+#print axioms archiveQueue_indexed_cell_dispatch_prefix_lo_exact
+
 /-- After the six-step generic dispatch, the S-rooted tower-pair cell exposes
 its `T_i a (T_1 a)` iterator call in one further strict-LO contraction.
 This fixes the exact start state for a positive-layer terminal macro; it is
@@ -2259,6 +2417,167 @@ theorem archiveQueue_base_cell_countdown_lo_exact (q base : Tpl) (n : Nat)
 
 #print axioms archiveQueue_base_cell_countdown_lo_exact
 
+/-- History emitted while a B-iterator cell descends with a positive indexed
+seed. Each layer contributes the exact indexed ordinary relay triple. -/
+def archiveQueueIndexedBaseCellEntry (i : Nat) (q x base : Tpl)
+    (j : Nat) : List Tpl :=
+  let y := app (tower (i + 1)) x
+  let a := app B x
+  let cell := app (app (bIter (j + 1) base) a) y
+  let z := app (app (tower i) x) cell
+  let w := app (app q cell) z
+  let v := app (app x y) cell
+  [z, w, v]
+
+def archiveQueueIndexedBaseCellHistory (i : Nat) (q x base : Tpl) :
+    Nat → List Tpl
+  | 0 => []
+  | k + 1 => archiveQueueIndexedBaseCellHistory i q x base k ++
+      archiveQueueIndexedBaseCellEntry i q x base k
+
+theorem archiveQueueIndexedBaseCellHistory_eq_flatMap
+    (i : Nat) (q x base : Tpl) (n : Nat) :
+    archiveQueueIndexedBaseCellHistory i q x base n =
+      (List.range n).flatMap (archiveQueueIndexedBaseCellEntry i q x base) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      simp [archiveQueueIndexedBaseCellHistory, ih, List.range_succ,
+        List.flatMap_append]
+
+#print axioms archiveQueueIndexedBaseCellHistory_eq_flatMap
+
+/-- One arbitrary-base countdown cell decrement with indexed records. Its
+eight contractions are the six-step tower-indexed dispatcher followed by the
+two-step B-iterator exposure. -/
+theorem archiveQueue_indexed_base_cell_decrement_lo_exact
+    (q base : Tpl) (i k : Nat) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower (i + 1)) x
+    let a := app B x
+    let oldCell := app (app (bIter (k + 1) base) a) y
+    let newCell := app (app (bIter k base) a) y
+    let z := app (app (tower i) x) oldCell
+    let w := app (app q oldCell) z
+    let v := app (app x y) oldCell
+    LOStepsExact 8
+      (applyLOArguments (app (app (app s s) x) y) (oldCell :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (newCell :: z :: w :: v :: suffix)) := by
+  dsimp
+  let x := app B q
+  let y := app (tower (i + 1)) x
+  let a := app B x
+  let oldCell := app (app (bIter (k + 1) base) a) y
+  let newCell := app (app (bIter k base) a) y
+  let z := app (app (tower i) x) oldCell
+  let w := app (app q oldCell) z
+  let v := app (app x y) oldCell
+  have hDispatch := archiveQueue_indexed_cell_dispatch_prefix_lo_exact
+    q i oldCell suffix
+  have hDecrement := bIter_positive_iterator_suffix_lo_exact k base a y
+    (z :: w :: v :: suffix)
+  simpa [x, y, a, oldCell, newCell, z, w, v, bIter, B,
+    applyLOArguments, List.append_assoc] using
+      loStepsExact_trans hDispatch hDecrement
+
+#print axioms archiveQueue_indexed_base_cell_decrement_lo_exact
+
+/-- Drain a nested B-cell to its base instance while retaining every ordinary
+indexed relay record and an arbitrary caller suffix. -/
+theorem archiveQueue_indexed_base_cell_countdown_lo_exact
+    (q base : Tpl) (i n : Nat) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower (i + 1)) x
+    let a := app B x
+    let initialCell := app (app (bIter (n + 1) base) a) y
+    let baseCell := app (app base a) y
+    LOStepsExact (8 * (n + 1))
+      (applyLOArguments (app (app (app s s) x) y)
+        (initialCell :: suffix))
+      (applyLOArguments (app (app (app s s) x) y)
+        (baseCell :: archiveQueueIndexedBaseCellHistory i q x base (n + 1) ++
+          suffix)) := by
+  induction n generalizing suffix with
+  | zero =>
+      simpa [B, bIter, archiveQueueIndexedBaseCellHistory,
+        archiveQueueIndexedBaseCellEntry,
+        applyLOArguments, List.append_assoc] using
+          archiveQueue_indexed_base_cell_decrement_lo_exact q base i 0 suffix
+  | succ n ih =>
+      let x := app B q
+      let y := app (tower (i + 1)) x
+      let a := app B x
+      let oldCell := app (app (bIter (n + 2) base) a) y
+      let z := app (app (tower i) x) oldCell
+      let w := app (app q oldCell) z
+      let v := app (app x y) oldCell
+      have hFirst := archiveQueue_indexed_base_cell_decrement_lo_exact
+        q base i (n + 1) suffix
+      have hRest := ih (z :: w :: v :: suffix)
+      have h := loStepsExact_trans hFirst hRest
+      have hCount : 8 + 8 * (n + 1) = 8 * (n + 2) := by omega
+      rw [hCount] at h
+      simpa [x, y, a, oldCell, z, w, v, B, bIter,
+        archiveQueueIndexedBaseCellHistory, archiveQueueIndexedBaseCellEntry,
+        applyLOArguments,
+        List.append_assoc] using h
+
+#print axioms archiveQueue_indexed_base_cell_countdown_lo_exact
+
+/-- The indexed queue terminal cell activates the next archive state in seven
+contractions. Its level-zero relay record and the countdown suffix are kept
+ahead of the caller's history. -/
+theorem archiveQueue_indexed_terminal_seed_lo_exact
+    (q : Tpl) (i : Nat) (suffix : List Tpl) :
+    let x := app B q
+    let y := app (tower (i + 1)) x
+    let a := app B x
+    let base := archiveFrame i
+    let cell := app (app base a) y
+    let z := app (app (tower i) x) cell
+    let qCell := app (app q cell) z
+    let g := app (app x y) cell
+    LOStepsExact 7
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+      (applyLOArguments (archiveActive i a)
+        (y :: z :: qCell :: g :: suffix)) := by
+  dsimp
+  let x := app B q
+  let y := app (tower (i + 1)) x
+  let a := app B x
+  let base := archiveFrame i
+  let cell := app (app base a) y
+  let z := app (app (tower i) x) cell
+  let qCell := app (app q cell) z
+  let g := app (app x y) cell
+  have hDispatch := archiveQueue_indexed_cell_dispatch_prefix_lo_exact
+    q i cell suffix
+  have hArgs :
+      3 ≤ (spineArgs (app (app (app s (tower i))
+        (tower (i + 1))) a)).length := by
+    simp [spineArgs]
+  have hRoot := loStep_lift_over_argument_suffix
+    (LOStep.root (tower i) (tower (i + 1)) a) hArgs
+    (y :: z :: qCell :: g :: suffix)
+  have hRootExact := LOStepsExact.next hRoot (LOStepsExact.refl _)
+  have hDispatch' :
+      LOStepsExact 6
+        (applyLOArguments (app (app (app s s) x) y) (cell :: suffix))
+        (applyLOArguments (app (app cell z) qCell) (g :: suffix)) := by
+    simpa [applyLOArguments, x, y, z, qCell, g] using hDispatch
+  have hRoot' :
+      LOStepsExact 1
+        (applyLOArguments (app (app cell z) qCell) (g :: suffix))
+        (applyLOArguments (archiveActive i a)
+          (y :: z :: qCell :: g :: suffix)) := by
+    simpa [archiveActive, archiveFrame, base, cell, y, a,
+      applyLOArguments, List.cons_append, List.append_assoc] using hRootExact
+  simpa [x, y, a, base, cell, z, qCell, g, applyLOArguments,
+    List.append_assoc] using loStepsExact_trans hDispatch' hRoot'
+
+#print axioms archiveQueue_indexed_terminal_seed_lo_exact
+
 /-- Canonical active cell expected by the queue-dispatch grammar for a
 control argument `q`. -/
 def archiveQueueCanonicalCell (q : Tpl) : Tpl :=
@@ -2443,6 +2762,52 @@ theorem archiveActive_zero_queue_dispatch_source_lo_exact (x : Tpl)
     loStepsExact_trans e1 (loStepsExact_trans e2 e3)
 
 #print axioms archiveActive_zero_queue_dispatch_source_lo_exact
+
+/-- The zero-tower dispatcher exposes any supplied seed `y`, not only
+`tower 1 x`. The canonical queued cell is emitted before every suffix item. -/
+theorem archiveTowerZero_queue_dispatch_seed_lo_exact
+    (x y : Tpl) (suffix : List Tpl) :
+    let cell := app (app x (app B x)) y
+    LOStepsExact 3
+      (applyLOArguments (app (app (tower 0) x) y) suffix)
+      (applyLOArguments (app (app (app s s) x) y) (cell :: suffix)) := by
+  dsimp only
+  let cell := app (app x (app B x)) y
+  have h1 : LOStep (app (app (tower 0) x) y)
+      (app (app (app B x) (app B x)) y) := by
+    change LOStep (app (app (tower 0) x) y)
+      (app (app (app B x) (app B x)) y)
+    apply LOStep.left y
+    · exact appended_term_not_root_redex (by simp [spineArgs, tower, A, B])
+    · change LOStep (app (app (app s B) B) x)
+        (app (app B x) (app B x))
+      exact LOStep.root B B x
+  have h1' := loStep_lift_over_argument_suffix h1
+    (by simp [spineArgs, tower, A, B]) suffix
+  have h2core : LOStep
+      (app (app (app B x) (app B x)) y)
+      (app (app (app s (app B x)) (app x (app B x))) y) := by
+    have hroot : LOStep
+        (app (app (app s s) x) (app B x))
+        (app (app s (app B x)) (app x (app B x))) :=
+      LOStep.root s x (app B x)
+    exact loStep_lift_over_argument_suffix hroot
+      (by simp [spineArgs, B]) [y]
+  have h2' := loStep_lift_over_argument_suffix h2core
+    (by simp [spineArgs, B]) suffix
+  have h3 : LOStep
+      (app (app (app s (app B x)) (app x (app B x))) y)
+      (app (app (app B x) y) cell) := by
+    simpa [cell] using LOStep.root (app B x) (app x (app B x)) y
+  have h3' := loStep_lift_over_argument_suffix h3
+    (by simp [spineArgs, B]) suffix
+  have e1 := LOStepsExact.next h1' (LOStepsExact.refl _)
+  have e2 := LOStepsExact.next h2' (LOStepsExact.refl _)
+  have e3 := LOStepsExact.next h3' (LOStepsExact.refl _)
+  simpa [tower, A, B, cell, applyLOArguments, List.cons_append] using
+    loStepsExact_trans e1 (loStepsExact_trans e2 e3)
+
+#print axioms archiveTowerZero_queue_dispatch_seed_lo_exact
 
 /-- Across `n` repeated cycles the most recently generated history is at the
 front of the retained suffix. -/
@@ -2687,6 +3052,107 @@ theorem archiveActive_zero_BPower_indexed_transition_lo_exact (m : Nat)
     List.append_assoc] using h
 
 #print axioms archiveActive_zero_BPower_indexed_transition_lo_exact
+
+/-- For positive active index, one B-depth increment emits the full indexed
+history block in exactly `8*(n+i)+10` contractions. The proof composes the
+terminal prelude/countdown, the indexed-seed queue drain, and its seven-step
+active re-entry. -/
+theorem archiveActive_positive_BPower_indexed_transition_lo_exact
+    (i m : Nat) (hi : 0 < i) (suffix : List Tpl) :
+    let frame := archiveFrame i
+    let payload := bIter (m + 1) frame
+    let nextPayload := bIter (m + 2) frame
+    LOStepsExact (8 * (m + 1) + 8 * i + 10)
+      (applyLOArguments (archiveActive i payload) suffix)
+      (applyLOArguments (archiveActive i nextPayload)
+        (archiveIndexedBPowerHistoryBlock i (m + 1) ++ suffix)) := by
+  dsimp
+  let frame := archiveFrame i
+  let q := bIter m frame
+  let x := bIter (m + 1) frame
+  let y := app (tower (i + 1)) x
+  let a := app B x
+  let initialCell := app (app x a) y
+  let baseCell := app (app frame a) y
+  let z := app (app (tower i) x) baseCell
+  let qCell := app (app q baseCell) z
+  let g := app (app x y) baseCell
+  let terminalHistory := (List.range i).flatMap (fun k =>
+    archiveIndexedBPowerTerminalEntry i (m + 1) (k + 1))
+  let drainHistory := archiveQueueIndexedBaseCellHistory i q x frame (m + 1)
+  have hTerminal := archiveActive_indexed_terminal_suffix_lo_exact
+    i m hi suffix
+  have hDispatch := archiveTowerZero_queue_dispatch_seed_lo_exact x y
+    (terminalHistory ++ suffix)
+  have hDrain := archiveQueue_indexed_base_cell_countdown_lo_exact
+    q frame i m (terminalHistory ++ suffix)
+  have hReturn := archiveQueue_indexed_terminal_seed_lo_exact q i
+    (drainHistory ++ terminalHistory ++ suffix)
+  have hTerminal' :
+      LOStepsExact (8 * i)
+        (applyLOArguments (archiveActive i x) suffix)
+        (applyLOArguments (app (app (tower 0) x) y)
+          (terminalHistory ++ suffix)) := by
+    simpa [frame, x, y, applyLOArguments, List.append_assoc] using hTerminal
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app (tower 0) x) y)
+          (terminalHistory ++ suffix))
+        (applyLOArguments (app (app (app s s) x) y)
+          (initialCell :: terminalHistory ++ suffix)) := by
+    simpa [x, y, a, initialCell, applyLOArguments, List.append_assoc] using
+      hDispatch
+  have hDrain' :
+      LOStepsExact (8 * (m + 1))
+        (applyLOArguments (app (app (app s s) x) y)
+          (initialCell :: terminalHistory ++ suffix))
+        (applyLOArguments (app (app (app s s) x) y)
+          (baseCell :: drainHistory ++ terminalHistory ++ suffix)) := by
+    simpa [frame, q, x, y, a, initialCell, baseCell, drainHistory,
+      bIter, B, applyLOArguments, List.append_assoc] using hDrain
+  have hReturn' :
+      LOStepsExact 7
+        (applyLOArguments (app (app (app s s) x) y)
+          (baseCell :: drainHistory ++ terminalHistory ++ suffix))
+        (applyLOArguments (archiveActive i a)
+          (y :: z :: qCell :: g :: drainHistory ++ terminalHistory ++ suffix)) := by
+    simpa [frame, q, x, y, a, baseCell, z, qCell, g,
+      drainHistory, bIter, B, archiveActive, applyLOArguments,
+      List.append_assoc] using hReturn
+  have h := loStepsExact_trans hTerminal'
+    (loStepsExact_trans hDispatch'
+      (loStepsExact_trans hDrain' hReturn'))
+  have hcost : 8 * i + (3 + (8 * (m + 1) + 7)) =
+      8 * (m + 1) + 8 * i + 10 := by omega
+  rw [hcost] at h
+  have hEntry0 :
+      archiveIndexedBPowerHistoryEntry i (m + 1) 0 = [z, qCell, g] := by
+    simp [archiveIndexedBPowerHistoryEntry, archiveFrame, frame, q, x, y,
+      a, baseCell, z, qCell, g, bIter, B, Nat.add_sub_cancel]
+  have hEntrySucc (j : Nat) :
+      archiveIndexedBPowerHistoryEntry i (m + 1) (j + 1) =
+        archiveQueueIndexedBaseCellEntry i q x frame j := by
+    simp [archiveIndexedBPowerHistoryEntry, archiveQueueIndexedBaseCellEntry,
+      archiveFrame, frame, q, x, y, a, bIter, B, Nat.add_sub_cancel]
+  have hEntries :
+      (List.range (m + 2)).flatMap
+          (archiveIndexedBPowerHistoryEntry i (m + 1)) =
+        [z, qCell, g] ++ drainHistory := by
+    have hsize : m + 2 = (m + 1) + 1 := by omega
+    rw [hsize, List.range_succ_eq_map, List.flatMap_cons,
+      List.flatMap_map]
+    simp only [List.flatMap_singleton, List.flatMap_append, hEntry0]
+    simp_rw [hEntrySucc]
+    simp [drainHistory, archiveQueueIndexedBaseCellHistory_eq_flatMap]
+  have hBlock : archiveIndexedBPowerHistoryBlock i (m + 1) =
+      y :: z :: qCell :: g :: drainHistory ++ terminalHistory := by
+    simp [archiveIndexedBPowerHistoryBlock, frame, x, y, terminalHistory,
+      List.append_assoc, hEntries]
+  rw [← hBlock] at h
+  simpa [frame, q, x, y, a, bIter, B, applyLOArguments,
+    List.append_assoc] using h
+
+#print axioms archiveActive_positive_BPower_indexed_transition_lo_exact
 
 /-- Repeat the B-depth-incrementing native cycle any finite number of times.
 The control reaches `B^(m+n) (S T_i T_1)` and the complete retained history

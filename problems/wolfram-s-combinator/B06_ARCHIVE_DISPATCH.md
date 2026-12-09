@@ -2638,3 +2638,24 @@ persists at offsets 31 and 39. This is a candidate eight-step contextual
 prelude plus the existing terminal countdown, not yet a Lean theorem. The
 remaining ordinary residual must still be factored before asserting the full
 `8*(d+i)+10` transition.
+
+Positive-index transition proof (2026-12-08)
+--------------------------------------------
+
+The contextual prelude has now been proved. For every positive index `i`, it
+emits terminal level `i` in eight contractions, leaves the `T_(i-1)` relay,
+and composes with the terminal countdown for a complete `8*i` terminal
+suffix. The indexed dispatcher, arbitrary-base indexed cell countdown, and
+seven-step terminal seed return then emit all ordinary records and reach the
+next active B-depth. The theorem
+`archiveActive_positive_BPower_indexed_transition_lo_exact` proves the full
+transition for every `n>=1`, with exact cost `8*(n+i)+10`, history block
+length `3*n+3*i+4`, and preservation of arbitrary caller suffixes. Its B06
+axiom audit is `[propext, Classical.choice, Quot.sound]` with no forbidden
+axioms or errors.
+
+The offline Rust indexed-history screen was rerun and passed all 25 cases for
+indices and depths 1..5, matching endpoint, exact history terms, cost, and
+suffix. The increment is now formally closed for this family. It still has no
+proved decrement or return to counter mode, so this result is not a
+controllable register or a machine update.
