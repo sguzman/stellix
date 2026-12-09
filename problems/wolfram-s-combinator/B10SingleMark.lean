@@ -1181,6 +1181,31 @@ theorem b10_g_accept_steps {a b : Template} (h : SymbolicSteps a b) :
   | refl _ => exact id
   | next hs ht ih => exact ih ∘ b10_g_accept_step hs
 
+theorem b10_g_predecessor_step_iff {t u : Template}
+    (hstep : SymbolicStep t u) :
+    b10GPredecessor t ↔ b10GPredecessor u := by
+  constructor
+  · rintro ⟨v, htv, hv⟩
+    obtain ⟨w, huw, hvw⟩ := symbolic_steps_confluent
+      (SymbolicSteps.next hstep (SymbolicSteps.refl u)) htv
+    exact ⟨w, huw, b10_g_accept_steps hvw hv⟩
+  · rintro ⟨v, huv, hv⟩
+    exact ⟨v, SymbolicSteps.next hstep huv, hv⟩
+
+theorem b10_g_predecessor_steps_iff {t u : Template}
+    (hsteps : SymbolicSteps t u) :
+    b10GPredecessor t ↔ b10GPredecessor u := by
+  induction hsteps with
+  | refl _ => exact Iff.rfl
+  | next hstep hrest ih =>
+      exact (b10_g_predecessor_step_iff hstep).trans ih
+
+theorem b10_f3_ancestors_not_predecessor {t : Template}
+    (hsteps : SymbolicSteps t f3Seed) : ¬ b10GPredecessor t := by
+  intro ht
+  exact b10_f3_seed_not_predecessor
+    ((b10_g_predecessor_steps_iff hsteps).mp ht)
+
 def b10GProtectionCertificate : SymbolicSafetyCertificate (Fin 26) where
   s0 := 0
   h0 := 1
@@ -1434,7 +1459,10 @@ theorem b10_single_mark_product_recognizes_predecessor
 #print axioms b10_same_shape_step
 #print axioms b10_same_shape_steps
 #print axioms b10_g_predecessor_same_shape
+#print axioms b10_g_predecessor_step_iff
+#print axioms b10_g_predecessor_steps_iff
 #print axioms b10_f3_seed_one_hole
 #print axioms b10_f3_seed_not_predecessor
+#print axioms b10_f3_ancestors_not_predecessor
 
 end Lemora.PureS

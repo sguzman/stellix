@@ -632,3 +632,36 @@ supports a positive or negative G₁₈ result. The unbounded experimental code
 was discarded. Do not rerun these broad screens; next seek an algebraic or
 structural summary with an explicit low memory bound before attempting more
 candidate checks.
+
+## Rewrite invariance of the G-predecessor set — 2026-12-09 UTC
+
+The B10 Lean module now proves `b10_g_predecessor_step_iff`: membership in
+`Pre*(G)` is invariant across any single symbolic rewrite. Forward invariance
+uses confluence to join a path from the source to G with the given rewrite,
+then uses forward closure of G. Reverse invariance appends the rewrite to the
+predecessor path. Induction lifts the equivalence to `SymbolicSteps`.
+Consequently, every term that reduces to `f3Seed` is outside `Pre*(G)`, since
+the seed itself is already proved outside it. This is an exact ancestor-cone
+exclusion, not a classification of all one-hole terms and not a regularity
+result.
+
+The exact Lean check completed offline with one thread and `-M 8192` (8 GiB
+Lean memory cap), under the shared `.stellix-lean.lock`. An observed process
+sample was about 6.3 GiB RSS; this is not a measured peak. The `.olean` was
+written, and the full axiom log contains no `sorryAx`, `Lean.ofReduceBool`,
+`trustCompiler`, or sorry declaration. The two new iff lemmas and the ancestor
+exclusion inherit the existing context-closure table's `native_decide`
+reflection axioms, as do the existing G-acceptance proofs; they add no new
+finite table or trust mechanism. The module emitted one existing-style unused
+`Prod.fst` simp-argument warning at line 387.
+
+Replay from this worktree (serialized by the shared lock):
+
+```sh
+flock /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock \
+  nix develop --offline .#search -c bash -lc 'root=/home/sguzman/Code/Math/wolfram-s/stellix-negative; dossier="$root/problems/wolfram-s-combinator"; out="$root/.stellix/lean"; fc="$root/.workspace/formal-conjectures"; export ELAN_HOME="$root/.workspace/elan"; export LEAN_PATH="$out:$(cd "$fc" && lake env printenv LEAN_PATH)"; toolchain=$(cat "$fc/lean-toolchain"); elan run "$toolchain" lean -M 8192 -j 1 --root="$dossier" -o "$out/B10SingleMark.olean" "$dossier/B10SingleMark.lean" 2>&1 | tee "$out/B10SingleMark.log"; test -f "$out/B10SingleMark.olean"; if rg -n "sorryAx|Lean.ofReduceBool|trustCompiler|declaration uses .sorry." "$out/B10SingleMark.log"; then exit 1; fi'
+```
+
+Next seek a bounded-memory structural characterization of the G₁₇ context
+predecessors or a context-separation argument; do not repeat the broad G₁₈
+screens above.
