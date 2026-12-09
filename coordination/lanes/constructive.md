@@ -1435,3 +1435,17 @@
   first-zero handoff for the smallest case, then generalize over target and
   the suffix after the last zero. This is a counter-to-growth handoff, not a
   return operation or independent register update.
+
+## First-zero history suffix check — 2026-12-09
+
+- Strengthened `--archive-target-indexed-history-screen-only` at the smallest
+  first-zero case (`outer_level=0`, target 0, stack `[0]`): the first active
+  depth-one B-power state must retain the entire history suffix from the
+  first-zero re-entry and prepend exactly six entries. The focused offline
+  Rust run passed; it printed all six entries, and the indexed screen remained
+  25/25. The six-entry assertion is concrete trace evidence, not yet a Lean
+  theorem for the 15-step corridor.
+- The local diff is scoped to this Rust assertion and checkpoint. Continue
+  from the first five contractions (positive iterator suffix, then zero-queue
+  dispatch) and factor the remaining ten contractions into exact
+  suffix-preserving Lean lemmas before generalizing.

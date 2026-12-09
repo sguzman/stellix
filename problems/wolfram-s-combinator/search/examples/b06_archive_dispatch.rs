@@ -6511,6 +6511,10 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 assert_eq!(index, outer_level + 1);
                 assert_eq!(payload, seed);
                 assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                let entry_args = spine_arguments(&state);
+                let entry_arity = spine_arguments(&archive_active(index, payload.clone())).len();
+                let entry_history = entry_args[entry_arity..entry_args.len() - suffix.len()]
+                    .iter().map(|term| (*term).clone()).collect::<Vec<_>>();
 
                 let mut found = false;
                 let mut first_target_seen = false;
@@ -7082,6 +7086,22 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     tower_stack_transitions += 1;
                                 } else {
                                     assert_eq!(depth, 1, "first target-active state is B applied to rest stack");
+                                    if outer_level == 0 && target == 0 && levels.as_slice() == [0] {
+                                        assert!(current_history.ends_with(entry_history.as_slice()),
+                                            "first target-active B state retains the full zero-stack entry history");
+                                        let delta = current_history.len() - entry_history.len();
+                                        assert_eq!(delta, 6,
+                                            "the concrete first-zero-to-B handoff prepends six history entries");
+                                        let handoff_labels = [
+                                            ("frame", &frame),
+                                            ("target_payload", &target_payload),
+                                            ("rest_stack", &rest_stack),
+                                        ];
+                                        for (entry, term) in current_history[..delta].iter().enumerate() {
+                                            println!("archive_counter_stack_selector_follow_on_first_zero_history\tentry={entry}\tterm={}",
+                                                pretty_labeled(term, &handoff_labels, 48));
+                                        }
+                                    }
                                 }
                                 previous_tower_hit = Some((depth, offset, current_history));
                                 if outer_level == 0 && target == 0 && levels.as_slice() == [0] {
