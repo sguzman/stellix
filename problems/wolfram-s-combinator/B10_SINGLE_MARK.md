@@ -675,3 +675,26 @@ flock /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock \
 Next seek a bounded-memory structural characterization of the G₁₇ context
 predecessors or a context-separation argument; do not repeat the broad G₁₈
 screens above.
+
+### Structural summary audit for the G₁₇ bottleneck — 2026-12-09 UTC
+
+Source inspection of `search/examples/b10_f3_context_step_frontier.rs`
+identifies the gap between the completed one-step summary and the unresolved
+G₁₇ context check. Its `Summary` stores the current G₂ state, a bounded
+root-S-spine descriptor, and a bitset of G₂ states reached by one contraction.
+`combine` composes the bitset exactly across either child and adds a root
+contraction when the left spine is saturated. This is sufficient to decide
+whether a term or one immediate reduct lies in G₂, hence the next predecessor
+stage from G₂. It discards the structural summaries of the reduct terms, so
+those successor states cannot be recursively reused to decide depth 15.
+The current G₁₇ context check instead enumerates exact term reducts.
+
+The next compositional candidate is a finite summary that retains, for each
+one-step reduct, its own G₂ state, root-spine descriptor, and one-step target
+set; its composition must account for root contraction as well as lifted
+child contractions. No finite closure or memory bound for that enriched
+summary has yet been established, so it is a research hypothesis, not a
+replacement verifier. Any implementation must prove direct-successor
+equality on representatives and report `unknown` if its summary cap is
+reached. Do not launch the existing G₁₇/G₁₈ breadth-first fallback while this
+closure question is open.
