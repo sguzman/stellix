@@ -2718,6 +2718,19 @@ found no counter bridge within the 512-step horizon. Continue by deriving a
 conversion path or a genuinely shared update encoding; bounded misses are
 not a global obstruction.
 
+First-zero selector-to-growth handoff trace (2026-12-09): extended the
+focused Rust diagnostic to print offsets 1..41 and a full state snapshot at
+offset 15. The offline indexed-history mode exited 0 with 25/25 cases. In
+the smallest case, the exact first-zero re-entry state
+`archiveActive 1 (archiveTowerStack [0] (archiveFrame 1))` reaches the
+depth-one target-active B-power state in 15 strict-LO steps, all on the left
+spine, then reaches depth two by offset 41. This gives a concrete candidate
+handoff into the proved increment orbit, but its 15-step history-preserving
+Lean theorem is open. The hybrid history matches the subsequent depth-one-to-two
+increment; the standalone indexed block still has an eighth-entry mismatch. Next formalize the smallest
+handoff and then generalize over target and the post-zero stack tail. This is
+not yet a counter return/update proof.
+
 Positive stack-tail increment refinement (2026-12-08):
 `archiveActive_positive_BPower_stack_transition_lo_exact` generalizes the
 positive-index B-depth increment across a preserved tower-stack tail and

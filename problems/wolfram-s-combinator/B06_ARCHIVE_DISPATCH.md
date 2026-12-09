@@ -2708,3 +2708,22 @@ consecutive B-stack transitions, with exact cost gap
 resource caps passed. It recorded zero counter-bridge hits through the
 512-step horizon. Next search for an exact conversion/handoff macro; the
 bounded misses are not a no-return proof.
+
+First-zero handoff corridor refinement (2026-12-09)
+---------------------------------------------------
+
+Expanded the focused Rust trace to show offsets 1..41 and the complete
+first-target state at offset 15 in the smallest first-zero case. The offline
+`--archive-target-indexed-history-screen-only` replay exited 0 and retained
+all 25 indexed-history assertions. From the raw re-entry state
+`archiveActive 1 (archiveTowerStack [0] (archiveFrame 1))`, 15 strict-LO
+steps reach the target-active depth-one B-power state; every redex address is
+on the left spine. The run proceeds to depth two at offset 41, where the
+existing exact indexed increment theorem applies at the endpoint pattern.
+
+This identifies a concrete selector-to-growth handoff, but no Lean theorem
+yet proves the 15-step segment or its history. Its hybrid history candidate
+matches the subsequent depth-one-to-two increment, while the standalone
+indexed-history schema first differs at entry eight. The next proof target is the exact smallest-case
+handoff, then a generalization over the final positive stack tail. It still
+does not establish a return to counter mode.

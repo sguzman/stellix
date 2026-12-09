@@ -1411,3 +1411,27 @@
   counter or shared update grammar, or prove a stronger invariant that rules
   out the candidate handoffs. Do not treat endpoint arity mismatch or bounded
   horizon misses as a global no-return theorem.
+
+## First-zero handoff trace refinement — 2026-12-09
+
+- Extended the existing focused Rust trace to print the entire first
+  zero-stack follow-on corridor (offsets 1..41) and state snapshots at offset
+  15. Pinned offline command
+  `nix develop --offline .#search -c cargo run --release --locked
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-target-indexed-history-screen-only`
+  exited 0; the existing indexed-history assertions remained 25/25.
+- For the smallest case, after the proved first-zero re-entry to
+  `archiveActive 1 (archiveTowerStack [0] (archiveFrame 1))`, the next 15
+  strict-LO contractions reach the target-active depth-one B-power state.
+  All 15 redex addresses are on the left spine. The same run then continues
+  through offsets 16..41 to depth two, composing with the now-proved indexed
+  B-power increment at the endpoint level in this concrete case.
+- This isolates a concrete re-entry-to-growth handoff candidate, but the
+  15-step segment is only Rust evidence and its full parameterized Lean
+  history theorem is still missing. For the subsequent depth-one-to-two
+  increment, the bounded hybrid history candidate matches; the standalone
+  indexed-history block still differs at its eighth entry. Next prove the 15-step
+  first-zero handoff for the smallest case, then generalize over target and
+  the suffix after the last zero. This is a counter-to-growth handoff, not a
+  return operation or independent register update.
