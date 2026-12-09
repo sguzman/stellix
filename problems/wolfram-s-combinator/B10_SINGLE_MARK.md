@@ -642,23 +642,23 @@ any single symbolic rewrite. Forward invariance uses confluence to join a
 path from the source to the target predicate with the given rewrite, then
 uses forward closure. Reverse invariance appends the rewrite to the
 predecessor path. Its axiom report is `[propext, Classical.choice,
-Quot.sound]`. The B10 instance `b10_g_predecessor_step_iff` specializes this
-principle to G; induction lifts the equivalence to `SymbolicSteps`.
-Consequently, every term that reduces to `f3Seed` is outside `Pre*(G)`, since
-the seed itself is already proved outside it. This is an exact ancestor-cone
-exclusion, not a classification of all one-hole terms and not a regularity
-result.
-
-The follow-up theorem `b10_f3_joinable_not_predecessor` strengthens the
-ancestor result: if `t` and `f3Seed` have any common reduct, then `t` is
-outside `Pre*(G)`. Thus the entire rewrite-joinability class of the exact seed
-is excluded, not only its direct ancestor cone. Its axiom report inherits the
-same G context-closure table reflection axioms as the B10 predecessor lemma.
+Quot.sound]`. Generic finite-path and common-reduct equivalences are proved as
+`symbolic_predecessor_steps_iff_of_forward_closed` and
+`symbolic_predecessor_joinable_iff_of_forward_closed`, with the same axiom
+report. The B10 instance `b10_g_predecessor_step_iff` specializes the step
+principle to G. Specializing the generic common-reduct equivalence gives
+`b10_f3_joinable_not_predecessor`: if `t` and `f3Seed` have any common reduct,
+then `t` is outside `Pre*(G)`. This excludes the seed's entire
+rewrite-joinability class, not just its direct ancestor cone. Its axiom report
+inherits the same G context-closure table reflection axioms as the B10
+predecessor lemma. It is not a classification of all one-hole terms or a
+regularity result.
 
 The exact Lean check completed offline with one thread and `-M 8192` (8 GiB
-Lean memory cap), under the shared `.stellix-lean.lock`. An observed process
-sample was about 6.3 GiB RSS; this is not a measured peak. The `.olean` was
-written, and the full axiom log contains no `sorryAx`, `Lean.ofReduceBool`,
+Lean memory cap), under the shared `.stellix-lean.lock`. A prior process sample
+was about 6.3 GiB RSS, not a measured peak; RSS was not sampled during the
+latest generic-path check. The `.olean` was written, and the full axiom log
+contains no `sorryAx`, `Lean.ofReduceBool`,
 `trustCompiler`, or sorry declaration. The two new iff lemmas and the ancestor
 exclusion inherit the existing context-closure table's `native_decide`
 reflection axioms, as do the existing G-acceptance proofs; they add no new

@@ -1194,6 +1194,24 @@ theorem symbolic_predecessor_step_iff_of_forward_closed
   · rintro ⟨v, huv, hv⟩
     exact ⟨v, SymbolicSteps.next hstep huv, hv⟩
 
+theorem symbolic_predecessor_steps_iff_of_forward_closed
+    {P : Template → Prop} {t u : Template}
+    (hforward : ∀ {a b}, SymbolicSteps a b → P a → P b)
+    (hsteps : SymbolicSteps t u) :
+    (∃ v, SymbolicSteps t v ∧ P v) ↔ (∃ v, SymbolicSteps u v ∧ P v) := by
+  induction hsteps with
+  | refl _ => exact Iff.rfl
+  | next hstep hrest ih =>
+      exact (symbolic_predecessor_step_iff_of_forward_closed hforward hstep).trans ih
+
+theorem symbolic_predecessor_joinable_iff_of_forward_closed
+    {P : Template → Prop} {t u v : Template}
+    (hforward : ∀ {a b}, SymbolicSteps a b → P a → P b)
+    (htv : SymbolicSteps t v) (huv : SymbolicSteps u v) :
+    (∃ w, SymbolicSteps t w ∧ P w) ↔ (∃ w, SymbolicSteps u w ∧ P w) := by
+  exact (symbolic_predecessor_steps_iff_of_forward_closed hforward htv).trans
+    (symbolic_predecessor_steps_iff_of_forward_closed hforward huv).symm
+
 theorem b10_g_predecessor_step_iff {t u : Template}
     (hstep : SymbolicStep t u) :
     b10GPredecessor t ↔ b10GPredecessor u := by
@@ -1203,18 +1221,15 @@ theorem b10_g_predecessor_step_iff {t u : Template}
 theorem b10_g_predecessor_steps_iff {t u : Template}
     (hsteps : SymbolicSteps t u) :
     b10GPredecessor t ↔ b10GPredecessor u := by
-  induction hsteps with
-  | refl _ => exact Iff.rfl
-  | next hstep hrest ih =>
-      exact (b10_g_predecessor_step_iff hstep).trans ih
+  exact symbolic_predecessor_steps_iff_of_forward_closed b10_g_accept_steps hsteps
 
 theorem b10_f3_joinable_not_predecessor {t v : Template}
     (htv : SymbolicSteps t v) (hseedv : SymbolicSteps f3Seed v) :
     ¬ b10GPredecessor t := by
   intro ht
   exact b10_f3_seed_not_predecessor
-    ((b10_g_predecessor_steps_iff hseedv).mpr
-      ((b10_g_predecessor_steps_iff htv).mp ht))
+    ((symbolic_predecessor_joinable_iff_of_forward_closed
+      b10_g_accept_steps htv hseedv).mp ht)
 
 theorem b10_f3_ancestors_not_predecessor {t : Template}
     (hsteps : SymbolicSteps t f3Seed) : ¬ b10GPredecessor t := by
@@ -1474,6 +1489,8 @@ theorem b10_single_mark_product_recognizes_predecessor
 #print axioms b10_same_shape_steps
 #print axioms b10_g_predecessor_same_shape
 #print axioms symbolic_predecessor_step_iff_of_forward_closed
+#print axioms symbolic_predecessor_steps_iff_of_forward_closed
+#print axioms symbolic_predecessor_joinable_iff_of_forward_closed
 #print axioms b10_g_predecessor_step_iff
 #print axioms b10_g_predecessor_steps_iff
 #print axioms b10_f3_seed_one_hole
