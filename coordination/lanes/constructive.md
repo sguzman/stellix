@@ -1275,3 +1275,24 @@
   instantiations and found no exact state match; all 25 indexed endpoint and
   history cases still passed. This excludes only those direct substitutions.
   Next derive the terminal prelude from the actual indexed-seed residual.
+- Added `archiveTerminalSeedCell_positive_expand_lo_exact`: for arbitrary
+  seed `s`, the cell `tower (k+1) (B x) s` reaches
+  `s (tower k (B x) s) (x s (tower k (B x) s))` in exactly four LO steps,
+  preserving any suffix. Fresh targeted Lean verification passed; the theorem
+  audits to `[propext, Quot.sound]`. This generalizes the inner terminal-cell
+  expansion but is not yet composed with the indexed transition.
+- Composed that result into
+  `archiveIndexedBPowerTerminalEntry_layer_lo_exact`: each positive terminal
+  level emits the exact three-term indexed terminal entry in eight LO steps.
+  `archiveIndexedBPowerTerminalCountdown_lo_exact` composes levels `i..1` in
+  `8*i` steps and proves the complete terminal suffix of the candidate block
+  in LO order. Both audit to `[propext, Classical.choice, Quot.sound]`; the
+  fresh targeted Lean check passed with no errors or forbidden axioms.
+- Searched the whole `i=d=1` corridor for the layer source as a subterm,
+  trying 1,200 exact candidates over levels 1..4 and frame/current/next with
+  indexed-seed, current, next, or `tower 2 a` seeds. The only match was at
+  offset 41, where it is the next active endpoint itself. Thus the new
+  countdown is a verified exact submacro for the candidate records, but the
+  current 26-step transition does not expose it directly under this bounded
+  parameter grammar. Next derive the contextual prelude that creates those
+  records in the actual transition.

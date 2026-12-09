@@ -2590,3 +2590,34 @@ in 15 cases. Fourteen reached the step cap; target 3 with `[0,3]` reached the
 leaf guard at step 1,958 (250,008 leaves). Every branch retained the marker.
 These are bounded misses, not no-return results; continue with alternate
 intermediate-state grammars or a better-motivated controller hypothesis.
+
+Indexed terminal-relay countdown
+----------------------------------
+
+The positive-index B-power history has a distinct terminal suffix. The Lean
+lemma `archiveTerminalSeedCell_positive_expand_lo_exact` gives a four-step
+expansion for an arbitrary seed. Composing it with the indexed positive
+iterator and one B-iterator exposure proves
+`archiveIndexedBPowerTerminalEntry_layer_lo_exact`: for active index `i`,
+B-depth `d+1`, terminal level `k>0`, and any caller suffix, the term
+`T_k current (T_(i+1) current)` reaches the `T_(k-1)` relay in exactly eight
+strict-LO steps and emits the exact three terms in
+`archiveIndexedBPowerTerminalEntry i (d+1) k`.
+
+The countdown theorem
+`archiveIndexedBPowerTerminalCountdown_lo_exact` composes terminal levels
+`i,...,1` in `8*i` contractions and proves the candidate terminal block's
+exact order. Both theorems audit to `[propext, Classical.choice, Quot.sound]`.
+Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed with
+no errors or forbidden axioms.
+
+The pinned Rust command
+`nix develop --offline .#search -c cargo run --release --locked --manifest-path
+problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch
+-- --archive-target-indexed-history-screen-only` still passes all 25 indexed
+endpoint/history/cost/suffix cases. Its residual diagnostic checked 1,200
+subterm candidates in the smallest 26-step transition. The only match for
+the terminal-cell source was the next active endpoint at offset 41, not an
+interior state. Thus the terminal countdown is an exact proved submacro for
+the candidate history schema, but a contextual prelude connecting it to the
+active transition remains open.

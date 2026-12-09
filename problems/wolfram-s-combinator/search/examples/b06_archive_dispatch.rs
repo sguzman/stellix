@@ -6517,6 +6517,10 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 let mut previous_tower_hit: Option<(usize, usize, Vec<Expr>)> = None;
                 let mut terminal_macro_state_checks = 0usize;
                 let mut terminal_macro_state_matches = 0usize;
+                let mut indexed_terminal_cell_checks = 0usize;
+                let mut indexed_terminal_cell_matches = 0usize;
+                let mut indexed_terminal_cell_subterm_checks = 0usize;
+                let mut indexed_terminal_cell_subterm_matches = 0usize;
                 for offset in 1..=512 {
                     let (next_state, redex_address) = lo_step_with_address(&state)
                         .expect("zero-sentinel follow-on remains reducible");
@@ -6581,8 +6585,57 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     }
                                 }
                             }
+                            let active_candidates = [
+                                ("frame", frame.clone()),
+                                ("current", local_current.clone()),
+                                ("next", local_next.clone()),
+                            ];
+                            for (a_name, a_term) in &active_candidates {
+                                let seed_candidates = [
+                                    ("indexed_seed", local_seed.clone()),
+                                    ("current", local_current.clone()),
+                                    ("next", local_next.clone()),
+                                    ("tower2_a", apply(tower(2), [a_term.clone()])),
+                                ];
+                                for (seed_name, seed_term) in &seed_candidates {
+                                    for level in 1..=4 {
+                                        indexed_terminal_cell_checks += 1;
+                                        let cell = apply(
+                                            tower(level),
+                                            [a_term.clone(), seed_term.clone()],
+                                        );
+                                        indexed_terminal_cell_subterm_checks += 1;
+                                        let mut paths = Vec::new();
+                                        collect_subterm_paths(
+                                            &next_state,
+                                            &cell,
+                                            "",
+                                            &mut paths,
+                                        );
+                                        for path in paths {
+                                            indexed_terminal_cell_subterm_matches += 1;
+                                            println!("archive_counter_stack_selector_follow_on_indexed_cell_subterm_match\toffset={offset}\tlevel={level}\ta={a_name}\tseed={seed_name}\tpath={path}");
+                                        }
+                                        let cell_args = spine_arguments(&cell);
+                                        if state_args.len() >= cell_args.len()
+                                            && state_args[..cell_args.len()] == cell_args
+                                        {
+                                            let suffix = state_args[cell_args.len()..]
+                                                .iter()
+                                                .map(|term| (*term).clone())
+                                                .collect::<Vec<_>>();
+                                            if apply(cell, suffix) == next_state {
+                                                indexed_terminal_cell_matches += 1;
+                                                println!("archive_counter_stack_selector_follow_on_indexed_cell_match\toffset={offset}\tlevel={level}\ta={a_name}\tseed={seed_name}");
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             if offset == 41 {
                                 println!("archive_counter_stack_selector_follow_on_terminal_state_screen\tchecks={terminal_macro_state_checks}\tmatches={terminal_macro_state_matches}");
+                                println!("archive_counter_stack_selector_follow_on_indexed_cell_screen\tchecks={indexed_terminal_cell_checks}\tmatches={indexed_terminal_cell_matches}");
+                                println!("archive_counter_stack_selector_follow_on_indexed_cell_subterm_screen\tchecks={indexed_terminal_cell_subterm_checks}\tmatches={indexed_terminal_cell_subterm_matches}");
                             }
                         }
                     }

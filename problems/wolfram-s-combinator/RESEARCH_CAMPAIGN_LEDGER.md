@@ -2739,6 +2739,32 @@ reparameterized terminal macro or a composed prelude. Next derive the state
 and exact three-record production from the concrete residual rather than
 extending this parameter screen.
 
+Added `archiveTerminalSeedCell_positive_expand_lo_exact`, which generalizes
+the inner four-contraction terminal-cell expansion to an arbitrary seed `s`:
+`tower (k+1) (B x) s` reaches
+`s (tower k (B x) s) (x s (tower k (B x) s))` with any caller suffix intact.
+Fresh targeted Lean verification exited 0; the theorem audits
+`[propext, Quot.sound]`, with no forbidden axioms or errors. This supplies a
+seed-parametric subpath for deriving the indexed terminal records, but does
+not yet connect it to the active-state transition.
+
+Composed the generic expansion into
+`archiveIndexedBPowerTerminalEntry_layer_lo_exact`: one positive terminal
+level emits exactly `archiveIndexedBPowerTerminalEntry` in eight LO steps.
+`archiveIndexedBPowerTerminalCountdown_lo_exact` proves the complete
+terminal-entry suffix for levels `i..1`, in exact LO order and cost `8*i`.
+Fresh targeted Lean verification passed; both declarations audit to
+`[propext, Classical.choice, Quot.sound]` with no forbidden axioms or errors.
+
+Expanded the Rust diagnostic to search all subterms in the 25 local states
+for the expected terminal-cell source. It checked 1,200 exact combinations
+of levels 1..4, candidate current values (frame/current/next), and seeds
+(indexed seed/current/next/`tower 2 a`). The only match was at offset 41,
+where it is the next active endpoint itself. Thus the Lean countdown is a
+proved macro matching the candidate history schema, but it does not compose
+directly as a subterm in the tested transition corridor. Next derive the
+contextual prelude that produces those records in the actual LO path.
+
 The selected index-one transition was traced from its depth-one active state
 at offset 15 through the depth-two active state at offset 41. All 26 strict-LO
 redex addresses lie on the left spine; their lengths are
