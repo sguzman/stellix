@@ -23217,4 +23217,76 @@ theorem archiveActive_foreignTowerStack_countdown_branch_lo_exact
 
 #print axioms archiveActive_foreignTowerStack_countdown_branch_lo_exact
 
+/-- A count-one archive payload with the smallest zero-stack seed enters the
+indexed B-growth family in one exact selected path: twenty contractions drain
+the payload counter and re-enter the stack, fifteen perform the first-zero
+handoff, and twenty-six increment B-depth one to two. All three history
+segments remain in LO order before an arbitrary caller suffix. -/
+theorem archiveActive_counter_one_to_BPower_two_handoff_lo_exact
+    (suffix : List Tpl) :
+    let frame := archiveFrame 1
+    let seed := archiveTowerStack [0] frame
+    let payload := archivePayload 1 1 seed
+    let nextPayload := bIter 2 frame
+    ∃ history,
+      LOStepsExact 61
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive 1 nextPayload) (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 1
+  let seed := archiveTowerStack [0] frame
+  let payload := archivePayload 1 1 seed
+  let nextPayload := bIter 2 frame
+  let handoffPayload := app (tower 0) frame
+  let handoffSeed := app (tower 2) handoffPayload
+  let handoffTail := app (app (tower 0) handoffPayload) handoffSeed
+  let cell := app (app frame (app B frame)) handoffSeed
+  let nextCell := app (app frame (app B frame)) cell
+  let middle := app (app (tower 1) handoffPayload) cell
+  let other := app (app frame handoffSeed) cell
+  let branch := app (app frame cell) nextCell
+  let handoffHistory :=
+    [handoffSeed, nextCell, branch, middle, other, handoffTail]
+  let growthHistory := archiveIndexedBPowerStackHistoryBlock 1 1 []
+  obtain ⟨entryHistory, hentry⟩ :=
+    archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact
+      0 0 [] [] (by simp) suffix
+  have hentry' :
+      LOStepsExact 20
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive 1 seed) (entryHistory ++ suffix)) := by
+    simpa [frame, seed, payload, archiveTowerStack, archivePayload,
+      archiveFrame, archiveActive, tower, A, B] using hentry
+  have hhandoff :=
+    archiveActive_firstZero_stack_handoff_lo_exact 1
+      (entryHistory ++ suffix)
+  have hhandoff' :
+      LOStepsExact 15
+        (applyLOArguments (archiveActive 1 seed)
+          (entryHistory ++ suffix))
+        (applyLOArguments (archiveActive 1 (app B frame))
+          (handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, seed, handoffSeed, handoffPayload, handoffTail, cell,
+      nextCell, middle, other, branch, handoffHistory, archiveTowerStack,
+      List.append_assoc] using hhandoff
+  have hgrowth := archiveActive_positive_BPower_stack_transition_lo_exact
+    1 0 (by omega) [] (by simp)
+    (handoffHistory ++ entryHistory ++ suffix)
+  have hgrowth' :
+      LOStepsExact 26
+        (applyLOArguments (archiveActive 1 (app B frame))
+          (handoffHistory ++ entryHistory ++ suffix))
+        (applyLOArguments (archiveActive 1 nextPayload)
+          (growthHistory ++ handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, nextPayload, growthHistory, archiveTowerStack,
+      archiveIndexedBPowerStackHistoryBlock, bIter, B, List.append_assoc]
+      using hgrowth
+  have htotal := loStepsExact_trans hentry'
+    (loStepsExact_trans hhandoff' hgrowth')
+  refine ⟨growthHistory ++ handoffHistory ++ entryHistory, ?_⟩
+  simpa [nextPayload, growthHistory, handoffHistory, List.append_assoc]
+    using htotal
+
+#print axioms archiveActive_counter_one_to_BPower_two_handoff_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch

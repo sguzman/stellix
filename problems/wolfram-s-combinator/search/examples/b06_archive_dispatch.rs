@@ -6719,6 +6719,8 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     if outer_level == 0 && target == 0
                                         && levels.as_slice() == [0] && *previous_depth == 1
                                     {
+                                        assert_eq!(entry_cost + offset, 61,
+                                            "count-one counter entry, first-zero handoff, and depth-one increment total 61 contractions");
                                         let current = b_iter(*previous_depth, frame.clone());
                                         let next = b_iter(*previous_depth + 1, frame.clone());
                                         let predecessor = b_iter(*previous_depth - 1, frame.clone());

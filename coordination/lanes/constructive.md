@@ -1496,3 +1496,24 @@
   layers and the exact `15 + 4*first_zero + rest_cost` continuation, then
   compose that route with the existing indexed B-depth increment and control
   branch macros. This still does not establish a repeatable register update.
+
+## Count-one to depth-two composite — 2026-12-09
+
+- Added `archiveActive_counter_one_to_BPower_two_handoff_lo_exact`. For the
+  smallest count-one payload with stack `[0]`, it composes the 20-step
+  counter drain/re-entry, the 15-step first-zero handoff, and the 26-step
+  indexed B-depth increment into one exact 61-contraction path to depth two.
+  The theorem retains the entry history, six handoff records, ten indexed
+  growth records, and arbitrary caller suffix in the correct order. Its audit
+  is `[propext, Classical.choice, Quot.sound]`; the B06 check log has no
+  errors or forbidden axioms.
+- The selector/follow-on Rust replay passed with the new assertion that the
+  smallest case reaches depth two after `entry_cost + offset = 61`. Across
+  224 cases it found 224 first-target hits and 1,512 consecutive B-stack
+  transitions, with zero leaf caps and max 51,620 leaves. The hybrid bounded
+  history block matched for the smallest depth-one increment. Existing
+  warnings remain.
+- This is a one-way selected macro into the B-growth orbit, not a reusable
+  increment/decrement pair or independently writable register. Continue by
+  generalizing the first-zero handoff over the remaining stack and then test
+  whether a genuine return to counter mode exists.
