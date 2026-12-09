@@ -710,6 +710,19 @@ finite-depth candidate transition; its general correctness proof and useful
 reachable-state bounds remain open. `Σₖ` is intended to decide `Gₖ₊₂`, so
 G₁₇ requires level 15 above the 166-state G₂ algebra.
 
+The transition has a direct inductive correctness argument: a one-step
+reduction of `app(l,r)` is either a reduction inside `l`, inside `r`, or the
+root redex. The stored successor signatures transform the first two cases
+with the `Σₖ` application transition; `S2(x,y)` supplies exactly the arguments
+needed for the root case. Conversely, every constructed successor comes
+from one of those three constructors of `SymbolicStep`. A structural
+induction therefore identifies the stored set with all direct reduct
+signatures. Marking a `Σₖ₊₁` state accepting when its current `Σₖ` value or
+one of its successor `Σₖ` values is accepting recognizes the next predecessor
+stage. This is a paper proof sketch, not yet Lean formalization or an
+independent review; it establishes finiteness of each bounded stage, not of
+the unbounded union B.
+
 ### Bounded level-2 signature probe
 
 The Rust probe `--successor-profile-probe` implements the `Σ₂` transition from
@@ -718,11 +731,14 @@ pure-S context with at most seven added leaves around `S²(F3)`. All 4,707
 contexts were distinct; every generated successor passed a separate recursive
 one-step relation checker. For every context, the composed level-2 signature's
 current summary, spine descriptor, and successor-summary set matched their
-directly computed values. The old `Σ₁` summary had 84 classes on this family;
+directly computed values. The bounded `Σ₂` signatures form 428 classes. The
+old `Σ₁` summary had 84 classes on this family;
 13 classes had conflicting `Σ₁` successor profiles, with 405 later contexts
 differing from their class's first profile. This confirms that `Σ₁` alone cannot drive the next stage and
 that the added `Σ₂` fields repair that failure on this bounded family. It
-does not verify the general transition theorem or classify G₁₇.
+does not verify the general transition theorem or classify G₁₇. The run used
+an explicit cap of 4,707 distinct contexts; it did not saturate closure under
+all pure contexts.
 
 Replay:
 

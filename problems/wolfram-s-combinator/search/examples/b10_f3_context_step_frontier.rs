@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 const SUMMARY_CAP: usize = 100_000;
 
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum Head {
     S0,
     S1(usize),
@@ -14,14 +14,14 @@ enum Head {
     Other,
 }
 
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct Summary {
     state: usize,
     head: Head,
     one_step_targets: Vec<u64>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum Level2Head {
     S0,
     S1(Summary),
@@ -29,13 +29,17 @@ enum Level2Head {
     Other,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// A Σ₂ signature: the Σ₁ state, Σ₁ states on its root S-spine, and exact
+/// Σ₁ signatures of all one-step reducts.
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct Level2Summary {
     current: Summary,
     head: Level2Head,
-    successors: HashSet<Summary>,
+    successors: Vec<Summary>,
 }
 
+/// Compose Σ₂ signatures, including child contractions and a possible root
+/// contraction. The root case needs the Σ₁ argument signatures in `Head::S2`.
 fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> Level2Summary {
     let current = combine(a, &l.current, &r.current);
     let head = match &l.head {
@@ -56,6 +60,8 @@ fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> 
         let yz = combine(a, y, &r.current);
         successors.insert(combine(a, &xz, &yz));
     }
+    let mut successors: Vec<_> = successors.into_iter().collect();
+    successors.sort_unstable();
     Level2Summary { current, head, successors }
 }
 
@@ -64,12 +70,12 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
         Template::S => Level2Summary {
             current: summarize(a, t),
             head: Level2Head::S0,
-            successors: HashSet::new(),
+            successors: Vec::new(),
         },
         Template::Hole(_) => Level2Summary {
             current: summarize(a, t),
             head: Level2Head::Other,
-            successors: HashSet::new(),
+            successors: Vec::new(),
         },
         Template::App(l, r) => {
             combine_level2(a, &level2_summary(a, l), &level2_summary(a, r))
@@ -295,8 +301,8 @@ fn probe_successor_summary_collisions(
     assert_eq!(contexts.len(), 4707, "unexpected bounded-context enumeration");
     assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
 
-    let mut profiles: HashMap<Summary, (std::collections::HashSet<Summary>, Template)> =
-        HashMap::new();
+    let mut profiles: HashMap<Summary, (Vec<Summary>, Template)> = HashMap::new();
+    let mut level2_classes = HashSet::new();
     let mut conflict_observations = 0usize;
     let mut conflicting_base_summaries = std::collections::HashSet::new();
     for context in &contexts {
@@ -306,14 +312,17 @@ fn probe_successor_summary_collisions(
         for next in &direct_successors {
             assert!(is_one_step(&term, next), "successor enumerator emitted a non-step");
         }
-        let successor_profile: std::collections::HashSet<_> = direct_successors
+        let mut successor_profile: Vec<_> = direct_successors
             .iter()
             .map(|next| summarize(a, next))
             .collect();
+        successor_profile.sort_unstable();
+        successor_profile.dedup();
         let enriched = level2_summary(a, &term);
         assert_eq!(enriched.current, summary);
         assert_eq!(enriched.head, direct_level2_head(a, &term));
         assert_eq!(enriched.successors, successor_profile);
+        level2_classes.insert(enriched);
         if let Some((previous, previous_term)) = profiles.get(&summary) {
             if previous != &successor_profile {
                 conflict_observations += 1;
@@ -332,10 +341,11 @@ fn probe_successor_summary_collisions(
         }
     }
     println!(
-        "successor_profile_probe_contexts={} extra_s_leaves_max={} base_summary_classes={} conflicting_base_classes={} conflict_observations={conflict_observations}",
+        "successor_profile_probe_contexts={} extra_s_leaves_max={} base_summary_classes={} level2_summary_classes={} conflicting_base_classes={} conflict_observations={conflict_observations}",
         contexts.len(),
         max_extra_s_leaves,
         profiles.len(),
+        level2_classes.len(),
         conflicting_base_summaries.len()
     );
 }
