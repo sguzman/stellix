@@ -689,17 +689,53 @@ stage from G₂. It discards the structural summaries of the reduct terms, so
 those successor states cannot be recursively reused to decide depth 15.
 The current G₁₇ context check instead enumerates exact term reducts.
 
-The first enrichment candidate is a finite summary that retains, for each
-one-step reduct, its G₂ state, root-spine descriptor, and one-step target set.
-However, root contraction exposes an additional dependency: the current
-`Head::S2` stores only the G₂ states of redex arguments `x` and `y`, while
-computing the enriched summary of `((x z) (y z))` needs their enriched
-signatures as well as that of `z`. Storing those argument signatures in the
-spine descriptor can recursively increase the abstract state space. Thus
-finite closure is not automatic, and simply wrapping the current summary in a
-set is insufficient. A viable design must find a finite quotient for these
-argument signatures under `combine`, prove its closure, and impose an explicit
-cap. It remains a research hypothesis, not a replacement verifier. Any
-implementation must prove direct-successor equality on representatives and
-report `unknown` if its cap is reached. Do not launch the existing G₁₇/G₁₈
-breadth-first fallback while this closure question is open.
+Root contraction exposes why a single unindexed enrichment is inadequate:
+the current `Head::S2` stores only the G₂ states of redex arguments `x` and
+`y`, but computing the enriched summary of `((x z) (y z))` needs their
+enriched signatures as well as that of `z`. A stage-indexed signature avoids
+self-recursive types. Set `Σ₀` to the finite G₂ state set. For each fixed
+`k`, let a `Σₖ₊₁` signature contain (i) the current `Σₖ` signature, (ii) a
+root-spine descriptor `S0 | S1(x) | S2(x,y) | Other` with `x,y ∈ Σₖ`, and
+(iii) the set of `Σₖ` signatures of all one-step reducts. Thus
+`|Σₖ₊₁| ≤ |Σₖ| (2 + |Σₖ| + |Σₖ|²) 2^|Σₖ|`; every fixed-depth carrier is
+finite, though this bound grows too quickly to imply tractability.
+
+The bottom-up transition for `app(l,r)` uses the `Σₖ` transition on the
+current child signatures. It maps each left successor signature `a` to
+`appₖ(a,r)`, each right successor `b` to `appₖ(l,b)`, and, when the left
+spine is `S2(x,y)`, adds the root-contraction signature
+`appₖ(appₖ(x,r),appₖ(y,r))`. The new spine is `S1(r)` when the left spine is
+`S0`, `S2(x,r)` when it is `S1(x)`, and `Other` otherwise. This specifies a
+finite-depth candidate transition; its general correctness proof and useful
+reachable-state bounds remain open. `Σₖ` is intended to decide `Gₖ₊₂`, so
+G₁₇ requires level 15 above the 166-state G₂ algebra.
+
+### Bounded level-2 signature probe
+
+The Rust probe `--successor-profile-probe` implements the `Σ₂` transition from
+the existing `Σ₁` summary and compares it with direct term summaries for every
+pure-S context with at most seven added leaves around `S²(F3)`. All 4,707
+contexts were distinct; every generated successor passed a separate recursive
+one-step relation checker. For every context, the composed level-2 signature's
+current summary, spine descriptor, and successor-summary set matched their
+directly computed values. The old `Σ₁` summary had 84 classes on this family;
+13 classes had conflicting `Σ₁` successor profiles, with 405 later contexts
+differing from their class's first profile. This confirms that `Σ₁` alone cannot drive the next stage and
+that the added `Σ₂` fields repair that failure on this bounded family. It
+does not verify the general transition theorem or classify G₁₇.
+
+Replay:
+
+```sh
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 nix develop --offline .#search -c \
+  cargo run --offline --release --locked \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b10_f3_context_step_frontier -- --successor-profile-probe
+```
+
+The expanded run's peak RSS was not sampled. The first placement of the probe
+after the unrelated product-summary closure was interrupted without a result;
+the bounded probe was moved before that work. Next prove the stage-indexed
+transition by induction and measure reachable `Σ₂` growth under an explicit
+cap before extending to higher levels. Do not launch the G₁₇/G₁₈ breadth-first
+fallback.

@@ -2,7 +2,7 @@ use lemora_pure_s::symbolic::{
     f3_recurrence_algebra, node, HeadShieldProtection, SymbolicAlgebra, Template,
 };
 use lemora_pure_s::Automaton;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 const SUMMARY_CAP: usize = 100_000;
 
@@ -21,6 +21,75 @@ struct Summary {
     one_step_targets: Vec<u64>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum Level2Head {
+    S0,
+    S1(Summary),
+    S2(Summary, Summary),
+    Other,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Level2Summary {
+    current: Summary,
+    head: Level2Head,
+    successors: HashSet<Summary>,
+}
+
+fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> Level2Summary {
+    let current = combine(a, &l.current, &r.current);
+    let head = match &l.head {
+        Level2Head::S0 => Level2Head::S1(r.current.clone()),
+        Level2Head::S1(x) => Level2Head::S2(x.clone(), r.current.clone()),
+        Level2Head::S2(_, _) | Level2Head::Other => Level2Head::Other,
+    };
+
+    let mut successors = HashSet::new();
+    for lnext in &l.successors {
+        successors.insert(combine(a, lnext, &r.current));
+    }
+    for rnext in &r.successors {
+        successors.insert(combine(a, &l.current, rnext));
+    }
+    if let Level2Head::S2(x, y) = &l.head {
+        let xz = combine(a, x, &r.current);
+        let yz = combine(a, y, &r.current);
+        successors.insert(combine(a, &xz, &yz));
+    }
+    Level2Summary { current, head, successors }
+}
+
+fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
+    match t {
+        Template::S => Level2Summary {
+            current: summarize(a, t),
+            head: Level2Head::S0,
+            successors: HashSet::new(),
+        },
+        Template::Hole(_) => Level2Summary {
+            current: summarize(a, t),
+            head: Level2Head::Other,
+            successors: HashSet::new(),
+        },
+        Template::App(l, r) => {
+            combine_level2(a, &level2_summary(a, l), &level2_summary(a, r))
+        }
+    }
+}
+
+fn direct_level2_head(a: &SymbolicAlgebra, t: &Template) -> Level2Head {
+    match t {
+        Template::S => Level2Head::S0,
+        Template::Hole(_) => Level2Head::Other,
+        Template::App(l, r) => match l.as_ref() {
+            Template::S => Level2Head::S1(summarize(a, r)),
+            Template::App(ll, x) if **ll == Template::S =>
+                Level2Head::S2(summarize(a, x), summarize(a, r)),
+            _ => Level2Head::Other,
+        },
+    }
+}
+
 fn empty_targets(states: usize) -> Vec<u64> {
     vec![0; states.div_ceil(64)]
 }
@@ -33,6 +102,42 @@ fn target_states(targets: &[u64], states: usize) -> Vec<usize> {
     (0..states)
         .filter(|&q| targets[q / 64] & (1u64 << (q % 64)) != 0)
         .collect()
+}
+
+fn pure_terms(leaves: usize) -> Vec<Template> {
+    if leaves == 1 { return vec![Template::S]; }
+    let mut out = Vec::new();
+    for left_leaves in 1..leaves {
+        for left in pure_terms(left_leaves) {
+            for right in pure_terms(leaves - left_leaves) {
+                out.push(node(left.clone(), right));
+            }
+        }
+    }
+    out
+}
+
+fn bounded_contexts(extra_s_leaves: usize) -> Vec<Template> {
+    if extra_s_leaves == 0 { return vec![Template::Hole(0)]; }
+    let mut out = Vec::new();
+    for marked_s_leaves in 0..extra_s_leaves {
+        let pure_s_leaves = extra_s_leaves - marked_s_leaves;
+        for marked in bounded_contexts(marked_s_leaves) {
+            for pure in pure_terms(pure_s_leaves) {
+                out.push(node(marked.clone(), pure.clone()));
+                out.push(node(pure, marked.clone()));
+            }
+        }
+    }
+    out
+}
+
+fn plug(context: &Template, value: &Template) -> Template {
+    match context {
+        Template::S => Template::S,
+        Template::Hole(_) => value.clone(),
+        Template::App(left, right) => node(plug(left, value), plug(right, value)),
+    }
 }
 
 fn summarize(a: &SymbolicAlgebra, t: &Template) -> Summary {
@@ -149,6 +254,16 @@ fn root_contract(t: &Template) -> Option<Template> {
     ))
 }
 
+fn is_one_step(source: &Template, target: &Template) -> bool {
+    if root_contract(source).as_ref() == Some(target) { return true; }
+    match (source, target) {
+        (Template::App(sl, sr), Template::App(tl, tr)) =>
+            (sr == tr && is_one_step(sl, tl)) ||
+            (sl == tl && is_one_step(sr, tr)),
+        _ => false,
+    }
+}
+
 fn successors(t: &Template) -> Vec<Template> {
     let mut out = Vec::new();
     if let Some(root) = root_contract(t) { out.push(root); }
@@ -167,6 +282,62 @@ fn direct_targets(a: &SymbolicAlgebra, t: &Template) -> Vec<usize> {
     out.sort_unstable();
     out.dedup();
     out
+}
+
+fn probe_successor_summary_collisions(
+    a: &SymbolicAlgebra,
+    seed: &Template,
+    max_extra_s_leaves: usize,
+) {
+    let contexts: Vec<_> = (0..=max_extra_s_leaves)
+        .flat_map(bounded_contexts)
+        .collect();
+    assert_eq!(contexts.len(), 4707, "unexpected bounded-context enumeration");
+    assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+
+    let mut profiles: HashMap<Summary, (std::collections::HashSet<Summary>, Template)> =
+        HashMap::new();
+    let mut conflict_observations = 0usize;
+    let mut conflicting_base_summaries = std::collections::HashSet::new();
+    for context in &contexts {
+        let term = plug(context, seed);
+        let summary = summarize(a, &term);
+        let direct_successors = successors(&term);
+        for next in &direct_successors {
+            assert!(is_one_step(&term, next), "successor enumerator emitted a non-step");
+        }
+        let successor_profile: std::collections::HashSet<_> = direct_successors
+            .iter()
+            .map(|next| summarize(a, next))
+            .collect();
+        let enriched = level2_summary(a, &term);
+        assert_eq!(enriched.current, summary);
+        assert_eq!(enriched.head, direct_level2_head(a, &term));
+        assert_eq!(enriched.successors, successor_profile);
+        if let Some((previous, previous_term)) = profiles.get(&summary) {
+            if previous != &successor_profile {
+                conflict_observations += 1;
+                conflicting_base_summaries.insert(summary.clone());
+                if conflict_observations == 1 {
+                    println!(
+                        "first_successor_profile_collision term_a={previous_term:?} term_b={term:?}"
+                    );
+                    println!(
+                        "first_successor_profile_collision profiles_a={previous:?} profiles_b={successor_profile:?}"
+                    );
+                }
+            }
+        } else {
+            profiles.insert(summary, (successor_profile, term));
+        }
+    }
+    println!(
+        "successor_profile_probe_contexts={} extra_s_leaves_max={} base_summary_classes={} conflicting_base_classes={} conflict_observations={conflict_observations}",
+        contexts.len(),
+        max_extra_s_leaves,
+        profiles.len(),
+        conflicting_base_summaries.len()
+    );
 }
 
 fn pure_summaries(a: &SymbolicAlgebra) -> HashMap<Summary, Template> {
@@ -237,6 +408,12 @@ fn main() {
     let g2 = g1.preimage(true, 20_000).expect("compute G2").expect("G2 fits cap")
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
+    if std::env::args().any(|arg| arg == "--successor-profile-probe") {
+        let seed = node(Template::S, node(Template::S, f3_seed()));
+        probe_successor_summary_collisions(&g2, &seed, 7);
+        return;
+    }
+
     let f3 = f3_recurrence_algebra(1, 100)
         .expect("compute F3 recurrence algebra")
         .expect("F3 algebra fits cap")
