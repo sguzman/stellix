@@ -1559,5 +1559,12 @@
   not a Lean proof or a general zero-suffix theorem.
 - Next derive the exact nine-entry block and a suffix-preserving zero-layer
   queue-return lemma; then compose by induction over zero and positive
-  segments. The source remains at pushed commit `b63158a`; this trace added no
-  persistent source changes.
+  segments. This trace added no persistent Lean or Rust source changes; its
+  checkpoint is pushed at `82c02a5`.
+- Follow-up residual screen: immediately before the seven-step contribution,
+  the 21-argument LO spine starts with `B B frame`. A direct subterm search
+  found no `A (A frame) (B (A (A frame)))` zero-iterator call, so the existing
+  `tower_zero_iterator_suffix` lemma cannot be inserted by direct matching at
+  that boundary. The residual screen used the same isolated `[0,0]` Rust
+  trace; it did not change the source. Next factor the actual contextual
+  `B B frame` corridor and recover the nine-entry history from its redexes.
