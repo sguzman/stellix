@@ -1624,3 +1624,35 @@
   second post-zero zero and prove its recursive history order. Then generalize
   over finite zero/positive suffixes without promoting bounded traces. The
   counter-mode return and a repeatable controllable update remain open.
+
+## Recursive all-zero callback — 2026-12-10
+
+- Resumed the existing branch and worktree; no new worktree was created.
+  Fixed the unfinished count-one composite proof and freshly ran
+  `bash scripts/check-lean.sh B06ArchiveDispatch` with host permissions; it
+  exited 0. The callback, zero-stack queue return, zero-stack handoff, and
+  count-one composite audit to `[propext, Quot.sound]` for the handoff pieces
+  and `[propext, Classical.choice, Quot.sound]` for the composite. The log
+  contains no errors, `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+- `archiveZeroStack_callback_lo_exact` proves the recursive callback for any
+  number `n` of zero wrappers: exactly `7*n+1` contractions, the recursive
+  history in LO order, and any caller suffix preserved.
+  `archiveActive_firstZero_zeroStack_queue_return_lo_exact` and
+  `archiveActive_firstZero_zeroStack_handoff_lo_exact` compose that callback
+  with the queue prefix, at costs `10+7*n` and `15+7*n` respectively.
+  `archiveActive_counter_one_zeroStack_to_BPower_two_lo_exact` composes
+  count-one entry, that generalized handoff, and the indexed B-depth
+  increment into `61+7*n` contractions, preserving each history segment and
+  an arbitrary suffix.
+- Replayed the focused Rust command
+  `nix develop .#search -c cargo run --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-three-zero-trace-only` with host
+  permissions. It passed: first target at offset 29, the expected 12 handoff
+  records, caller marker retained, 512-step horizon, eight stack hits, seven
+  consecutive B-depth transitions, no leaf caps, and max 32,830 leaves.
+  This remains bounded corroboration; the parameterized Lean theorem supplies
+  the all-zero callback/handoff result.
+- The all-zero suffix case is now formalized for every finite length.
+  Arbitrary mixtures of zeros and positive levels, return from B-growth to
+  counter mode, and a repeatable controllable update remain open.
