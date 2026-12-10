@@ -6437,6 +6437,8 @@ fn archive_counter_stack_selector_probe() {
 fn archive_counter_stack_selector_follow_on_probe() {
     let screen_only = std::env::args()
         .any(|arg| arg == "--archive-target-indexed-history-screen-only");
+    let two_zero_only = std::env::args()
+        .any(|arg| arg == "--archive-two-zero-handoff-only");
     let marker = Expr::Var(96);
     let suffix = vec![Expr::Var(95), marker.clone()];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
@@ -6459,7 +6461,13 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let mut leaf_caps = 0usize;
     let mut max_leaves = 0usize;
     for outer_level in 0..=3 {
+        if two_zero_only && outer_level != 0 {
+            continue;
+        }
         for target in 0..=3 {
+            if two_zero_only && target != 0 {
+                continue;
+            }
             let frame = archive_frame(target + 1);
             let active_index = target + 1;
             let counter_stacks = [
@@ -6486,6 +6494,9 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 }
             }
             for levels in &tails {
+                if two_zero_only && levels.as_slice() != [0, 0] {
+                    continue;
+                }
                 let first_zero = levels.iter().position(|level| *level == 0).unwrap();
                 let seed = archive_tower_stack(levels, frame.clone());
                 let rest = levels[first_zero + 1..].to_vec();
@@ -6528,10 +6539,11 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 for offset in 1..=512 {
                     let (next_state, redex_address) = lo_step_with_address(&state)
                         .expect("zero-sentinel follow-on remains reducible");
-                    if outer_level == 0 && target == 0 && levels.as_slice() == [0]
+                    if outer_level == 0 && target == 0
+                        && (levels.as_slice() == [0] || levels.as_slice() == [0, 0])
                         && (1..=41).contains(&offset)
                     {
-                        if offset == 5 {
+                        if offset == 5 && levels.as_slice() == [0] {
                             let prefix_payload = seed.clone();
                             let prefix_seed = apply(tower(2), [prefix_payload.clone()]);
                             let prefix_tail = apply(tower(0), [prefix_payload, prefix_seed.clone()]);
@@ -6543,6 +6555,21 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                 .chain(std::iter::once(frame.clone())).chain(prefix_args));
                             assert_eq!(next_state, expected_prefix,
                                 "five-step Rust state matches the formal first-zero queue residual");
+                        }
+                        if offset == 5 && levels.as_slice() == [0, 0] {
+                            let queue_stack = archive_tower_stack(&[0], frame.clone());
+                            let prefix_seed = apply(tower(2), [seed.clone()]);
+                            let prefix_tail = apply(tower(0), [seed.clone(), prefix_seed.clone()]);
+                            let prefix_cell = apply(queue_stack.clone(), [
+                                app(b(), queue_stack.clone()), prefix_seed.clone(),
+                            ]);
+                            let mut prefix_args = vec![prefix_seed, prefix_cell, prefix_tail];
+                            prefix_args.extend(entry_history.clone());
+                            prefix_args.extend(suffix.clone());
+                            let expected_prefix = apply(Expr::S, std::iter::once(Expr::S)
+                                .chain(std::iter::once(queue_stack)).chain(prefix_args));
+                            assert_eq!(next_state, expected_prefix,
+                                "five-step Rust state matches the `[0,0]` queue residual");
                         }
                         let labels = [
                             ("frame", &frame),
@@ -6976,6 +7003,18 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                                 pretty_labeled(&current_history[entry], &labels, 64),
                                                 pretty_labeled(&hybrid_block[entry], &labels, 64));
                                         }
+                                        if outer_level == 0 && target == 0
+                                            && levels.as_slice() == [0, 0]
+                                            && *previous_depth == 1
+                                        {
+                                            assert_eq!(entry_cost + offset, 68,
+                                                "count-one entry, two-zero handoff, and indexed depth increment total 68 contractions");
+                                            assert_eq!(
+                                                &current_history[..delta],
+                                                hybrid_block.as_slice(),
+                                                "two-zero history is followed by the exact indexed growth block",
+                                            );
+                                        }
                                         if screen_only {
                                             let labels = [
                                                 ("frame", &frame),
@@ -7208,6 +7247,52 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     &target_history[..delta],
                                     expected_handoff_history.as_slice(),
                                     "positive-stack first-zero history matches the Lean handoff block",
+                                );
+                            }
+                            if outer_level == 0 && target == 0
+                                && levels.as_slice() == [0, 0]
+                            {
+                                assert!(target_history.ends_with(entry_history.as_slice()),
+                                    "two-zero handoff retains the full counter-entry history");
+                                let delta = target_history.len() - entry_history.len();
+                                assert_eq!(delta, 9,
+                                    "the contextual zero tail prepends nine exact records");
+                                let handoff_stack = archive_tower_stack(&[0], frame.clone());
+                                let handoff_payload = apply(tower(0), [handoff_stack.clone()]);
+                                let handoff_seed = apply(tower(2), [handoff_payload.clone()]);
+                                let handoff_tail = apply(tower(0), [handoff_payload, handoff_seed.clone()]);
+                                let handoff_b = app(b(), handoff_stack.clone());
+                                let zero_tail = archive_zero_iterator_tail(&frame, &handoff_b);
+                                let zero_call = apply(frame.clone(), [handoff_b.clone(), zero_tail.clone()]);
+                                let zero_branch = apply(handoff_stack.clone(), [zero_tail, zero_call.clone()]);
+                                let handoff_cell = apply(handoff_stack.clone(), [handoff_b, handoff_seed.clone()]);
+                                let handoff_next_cell = apply(handoff_stack.clone(), [
+                                    app(b(), handoff_stack.clone()), handoff_cell.clone(),
+                                ]);
+                                let handoff_middle = apply(tower(1), [
+                                    apply(tower(0), [handoff_stack.clone()]), handoff_cell.clone(),
+                                ]);
+                                let handoff_other = apply(handoff_stack.clone(), [
+                                    handoff_seed.clone(), handoff_cell.clone(),
+                                ]);
+                                let handoff_branch = apply(handoff_stack, [
+                                    handoff_cell, handoff_next_cell.clone(),
+                                ]);
+                                let expected_history = vec![
+                                    app(b(), archive_tower_stack(&[0], frame.clone())),
+                                    zero_call,
+                                    zero_branch,
+                                    handoff_seed,
+                                    handoff_next_cell,
+                                    handoff_branch,
+                                    handoff_middle,
+                                    handoff_other,
+                                    handoff_tail,
+                                ];
+                                assert_eq!(
+                                    &target_history[..delta],
+                                    expected_history.as_slice(),
+                                    "the two-zero history matches the exact Lean handoff block",
                                 );
                             }
                             if !unique_payloads.contains(&active_payload) {
@@ -11983,6 +12068,7 @@ fn main() {
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only")
+        || std::env::args().any(|arg| arg == "--archive-two-zero-handoff-only")
         || std::env::args().any(|arg| arg == "--archive-target-indexed-history-screen-only")
     {
         archive_counter_stack_selector_follow_on_probe();

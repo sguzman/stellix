@@ -23406,6 +23406,276 @@ theorem archiveActive_firstZero_positiveStack_queue_return_lo_exact
 
 #print axioms archiveActive_firstZero_positiveStack_queue_return_lo_exact
 
+/-- The `[0,0]` queue residual continues through the inner zero iterator
+before activating the frame. This is the seven-step contextual suffix of the
+first-zero queue return, with its additional three records retained. -/
+theorem archiveActive_firstZero_zeroTail_queue_return_lo_exact
+    (frameLevel : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let x := app (tower 0) frame
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let queueTail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    let zeroTail := towerZeroIteratorTail frame (app B x)
+    let zeroCall := app (app frame (app B x)) zeroTail
+    let zeroBranch := app (app x zeroTail) zeroCall
+    let history := [app B x, zeroCall, zeroBranch, seed, nextCell,
+      branch, middle, other, queueTail]
+    LOStepsExact 17
+      (applyLOArguments (app (app (app s s) x) seed)
+        (cell :: queueTail :: suffix))
+      (applyLOArguments (archiveActive frameLevel (app B frame))
+        (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame frameLevel
+  let x := app (tower 0) frame
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let queueTail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  let zeroTail := towerZeroIteratorTail frame (app B x)
+  let zeroCall := app (app frame (app B x)) zeroTail
+  let zeroBranch := app (app x zeroTail) zeroCall
+  let history := [app B x, zeroCall, zeroBranch, seed, nextCell,
+    branch, middle, other, queueTail]
+  have h1 := s_continuation_push_suffix_lo_exact s x seed
+    (cell :: queueTail :: suffix)
+  have h2 := s_continuation_push_suffix_lo_exact seed (app x seed) cell
+    (queueTail :: suffix)
+  have hB := loStepsExact_trans h1 h2
+  have hB' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: queueTail :: suffix))
+        (applyLOArguments (app (app seed cell) other)
+          (queueTail :: suffix)) := by
+    simpa [other, B, applyLOArguments, List.cons_append] using hB
+  have hTower := archiveTower_positive_iterator_suffix_lo_exact
+    1 payload cell (other :: queueTail :: suffix)
+  have hTower' :
+      LOStepsExact 2
+        (applyLOArguments (app (app seed cell) other)
+          (queueTail :: suffix))
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: queueTail :: suffix)) := by
+    simpa [seed, middle, applyLOArguments, List.cons_append] using hTower
+  have hDispatch := archiveTowerZero_queue_dispatch_seed_lo_exact
+    x cell (middle :: other :: queueTail :: suffix)
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: queueTail :: suffix))
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: queueTail :: suffix)) := by
+    simpa [payload, nextCell, applyLOArguments, List.cons_append,
+      List.append_assoc] using hDispatch
+  have h3 := s_continuation_push_suffix_lo_exact s x cell
+    (nextCell :: middle :: other :: queueTail :: suffix)
+  have h4 := s_continuation_push_suffix_lo_exact cell (app x cell) nextCell
+    (middle :: other :: queueTail :: suffix)
+  have hPush := loStepsExact_trans h3 h4
+  have hPush' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: queueTail :: suffix))
+        (applyLOArguments (app (app cell nextCell) branch)
+          (middle :: other :: queueTail :: suffix)) := by
+    simpa [branch, B, applyLOArguments, List.cons_append] using hPush
+  have hzero := tower_zero_iterator_suffix_lo_exact frame (app B x)
+    (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)
+  have hzero' :
+      LOStepsExact 5
+        (applyLOArguments (app (app (tower 0) frame) (app B x))
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix))
+        (applyLOArguments
+          (app (app (app B x) zeroTail) zeroCall)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)) := by
+    simpa [zeroTail, zeroCall, towerZeroIteratorTail] using hzero
+  have hpush1 := s_continuation_push_suffix_lo_exact s x zeroTail
+    (zeroCall :: seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)
+  have hpush2 := s_continuation_push_suffix_lo_exact zeroTail
+    (app x zeroTail) zeroCall
+    (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)
+  have hpush1' :
+      LOStepsExact 1
+        (applyLOArguments (app (app (app B x) zeroTail) zeroCall)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix))
+        (applyLOArguments
+          (app (app (app s zeroTail) (app x zeroTail)) zeroCall)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)) := by
+    simpa [B, applyLOArguments, List.cons_append] using hpush1
+  have hpush2' :
+      LOStepsExact 1
+        (applyLOArguments
+          (app (app (app s zeroTail) (app x zeroTail)) zeroCall)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix))
+        (applyLOArguments (app (app zeroTail zeroCall) zeroBranch)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix)) := by
+    simpa [zeroBranch, applyLOArguments, List.cons_append] using hpush2
+  have hactivate := archiveFrame_activate_suffix_lo_exact frameLevel
+    (app B frame) (app B x)
+    (zeroCall :: zeroBranch :: seed :: nextCell :: branch :: middle ::
+      other :: queueTail :: suffix)
+  have hactivate' :
+      LOStepsExact 1
+        (applyLOArguments (app (app zeroTail zeroCall) zeroBranch)
+          (seed :: nextCell :: branch :: middle :: other :: queueTail :: suffix))
+        (applyLOArguments (archiveActive frameLevel (app B frame))
+          (app B x :: zeroCall :: zeroBranch :: seed :: nextCell :: branch ::
+            middle :: other :: queueTail :: suffix)) := by
+    simpa [zeroTail, towerZeroIteratorTail, frame, archiveFrame,
+      applyLOArguments, List.cons_append, List.append_assoc] using hactivate
+  have htotal := loStepsExact_trans hB'
+    (loStepsExact_trans hTower'
+      (loStepsExact_trans hDispatch'
+        (loStepsExact_trans hPush'
+          (loStepsExact_trans hzero'
+            (loStepsExact_trans hpush1' (loStepsExact_trans hpush2' hactivate'))))))
+  have hcost : (2 : Nat) + 2 + 3 + 2 + 5 + 1 + 1 + 1 = 17 := by omega
+  rw [hcost] at htotal
+  exact htotal
+
+#print axioms archiveActive_firstZero_zeroTail_queue_return_lo_exact
+
+/-- The smallest post-zero suffix `[0]` adds seven exact contractions and
+three retained records to the five-step first-zero queue prefix. -/
+theorem archiveActive_firstZero_zeroTail_stack_handoff_lo_exact
+    (frameLevel : Nat) (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let x := app (tower 0) frame
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let queueTail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    let zeroTail := towerZeroIteratorTail frame (app B x)
+    let zeroCall := app (app frame (app B x)) zeroTail
+    let zeroBranch := app (app x zeroTail) zeroCall
+    let history := [app B x, zeroCall, zeroBranch, seed, nextCell,
+      branch, middle, other, queueTail]
+    LOStepsExact 22
+      (applyLOArguments (archiveActive 1 payload) suffix)
+      (applyLOArguments (archiveActive frameLevel (app B frame))
+        (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame frameLevel
+  let x := app (tower 0) frame
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let queueTail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  let zeroTail := towerZeroIteratorTail frame (app B x)
+  let zeroCall := app (app frame (app B x)) zeroTail
+  let zeroBranch := app (app x zeroTail) zeroCall
+  let history := [app B x, zeroCall, zeroBranch, seed, nextCell,
+    branch, middle, other, queueTail]
+  have hprefix := archiveActive_firstZero_stack_queue_prefix_lo_exact x suffix
+  have hreturn := archiveActive_firstZero_zeroTail_queue_return_lo_exact
+    frameLevel suffix
+  have hreturn' :
+      LOStepsExact 17
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: queueTail :: suffix))
+        (applyLOArguments (archiveActive frameLevel (app B frame))
+          (history ++ suffix)) := by
+    simpa [frame, payload, seed, queueTail, cell, nextCell, middle,
+      other, branch, zeroTail, zeroCall, zeroBranch, history,
+      List.append_assoc] using hreturn
+  have htotal := loStepsExact_trans hprefix hreturn'
+  have hcost : 5 + 17 = 22 := by omega
+  rw [hcost] at htotal
+  exact htotal
+
+#print axioms archiveActive_firstZero_zeroTail_stack_handoff_lo_exact
+
+/-- The smallest two-zero stack case composes count-one entry, the new
+22-step zero-tail handoff, and one exact indexed B-depth increment. -/
+theorem archiveActive_counter_one_zeroTail_to_BPower_two_lo_exact
+    (suffix : List Tpl) :
+    let frame := archiveFrame 1
+    let seed := archiveTowerStack [0, 0] frame
+    let payload := archivePayload 1 1 seed
+    let nextPayload := bIter 2 frame
+    ∃ history,
+      LOStepsExact 68
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive 1 nextPayload) (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame 1
+  let seed := archiveTowerStack [0, 0] frame
+  let payload := archivePayload 1 1 seed
+  let nextPayload := bIter 2 frame
+  let handoffHistory :=
+    let x := app (tower 0) frame
+    let zeroTail := towerZeroIteratorTail frame (app B x)
+    let zeroCall := app (app frame (app B x)) zeroTail
+    let zeroBranch := app (app x zeroTail) zeroCall
+    let seed := app (tower 2) (app (tower 0) x)
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) (app (tower 0) x)) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    [app B x, zeroCall, zeroBranch, seed, nextCell, branch, middle,
+      other, app (app (tower 0) (app (tower 0) x)) seed]
+  let growthHistory := archiveIndexedBPowerStackHistoryBlock 1 1 []
+  obtain ⟨entryHistory, hentry⟩ :=
+    archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact
+      0 0 [] [0] (by simp) suffix
+  have hentry' :
+      LOStepsExact 20
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive 1 seed) (entryHistory ++ suffix)) := by
+    simpa [frame, seed, payload, archiveTowerStack, archivePayload,
+      archiveFrame, archiveActive, tower, A, B] using hentry
+  have hhandoff := archiveActive_firstZero_zeroTail_stack_handoff_lo_exact
+    1 (entryHistory ++ suffix)
+  have hhandoff' :
+      LOStepsExact 22
+        (applyLOArguments (archiveActive 1 seed)
+          (entryHistory ++ suffix))
+        (applyLOArguments (archiveActive 1 (app B frame))
+          (handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, seed, handoffHistory, archiveTowerStack, List.append_assoc]
+      using hhandoff
+  have hgrowth := archiveActive_positive_BPower_stack_transition_lo_exact
+    1 0 (by omega) [] (by simp)
+    (handoffHistory ++ entryHistory ++ suffix)
+  have hgrowth' :
+      LOStepsExact 26
+        (applyLOArguments (archiveActive 1 (app B frame))
+          (handoffHistory ++ entryHistory ++ suffix))
+        (applyLOArguments (archiveActive 1 nextPayload)
+          (growthHistory ++ handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, nextPayload, growthHistory, archiveTowerStack,
+      archiveIndexedBPowerStackHistoryBlock, bIter, B, List.append_assoc]
+      using hgrowth
+  have htotal := loStepsExact_trans hentry'
+    (loStepsExact_trans hhandoff' hgrowth')
+  refine ⟨growthHistory ++ handoffHistory ++ entryHistory, ?_⟩
+  have hcost : 20 + 22 + 26 = 68 := by omega
+  rw [hcost] at htotal
+  simpa [nextPayload, growthHistory, handoffHistory, List.append_assoc]
+    using htotal
+
+#print axioms archiveActive_counter_one_zeroTail_to_BPower_two_lo_exact
+
 /-- Generalize the first-zero handoff to any positive stack after the zero
 layer. It takes `15 + 2*levels.length` contractions and preserves the exact
 stack-peeling records, six handoff records, and caller suffix. -/

@@ -2727,3 +2727,35 @@ matches the subsequent depth-one-to-two increment, while the standalone
 indexed-history schema first differs at entry eight. The next proof target is the exact smallest-case
 handoff, then a generalization over the final positive stack tail. It still
 does not establish a return to counter mode.
+
+Contextual `[0,0]` first-zero handoff (2026-12-10)
+-------------------------------------------------
+
+The first-zero queue return now includes the smallest zero-valued post-zero
+suffix. Let `x = tower 0 frame`. After the five-step queue prefix, the
+residual continues through the five-step zero iterator on `frame (B x)`, two
+S-continuation steps, and a frame activation. The exact queue-return theorem
+`archiveActive_firstZero_zeroTail_queue_return_lo_exact` proves 17 steps and
+prepends the explicit history block
+
+```text
+[B x, zeroCall, zeroBranch, seed, nextCell, branch, middle, other, queueTail]
+```
+
+with every term defined in the theorem and any caller suffix preserved.
+`archiveActive_firstZero_zeroTail_stack_handoff_lo_exact` composes the
+five-step prefix for an exact 22-step handoff. Both audit to
+`[propext, Quot.sound]`.
+
+`archiveActive_counter_one_zeroTail_to_BPower_two_lo_exact` composes the
+existing count-one entry for stack `[0,0]` (20 steps), this handoff (22), and
+one indexed B-depth increment (26). It reaches B-depth two in 68 steps with
+entry, handoff, and growth history in LO order; its audit is
+`[propext, Classical.choice, Quot.sound]`.
+
+The focused offline Rust mode `--archive-two-zero-handoff-only` checks the
+exact nine-entry history, the offset-five residual, total 68-step route, and
+indexed growth block for the isolated case. It scans a bounded 512-step
+continuation; this is corroboration, not a proof of arbitrary post-zero
+suffixes. A second later zero, mixed positive/zero tails, and a return to
+counter mode remain open.

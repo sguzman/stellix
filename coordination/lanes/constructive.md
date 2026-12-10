@@ -1577,18 +1577,41 @@
 ## Contextual zero-tail continuation — 2026-12-10
 
 - Resumed the existing `stellix-constructive` worktree on
-  `agent/constructive`; no new worktree was created. The `[0,0]` queue
+  `agent/constructive`; no new worktree was created. The required
+  `bash scripts/agent-bootstrap.sh constructive` passed: Mathlib smoke
+  `[propext]`, Rust library smoke 114 passed, 0 failed, 12 ignored. A fresh
+  `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` also passed on
+  the committed baseline. The `[0,0]` queue
   residual can be factored through the five-step zero iterator on
   `frame (B x)`, two S-continuation contractions, and one frame activation.
-  This accounts for the seven extra contractions and the three additional
-  history entries observed in the 22-step bounded trace. The full candidate
-  nine-entry handoff history was written into an experimental Lean proof.
-- The targeted `bash scripts/check-lean.sh B06ArchiveDispatch` ran with the
-  resumed session permissions. It exposed an endpoint/source-term mismatch
-  in that experimental theorem; after correcting its cost and frame
-  simplifications, the final `simpa` still failed. The unverified theorem
-  attempt was removed from the source, so no `sorryAx` proof was retained.
-  The previously checked positive-stack handoff and count-one composite
-  remain in the source. The next step is to align the contextual queue
-  residual's exact term with the iterator lemma, then rerun the check before
-  composing or claiming the `[0,0]` handoff.
+  This accounts for the seven extra contractions and three additional
+  history entries observed in the bounded trace. An initial formalization had
+  an endpoint/source mismatch; writing the inner state directly as
+  `tower 0 frame` aligned the composition.
+- Added `archiveActive_firstZero_zeroTail_queue_return_lo_exact`: the
+  contextual queue return is exactly 17 steps and prepends the explicit
+  nine-entry history block. Composed it with the five-step queue prefix in
+  `archiveActive_firstZero_zeroTail_stack_handoff_lo_exact`, proving the
+  exact 22-step `[0,0]` handoff with arbitrary caller suffix.
+- Added `archiveActive_counter_one_zeroTail_to_BPower_two_lo_exact`, which
+  composes the existing 20-step count-one re-entry, the 22-step zero-tail
+  handoff, and the 26-step indexed B-depth increment. It proves a 68-step
+  path from the count-one `[0,0]` stack state to B-depth two, preserving all
+  history segments and the caller suffix. Fresh `bash
+  scripts/check-lean.sh B06ArchiveDispatch` passed; the two handoff theorems
+  audit to `[propext, Quot.sound]`, and the composite audits to
+  `[propext, Classical.choice, Quot.sound]`. No errors or forbidden axioms
+  were reported.
+- The new focused offline Rust mode
+  `--archive-two-zero-handoff-only` passed its exact nine-entry history,
+  offset-five residual, 68-step combined route, and indexed growth-block
+  assertions for the isolated `[0,0]` case. It scanned 512 follow-on steps,
+  found eight tower-stack states and seven consecutive B-depth transitions,
+  had no leaf cap, and retained the caller marker; maximum observed state
+  size was 32,797 leaves. This replay is bounded corroboration of the Lean
+  results.
+- The result covers one zero in the post-zero suffix. Arbitrary later zero
+  runs and positive/zero mixtures remain open, as do a return from B-growth
+  to counter mode and a repeatable controllable update. Next characterize the
+  contextual queue residual for a second post-zero zero, then generalize over
+  finite zero/positive suffixes without promoting the bounded traces.
