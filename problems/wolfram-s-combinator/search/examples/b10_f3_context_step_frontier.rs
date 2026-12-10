@@ -83,6 +83,123 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+enum Level3Head {
+    S0,
+    S1(Level2Summary),
+    S2(Level2Summary, Level2Summary),
+    Other,
+}
+
+/// A Σ₃ signature: the complete Σ₂ signature and the Σ₂ signatures of every
+/// one-step reduct. Its root-spine arguments are also retained at level two.
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+struct Level3Summary {
+    current: Level2Summary,
+    head: Level3Head,
+    successors: Vec<Level2Summary>,
+}
+
+fn combine_level3(a: &SymbolicAlgebra, l: &Level3Summary, r: &Level3Summary) -> Level3Summary {
+    let current = combine_level2(a, &l.current, &r.current);
+    let head = match &l.head {
+        Level3Head::S0 => Level3Head::S1(r.current.clone()),
+        Level3Head::S1(x) => Level3Head::S2(x.clone(), r.current.clone()),
+        Level3Head::S2(_, _) | Level3Head::Other => Level3Head::Other,
+    };
+
+    let mut successors = HashSet::new();
+    for lnext in &l.successors {
+        successors.insert(combine_level2(a, lnext, &r.current));
+    }
+    for rnext in &r.successors {
+        successors.insert(combine_level2(a, &l.current, rnext));
+    }
+    if let Level3Head::S2(x, y) = &l.head {
+        let xz = combine_level2(a, x, &r.current);
+        let yz = combine_level2(a, y, &r.current);
+        successors.insert(combine_level2(a, &xz, &yz));
+    }
+    let mut successors: Vec<_> = successors.into_iter().collect();
+    successors.sort_unstable();
+    Level3Summary {
+        current,
+        head,
+        successors,
+    }
+}
+
+fn level3_summary(a: &SymbolicAlgebra, t: &Template) -> Level3Summary {
+    match t {
+        Template::S => Level3Summary {
+            current: level2_summary(a, t),
+            head: Level3Head::S0,
+            successors: Vec::new(),
+        },
+        Template::Hole(_) => Level3Summary {
+            current: level2_summary(a, t),
+            head: Level3Head::Other,
+            successors: Vec::new(),
+        },
+        Template::App(l, r) => combine_level3(a, &level3_summary(a, l), &level3_summary(a, r)),
+    }
+}
+
+fn direct_level3_head(a: &SymbolicAlgebra, t: &Template) -> Level3Head {
+    match t {
+        Template::S => Level3Head::S0,
+        Template::Hole(_) => Level3Head::Other,
+        Template::App(l, r) => match l.as_ref() {
+            Template::S => Level3Head::S1(level2_summary(a, r)),
+            Template::App(ll, x) if **ll == Template::S => Level3Head::S2(
+                level2_summary(a, x),
+                level2_summary(a, r),
+            ),
+            _ => Level3Head::Other,
+        },
+    }
+}
+
+fn probe_level3_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leaves: usize) {
+    let contexts: Vec<_> = (0..=max_extra_s_leaves)
+        .flat_map(bounded_contexts)
+        .collect();
+    assert_eq!(contexts.len(), 4707, "unexpected bounded-context enumeration");
+    assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+
+    let mut classes = HashSet::new();
+    let mut max_successors = 0usize;
+    for context in &contexts {
+        let term = plug(context, seed);
+        let summary = level3_summary(a, &term);
+        let direct_successors = successors(&term);
+        for next in &direct_successors {
+            assert!(
+                is_one_step(&term, next),
+                "successor enumerator emitted a non-step"
+            );
+        }
+        let mut successor_profile: Vec<_> = direct_successors
+            .iter()
+            .map(|next| level2_summary(a, next))
+            .collect();
+        successor_profile.sort_unstable();
+        successor_profile.dedup();
+        assert_eq!(summary.current, level2_summary(a, &term));
+        assert_eq!(summary.head, direct_level3_head(a, &term));
+        assert_eq!(summary.successors, successor_profile);
+        max_successors = max_successors.max(successor_profile.len());
+        classes.insert(summary);
+    }
+    println!(
+        "level3_context_probe_contexts={} extra_s_leaves_max={} level3_classes={} max_successors={} direct_step_checks=passed",
+        contexts.len(),
+        max_extra_s_leaves,
+        classes.len(),
+        max_successors
+    );
+}
+
 #[derive(Clone, Copy, Debug)]
 enum PureRepresentative {
     Leaf,
@@ -886,6 +1003,11 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--level2-pure-closure-probe") {
         probe_level2_pure_and_seed_context_closure(&g2, 768, 256, 32_768);
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--level3-context-probe") {
+        let seed = node(Template::S, node(Template::S, f3_seed()));
+        probe_level3_contexts(&g2, &seed, 7);
         return;
     }
     if std::env::args().any(|arg| arg == "--successor-profile-probe") {

@@ -883,3 +883,35 @@ checking generated successors against the concrete one-step relation on small
 representatives. Any bounded run must report `unknown` on a state or
 signature-byte cap. This design and the existing level-two probe give no
 G₁₇ classification.
+
+### Bounded level-three context composition check
+
+Added `Level3Summary` and its on-demand application transition to
+`b10_f3_context_step_frontier.rs`. The signature stores the complete `Σ₂`
+signature, the root-spine arguments at level two, and the set of `Σ₂`
+signatures of one-step reducts. The root case composes the stored argument
+signatures with the right operand, matching the same three-way split into
+left-child, right-child, and root contractions used at level two.
+
+The `--level3-context-probe` mode checked every pure one-hole context in the
+existing family through seven added S leaves around `S²(F3)`: 4,707 distinct
+contexts. For each, recursive composition matched the direct current
+`Σ₂` signature, syntactic head descriptor, and the deduplicated `Σ₂`
+signatures of all explicitly enumerated direct reducts; every enumerated edge
+passed `is_one_step`. The probe found 911 distinct `Σ₃` signatures in this
+bounded family and at most three distinct successor signatures per context.
+This is bounded executable evidence for the `Σ₃` transition, not a proof for
+all terms, a Lean theorem, or a G₁₇ classification. Peak RSS was not measured.
+
+Reproduction (offline, one Cargo job, 1.5 GiB virtual-address-space ceiling,
+single linker thread):
+
+```sh
+nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0; cargo rustc --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b10_f3_context_step_frontier -- -C link-arg=-Wl,--threads=1 && exec ./problems/wolfram-s-combinator/search/target/release/examples/b10_f3_context_step_frontier --level3-context-probe'
+```
+
+The first capped link attempt with mold's default thread pool failed with
+`Resource temporarily unavailable`; the recorded reproduction constrains
+the linker to one thread. Next formalize the generic stage transition or add
+the next bounded signature level without enlarging the context family. No
+claim about regularity follows.
