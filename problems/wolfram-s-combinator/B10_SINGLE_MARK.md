@@ -1031,3 +1031,20 @@ pre-existing library warnings. The probe's runtime and memory remain unknown;
 any future run must retain an explicit hard resource cap and report `unknown`
 if it reaches that cap. Lean verification and the generic stage-induction
 proof remain outstanding.
+
+#### Capped build attempts
+
+Attempts to produce an executable for the probe all stopped before program
+startup under the same 1 GiB address-space ceiling:
+
+| Build profile | Outcome | Peak RSS |
+| --- | --- | ---: |
+| Release, thin LTO, one codegen unit | rustc/LLVM allocation failure, exit 101 | 563,260 KiB |
+| Release, LTO disabled, 16 codegen units | rustc/LLVM allocation failure, exit 101 | 549,848 KiB |
+| Debug, debug info disabled, 16 codegen units | mold could not mmap `/usr/lib/libmvec.so.1`, exit 101 | 247,588 KiB |
+
+These are address-space cap failures, not probe classifications. The process
+never reached `main`; all results are unknown. No larger cap was tried. Next
+reduce compile/link memory or test an alternative linker under the same 1 GiB
+ceiling. The peak RSS values are from GNU `time -v` on the complete Nix/Cargo
+command.
