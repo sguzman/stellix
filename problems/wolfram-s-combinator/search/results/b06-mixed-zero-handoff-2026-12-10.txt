@@ -1,0 +1,50 @@
+B06 mixed zero/positive first-zero handoff probe
+Date: 2026-12-10
+Worktree branch: agent/constructive
+
+Command:
+nix develop .#search -c cargo run --release --locked --manifest-path \
+  problems/wolfram-s-combinator/search/Cargo.toml --example \
+  b06_archive_dispatch -- --archive-mixed-zero-history-only
+
+The focused mode enumerates all lists of length 1 through 3 over levels
+{0,1,2} that contain at least one zero and at least one positive level. For
+each list, with outer level and target both zero, it runs the existing
+count-one entry and scans strict LO up to 512 contractions. Assertions check
+the first target-active payload, exact offset, complete entry-history suffix,
+the candidate history-block length, retained marker, and subsequent indexed
+B-depth transitions.
+
+The replay passed 22/22 first-target cases. Candidate formulas checked by the
+probe were:
+
+- offset after active-stack entry: `15 + 4*j + sum(rest_cost)`, where `j` is
+  the first-zero position and each level in the suffix after that zero costs
+  7 for zero and 2 for positive;
+- target payload: `B` applied to the trailing positive suffix after the last
+  zero (the empty stack when the list ends in zero);
+- newly generated history count:
+  `6 + 3*z + p + 2*j`, where `z` and `p` count zero and positive levels in
+  the suffix after the first zero.
+
+Aggregate: 22 first-target hits, 176 B-stack hits, 154 consecutive indexed
+transitions, no leaf caps, maximum 48,562 leaves, marker retained. No
+same-stack return or payload-counter bridge appeared within the 512-step
+post-target horizon. These are exact bounded Rust observations, not a Lean
+theorem or a global no-return result. Existing library warnings about an
+unused variable and dead code remain.
+
+Formal follow-up:
+`archiveZeroPrefix_positiveStack_callback_lo_exact`,
+`archiveActive_firstZero_zeroPrefix_positiveStack_queue_return_lo_exact`,
+and `archiveActive_firstZero_zeroPrefix_positiveStack_handoff_lo_exact` now
+cover the subfamily `zero^n ++ positiveLevels` with exact arbitrary-suffix
+histories. The count-one composite
+`archiveActive_counter_one_zeroPrefix_positiveStack_to_BPower_two_lo_exact`
+reaches B-depth two in `61 + 8*target + 7*n + 4*r` contractions, where `n`
+is the number of additional zero wrappers after the selector sentinel and
+`r` is the positive suffix length. Fresh pinned B06 Lean verification exited
+0; these callback/handoff theorems audit to `[propext, Quot.sound]`, and the
+composite audits to `[propext, Classical.choice, Quot.sound]`, with no
+`sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. Interleavings such
+as `[0,1,0]` remain bounded Rust evidence only.

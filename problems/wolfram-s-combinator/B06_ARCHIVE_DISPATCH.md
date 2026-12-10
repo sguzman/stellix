@@ -2771,3 +2771,41 @@ contains eight target-stack hits and seven consecutive B-depth transitions,
 with no leaf cap and a maximum state of 32,830 leaves. These are bounded
 trace facts. The exact 12-term history list and a generic nested-zero Lean
 handoff theorem remain the next formalization target.
+## Mixed zero/positive first-zero handoff — 2026-12-10
+
+A focused Rust follow-on mode enumerates all mixed level lists of length at
+most three over `{0,1,2}`. Across 22 cases it confirms the candidate handoff
+offset `15 + 4*j + sum(rest_cost)`, with zero levels costing seven and
+positive levels costing two after the first zero at position `j`. The first
+target-active payload is `B` applied to the trailing positive suffix after
+the last zero. The generated-history length is
+`6 + 3*z + p + 2*j`, where `z` and `p` count zero and positive levels after
+the first zero. All exact endpoint, offset, history-length, suffix, and marker
+assertions passed. The probe then found 154 consecutive B-depth transitions
+across the cases; no payload-counter bridge or same-stack return appeared in
+the bounded 512-step horizon. See
+`search/results/b06-mixed-zero-handoff-2026-12-10.txt` for the command and
+limits. This narrows the next Lean task to a parameterized mixed callback
+history; it is bounded evidence, not a proof or an impossibility result.
+
+Formal zero-prefix/positive-suffix case (2026-12-10)
+-----------------------------------------------------
+
+The callback proof now composes over any finite zero prefix followed by any
+positive level list. `archiveZeroPrefix_positiveStack_callback_lo_exact`
+costs `7*n + 2*r + 1`; the queue return and handoff cost `10 + 7*n + 2*r`
+and `15 + 7*n + 2*r`. Each theorem preserves the explicit generated history
+and arbitrary caller suffix. The count-one composite
+`archiveActive_counter_one_zeroPrefix_positiveStack_to_BPower_two_lo_exact`
+reaches B-depth two in `61 + 8*target + 7*n + 4*r` contractions, with entry,
+handoff, and indexed-growth history in LO order. Fresh
+`bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. The callback and
+handoff theorems audit to `[propext, Quot.sound]`; the composite audits to
+`[propext, Classical.choice, Quot.sound]`. The audit log has no errors or
+forbidden axioms.
+
+This unifies the all-zero suffix and all-positive suffix cases when the zero
+layers form one prefix. Arbitrary interleavings (for example `[0,1,0]`) are
+not covered by this Lean statement, even though the Rust probe checks them
+through length three. Return from B-growth to counter mode and reusable
+program control remain open.

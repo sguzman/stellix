@@ -6441,16 +6441,33 @@ fn archive_counter_stack_selector_follow_on_probe() {
         .any(|arg| arg == "--archive-two-zero-handoff-only");
     let three_zero_trace_only = std::env::args()
         .any(|arg| arg == "--archive-three-zero-trace-only");
+    let mixed_zero_history_only = std::env::args()
+        .any(|arg| arg == "--archive-mixed-zero-history-only");
     let marker = Expr::Var(96);
     let suffix = vec![Expr::Var(95), marker.clone()];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
-    let tails = [
+    let mut tails = vec![
         vec![0], vec![0, 2], vec![0, 1, 2], vec![1, 0], vec![2, 0], vec![1, 2, 0],
         vec![1, 0, 2], vec![2, 1, 0], vec![2, 0, 1],
-        vec![0, 0], vec![0, 0, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
+        vec![0, 0], vec![0, 0, 0], vec![0, 1, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
         vec![2, 0, 0, 1], vec![2, 0, 1, 0],
         vec![1, 0, 0, 0, 2], vec![2, 0, 0, 0, 1],
     ];
+    if mixed_zero_history_only {
+        tails.clear();
+        for length in 1..=3 {
+            for mut code in 0..3usize.pow(length as u32) {
+                let mut levels = vec![0; length];
+                for level in levels.iter_mut().rev() {
+                    *level = code % 3;
+                    code /= 3;
+                }
+                if levels.contains(&0) && levels.iter().any(|level| *level > 0) {
+                    tails.push(levels);
+                }
+            }
+        }
+    }
     let mut cases = 0usize;
     let mut same_stack_hits = 0usize;
     let mut first_target_hits = 0usize;
@@ -6463,11 +6480,11 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let mut leaf_caps = 0usize;
     let mut max_leaves = 0usize;
     for outer_level in 0..=3 {
-        if (two_zero_only || three_zero_trace_only) && outer_level != 0 {
+        if (two_zero_only || three_zero_trace_only || mixed_zero_history_only) && outer_level != 0 {
             continue;
         }
         for target in 0..=3 {
-            if (two_zero_only || three_zero_trace_only) && target != 0 {
+            if (two_zero_only || three_zero_trace_only || mixed_zero_history_only) && target != 0 {
                 continue;
             }
             let frame = archive_frame(target + 1);
@@ -6498,6 +6515,8 @@ fn archive_counter_stack_selector_follow_on_probe() {
             for levels in &tails {
                 if (two_zero_only && levels.as_slice() != [0, 0])
                     || (three_zero_trace_only && levels.as_slice() != [0, 0, 0])
+                    || (mixed_zero_history_only
+                        && (!levels.contains(&0) || !levels.iter().any(|level| *level > 0)))
                 {
                     continue;
                 }
@@ -6758,6 +6777,25 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     let expected_delta = 3 * *previous_depth + 3 * target + 7 + active_rest.len();
                                     assert_eq!(delta, expected_delta,
                                         "B-stack increment prepends the predicted history block length");
+                                    if mixed_zero_history_only && first_zero == 0
+                                        && *previous_depth == 1
+                                    {
+                                        let first_positive = levels.iter()
+                                            .position(|level| *level > 0)
+                                            .expect("mixed list has a positive layer");
+                                        let zero_prefix_then_positive =
+                                            levels[first_positive..].iter().all(|level| *level > 0);
+                                        if zero_prefix_then_positive {
+                                            let zeros = first_positive.saturating_sub(1);
+                                            let positives = levels.len() - first_positive;
+                                            assert_eq!(entry_cost + offset - expected_gap,
+                                                35 + 7 * zeros + 2 * positives,
+                                                "zero-prefix handoff reaches B-depth one at its predicted exact cost");
+                                            assert_eq!(entry_cost + offset,
+                                                61 + 7 * zeros + 4 * positives,
+                                                "zero-prefix positive-stack route reaches B-depth two at the Lean composite cost");
+                                        }
+                                    }
                                     if outer_level == 0 && target == 0
                                         && levels.as_slice() == [0] && *previous_depth == 1
                                     {
@@ -7221,6 +7259,32 @@ fn archive_counter_stack_selector_follow_on_probe() {
                             let target_history = target_args[
                                 target_active_arity..target_args.len() - suffix.len()
                             ].iter().map(|term| (*term).clone()).collect::<Vec<_>>();
+                            if mixed_zero_history_only {
+                                assert!(target_history.ends_with(entry_history.as_slice()),
+                                    "mixed callback preserves the complete entry history");
+                                let delta = target_history.len() - entry_history.len();
+                                let zero_records = rest.iter().filter(|level| **level == 0).count();
+                                let positive_records = rest.iter().filter(|level| **level > 0).count();
+                                let expected_delta = 6 + 3 * zero_records + positive_records
+                                    + 2 * first_zero;
+                                assert_eq!(delta, expected_delta,
+                                    "mixed callback emits the predicted history block");
+                                println!("archive_mixed_zero_history_summary\tlevels={levels:?}\tcost={offset}\thistory_delta={delta}\tentry_history={}",
+                                    entry_history.len());
+                            }
+                            if outer_level == 0 && target == 0
+                                && matches!(levels.as_slice(), [0, 1, 0] | [1, 0, 1, 0] | [2, 0, 0, 1])
+                            {
+                                let labels = [
+                                    ("frame", &frame),
+                                    ("seed", &seed),
+                                    ("rest_stack", &rest_stack),
+                                ];
+                                for (entry, term) in target_history.iter().enumerate() {
+                                    println!("archive_mixed_zero_history\tlevels={levels:?}\tentry={entry}\tterm={}",
+                                        pretty_labeled(term, &labels, 48));
+                                }
+                            }
                             if outer_level == 0 && target == 0 && first_zero == 0
                                 && !rest.is_empty()
                                 && rest.iter().all(|level| *level > 0)
@@ -12101,6 +12165,7 @@ fn main() {
     if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only")
         || std::env::args().any(|arg| arg == "--archive-two-zero-handoff-only")
         || std::env::args().any(|arg| arg == "--archive-three-zero-trace-only")
+        || std::env::args().any(|arg| arg == "--archive-mixed-zero-history-only")
         || std::env::args().any(|arg| arg == "--archive-target-indexed-history-screen-only")
     {
         archive_counter_stack_selector_follow_on_probe();

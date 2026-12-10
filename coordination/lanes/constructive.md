@@ -1656,3 +1656,42 @@
 - The all-zero suffix case is now formalized for every finite length.
   Arbitrary mixtures of zeros and positive levels, return from B-growth to
   counter mode, and a repeatable controllable update remain open.
+
+## Mixed zero/positive suffix probe — 2026-12-10
+
+- Extended the focused Rust follow-on mode to enumerate every mixed level list
+  of length 1 through 3 over `{0,1,2}` (22 cases). Each case checks the exact
+  first target-active payload and offset, preserves the full entry-history
+  suffix and caller marker, and checks the candidate new-history length.
+- All 22 cases passed. From the active stack state, the candidate delay is
+  `15 + 4*j + sum(rest_cost)`, where `j` is the first-zero position and the
+  post-zero levels cost seven for each zero and two for each positive level.
+  The target payload is `B` applied to the trailing positive suffix after the
+  last zero. New history length is `6 + 3*z + p + 2*j`, with `z,p` counting
+  zero and positive levels after the first zero. The trace then contains 154
+  consecutive indexed B-depth transitions across the cases; there were no
+  leaf caps, max 48,562 leaves, markers were retained, and no same-stack or
+  payload-counter bridge appeared within 512 contractions. Exact command and
+  limitations are in
+  `problems/wolfram-s-combinator/search/results/b06-mixed-zero-handoff-2026-12-10.txt`.
+- This gives a sharper finite statement of the mixed-tail handoff but does
+  not yet prove its parameterized history list. Next factor the LO callback
+  over mixed zero/positive levels into reusable suffix-preserving Lean lemmas,
+  then use that bridge to continue the counter-return/control investigation.
+- Proved the `zero^n ++ positiveLevels` subfamily. New suffix-preserving
+  declarations are `archiveZeroPrefix_positiveStack_callback_lo_exact`,
+  `archiveActive_firstZero_zeroPrefix_positiveStack_queue_return_lo_exact`,
+  and `archiveActive_firstZero_zeroPrefix_positiveStack_handoff_lo_exact`,
+  with costs `7*n+2*r+1`, `10+7*n+2*r`, and `15+7*n+2*r`. The composed
+  `archiveActive_counter_one_zeroPrefix_positiveStack_to_BPower_two_lo_exact`
+  reaches B-depth two at exact cost `61+8*target+7*n+4*r`. Fresh B06 Lean
+  check exited 0; callback/handoff audit `[propext, Quot.sound]`, composite
+  audit `[propext, Classical.choice, Quot.sound]`, with no errors or forbidden
+  axioms.
+- Reran the mixed Rust mode with exact depth-two cost assertions. It passed
+  22 mixed lists of length at most three over `{0,1,2}`; 154 indexed
+  transitions, 48,562 maximum leaves, no caps, and caller markers retained.
+  Interleavings remain bounded evidence only. Continue by formalizing the
+  positive/zero interleaving callback, then seek a return path from B-growth
+  to a reusable counter/control state; no such return was observed in the
+  bounded 512-step scans.
