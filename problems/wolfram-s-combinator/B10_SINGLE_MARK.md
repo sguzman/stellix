@@ -937,3 +937,15 @@ nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUIL
 Next prove the indexed transition generically in Lean or extend one further
 stage under the same cap. No regularity claim follows from these bounded
 context checks.
+
+### Lean startup constraint for the generic proof
+
+A standalone, core-only Lean 4.33.1 proof draft was attempted so it would not
+import Mathlib or `Foundation`. Both direct checks, with the process limited to
+1.5 GiB virtual address space and with Lean's `-j 1` option on the second
+attempt, terminated before parsing with `failed to create thread` (exit 134).
+No theorem was checked and no axiom report was produced; the unverified draft
+was removed. This is a Lean process-startup/resource failure, not mathematical
+evidence. Do not raise the memory ceiling to work around it; continue with
+bounded, capped Rust checks and retry Lean only when a lower-resource runtime
+path is available.
