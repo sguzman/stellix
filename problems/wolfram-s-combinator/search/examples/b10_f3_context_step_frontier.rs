@@ -151,10 +151,9 @@ fn direct_level3_head(a: &SymbolicAlgebra, t: &Template) -> Level3Head {
         Template::Hole(_) => Level3Head::Other,
         Template::App(l, r) => match l.as_ref() {
             Template::S => Level3Head::S1(level2_summary(a, r)),
-            Template::App(ll, x) if **ll == Template::S => Level3Head::S2(
-                level2_summary(a, x),
-                level2_summary(a, r),
-            ),
+            Template::App(ll, x) if **ll == Template::S => {
+                Level3Head::S2(level2_summary(a, x), level2_summary(a, r))
+            }
             _ => Level3Head::Other,
         },
     }
@@ -164,7 +163,11 @@ fn probe_level3_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
     let contexts: Vec<_> = (0..=max_extra_s_leaves)
         .flat_map(bounded_contexts)
         .collect();
-    assert_eq!(contexts.len(), 4707, "unexpected bounded-context enumeration");
+    assert_eq!(
+        contexts.len(),
+        4707,
+        "unexpected bounded-context enumeration"
+    );
     assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
 
     let mut classes = HashSet::new();
