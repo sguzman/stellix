@@ -2759,3 +2759,15 @@ indexed growth block for the isolated case. It scans a bounded 512-step
 continuation; this is corroboration, not a proof of arbitrary post-zero
 suffixes. A second later zero, mixed positive/zero tails, and a return to
 counter mode remain open.
+
+Second post-zero zero trace (2026-12-10)
+----------------------------------------
+
+The single-case `--archive-three-zero-trace-only` replay reaches the same
+target-active B state after 29 follow-on contractions for stack `[0,0,0]`.
+The entry history and caller marker remain intact, and the handoff adds 12
+records, matching the observed `6 + 3*2` count. The 512-step continuation
+contains eight target-stack hits and seven consecutive B-depth transitions,
+with no leaf cap and a maximum state of 32,830 leaves. These are bounded
+trace facts. The exact 12-term history list and a generic nested-zero Lean
+handoff theorem remain the next formalization target.

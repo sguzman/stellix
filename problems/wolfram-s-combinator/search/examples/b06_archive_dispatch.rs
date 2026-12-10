@@ -6439,13 +6439,15 @@ fn archive_counter_stack_selector_follow_on_probe() {
         .any(|arg| arg == "--archive-target-indexed-history-screen-only");
     let two_zero_only = std::env::args()
         .any(|arg| arg == "--archive-two-zero-handoff-only");
+    let three_zero_trace_only = std::env::args()
+        .any(|arg| arg == "--archive-three-zero-trace-only");
     let marker = Expr::Var(96);
     let suffix = vec![Expr::Var(95), marker.clone()];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
     let tails = [
         vec![0], vec![0, 2], vec![0, 1, 2], vec![1, 0], vec![2, 0], vec![1, 2, 0],
         vec![1, 0, 2], vec![2, 1, 0], vec![2, 0, 1],
-        vec![0, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
+        vec![0, 0], vec![0, 0, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
         vec![2, 0, 0, 1], vec![2, 0, 1, 0],
         vec![1, 0, 0, 0, 2], vec![2, 0, 0, 0, 1],
     ];
@@ -6461,11 +6463,11 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let mut leaf_caps = 0usize;
     let mut max_leaves = 0usize;
     for outer_level in 0..=3 {
-        if two_zero_only && outer_level != 0 {
+        if (two_zero_only || three_zero_trace_only) && outer_level != 0 {
             continue;
         }
         for target in 0..=3 {
-            if two_zero_only && target != 0 {
+            if (two_zero_only || three_zero_trace_only) && target != 0 {
                 continue;
             }
             let frame = archive_frame(target + 1);
@@ -6494,7 +6496,9 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 }
             }
             for levels in &tails {
-                if two_zero_only && levels.as_slice() != [0, 0] {
+                if (two_zero_only && levels.as_slice() != [0, 0])
+                    || (three_zero_trace_only && levels.as_slice() != [0, 0, 0])
+                {
                     continue;
                 }
                 let first_zero = levels.iter().position(|level| *level == 0).unwrap();
@@ -6540,7 +6544,8 @@ fn archive_counter_stack_selector_follow_on_probe() {
                     let (next_state, redex_address) = lo_step_with_address(&state)
                         .expect("zero-sentinel follow-on remains reducible");
                     if outer_level == 0 && target == 0
-                        && (levels.as_slice() == [0] || levels.as_slice() == [0, 0])
+                        && (levels.as_slice() == [0] || levels.as_slice() == [0, 0]
+                            || (three_zero_trace_only && levels.as_slice() == [0, 0, 0]))
                         && (1..=41).contains(&offset)
                     {
                         if offset == 5 && levels.as_slice() == [0] {
@@ -6580,6 +6585,16 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         let redex = expr_at_address(&state, &redex_address);
                         println!("archive_counter_stack_selector_follow_on_local_step\toffset={offset}\taddress={redex_address}\tredex={}",
                             pretty_labeled(redex, &labels, 24));
+                        if three_zero_trace_only && levels.as_slice() == [0, 0, 0]
+                            && matches!(offset, 5 | 7 | 14 | 15 | 21 | 22 | 28 | 29)
+                        {
+                            let args = spine_arguments(&next_state);
+                            let prefix = args.iter().take(16)
+                                .map(|term| pretty_labeled(term, &labels, 32))
+                                .collect::<Vec<_>>().join(" | ");
+                            println!("archive_three_zero_context_state\toffset={offset}\targs={}	{prefix}",
+                                args.len());
+                        }
                         if screen_only && (15..=41).contains(&offset) {
                             let local_current = b_iter(1, frame.clone());
                             let local_next = b_iter(2, frame.clone());
@@ -7294,6 +7309,22 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     expected_history.as_slice(),
                                     "the two-zero history matches the exact Lean handoff block",
                                 );
+                            }
+                            if outer_level == 0 && target == 0 && first_zero == 0
+                                && !rest.is_empty()
+                                && rest.iter().all(|level| *level == 0)
+                            {
+                                assert!(target_history.ends_with(entry_history.as_slice()),
+                                    "all-zero tail handoff retains the full counter-entry history");
+                                let delta = target_history.len() - entry_history.len();
+                                assert_eq!(delta, 6 + 3 * rest.len(),
+                                    "each post-zero zero layer adds three history records");
+                                if levels.as_slice() == [0, 0, 0] {
+                                    for (entry, term) in target_history[..delta].iter().enumerate() {
+                                        println!("archive_three_zero_history_entry\tentry={entry}\tterm={}",
+                                            pretty_labeled(term, &payload_labels, 48));
+                                    }
+                                }
                             }
                             if !unique_payloads.contains(&active_payload) {
                                 let source_frame = archive_frame(outer_level + 1);
@@ -12069,6 +12100,7 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-selector-follow-on-only")
         || std::env::args().any(|arg| arg == "--archive-two-zero-handoff-only")
+        || std::env::args().any(|arg| arg == "--archive-three-zero-trace-only")
         || std::env::args().any(|arg| arg == "--archive-target-indexed-history-screen-only")
     {
         archive_counter_stack_selector_follow_on_probe();

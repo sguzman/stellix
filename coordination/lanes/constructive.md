@@ -1612,6 +1612,15 @@
   results.
 - The result covers one zero in the post-zero suffix. Arbitrary later zero
   runs and positive/zero mixtures remain open, as do a return from B-growth
-  to counter mode and a repeatable controllable update. Next characterize the
-  contextual queue residual for a second post-zero zero, then generalize over
-  finite zero/positive suffixes without promoting the bounded traces.
+  to counter mode and a repeatable controllable update.
+- Added a single-case `--archive-three-zero-trace-only` probe for stack
+  `[0,0,0]`. The bounded replay confirms the predicted first target at offset
+  29, preserves the entry history and caller marker, and observes exactly 12
+  new handoff records (`6 + 3*2`). It continues through 512 steps with eight
+  tower-stack hits, seven consecutive B-depth transitions, no leaf cap, and
+  maximum state size 32,830 leaves. This is diagnostic Rust evidence; the
+  12-entry block does not yet have a parameterized Lean proof.
+- Next factor the nested contextual queue residual responsible for the
+  second post-zero zero and prove its recursive history order. Then generalize
+  over finite zero/positive suffixes without promoting bounded traces. The
+  counter-mode return and a repeatable controllable update remain open.
