@@ -949,3 +949,35 @@ was removed. This is a Lean process-startup/resource failure, not mathematical
 evidence. Do not raise the memory ceiling to work around it; continue with
 bounded, capped Rust checks and retry Lean only when a lower-resource runtime
 path is available.
+
+Follow-up startup diagnostics also failed before Lean could print its version:
+pinning the process to one allowed CPU and reducing its stack limit to 1 MiB
+did not resolve `failed to create thread` under the same 1.5 GiB address-space
+ceiling. No project file was parsed in these attempts.
+
+### Bounded level-five context and stage screen
+
+Added the recursively composed `Level5Summary` transition and ran it on all
+4,707 distinct contexts in the same `C[S²(F3)]` family. Current `Σ₄`, head,
+and explicit direct-reduct `Σ₄` signatures matched for each context, with
+every concrete successor passing the one-step assertion. The family produced
+1,847 distinct `Σ₅` signatures and at most three distinct successor
+signatures per context.
+
+The layered acceptance predicates found zero members in each of G₃, G₄, G₅,
+G₆, and G₇ among these 4,707 terms; the run asserted their monotonicity. This
+is a bounded negative result for this enumerated family only. It does not
+exclude larger contexts, prove the general summary transition, or imply
+regularity/nonregularity. The verifier's peak RSS was 327,628 KiB; the release
+build peak was 255,852 KiB. Both ran under a 1.5 GiB virtual-address-space
+limit. Peak measurements use GNU `time -v`.
+
+Exact replay:
+
+```sh
+nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0; /usr/bin/time -v cargo rustc --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b10_f3_context_step_frontier -- -C link-arg=-Wl,--threads=1 && /usr/bin/time -v ./problems/wolfram-s-combinator/search/target/release/examples/b10_f3_context_step_frontier --level5-context-probe'
+```
+
+Next seek a lower-resource Lean startup path for the general proof; if Lean
+remains unavailable, continue only bounded signature checks with measured
+RSS and preserve the fixed context bound.
