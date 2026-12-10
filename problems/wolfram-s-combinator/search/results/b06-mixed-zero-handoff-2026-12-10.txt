@@ -48,3 +48,24 @@ is the number of additional zero wrappers after the selector sentinel and
 composite audits to `[propext, Classical.choice, Quot.sound]`, with no
 `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. Interleavings such
 as `[0,1,0]` remain bounded Rust evidence only.
+
+## Context trace for the first interleaving
+
+The focused mode now prints the local leftmost-outermost trace and selected
+spine states for `[0,1,0]`. The handoff reaches its target at offset 24. The
+first five contractions are the existing first-zero prefix; the next nine
+reach the queue-return residual (offset 14). The positive middle layer takes
+two contractions, leaving an eight-contraction contextual zero continuation
+to target activation. At offset 16 the residual's first three spine arguments
+are exactly `B, B, frame`; the eight remaining redexes and boundaries are
+printed by the focused replay.
+
+This pinpoints the unresolved Lean obligation more narrowly: factor the
+eight-step zero continuation from the `B B frame` residual while preserving
+the pending queue history and caller suffix. The generic five-step zero
+iterator theorem does not match that residual directly. The assertion and
+compact boundary output are in `search/examples/b06_archive_dispatch.rs` under
+`--archive-mixed-zero-history-only`. A fresh run after adding the structural
+assertion passed all 22 mixed cases, with 154 consecutive indexed transitions,
+no leaf caps, maximum 48,562 leaves, and marker retention. These remain
+bounded observations; no parameterized mixed-interleaving theorem is claimed.

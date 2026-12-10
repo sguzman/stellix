@@ -6564,8 +6564,11 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         .expect("zero-sentinel follow-on remains reducible");
                     if outer_level == 0 && target == 0
                         && (levels.as_slice() == [0] || levels.as_slice() == [0, 0]
-                            || (three_zero_trace_only && levels.as_slice() == [0, 0, 0]))
+                            || (three_zero_trace_only && levels.as_slice() == [0, 0, 0])
+                            || (mixed_zero_history_only && levels.as_slice() == [0, 1, 0]))
                         && (1..=41).contains(&offset)
+                        && (!(mixed_zero_history_only && levels.as_slice() == [0, 1, 0])
+                            || (14..=24).contains(&offset))
                     {
                         if offset == 5 && levels.as_slice() == [0] {
                             let prefix_payload = seed.clone();
@@ -6604,6 +6607,24 @@ fn archive_counter_stack_selector_follow_on_probe() {
                         let redex = expr_at_address(&state, &redex_address);
                         println!("archive_counter_stack_selector_follow_on_local_step\toffset={offset}\taddress={redex_address}\tredex={}",
                             pretty_labeled(redex, &labels, 24));
+                        if mixed_zero_history_only && levels.as_slice() == [0, 1, 0]
+                            && matches!(offset, 5 | 14 | 16 | 23 | 24)
+                        {
+                            let args = spine_arguments(&next_state);
+                            if offset == 16 {
+                                assert_eq!(args[0], &b(),
+                                    "the mixed residual begins with a B B frame spine");
+                                assert_eq!(args[1], &b(),
+                                    "the mixed residual begins with a B B frame spine");
+                                assert_eq!(args[2], &frame,
+                                    "the mixed residual begins with a B B frame spine");
+                            }
+                            let prefix = args.iter().take(8)
+                                .map(|term| pretty_labeled(term, &labels, 12))
+                                .collect::<Vec<_>>().join(" | ");
+                            println!("archive_mixed_zero_context_state\toffset={offset}\tspine_args={}\tprefix={prefix}",
+                                args.len());
+                        }
                         if three_zero_trace_only && levels.as_slice() == [0, 0, 0]
                             && matches!(offset, 5 | 7 | 14 | 15 | 21 | 22 | 28 | 29)
                         {

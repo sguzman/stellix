@@ -1718,3 +1718,22 @@
   remain unproved. Next isolate a contextual zero-layer lemma that carries the
   residual positive prefix through the handoff. The B-growth return and
   repeatable controllable update remain open.
+
+## Mixed contextual residual trace — 2026-12-10
+
+- Instrumented the existing focused Rust mode to print the `[0,1,0]` LO
+  redexes and boundary spine states. Added an exact structural assertion that
+  after offset 16 the first three spine arguments are `B, B, frame`.
+- A fresh run passed all 22 mixed cases: 154 consecutive indexed transitions,
+  no leaf caps, max 48,562 leaves, and caller marker retained. For `[0,1,0]`,
+  the handoff is observed at offset 24: the known five-step first-zero prefix
+  and nine-step queue return reach offset 14; one positive iterator takes two
+  steps to offset 16; an eight-step contextual zero continuation activates the
+  target. The replay prints redex addresses for those final eight steps.
+- This narrows the next formal target to a suffix-preserving eight-step path
+  from the `B B frame` spine residual. The generic zero iterator theorem does
+  not match that context directly, so no Lean theorem is claimed for this
+  interleaving. See the expanded bounded trace in
+  `search/results/b06-mixed-zero-handoff-2026-12-10.txt` and the reusable trace
+  mode in `search/examples/b06_archive_dispatch.rs`. Counter-mode return and a
+  repeatable controllable update remain open.
