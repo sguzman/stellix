@@ -981,3 +981,28 @@ nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUIL
 Next seek a lower-resource Lean startup path for the general proof; if Lean
 remains unavailable, continue only bounded signature checks with measured
 RSS and preserve the fixed context bound.
+
+### Generic stage-transition refactor
+
+The repeated level-specific `combine_levelN` bodies are now wrappers around
+one `StageSummary<S>`/`combine_stage` implementation parameterized by the
+exact lower-stage application operation. The shared transition handles the
+current state, root-spine descriptor, child reducts, and possible root
+contraction uniformly. It is instantiated for levels two through five; this
+is executable Rust generalization, not the missing Lean induction theorem.
+
+After the refactor, the same bounded direct-successor screens reproduced the
+prior outputs: level two had 84 base summary classes, 428 enriched classes,
+13 base classes with conflicting successor profiles, and 405 conflict
+observations; levels three, four, and five had 911, 1,410, and 1,847
+signatures respectively. At each level the composed successor signatures
+matched direct reduct summaries, and explicit reduct edges passed the
+one-step assertion. The level-five acceptance counts remained zero in G₃
+through G₇ for the 4,707 enumerated `C[S²(F3)]` contexts.
+
+Measured peak RSS under the 1.5 GiB address-space cap was 256,296 KiB for the
+generic refactor's release build, 327,836 KiB for its level-five probe,
+327,448 KiB for level three, 327,432 KiB for level four, and 326,912 KiB for
+the level-two successor-profile replay. The latter three reused the built
+executable. These measurements establish the observed footprint for this
+bounded family only; they do not bound higher-stage carriers or Lean.

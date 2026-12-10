@@ -3,6 +3,7 @@ use lemora_pure_s::symbolic::{
 };
 use lemora_pure_s::Automaton;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::hash::Hash;
 
 const SUMMARY_CAP: usize = 100_000;
 
@@ -22,47 +23,70 @@ struct Summary {
 }
 
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum Level2Head {
+enum StageHead<S> {
     S0,
-    S1(Summary),
-    S2(Summary, Summary),
+    S1(S),
+    S2(S, S),
     Other,
 }
 
-/// A Σ₂ signature: the Σ₁ state, Σ₁ states on its root S-spine, and exact
-/// Σ₁ signatures of all one-step reducts.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Level2Summary {
-    current: Summary,
-    head: Level2Head,
-    successors: Vec<Summary>,
+struct StageSummary<S> {
+    current: S,
+    head: StageHead<S>,
+    successors: Vec<S>,
 }
 
-/// Compose Σ₂ signatures, including child contractions and a possible root
-/// contraction. The root case needs the Σ₁ argument signatures in `Head::S2`.
-fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> Level2Summary {
-    let current = combine(a, &l.current, &r.current);
+/// Lift one exact lower-stage application operation through a successor
+/// signature. This implements child contractions and the possible root
+/// contraction for every fixed level.
+fn combine_stage<S>(
+    mut lower_app: impl FnMut(&S, &S) -> S,
+    l: &StageSummary<S>,
+    r: &StageSummary<S>,
+) -> StageSummary<S>
+where
+    S: Clone + Eq + Hash + Ord,
+{
+    let current = lower_app(&l.current, &r.current);
     let head = match &l.head {
-        Level2Head::S0 => Level2Head::S1(r.current.clone()),
-        Level2Head::S1(x) => Level2Head::S2(x.clone(), r.current.clone()),
-        Level2Head::S2(_, _) | Level2Head::Other => Level2Head::Other,
+        StageHead::S0 => StageHead::S1(r.current.clone()),
+        StageHead::S1(x) => StageHead::S2(x.clone(), r.current.clone()),
+        StageHead::S2(_, _) | StageHead::Other => StageHead::Other,
     };
 
     let mut successors = HashSet::new();
     for lnext in &l.successors {
-        successors.insert(combine(a, lnext, &r.current));
+        successors.insert(lower_app(lnext, &r.current));
     }
     for rnext in &r.successors {
-        successors.insert(combine(a, &l.current, rnext));
+        successors.insert(lower_app(&l.current, rnext));
     }
-    if let Level2Head::S2(x, y) = &l.head {
-        let xz = combine(a, x, &r.current);
-        let yz = combine(a, y, &r.current);
-        successors.insert(combine(a, &xz, &yz));
+    if let StageHead::S2(x, y) = &l.head {
+        let xz = lower_app(x, &r.current);
+        let yz = lower_app(y, &r.current);
+        successors.insert(lower_app(&xz, &yz));
     }
     let mut successors: Vec<_> = successors.into_iter().collect();
     successors.sort_unstable();
-    Level2Summary { current, head, successors }
+    StageSummary {
+        current,
+        head,
+        successors,
+    }
+}
+
+type Level2Head = StageHead<Summary>;
+type Level2Summary = StageSummary<Summary>;
+type Level3Head = StageHead<Level2Summary>;
+type Level3Summary = StageSummary<Level2Summary>;
+type Level4Head = StageHead<Level3Summary>;
+type Level4Summary = StageSummary<Level3Summary>;
+type Level5Head = StageHead<Level4Summary>;
+type Level5Summary = StageSummary<Level4Summary>;
+
+fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> Level2Summary {
+    combine_stage(|x, y| combine(a, x, y), l, r)
 }
 
 fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
@@ -83,50 +107,8 @@ fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     }
 }
 
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum Level3Head {
-    S0,
-    S1(Level2Summary),
-    S2(Level2Summary, Level2Summary),
-    Other,
-}
-
-/// A Σ₃ signature: the complete Σ₂ signature and the Σ₂ signatures of every
-/// one-step reduct. Its root-spine arguments are also retained at level two.
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Level3Summary {
-    current: Level2Summary,
-    head: Level3Head,
-    successors: Vec<Level2Summary>,
-}
-
 fn combine_level3(a: &SymbolicAlgebra, l: &Level3Summary, r: &Level3Summary) -> Level3Summary {
-    let current = combine_level2(a, &l.current, &r.current);
-    let head = match &l.head {
-        Level3Head::S0 => Level3Head::S1(r.current.clone()),
-        Level3Head::S1(x) => Level3Head::S2(x.clone(), r.current.clone()),
-        Level3Head::S2(_, _) | Level3Head::Other => Level3Head::Other,
-    };
-
-    let mut successors = HashSet::new();
-    for lnext in &l.successors {
-        successors.insert(combine_level2(a, lnext, &r.current));
-    }
-    for rnext in &r.successors {
-        successors.insert(combine_level2(a, &l.current, rnext));
-    }
-    if let Level3Head::S2(x, y) = &l.head {
-        let xz = combine_level2(a, x, &r.current);
-        let yz = combine_level2(a, y, &r.current);
-        successors.insert(combine_level2(a, &xz, &yz));
-    }
-    let mut successors: Vec<_> = successors.into_iter().collect();
-    successors.sort_unstable();
-    Level3Summary {
-        current,
-        head,
-        successors,
-    }
+    combine_stage(|x, y| combine_level2(a, x, y), l, r)
 }
 
 fn level3_summary(a: &SymbolicAlgebra, t: &Template) -> Level3Summary {
@@ -203,50 +185,8 @@ fn probe_level3_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
     );
 }
 
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum Level4Head {
-    S0,
-    S1(Level3Summary),
-    S2(Level3Summary, Level3Summary),
-    Other,
-}
-
-/// A Σ₄ signature: the complete Σ₃ signature, its root-spine arguments, and
-/// the Σ₃ signatures of all one-step reducts.
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Level4Summary {
-    current: Level3Summary,
-    head: Level4Head,
-    successors: Vec<Level3Summary>,
-}
-
 fn combine_level4(a: &SymbolicAlgebra, l: &Level4Summary, r: &Level4Summary) -> Level4Summary {
-    let current = combine_level3(a, &l.current, &r.current);
-    let head = match &l.head {
-        Level4Head::S0 => Level4Head::S1(r.current.clone()),
-        Level4Head::S1(x) => Level4Head::S2(x.clone(), r.current.clone()),
-        Level4Head::S2(_, _) | Level4Head::Other => Level4Head::Other,
-    };
-
-    let mut successors = HashSet::new();
-    for lnext in &l.successors {
-        successors.insert(combine_level3(a, lnext, &r.current));
-    }
-    for rnext in &r.successors {
-        successors.insert(combine_level3(a, &l.current, rnext));
-    }
-    if let Level4Head::S2(x, y) = &l.head {
-        let xz = combine_level3(a, x, &r.current);
-        let yz = combine_level3(a, y, &r.current);
-        successors.insert(combine_level3(a, &xz, &yz));
-    }
-    let mut successors: Vec<_> = successors.into_iter().collect();
-    successors.sort_unstable();
-    Level4Summary {
-        current,
-        head,
-        successors,
-    }
+    combine_stage(|x, y| combine_level3(a, x, y), l, r)
 }
 
 fn level4_summary(a: &SymbolicAlgebra, t: &Template) -> Level4Summary {
@@ -323,50 +263,8 @@ fn probe_level4_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
     );
 }
 
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum Level5Head {
-    S0,
-    S1(Level4Summary),
-    S2(Level4Summary, Level4Summary),
-    Other,
-}
-
-/// A Σ₅ signature: the complete Σ₄ signature, its root-spine arguments, and
-/// the Σ₄ signatures of all one-step reducts.
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Level5Summary {
-    current: Level4Summary,
-    head: Level5Head,
-    successors: Vec<Level4Summary>,
-}
-
 fn combine_level5(a: &SymbolicAlgebra, l: &Level5Summary, r: &Level5Summary) -> Level5Summary {
-    let current = combine_level4(a, &l.current, &r.current);
-    let head = match &l.head {
-        Level5Head::S0 => Level5Head::S1(r.current.clone()),
-        Level5Head::S1(x) => Level5Head::S2(x.clone(), r.current.clone()),
-        Level5Head::S2(_, _) | Level5Head::Other => Level5Head::Other,
-    };
-
-    let mut successors = HashSet::new();
-    for lnext in &l.successors {
-        successors.insert(combine_level4(a, lnext, &r.current));
-    }
-    for rnext in &r.successors {
-        successors.insert(combine_level4(a, &l.current, rnext));
-    }
-    if let Level5Head::S2(x, y) = &l.head {
-        let xz = combine_level4(a, x, &r.current);
-        let yz = combine_level4(a, y, &r.current);
-        successors.insert(combine_level4(a, &xz, &yz));
-    }
-    let mut successors: Vec<_> = successors.into_iter().collect();
-    successors.sort_unstable();
-    Level5Summary {
-        current,
-        head,
-        successors,
-    }
+    combine_stage(|x, y| combine_level4(a, x, y), l, r)
 }
 
 fn level5_summary(a: &SymbolicAlgebra, t: &Template) -> Level5Summary {
