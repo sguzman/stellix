@@ -512,7 +512,446 @@ define_signature_level!(
     g16_accepts
 );
 
-fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leaves: usize) {
+const COMPACT_STAGE_COUNT: usize = 14;
+const COMPACT_SIGNATURE_CAP: usize = 100_000;
+const COMPACT_APPLICATION_CAP: usize = 250_000;
+const COMPACT_SUCCESSOR_CAP: usize = 500_000;
+
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+enum CompactHead {
+    S0,
+    S1(usize),
+    S2(usize, usize),
+    Other,
+}
+
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+struct CompactStage {
+    current: usize,
+    head: CompactHead,
+    successors: Vec<usize>,
+}
+
+struct CompactSignatureEngine {
+    base: Vec<Summary>,
+    base_ids: HashMap<Summary, usize>,
+    stages: Vec<Vec<CompactStage>>,
+    stage_ids: Vec<HashMap<CompactStage, usize>>,
+    applications: Vec<HashMap<(usize, usize), usize>>,
+    acceptance: Vec<HashMap<usize, bool>>,
+    signature_count: usize,
+    application_count: usize,
+    successor_count: usize,
+}
+
+impl CompactSignatureEngine {
+    fn new() -> Self {
+        Self {
+            base: Vec::new(),
+            base_ids: HashMap::new(),
+            stages: (0..COMPACT_STAGE_COUNT).map(|_| Vec::new()).collect(),
+            stage_ids: (0..COMPACT_STAGE_COUNT)
+                .map(|_| HashMap::new())
+                .collect(),
+            applications: (0..=COMPACT_STAGE_COUNT)
+                .map(|_| HashMap::new())
+                .collect(),
+            acceptance: (0..=COMPACT_STAGE_COUNT)
+                .map(|_| HashMap::new())
+                .collect(),
+            signature_count: 0,
+            application_count: 0,
+            successor_count: 0,
+        }
+    }
+
+    fn intern_base(&mut self, summary: Summary) -> Result<usize, &'static str> {
+        if let Some(&id) = self.base_ids.get(&summary) {
+            return Ok(id);
+        }
+        if self.signature_count >= COMPACT_SIGNATURE_CAP {
+            return Err("signature_cap");
+        }
+        let id = self.base.len();
+        self.base.push(summary.clone());
+        self.base_ids.insert(summary, id);
+        self.signature_count += 1;
+        Ok(id)
+    }
+
+    fn intern_stage(
+        &mut self,
+        stage: usize,
+        signature: CompactStage,
+    ) -> Result<usize, &'static str> {
+        if let Some(&id) = self.stage_ids[stage].get(&signature) {
+            return Ok(id);
+        }
+        if self.signature_count >= COMPACT_SIGNATURE_CAP {
+            return Err("signature_cap");
+        }
+        if self.successor_count + signature.successors.len() > COMPACT_SUCCESSOR_CAP {
+            return Err("successor_cap");
+        }
+        let id = self.stages[stage].len();
+        self.successor_count += signature.successors.len();
+        self.stages[stage].push(signature.clone());
+        self.stage_ids[stage].insert(signature, id);
+        self.signature_count += 1;
+        Ok(id)
+    }
+
+    fn apply_base(
+        &mut self,
+        a: &SymbolicAlgebra,
+        left: usize,
+        right: usize,
+    ) -> Result<usize, &'static str> {
+        if let Some(&id) = self.applications[0].get(&(left, right)) {
+            return Ok(id);
+        }
+        if self.application_count >= COMPACT_APPLICATION_CAP {
+            return Err("application_cap");
+        }
+        let result = combine(a, &self.base[left], &self.base[right]);
+        let id = self.intern_base(result)?;
+        self.applications[0].insert((left, right), id);
+        self.application_count += 1;
+        Ok(id)
+    }
+
+    fn apply_lower(
+        &mut self,
+        stage: usize,
+        a: &SymbolicAlgebra,
+        left: usize,
+        right: usize,
+    ) -> Result<usize, &'static str> {
+        if stage == 0 {
+            self.apply_base(a, left, right)
+        } else {
+            self.apply_stage(stage - 1, a, left, right)
+        }
+    }
+
+    fn apply_stage(
+        &mut self,
+        stage: usize,
+        a: &SymbolicAlgebra,
+        left: usize,
+        right: usize,
+    ) -> Result<usize, &'static str> {
+        let application_index = stage + 1;
+        if let Some(&id) = self.applications[application_index].get(&(left, right)) {
+            return Ok(id);
+        }
+        if self.application_count >= COMPACT_APPLICATION_CAP {
+            return Err("application_cap");
+        }
+        let l = self.stages[stage][left].clone();
+        let r = self.stages[stage][right].clone();
+        let current = self.apply_lower(stage, a, l.current, r.current)?;
+        let head = match l.head {
+            CompactHead::S0 => CompactHead::S1(r.current),
+            CompactHead::S1(x) => CompactHead::S2(x, r.current),
+            CompactHead::S2(_, _) | CompactHead::Other => CompactHead::Other,
+        };
+        let mut successors = Vec::new();
+        for next in l.successors {
+            successors.push(self.apply_lower(stage, a, next, r.current)?);
+        }
+        for next in r.successors {
+            successors.push(self.apply_lower(stage, a, l.current, next)?);
+        }
+        if let CompactHead::S2(x, y) = l.head {
+            let xz = self.apply_lower(stage, a, x, r.current)?;
+            let yz = self.apply_lower(stage, a, y, r.current)?;
+            successors.push(self.apply_lower(stage, a, xz, yz)?);
+        }
+        successors.sort_unstable();
+        successors.dedup();
+        let id = self.intern_stage(
+            stage,
+            CompactStage {
+                current,
+                head,
+                successors,
+            },
+        )?;
+        self.applications[application_index].insert((left, right), id);
+        self.application_count += 1;
+        Ok(id)
+    }
+
+    fn accepts(
+        &mut self,
+        a: &SymbolicAlgebra,
+        level: usize,
+        id: usize,
+    ) -> bool {
+        if let Some(&accepted) = self.acceptance[level].get(&id) {
+            return accepted;
+        }
+        let accepted = if level == 0 {
+            pure_g3_accepts(a, &self.base[id])
+        } else {
+            let signature = self.stages[level - 1][id].clone();
+            self.accepts(a, level - 1, signature.current)
+                || signature
+                    .successors
+                    .into_iter()
+                    .any(|next| self.accepts(a, level - 1, next))
+        };
+        self.acceptance[level].insert(id, accepted);
+        accepted
+    }
+}
+
+fn compact_signature_vector(
+    a: &SymbolicAlgebra,
+    term: &Template,
+    engine: &mut CompactSignatureEngine,
+    term_cache: &mut HashMap<Template, Vec<usize>>,
+) -> Result<Vec<usize>, &'static str> {
+    if let Some(ids) = term_cache.get(term) {
+        return Ok(ids.clone());
+    }
+    let ids = match term {
+        Template::S | Template::Hole(_) => {
+            let mut ids = vec![engine.intern_base(summarize(a, term))?];
+            let head = if matches!(term, Template::S) {
+                CompactHead::S0
+            } else {
+                CompactHead::Other
+            };
+            for stage in 0..COMPACT_STAGE_COUNT {
+                let id = engine.intern_stage(
+                    stage,
+                    CompactStage {
+                        current: ids[stage],
+                        head: head.clone(),
+                        successors: Vec::new(),
+                    },
+                )?;
+                ids.push(id);
+            }
+            ids
+        }
+        Template::App(left, right) => {
+            let left = compact_signature_vector(a, left, engine, term_cache)?;
+            let right = compact_signature_vector(a, right, engine, term_cache)?;
+            let mut ids = Vec::with_capacity(COMPACT_STAGE_COUNT + 1);
+            ids.push(engine.apply_base(a, left[0], right[0])?);
+            for stage in 0..COMPACT_STAGE_COUNT {
+                ids.push(engine.apply_stage(stage, a, left[stage + 1], right[stage + 1])?);
+            }
+            ids
+        }
+    };
+    term_cache.insert(term.clone(), ids.clone());
+    Ok(ids)
+}
+
+fn compact_direct_head(
+    a: &SymbolicAlgebra,
+    term: &Template,
+    engine: &mut CompactSignatureEngine,
+    term_cache: &mut HashMap<Template, Vec<usize>>,
+) -> Result<CompactHead, &'static str> {
+    match term {
+        Template::S => Ok(CompactHead::S0),
+        Template::Hole(_) => Ok(CompactHead::Other),
+        Template::App(left, right) => match left.as_ref() {
+            Template::S => Ok(CompactHead::S1(compact_signature_vector(
+                a, right, engine, term_cache,
+            )?[COMPACT_STAGE_COUNT - 1])),
+            Template::App(ll, x) if **ll == Template::S => Ok(CompactHead::S2(
+                compact_signature_vector(a, x, engine, term_cache)?
+                    [COMPACT_STAGE_COUNT - 1],
+                compact_signature_vector(a, right, engine, term_cache)?
+                    [COMPACT_STAGE_COUNT - 1],
+            )),
+            _ => Ok(CompactHead::Other),
+        },
+    }
+}
+
+fn probe_level15_compact(
+    a: &SymbolicAlgebra,
+    seed: &Template,
+    max_extra_s_leaves: usize,
+    context_limit: usize,
+) {
+    let contexts: Vec<_> = (0..=max_extra_s_leaves)
+        .flat_map(bounded_contexts)
+        .collect();
+    assert_eq!(contexts.len(), 4707, "unexpected bounded-context enumeration");
+    assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+    assert!(context_limit > 0 && context_limit <= contexts.len());
+
+    let mut engine = CompactSignatureEngine::new();
+    let mut term_cache = HashMap::new();
+    let mut max_successors = 0usize;
+    let mut stage_counts = [0usize; 15];
+    let progress_interval = (context_limit / 8).max(1);
+    for (index, context) in contexts.iter().take(context_limit).enumerate() {
+        let term = plug(context, seed);
+        let ids = match compact_signature_vector(a, &term, &mut engine, &mut term_cache) {
+            Ok(ids) => ids,
+            Err(reason) => {
+                println!(
+                    "level15_compact_probe=unknown reason={reason} processed={} context_limit={} signatures={} applications={} successors={}",
+                    index,
+                    context_limit,
+                    engine.signature_count,
+                    engine.application_count,
+                    engine.successor_count,
+                );
+                return;
+            }
+        };
+        let direct_successors = successors(&term);
+        for next in &direct_successors {
+            assert!(is_one_step(&term, next), "successor enumerator emitted a non-step");
+        }
+        let mut successor_profile = Vec::with_capacity(direct_successors.len());
+        for next in &direct_successors {
+            match compact_signature_vector(a, next, &mut engine, &mut term_cache) {
+                Ok(next_ids) => successor_profile.push(next_ids[COMPACT_STAGE_COUNT - 1]),
+                Err(reason) => {
+                    println!(
+                        "level15_compact_probe=unknown reason={reason} processed={} context_limit={} signatures={} applications={} successors={}",
+                        index,
+                        context_limit,
+                        engine.signature_count,
+                        engine.application_count,
+                        engine.successor_count,
+                    );
+                    return;
+                }
+            }
+        }
+        successor_profile.sort_unstable();
+        successor_profile.dedup();
+        let top = engine.stages[COMPACT_STAGE_COUNT - 1][ids[COMPACT_STAGE_COUNT]].clone();
+        assert_eq!(top.current, ids[COMPACT_STAGE_COUNT - 1]);
+        assert_eq!(top.head, compact_direct_head(a, &term, &mut engine, &mut term_cache).unwrap());
+        assert_eq!(top.successors, successor_profile);
+        max_successors = max_successors.max(successor_profile.len());
+        let accepts: [bool; 15] = std::array::from_fn(|level| engine.accepts(a, level, ids[level]));
+        assert!(accepts.windows(2).all(|pair| !pair[0] || pair[1]));
+        for (count, accepted) in stage_counts.iter_mut().zip(accepts) {
+            *count += usize::from(accepted);
+        }
+        if (index + 1) % progress_interval == 0 {
+            eprintln!("level15_compact_probe_progress={}/{}", index + 1, context_limit);
+        }
+        if (index + 1) % 64 == 0 {
+            term_cache.clear();
+        }
+    }
+    println!(
+        "level15_compact_probe_contexts={} enumerated_contexts={} extra_s_leaves_max={} level15_classes={} max_successors={} G3_to_G17={:?} signatures={} applications={} successor_entries={} successor_signatures=matched",
+        context_limit,
+        contexts.len(),
+        max_extra_s_leaves,
+        engine.stages[COMPACT_STAGE_COUNT - 1].len(),
+        max_successors,
+        stage_counts,
+        engine.signature_count,
+        engine.application_count,
+        engine.successor_count,
+    );
+}
+
+fn level14_summary_cached(
+    a: &SymbolicAlgebra,
+    term: &Template,
+    cache: &mut HashMap<Template, Level14Summary>,
+) -> Level14Summary {
+    if let Some(summary) = cache.get(term) {
+        return summary.clone();
+    }
+    let summary = match term {
+        Template::S => Level14Summary {
+            current: Arc::new(level13_summary(a, term)),
+            head: Level14Head::S0,
+            successors: Vec::new(),
+        },
+        Template::Hole(_) => Level14Summary {
+            current: Arc::new(level13_summary(a, term)),
+            head: Level14Head::Other,
+            successors: Vec::new(),
+        },
+        Template::App(left, right) => combine_level14(
+            a,
+            &level14_summary_cached(a, left, cache),
+            &level14_summary_cached(a, right, cache),
+        ),
+    };
+    cache.insert(term.clone(), summary.clone());
+    summary
+}
+
+fn level15_summary_cached(
+    a: &SymbolicAlgebra,
+    term: &Template,
+    cache: &mut HashMap<Template, Level15Summary>,
+    lower_cache: &mut HashMap<Template, Level14Summary>,
+) -> Level15Summary {
+    if let Some(summary) = cache.get(term) {
+        return summary.clone();
+    }
+    let summary = match term {
+        Template::S => Level15Summary {
+            current: Arc::new(level14_summary_cached(a, term, lower_cache)),
+            head: Level15Head::S0,
+            successors: Vec::new(),
+        },
+        Template::Hole(_) => Level15Summary {
+            current: Arc::new(level14_summary_cached(a, term, lower_cache)),
+            head: Level15Head::Other,
+            successors: Vec::new(),
+        },
+        Template::App(left, right) => combine_level15(
+            a,
+            &level15_summary_cached(a, left, cache, lower_cache),
+            &level15_summary_cached(a, right, cache, lower_cache),
+        ),
+    };
+    cache.insert(term.clone(), summary.clone());
+    summary
+}
+
+fn direct_level15_head_cached(
+    a: &SymbolicAlgebra,
+    term: &Template,
+    lower_cache: &mut HashMap<Template, Level14Summary>,
+) -> Level15Head {
+    match term {
+        Template::S => Level15Head::S0,
+        Template::Hole(_) => Level15Head::Other,
+        Template::App(left, right) => match left.as_ref() {
+            Template::S => Level15Head::S1(Arc::new(level14_summary_cached(
+                a,
+                right,
+                lower_cache,
+            ))),
+            Template::App(ll, x) if **ll == Template::S => Level15Head::S2(
+                Arc::new(level14_summary_cached(a, x, lower_cache)),
+                Arc::new(level14_summary_cached(a, right, lower_cache)),
+            ),
+            _ => Level15Head::Other,
+        },
+    }
+}
+
+fn probe_level15_contexts(
+    a: &SymbolicAlgebra,
+    seed: &Template,
+    max_extra_s_leaves: usize,
+    context_limit: usize,
+) {
     let contexts: Vec<_> = (0..=max_extra_s_leaves)
         .flat_map(bounded_contexts)
         .collect();
@@ -522,12 +961,16 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
         "unexpected bounded-context enumeration"
     );
     assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+    assert!(context_limit > 0 && context_limit <= contexts.len());
 
     let mut max_successors = 0usize;
     let mut stage_counts = [0usize; 15];
-    for (index, context) in contexts.iter().enumerate() {
+    let mut level14_cache = HashMap::new();
+    let mut level15_cache = HashMap::new();
+    let progress_interval = (context_limit / 8).max(1);
+    for (index, context) in contexts.iter().take(context_limit).enumerate() {
         let term = plug(context, seed);
-        let summary = level15_summary(a, &term);
+        let summary = level15_summary_cached(a, &term, &mut level15_cache, &mut level14_cache);
         let direct_successors = successors(&term);
         for next in &direct_successors {
             assert!(
@@ -537,12 +980,18 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
         }
         let mut successor_profile: Vec<_> = direct_successors
             .iter()
-            .map(|next| level14_summary(a, next))
+            .map(|next| level14_summary_cached(a, next, &mut level14_cache))
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current.as_ref(), &level14_summary(a, &term));
-        assert_eq!(summary.head, direct_level15_head(a, &term));
+        assert_eq!(
+            summary.current.as_ref(),
+            &level14_summary_cached(a, &term, &mut level14_cache)
+        );
+        assert_eq!(
+            summary.head,
+            direct_level15_head_cached(a, &term, &mut level14_cache)
+        );
         assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
 
@@ -581,12 +1030,17 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
         for (count, accepted) in stage_counts.iter_mut().zip(accepts) {
             *count += usize::from(accepted);
         }
-        if (index + 1) % 256 == 0 {
-            eprintln!("level15_context_probe_progress={}/{}", index + 1, contexts.len());
+        if (index + 1) % progress_interval == 0 {
+            eprintln!("level15_context_probe_progress={}/{}", index + 1, context_limit);
+        }
+        if (index + 1) % 64 == 0 {
+            level14_cache.clear();
+            level15_cache.clear();
         }
     }
     println!(
-        "level15_context_probe_contexts={} extra_s_leaves_max={} signature_classes=not_counted max_successors={} G3_to_G17={:?} successor_signatures=matched",
+        "level15_context_probe_contexts={} enumerated_contexts={} extra_s_leaves_max={} signature_classes=not_counted max_successors={} G3_to_G17={:?} successor_signatures=matched",
+        context_limit,
         contexts.len(),
         max_extra_s_leaves,
         max_successors,
@@ -1555,9 +2009,14 @@ fn main() {
     let g2 = g1.preimage(true, 20_000).expect("compute G2").expect("G2 fits cap")
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
+    if std::env::args().any(|arg| arg == "--level15-context-pilot") {
+        let seed = node(Template::S, node(Template::S, f3_seed()));
+        probe_level15_compact(&g2, &seed, 7, 32);
+        return;
+    }
     if std::env::args().any(|arg| arg == "--level15-context-probe") {
         let seed = node(Template::S, node(Template::S, f3_seed()));
-        probe_level15_contexts(&g2, &seed, 7);
+        probe_level15_compact(&g2, &seed, 7, 4707);
         return;
     }
     if std::env::args().any(|arg| arg == "--pure-g4-quotient-probe") {

@@ -1086,3 +1086,10 @@ too slow for this family. Next use compact interned signatures or reduce
 repeated lower-stage composition, then validate a small pilot with progress
 and strict time/memory bounds before any full replay. No optimized build or
 G₁₇ result is available.
+
+
+### Compact interned level-fifteen implementation (unverified pilot)
+
+To avoid repeatedly cloning nested level summaries, the source now includes a compact engine that interns each stage signature, represents heads and successors by IDs, memoizes pair applications, and memoizes acceptance. It declares explicit ceilings of 100,000 total signatures, 250,000 applications, and 500,000 successor entries. Both `--level15-context-pilot` (32 contexts) and `--level15-context-probe` (4,707 contexts) route to this engine.
+
+The modified source passed an offline `cargo check` with one Cargo job and a 1 GiB virtual-address-space ceiling; measured peak RSS was 246,548 KiB. Before this compact rewrite, a 32-context pilot of the memoized nested representation passed its direct current/head/successor checks and monotone acceptance assertion in 4:00.89, with 640,600 KiB peak RSS. The compact pilot was later observed to have exited, but its terminal output and exit status were not recovered, so no compact-pilot result is accepted. No full-family compact probe result or G₁₇ classification exists. The interned transition remains an implementation hypothesis until its evidence is recovered and its generic correctness is established. Further execution is deferred after the owner reported a machine freeze; do not increase resource limits.
