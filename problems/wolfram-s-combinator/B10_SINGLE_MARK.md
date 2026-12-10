@@ -1107,3 +1107,8 @@ The engine’s caps count signatures, applications, and successor entries. They 
 ### Compact pilot termination under a tighter cap
 
 One replay of the already-built `--level15-context-pilot` mode (32 contexts) was attempted without rebuilding or downloading dependencies. The process ran under `ulimit -Sv 786432`, `ulimit -t 30`, and a 32 MiB stack. It exited with status 137 before printing a progress marker or result. The process is now absent. The accessible cgroup memory-event file was unavailable and GNU time was not used, so the cause (and peak RSS) cannot be established from this run. No classification or G₁₇ evidence is accepted. Do not retry the same mode; any future attempt needs an execution path with independently enforced lower resource use and a way to capture termination diagnostics.
+
+
+### F3 safety-certificate scope check
+
+The existing `f3_core_closed`/`f3_core_steps` argument cannot be applied directly to arbitrary pure contexts around the F3 seed. `f3_core_steps` propagates core membership only along a `SymbolicSteps` path from a term already evaluated in `f3Core`; it gives no premise establishing `f3Core (eval (C[F3]))` for arbitrary context C. The previous exact F3×G₂ context closure for `n≥2` also leaves the pair `(3,3)` outside the proposed invariant, so it cannot discharge all-context exclusion. Therefore the seed-only theorem `f3_no_g_table_descendant` does not extend to `C[F3]` by this certificate alone. The remaining viable directions are an exact one-hole transition summary or a stronger context-entry invariant with a proof. This is static code inspection only.
