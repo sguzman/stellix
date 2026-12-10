@@ -84,6 +84,8 @@ type Level4Head = StageHead<Level3Summary>;
 type Level4Summary = StageSummary<Level3Summary>;
 type Level5Head = StageHead<Level4Summary>;
 type Level5Summary = StageSummary<Level4Summary>;
+type Level6Head = StageHead<Level5Summary>;
+type Level6Summary = StageSummary<Level5Summary>;
 
 fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> Level2Summary {
     combine_stage(|x, y| combine(a, x, y), l, r)
@@ -301,6 +303,361 @@ fn g6_accepts(a: &SymbolicAlgebra, summary: &Level4Summary) -> bool {
 
 fn g7_accepts(a: &SymbolicAlgebra, summary: &Level5Summary) -> bool {
     g6_accepts(a, &summary.current) || summary.successors.iter().any(|next| g6_accepts(a, next))
+}
+
+fn combine_level6(a: &SymbolicAlgebra, l: &Level6Summary, r: &Level6Summary) -> Level6Summary {
+    combine_stage(|x, y| combine_level5(a, x, y), l, r)
+}
+
+fn level6_summary(a: &SymbolicAlgebra, t: &Template) -> Level6Summary {
+    match t {
+        Template::S => Level6Summary {
+            current: level5_summary(a, t),
+            head: Level6Head::S0,
+            successors: Vec::new(),
+        },
+        Template::Hole(_) => Level6Summary {
+            current: level5_summary(a, t),
+            head: Level6Head::Other,
+            successors: Vec::new(),
+        },
+        Template::App(l, r) => combine_level6(a, &level6_summary(a, l), &level6_summary(a, r)),
+    }
+}
+
+fn g8_accepts(a: &SymbolicAlgebra, summary: &Level6Summary) -> bool {
+    g7_accepts(a, &summary.current)
+        || summary.successors.iter().any(|next| g7_accepts(a, next))
+}
+
+macro_rules! define_signature_level {
+    (
+        $head:ident, $summary:ident, $combine:ident, $summarize:ident,
+        $direct_head:ident, $accepts:ident, $lower:ty,
+        $lower_combine:path, $lower_summarize:path, $lower_accepts:path
+    ) => {
+        type $head = StageHead<$lower>;
+        type $summary = StageSummary<$lower>;
+
+        fn $combine(
+            a: &SymbolicAlgebra,
+            left: &$summary,
+            right: &$summary,
+        ) -> $summary {
+            combine_stage(|x, y| $lower_combine(a, x, y), left, right)
+        }
+
+        fn $summarize(a: &SymbolicAlgebra, term: &Template) -> $summary {
+            match term {
+                Template::S => $summary {
+                    current: $lower_summarize(a, term),
+                    head: StageHead::S0,
+                    successors: Vec::new(),
+                },
+                Template::Hole(_) => $summary {
+                    current: $lower_summarize(a, term),
+                    head: StageHead::Other,
+                    successors: Vec::new(),
+                },
+                Template::App(left, right) => $combine(
+                    a,
+                    &$summarize(a, left),
+                    &$summarize(a, right),
+                ),
+            }
+        }
+
+        fn $direct_head(a: &SymbolicAlgebra, term: &Template) -> $head {
+            match term {
+                Template::S => StageHead::S0,
+                Template::Hole(_) => StageHead::Other,
+                Template::App(left, right) => match left.as_ref() {
+                    Template::S => StageHead::S1($lower_summarize(a, right)),
+                    Template::App(ll, x) if **ll == Template::S => StageHead::S2(
+                        $lower_summarize(a, x),
+                        $lower_summarize(a, right),
+                    ),
+                    _ => StageHead::Other,
+                },
+            }
+        }
+
+        fn $accepts(a: &SymbolicAlgebra, summary: &$summary) -> bool {
+            $lower_accepts(a, &summary.current)
+                || summary
+                    .successors
+                    .iter()
+                    .any(|next| $lower_accepts(a, next))
+        }
+    };
+}
+
+define_signature_level!(
+    Level7Head,
+    Level7Summary,
+    combine_level7,
+    level7_summary,
+    direct_level7_head,
+    g9_accepts,
+    Level6Summary,
+    combine_level6,
+    level6_summary,
+    g8_accepts
+);
+define_signature_level!(
+    Level8Head,
+    Level8Summary,
+    combine_level8,
+    level8_summary,
+    direct_level8_head,
+    g10_accepts,
+    Level7Summary,
+    combine_level7,
+    level7_summary,
+    g9_accepts
+);
+define_signature_level!(
+    Level9Head,
+    Level9Summary,
+    combine_level9,
+    level9_summary,
+    direct_level9_head,
+    g11_accepts,
+    Level8Summary,
+    combine_level8,
+    level8_summary,
+    g10_accepts
+);
+define_signature_level!(
+    Level10Head,
+    Level10Summary,
+    combine_level10,
+    level10_summary,
+    direct_level10_head,
+    g12_accepts,
+    Level9Summary,
+    combine_level9,
+    level9_summary,
+    g11_accepts
+);
+define_signature_level!(
+    Level11Head,
+    Level11Summary,
+    combine_level11,
+    level11_summary,
+    direct_level11_head,
+    g13_accepts,
+    Level10Summary,
+    combine_level10,
+    level10_summary,
+    g12_accepts
+);
+define_signature_level!(
+    Level12Head,
+    Level12Summary,
+    combine_level12,
+    level12_summary,
+    direct_level12_head,
+    g14_accepts,
+    Level11Summary,
+    combine_level11,
+    level11_summary,
+    g13_accepts
+);
+define_signature_level!(
+    Level13Head,
+    Level13Summary,
+    combine_level13,
+    level13_summary,
+    direct_level13_head,
+    g15_accepts,
+    Level12Summary,
+    combine_level12,
+    level12_summary,
+    g14_accepts
+);
+define_signature_level!(
+    Level14Head,
+    Level14Summary,
+    combine_level14,
+    level14_summary,
+    direct_level14_head,
+    g16_accepts,
+    Level13Summary,
+    combine_level13,
+    level13_summary,
+    g15_accepts
+);
+define_signature_level!(
+    Level15Head,
+    Level15Summary,
+    combine_level15,
+    level15_summary,
+    direct_level15_head,
+    g17_accepts,
+    Level14Summary,
+    combine_level14,
+    level14_summary,
+    g16_accepts
+);
+
+fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leaves: usize) {
+    let contexts: Vec<_> = (0..=max_extra_s_leaves)
+        .flat_map(bounded_contexts)
+        .collect();
+    assert_eq!(
+        contexts.len(),
+        4707,
+        "unexpected bounded-context enumeration"
+    );
+    assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+
+    let mut classes = HashSet::new();
+    let mut max_successors = 0usize;
+    let mut stage_counts = [0usize; 15];
+    for context in &contexts {
+        let term = plug(context, seed);
+        let summary = level15_summary(a, &term);
+        let direct_successors = successors(&term);
+        for next in &direct_successors {
+            assert!(
+                is_one_step(&term, next),
+                "successor enumerator emitted a non-step"
+            );
+        }
+        let mut successor_profile: Vec<_> = direct_successors
+            .iter()
+            .map(|next| level14_summary(a, next))
+            .collect();
+        successor_profile.sort_unstable();
+        successor_profile.dedup();
+        assert_eq!(summary.current, level14_summary(a, &term));
+        assert_eq!(summary.head, direct_level15_head(a, &term));
+        assert_eq!(summary.successors, successor_profile);
+        max_successors = max_successors.max(successor_profile.len());
+
+        let s14 = &summary.current;
+        let s13 = &s14.current;
+        let s12 = &s13.current;
+        let s11 = &s12.current;
+        let s10 = &s11.current;
+        let s9 = &s10.current;
+        let s8 = &s9.current;
+        let s7 = &s8.current;
+        let s6 = &s7.current;
+        let s5 = &s6.current;
+        let s4 = &s5.current;
+        let s3 = &s4.current;
+        let s2 = &s3.current;
+        let s1 = &s2.current;
+        let accepts = [
+            pure_g3_accepts(a, s1),
+            g4_accepts(a, s2),
+            g5_accepts(a, s3),
+            g6_accepts(a, s4),
+            g7_accepts(a, s5),
+            g8_accepts(a, s6),
+            g9_accepts(a, s7),
+            g10_accepts(a, s8),
+            g11_accepts(a, s9),
+            g12_accepts(a, s10),
+            g13_accepts(a, s11),
+            g14_accepts(a, s12),
+            g15_accepts(a, s13),
+            g16_accepts(a, s14),
+            g17_accepts(a, &summary),
+        ];
+        assert!(accepts.windows(2).all(|pair| !pair[0] || pair[1]));
+        for (count, accepted) in stage_counts.iter_mut().zip(accepts) {
+            *count += usize::from(accepted);
+        }
+        classes.insert(summary);
+    }
+    println!(
+        "level15_context_probe_contexts={} extra_s_leaves_max={} level15_classes={} max_successors={} G3_to_G17={:?} successor_signatures=matched",
+        contexts.len(),
+        max_extra_s_leaves,
+        classes.len(),
+        max_successors,
+        stage_counts,
+    );
+}
+
+fn direct_level6_head(a: &SymbolicAlgebra, t: &Template) -> Level6Head {
+    match t {
+        Template::S => Level6Head::S0,
+        Template::Hole(_) => Level6Head::Other,
+        Template::App(l, r) => match l.as_ref() {
+            Template::S => Level6Head::S1(level5_summary(a, r)),
+            Template::App(ll, x) if **ll == Template::S => {
+                Level6Head::S2(level5_summary(a, x), level5_summary(a, r))
+            }
+            _ => Level6Head::Other,
+        },
+    }
+}
+
+fn probe_level6_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leaves: usize) {
+    let contexts: Vec<_> = (0..=max_extra_s_leaves)
+        .flat_map(bounded_contexts)
+        .collect();
+    assert_eq!(
+        contexts.len(),
+        4707,
+        "unexpected bounded-context enumeration"
+    );
+    assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
+
+    let mut classes = HashSet::new();
+    let mut max_successors = 0usize;
+    let mut stage_counts = [0usize; 6];
+    for context in &contexts {
+        let term = plug(context, seed);
+        let summary = level6_summary(a, &term);
+        let direct_successors = successors(&term);
+        for next in &direct_successors {
+            assert!(
+                is_one_step(&term, next),
+                "successor enumerator emitted a non-step"
+            );
+        }
+        let mut successor_profile: Vec<_> = direct_successors
+            .iter()
+            .map(|next| level5_summary(a, next))
+            .collect();
+        successor_profile.sort_unstable();
+        successor_profile.dedup();
+        assert_eq!(summary.current, level5_summary(a, &term));
+        assert_eq!(summary.head, direct_level6_head(a, &term));
+        assert_eq!(summary.successors, successor_profile);
+        max_successors = max_successors.max(successor_profile.len());
+        let accepts = [
+            pure_g3_accepts(a, &summary.current.current.current.current.current),
+            g4_accepts(a, &summary.current.current.current.current),
+            g5_accepts(a, &summary.current.current.current),
+            g6_accepts(a, &summary.current.current),
+            g7_accepts(a, &summary.current),
+            g8_accepts(a, &summary),
+        ];
+        assert!(accepts.windows(2).all(|pair| !pair[0] || pair[1]));
+        for (count, accepted) in stage_counts.iter_mut().zip(accepts) {
+            *count += usize::from(accepted);
+        }
+        classes.insert(summary);
+    }
+    println!(
+        "level6_context_probe_contexts={} extra_s_leaves_max={} level6_classes={} max_successors={} G3={} G4={} G5={} G6={} G7={} G8={} successor_signatures=matched",
+        contexts.len(),
+        max_extra_s_leaves,
+        classes.len(),
+        max_successors,
+        stage_counts[0],
+        stage_counts[1],
+        stage_counts[2],
+        stage_counts[3],
+        stage_counts[4],
+        stage_counts[5],
+    );
 }
 
 fn direct_level5_head(a: &SymbolicAlgebra, t: &Template) -> Level5Head {
@@ -1202,6 +1559,11 @@ fn main() {
     if std::env::args().any(|arg| arg == "--level5-context-probe") {
         let seed = node(Template::S, node(Template::S, f3_seed()));
         probe_level5_contexts(&g2, &seed, 7);
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--level6-context-probe") {
+        let seed = node(Template::S, node(Template::S, f3_seed()));
+        probe_level6_contexts(&g2, &seed, 7);
         return;
     }
     if std::env::args().any(|arg| arg == "--successor-profile-probe") {
