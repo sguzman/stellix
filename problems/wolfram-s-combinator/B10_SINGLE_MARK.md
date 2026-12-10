@@ -1006,3 +1006,28 @@ generic refactor's release build, 327,836 KiB for its level-five probe,
 the level-two successor-profile replay. The latter three reused the built
 executable. These measurements establish the observed footprint for this
 bounded family only; they do not bound higher-stage carriers or Lean.
+
+### Higher-stage extension: compile-only status
+
+Commit `25ecf1a` adds a level-six summary and macro-generated levels seven
+through fifteen, together with a `--level15-context-probe` classifier for the
+same 4,707 one-hole contexts. Static review found the probe was initially not
+reachable from `main`; the dispatch is now present. No claim about G₁₇ follows
+from the source alone, and the probe has not been run.
+
+The source type-checks offline with this capped command (the 1 GiB virtual
+address-space limit is set in the parent shell, before Nix starts):
+
+```sh
+ulimit -Sv 1048576
+export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+/usr/bin/time -v nix develop --offline .#search -c cargo check --offline --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b10_f3_context_step_frontier
+```
+
+The post-dispatch check passed with peak RSS 247,044 KiB. It is only a Rust
+type-check, not an optimized build or a probe replay. It reported dead-code
+warnings for generated stage head aliases and direct-head helpers, plus the
+pre-existing library warnings. The probe's runtime and memory remain unknown;
+any future run must retain an explicit hard resource cap and report `unknown`
+if it reaches that cap. Lean verification and the generic stage-induction
+proof remain outstanding.

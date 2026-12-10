@@ -1538,6 +1538,11 @@ fn main() {
     let g2 = g1.preimage(true, 20_000).expect("compute G2").expect("G2 fits cap")
         .quotient().expect("minimize G2");
     assert_eq!(g2.algebra.accept.len(), 166);
+    if std::env::args().any(|arg| arg == "--level15-context-probe") {
+        let seed = node(Template::S, node(Template::S, f3_seed()));
+        probe_level15_contexts(&g2, &seed, 7);
+        return;
+    }
     if std::env::args().any(|arg| arg == "--pure-g4-quotient-probe") {
         pure_g4_quotient_probe(&g2);
         return;
