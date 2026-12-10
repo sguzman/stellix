@@ -1112,3 +1112,22 @@ One replay of the already-built `--level15-context-pilot` mode (32 contexts) was
 ### F3 safety-certificate scope check
 
 The existing `f3_core_closed`/`f3_core_steps` argument cannot be applied directly to arbitrary pure contexts around the F3 seed. `f3_core_steps` propagates core membership only along a `SymbolicSteps` path from a term already evaluated in `f3Core`; it gives no premise establishing `f3Core (eval (C[F3]))` for arbitrary context C. The previous exact F3×G₂ context closure for `n≥2` also leaves the pair `(3,3)` outside the proposed invariant, so it cannot discharge all-context exclusion. Therefore the seed-only theorem `f3_no_g_table_descendant` does not extend to `C[F3]` by this certificate alone. The remaining viable directions are an exact one-hole transition summary or a stronger context-entry invariant with a proof. This is static code inspection only.
+
+
+### F3-state closure for every pure one-hole context
+
+Using the 23×23 `f3Table` in `Foundation.lean`, the pure-term state set generated from the S state 0 is
+
+```text
+P = {0,2,3,5,6,7,8,9,10,11,12}.
+```
+
+Bottom-up evaluation of `f3Seed` gives state 16. Starting from 16 and repeatedly applying either `f3Op(c,p)` or `f3Op(p,c)` for `p ∈ P` reaches exactly
+
+```text
+C = {3,16,20}.
+```
+
+This is the exact abstract state set for contexts formed by putting one copy of `f3Seed` at a hole and surrounding it with arbitrary pure S terms: every context is built by repeatedly attaching a pure subtree on the left or right, and the two closure operations above are exact for those constructors. The checked-in `f3Core` mask 1,638,400 denotes `{16,19,20}`. Consequently, context classes 16 and 20 satisfy the F3 rewrite invariant; state 3 is the only class from C outside that invariant.
+
+The finite closure was computed directly from the checked-in table with a fixed-point loop over all table states; no Nix, Lean, or Rust process was run. It is currently computational evidence, not a Lean theorem. A short generalization of `f3_no_g_table_descendant` should show that any term starting in `f3Core` has no G descendant, using `f3_core_steps`, `exclusion_project_f_eval`, `exclusion_project_eval`, and `exclusion_disjoint`. Formal closure proofs for P and C would then exclude all pure contexts in state 16 or 20 from B. Contexts in state 3 remain the only candidates; the earlier G₃ exclusion still leaves their higher-stage membership open.
