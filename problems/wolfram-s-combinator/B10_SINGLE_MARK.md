@@ -1131,3 +1131,25 @@ C = {3,16,20}.
 This is the exact abstract state set for contexts formed by putting one copy of `f3Seed` at a hole and surrounding it with arbitrary pure S terms: every context is built by repeatedly attaching a pure subtree on the left or right, and the two closure operations above are exact for those constructors. The checked-in `f3Core` mask 1,638,400 denotes `{16,19,20}`. Consequently, context classes 16 and 20 satisfy the F3 rewrite invariant; state 3 is the only class from C outside that invariant.
 
 The finite closure was computed directly from the checked-in table with a fixed-point loop over all table states; no Nix, Lean, or Rust process was run. It is currently computational evidence, not a Lean theorem. A short generalization of `f3_no_g_table_descendant` should show that any term starting in `f3Core` has no G descendant, using `f3_core_steps`, `exclusion_project_f_eval`, `exclusion_project_eval`, and `exclusion_disjoint`. Formal closure proofs for P and C would then exclude all pure contexts in state 16 or 20 from B. Contexts in state 3 remain the only candidates; the earlier G₃ exclusion still leaves their higher-stage membership open.
+
+#### Reproduction
+
+Run from the repository root:
+
+```sh
+bash -c 'ulimit -v 131072; ulimit -t 5; exec python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
+```
+
+The run passed under the 128 MiB virtual-memory and five CPU-second limits with exact output:
+
+```text
+f3_table_shape=23x23
+f3_seed_state=16
+pure_states=[0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12]
+pure_context_states=[3, 16, 20]
+f3_core_states=[16, 19, 20]
+context_states_in_core=[16, 20]
+context_states_outside_core=[3]
+```
+
+The script checks the table shape and literal syntax definitions before evaluating, and asserts the computed fixed points and closure conditions. This makes the finite calculation reproducible; the transition from these checks to a Lean proof remains outstanding.
