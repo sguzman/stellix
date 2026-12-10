@@ -6441,7 +6441,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
     let suffix = vec![Expr::Var(95), marker.clone()];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
     let tails = [
-        vec![0], vec![1, 0], vec![2, 0], vec![1, 2, 0],
+        vec![0], vec![0, 2], vec![0, 1, 2], vec![1, 0], vec![2, 0], vec![1, 2, 0],
         vec![1, 0, 2], vec![2, 1, 0], vec![2, 0, 1],
         vec![0, 0], vec![1, 0, 0], vec![1, 0, 1, 0],
         vec![2, 0, 0, 1], vec![2, 0, 1, 0],
@@ -7160,6 +7160,56 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                 "first target-active payload outer={outer_level} target={target} levels={levels:?} rest={rest:?} active_rest={active_rest:?}: actual={}, expected={}",
                                 pretty_labeled(&active_payload, &payload_labels, 12),
                                 pretty_labeled(&target_payload, &payload_labels, 12));
+                            let target_args = spine_arguments(&state);
+                            let target_active_arity = spine_arguments(
+                                &archive_active(active_index, active_payload.clone()),
+                            ).len();
+                            let target_history = target_args[
+                                target_active_arity..target_args.len() - suffix.len()
+                            ].iter().map(|term| (*term).clone()).collect::<Vec<_>>();
+                            if outer_level == 0 && target == 0 && first_zero == 0
+                                && !rest.is_empty()
+                                && rest.iter().all(|level| *level > 0)
+                            {
+                                assert!(target_history.ends_with(entry_history.as_slice()),
+                                    "positive first-zero suffix handoff retains entry history");
+                                let delta = target_history.len() - entry_history.len();
+                                let handoff_stack = archive_tower_stack(&rest, frame.clone());
+                                let handoff_payload = apply(tower(0), [handoff_stack.clone()]);
+                                let handoff_seed = apply(tower(2), [handoff_payload.clone()]);
+                                let handoff_tail = apply(tower(0), [handoff_payload.clone(), handoff_seed.clone()]);
+                                let handoff_cell = apply(handoff_stack.clone(), [
+                                    app(b(), handoff_stack.clone()), handoff_seed.clone(),
+                                ]);
+                                let handoff_next_cell = apply(handoff_stack.clone(), [
+                                    app(b(), handoff_stack.clone()), handoff_cell.clone(),
+                                ]);
+                                let handoff_middle = apply(tower(1), [
+                                    handoff_payload.clone(), handoff_cell.clone(),
+                                ]);
+                                let handoff_other = apply(handoff_stack.clone(), [
+                                    handoff_seed.clone(), handoff_cell.clone(),
+                                ]);
+                                let handoff_branch = apply(handoff_stack.clone(), [
+                                    handoff_cell.clone(), handoff_next_cell.clone(),
+                                ]);
+                                let mut expected_handoff_history = archive_tower_stack_history(
+                                    &rest, &frame, &app(b(), handoff_stack.clone()),
+                                );
+                                expected_handoff_history.extend([
+                                    handoff_seed.clone(),
+                                    handoff_next_cell.clone(),
+                                    handoff_branch,
+                                    handoff_middle,
+                                    handoff_other,
+                                    handoff_tail,
+                                ]);
+                                assert_eq!(
+                                    &target_history[..delta],
+                                    expected_handoff_history.as_slice(),
+                                    "positive-stack first-zero history matches the Lean handoff block",
+                                );
+                            }
                             if !unique_payloads.contains(&active_payload) {
                                 let source_frame = archive_frame(outer_level + 1);
                                 let source_step = app(Expr::S, source_frame.clone());

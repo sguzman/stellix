@@ -1517,3 +1517,30 @@
   increment/decrement pair or independently writable register. Continue by
   generalizing the first-zero handoff over the remaining stack and then test
   whether a genuine return to counter mode exists.
+
+## Positive-stack first-zero handoff — 2026-12-09
+
+- Generalized the 15-step first-zero queue handoff over any positive stack
+  suffix. `archiveActive_firstZero_positiveStack_queue_return_lo_exact`
+  proves the exact `10 + 2*r` queue return, and
+  `archiveActive_firstZero_positiveStack_handoff_lo_exact` composes the
+  five-step prefix for `15 + 2*r`, preserving the stack-peeling history,
+  six handoff records, and caller suffix. Both audit to
+  `[propext, Quot.sound]`.
+- Added `archiveActive_counter_one_positiveStack_to_BPower_two_lo_exact`:
+  count-one entry, generalized handoff, and indexed B-depth increment compose
+  into `61 + 8*target + 4*r` steps, with the full history blocks in LO order.
+  It audits to `[propext, Classical.choice, Quot.sound]`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The log has
+  no errors, `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+- Extended the focused Rust follow-on probe with positive suffixes `[0,2]`
+  and `[0,1,2]`. Fixed its expected history construction to use the remaining
+  stack in the handoff records, matching the Lean theorem. The full offline
+  selector/follow-on replay passed: 256 cases, 256 first-target hits, 1,728
+  consecutive B-stack transitions, no leaf caps, max 56,861 leaves; no
+  counter-bridge hits were found within the bounded 512-step horizon.
+  `git diff --check` passed. Existing Rust unused-variable/dead-code warnings
+  remain.
+- This proves the generalized route only when levels following the first
+  zero are positive. Later zero wrappers, a return from stack growth to
+  counter mode, and a repeatable update mechanism remain open.
