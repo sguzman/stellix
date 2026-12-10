@@ -1762,3 +1762,19 @@
   callbacks. Next generalize across those segments, then continue testing
   whether B-growth can return to counter mode. A repeatable controllable
   update remains unproved.
+
+## Length-four mixed-tail probes — 2026-12-10
+
+- Extended the focused Rust mode with `[0,1,0,1]`, `[0,1,0,0]`,
+  `[0,0,1,0]`, and `[0,2,1,0]`. All four matched the first-target offset
+  and history-count formulas; their offsets/history deltas were respectively
+  26/11, 31/13, 31/13, and 26/11 contractions/records.
+- The complete focused run passed 27 cases: 27 first-target hits, 216 B-stack
+  hits, 189 consecutive indexed transitions, no caps, max 48,562 leaves, and
+  marker retained. No same-stack return or payload-counter bridge appeared
+  in the bounded 512-step continuation.
+- These cases sharpen the recursive contextual-callback target but are
+  bounded evidence only. No all-interleavings Lean theorem or reusable
+  controllable state update has been established. Next derive the callback
+  recursion across multiple positive/zero runs, then compose it with a
+  nontrivial state update.

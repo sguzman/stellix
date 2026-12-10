@@ -95,3 +95,17 @@ assertion for `[0,1,0]` and all 23 mixed cases, including `[0,1,2,0]` (161
 indexed transitions, no leaf caps, max 48,562 leaves, marker retained). This
 closes the finite all-positive-run/one-terminal-zero family; arbitrary longer
 alternating positive/zero segments remain open.
+
+## Additional length-four probes
+
+The same focused Rust command was rerun after adding four length-four lists:
+`[0,1,0,1]`, `[0,1,0,0]`, `[0,0,1,0]`, and `[0,2,1,0]`. Each passed the
+exact first-target offset and history-count assertions. Their offsets and
+generated-history deltas were 26/11, 31/13, 31/13, and 26/11, respectively.
+Together with the 23 prior cases, the run passed 27 first-target cases, 216
+B-stack hits and 189 consecutive indexed transitions. There were no caps,
+maximum state size remained 48,562 leaves, and the caller marker was retained.
+The bounded 512-step horizon found no same-stack return or payload-counter
+bridge. These observations motivate a recursive callback over alternating
+positive/zero runs but prove neither that general callback nor a reusable
+controllable update.

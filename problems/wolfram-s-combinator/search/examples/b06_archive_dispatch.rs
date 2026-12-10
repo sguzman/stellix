@@ -6468,6 +6468,12 @@ fn archive_counter_stack_selector_follow_on_probe() {
             }
         }
         tails.push(vec![0, 1, 2, 0]);
+        tails.extend([
+            vec![0, 1, 0, 1],
+            vec![0, 1, 0, 0],
+            vec![0, 0, 1, 0],
+            vec![0, 2, 1, 0],
+        ]);
     }
     let mut cases = 0usize;
     let mut same_stack_hits = 0usize;
