@@ -912,6 +912,28 @@ nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUIL
 
 The first capped link attempt with mold's default thread pool failed with
 `Resource temporarily unavailable`; the recorded reproduction constrains
-the linker to one thread. Next formalize the generic stage transition or add
-the next bounded signature level without enlarging the context family. No
-claim about regularity follows.
+the linker to one thread. No claim about regularity follows.
+
+### Bounded level-four context composition check
+
+Added the recursively composed `Level4Summary`/`combine_level4` transition and
+checked it over the same 4,707 distinct one-hole contexts. Each composed
+signature matched the direct `Σ₃` summary, the syntactic root-spine
+descriptor, and the deduplicated `Σ₃` signatures of every explicitly
+enumerated direct reduct; all enumerated reducts passed the one-step assertion.
+The bounded family yielded 1,410 distinct `Σ₄` signatures, with at most three
+distinct successor signatures per context. This is an additional finite
+composition check, not a general theorem or G₁₇ classification. Peak RSS was
+not measured.
+
+Reproduction uses the same offline, single-job, 1.5 GiB virtual-address-space
+cap and one mold thread as the level-three command, with the mode changed to
+`--level4-context-probe`:
+
+```sh
+nix develop --offline .#search -c bash -c 'ulimit -Sv 1572864; export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0; cargo rustc --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b10_f3_context_step_frontier -- -C link-arg=-Wl,--threads=1 && exec ./problems/wolfram-s-combinator/search/target/release/examples/b10_f3_context_step_frontier --level4-context-probe'
+```
+
+Next prove the indexed transition generically in Lean or extend one further
+stage under the same cap. No regularity claim follows from these bounded
+context checks.
