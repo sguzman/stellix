@@ -1573,3 +1573,22 @@
   available `origin/agent/constructive` tracking ref remains
   `82c02a5562ae434c7944cced359edcbedf31fd39`. Remote persistence is pending
   connectivity recovery; no repeated network polling was attempted.
+
+## Contextual zero-tail continuation — 2026-12-10
+
+- Resumed the existing `stellix-constructive` worktree on
+  `agent/constructive`; no new worktree was created. The `[0,0]` queue
+  residual can be factored through the five-step zero iterator on
+  `frame (B x)`, two S-continuation contractions, and one frame activation.
+  This accounts for the seven extra contractions and the three additional
+  history entries observed in the 22-step bounded trace. The full candidate
+  nine-entry handoff history was written into an experimental Lean proof.
+- The targeted `bash scripts/check-lean.sh B06ArchiveDispatch` ran with the
+  resumed session permissions. It exposed an endpoint/source-term mismatch
+  in that experimental theorem; after correcting its cost and frame
+  simplifications, the final `simpa` still failed. The unverified theorem
+  attempt was removed from the source, so no `sorryAx` proof was retained.
+  The previously checked positive-stack handoff and count-one composite
+  remain in the source. The next step is to align the contextual queue
+  residual's exact term with the iterator lemma, then rerun the check before
+  composing or claiming the `[0,0]` handoff.
