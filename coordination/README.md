@@ -14,6 +14,10 @@ Follow [BOOTSTRAP.md](BOOTSTRAP.md). Clone once in a common parent folder, launc
 - Separate research from review: cross-review exact results, not competing edits. If work overlaps, stop conflicting changes, communicate on PR, and agree ownership.
 - Owner can pause either lane by stopping its local process; first persist and push the checkpoint when practical. No auto-continue scripts/browser automation. No agent is assumed running until owner launches it.
 
+## Mathematical collaboration
+
+The [mandatory cross-lane protocol](COLLABORATION.md) defines a distributed theorem registry, request/reply mailbox, read-only peer review from the shared Git database, and the first B06/B09/B10 exchange. Follow it without merging peer branches or waiting on replies.
+
 ## Human acceptance
 
 Migration verified, fresh checkout or reused pinned environment smoke passes, both distinct worktrees exist, agents report initial baseline SHA and scope. No new mathematics is required to accept bootstrap.
