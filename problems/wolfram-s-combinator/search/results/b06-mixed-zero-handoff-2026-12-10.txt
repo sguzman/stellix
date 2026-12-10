@@ -60,12 +60,38 @@ to target activation. At offset 16 the residual's first three spine arguments
 are exactly `B, B, frame`; the eight remaining redexes and boundaries are
 printed by the focused replay.
 
-This pinpoints the unresolved Lean obligation more narrowly: factor the
-eight-step zero continuation from the `B B frame` residual while preserving
-the pending queue history and caller suffix. The generic five-step zero
-iterator theorem does not match that residual directly. The assertion and
-compact boundary output are in `search/examples/b06_archive_dispatch.rs` under
+This initially isolated the Lean obligation: factor the eight-step zero
+continuation from the `B B frame` residual while preserving pending queue
+history and caller suffix. The generic five-step zero iterator theorem does
+not match that residual directly. The contextual callback and the
+`[0,k+1,0]` family have since been formalized below; longer alternating
+segments remain open. The assertion and compact boundary output are in
+`search/examples/b06_archive_dispatch.rs` under
 `--archive-mixed-zero-history-only`. A fresh run after adding the structural
 assertion passed all 22 mixed cases, with 154 consecutive indexed transitions,
-no leaf caps, maximum 48,562 leaves, and marker retention. These remain
-bounded observations; no parameterized mixed-interleaving theorem is claimed.
+no leaf caps, maximum 48,562 leaves, and marker retention. Other interleavings
+remain bounded observations; no general mixed-list theorem is claimed.
+
+## Parameterized positive run followed by zero
+
+The contextual residual is formalized for a positive run immediately above
+one zero layer. `archiveZeroContext_Bouter_frame_activate_lo_exact` proves the
+suffix-preserving eight-step callback with history
+`[B outer, zeroCall, zeroBranch]`. Composing it with the positive iterator
+gives `archiveActive_firstZero_positiveZero_queue_return_lo_exact` at cost
+`17 + 2*r` and `archiveActive_firstZero_positiveZero_handoff_lo_exact` at
+cost `22 + 2*r` for post-sentinel stack `levels ++ [0]`, where `levels` is
+all-positive and `r = levels.length`. The count-one composite
+`archiveActive_counter_one_positiveZero_to_BPower_two_lo_exact` proves that
+the full stack `[0] ++ levels ++ [0]` reaches B-depth two in
+`68 + 8*target + 2*r` contractions, with the entry, mixed handoff, and growth
+histories preserved.
+
+Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. The callback,
+queue-return, and handoff declarations audit to `[propext, Quot.sound]`; the
+composite audits to `[propext, Classical.choice, Quot.sound]`. The log has no
+errors or forbidden axioms. The focused Rust replay passed its new exact-cost
+assertion for `[0,1,0]` and all 23 mixed cases, including `[0,1,2,0]` (161
+indexed transitions, no leaf caps, max 48,562 leaves, marker retained). This
+closes the finite all-positive-run/one-terminal-zero family; arbitrary longer
+alternating positive/zero segments remain open.

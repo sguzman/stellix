@@ -6467,6 +6467,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 }
             }
         }
+        tails.push(vec![0, 1, 2, 0]);
     }
     let mut cases = 0usize;
     let mut same_stack_hits = 0usize;
@@ -6801,6 +6802,15 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     if mixed_zero_history_only && first_zero == 0
                                         && *previous_depth == 1
                                     {
+                                        if levels.len() >= 2
+                                            && levels.first() == Some(&0)
+                                            && levels.last() == Some(&0)
+                                            && levels[1..levels.len() - 1].iter().all(|level| *level > 0)
+                                        {
+                                            assert_eq!(entry_cost + offset,
+                                                68 + 8 * target + 2 * (levels.len() - 2),
+                                                "a zero-positive-run-zero route reaches B-depth two at the Lean composite cost");
+                                        }
                                         let first_positive = levels.iter()
                                             .position(|level| *level > 0)
                                             .expect("mixed list has a positive layer");

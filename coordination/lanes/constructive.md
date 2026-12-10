@@ -1737,3 +1737,28 @@
   `search/results/b06-mixed-zero-handoff-2026-12-10.txt` and the reusable trace
   mode in `search/examples/b06_archive_dispatch.rs`. Counter-mode return and a
   repeatable controllable update remain open.
+
+## Positive run followed by zero — 2026-12-10
+
+- Formalized the traced contextual callback as
+  `archiveZeroContext_Bouter_frame_activate_lo_exact`: for any outer term and
+  suffix, five zero-iterator steps, two outer-B continuations, and one frame
+  activation produce the three callback history records.
+- Generalized the composition to any finite all-positive run `levels` above a
+  zero. Queue return and handoff cost `17+2*r` and `22+2*r`, where
+  `r=levels.length`. The composite
+  `archiveActive_counter_one_positiveZero_to_BPower_two_lo_exact` proves that
+  full stack `[0] ++ levels ++ [0]` reaches B-depth two in
+  `68+8*target+2*r` contractions, preserving entry, handoff, growth histories,
+  and caller suffix.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` exited 0. The callback,
+  queue-return, and handoff audits are `[propext, Quot.sound]`; the composite
+  audits to `[propext, Classical.choice, Quot.sound]`. No errors or forbidden
+  axioms appear in the log. The focused Rust replay passed its matching
+  exact-cost assertion for `[0,1,0]` and all 23 cases, including `[0,1,2,0]`,
+  with 161 indexed transitions, no caps, max 48,562 leaves, and marker
+  retained.
+- Longer alternating positive/zero segments still need recursive contextual
+  callbacks. Next generalize across those segments, then continue testing
+  whether B-growth can return to counter mode. A repeatable controllable
+  update remains unproved.

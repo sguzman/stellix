@@ -2805,7 +2805,31 @@ handoff theorems audit to `[propext, Quot.sound]`; the composite audits to
 forbidden axioms.
 
 This unifies the all-zero suffix and all-positive suffix cases when the zero
-layers form one prefix. Arbitrary interleavings (for example `[0,1,0]`) are
-not covered by this Lean statement, even though the Rust probe checks them
-through length three. Return from B-growth to counter mode and reusable
-program control remain open.
+layers form one prefix. Longer arbitrary interleavings (for example
+`[0,1,0,1]`) are not covered by this Lean statement, even though the Rust
+probe checks them through length three. Return from B-growth to counter mode
+and reusable program control remain open.
+
+Parameterized positive run followed by zero (2026-12-10)
+---------------------------------------------------------
+
+The `[0,1,0]` trace isolated an eight-step callback below the positive
+wrapper. `archiveZeroContext_Bouter_frame_activate_lo_exact` proves this
+callback for any outer term and caller suffix: the zero iterator is followed
+by the two contractions of the outer B seed and frame activation. The theorem
+retains its three generated records in order.
+
+`archiveActive_firstZero_positiveZero_queue_return_lo_exact` now accepts any
+finite all-positive list `levels` immediately above the zero. For
+`r = levels.length`, queue return costs `17 + 2*r` and the first-zero handoff
+costs `22 + 2*r`. The count-one composite
+`archiveActive_counter_one_positiveZero_to_BPower_two_lo_exact` proves
+B-depth two for full stack `[0] ++ levels ++ [0]` at cost
+`68 + 8*target + 2*r`, with entry, callback/queue, and indexed-growth
+histories preserved. Fresh `bash scripts/check-lean.sh B06ArchiveDispatch`
+exited 0; callback, queue, and handoff audits are `[propext, Quot.sound]`, and
+the composite audit is `[propext, Classical.choice, Quot.sound]`, with no
+forbidden axioms. The focused Rust replay passed all 23 cases, including
+`[0,1,2,0]`, with 161 indexed transitions, no caps, max 48,562 leaves, and
+caller marker retained. Longer alternating segments remain unproved, as do
+return from B-growth and reusable program control.
