@@ -1544,3 +1544,20 @@
 - This proves the generalized route only when levels following the first
   zero are positive. Later zero wrappers, a return from stack growth to
   counter mode, and a repeatable update mechanism remain open.
+
+## Zero inside the post-zero suffix — 2026-12-09
+
+- Isolated the smallest unresolved suffix case `[0,0]` in the existing Rust
+  follow-on replay. From the active stack state reached after the count-one
+  entry macro, strict LO reaches the target-indexed B state at offset 22,
+  matching the observed `15 + 7` cost. It prepends nine history entries and
+  retains the prior entry history.
+- Snapshots at offsets 7 and 15 are not `archiveActive` states; therefore this
+  path does not split as a simple composition through an intermediate active
+  state. The seven-step zero-layer contribution must be factored inside the
+  nonactive queue handoff. The Rust replay is bounded evidence for this case,
+  not a Lean proof or a general zero-suffix theorem.
+- Next derive the exact nine-entry block and a suffix-preserving zero-layer
+  queue-return lemma; then compose by induction over zero and positive
+  segments. The source remains at pushed commit `b63158a`; this trace added no
+  persistent source changes.
