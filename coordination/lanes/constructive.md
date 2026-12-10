@@ -1695,3 +1695,26 @@
   positive/zero interleaving callback, then seek a return path from B-growth
   to a reusable counter/control state; no such return was observed in the
   bounded 512-step scans.
+
+## Evening resume and verification — 2026-12-10
+
+- Resumed the existing worktree on `agent/constructive` at `8200803`; the
+  branch was in sync with its tracking ref. No new worktree was created.
+- Re-ran `bash scripts/check-lean.sh B06ArchiveDispatch` with the refreshed
+  session permissions; it exited 0 and compiled the full module. Existing
+  declaration audits remain as recorded above; this replay did not add a new
+  theorem.
+- Re-ran the focused
+  `--archive-mixed-zero-history-only` Rust mode. All 22 cases passed, with 154
+  consecutive indexed transitions, no leaf caps, max 48,562 leaves, and the
+  caller marker retained. The existing unused-variable and dead-code warnings
+  remain. This is a replay of the bounded evidence already recorded in the
+  mixed-handoff result file.
+- A first attempt to encode a general callback exposed the contextual seed
+  constraint: the seven-step zero-layer reduction applies when its seed is
+  `B` of that exact stack. A positive layer before a later zero changes that
+  stack context, so the simple layerwise recurrence does not compose. The
+  unfinished definitions were removed; arbitrary positive/zero interleavings
+  remain unproved. Next isolate a contextual zero-layer lemma that carries the
+  residual positive prefix through the handoff. The B-growth return and
+  repeatable controllable update remain open.
