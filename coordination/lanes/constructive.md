@@ -1568,3 +1568,8 @@
   that boundary. The residual screen used the same isolated `[0,0]` Rust
   trace; it did not change the source. Next factor the actual contextual
   `B B frame` corridor and recover the nine-entry history from its redexes.
+- Pushing this checkpoint failed with `Recv failure: Connection reset by
+  peer`. Local HEAD is `8ba69ed70a32c18e24e9715fbf6c4822f86c32ff`; the
+  available `origin/agent/constructive` tracking ref remains
+  `82c02a5562ae434c7944cced359edcbedf31fd39`. Remote persistence is pending
+  connectivity recovery; no repeated network polling was attempted.
