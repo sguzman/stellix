@@ -4,6 +4,7 @@ use lemora_pure_s::symbolic::{
 use lemora_pure_s::Automaton;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::Hash;
+use std::sync::Arc;
 
 const SUMMARY_CAP: usize = 100_000;
 
@@ -25,16 +26,20 @@ struct Summary {
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum StageHead<S> {
     S0,
-    S1(S),
-    S2(S, S),
+    S1(Arc<S>),
+    S2(Arc<S>, Arc<S>),
     Other,
 }
 
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct StageSummary<S> {
-    current: S,
+    current: Arc<S>,
     head: StageHead<S>,
-    successors: Vec<S>,
+    successors: Vec<Arc<S>>,
+}
+
+fn same_arc_values<T: Eq>(left: &[Arc<T>], right: &[T]) -> bool {
+    left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.as_ref() == b)
 }
 
 /// Lift one exact lower-stage application operation through a successor
@@ -48,7 +53,7 @@ fn combine_stage<S>(
 where
     S: Clone + Eq + Hash + Ord,
 {
-    let current = lower_app(&l.current, &r.current);
+    let current = Arc::new(lower_app(&l.current, &r.current));
     let head = match &l.head {
         StageHead::S0 => StageHead::S1(r.current.clone()),
         StageHead::S1(x) => StageHead::S2(x.clone(), r.current.clone()),
@@ -57,15 +62,15 @@ where
 
     let mut successors = HashSet::new();
     for lnext in &l.successors {
-        successors.insert(lower_app(lnext, &r.current));
+        successors.insert(Arc::new(lower_app(lnext, &r.current)));
     }
     for rnext in &r.successors {
-        successors.insert(lower_app(&l.current, rnext));
+        successors.insert(Arc::new(lower_app(&l.current, rnext)));
     }
     if let StageHead::S2(x, y) = &l.head {
         let xz = lower_app(x, &r.current);
         let yz = lower_app(y, &r.current);
-        successors.insert(lower_app(&xz, &yz));
+        successors.insert(Arc::new(lower_app(&xz, &yz)));
     }
     let mut successors: Vec<_> = successors.into_iter().collect();
     successors.sort_unstable();
@@ -94,12 +99,12 @@ fn combine_level2(a: &SymbolicAlgebra, l: &Level2Summary, r: &Level2Summary) -> 
 fn level2_summary(a: &SymbolicAlgebra, t: &Template) -> Level2Summary {
     match t {
         Template::S => Level2Summary {
-            current: summarize(a, t),
+            current: Arc::new(summarize(a, t)),
             head: Level2Head::S0,
             successors: Vec::new(),
         },
         Template::Hole(_) => Level2Summary {
-            current: summarize(a, t),
+            current: Arc::new(summarize(a, t)),
             head: Level2Head::Other,
             successors: Vec::new(),
         },
@@ -116,12 +121,12 @@ fn combine_level3(a: &SymbolicAlgebra, l: &Level3Summary, r: &Level3Summary) -> 
 fn level3_summary(a: &SymbolicAlgebra, t: &Template) -> Level3Summary {
     match t {
         Template::S => Level3Summary {
-            current: level2_summary(a, t),
+            current: Arc::new(level2_summary(a, t)),
             head: Level3Head::S0,
             successors: Vec::new(),
         },
         Template::Hole(_) => Level3Summary {
-            current: level2_summary(a, t),
+            current: Arc::new(level2_summary(a, t)),
             head: Level3Head::Other,
             successors: Vec::new(),
         },
@@ -134,9 +139,12 @@ fn direct_level3_head(a: &SymbolicAlgebra, t: &Template) -> Level3Head {
         Template::S => Level3Head::S0,
         Template::Hole(_) => Level3Head::Other,
         Template::App(l, r) => match l.as_ref() {
-            Template::S => Level3Head::S1(level2_summary(a, r)),
+            Template::S => Level3Head::S1(Arc::new(level2_summary(a, r))),
             Template::App(ll, x) if **ll == Template::S => {
-                Level3Head::S2(level2_summary(a, x), level2_summary(a, r))
+                Level3Head::S2(
+                    Arc::new(level2_summary(a, x)),
+                    Arc::new(level2_summary(a, r)),
+                )
             }
             _ => Level3Head::Other,
         },
@@ -172,9 +180,9 @@ fn probe_level3_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current, level2_summary(a, &term));
+        assert_eq!(summary.current.as_ref(), &level2_summary(a, &term));
         assert_eq!(summary.head, direct_level3_head(a, &term));
-        assert_eq!(summary.successors, successor_profile);
+        assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
         classes.insert(summary);
     }
@@ -194,12 +202,12 @@ fn combine_level4(a: &SymbolicAlgebra, l: &Level4Summary, r: &Level4Summary) -> 
 fn level4_summary(a: &SymbolicAlgebra, t: &Template) -> Level4Summary {
     match t {
         Template::S => Level4Summary {
-            current: level3_summary(a, t),
+            current: Arc::new(level3_summary(a, t)),
             head: Level4Head::S0,
             successors: Vec::new(),
         },
         Template::Hole(_) => Level4Summary {
-            current: level3_summary(a, t),
+            current: Arc::new(level3_summary(a, t)),
             head: Level4Head::Other,
             successors: Vec::new(),
         },
@@ -212,9 +220,12 @@ fn direct_level4_head(a: &SymbolicAlgebra, t: &Template) -> Level4Head {
         Template::S => Level4Head::S0,
         Template::Hole(_) => Level4Head::Other,
         Template::App(l, r) => match l.as_ref() {
-            Template::S => Level4Head::S1(level3_summary(a, r)),
+            Template::S => Level4Head::S1(Arc::new(level3_summary(a, r))),
             Template::App(ll, x) if **ll == Template::S => {
-                Level4Head::S2(level3_summary(a, x), level3_summary(a, r))
+                Level4Head::S2(
+                    Arc::new(level3_summary(a, x)),
+                    Arc::new(level3_summary(a, r)),
+                )
             }
             _ => Level4Head::Other,
         },
@@ -250,9 +261,9 @@ fn probe_level4_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current, level3_summary(a, &term));
+        assert_eq!(summary.current.as_ref(), &level3_summary(a, &term));
         assert_eq!(summary.head, direct_level4_head(a, &term));
-        assert_eq!(summary.successors, successor_profile);
+        assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
         classes.insert(summary);
     }
@@ -272,12 +283,12 @@ fn combine_level5(a: &SymbolicAlgebra, l: &Level5Summary, r: &Level5Summary) -> 
 fn level5_summary(a: &SymbolicAlgebra, t: &Template) -> Level5Summary {
     match t {
         Template::S => Level5Summary {
-            current: level4_summary(a, t),
+            current: Arc::new(level4_summary(a, t)),
             head: Level5Head::S0,
             successors: Vec::new(),
         },
         Template::Hole(_) => Level5Summary {
-            current: level4_summary(a, t),
+            current: Arc::new(level4_summary(a, t)),
             head: Level5Head::Other,
             successors: Vec::new(),
         },
@@ -312,12 +323,12 @@ fn combine_level6(a: &SymbolicAlgebra, l: &Level6Summary, r: &Level6Summary) -> 
 fn level6_summary(a: &SymbolicAlgebra, t: &Template) -> Level6Summary {
     match t {
         Template::S => Level6Summary {
-            current: level5_summary(a, t),
+            current: Arc::new(level5_summary(a, t)),
             head: Level6Head::S0,
             successors: Vec::new(),
         },
         Template::Hole(_) => Level6Summary {
-            current: level5_summary(a, t),
+            current: Arc::new(level5_summary(a, t)),
             head: Level6Head::Other,
             successors: Vec::new(),
         },
@@ -350,12 +361,12 @@ macro_rules! define_signature_level {
         fn $summarize(a: &SymbolicAlgebra, term: &Template) -> $summary {
             match term {
                 Template::S => $summary {
-                    current: $lower_summarize(a, term),
+                    current: Arc::new($lower_summarize(a, term)),
                     head: StageHead::S0,
                     successors: Vec::new(),
                 },
                 Template::Hole(_) => $summary {
-                    current: $lower_summarize(a, term),
+                    current: Arc::new($lower_summarize(a, term)),
                     head: StageHead::Other,
                     successors: Vec::new(),
                 },
@@ -372,10 +383,10 @@ macro_rules! define_signature_level {
                 Template::S => StageHead::S0,
                 Template::Hole(_) => StageHead::Other,
                 Template::App(left, right) => match left.as_ref() {
-                    Template::S => StageHead::S1($lower_summarize(a, right)),
+                    Template::S => StageHead::S1(Arc::new($lower_summarize(a, right))),
                     Template::App(ll, x) if **ll == Template::S => StageHead::S2(
-                        $lower_summarize(a, x),
-                        $lower_summarize(a, right),
+                        Arc::new($lower_summarize(a, x)),
+                        Arc::new($lower_summarize(a, right)),
                     ),
                     _ => StageHead::Other,
                 },
@@ -512,10 +523,9 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
     );
     assert_eq!(contexts.iter().collect::<HashSet<_>>().len(), 4707);
 
-    let mut classes = HashSet::new();
     let mut max_successors = 0usize;
     let mut stage_counts = [0usize; 15];
-    for context in &contexts {
+    for (index, context) in contexts.iter().enumerate() {
         let term = plug(context, seed);
         let summary = level15_summary(a, &term);
         let direct_successors = successors(&term);
@@ -531,9 +541,9 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current, level14_summary(a, &term));
+        assert_eq!(summary.current.as_ref(), &level14_summary(a, &term));
         assert_eq!(summary.head, direct_level15_head(a, &term));
-        assert_eq!(summary.successors, successor_profile);
+        assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
 
         let s14 = &summary.current;
@@ -571,13 +581,14 @@ fn probe_level15_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leav
         for (count, accepted) in stage_counts.iter_mut().zip(accepts) {
             *count += usize::from(accepted);
         }
-        classes.insert(summary);
+        if (index + 1) % 256 == 0 {
+            eprintln!("level15_context_probe_progress={}/{}", index + 1, contexts.len());
+        }
     }
     println!(
-        "level15_context_probe_contexts={} extra_s_leaves_max={} level15_classes={} max_successors={} G3_to_G17={:?} successor_signatures=matched",
+        "level15_context_probe_contexts={} extra_s_leaves_max={} signature_classes=not_counted max_successors={} G3_to_G17={:?} successor_signatures=matched",
         contexts.len(),
         max_extra_s_leaves,
-        classes.len(),
         max_successors,
         stage_counts,
     );
@@ -588,9 +599,12 @@ fn direct_level6_head(a: &SymbolicAlgebra, t: &Template) -> Level6Head {
         Template::S => Level6Head::S0,
         Template::Hole(_) => Level6Head::Other,
         Template::App(l, r) => match l.as_ref() {
-            Template::S => Level6Head::S1(level5_summary(a, r)),
+            Template::S => Level6Head::S1(Arc::new(level5_summary(a, r))),
             Template::App(ll, x) if **ll == Template::S => {
-                Level6Head::S2(level5_summary(a, x), level5_summary(a, r))
+                Level6Head::S2(
+                    Arc::new(level5_summary(a, x)),
+                    Arc::new(level5_summary(a, r)),
+                )
             }
             _ => Level6Head::Other,
         },
@@ -627,9 +641,9 @@ fn probe_level6_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current, level5_summary(a, &term));
+        assert_eq!(summary.current.as_ref(), &level5_summary(a, &term));
         assert_eq!(summary.head, direct_level6_head(a, &term));
-        assert_eq!(summary.successors, successor_profile);
+        assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
         let accepts = [
             pure_g3_accepts(a, &summary.current.current.current.current.current),
@@ -665,9 +679,12 @@ fn direct_level5_head(a: &SymbolicAlgebra, t: &Template) -> Level5Head {
         Template::S => Level5Head::S0,
         Template::Hole(_) => Level5Head::Other,
         Template::App(l, r) => match l.as_ref() {
-            Template::S => Level5Head::S1(level4_summary(a, r)),
+            Template::S => Level5Head::S1(Arc::new(level4_summary(a, r))),
             Template::App(ll, x) if **ll == Template::S => {
-                Level5Head::S2(level4_summary(a, x), level4_summary(a, r))
+                Level5Head::S2(
+                    Arc::new(level4_summary(a, x)),
+                    Arc::new(level4_summary(a, r)),
+                )
             }
             _ => Level5Head::Other,
         },
@@ -708,9 +725,9 @@ fn probe_level5_contexts(a: &SymbolicAlgebra, seed: &Template, max_extra_s_leave
             .collect();
         successor_profile.sort_unstable();
         successor_profile.dedup();
-        assert_eq!(summary.current, level4_summary(a, &term));
+        assert_eq!(summary.current.as_ref(), &level4_summary(a, &term));
         assert_eq!(summary.head, direct_level5_head(a, &term));
-        assert_eq!(summary.successors, successor_profile);
+        assert!(same_arc_values(&summary.successors, &successor_profile));
         max_successors = max_successors.max(successor_profile.len());
         let accepts = [
             pure_g3_accepts(a, &summary.current.current.current.current),
@@ -1198,9 +1215,9 @@ fn direct_level2_head(a: &SymbolicAlgebra, t: &Template) -> Level2Head {
         Template::S => Level2Head::S0,
         Template::Hole(_) => Level2Head::Other,
         Template::App(l, r) => match l.as_ref() {
-            Template::S => Level2Head::S1(summarize(a, r)),
+            Template::S => Level2Head::S1(Arc::new(summarize(a, r))),
             Template::App(ll, x) if **ll == Template::S =>
-                Level2Head::S2(summarize(a, x), summarize(a, r)),
+                Level2Head::S2(Arc::new(summarize(a, x)), Arc::new(summarize(a, r))),
             _ => Level2Head::Other,
         },
     }
@@ -1439,9 +1456,9 @@ fn probe_successor_summary_collisions(
         successor_profile.sort_unstable();
         successor_profile.dedup();
         let enriched = level2_summary(a, &term);
-        assert_eq!(enriched.current, summary);
+        assert_eq!(enriched.current.as_ref(), &summary);
         assert_eq!(enriched.head, direct_level2_head(a, &term));
-        assert_eq!(enriched.successors, successor_profile);
+        assert!(same_arc_values(&enriched.successors, &successor_profile));
         level2_classes.insert(enriched);
         if let Some((previous, previous_term)) = profiles.get(&summary) {
             if previous != &successor_profile {

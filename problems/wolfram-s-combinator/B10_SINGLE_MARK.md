@@ -1048,3 +1048,41 @@ never reached `main`; all results are unknown. No larger cap was tried. Next
 reduce compile/link memory or test an alternative linker under the same 1 GiB
 ceiling. The peak RSS values are from GNU `time -v` on the complete Nix/Cargo
 command.
+
+#### Boxed-head runtime failure
+
+Static layout analysis showed that `StageHead<S2>` stored two full lower-stage
+summaries inline, making the nested summary type grow roughly threefold per
+level. The S1/S2 payloads now use `Box<S>`. The unoptimized executable linked
+with host GNU BFD under the same 1 GiB address-space cap. A run with the default
+stack and a repeat with a 32 MiB stack both overflowed after about 65 seconds
+(peak RSS 328,772 KiB and 326,780 KiB). This removes the immediate stack
+failure only when the stack is large; it does not make the probe usable.
+
+With boxed heads and the 32 MiB stack, the probe advanced farther but hit the
+1 GiB address-space ceiling while allocating a 56-byte object. Peak RSS was
+1,046,092 KiB after 1:18; the process aborted without printing any result. No
+G₁₇ classification is available. This suggests that repeatedly cloning full
+nested current/successor summaries, rather than only inline head storage, is
+the remaining memory bottleneck. Next use shared immutable references for
+nested summaries and rerun only after a capped type-check. Do not increase the
+memory cap or enlarge the context family.
+
+#### Shared summaries and runtime
+
+To reduce deep-copy retention, `StageSummary.current` and its successor list
+now hold `Arc` references, and S1/S2 head arguments share the same form. The
+exact direct-successor comparison dereferences each Arc before equality. A
+fresh offline `cargo check` passed at 248,224 KiB peak RSS under the same 1 GiB
+address-space limit.
+
+The G₁₇ probe no longer retains a `HashSet` of all full level-fifteen
+signatures; it still checks each context's current, head, and direct-reduct
+signatures and accumulates G₃..G₁₇ acceptance counts. It prints progress every
+256 contexts. The debug+BFD run was stopped at 3:16, before the first progress
+marker, at 326,412 KiB peak RSS. It produced no counts. The Arc representation
+reduced retained memory, but the unoptimized level-fifteen transition remains
+too slow for this family. Next use compact interned signatures or reduce
+repeated lower-stage composition, then validate a small pilot with progress
+and strict time/memory bounds before any full replay. No optimized build or
+G₁₇ result is available.
