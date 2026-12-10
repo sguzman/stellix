@@ -6455,7 +6455,7 @@ fn archive_counter_stack_selector_follow_on_probe() {
     ];
     if mixed_zero_history_only {
         tails.clear();
-        for length in 1..=3 {
+        for length in 1..=4 {
             for mut code in 0..3usize.pow(length as u32) {
                 let mut levels = vec![0; length];
                 for level in levels.iter_mut().rev() {
@@ -6467,13 +6467,6 @@ fn archive_counter_stack_selector_follow_on_probe() {
                 }
             }
         }
-        tails.push(vec![0, 1, 2, 0]);
-        tails.extend([
-            vec![0, 1, 0, 1],
-            vec![0, 1, 0, 0],
-            vec![0, 0, 1, 0],
-            vec![0, 2, 1, 0],
-        ]);
     }
     let mut cases = 0usize;
     let mut same_stack_hits = 0usize;

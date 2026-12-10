@@ -1765,14 +1765,14 @@
 
 ## Length-four mixed-tail probes — 2026-12-10
 
-- Extended the focused Rust mode with `[0,1,0,1]`, `[0,1,0,0]`,
-  `[0,0,1,0]`, and `[0,2,1,0]`. All four matched the first-target offset
-  and history-count formulas; their offsets/history deltas were respectively
-  26/11, 31/13, 31/13, and 26/11 contractions/records.
-- The complete focused run passed 27 cases: 27 first-target hits, 216 B-stack
-  hits, 189 consecutive indexed transitions, no caps, max 48,562 leaves, and
-  marker retained. No same-stack return or payload-counter bridge appeared
-  in the bounded 512-step continuation.
+- Expanded `--archive-mixed-zero-history-only` to enumerate every mixed list
+  of lengths 1–4 over `{0,1,2}` (at least one zero and one positive). All 86
+  cases matched the candidate exact first-target offsets, payloads, and
+  history counts; each retained entry history and caller marker.
+- The focused run recorded 86 first-target hits, 688 B-stack hits, and 602
+  consecutive indexed transitions, with no caps and max 55,749 leaves. The
+  bounded 512-step continuation found no same-stack return or payload-counter
+  bridge. Existing unused-variable/dead-code Rust warnings remain.
 - These cases sharpen the recursive contextual-callback target but are
   bounded evidence only. No all-interleavings Lean theorem or reusable
   controllable state update has been established. Next derive the callback
