@@ -1778,3 +1778,9 @@
   controllable state update has been established. Next derive the callback
   recursion across multiple positive/zero runs, then compose it with a
   nontrivial state update.
+
+## Mixed callback proof checkpoint — 2026-12-10
+
+- Proved `archiveMixedStack_callback_lo_exact` for arbitrary finite zero/positive level lists, with recursive history, exact callback cost, and arbitrary caller suffix preserved. Added `archiveActive_firstZero_mixedStack_queue_return_lo_exact` and `archiveActive_firstZero_mixedStack_handoff_lo_exact`, composing the queue return and first-zero prefix. The callback/base-positivity and handoff declarations pass the fresh pinned B06 check; audits are `[propext, Quot.sound]`. The log has no errors or forbidden axioms.
+- The callback handles a mixed tail by carrying the original B seed through positive layers and resetting to the suffix after each zero. Rust exhaustive focused replay covers 86 mixed lists of lengths 1–4 over `{0,1,2}`: all exact first-target offsets, payloads, history lengths, and caller markers passed; 688 B-stack hits and 602 indexed transitions, no caps, maximum 55,749 leaves. The added leading-zero exact cost assertion passed. This is bounded corroboration.
+- Attempted to compose the mixed handoff with indexed B-growth for a count-one payload. The candidate composite did not typecheck and was removed; do not claim a mixed-tail B-depth-two theorem. The reusable B-growth return to counter mode and controllable update remain open.

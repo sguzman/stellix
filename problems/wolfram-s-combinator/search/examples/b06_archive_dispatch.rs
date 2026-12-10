@@ -7299,6 +7299,14 @@ fn archive_counter_stack_selector_follow_on_probe() {
                                     + 2 * first_zero;
                                 assert_eq!(delta, expected_delta,
                                     "mixed callback emits the predicted history block");
+                                if first_zero == 0 {
+                                    let callback_tail = &levels[1..];
+                                    let callback_cost = 1 + callback_tail.iter()
+                                        .map(|level| if *level == 0 { 7 } else { 2 })
+                                        .sum::<usize>();
+                                    assert_eq!(offset, 14 + callback_cost,
+                                        "leading-zero handoff matches the recursive Lean callback cost");
+                                }
                                 println!("archive_mixed_zero_history_summary\tlevels={levels:?}\tcost={offset}\thistory_delta={delta}\tentry_history={}",
                                     entry_history.len());
                             }

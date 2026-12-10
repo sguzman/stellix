@@ -89,6 +89,82 @@ def archiveZeroPrefixStackCallbackHistory (frameLevel : Nat)
       archiveZeroPrefixStackCallbackHistory frameLevel levels n ++
         [copied, call, branch]
 
+/-- Destination suffix of a mixed stack callback. Positive layers retain the
+current outer seed; crossing a zero layer resets the callback base to the
+remaining inner stack. -/
+def archiveMixedStackCallbackBase : List Nat → List Nat → List Nat
+  | outer, [] => outer
+  | outer, 0 :: rest => archiveMixedStackCallbackBase rest rest
+  | outer, (_ + 1) :: rest => archiveMixedStackCallbackBase outer rest
+
+/-- Exact readback records for the recursive mixed-stack callback. The
+zero-layer records are placed after the recursively exposed inner history;
+positive predecessor records follow the recursive suffix history. -/
+def archiveMixedStackCallbackHistory (frameLevel : Nat) :
+    List Nat → List Nat → List Tpl
+  | outer, [] => []
+  | outer, 0 :: rest =>
+      let frame := archiveFrame frameLevel
+      let outerStack := archiveTowerStack outer frame
+      let inner := archiveTowerStack rest frame
+      let stack := app (tower 0) inner
+      let copied := app B outerStack
+      let tail := towerZeroIteratorTail inner copied
+      let call := app (app inner copied) tail
+      let branch := app (app outerStack tail) call
+      archiveMixedStackCallbackHistory frameLevel rest rest ++
+        [copied, call, branch]
+  | outer, (level + 1) :: rest =>
+      let frame := archiveFrame frameLevel
+      let outerStack := archiveTowerStack outer frame
+      let inner := archiveTowerStack rest frame
+      let seed := app B outerStack
+      let record := app (app (tower level) inner) seed
+      archiveMixedStackCallbackHistory frameLevel outer rest ++ [record]
+
+/-- Exact contraction cost of the mixed-stack callback, including its final
+frame activation. A positive level costs two contractions and a zero level
+costs seven before recursion continues on the inner suffix. -/
+def archiveMixedStackCallbackCost : List Nat → Nat
+  | [] => 1
+  | 0 :: rest => 7 + archiveMixedStackCallbackCost rest
+  | (_ + 1) :: rest => 2 + archiveMixedStackCallbackCost rest
+
+private theorem archiveMixedStackCallbackBase_positive_aux
+    (pre remaining : List Nat)
+    (hpre : ∀ level, level ∈ pre → 0 < level) :
+    ∀ level,
+      level ∈ archiveMixedStackCallbackBase (pre ++ remaining) remaining →
+        0 < level := by
+  induction remaining generalizing pre with
+  | nil =>
+      intro level hmem
+      have hmem' : level ∈ pre := by
+        simpa [archiveMixedStackCallbackBase] using hmem
+      exact hpre level hmem'
+  | cons head rest ih =>
+      cases head with
+      | zero =>
+          simpa [archiveMixedStackCallbackBase] using
+            ih [] (by simp)
+      | succ head =>
+          have hnew : ∀ level, level ∈ pre ++ [head + 1] → 0 < level := by
+            intro level hmem
+            simp only [List.mem_append, List.mem_singleton] at hmem
+            rcases hmem with hprefixMem | hhead
+            · exact hpre level hprefixMem
+            · rw [hhead]
+              omega
+          have hrest := ih (pre ++ [head + 1]) hnew
+          simpa [archiveMixedStackCallbackBase, List.append_assoc] using hrest
+
+/-- If the callback starts with its outer and remaining lists equal, the
+returned base is a positive stack suffix. -/
+theorem archiveMixedStackCallbackBase_positive (levels : List Nat) :
+    ∀ level,
+      level ∈ archiveMixedStackCallbackBase levels levels → 0 < level := by
+  simpa using archiveMixedStackCallbackBase_positive_aux [] levels (by simp)
+
 #print axioms archiveTowerStackHistory_eq_applicationHistory
 
 def archiveTowerStackIterLevels (n : Nat) (levels : List Nat) : Nat → List Nat
@@ -1067,6 +1143,155 @@ theorem archiveTowerStack_application_suffix_lo_exact
         List.length_cons, Nat.mul_add, hsub] using htotal
 
 #print axioms archiveTowerStack_application_suffix_lo_exact
+
+/-- A strict-LO callback for every finite mixed zero/positive stack suffix.
+Positive wrappers are exposed with their original outer seed. At each zero,
+the seven-step continuation recurses on the remaining inner stack with its
+own B seed. The endpoint is B applied to the suffix after the final zero
+(or to the original outer stack when there is no zero); the complete
+recursive history and arbitrary caller suffix are preserved. -/
+theorem archiveMixedStack_callback_lo_exact
+    (frameLevel : Nat) (outerLevels remaining : List Nat)
+    (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let outerStack := archiveTowerStack outerLevels frame
+    let stack := archiveTowerStack remaining frame
+    let baseLevels := archiveMixedStackCallbackBase outerLevels remaining
+    LOStepsExact (archiveMixedStackCallbackCost remaining)
+      (applyLOArguments (app stack (app B outerStack)) suffix)
+      (applyLOArguments (archiveActive frameLevel
+        (app B (archiveTowerStack baseLevels frame)))
+        (archiveMixedStackCallbackHistory frameLevel outerLevels remaining ++
+          suffix)) := by
+  induction remaining generalizing outerLevels suffix with
+  | nil =>
+      dsimp only
+      let frame := archiveFrame frameLevel
+      let outerStack := archiveTowerStack outerLevels frame
+      have hroot : LOStep (app frame (app B outerStack))
+          (archiveActive frameLevel (app B outerStack)) := by
+        simpa [frame, archiveFrame, archiveActive] using
+          LOStep.root (tower frameLevel) (tower (frameLevel + 1))
+            (app B outerStack)
+      have hargs : 3 ≤ (spineArgs (app frame (app B outerStack))).length := by
+        simp [frame, archiveFrame, spineArgs]
+      have hlift := loStep_lift_over_argument_suffix hroot hargs suffix
+      have hactivate :
+          LOStepsExact 1
+            (applyLOArguments (app frame (app B outerStack)) suffix)
+            (applyLOArguments (archiveActive frameLevel (app B outerStack))
+              suffix) := by
+        simpa [applyLOArguments] using
+          LOStepsExact.next hlift (LOStepsExact.refl _)
+      simpa [frame, outerStack, archiveMixedStackCallbackBase,
+        archiveMixedStackCallbackCost, archiveMixedStackCallbackHistory,
+        archiveTowerStack, archiveActive] using hactivate
+  | cons level rest ih =>
+      cases level with
+      | zero =>
+          dsimp only
+          let frame := archiveFrame frameLevel
+          let outerStack := archiveTowerStack outerLevels frame
+          let inner := archiveTowerStack rest frame
+          let stack := app (tower 0) inner
+          let copied := app B outerStack
+          let tail := towerZeroIteratorTail inner copied
+          let call := app (app inner copied) tail
+          let branch := app (app outerStack tail) call
+          have hzero := tower_zero_iterator_suffix_lo_exact inner copied suffix
+          have hzero' :
+              LOStepsExact 5
+                (applyLOArguments (app (app (tower 0) inner) copied) suffix)
+                (applyLOArguments (app (app copied tail) call) suffix) := by
+            simpa [tail, call, towerZeroIteratorTail] using hzero
+          have hpush1 := s_continuation_push_suffix_lo_exact s outerStack tail
+            (call :: suffix)
+          have hpush1' :
+              LOStepsExact 1
+                (applyLOArguments (app (app (app s s) outerStack) tail)
+                  (call :: suffix))
+                (applyLOArguments (app (app s tail) (app outerStack tail))
+                  (call :: suffix)) := by
+            simpa [B, applyLOArguments, List.cons_append] using hpush1
+          have hpush2 := s_continuation_push_suffix_lo_exact tail
+            (app outerStack tail) call suffix
+          have hpush2' :
+              LOStepsExact 1
+                (applyLOArguments
+                  (app (app (app s tail) (app outerStack tail)) call) suffix)
+                (applyLOArguments (app (app tail call) branch) suffix) := by
+            simpa [branch, applyLOArguments] using hpush2
+          have hrec := ih (outerLevels := rest)
+            (copied :: call :: branch :: suffix)
+          have hrec' :
+              LOStepsExact (archiveMixedStackCallbackCost rest)
+                (applyLOArguments (app inner (app B inner))
+                  (copied :: call :: branch :: suffix))
+                (applyLOArguments
+                  (archiveActive frameLevel
+                    (app B (archiveTowerStack
+                      (archiveMixedStackCallbackBase rest rest) frame)))
+                  (archiveMixedStackCallbackHistory frameLevel rest rest ++
+                    copied :: call :: branch :: suffix)) := by
+            simpa [frame, inner, archiveTowerStack,
+              archiveMixedStackCallbackBase,
+              archiveMixedStackCallbackCost,
+              archiveMixedStackCallbackHistory, archiveActive,
+              List.cons_append, List.append_assoc] using hrec
+          have htotal := loStepsExact_trans hzero'
+            (loStepsExact_trans hpush1' (loStepsExact_trans hpush2' hrec'))
+          have hcost : 5 + (1 + (1 +
+              archiveMixedStackCallbackCost rest)) =
+                archiveMixedStackCallbackCost (0 :: rest) := by
+            simp [archiveMixedStackCallbackCost]
+            omega
+          rw [hcost] at htotal
+          simpa [frame, outerStack, inner, stack, copied, tail, call, branch,
+            archiveMixedStackCallbackBase, archiveMixedStackCallbackCost,
+            archiveMixedStackCallbackHistory, archiveTowerStack,
+            archiveActive, towerZeroIteratorTail, List.cons_append,
+            List.append_assoc] using htotal
+      | succ level =>
+          dsimp only
+          let frame := archiveFrame frameLevel
+          let outerStack := archiveTowerStack outerLevels frame
+          let inner := archiveTowerStack rest frame
+          let seed := app B outerStack
+          let record := app (app (tower level) inner) seed
+          have hiterate := archiveTower_positive_iterator_suffix_lo_exact
+            level inner seed suffix
+          have hiterate' :
+              LOStepsExact 2
+                (applyLOArguments
+                  (app (app (tower (level + 1)) inner) seed) suffix)
+                (applyLOArguments (app inner seed) (record :: suffix)) := by
+            simpa [record, applyLOArguments, List.cons_append] using hiterate
+          have hrec := ih (outerLevels := outerLevels) (record :: suffix)
+          have hrec' :
+              LOStepsExact (archiveMixedStackCallbackCost rest)
+                (applyLOArguments (app inner seed) (record :: suffix))
+                (applyLOArguments
+                  (archiveActive frameLevel
+                    (app B (archiveTowerStack
+                      (archiveMixedStackCallbackBase outerLevels rest) frame)))
+                  (archiveMixedStackCallbackHistory frameLevel outerLevels rest ++
+                    record :: suffix)) := by
+            simpa [frame, inner, seed, archiveTowerStack,
+              archiveMixedStackCallbackBase,
+              archiveMixedStackCallbackCost,
+              archiveMixedStackCallbackHistory, archiveActive,
+              List.cons_append, List.append_assoc] using hrec
+          have htotal := loStepsExact_trans hiterate' hrec'
+          have hcost : 2 + archiveMixedStackCallbackCost rest =
+              archiveMixedStackCallbackCost ((level + 1) :: rest) := by
+            simp [archiveMixedStackCallbackCost]
+          rw [hcost] at htotal
+          simpa [frame, outerStack, inner, seed, record,
+            archiveMixedStackCallbackBase, archiveMixedStackCallbackCost,
+            archiveMixedStackCallbackHistory, archiveTowerStack,
+            archiveActive, List.cons_append, List.append_assoc] using htotal
+
+#print axioms archiveMixedStack_callback_lo_exact
 
 /-- A finite zero prefix above a positive tower stack exposes the archived
 frame callback in `7*zeros + 2*levels.length + 1` contractions. Every
@@ -23822,6 +24047,182 @@ theorem archiveActive_firstZero_positiveZero_queue_return_lo_exact
   simpa [history, List.append_assoc, List.cons_append] using htotal
 
 #print axioms archiveActive_firstZero_positiveZero_queue_return_lo_exact
+
+/-- The first-zero queue return accepts an arbitrary mixed zero/positive
+stack. Its recursive callback reaches B of the suffix after the last zero,
+with exact cost `9 + archiveMixedStackCallbackCost levels`. -/
+theorem archiveActive_firstZero_mixedStack_queue_return_lo_exact
+    (frameLevel : Nat) (levels : List Nat) (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let x := archiveTowerStack levels frame
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let tail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    let queueHistory := [seed, nextCell, branch, middle, other, tail]
+    let callbackHistory :=
+      archiveMixedStackCallbackHistory frameLevel levels levels
+    let baseLevels := archiveMixedStackCallbackBase levels levels
+    let history := callbackHistory ++ queueHistory
+    LOStepsExact (9 + archiveMixedStackCallbackCost levels)
+      (applyLOArguments (app (app (app s s) x) seed)
+        (cell :: tail :: suffix))
+      (applyLOArguments (archiveActive frameLevel
+        (app B (archiveTowerStack baseLevels frame))) (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame frameLevel
+  let x := archiveTowerStack levels frame
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let tail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  let queueHistory := [seed, nextCell, branch, middle, other, tail]
+  let callbackHistory :=
+    archiveMixedStackCallbackHistory frameLevel levels levels
+  let baseLevels := archiveMixedStackCallbackBase levels levels
+  let history := callbackHistory ++ queueHistory
+  have hB1first := s_continuation_push_suffix_lo_exact s x seed
+    (cell :: tail :: suffix)
+  have hB1second := s_continuation_push_suffix_lo_exact seed
+    (app x seed) cell (tail :: suffix)
+  have hB1 := loStepsExact_trans hB1first hB1second
+  have hB1' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: tail :: suffix))
+        (applyLOArguments (app (app seed cell) other) (tail :: suffix)) := by
+    simpa [other, B, applyLOArguments, List.cons_append] using hB1
+  have hTower := archiveTower_positive_iterator_suffix_lo_exact
+    1 payload cell (other :: tail :: suffix)
+  have hTower' :
+      LOStepsExact 2
+        (applyLOArguments (app (app seed cell) other) (tail :: suffix))
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: tail :: suffix)) := by
+    simpa [seed, middle, applyLOArguments, List.cons_append] using hTower
+  have hDispatch := archiveTowerZero_queue_dispatch_seed_lo_exact
+    x cell (middle :: other :: tail :: suffix)
+  have hDispatch' :
+      LOStepsExact 3
+        (applyLOArguments (app (app payload cell) middle)
+          (other :: tail :: suffix))
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: tail :: suffix)) := by
+    simpa [payload, nextCell, applyLOArguments, List.cons_append,
+      List.append_assoc] using hDispatch
+  have hB2first := s_continuation_push_suffix_lo_exact s x cell
+    (nextCell :: middle :: other :: tail :: suffix)
+  have hB2second := s_continuation_push_suffix_lo_exact cell
+    (app x cell) nextCell (middle :: other :: tail :: suffix)
+  have hB2 := loStepsExact_trans hB2first hB2second
+  have hB2' :
+      LOStepsExact 2
+        (applyLOArguments (app (app (app s s) x) cell)
+          (nextCell :: middle :: other :: tail :: suffix))
+        (applyLOArguments (app (app cell nextCell) branch)
+          (middle :: other :: tail :: suffix)) := by
+    simpa [branch, B, applyLOArguments, List.cons_append] using hB2
+  have hcallback := archiveMixedStack_callback_lo_exact frameLevel
+    levels levels (queueHistory ++ suffix)
+  have hcallback' :
+      LOStepsExact (archiveMixedStackCallbackCost levels)
+        (applyLOArguments (app x (app B x))
+          (queueHistory ++ suffix))
+        (applyLOArguments
+          (archiveActive frameLevel (app B (archiveTowerStack baseLevels frame)))
+          (callbackHistory ++ queueHistory ++ suffix)) := by
+    simpa [frame, x, baseLevels, callbackHistory, archiveTowerStack,
+      archiveMixedStackCallbackBase, archiveMixedStackCallbackHistory,
+      archiveMixedStackCallbackCost, archiveActive, List.append_assoc]
+      using hcallback
+  have htotal := loStepsExact_trans hB1'
+    (loStepsExact_trans hTower'
+      (loStepsExact_trans hDispatch' (loStepsExact_trans hB2' hcallback')))
+  have hcost : 2 + (2 + (3 + (2 +
+      archiveMixedStackCallbackCost levels))) =
+        9 + archiveMixedStackCallbackCost levels := by omega
+  rw [hcost] at htotal
+  simpa [frame, x, payload, seed, tail, cell, nextCell, middle, other,
+    branch, queueHistory, callbackHistory, baseLevels, history,
+    archiveTowerStack, archiveActive, List.append_assoc,
+    List.cons_append] using htotal
+
+#print axioms archiveActive_firstZero_mixedStack_queue_return_lo_exact
+
+/-- Compose the first-zero five-step prefix with the arbitrary mixed-stack
+queue return. This proves the exact handoff after any zero sentinel and
+preserves the recursive history plus arbitrary caller suffix. -/
+theorem archiveActive_firstZero_mixedStack_handoff_lo_exact
+    (frameLevel : Nat) (levels : List Nat) (suffix : List Tpl) :
+    let frame := archiveFrame frameLevel
+    let x := archiveTowerStack levels frame
+    let payload := app (tower 0) x
+    let seed := app (tower 2) payload
+    let tail := app (app (tower 0) payload) seed
+    let cell := app (app x (app B x)) seed
+    let nextCell := app (app x (app B x)) cell
+    let middle := app (app (tower 1) payload) cell
+    let other := app (app x seed) cell
+    let branch := app (app x cell) nextCell
+    let queueHistory := [seed, nextCell, branch, middle, other, tail]
+    let callbackHistory :=
+      archiveMixedStackCallbackHistory frameLevel levels levels
+    let baseLevels := archiveMixedStackCallbackBase levels levels
+    let history := callbackHistory ++ queueHistory
+    LOStepsExact (14 + archiveMixedStackCallbackCost levels)
+      (applyLOArguments (archiveActive 1 payload) suffix)
+      (applyLOArguments (archiveActive frameLevel
+        (app B (archiveTowerStack baseLevels frame))) (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame frameLevel
+  let x := archiveTowerStack levels frame
+  let payload := app (tower 0) x
+  let seed := app (tower 2) payload
+  let tail := app (app (tower 0) payload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) payload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  let queueHistory := [seed, nextCell, branch, middle, other, tail]
+  let callbackHistory :=
+    archiveMixedStackCallbackHistory frameLevel levels levels
+  let baseLevels := archiveMixedStackCallbackBase levels levels
+  let history := callbackHistory ++ queueHistory
+  have hprefix := archiveActive_firstZero_stack_queue_prefix_lo_exact x suffix
+  have hreturn := archiveActive_firstZero_mixedStack_queue_return_lo_exact
+    frameLevel levels suffix
+  have hreturn' :
+      LOStepsExact (9 + archiveMixedStackCallbackCost levels)
+        (applyLOArguments (app (app (app s s) x) seed)
+          (cell :: tail :: suffix))
+        (applyLOArguments (archiveActive frameLevel
+          (app B (archiveTowerStack baseLevels frame))) (history ++ suffix)) := by
+    simpa [frame, x, payload, seed, tail, cell, nextCell, middle,
+      other, branch, queueHistory, callbackHistory, baseLevels, history,
+      archiveTowerStack, archiveMixedStackCallbackBase,
+      archiveMixedStackCallbackHistory, archiveMixedStackCallbackCost,
+      archiveActive, List.append_assoc, List.cons_append] using hreturn
+  have htotal := loStepsExact_trans hprefix hreturn'
+  have hcost : 5 + (9 + archiveMixedStackCallbackCost levels) =
+      14 + archiveMixedStackCallbackCost levels := by omega
+  rw [hcost] at htotal
+  simpa [frame, x, payload, seed, tail, cell, nextCell, middle, other,
+    branch, queueHistory, callbackHistory, baseLevels, history,
+    archiveTowerStack, archiveMixedStackCallbackBase,
+    archiveMixedStackCallbackHistory, archiveMixedStackCallbackCost,
+    archiveFrame, archiveActive, towerZeroIteratorTail, B,
+    List.append_assoc, List.cons_append] using htotal
+
+#print axioms archiveActive_firstZero_mixedStack_handoff_lo_exact
 
 /-- The first-zero prefix composes with any positive stack followed by one
 zero layer, at exact cost `22 + 2*levels.length`. -/
