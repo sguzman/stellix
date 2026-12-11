@@ -3128,3 +3128,26 @@ theorems audit to `[propext, Quot.sound]`; the module log reports no errors or
 forbidden axioms. This is a local first-step theorem only. The observed exact
 address `L^(16 + 3*reset + tail.length)` remains bounded Rust evidence, and
 neither the local +22 gap nor the address pattern excludes a later return.
+
+## Exact generated-history address — 2026-12-11
+
+The address formula is now proved for the pop-macro family rather than only
+sampled on the 12-case Rust grid. `archiveCounterStackPopHistory` names the
+history list assembled by the exact pop proof, and
+`archiveActive_counterStack_pop_lo_exact_named_history` proves that this list
+is exactly the generated endpoint history. Its length is
+`9 + 3*head + 3*resetLevel + levels.length` for every stack list. The generic
+`archiveActive_two_first_LOStep_left_depth` places the fixed first active
+redex one level below the active core plus one level per appended argument.
+Together they show that when `head=1`, the post-pop levels are
+`nextHead :: tail`, and there are two caller arguments, the first LO redex is
+at `L^(16 + 3*resetLevel + tail.length)` for arbitrary natural tail entries.
+The separate theorem `archiveActive_two_first_LOStep_suffix` establishes that
+the located redex is the legal strict-LO step; the depth predicate itself
+records position only.
+
+Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The two
+length helpers audit to `[propext]`; the named endpoint and depth results
+audit to `[propext, Quot.sound]`. No forbidden axioms or compile errors were
+reported. This upgrades C-R032's bounded address observation to this exact
+family, but it says nothing about reachability after the first step.

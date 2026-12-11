@@ -2295,3 +2295,36 @@
   to `[propext, Quot.sound]`, with no errors/forbidden axioms. Recorded
   C-R034. The remaining local-profile task is the exact LO address exponent
   from the history list; neither local leaf formula is a path obstruction.
+
+## Exact pop-history address and duality review — 2026-12-11
+
+- Named `archiveCounterStackPopHistory` and proved that the exact history
+  emitted by `archiveActive_counterStack_pop_lo_exact` has length
+  `9 + 3*head + 3*resetLevel + levels.length` for arbitrary level lists.
+  Proved `archiveActive_counterStack_pop_lo_exact_named_history` to identify
+  this list with the actual macro endpoint, then derived the first redex depth
+  `16 + 3*resetLevel + tail.length` for head 1, levels `nextHead :: tail`,
+  and a two-argument caller suffix. Its position induction is separate from
+  the `LOStep` proof of legality. Fresh pinned `bash scripts/check-lean.sh
+  B06ArchiveDispatch` passed; the tower/countdown history-length helpers
+  audit to `[propext]`, while pop-history length, named endpoint, and depth
+  audit to `[propext, Quot.sound]`.
+  Recorded C-R035. This upgrades C-R032's exact address formula from its 12
+  sampled cases to this quantified pop-macro family; it is not a later-path
+  obstruction.
+- Read the coordinator's duality dossier at pinned commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`. The finite selector's generated
+  history and the shared bit dispatcher's branch-specific residual lists do
+  not map to a proved B06 active/frame input. B06's arbitrary suffix theorems
+  preserve suffixes after the prescribed active prefix and do not inspect or
+  adapt a selector result. Thus the duality results do not advance the
+  reusable B06 state-update gap. D02.6 permits history-growing macros and
+  supplies no obstruction to them.
+- Reviewed negative mailbox N-R047 at peer SHA
+  `0ce70aa196213686273917a4cc71e990b63f3c4f`. Its event-collision diagnosis
+  points to residual redex position relative to later spine arguments. The
+  selector and dispatcher head lemmas prove only fixed encoded-spine traces
+  with opaque suffix preservation, so they do not encode an event-bearing
+  context action or resolve that positional issue. Added the scoped reply and
+  C-R035 to the constructive registry/mailbox. No peer files or branches were
+  changed.

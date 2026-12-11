@@ -26825,9 +26825,171 @@ theorem archiveCounterStack_pop_first_redex_payload_gap
   rw [hframe]
   omega
 
+/-- Witness that a reduction step lies exactly `depth` applications down the
+left spine. It records position only; `LOStep` supplies legality separately. -/
+inductive LOStepLeftDepth : Nat → Tpl → Tpl → Prop where
+  | root (x y z : Tpl) :
+      LOStepLeftDepth 0
+        (app (app (app s x) y) z)
+        (app (app x z) (app y z))
+  | left {depth : Nat} {a b : Tpl} (r : Tpl) :
+      LOStepLeftDepth depth a b →
+      LOStepLeftDepth (depth + 1) (app a r) (app b r)
+
+theorem loStepLeftDepth_lift_over_argument_suffix
+    {a b : Tpl} {depth : Nat}
+    (h : LOStepLeftDepth depth a b) (suffix : List Tpl) :
+    LOStepLeftDepth (depth + suffix.length)
+      (applyLOArguments a suffix) (applyLOArguments b suffix) := by
+  induction suffix generalizing a b depth with
+  | nil => simpa [applyLOArguments] using h
+  | cons argument rest ih =>
+      have hleft :
+          LOStepLeftDepth (depth + 1) (app a argument) (app b argument) := by
+        simpa using LOStepLeftDepth.left argument h
+      have hrest := ih hleft
+      convert hrest using 1 <;> simp [applyLOArguments] <;> omega
+
+theorem archiveActive_two_first_LOStep_left_depth (payload : Tpl)
+    (suffix : List Tpl) :
+    LOStepLeftDepth (suffix.length + 1)
+      (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments
+        (app
+          (app (app s payload) (app (tower 1) payload))
+          (app (tower 3) payload)) suffix) := by
+  have hroot :
+      LOStepLeftDepth 0
+        (app (app (app s s) (tower 1)) payload)
+        (app (app s payload) (app (tower 1) payload)) :=
+    LOStepLeftDepth.root s (tower 1) payload
+  have hcore :
+      LOStepLeftDepth 1 (archiveActive 2 payload)
+        (app
+          (app (app s payload) (app (tower 1) payload))
+          (app (tower 3) payload)) := by
+    simpa [archiveActive, tower, B] using
+      (LOStepLeftDepth.left (app (tower 3) payload) hroot)
+  simpa [Nat.add_comm] using
+    loStepLeftDepth_lift_over_argument_suffix hcore suffix
+
+theorem archiveTowerStackApplicationHistory_length_general
+    (levels : List Nat) (base seed : Tpl) :
+    (archiveTowerStackApplicationHistory levels base seed).length =
+      levels.length := by
+  induction levels with
+  | nil => rfl
+  | cons level rest ih =>
+      simp [archiveTowerStackApplicationHistory, ih]
+
+theorem archivePositivePayloadCountdownHistory_length
+    (outerLevel count : Nat) (seed : Tpl) :
+    (archivePositivePayloadCountdownHistory outerLevel count seed).length =
+      3 * count := by
+  induction count with
+  | zero => rfl
+  | succ count ih =>
+      simp [archivePositivePayloadCountdownHistory, ih,
+        archivePositivePayloadHistory, Nat.mul_succ, Nat.add_assoc]
+
+def archiveCounterStackPopHistory (head resetLevel : Nat)
+    (levels : List Nat) : List Tpl :=
+  let frame := archiveFrame 2
+  let base := archiveSeed resetLevel frame
+  let seed := archiveTowerStack levels base
+  let step := app s frame
+  let handoffTail := towerZeroIteratorTail step seed
+  let zeroPayload := archivePayload 0 2 seed
+  let outerSeed := app (tower 3) zeroPayload
+  let outerPredecessor := app (app (tower 1) zeroPayload) outerSeed
+  let pending := app (app step seed) handoffTail
+  let resetPayload := archivePayload resetLevel 2 handoffTail
+  let stackHistory := app handoffTail resetPayload ::
+    archiveTowerStackApplicationHistory levels base handoffTail ++
+      pending :: outerSeed :: outerPredecessor :: []
+  archiveActiveZeroSeedTailReentryHistory seed ++
+    archivePositivePayloadCountdownHistory 1 resetLevel handoffTail ++
+      stackHistory ++ archivePositivePayloadCountdownHistory 1 head seed
+
+theorem archiveCounterStackPopHistory_length
+    (head resetLevel : Nat) (levels : List Nat) :
+    (archiveCounterStackPopHistory head resetLevel levels).length =
+      9 + 3 * head + 3 * resetLevel + levels.length := by
+  simp [archiveCounterStackPopHistory,
+    archiveActiveZeroSeedTailReentryHistory,
+    archivePositivePayloadCountdownHistory_length,
+    archiveTowerStackApplicationHistory_length_general]
+  omega
+
+theorem archiveActive_counterStack_pop_lo_exact_named_history
+    (head resetLevel : Nat) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    LOStepsExact (6 * head + 6 * resetLevel + 2 * levels.length + 20)
+      (applyLOArguments
+        (archiveActive 2
+          (archivePayload head 2
+            (archiveTowerStack levels
+              (archiveSeed resetLevel (archiveFrame 2))))) suffix)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack levels
+            (archiveSeed resetLevel (archiveFrame 2))))
+        (archiveCounterStackPopHistory head resetLevel levels ++ suffix)) := by
+  have hpop := archiveActive_counterStack_pop_lo_exact
+    head resetLevel levels hpositive suffix
+  simpa [archiveCounterStackPopHistory,
+    archiveActiveZeroSeedTailReentryHistory,
+    archivePositivePayloadCountdownHistory,
+    archivePositivePayloadHistory,
+    archiveTowerStackApplicationHistory, List.append_assoc,
+    List.cons_append] using hpop
+
+/-- The left depth of the post-pop first redex is determined by its generated
+history and caller suffix. For head one, stack `[nextHead] ++ tail`, and two
+caller arguments, it specializes to `L^(16 + 3*resetLevel + tail.length)` for
+arbitrary tail values. -/
+theorem archiveCounterStackPop_first_LOStep_left_depth
+    (resetLevel nextHead : Nat) (tail : List Nat) (suffix : List Tpl)
+    (hsuffix : suffix.length = 2) :
+    LOStepLeftDepth (16 + 3 * resetLevel + tail.length)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack (nextHead :: tail)
+            (archiveSeed resetLevel (archiveFrame 2))))
+        (archiveCounterStackPopHistory 1 resetLevel (nextHead :: tail) ++
+          suffix))
+      (applyLOArguments
+        (app
+          (app (app s
+            (archiveTowerStack (nextHead :: tail)
+              (archiveSeed resetLevel (archiveFrame 2))))
+            (app (tower 1)
+              (archiveTowerStack (nextHead :: tail)
+                (archiveSeed resetLevel (archiveFrame 2)))))
+          (app (tower 3)
+            (archiveTowerStack (nextHead :: tail)
+              (archiveSeed resetLevel (archiveFrame 2)))))
+        (archiveCounterStackPopHistory 1 resetLevel (nextHead :: tail) ++
+          suffix)) := by
+  have hdepth := archiveActive_two_first_LOStep_left_depth
+    (archiveTowerStack (nextHead :: tail)
+      (archiveSeed resetLevel (archiveFrame 2)))
+    (archiveCounterStackPopHistory 1 resetLevel (nextHead :: tail) ++ suffix)
+  rw [List.length_append, archiveCounterStackPopHistory_length] at hdepth
+  rw [hsuffix] at hdepth
+  simp only [List.length_cons] at hdepth
+  convert hdepth using 1 <;> omega
+
 #print axioms archiveActive_two_first_LOStep
 #print axioms archiveActive_two_first_LOStep_suffix
+#print axioms archiveActive_two_first_LOStep_left_depth
 #print axioms archiveCounterStack_pop_source_redex_payload_leaves_general
 #print axioms archiveCounterStack_pop_first_redex_payload_gap
+#print axioms archiveTowerStackApplicationHistory_length_general
+#print axioms archivePositivePayloadCountdownHistory_length
+#print axioms archiveCounterStackPopHistory_length
+#print axioms archiveActive_counterStack_pop_lo_exact_named_history
+#print axioms archiveCounterStackPop_first_LOStep_left_depth
 
 end Lemora.PureS.B06ArchiveDispatch
