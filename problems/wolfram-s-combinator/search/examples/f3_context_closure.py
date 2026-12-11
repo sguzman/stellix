@@ -650,6 +650,7 @@ context_depth11_profile_match = True
 context_depth11_one_step_target_states = set()
 context_depth11_accepted_hit = None
 context_depth11_g3_subtree_counts = []
+context_depth11_proper_normal_g3_counts = []
 context_one_step_validation_terms = 0
 context_one_step_validation_match = True
 accepted_exclusion_mask = sum(
@@ -668,11 +669,19 @@ for term in context_search_depth:
 context_search_g3_subtree_counts = [
     g3_subtree_count(term)[1] for term in context_search_depth
 ]
+context_search_proper_normal_g3_counts = [
+    len(g3_normal_subtrees(term)[2]) - int(g3_normal_subtrees(term)[1])
+    for term in context_search_depth
+]
 for term in context_depth10_frontier:
     for successor, _ in symbolic_all_steps(term):
         context_depth11_terms_seen += 1
         state, _, profiles = annotated_state_and_redex_profiles(successor)
         context_depth11_g3_subtree_counts.append(g3_subtree_count(successor)[1])
+        normal_state, normal, normal_g3_subtrees = g3_normal_subtrees(successor)
+        context_depth11_proper_normal_g3_counts.append(
+            len(normal_g3_subtrees) - int(normal)
+        )
         product_state = (eval_term(successor), state)
         context_depth11_product_states.add(product_state)
         context_depth11_redex_profiles.update(profiles)
@@ -862,6 +871,10 @@ print(f"f3_seed_s_ball10_g3_subtree_count_range={(min(context_search_g3_subtree_
 print(f"f3_seed_s_ball10_without_proper_g3_subterm={sum(count == 1 for count in context_search_g3_subtree_counts)}")
 print(f"f3_seed_s_distance11_g3_subtree_count_range={(min(context_depth11_g3_subtree_counts), max(context_depth11_g3_subtree_counts))}")
 print(f"f3_seed_s_distance11_without_proper_g3_subterm={sum(count == 1 for count in context_depth11_g3_subtree_counts)}")
+print(f"f3_seed_s_ball10_proper_normal_g3_subtree_count_range={(min(context_search_proper_normal_g3_counts), max(context_search_proper_normal_g3_counts))}")
+print(f"f3_seed_s_ball10_without_proper_normal_g3_subtree={sum(count == 0 for count in context_search_proper_normal_g3_counts)}")
+print(f"f3_seed_s_distance11_proper_normal_g3_subtree_count_range={(min(context_depth11_proper_normal_g3_counts), max(context_depth11_proper_normal_g3_counts))}")
+print(f"f3_seed_s_distance11_without_proper_normal_g3_subtree={sum(count == 0 for count in context_depth11_proper_normal_g3_counts)}")
 print(f"f3_seed_s_lo_steps={context_lo_steps}")
 print(f"f3_seed_s_lo_product_states={sorted(context_lo_product_states)}")
 print(f"f3_seed_s_lo_max_leaves={context_lo_max_leaf_count}")
