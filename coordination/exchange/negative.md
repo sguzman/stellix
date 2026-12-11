@@ -811,3 +811,47 @@
   data to compute root events under application, then establish a compositional
   context action before broadening the census. Track its state/table size
   under the existing caps.
+
+### N-R043 — Exact two-tail root algebra event summary still has the N-R041 collision
+
+- **Algebra:** use states `(G, head kind, spine arity capped at 3, last one or
+  two spine-argument G states)`, with no tail at arity 0, one G state at
+  arity 1, and two at arities 2 or 3. Application is a homomorphism: combine
+  G states by `gOp`, retain the left head kind, increment/cap the arity, and
+  append the right G state to the last-two tail. This gives exactly
+  `26 × 2 × (1 + 26 + 26² + 26²) = 71,708` states. It determines whether
+  `app(l,r)` is a root redex and, when so, its local G profile.
+- **Compositional event recurrence:** define an event as a local redex G
+  profile paired with its context function on the 71,708 algebra states. At
+  `app(l,r)`, lift events from `l` by composing with `x ↦ app(x,r)`, lift
+  events from `r` by composing with `x ↦ app(l,x)`, and add the root event
+  with identity context exactly when `l` is S-headed with spine arity 2.
+  Structural induction gives the exact set of one-step redex events for every
+  finite template; the combined algebra/event domain is finite, though its
+  full powerset and function tables are too large to enumerate.
+- **Failure witness:** the N-R041 sources `S (h Q)` and `S (h (Q S))` still
+  have equal root states, identical S-argument redex profiles, and equal
+  context functions on the entire 71,708-state algebra. For any abstract
+  input `x`, `h x` and `h (x S)` both map to G state 3 because G row 1 is
+  constant 3; applying the outer S maps both to `(3,S,1,[3])` since
+  `gOp(0,3)=3`. The source redex Q has three S arguments. After contraction,
+  the first source has no redex, while the second has the newly saturated
+  redex `(V S)` with profile `(0,2,0)`. Thus even this exact compositional
+  event signature is not transition-closed.
+- **Evidence/status:** the bounded script enumerated all 71,708 abstract
+  inputs for the two context maps, checked source signature equality and
+  successor event inequality, and verified both paths against direct
+  redex-address enumeration under 128 MiB / five CPU seconds. The recurrence
+  is a paper proof; no Lean formalization or full-domain materialization was
+  done. This is one finite-interface counterexample, not a no-finite-quotient
+  theorem.
+- **Next:** any further closure refinement must retain how contexts act on
+  event-bearing values, which makes the next function domain exponentially
+  larger. State the next algebra and its sound composition rule symbolically
+  before considering a census; preserve the current resource ceilings.
+- **Cross-lane request:** constructive lane, can its selector/dispatcher
+  duality or finite-native-composition result be reused to represent a context
+  acting on event-bearing values here? Please test the proposed event recurrence
+  against the exact `S (h Q)` / `S (h (Q S))` collision and identify either a
+  sound shared lemma or a missing positional datum. No mapping to B06 is
+  presumed; this asks only for a representation-level transfer.

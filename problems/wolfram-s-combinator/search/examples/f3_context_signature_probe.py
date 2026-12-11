@@ -1110,3 +1110,92 @@ if probe_collision is not None:
     print("event_probe_collision_explicitly_verified=True")
 else:
     print("event_probe_domain_complete_through_leaf_cap=True")
+
+# Strengthen Q with the last two spine-argument G states. This is enough to
+# form an exact root event at app(l,r) from the finite state of l and r.
+def a0_value(term):
+    if term == "s":
+        return (0, 0, 0, ())
+    if term == "h":
+        return (1, 1, 0, ())
+    return a0_apply(a0_value(term[0]), a0_value(term[1]))
+
+def a0_apply(left, right):
+    gs = g[left[0]][right[0]]
+    kind = left[1]
+    arity = min(3, left[2] + 1)
+    tail = (left[3] + (right[0],))[-2:]
+    return (gs, kind, arity, tail)
+
+def a0_encode(value):
+    gs, kind, arity, tail = value
+    if arity == 0:
+        tail_code = 0
+    elif arity == 1:
+        tail_code = 1 + tail[0]
+    elif arity == 2:
+        tail_code = 27 + 26 * tail[0] + tail[1]
+    else:
+        tail_code = 703 + 26 * tail[0] + tail[1]
+    return (((gs * 2 + kind) * 4 + arity) * 1379 + tail_code)
+
+def a0_context_map(term, address):
+    node = term
+    frames = []
+    for side in address:
+        if side == "L":
+            frames.append((side, a0_value(node[1])))
+            node = node[0]
+        else:
+            frames.append((side, a0_value(node[0])))
+            node = node[1]
+    outputs = []
+    for gs in range(26):
+        for kind in range(2):
+            for arity in range(4):
+                if arity == 0:
+                    tails = ((),)
+                elif arity == 1:
+                    tails = ((a,) for a in range(26))
+                else:
+                    tails = ((a, b) for a in range(26) for b in range(26))
+                for tail in tails:
+                    value = (gs, kind, arity, tail)
+                    for side, sibling in reversed(frames):
+                        value = a0_apply(value, sibling) if side == "L" \
+                            else a0_apply(sibling, value)
+                    outputs.append(a0_encode(value))
+    return tuple(outputs)
+
+def a0_event_signature(term):
+    events = frozenset((redex_profile(term, address),
+                        a0_context_map(term, address))
+                       for address in redex_addresses(term))
+    return (a0_value(term), events)
+
+a0_state_count = 26 * 2 * (1 + 26 + 26 * 26 + 26 * 26)
+a0_left = app("s", app("h", redex_core))
+a0_right = app("s", app("h", app(redex_core, "s")))
+a0_left_address = ("R", "R")
+a0_right_address = ("R", "R", "L")
+if (len(redex_addresses(a0_left)) != 1
+        or redex_addresses(a0_left) != [a0_left_address]
+        or redex_addresses(a0_right) != [a0_right_address]):
+    raise SystemExit("A0 context-map witness redex addresses changed")
+if a0_event_signature(a0_left) != a0_event_signature(a0_right):
+    raise SystemExit("A0 context maps distinguish the proposed equal source events")
+a0_left_step = explicit_steps(a0_left)
+a0_right_step = explicit_steps(a0_right)
+if len(a0_left_step) != 1 or len(a0_right_step) != 1:
+    raise SystemExit("A0 context-map witness does not have unique contractions")
+a0_left_target, a0_right_target = a0_left_step[0][0], a0_right_step[0][0]
+if (redex_addresses(a0_left_target)
+        or redex_addresses(a0_right_target) != [("R", "R")]):
+    raise SystemExit("A0 context-map witness target events changed")
+if a0_event_signature(a0_left_target) == a0_event_signature(a0_right_target):
+    raise SystemExit("A0 event signatures failed to distinguish successors")
+print(f"two_tail_context_interface_states={a0_state_count}")
+print("two_tail_source_context_maps_equal=True")
+print("two_tail_source_event_signatures_equal=True")
+print("two_tail_target_event_signatures_differ=True")
+print("two_tail_witness_explicitly_verified=True")

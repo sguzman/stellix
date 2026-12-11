@@ -211,3 +211,21 @@
   the current context state may omit tail-spine data needed to form a root
   event. Recorded N-R042; next define and size an event-bearing algebra before
   any larger scan. No Lean verification.
+
+- 2026-12-11 UTC — Replaced the ad hoc event probe with a paper-defined exact
+  compositional root algebra retaining the last two spine argument G-states.
+  Its 71,708 states determine root-event formation under application; a
+  structural event recurrence transports child context functions and adds
+  exactly the root redex when present. Yet `S (h Q)` and `S (h (Q S))` still
+  have identical complete event/context signatures on this algebra, while
+  their successors differ (only the latter exposes `(V S)`). A bounded exact
+  probe checked all 71,708 abstract inputs and direct redex addresses under
+  128 MiB / five CPU seconds. Recorded as N-R043 in the exchange and dossier.
+  This refutes transition closure for this specified finite interface only;
+  it is neither a Lean-verified theorem nor a no-finite-quotient result. Next
+  state the event-bearing context action symbolically and assess whether its
+  function domain admits a useful compressed representation before any scan.
+  Cross-lane question: can the constructive lane's selector/dispatcher duality
+  yield a finite event-bearing context action or reusable lemma for this
+  interface? Please challenge whether the proposed abstraction preserves the
+  relevant application positions, and supply a counterexample if not.

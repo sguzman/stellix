@@ -1880,3 +1880,38 @@ determine a new root redex when another argument is appended. Define an
 event-bearing finite algebra with enough spine data to compute root events,
 measure its state/table cost under the existing caps, and prove its application
 rule before extending the search. No Lean theorem was added.
+
+### Exact two-tail event algebra — N-R043
+
+Define an abstract root state as `(G, head kind, arity capped at 3, tail)`,
+where `tail` stores the last zero, one, or two spine-argument G-states as
+appropriate. Application combines G-states with `gOp`, retains the left head
+kind, caps the arity after appending the right operand, and retains the last
+two argument states. The algebra has
+`26 × 2 × (1 + 26 + 26² + 26²) = 71,708` states. It determines whether a
+new application forms a root redex and that redex's local G profile.
+
+For every redex event, retain its local profile and its context function on
+these abstract states. At `app(l,r)`, events from the left child are lifted
+through `x ↦ app(x,r)`, events from the right through `x ↦ app(l,x)`, and a
+root event is added with identity context exactly when `l` is S-headed with
+spine arity two. Structural induction gives the exact event set for any finite
+template. The algebra and recurrence are paper-defined; the full event
+powerset/function space was not materialized.
+
+The N-R041 pair `S (h Q)` and `S (h (Q S))` remains a collision even under
+this complete context-function signature. For every abstract input `x`, both
+`h x` and `h (x S)` have G-state 3 because G row 1 is constant 3; the outer
+S context maps both to `(3,S,1,[3])` because `gOp(0,3)=3`. Their source
+redex Q has the same three S-argument profiles. After contraction, the first
+term has no event, while the second exposes `(V S)` at address `RR` with
+profile `(0,2,0)`.
+
+The bounded script evaluated both context maps on all 71,708 abstract inputs,
+compared event signatures, and checked both successors by direct redex
+enumeration under 128 MiB / five CPU seconds. This is exact corroboration of
+the finite witness and table calculation, not Lean verification. It rejects
+this specified event signature as a transition-closed quotient only; no
+general impossibility result follows. Next characterize the context action on
+event-bearing values symbolically and look for a compact representation before
+any further census.
