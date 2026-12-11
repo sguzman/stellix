@@ -22432,6 +22432,14 @@ theorem tplLeaves_applyLOArguments (term : Tpl) (args : List Tpl) :
       simp [applyLOArguments, tplLeaves, ih, Nat.add_assoc,
         Nat.add_comm, Nat.add_left_comm]
 
+theorem tplLeaves_applyLOArguments_cons (term arg : Tpl)
+    (suffix : List Tpl) :
+    tplLeaves (applyLOArguments term (arg :: suffix)) =
+      tplLeaves (applyLOArguments term suffix) + tplLeaves arg := by
+  rw [tplLeaves_applyLOArguments, tplLeaves_applyLOArguments]
+  simp [List.map, List.sum_cons, Nat.add_assoc, Nat.add_comm,
+    Nat.add_left_comm]
+
 /-- The selector increment boundary has 18 more leaves than the next
 selector's initialized active core, independently of the working counter.
 Appending the same suffix to both sides adds the same leaf count. -/
@@ -22471,6 +22479,79 @@ theorem archiveCounterStack_positive_increment_no_LO_reentry_same_suffix
   omega
 
 #print axioms archiveCounterStack_positive_increment_no_LO_reentry_same_suffix
+
+/-- A fresh positive selector entry appends a callback record of exactly
+`95 + 6 * counter` leaves. Consequently the initialized target with this new
+record has `77 + 6 * counter` more leaves than the preceding increment
+endpoint. This is size-compatible with LO growth; it does not prove a path. -/
+theorem archiveCounterStack_positive_increment_fresh_entry_leaf_gain
+    (counter : Nat) (suffix : List Tpl) :
+    tplLeaves
+        (archiveCounterStackStateTerm
+          (archiveCounterStackInputState (.positive (counter + 1)))
+          (archiveCounterStackInputHistory (.positive (counter + 1)) ++ suffix)) =
+      tplLeaves
+        (archiveCounterStackStateTerm
+          ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix) +
+        (77 + 6 * counter) := by
+  have hcallback :
+      tplLeaves (archiveInvokePositiveUpdateCallback (counter + 1) 1) =
+        95 + 6 * counter := by
+    simp [archiveInvokePositiveUpdateCallback,
+      archiveInvokePositiveUpdatePayload, archiveSeed, archiveFrame,
+      archiveTowerStack, tower_tpl_leaves, tplLeaves, tower, A, B]
+    omega
+  have happend :
+      tplLeaves
+          (archiveCounterStackStateTerm
+            (archiveCounterStackInputState (.positive (counter + 1)))
+            (archiveCounterStackInputHistory (.positive (counter + 1)) ++ suffix)) =
+        tplLeaves
+          (archiveCounterStackStateTerm
+            (archiveCounterStackInputState (.positive (counter + 1))) suffix) +
+          (95 + 6 * counter) := by
+    simp only [archiveCounterStackStateTerm, archiveCounterStackInputState,
+      archiveCounterStackInputHistory, List.cons_append]
+    rw [tplLeaves_applyLOArguments_cons]
+    simpa using hcallback
+  have hgap := archiveCounterStack_positive_increment_leaf_gap counter suffix
+  omega
+
+#print axioms archiveCounterStack_positive_increment_fresh_entry_leaf_gain
+
+/-- The raw next-selector invocation term is smaller than the completed
+increment state by `119 + 4 * counter` leaves. Thus it too cannot be reached
+by any finite strict-LO path that retains the same suffix. A later state that
+has already appended its positive-entry callback is larger (see
+`archiveCounterStack_positive_increment_fresh_entry_leaf_gain`) and escapes
+this obstruction. -/
+theorem archiveCounterStack_positive_increment_no_raw_invocation_same_suffix
+    (counter : Nat) (suffix : List Tpl) :
+    ¬ LOSteps
+      (archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix)
+      (applyLOArguments
+        (archiveInvoke (counter + 2) (archiveFrame 2)) suffix) := by
+  have hgap :
+      tplLeaves
+          (archiveCounterStackStateTerm
+            ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix) =
+        tplLeaves
+          (applyLOArguments
+            (archiveInvoke (counter + 2) (archiveFrame 2)) suffix) +
+          (119 + 4 * counter) := by
+    simp only [archiveCounterStackStateTerm]
+    rw [tplLeaves_applyLOArguments, tplLeaves_applyLOArguments]
+    simp [archiveCounterStackStateSeed, archiveSeed, archivePayload,
+      archiveActive, archiveFrame, archiveTowerStack, archiveInvoke,
+      tplLeaves, tower_tpl_leaves, B]
+    omega
+  intro steps
+  have hleaves := tplLeaves_le_of_LOSteps steps
+  rw [hgap] at hleaves
+  omega
+
+#print axioms archiveCounterStack_positive_increment_no_raw_invocation_same_suffix
 
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =

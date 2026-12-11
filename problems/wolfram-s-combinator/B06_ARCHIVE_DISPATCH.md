@@ -3004,3 +3004,17 @@ entry record. It is not a general impossibility result for B06 control. The
 proof is Lean-kernel checked in the pinned module; its declarations audit to
 `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms. No new
 Rust run was needed for this structural endpoint theorem.
+
+The same count distinguishes the raw next-selector call from a completed
+increment state. With the same suffix, the call
+`archiveInvoke (counter+2) (archiveFrame 2)` has `119 + 4*counter` fewer
+leaves, so `archiveCounterStack_positive_increment_no_raw_invocation_same_suffix`
+rules out every finite strict-LO path back to that exact invocation syntax.
+However, the five-step positive-entry adapter appends a fresh callback record
+of `95 + 6*counter` leaves. Its initialized active state is therefore
+`77 + 6*counter` leaves larger than the preceding increment endpoint:
+`archiveCounterStack_positive_increment_fresh_entry_leaf_gain`. Leaf
+monotonicity is compatible with reaching this history-extended state and
+cannot decide whether such a path exists. Both exact formulas are Lean
+checked; they sharpen the obstruction boundary but do not establish a
+reusable update.
