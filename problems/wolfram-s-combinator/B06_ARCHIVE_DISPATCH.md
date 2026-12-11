@@ -3054,6 +3054,25 @@ impossibility from this horizon. Command:
 nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-branch-to-indexed-push-reentry-only
 ```
 
+The direct branch endpoint cannot itself equal an indexed-push input. The
+Lean theorem `archiveCounterStack_branch_stack_ne_indexedPushInput` proves
+this for every source level, target level, counter and stack tail by a spine
+arity mismatch: the branch stores its pushed stack directly at arity three,
+whereas the cycle input wraps a stack over `archiveSeed` in `archivePayload`
+at arity four. The fresh B06 module check passed; the theorem audits to
+`[propext, Quot.sound]` without forbidden axioms. This only rules out an
+immediate zero-step handoff. The nonempty LO bridge is still unresolved.
+
+Cross-lane review at negative tip `02d1c1a` found no current B10 separator
+for the closed B06 bridge candidate. The direct term embedding into B10's
+symbolic rewrite relation is sound but non-discriminating because its G
+acceptance theorem accepts every pure S term. A D02.5 transfer still needs
+origin labels protected through each intermediate LO step. The negative
+lane's N-R043 event recurrence is a source-event enumeration whose current
+signature is not transition-closed; the witness `S (h Q)` versus
+`S (h (Q S))` differs after `Q -> P` because only the latter leaves `P S`
+saturated. This review does not yield a B06 invariant.
+
 The strict-LO obstruction also tolerates distinct source and target suffixes:
 `archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain`
 rules out the same active-state pair whenever the target suffix has at most

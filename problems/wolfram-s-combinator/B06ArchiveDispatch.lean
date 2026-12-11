@@ -16190,6 +16190,34 @@ theorem archiveCounterStack_branch_stack_ne_BPower
 
 #print axioms archiveCounterStack_branch_stack_ne_BPower
 
+/-- A target-selected branch endpoint is not already an input to the indexed
+stack-push cycle. The branch stores a nonempty tower stack directly (three
+left-spine arguments); the cycle input wraps a seeded stack in
+`archivePayload` (four arguments). This rules out zero-step re-entry only. -/
+theorem archiveCounterStack_branch_stack_ne_indexedPushInput
+    (source target counter : Nat) (levels : List Nat) :
+    archiveActive (target + 1)
+        (archiveTowerStack ((source + 2) :: levels)
+          (archiveFrame (target + 1))) ≠
+      archiveActive (target + 1)
+        (archivePayload counter (target + 1)
+          (archiveTowerStack ((source + 2) :: levels)
+            (archiveSeed counter (archiveFrame (target + 1))))) := by
+  intro h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h
+  have hstack :
+      (spineArgs (archiveTowerStack ((source + 2) :: levels)
+        (archiveFrame (target + 1)))).length = 3 := by
+    simp [archiveTowerStack, spineArgs, tower_spineArgs_length]
+  have hcounter := archivePayload_spineArgs_length counter (target + 1)
+    (archiveTowerStack ((source + 2) :: levels)
+      (archiveSeed counter (archiveFrame (target + 1))))
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rw [hstack, hcounter] at harity
+  omega
+
+#print axioms archiveCounterStack_branch_stack_ne_indexedPushInput
+
 /-- The two endpoint modes have disjoint payload syntax: a positive stack
 over an archived frame has two or three spine arguments, while every
 `archivePayload` has four. Thus the proved stack macro does not directly

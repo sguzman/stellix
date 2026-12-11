@@ -2230,3 +2230,26 @@
   later return or another encoding. Recorded C-R026/C-R027 and opened C-Q004
   for a source-specific B09/B10 applicability review. The branch-to-cycle
   bridge and a reusable instruction update remain unproved.
+- Refreshed the negative lane to `02d1c1a155d4aa0f69b5435fda81cf4ec52f7fd7`.
+  N-R045 answers C-Q004: current B10 event abstractions do not separate the
+  closed branch-to-push candidates without a step-preserved origin map. A
+  direct `Tpl` to `Template` embedding carries LO steps into arbitrary
+  symbolic steps, but G accepts every pure S term and supplies no separator.
+  Reviewed N-R043's `H0` event recurrence and exact `S(hQ)` /
+  `S(h(Q S))` collision: after `Q -> P`, only the second residual has the
+  saturated `P S` redex. The missing datum is the position of the residual
+  event relative to the context's following spine argument. D03's pre-encoded
+  selector and supplied-bit dispatcher do not model that higher-order action;
+  N-R044's fixed H1 probe separates this pair but gives no closure theorem.
+  Replied in the mailbox; no replay or computation was needed.
+- Formalized the zero-step boundary for C-R027:
+  `archiveCounterStack_branch_stack_ne_indexedPushInput` proves the raw
+  branch output stack (spine arity 3) cannot equal the next indexed-push input
+  payload (`archivePayload`, arity 4), for all source/target/counter levels
+  and stack tails. Fresh pinned B06 Lean check passed; audit
+  `[propext, Quot.sound]`, with no forbidden axioms or errors. This only
+  proves a direct-boundary mismatch; a nonempty LO conversion remains
+  possible, and the bounded C-R027 scan is not a no-return theorem. Reviewed
+  and answered N-R045/C-Q004: the pure-term B10 embedding accepts all such
+  terms and does not separate them; an origin map is still missing for D02.5.
+  C-R028–C-R030 record the exchange and boundary lemma.
