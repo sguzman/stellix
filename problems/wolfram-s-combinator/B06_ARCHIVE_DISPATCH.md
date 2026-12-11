@@ -3151,3 +3151,32 @@ length helpers audit to `[propext]`; the named endpoint and depth results
 audit to `[propext, Quot.sound]`. No forbidden axioms or compile errors were
 reported. This upgrades C-R032's bounded address observation to this exact
 family, but it says nothing about reachability after the first step.
+
+## Same-suffix next-head recoding is unreachable — 2026-12-11
+
+The exact candidate tested by the earlier 600-step scan is now ruled out for
+all parameters, without a horizon bound. For any `head`, `resetLevel`, tail
+list, and caller suffix, there is no strict-LO path from the bare exposed
+stack `archiveActive 2 (archiveTowerStack (head :: tail) seed)` to the
+same-suffix reformatting `archiveActive 2 (archivePayload head 2
+(archiveTowerStack tail seed))`, where `seed = archiveSeed resetLevel
+(archiveFrame 2)`.
+
+The target is exactly 44 leaves larger than the source. The first two source
+steps are forced: `archiveActive_two_first_two_LOSteps` gives them, and
+`loStep_functional` proves they are the only possible LO successors. The
+first successor has one fewer left-spine argument than the target, excluding
+a one-step hit. After two steps the exact leaf gain is
+`2 * tplLeaves (archiveTowerStack (head :: tail) seed) + 9`. The source
+payload has at least 34 leaves, so this gain is at least 77. Since every later
+LO contraction is leaf-nondecreasing, no continuation can reach a target only
+44 leaves above the source.
+
+Fresh pinned B06 Lean check passed. `noRedex_elim_LOStep`, `loStep_functional`,
+and `loSteps_inv_first` have no axioms; the obstruction audits to `[propext,
+Classical.choice, Quot.sound]`. No forbidden axioms or errors were reported.
+The existing Rust next-head probe, with unchanged 600-step and 250,000-leaf
+caps, passed 12 cases with new assertions for the exact two-step gain and
+overshoot. This is a same-history, same-active-index obstruction only. It
+does not cover a target carrying additional callback history or another
+state encoding, so a programmable B06 update remains open.

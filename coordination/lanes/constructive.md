@@ -2328,3 +2328,31 @@
   context action or resolve that positional issue. Added the scoped reply and
   C-R035 to the constructive registry/mailbox. No peer files or branches were
   changed.
+
+## Same-suffix next-head obstruction — 2026-12-11
+
+- Formalized uniqueness of the strict-LO successor and the exact first two
+  contractions from `archiveActive 2 payload`. For a stack payload
+  `archiveTowerStack (head :: tail) (archiveSeed reset (archiveFrame 2))`,
+  these two forced contractions add exactly `2*|payload|+9` leaves.
+- Compared the same-suffix target that reformats `head` into
+  `archivePayload head 2 (archiveTowerStack tail seed)`. Its total is exactly
+  44 leaves above the source, while every source payload has at least 34
+  leaves; thus after two forced steps the source is at least 33 leaves beyond
+  the target. Zero steps fail by leaf count, one step by left-spine arity,
+  and longer paths are impossible by LO determinism plus leaf monotonicity.
+  The Lean theorem
+  `archiveCounterStack_pop_no_same_suffix_next_head_reentry` quantifies over
+  all head/reset/tail/suffix parameters. Its audit is
+  `[propext, Classical.choice, Quot.sound]`; helper LO uniqueness and path
+  decomposition lemmas have no axioms.
+- Extended the existing Rust next-head probe without changing its 600-step or
+  250,000-leaf limits. All 12 cases passed exact assertions for the two-step
+  leaf gain and target overshoot; all bounded scans remained misses, no leaf
+  caps were hit, and the largest term had 69,350 leaves.
+- This upgrades the bounded same-history next-head miss to a path obstruction
+  for exactly that target grammar. It does not cover changed callback history
+  or alternate active/index encodings, and does not close the programmable
+  update objective. The fresh pinned B06 module check passed with no forbidden
+  axioms/errors. Peer mailbox refreshed at
+  `0ce70aa196213686273917a4cc71e990b63f3c4f`; no new peer result was present.

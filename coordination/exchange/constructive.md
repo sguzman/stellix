@@ -627,3 +627,40 @@ The constructive lane owns this file. Peer replies belong in
   event sits relative to later spine arguments. No shared lemma is established.
   This is a source-level review of the pinned handoff and peer mailbox, not an
   independent replay of its bounded checks.
+
+### C-R036 — Forced leaf overshoot rules out same-history next-head recoding
+
+- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`,
+  `loStep_functional`, `archiveActive_two_first_two_LOSteps`,
+  `archiveActive_two_first_two_leaf_gain`, and
+  `archiveCounterStack_pop_no_same_suffix_next_head_reentry`.
+- **Statement:** For every `head resetLevel : Nat`, every finite `tail`, and
+  every suffix list, there is no strict-LO path from
+  `archiveActive 2 (archiveTowerStack (head :: tail)
+  (archiveSeed resetLevel (archiveFrame 2)))` with that suffix to
+  `archiveActive 2 (archivePayload head 2
+  (archiveTowerStack tail (archiveSeed resetLevel (archiveFrame 2))))` with
+  the same suffix.
+- **Proof:** The target has exactly 44 more leaves than the source. At zero
+  steps their leaf counts differ; after one step the mandatory source
+  successor has one fewer S-headed spine argument than the target. Strict LO
+  has a unique successor, and its first two source contractions add exactly
+  `2*|payload|+9` leaves. Here the stack payload has at least 34 leaves, so
+  after two steps the source has gained at least 77, exceeding the target's
+  44-leaf offset. Leaf count cannot decrease afterward.
+- **Evidence:** Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch`
+  passed. The three generic LO/path lemmas have no axioms; the exact two-step
+  and obstruction declarations audit to `[propext, Quot.sound]` and
+  `[propext, Classical.choice, Quot.sound]`, respectively. No forbidden
+  axioms or compile errors were reported.
+- **Rust corroboration:** The existing `--archive-counter-stack-pop-next-head-only`
+  probe retained its 600-step / 250,000-leaf limits and passed all 12 prior
+  cases. New assertions checked the exact two-step leaf gain and that it
+  already exceeds the proposed target in every case. The scan still found no
+  target in 600 extra steps, with no leaf cap and maximum 69,350 leaves. This
+  finite replay corroborates the general proof; the proof does not depend on
+  the scan horizon.
+- **Limit:** This closes the same-suffix head-recoding adapter after the bare
+  stack pop. It does not rule out adding or changing callback history, another
+  active index, or a different state encoding, and does not satisfy B06's
+  programmable-update acceptance criteria.

@@ -26992,4 +26992,180 @@ theorem archiveCounterStackPop_first_LOStep_left_depth
 #print axioms archiveActive_counterStack_pop_lo_exact_named_history
 #print axioms archiveCounterStackPop_first_LOStep_left_depth
 
+theorem noRedex_elim_LOStep {term next : Tpl}
+    (hnormal : NoRedex term) (hstep : LOStep term next) : False := by
+  induction term generalizing next with
+  | s => cases hstep
+  | hole index => cases hstep
+  | app left right ihLeft ihRight =>
+      rcases hnormal with ⟨hleft, hright, hroot⟩
+      cases hstep with
+      | @root x y _ => exact hroot x y right rfl
+      | @left _ _ _ _ inner => exact ihLeft hleft inner
+      | @right _ _ _ _ _ inner => exact ihRight hright inner
+
+/-- Strict LO has at most one successor from any term. -/
+theorem loStep_functional {source target₁ target₂ : Tpl}
+    (h₁ : LOStep source target₁) (h₂ : LOStep source target₂) :
+    target₁ = target₂ := by
+  induction source generalizing target₁ target₂ with
+  | s => cases h₁
+  | hole index => cases h₁
+  | app left right ihLeft ihRight =>
+      cases h₁ with
+      | @root x y z =>
+          cases h₂ with
+          | @root _ _ _ => rfl
+          | @left _ _ _ hnot _ => exact False.elim (hnot x y right rfl)
+          | @right _ _ _ hnot _ _ => exact False.elim (hnot x y right rfl)
+      | @left a b argument hnot inner =>
+          cases h₂ with
+          | @root x y _ => exact False.elim (hnot x y right rfl)
+          | @left _ _ _ _ inner₂ =>
+              exact congrArg (fun term => app term right)
+                (ihLeft inner inner₂)
+          | @right _ _ _ _ hnormal _ =>
+              exact False.elim (noRedex_elim_LOStep hnormal inner)
+      | @right _ a b hnot hnormal inner =>
+          cases h₂ with
+          | @root x y _ =>
+              exact False.elim (hnot x y right rfl)
+          | @left _ _ _ _ inner₂ =>
+              exact False.elim (noRedex_elim_LOStep hnormal inner₂)
+          | @right _ _ _ _ _ inner₂ =>
+              exact congrArg (app left) (ihRight inner inner₂)
+
+theorem loSteps_inv_first {source next target : Tpl}
+    (hstep : LOStep source next) (hpath : LOSteps source target) :
+    target = source ∨ LOSteps next target := by
+  cases hpath with
+  | refl _ => exact Or.inl rfl
+  | @next _ middle _ first rest =>
+      have hmiddle : middle = next := loStep_functional first hstep
+      subst middle
+      exact Or.inr rest
+
+private def archiveCounterStackPopAfterFirst (payload : Tpl) : Tpl :=
+  app (app (app s payload) (app (tower 1) payload))
+    (app (tower 3) payload)
+
+private def archiveCounterStackPopAfterSecond (payload : Tpl) : Tpl :=
+  app (app payload (app (tower 3) payload))
+    (app (app (tower 1) payload) (app (tower 3) payload))
+
+theorem archiveActive_two_first_two_LOSteps (payload : Tpl)
+    (suffix : List Tpl) :
+    LOStep (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments (archiveCounterStackPopAfterFirst payload) suffix) ∧
+    LOStep (applyLOArguments (archiveCounterStackPopAfterFirst payload) suffix)
+      (applyLOArguments (archiveCounterStackPopAfterSecond payload) suffix) := by
+  constructor
+  · simpa [archiveCounterStackPopAfterFirst] using
+      archiveActive_two_first_LOStep_suffix payload suffix
+  · have hroot : LOStep (archiveCounterStackPopAfterFirst payload)
+        (archiveCounterStackPopAfterSecond payload) := by
+      exact LOStep.root payload (app (tower 1) payload) (app (tower 3) payload)
+    have hargs : 3 ≤ (spineArgs (archiveCounterStackPopAfterFirst payload)).length := by
+      simp [archiveCounterStackPopAfterFirst, spineArgs]
+    exact loStep_lift_over_argument_suffix hroot hargs suffix
+
+theorem archiveActive_two_first_two_leaf_gain (payload : Tpl)
+    (suffix : List Tpl) :
+    tplLeaves (applyLOArguments
+      (archiveCounterStackPopAfterSecond payload) suffix) =
+      tplLeaves (applyLOArguments (archiveActive 2 payload) suffix) +
+        2 * tplLeaves payload + 9 := by
+  simp only [tplLeaves_applyLOArguments]
+  simp [archiveCounterStackPopAfterSecond, archiveCounterStackPopAfterFirst,
+    archiveActive, tplLeaves, tower_tpl_leaves]
+  omega
+
+/-- The same-suffix attempt to reinterpret an exposed positive stack head as
+the next payload counter cannot be a strict-LO return. Its first two forced
+steps add `2*|payload|+9` leaves, while re-encoding the head as an
+`archivePayload` costs only 44 leaves; the exact stack payload has at least
+34 leaves, so the LO orbit has already overshot the target after two steps.
+This rules out this same-history adapter for every reset and stack tail, but
+does not cover a target with additional history or another entry grammar. -/
+theorem archiveCounterStack_pop_no_same_suffix_next_head_reentry
+    (head resetLevel : Nat) (tail : List Nat) (suffix : List Tpl) :
+    ¬ LOSteps
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack (head :: tail)
+            (archiveSeed resetLevel (archiveFrame 2)))) suffix)
+      (applyLOArguments
+        (archiveActive 2
+          (archivePayload head 2
+            (archiveTowerStack tail
+              (archiveSeed resetLevel (archiveFrame 2))))) suffix) := by
+  let base := archiveSeed resetLevel (archiveFrame 2)
+  let payload := archiveTowerStack (head :: tail) base
+  let source := applyLOArguments (archiveActive 2 payload) suffix
+  let target := applyLOArguments
+    (archiveActive 2
+      (archivePayload head 2 (archiveTowerStack tail base))) suffix
+  let afterFirst := applyLOArguments
+    (archiveCounterStackPopAfterFirst payload) suffix
+  let afterSecond := applyLOArguments
+    (archiveCounterStackPopAfterSecond payload) suffix
+  have htwo := archiveActive_two_first_two_LOSteps payload suffix
+  have hfirst : LOStep source afterFirst := by
+    simpa [source, afterFirst, payload] using htwo.1
+  have hsecond : LOStep afterFirst afterSecond := by
+    simpa [afterFirst, afterSecond] using htwo.2
+  have hgap : tplLeaves target = tplLeaves source + 44 := by
+    simpa [target, source, payload, base] using
+      archiveActive_payload_of_towerStack_head_leaf_gain
+        head tail base suffix
+  have hafterSize : tplLeaves afterSecond =
+      tplLeaves source + 2 * tplLeaves payload + 9 := by
+    simpa [afterSecond, source, payload] using
+      archiveActive_two_first_two_leaf_gain payload suffix
+  have hpayload : 34 ≤ tplLeaves payload := by
+    rw [archiveTowerStack_leaves_sum]
+    have hbase : 29 ≤ tplLeaves base := by
+      simp [base, archiveSeed, archiveFrame, tplLeaves, tower_tpl_leaves]
+      omega
+    simp only [List.map_cons, List.sum_cons]
+    omega
+  have hover : tplLeaves target < tplLeaves afterSecond := by
+    have hnumeric : tplLeaves source + 44 <
+        tplLeaves source + 2 * tplLeaves payload + 9 := by omega
+    calc
+      tplLeaves target = tplLeaves source + 44 := hgap
+      _ < tplLeaves source + 2 * tplLeaves payload + 9 := hnumeric
+      _ = tplLeaves afterSecond := hafterSize.symm
+  have hfirstArity : (spineArgs afterFirst).length = suffix.length + 3 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [afterFirst, archiveCounterStackPopAfterFirst, spineArgs]
+  have htargetArity : (spineArgs target).length = suffix.length + 4 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, archiveActive, archivePayload, archiveTowerStack,
+      archiveSeed, archiveFrame, spineArgs, tower, B, List.length_append]
+  have hfirstNeTarget : afterFirst ≠ target := by
+    intro heq
+    have hlen := congrArg (fun term => (spineArgs term).length) heq
+    rw [hfirstArity, htargetArity] at hlen
+    omega
+  have hsourceNeTarget : source ≠ target := by
+    intro heq
+    have hleaves := congrArg tplLeaves heq
+    rw [hgap] at hleaves
+    omega
+  intro hreach
+  rcases loSteps_inv_first hfirst hreach with heq | hrest
+  · exact hsourceNeTarget heq.symm
+  · rcases loSteps_inv_first hsecond hrest with heq | hrest₂
+    · exact hfirstNeTarget heq.symm
+    · have hmonotone := tplLeaves_le_of_LOSteps hrest₂
+      exact (Nat.not_le_of_gt hover) hmonotone
+
+#print axioms noRedex_elim_LOStep
+#print axioms loStep_functional
+#print axioms loSteps_inv_first
+#print axioms archiveActive_two_first_two_LOSteps
+#print axioms archiveActive_two_first_two_leaf_gain
+#print axioms archiveCounterStack_pop_no_same_suffix_next_head_reentry
+
 end Lemora.PureS.B06ArchiveDispatch

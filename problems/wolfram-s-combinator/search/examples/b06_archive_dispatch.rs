@@ -6459,6 +6459,19 @@ fn archive_counter_stack_pop_next_head_probe() {
                     source_leaves + 44,
                     "same-history next-head payload has the exact 44-leaf gain",
                 );
+                let source_after_first =
+                    lo_step(&state).expect("post-pop first LO contraction");
+                let source_after_second =
+                    lo_step(&source_after_first).expect("post-pop second LO contraction");
+                assert_eq!(
+                    leaves(&source_after_second),
+                    source_leaves + 2 * leaves(&residual_stack) + 9,
+                    "two forced LO contractions have the exact leaf gain",
+                );
+                assert!(
+                    leaves(&source_after_second) > target_leaves,
+                    "the same-suffix next-head target is already overshot after two LO steps",
+                );
                 let mut hit = None;
                 let mut scanned = 0usize;
                 for offset in 0..=600 {
