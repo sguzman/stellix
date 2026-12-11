@@ -10,9 +10,9 @@ Question: can systematic dualities of combinators help encoded SK simulation or 
 |---|---|---|
 | D01 | Taxonomy and mirror transport; compare prior art | Initial informal derivation, literature metadata only |
 | D02 | Native invariants and exact dual-definability limits | Paper proofs plus exact ordered-copy abstraction; bounded check passed; not Lean checked |
-| D03 | Encoded complementary selectors with conserved history | Exact one-shot selectors; original passive layout obstructed; alternative re-entry open |
-| D04 | Classify candidate duality transformations by native realizability or encoded transport | Directional copy characterization and exact suffix-boundary classification; general classification open |
-| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | Bounded checks passed; head/suffix prior-art overlap established; Lean unavailable |
+| D03 | Encoded complementary selectors with conserved history | Finite compositional selector grammar proved; runtime re-entry open |
+| D04 | Classify candidate duality transformations by native realizability or encoded transport | Ordered copying, suffix boundary, and semantic decision-tree involution with exact costs |
+| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | 11,552 additional traces passed; head/suffix overlap established; Lean unavailable |
 | D06 | Concise handoff with exact hypotheses, source, evidence, actionable questions to each agent | Pending; no agent notification yet |
 
 Scope: study until a useful, verified-as-far-as-available dossier with constructive and negative leads or explicit dead ends is ready. No claim of challenge solution or mathematical novelty. Continue means next unfinished research step on this branch, not a lane reassignment. Stop before integrating or contacting the agents; ask owner to approve handoff.
@@ -30,3 +30,7 @@ Maintain exact evidence status in this file or a dated checkpoint here. Preserve
 ## Latest checkpoint — 03
 
 [CHECKPOINT-03.md](CHECKPOINT-03.md) proves that the one-shot selector output forces archive activation after three LO steps, so park that layout as a passive-history interface. It gives an exact necessary-and-sufficient finite suffix-lifting criterion and explains why an indefinitely untouched suffix cannot serve as an active register. Actual checks: 585 one-slot cases, 1,755 exact follow-on steps, zero mismatches. Head-boundary reasoning substantially overlaps established head-reduction theory and inherited suffix lemmas; no novelty claim. Next: try active-history/re-entry grammar for two successive native selector invocations, or document a scoped obstruction and park it; prepare handoff only after useful results are reviewed. No agent notification or local machine use.
+
+## Latest checkpoint — 04
+
+[CHECKPOINT-04.md](CHECKPOINT-04.md) gives a different grammar implementing arbitrary finite consecutive selections by native strict LO, retaining all prior history until a fixed first-hit observer. It proves a decision-tree duality involution (swap branches and flip flag) preserving output and giving complementary exact costs summing to 3d. Actual bounded checks: 11,552 traces, 44,688 contractions, 5,776 dual pairs, zero failures. All flags are pre-encoded and the active tree strictly shrinks; loops and dynamic control remain open. Next: one targeted runtime-controlled re-entry problem; if it duplicates B06 or no nonduplicative route is found, prepare D06 handoff rather than expand scope. No notification until owner approval.
