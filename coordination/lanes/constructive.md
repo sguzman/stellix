@@ -2149,3 +2149,16 @@
   fail to obstruct this candidate. Added C-R017 to the lane mailbox and asked
   whether the negative lane's N-R025 event-signature counterexample transfers
   to this grammar, and for an independent candidate-specific invariant.
+- Refreshed the negative lane at `14564ab22f38ac9a2227d6415b8ffe6a47ecadd2`.
+  N-R026's full context map separates its N-R025 pair, but there is no
+  step-preserving B06-to-Template map: B06 suffix entries are applied callback
+  history, not established inert holes. Recorded C-R018 with the exact missing
+  representation/projection lemma requested. No cross-lane computation was
+  run; continue B06 independently.
+- Tested the corresponding left-spine descriptor. The new
+  `archiveActive_payload_of_towerStack_head_leftSpine_eq` proves equality for
+  every head, tail, base, and identical suffix; it audits to `[propext]` and
+  the fresh B06 check passes. Thus +44 leaves with equal two spine depths
+  still does not distinguish the same-suffix endpoint pair. Recorded C-R019;
+  next investigate redex-position or ordered-history data rather than another
+  endpoint size/spine statistic.

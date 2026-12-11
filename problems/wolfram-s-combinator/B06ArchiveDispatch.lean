@@ -22708,6 +22708,41 @@ theorem archiveActive_payload_of_towerStack_head_rightSpine_eq
 
 #print axioms archiveActive_payload_of_towerStack_head_rightSpine_eq
 
+/-- Left-spine depth is also identical for the two active encodings after an
+identical suffix; the active pair fixes this spine independently of payload. -/
+def tplLeftSpineDepth : Tpl → Nat
+  | .s => 0
+  | .hole _ => 0
+  | .app left _ => tplLeftSpineDepth left + 1
+
+theorem archiveActive_payload_of_towerStack_head_leftSpine_eq
+    (head : Nat) (levels : List Nat) (base : Tpl) (suffix : List Tpl) :
+    tplLeftSpineDepth (applyLOArguments
+      (archiveActive 2 (archiveTowerStack (head :: levels) base)) suffix) =
+    tplLeftSpineDepth (applyLOArguments
+      (archiveActive 2 (archivePayload head 2 (archiveTowerStack levels base)))
+      suffix) := by
+  have hcore :
+      tplLeftSpineDepth
+        (archiveActive 2 (archiveTowerStack (head :: levels) base)) =
+      tplLeftSpineDepth
+        (archiveActive 2 (archivePayload head 2 (archiveTowerStack levels base))) := by
+    simp [archiveActive, tplLeftSpineDepth]
+  have hlift (left right : Tpl)
+      (heq : tplLeftSpineDepth left = tplLeftSpineDepth right) :
+      ∀ args, tplLeftSpineDepth (applyLOArguments left args) =
+        tplLeftSpineDepth (applyLOArguments right args) := by
+    intro args
+    induction args generalizing left right with
+    | nil => exact heq
+    | cons arg rest ih =>
+        simp only [applyLOArguments]
+        exact ih (app left arg) (app right arg)
+          (by simp [tplLeftSpineDepth, heq])
+  exact hlift _ _ hcore suffix
+
+#print axioms archiveActive_payload_of_towerStack_head_leftSpine_eq
+
 theorem tplRightSpineDepth_applyLOArguments_append_last
     (term : Tpl) (preArgs : List Tpl) (last : Tpl) :
     tplRightSpineDepth
