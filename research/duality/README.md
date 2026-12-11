@@ -10,9 +10,9 @@ Question: can systematic dualities of combinators help encoded SK simulation or 
 |---|---|---|
 | D01 | Taxonomy and mirror transport; compare prior art | Initial informal derivation, literature metadata only |
 | D02 | Native invariants and exact dual-definability limits | Paper proofs plus exact ordered-copy abstraction; bounded check passed; not Lean checked |
-| D03 | Encoded complementary selectors with conserved history | Exact one-shot complementary first-hit selectors; reusable control open |
-| D04 | Classify candidate duality transformations by native realizability or encoded transport | Directional copy characterization; general classification open |
-| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | Bounded checks passed; overlap review started; Lean unavailable |
+| D03 | Encoded complementary selectors with conserved history | Exact one-shot selectors; original passive layout obstructed; alternative re-entry open |
+| D04 | Classify candidate duality transformations by native realizability or encoded transport | Directional copy characterization and exact suffix-boundary classification; general classification open |
+| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | Bounded checks passed; head/suffix prior-art overlap established; Lean unavailable |
 | D06 | Concise handoff with exact hypotheses, source, evidence, actionable questions to each agent | Pending; no agent notification yet |
 
 Scope: study until a useful, verified-as-far-as-available dossier with constructive and negative leads or explicit dead ends is ready. No claim of challenge solution or mathematical novelty. Continue means next unfinished research step on this branch, not a lane reassignment. Stop before integrating or contacting the agents; ask owner to approve handoff.
@@ -26,3 +26,7 @@ Maintain exact evidence status in this file or a dated checkpoint here. Preserve
 ## Latest checkpoint — 02
 
 [CHECKPOINT-02.md](CHECKPOINT-02.md) records the proof audit, exact abstract word-copy reachability via last-occurrence segments, and two pure closed S-only selector macros with a common first-hit observer. Actual bounded checks: 15,748 word pairs and 1,058 selector cases, zero mismatches. The selectors are an illustrative baseline alongside the inherited A01/A02 work, not a reusable computer. No local machine use or Lean verification. Next: review prior art and try a compositional selector grammar or prove a precise obstruction. Keep the handoff deferred.
+
+## Latest checkpoint — 03
+
+[CHECKPOINT-03.md](CHECKPOINT-03.md) proves that the one-shot selector output forces archive activation after three LO steps, so park that layout as a passive-history interface. It gives an exact necessary-and-sufficient finite suffix-lifting criterion and explains why an indefinitely untouched suffix cannot serve as an active register. Actual checks: 585 one-slot cases, 1,755 exact follow-on steps, zero mismatches. Head-boundary reasoning substantially overlaps established head-reduction theory and inherited suffix lemmas; no novelty claim. Next: try active-history/re-entry grammar for two successive native selector invocations, or document a scoped obstruction and park it; prepare handoff only after useful results are reviewed. No agent notification or local machine use.
