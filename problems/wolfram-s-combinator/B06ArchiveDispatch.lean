@@ -27788,4 +27788,109 @@ theorem archiveActive_towerStack_ne_payloadCounter
 
 #print axioms archiveActive_towerStack_ne_payloadCounter
 
+/-- Exact strict-LO paths of a fixed length from the active stack payload
+force the same endpoint. -/
+theorem loStepsExact_functional {steps : Nat} {source left right : Tpl}
+    (hleft : LOStepsExact steps source left)
+    (hright : LOStepsExact steps source right) : left = right := by
+  induction hleft generalizing right with
+  | refl _ => cases hright; rfl
+  | next hstep hrest ih =>
+      cases hright with
+      | next hstep' hrest' =>
+          have hmiddle := loStep_functional hstep hstep'
+          cases hmiddle
+          exact ih hrest'
+
+#print axioms loStepsExact_functional
+
+/-- For a nonempty bare stack at active index two, the forced first two LO
+steps constrain the length of any counter-state suffix that could be reached
+in one or two contractions. One step requires a target suffix one item
+shorter; two steps require one item longer. This is a positional necessary
+condition, not an obstruction to longer paths or to arbitrary re-encodings. -/
+theorem archiveActive_towerStack_short_counter_suffix_lengths
+    (frameLabel counter frameLevel : Nat) (levels : List Nat)
+    (hne : levels ≠ []) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    (LOStepsExact 1
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) →
+      sourceSuffix.length = targetSuffix.length + 1) ∧
+    (LOStepsExact 2
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) →
+      targetSuffix.length = sourceSuffix.length + 1) := by
+  let payload := archiveTowerStack levels (archiveFrame frameLabel)
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 (archivePayload counter frameLevel seed)) targetSuffix
+  let afterFirst := applyLOArguments
+    (archiveCounterStackPopAfterFirst payload) sourceSuffix
+  let afterSecond := applyLOArguments
+    (archiveCounterStackPopAfterSecond payload) sourceSuffix
+  have hstackArgs : (spineArgs payload).length = 3 := by
+    cases levels with
+    | nil => exact (hne rfl).elim
+    | cons head tail =>
+        simp [payload, archiveTowerStack, spineArgs, tower_spineArgs_length]
+  have hfirstCore :
+      (spineArgs (archiveCounterStackPopAfterFirst payload)).length = 3 := by
+    simp [archiveCounterStackPopAfterFirst, spineArgs]
+  have hfirstArgs : (spineArgs afterFirst).length = sourceSuffix.length + 3 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp only [List.length_append]
+    rw [hfirstCore]
+    omega
+  have hsecondCore :
+      (spineArgs (archiveCounterStackPopAfterSecond payload)).length = 5 := by
+    simp [archiveCounterStackPopAfterSecond, spineArgs, hstackArgs]
+  have hsecondArgs : (spineArgs afterSecond).length = sourceSuffix.length + 5 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp only [List.length_append]
+    rw [hsecondCore]
+    omega
+  have htargetCore :
+      (spineArgs (archiveActive 2
+        (archivePayload counter frameLevel seed))).length = 4 := by
+    simp [archiveActive, archivePayload, spineArgs, tower, B]
+  have htargetArgs : (spineArgs target).length = targetSuffix.length + 4 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp only [List.length_append]
+    rw [htargetCore]
+    omega
+  have htwo := archiveActive_two_first_two_LOSteps payload sourceSuffix
+  have hfirst : LOStep source afterFirst := by
+    simpa [source, afterFirst, payload] using htwo.1
+  have hsecond : LOStep afterFirst afterSecond := by
+    simpa [afterFirst, afterSecond] using htwo.2
+  have honeExact : LOStepsExact 1 source afterFirst := by
+    simpa [source, afterFirst] using
+      LOStepsExact.next hfirst (LOStepsExact.refl afterFirst)
+  have htwoExact : LOStepsExact 2 source afterSecond := by
+    simpa [source, afterFirst, afterSecond] using
+      LOStepsExact.next hfirst
+        (LOStepsExact.next hsecond (LOStepsExact.refl afterSecond))
+  constructor
+  · intro hreach
+    have heq := loStepsExact_functional honeExact hreach
+    have harity := congrArg (fun term => (spineArgs term).length) heq
+    rw [hfirstArgs, htargetArgs] at harity
+    omega
+  · intro hreach
+    have heq := loStepsExact_functional htwoExact hreach
+    have harity := congrArg (fun term => (spineArgs term).length) heq
+    rw [hsecondArgs, htargetArgs] at harity
+    omega
+
+#print axioms archiveActive_towerStack_short_counter_suffix_lengths
+
 end Lemora.PureS.B06ArchiveDispatch
