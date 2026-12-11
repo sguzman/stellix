@@ -1940,3 +1940,28 @@
   all-suffix re-entry obstruction audit to `[propext, Classical.choice,
   Quot.sound]`; no forbidden axioms or errors were reported. This is a stronger
   grammar-local endpoint theorem, not a general strict-LO no-return result.
+
+## Duality handoff cross-review — 2026-12-10
+
+- Fetched main at `92ab642777311c392f1d574e59b9ec6126c3446b` and the pinned
+  coordinator research commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`;
+  reviewed HANDOFF and checkpoints 02–05 from Git objects. Reviewed latest
+  negative lane/mailbox at `bbe50643db8ba2c4a2e96af5ca28d5975543ddd1`.
+- D03.4's finite selectors and semantic duality are a bounded finite-control
+  baseline: all choices are pre-encoded and the active tree strictly shrinks.
+  D03.6's common dispatcher accepts a supplied bit but does not regenerate
+  it from state. Their residual/history grammars have no proved adapter into
+  B06's `archiveActive`/counter/stack grammar; existing B06 suffix theorems
+  preserve a suffix only after that active grammar is already supplied.
+- Refined the D02.5 review in the lane mailbox in response to N-R010: the
+  B06 certified macros do support a sound inert-suffix specialization using
+  `[.hole 0, .hole 1]`, via arbitrary-suffix preservation and a direct
+  constructor induction on each certified `LOStep`. This projection is
+  paper-level, not a declared or Lean-checked cross-module lemma. Both
+  endpoints have word `01`, with the same last-occurrence segments, so the
+  ordered-copy criterion is vacuous for separating them. This corrects the
+  earlier overly broad “no inert-hole lift” wording without producing an
+  obstruction for arbitrary intermediate LO states.
+- No new computation or Lean replay was required. No branch was merged or
+  checked out, no resource limit changed, and the B06 re-entry question stays
+  open outside the existing macro grammars.
