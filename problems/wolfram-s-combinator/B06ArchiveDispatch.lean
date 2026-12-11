@@ -22613,6 +22613,123 @@ theorem archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain
 
 #print axioms archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain
 
+/-- Length of the right application spine, counting the number of right
+children followed from the root to the final leaf. A native S contraction
+preserves or increases this quantity, for every reduction context. -/
+def tplRightSpineDepth : Tpl → Nat
+  | .s => 0
+  | .hole _ => 0
+  | .app _ right => tplRightSpineDepth right + 1
+
+theorem tplRightSpineDepth_le_of_LOStep {source target : Tpl}
+    (step : LOStep source target) :
+    tplRightSpineDepth source ≤ tplRightSpineDepth target := by
+  induction step with
+  | root x y z => simp [tplRightSpineDepth]
+  | left _ _ _ ih => simp [tplRightSpineDepth]
+  | right _ _ _ _ ih => simp [tplRightSpineDepth, ih]
+
+theorem tplRightSpineDepth_le_of_LOSteps {source target : Tpl}
+    (steps : LOSteps source target) :
+    tplRightSpineDepth source ≤ tplRightSpineDepth target := by
+  induction steps with
+  | refl _ => exact Nat.le_refl _
+  | next step rest ih =>
+      exact Nat.le_trans (tplRightSpineDepth_le_of_LOStep step) ih
+
+@[simp] theorem tplRightSpineDepth_tower (n : Nat) :
+    tplRightSpineDepth (tower n) = n + 2 := by
+  induction n with
+  | zero => simp [tower, A, B, tplRightSpineDepth]
+  | succ n ih => simp [tower, B, tplRightSpineDepth, ih]
+
+theorem tplRightSpineDepth_applyLOArguments_append_last
+    (term : Tpl) (preArgs : List Tpl) (last : Tpl) :
+    tplRightSpineDepth
+        (applyLOArguments term (preArgs ++ [last])) =
+      1 + tplRightSpineDepth last := by
+  rw [← applyLOArguments_append]
+  simp [applyLOArguments, tplRightSpineDepth]
+  omega
+
+theorem archiveCounterStack_positive_increment_fresh_entry_rightSpine_eq
+    (counter : Nat) (preArgs : List Tpl) (last : Tpl) :
+    tplRightSpineDepth
+        (archiveCounterStackStateTerm
+          ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+          (preArgs ++ [last])) =
+      tplRightSpineDepth
+        (archiveCounterStackStateTerm
+          (archiveCounterStackInputState (.positive (counter + 1)))
+          (archiveCounterStackInputHistory (.positive (counter + 1)) ++
+            (preArgs ++ [last]))) := by
+  have hsource := tplRightSpineDepth_applyLOArguments_append_last
+    (archiveActive 2
+      (archivePayload (counter + 1) 2
+        (archiveTowerStack [3]
+          (archiveSeed (counter + 1) (archiveFrame 2))))) preArgs last
+  have htarget := tplRightSpineDepth_applyLOArguments_append_last
+    (archiveActive 2
+      (archivePayload (counter + 1) 2
+        (archiveSeed (counter + 2) (archiveFrame 2))))
+    (archiveInvokePositiveUpdateCallback (counter + 1) 1 :: preArgs) last
+  simpa [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+    archiveCounterStackInputState, archiveCounterStackInputHistory,
+    archiveSeed, archiveTowerStack, archivePayload, archiveActive,
+    archiveFrame, applyLOArguments, List.cons_append, List.append_assoc]
+    using hsource.trans htarget.symm
+
+
+/-- With no caller suffix, the completed positive selector increment has
+right-spine depth 12, while the next positive selector state after appending
+its fresh callback has depth 11. Since strict-LO S steps cannot decrease
+right-spine depth, this exact history-extended re-entry is impossible for the
+empty-caller-suffix instance. The theorem makes no claim for nonempty caller
+suffixes. -/
+theorem archiveCounterStack_positive_increment_no_fresh_entry_empty_suffix
+    (counter : Nat) :
+    ¬ LOSteps
+      (archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ [])
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1)))
+        (archiveCounterStackInputHistory (.positive (counter + 1)))) := by
+  have hsource :
+      tplRightSpineDepth
+        (archiveCounterStackStateTerm
+          ⟨.phaseA, counter + 1, counter + 1, [3]⟩ []) = 12 := by
+    simp [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+      archiveCounterStackInputState,
+      archiveSeed, archiveTowerStack, archivePayload, archiveActive,
+      archiveFrame, applyLOArguments, tplRightSpineDepth,
+      tplRightSpineDepth_tower]
+  have hcallback :
+      tplRightSpineDepth
+        (archiveInvokePositiveUpdateCallback (counter + 1) 1) = 10 := by
+    simp [archiveInvokePositiveUpdateCallback,
+      archiveInvokePositiveUpdatePayload, archiveSeed, archiveFrame,
+      tplRightSpineDepth, tplRightSpineDepth_tower]
+  have htarget :
+      tplRightSpineDepth
+        (archiveCounterStackStateTerm
+          (archiveCounterStackInputState (.positive (counter + 1)))
+          (archiveCounterStackInputHistory (.positive (counter + 1)))) = 11 := by
+    simpa [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+      archiveCounterStackInputState, archiveCounterStackInputHistory,
+      archiveSeed, archiveTowerStack, archivePayload, archiveActive,
+      archiveFrame, applyLOArguments, tplRightSpineDepth,
+      tplRightSpineDepth_tower] using hcallback
+  intro steps
+  have hmono := tplRightSpineDepth_le_of_LOSteps steps
+  rw [hsource, htarget] at hmono
+  omega
+
+#print axioms tplRightSpineDepth_le_of_LOStep
+#print axioms tplRightSpineDepth_le_of_LOSteps
+#print axioms tplRightSpineDepth_applyLOArguments_append_last
+#print axioms archiveCounterStack_positive_increment_fresh_entry_rightSpine_eq
+#print axioms archiveCounterStack_positive_increment_no_fresh_entry_empty_suffix
+
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =
       List.replicate (rounds + 1) 3 := by
