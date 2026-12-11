@@ -3247,3 +3247,9 @@ active indexes, and alternate state grammars open. No separate Rust test was
 needed for this strengthened size-budget theorem; the existing repeat-entry
 Rust probe separately corroborates the exact callback case for selectors 2
 and 3 under its unchanged bounds.
+
+## Direct-state finite selector adapter — 2026-12-11
+
+The finite binary selector from the combinator-duality handoff composes with B06 when each encoded leaf is itself a B06 state term. Define the left node by `S X Y S` and the right node by `(S S) X Y S`, using checkpoint-04 native selector reductions. The left node contracts once to `X [S, Y S, H]`; the right contracts twice to `Y [S, (X Y) S, H]`. If the selected child is `archiveCounterStackStateTerm state []`, these residual arguments are ordinary B06 suffix entries, and `archiveCounterStackState_step_lo_exact` immediately gives the next prescribed state transition. The new Lean lemmas cover arbitrary `X`, `Y`, and caller suffix, and both state-transition compositions require a positive B06 head.
+
+Fresh pinned B06 module check passed; macro and composition audits are `[propext, Quot.sound]`. This proves a finite pre-encoded choice can feed directly into the existing state grammar, unlike the tagged checkpoint-04 leaf wrapper. It does not provide dynamic branch selection or a loop: flags and selected B06 states are encoded in the initial tree, which shrinks. The checkpoint-05 supplied-bit dispatcher still needs its own endpoint adapter proof.

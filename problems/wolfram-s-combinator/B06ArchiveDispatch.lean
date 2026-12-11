@@ -27426,4 +27426,115 @@ theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reen
 
 #print axioms archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry
 
+/-- Finite-selector node forms used to test direct composition with a B06
+state. Leaves are supplied as-is, rather than through the separate tagged
+leaf wrapper from the exploratory selector dossier. -/
+def archiveCounterStackSelectorLeftNode (left right : Tpl) : Tpl :=
+  app (app (app s left) right) s
+
+def archiveCounterStackSelectorRightNode (left right : Tpl) : Tpl :=
+  app (app (app (app s s) left) right) s
+
+theorem archiveCounterStackSelectorLeftNode_lo_exact
+    (left right : Tpl) (suffix : List Tpl) :
+    LOStepsExact 1
+      (applyLOArguments
+        (archiveCounterStackSelectorLeftNode left right) suffix)
+      (applyLOArguments left ([s, app right s] ++ suffix)) := by
+  have hroot : LOStep (archiveCounterStackSelectorLeftNode left right)
+      (app (app left s) (app right s)) := by
+    exact LOStep.root left right s
+  have hargs : 3 ≤
+      (spineArgs (archiveCounterStackSelectorLeftNode left right)).length := by
+    simp [archiveCounterStackSelectorLeftNode, spineArgs]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs suffix
+  simpa [archiveCounterStackSelectorLeftNode, applyLOArguments,
+    List.cons_append, List.append_assoc] using
+    LOStepsExact.next hlift (LOStepsExact.refl _)
+
+theorem archiveCounterStackSelectorRightNode_lo_exact
+    (leftBranch rightBranch : Tpl) (suffix : List Tpl) :
+    LOStepsExact (1 + 1)
+      (applyLOArguments
+        (archiveCounterStackSelectorRightNode leftBranch rightBranch) suffix)
+      (applyLOArguments rightBranch
+        ([s, app (app leftBranch rightBranch) s] ++ suffix)) := by
+  let middle := app (app (app s rightBranch) (app leftBranch rightBranch)) s
+  have hfirst : LOStep (archiveCounterStackSelectorRightNode leftBranch rightBranch)
+      middle := by
+    change LOStep
+      (app (app (app (app s s) leftBranch) rightBranch) s) middle
+    have hargs : 3 ≤
+        (spineArgs (app (app (app s s) leftBranch) rightBranch)).length := by
+      simp [spineArgs]
+    apply LOStep.left s
+    · exact appended_term_not_root_redex hargs
+    · exact LOStep.root s leftBranch rightBranch
+  have hfirstArgs : 3 ≤
+      (spineArgs (archiveCounterStackSelectorRightNode leftBranch rightBranch)).length := by
+    simp [archiveCounterStackSelectorRightNode, spineArgs]
+  have hfirstLift := loStep_lift_over_argument_suffix hfirst hfirstArgs suffix
+  have hsecond : LOStep middle
+      (app (app rightBranch s) (app (app leftBranch rightBranch) s)) := by
+    exact LOStep.root rightBranch (app leftBranch rightBranch) s
+  have hsecondArgs : 3 ≤ (spineArgs middle).length := by
+    simp [middle, spineArgs]
+  have hsecondLift :=
+    loStep_lift_over_argument_suffix hsecond hsecondArgs suffix
+  have hpath := LOStepsExact.next hfirstLift
+    (LOStepsExact.next hsecondLift (LOStepsExact.refl _))
+  simpa [archiveCounterStackSelectorRightNode, middle,
+    applyLOArguments, List.cons_append, List.append_assoc] using hpath
+
+/-- A left selector choice can hand its selected B06 state directly to the
+existing state transition. Its two generated history arguments are passed as
+the caller suffix and remain ahead of the prior suffix. The selector flag is
+input data; this is finite pre-encoded control, not a computed branch. -/
+theorem archiveCounterStackSelectorLeftNode_then_state_step
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (other : Tpl) (suffix : List Tpl) :
+    LOStepsExact (1 + archiveCounterStackStateStepCost state)
+      (applyLOArguments
+        (archiveCounterStackSelectorLeftNode
+          (archiveCounterStackStateTerm state []) other) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateNext state)
+        (archiveCounterStackStateHistory state ++ [s, app other s] ++ suffix)) := by
+  have hselector := archiveCounterStackSelectorLeftNode_lo_exact
+    (archiveCounterStackStateTerm state []) other suffix
+  have hstep := archiveCounterStackState_step_lo_exact state hpositive
+    ([s, app other s] ++ suffix)
+  have hcombined := loStepsExact_trans hselector hstep
+  simpa [archiveCounterStackSelectorLeftNode, archiveCounterStackStateTerm,
+    applyLOArguments, List.cons_append, List.append_assoc] using hcombined
+
+/-- The complementary finite selector choice has the same direct B06
+handoff property. Its residual pair has a different second argument, but
+the ordinary arbitrary-suffix B06 transition accepts it verbatim. -/
+theorem archiveCounterStackSelectorRightNode_then_state_step
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (other : Tpl) (suffix : List Tpl) :
+    LOStepsExact (2 + archiveCounterStackStateStepCost state)
+      (applyLOArguments
+        (archiveCounterStackSelectorRightNode
+          other (archiveCounterStackStateTerm state [])) suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateNext state)
+        (archiveCounterStackStateHistory state ++
+          [s, app (app other (archiveCounterStackStateTerm state [])) s] ++ suffix)) := by
+  have hselector := archiveCounterStackSelectorRightNode_lo_exact
+    other (archiveCounterStackStateTerm state []) suffix
+  have hstep := archiveCounterStackState_step_lo_exact state hpositive
+    ([s, app (app other (archiveCounterStackStateTerm state [])) s] ++ suffix)
+  have hcombined := loStepsExact_trans hselector hstep
+  simpa [archiveCounterStackSelectorRightNode, archiveCounterStackStateTerm,
+    applyLOArguments, List.cons_append, List.append_assoc] using hcombined
+
+#print axioms archiveCounterStackSelectorLeftNode_lo_exact
+#print axioms archiveCounterStackSelectorRightNode_lo_exact
+#print axioms archiveCounterStackSelectorLeftNode_then_state_step
+#print axioms archiveCounterStackSelectorRightNode_then_state_step
+
 end Lemora.PureS.B06ArchiveDispatch

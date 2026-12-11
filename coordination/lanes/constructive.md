@@ -2404,3 +2404,9 @@
   preservation map. Peer tip `0ce70aa196213686273917a4cc71e990b63f3c4f`
   was reviewed read-only. No peer files or branch changed; no computation was
   run for the cross-lane review itself.
+
+## Direct-state selector adapter — 2026-12-11
+
+- Corrected the earlier handoff verdict after formalizing selector node macros whose leaves are direct B06 states. With `E(leaf(p))=p`, the fixed left and right selector choices reduce to a selected B06 state term while prepending residual history records; the exact B06 state transition theorem then applies with those records and any caller suffix intact. The one-step and two-step node macros and both compositions are Lean-checked with audits `[propext, Quot.sound]`.
+- The tree and its choices remain pre-encoded; the adapter does not implement updated choices or re-entry. The checkpoint-04 tagged leaf encoding remains unadapted as stated; checkpoint-05 bit dispatcher remains open. No new search or increased limits.
+- Reviewed negative tip `a61c1460f8adae8275e0b7af2d5b47513f745af0` and N-R050/N-Q004. Replied in our mailbox: its affine event-set summary has no stated address/order component and no successor closure proof; no exact counterexample was established, so N-Q004 remains unresolved.
