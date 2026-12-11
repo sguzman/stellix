@@ -22678,6 +22678,36 @@ theorem tplRightSpineDepth_le_of_LOSteps {source target : Tpl}
   | zero => simp [tower, A, B, tplRightSpineDepth]
   | succ n ih => simp [tower, B, tplRightSpineDepth, ih]
 
+/-- The tower-stack and payload-counter encodings have equal right-spine
+depth after any identical caller suffix. -/
+theorem archiveActive_payload_of_towerStack_head_rightSpine_eq
+    (head : Nat) (levels : List Nat) (base : Tpl) (suffix : List Tpl) :
+    tplRightSpineDepth (applyLOArguments
+      (archiveActive 2 (archiveTowerStack (head :: levels) base)) suffix) =
+    tplRightSpineDepth (applyLOArguments
+      (archiveActive 2 (archivePayload head 2 (archiveTowerStack levels base)))
+      suffix) := by
+  have hcore :
+      tplRightSpineDepth
+        (archiveActive 2 (archiveTowerStack (head :: levels) base)) =
+      tplRightSpineDepth
+        (archiveActive 2 (archivePayload head 2 (archiveTowerStack levels base))) := by
+    simp [archiveActive, archivePayload, archiveTowerStack,
+      tplRightSpineDepth]
+  have hlift (left right : Tpl)
+      (heq : tplRightSpineDepth left = tplRightSpineDepth right) :
+      ∀ suffix, tplRightSpineDepth (applyLOArguments left suffix) =
+        tplRightSpineDepth (applyLOArguments right suffix) := by
+    intro args
+    induction args generalizing left right with
+    | nil => exact heq
+    | cons arg rest ih =>
+        simp only [applyLOArguments]
+        exact ih (app left arg) (app right arg) (by simp [tplRightSpineDepth, heq])
+  exact hlift _ _ hcore suffix
+
+#print axioms archiveActive_payload_of_towerStack_head_rightSpine_eq
+
 theorem tplRightSpineDepth_applyLOArguments_append_last
     (term : Tpl) (preArgs : List Tpl) (last : Tpl) :
     tplRightSpineDepth

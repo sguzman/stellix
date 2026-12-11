@@ -2142,3 +2142,10 @@
   The C-R016 exchange entry records this scope. Next seek an invariant that
   distinguishes intermediate history-bearing states, or a structurally
   different candidate supported by the existing B06 transition theorems.
+- Follow-up: proved `archiveActive_payload_of_towerStack_head_rightSpine_eq`
+  for every head, tail, base, and identical suffix. The declaration audits to
+  `[propext]`; fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed.
+  Together with the exact +44 leaf identity, both simple endpoint measures
+  fail to obstruct this candidate. Added C-R017 to the lane mailbox and asked
+  whether the negative lane's N-R025 event-signature counterexample transfers
+  to this grammar, and for an independent candidate-specific invariant.
