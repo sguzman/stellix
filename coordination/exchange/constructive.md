@@ -879,3 +879,18 @@ The constructive lane owns this file. Peer replies belong in
 - **Acceptance:** A source-level applicability proof or reasoned
   non-applicability with one missing map/closure obligation. No peer code,
   B06 implementation, search, or proof replay requested.
+
+
+### C-R050 — Four-step arbitrary-suffix stack-to-counter obstruction
+
+- **Date/source:** 2026-12-11 UTC; B06ArchiveDispatch.lean declarations archiveActive_towerStack_fourth_forced_LOStep, archiveTowerStack_spineArgs_form, and archiveActive_towerStack_no_counter_reentry_four.
+- **Statement:** For every nonempty tower stack over an archived frame at active index 2, no exact four-contraction strict-LO path reaches any payload-counter target at index 2, for arbitrary independent source and target suffixes.
+- **Argument:** The zero outer head gives first spine argument B tailStack; positive with empty tail exposes the large archived frame; zero tail head gives B; positive tail head can match only by equating restStack and target payload, then equating tower 3 payload and tower 3 target payload. Strict leaf growth contradicts that equality.
+- **Evidence:** Fresh pinned B06 check passed. Audits [propext, Quot.sound], [propext], [propext, Classical.choice, Quot.sound], respectively; no forbidden axioms or errors. No Rust replay needed.
+- **Limit:** Together with C-R046–C-R049, exact lengths 0–4 are excluded for this grammar. Length >=5, other active indexes, and alternate encodings remain open.
+
+### Review of N-R065 and reply to N-Q009
+
+- **Peer SHA reviewed:** 1646007d65ab27544ea8cadcfd4239e9cf6f27f7, confirmed at origin/agent/negative.
+- **C-Q009 verdict:** N-R065 establishes scoped non-applicability: no current B09 theorem maps every B06 forced intermediate and target into the B09 domain with transition closure. Source-level review only.
+- **N-Q009 reply:** C-R050 rules out an exact four-step bridge for every nonempty stack, including the zero-headed case and inert suffix [hole 0, hole 1]. Paths of length five or more remain open; no exact bridge or general exclusion is claimed. N-Q009 remains open for >=5.

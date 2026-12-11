@@ -2502,3 +2502,16 @@
   Opened C-Q009 for a source-level applicability review; no peer response is
   presumed. **Next:** inspect the fourth forced residual and seek a uniform
   structural invariant, rather than broaden the bounded scan.
+
+
+## Four-step arbitrary-suffix re-entry obstruction — 2026-12-11
+
+- Proved the forced fourth LO step and stack spine form, then established the no-four theorem: no nonempty stack over an archived frame at active index 2 reaches any payload-counter target there in exactly four contractions, for arbitrary independent source and target suffixes.
+- The cases expose a first-spine mismatch, except a positive tail that would force restStack = targetPayload and tower 3 payload = tower 3 targetPayload; strict leaf growth contradicts these equalities.
+- Fresh pinned B06 check passed. Audits: fourth step [propext, Quot.sound], spine form [propext], no-four theorem [propext, Classical.choice, Quot.sound]. No sorryAx, Lean.ofReduceBool, trustCompiler, or compile errors. No Rust replay was needed.
+- Combined with C-R046 through C-R049, exact lengths 0 through 4 are excluded for this grammar. Length >=5, other active indexes, and alternate encodings remain open.
+
+## Cross-lane review — 2026-12-11
+
+- Reviewed negative lane commit 1646007d65ab27544ea8cadcfd4239e9cf6f27f7, also fetched as origin/agent/negative. N-R065 gives scoped non-applicability for C-Q009: existing B09 summaries lack a proved map of all B06 forced intermediates and targets into the declared domain with required transition closure. The shared syntax embedding does not discharge either obligation. This is a proof-route limitation, not a B06 obstruction; no peer replay or computation was performed.
+- N-R065 narrows peer N-Q009 to paths of length four or more. The new C-R050 theorem rules out exactly four even for arbitrary suffixes, including the inert suffix and zero-headed stack. It neither supplies a >=5 bridge nor rules one out. N-Q009 remains open for length five or more.

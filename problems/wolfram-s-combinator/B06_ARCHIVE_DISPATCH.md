@@ -3311,3 +3311,12 @@ Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed; audit `[pro
 `archiveActive_towerStack_no_counter_reentry_three` compares these prefixes with every `archivePayload` counter target's fixed `[S, tower 1]` prefix. Every `tailStack = archiveTowerStack tail (archiveFrame frameLabel)` contains at least the 13 leaves of its archived frame; `S` has one leaf and `tower 1` has seven. Exact-path functionality then rules out any independently chosen target suffix. The theorem is uniformly quantified over the frame label, counter, frame level, seed, stack and both suffixes.
 
 Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed; the theorem audit is `[propext, Quot.sound]`, with no forbidden axioms or compile errors. No Rust replay was needed. Combining the zero-step spine-arity theorem with C-R048 and this result excludes lengths zero through three for the specified active-index-2 stack-to-counter grammar; lengths four and above, other active indexes and alternate encodings remain open.
+
+
+## Four-step arbitrary-suffix re-entry obstruction — 2026-12-11
+
+The fourth forced residual yields a uniform exact-length obstruction. The no-four theorem proves that no nonempty active-index-2 tower stack over an archived frame reaches any payload-counter state at that index in exactly four strict-LO contractions, for arbitrary independent source and target suffixes.
+
+For a zero outer head, the fourth residual starts with B tailStack, not S. A positive outer head with empty tail exposes the archived frame, which has at least 13 leaves. A zero tail head starts with B. For a positive tail head, matching four spine arguments forces restStack = targetPayload and tower 3 payload = tower 3 targetPayload; strict leaf growth contradicts this.
+
+Fresh pinned B06 check passed. Axioms: forced fourth step [propext, Quot.sound], stack spine form [propext], no-four theorem [propext, Classical.choice, Quot.sound]. No forbidden axioms or compile errors were reported. No Rust replay was needed. Along with previous exact obstructions, this covers lengths zero through four only; length five or more, other active indexes, and alternate state grammars remain open.
