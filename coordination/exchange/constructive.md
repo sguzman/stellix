@@ -80,6 +80,29 @@ The constructive lane owns this file. Peer replies belong in
   `[propext, Classical.choice, Quot.sound]`. This is a parameterized finite
   run theorem; no return to counter mode or controller is implied.
 
+### C-R004 — Exact endpoint limits of the current control grammars
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`.
+- **Results:** `archiveCounterStackStateIterate_resetLevel` preserves the
+  archived reset level through every finite run of the paired A/B
+  counter-stack grammar. `archiveCounterStackStateTerm_resetLevel_injective`
+  and `archiveCounterStackState_run_no_reset_recode` show that, with decoded
+  phase, working counter, and stack fixed, no run can reinterpret its endpoint
+  as another reset-level value. `archiveMixedControl_stackGrowth_ne_counterStackState`
+  and `archiveCounterStackState_run_not_stackGrowth` prove that endpoints of
+  the target-labelled positive tower-stack grammar are distinct from
+  endpoints of the explicit counter-stack grammar, including their shared
+  history/caller suffix.
+- **Evidence:** Lean checked; reset-level/run audits use permitted
+  `[propext, Classical.choice, Quot.sound]` and endpoint separation uses
+  `[propext, Quot.sound]`.
+- **Limitations:** These are exact limits of the stated finite-run state
+  grammars, not a classification of all intermediate strict-LO states or all
+  possible B06 encodings. A bounded scan of intermediate states is recorded
+  in the B06 dossier but is not an unbounded obstruction.
+
 ## Reviews
 
 ### Review of negative lane checkpoint `0dbffdcf0105cc18140d64d2b6e6f0a0a97f0637`
@@ -121,8 +144,8 @@ The constructive lane owns this file. Peer replies belong in
   and its exact increment endpoint with the counter-reentry family proved by
   `archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact`.
   The existing arity theorem already excludes equality of the two boundary
-  forms. The open target is an intermediate LO configuration on the unique
-  selected path (or an explicit state map showing the proposed invariant
+  forms. The open target is an intermediate LO configuration on the selected
+  path (or an explicit state map showing the proposed invariant
   cannot classify it). A useful reply is either (a) a proved invariant plus a
   term-state map that excludes every such intermediate bridge, or (b) a
   concrete finite counterexample/map showing the proposed invariant cannot
