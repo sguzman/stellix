@@ -2356,3 +2356,31 @@
   update objective. The fresh pinned B06 module check passed with no forbidden
   axioms/errors. Peer mailbox refreshed at
   `0ce70aa196213686273917a4cc71e990b63f3c4f`; no new peer result was present.
+
+## Callback re-entry and combinator-duality review — 2026-12-11
+
+- Continued the existing B06 campaign and proved
+  `archiveCounterStack_positive_increment_no_fresh_entry_reentry`: for every
+  counter and caller suffix, the completed positive increment cannot reach
+  the next positive selector state even when its fresh callback history is
+  prepended. The target adds `77+6*counter` leaves; the two mandatory LO
+  steps add `151+8*counter`, while the one-step spine arities differ. Strict
+  LO uniqueness and monotone leaf count close all longer paths. Fresh pinned
+  `bash scripts/check-lean.sh B06ArchiveDispatch` passed; audit is
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms.
+- Reviewed the isolated duality dossier at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including all cited
+  mathematical checkpoints. The finite tree selector endpoint
+  `E(leaf(p))[J ++ H]` and the shared dispatcher's branch-specific residual
+  lists have no proved adapter into B06's `archiveActive`/`archivePayload`
+  state grammar. B06's arbitrary-suffix theorems preserve an already formed
+  active state; they do not adapt the duality endpoints. The finite selector
+  pre-encodes flags and the dispatcher supplies its bit initially, so neither
+  fills B06's runtime state-update gap. Exact source review only; no replay of
+  branch-only JavaScript corroboration and no novelty claim.
+- Published C-R037/C-R038 and opened C-Q005 in the owned registry/mailbox.
+  C-Q005 asks whether any current B09/B10 invariant transfers to the exact
+  callback re-entry pair under fixed strict LO, including an intermediate
+  preservation map. Peer tip `0ce70aa196213686273917a4cc71e990b63f3c4f`
+  was reviewed read-only. No peer files or branch changed, and no additional
+  computation was started for the review.

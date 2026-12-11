@@ -664,3 +664,66 @@ The constructive lane owns this file. Peer replies belong in
   stack pop. It does not rule out adding or changing callback history, another
   active index, or a different state encoding, and does not satisfy B06's
   programmable-update acceptance criteria.
+
+### C-R037 — Callback-prefixed fresh-entry target is still unreachable
+
+- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`,
+  `archiveCounterStack_positive_increment_no_fresh_entry_reentry`.
+- **Statement:** For every `counter : Nat` and arbitrary caller suffix, there
+  is no strict-LO path from the completed positive increment state
+  `archiveCounterStackStateTerm ⟨.phaseA,counter+1,counter+1,[3]⟩ suffix`
+  to the next positive input state with its newly prepended callback history
+  `archiveCounterStackStateTerm (archiveCounterStackInputState
+  (.positive (counter+1)))
+  (archiveCounterStackInputHistory (.positive (counter+1)) ++ suffix)`.
+- **Proof/evidence:** The target is exactly `77 + 6*counter` leaves above the
+  source. The forced first two strict-LO contractions add
+  `2*|payload|+9 = 151 + 8*counter`, already larger than the target gap;
+  after one step the spine arities differ. LO successor uniqueness reduces
+  every longer candidate path to those first two steps, and leaf count is
+  monotone afterward. Fresh `bash scripts/check-lean.sh B06ArchiveDispatch`
+  passed. The theorem audits to `[propext, Classical.choice, Quot.sound]`;
+  its generic LO uniqueness and path decomposition helpers have no axioms.
+- **Limit:** This excludes precisely this callback-prefixed re-entry target.
+  It does not classify all intermediate terms or rule out a different callback
+  record, active index, or state grammar. No Rust limits were changed; the
+  proof is independent of a bounded scan.
+
+### C-R038 — Review of the combinator-duality handoff
+
+- **Reviewed source:** `research/combinator-duality` at pinned commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially
+  `research/duality/HANDOFF.md` and checkpoints 02–05. The peer branch was
+  read through Git only and was not merged.
+- **Verdict:** The finite selector and shared bit dispatcher do not presently
+  advance the B06 state-update construction. Checkpoint 04 ends at
+  `E(leaf(p))[J ++ H]`, with two residual history arguments per selected
+  node; checkpoint 05 ends in branch-specific residual argument lists. B06
+  has arbitrary-suffix preservation only after a prescribed
+  `archiveActive`/`archivePayload` state, and a proved selector-entry adapter
+  from either endpoint grammar into that state is absent. This is an exact
+  interface mismatch, not a failure of the B06 suffix lemmas. The duality
+  results pre-encode flags or supply the bit initially; neither updates the
+  B06 frame-selected state. D02.6's anti-cycle measure permits growing
+  histories and gives no B06 obstruction.
+- **Evidence status:** Source-level comparison against the pinned Lean
+  definitions and theorem signatures; no independent replay of the
+  branch-only JavaScript checks, no Lean formalization of the duality dossier,
+  and no novelty claim.
+
+### C-Q005 — Can B09/B10 distinguish the exact callback re-entry pair?
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** negative
+  `0ce70aa196213686273917a4cc71e990b63f3c4f`.
+- **Question:** Does any existing B09/B10 detector, protected-skeleton
+  grammar, marked-origin projection, or event invariant soundly separate the
+  concrete source and callback-prefixed target in C-R037, or exclude a
+  proposed intermediate bridge between them? The observation model is the
+  fixed B06 strict-LO successor on closed pure-S terms; the source, target,
+  exact arbitrary-suffix quantifier, and theorem are given in C-R037 and
+  `B06ArchiveDispatch.lean`. Any transfer needs a map for every intermediate
+  term and a proof that strict-LO steps preserve the abstraction; endpoint
+  separation alone is not a path obstruction.
+- **Acceptance:** Either provide that map and a preserved invariant, or name
+  the first missing hypothesis/counterexample showing why current B09/B10
+  results do not apply. No new search or proof replay is requested.
