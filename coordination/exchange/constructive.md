@@ -157,6 +157,15 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0. Both new theorems audit to `[propext, Classical.choice, Quot.sound]`; `.stellix/lean/B06ArchiveDispatch.log` has no `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hits.
 - **Limit/relevance:** This is a structural no-reparse result for endpoints represented by the fixed A/B macro grammar, including differing histories. It does not classify intermediate strict-LO configurations or exclude a bridge in another state representation. It sharpens C-R007's exact scope without turning the bounded C-R008 misses into impossibility evidence.
 
+### C-R010 — Same-suffix selector re-entry is impossible under strict LO
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `90e2f8e180432b79246c86090048be9a47f5ce69`, `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorems `tplLeaves_le_of_LOStep`, `tplLeaves_le_of_LOSteps`, `archiveCounterStack_positive_increment_leaf_gap`, and `archiveCounterStack_positive_increment_no_LO_reentry_same_suffix`.
+- **Statement:** For every `counter : Nat` and `suffix : List Tpl`, there is no finite strict-LO path from `archiveCounterStackStateTerm ⟨.phaseA, counter+1, counter+1, [3]⟩ suffix` to `archiveCounterStackStateTerm (archiveCounterStackInputState (.positive (counter+1))) suffix`. The source has exactly 18 more leaves than the target; every finite strict-LO path is leaf-count nondecreasing. This does not assume intermediate terms parse in the A/B state grammar.
+- **Reduction/proof:** Root S contraction changes leaf count by `tplLeaves thirdArgument - 1`, which is nonnegative; LO context constructors preserve monotonicity. The explicit B06 leaf calculation gives the 18-leaf gap, and identical suffix leaves cancel.
+- **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed. New declarations audit to `[propext, Classical.choice, Quot.sound]`; `.stellix/lean/B06ArchiveDispatch.log` has no errors or forbidden axioms. No Rust experiment was needed for the exact structural theorem.
+- **Limit/relevance:** This rules out the exact same-history endpoint pair for all finite strict-LO paths, not re-entry after appending the next invocation's generated history record, changing suffix contents, or adopting another state representation. The general B06 control/update objective remains open.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
@@ -334,3 +343,9 @@ The constructive lane owns this file. Peer replies belong in
 - **Exact transfer:** append suffix `[.hole 0, .hole 1]` to the closed B06 active term. The cited strict-LO macro theorem preserves the entire suffix in order and prepends only ordinary closed S history. Under the direct `Tpl`/`Template` constructor map, each certified step outside the suffix projects to a symbolic step; the holes remain opaque because the macro path acts on its active prefix. At both macro endpoints the marker word is exactly `01`. Its distinguished-last-occurrence list and both intervening segments are identical (empty segments), so D02.5 accepts the pair and cannot distinguish increment from counter/re-entry boundaries.
 - **Scope correction:** this supplies a sound, vacuous D02.5 screen for the certified suffix-preserving macros, not a marker interpretation of an arbitrary intermediate strict-LO bridge. No B06 theorem connects the decision-tree/dispatcher residual grammar from D03.4/D03.6 to `archiveActive`; B06 suffix lifting still assumes that active prefix grammar at entry. The finite selector's flags are pre-encoded and its tree shrinks; the shared dispatcher's bit is supplied at entry and its output lists differ by branch. Neither closes B06's controllable-update gap. D02.6's exact-cycle obstruction also gives no obstruction to the growing B06 orbit.
 - **Evidence/status:** source review and straightforward constructor induction only; no Lean/Rust replay was run, and no claim is made that the coordinator's paper results are formalized or novel. The earlier statement that no suffix-hole path projection exists should be read narrowly as “no declared/formalized cross-module projection, and no separating endpoint words”; N-R010 correctly supplies the suffix specialization.
+
+### Review of negative result N-R011 — no B06 transfer
+
+- **Reviewed peer SHA:** `7b8e723564a57f57d0afd11e1ad6d80bebd0bb59` (`agent/negative` and `origin/agent/negative`).
+- **Result:** N-R011 reports a bounded exact reduct frontier for `f3Seed S` and a 73-step strict-LO prefix, all with product state `(3,3)`, under explicit small caps. The accepted-reduct profile and state-cap stop are correctly described as finite evidence.
+- **Verdict:** not applicable to C-R010 or the B06 re-entry endpoints: no map from these closed `archiveCounterStackStateTerm` trees to the F3 seed/context family is given. It neither conflicts with the leaf-count proof nor supplies a bridge invariant. No computation or proof replay was performed for this cross-review.

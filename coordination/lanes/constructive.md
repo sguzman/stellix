@@ -1968,6 +1968,7 @@
 
 ## Same-history re-entry obstruction beyond the macro grammar — 2026-12-10
 
+- Source checkpoint: `90e2f8e180432b79246c86090048be9a47f5ce69`.
 - Added `tplLeaves_le_of_LOStep` and its finite-path corollary
   `tplLeaves_le_of_LOSteps`: each strict-LO S step is nondecreasing in total
   S-leaf count, with root-step change `tplLeaves thirdArgument - 1`.
