@@ -27537,4 +27537,70 @@ theorem archiveCounterStackSelectorRightNode_then_state_step
 #print axioms archiveCounterStackSelectorLeftNode_then_state_step
 #print axioms archiveCounterStackSelectorRightNode_then_state_step
 
+/-- Continuation form of the checkpoint-05 shared bit dispatcher on its zero
+input. Its branch-specific residual list is passed unchanged to the caller. -/
+theorem archiveCounterStackBitDispatcher_zero_lo_exact
+    (x y : Tpl) (suffix : List Tpl) :
+    LOStepsExact 3
+      (applyLOArguments
+        (app (app (app (app s s) (app s B)) s) x) (y :: suffix))
+      (applyLOArguments x
+        ([y, app (app (app (app s B) s) x) y] ++ suffix)) := by
+  let c := app s B
+  let d := app c s
+  let start := app (app (app (app s s) c) s) x
+  let afterOne := app (app (app s s) d) x
+  let afterTwo := app (app s x) (app d x)
+  have h1 : LOStep (app (app (app s s) c) s)
+      (app (app s s) d) := by
+    exact LOStep.root s c s
+  have h1Args : 3 ≤ (spineArgs (app (app (app s s) c) s)).length := by
+    simp [spineArgs]
+  have h1' := loStep_lift_over_argument_suffix h1 h1Args (x :: y :: suffix)
+  have h2 : LOStep (app (app (app s s) d) x) (app (app s x) (app d x)) := by
+    exact LOStep.root s d x
+  have h2Args : 3 ≤ (spineArgs (app (app (app s s) d) x)).length := by
+    simp [spineArgs]
+  have h2' := loStep_lift_over_argument_suffix h2 h2Args (y :: suffix)
+  have h3 : LOStep (app (app (app s x) (app d x)) y)
+      (app (app x y) (app (app d x) y)) := by
+    exact LOStep.root x (app d x) y
+  have h3Args : 3 ≤ (spineArgs (app (app (app s x) (app d x)) y)).length := by
+    simp [spineArgs]
+  have h3' := loStep_lift_over_argument_suffix h3 h3Args suffix
+  have hpath := LOStepsExact.next h1'
+    (LOStepsExact.next h2' (LOStepsExact.next h3' (LOStepsExact.refl _)))
+  simpa [start, afterOne, afterTwo, c, d, applyLOArguments,
+    List.cons_append, List.append_assoc] using hpath
+
+#print axioms archiveCounterStackBitDispatcher_zero_lo_exact
+
+/-- The supplied zero bit selects a B06 state continuation and then executes
+its ordinary next transition. This is dispatcher integration for one branch;
+the bit source and branch update remain external. -/
+theorem archiveCounterStackBitDispatcher_zero_then_state_step
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (other : Tpl) (suffix : List Tpl) :
+    LOStepsExact (3 + archiveCounterStackStateStepCost state)
+      (applyLOArguments
+        (app (app (app (app s s) (app s B)) s)
+          (archiveCounterStackStateTerm state [])) (other :: suffix))
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateNext state)
+        (archiveCounterStackStateHistory state ++
+          [other, app (app (app (app s B) s)
+            (archiveCounterStackStateTerm state [])) other] ++ suffix)) := by
+  let selected := archiveCounterStackStateTerm state []
+  let d := app (app s B) s
+  have hdispatch := archiveCounterStackBitDispatcher_zero_lo_exact
+    selected other suffix
+  have hstep := archiveCounterStackState_step_lo_exact state hpositive
+    ([other, app (app d selected) other] ++ suffix)
+  have hcombined := loStepsExact_trans hdispatch hstep
+  simpa [selected, d, applyLOArguments, List.cons_append,
+    List.append_assoc] using hcombined
+
+#print axioms archiveCounterStackBitDispatcher_zero_then_state_step
+
 end Lemora.PureS.B06ArchiveDispatch

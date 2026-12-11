@@ -7006,6 +7006,60 @@ fn archive_counter_stack_selector_probe() {
     );
 }
 
+/// Replay the shared zero-bit dispatcher into a concrete B06 positive state,
+/// then check the exact native state transition with both generated records
+/// and a retained caller marker.
+fn archive_counter_stack_bit_dispatcher_zero_probe() {
+    let frame = archive_frame(2);
+    let seed = app(tower(2), app(Expr::S, frame));
+    let selected = archive_active(2, archive_payload(1, 2, seed.clone()));
+    let other = Expr::Var(90);
+    let caller = vec![Expr::Var(91)];
+    let c = app(Expr::S, b());
+    let d = app(c, Expr::S);
+    let start = apply(
+        app(app(app(Expr::S, Expr::S), app(Expr::S, b())), Expr::S),
+        [selected.clone(), other.clone()],
+    );
+    let start = apply(start, caller.clone());
+    let residual = vec![other.clone(), app(app(d.clone(), selected.clone()), other.clone())];
+    let mut term = start;
+    let expected_prefix_lengths = [2 + caller.len(), 1 + caller.len(), caller.len()];
+    for (index, expected_length) in expected_prefix_lengths.into_iter().enumerate() {
+        let (next, address) = lo_step_with_address(&term).expect("dispatcher LO step exists");
+        assert_eq!(
+            address,
+            "L".repeat(expected_length),
+            "forced dispatcher redex address at step {index}"
+        );
+        term = next;
+        assert_eq!(occurrences(&term, 91), 1, "caller marker is retained");
+    }
+    assert_eq!(
+        term,
+        apply(
+            selected.clone(),
+            residual.clone().into_iter().chain(caller.clone())
+        )
+    );
+
+    let mut expected_history = archive_positive_payload_history(1, 0, &seed);
+    expected_history.extend(residual);
+    expected_history.extend(caller);
+    let expected = apply(
+        archive_active(2, archive_payload(0, 2, seed)),
+        expected_history,
+    );
+    for _ in 0..6 {
+        term = lo_step(&term).expect("B06 state transition remains reducible");
+        assert_eq!(occurrences(&term, 91), 1, "caller marker survives B06 transition");
+    }
+    assert_eq!(term, expected, "dispatcher and B06 transition compose exactly");
+    println!(
+        "archive_counter_stack_bit_dispatcher_zero\tdispatch_steps=3\tb06_steps=6\tcaller_marker=retained\tendpoint=exact"
+    );
+}
+
 /// Inspect the concrete LO corridor after a proved zero-sentinel re-entry,
 /// checking for immediate same-stack recurrence or another active state.
 fn archive_counter_stack_selector_follow_on_probe() {
@@ -12648,6 +12702,10 @@ fn archive_wrapped_payload_reentry_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-bit-dispatcher-zero-only") {
+        archive_counter_stack_bit_dispatcher_zero_probe();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--archive-indexed-tower-stack-push-cycle-only") {
         archive_indexed_tower_stack_push_cycle_probe();
         return;
