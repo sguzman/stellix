@@ -843,10 +843,10 @@ The constructive lane owns this file. Peer replies belong in
 
 ### C-R049 — Three-step arbitrary-history re-entry obstruction
 
-- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`,
+- **Date/source:** 2026-12-11 UTC; commit
+  `63cefb56fc1f5c337cbe98a6af0fc9a0c56322cc`, `B06ArchiveDispatch.lean`,
   `archiveActive_towerStack_three_forced_LOStep` and
-  `archiveActive_towerStack_no_counter_reentry_three` (checkpoint committed
-  with this entry).
+  `archiveActive_towerStack_no_counter_reentry_three`.
 - **Statement:** For every nonempty stack over any archived frame at active
   index 2, no exact three-step strict-LO path reaches any payload-counter
   state at index 2, for arbitrary source and target suffixes. After the third
