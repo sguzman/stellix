@@ -2704,6 +2704,31 @@ same 1,512 consecutive transitions and resource bounds. Next derive the
 three extra records from the exact local LO residual and identify their
 actual arguments before invoking or extending the existing terminal macro.
 
+B06 mixed callback to growth composition (2026-12-10)
+-----------------------------------------------------
+
+`archiveMixedStack_callback_lo_exact` proves the recursive suffix-preserving
+callback for arbitrary finite zero/positive level lists, with cost seven per
+zero, two per positive level, and one terminal activation. Its output is `B`
+applied to the trailing positive suffix after the last zero (or the original
+list when there is no zero). The new
+`archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact` composes count-
+one entry, first-zero handoff, and indexed B-growth for an external zero
+sentinel followed by any finite mixed tail. It reaches B-depth two over that
+suffix at cost `60 + 8*target + callback_cost + 2*base_levels.length`,
+preserving entry, callback, queue, growth histories and caller suffix.
+
+Fresh pinned B06 Lean check passed; callback/handoff audits are
+`[propext, Quot.sound]`, composite audit is
+`[propext, Classical.choice, Quot.sound]`; no errors or forbidden axioms.
+The focused Rust mode passed all 86 mixed lists of lengths 1–4 over
+`{0,1,2}`, with 688 B-stack hits, 602 indexed transitions, no leaf caps, and
+55,749 maximum leaves. These Rust results are bounded corroboration. The
+composition still ends in B-growth; no return to payload-counter mode or
+reusable controllable update is proved. Cross-lane review of negative commit
+`0dbffdc` and request C-Q001 are in
+`coordination/exchange/constructive.md`.
+
 Finite stack-tail orbit and boundary audit (2026-12-09): added
 `archiveActive_positive_BPower_stack_orbit_lo_exact`, composing any finite
 number of exact increments at cost

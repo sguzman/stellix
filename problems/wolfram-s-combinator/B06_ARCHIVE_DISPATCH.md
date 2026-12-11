@@ -2833,3 +2833,43 @@ forbidden axioms. The focused Rust replay passed all 23 cases, including
 `[0,1,2,0]`, with 161 indexed transitions, no caps, max 48,562 leaves, and
 caller marker retained. Longer alternating segments remain unproved, as do
 return from B-growth and reusable program control.
+
+Arbitrary mixed callback and count-one composition (2026-12-10)
+----------------------------------------------------------------
+
+`archiveMixedStack_callback_lo_exact` now handles every finite list of zero
+and positive tower levels. It preserves the recursive LO history and any
+caller suffix; each positive wrapper costs two contractions, each zero layer
+costs seven, and the terminal frame activation costs one. Its destination is
+`B` applied to the suffix after the last zero (or the original list if there
+is no zero). The positivity lemma for this destination allows the existing
+indexed B-growth theorem to apply.
+
+`archiveActive_firstZero_mixedStack_queue_return_lo_exact` and
+`archiveActive_firstZero_mixedStack_handoff_lo_exact` compose this callback
+with the nine-step queue return and five-step first-zero prefix. The new
+`archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact` further composes
+the count-one entry and indexed growth: for an outer zero sentinel followed
+by any finite mixed `levels`, the payload reaches B-depth two over the
+positive suffix after the last zero. The exact cost is `60 + 8*target +
+archiveMixedStackCallbackCost levels + 2*length(baseLevels)`, where
+`baseLevels = archiveMixedStackCallbackBase levels levels`. Entry, callback,
+queue, indexed-growth histories, and arbitrary caller suffix are retained.
+
+Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The mixed
+callback and first-zero handoff audit to `[propext, Quot.sound]`; the composed
+count-one theorem audits to `[propext, Classical.choice, Quot.sound]`. No
+errors or forbidden axioms appear. The focused Rust replay passed all 86
+mixed lists of lengths 1–4 over `{0,1,2}`: 86 first-target hits, 688 B-stack
+hits, 602 indexed transitions, no caps, maximum 55,749 leaves, and caller
+markers retained. Rust coverage is bounded; the Lean callback/composition
+quantify over arbitrary finite lists.
+
+This closes the mixed callback-to-growth boundary, not a counter return. The
+growth grammar still has no proved transition back to payload-counter mode;
+no reusable two-way update, second writable register, or programmable
+controller follows. Bounded absence of such a bridge remains non-evidence of
+impossibility for arbitrary intermediate LO states. Cross-lane review and a
+specific invariant question are registered at
+`coordination/exchange/constructive.md` (C-R001/C-Q001); the peer checkpoint
+reviewed is `agent/negative` at `0dbffdc`.

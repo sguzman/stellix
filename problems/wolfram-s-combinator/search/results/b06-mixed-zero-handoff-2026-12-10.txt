@@ -109,3 +109,30 @@ same-stack return or payload-counter bridge appeared within the bounded
 warnings remain. This is exhaustive only over the stated finite list domain;
 it proves neither the general Lean callback nor a reusable controllable
 update.
+
+## Arbitrary mixed callback to B-growth composition
+
+`archiveMixedStack_callback_lo_exact` now proves the callback for arbitrary
+finite mixed zero/positive lists. Its exact callback cost is
+`archiveMixedStackCallbackCost levels`: seven per zero, two per positive
+level, and one terminal activation. The output base is the positive suffix
+after the last zero, or the original list if there is no zero. Composing this
+with the first-zero handoff, count-one entry, and indexed B-growth gives
+`archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact` for an external
+zero sentinel followed by any finite mixed tail. It reaches B-depth two over
+the returned positive suffix at exact total cost
+`60 + 8*target + callback_cost + 2*base_levels.length`, preserving all four
+history segments and the caller suffix.
+
+Fresh pinned B06 Lean verification passed; the callback/handoff audit is
+`[propext, Quot.sound]`, and the count-one composite audit is
+`[propext, Classical.choice, Quot.sound]`. No forbidden axioms or errors
+appear. The focused Rust replay passed 86/86 mixed lists of lengths 1–4 over
+`{0,1,2}` with 688 B-stack hits, 602 indexed transitions, no leaf caps,
+maximum 55,749 leaves, and retained markers. This is finite replay evidence;
+the universal finite-list callback and composition are Lean theorems.
+
+The composition begins at count one with the stated external zero sentinel
+and ends in B-growth. It does not prove return to counter mode or a reusable
+controllable state update. The cross-lane registry/request is in
+`coordination/exchange/constructive.md` (C-R001/C-R002/C-Q001).

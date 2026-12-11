@@ -25295,4 +25295,100 @@ theorem archiveActive_counter_one_positiveStack_to_BPower_two_lo_exact
 
 #print axioms archiveActive_counter_one_positiveStack_to_BPower_two_lo_exact
 
+/-- A count-one payload with an outer zero sentinel and any finite mixed
+zero/positive tail reaches B-depth two over the positive suffix after its last
+zero. Entry, mixed handoff, indexed growth history, and caller suffix compose
+with an exact LO cost. -/
+theorem archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact
+    (target : Nat) (levels : List Nat) (suffix : List Tpl) :
+    let frame := archiveFrame (target + 1)
+    let stack := archiveTowerStack (0 :: levels) frame
+    let payload := archivePayload 1 1 stack
+    let baseLevels := archiveMixedStackCallbackBase levels levels
+    let base := archiveTowerStack baseLevels frame
+    let nextPayload := bIter 2 base
+    exists history,
+      LOStepsExact (60 + 8 * target +
+          archiveMixedStackCallbackCost levels + 2 * baseLevels.length)
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame (target + 1)
+  let stack := archiveTowerStack (0 :: levels) frame
+  let payload := archivePayload 1 1 stack
+  let baseLevels := archiveMixedStackCallbackBase levels levels
+  let base := archiveTowerStack baseLevels frame
+  let nextPayload := bIter 2 base
+  let x := archiveTowerStack levels frame
+  let handoffPayload := app (tower 0) x
+  let seed := app (tower 2) handoffPayload
+  let tail := app (app (tower 0) handoffPayload) seed
+  let cell := app (app x (app B x)) seed
+  let nextCell := app (app x (app B x)) cell
+  let middle := app (app (tower 1) handoffPayload) cell
+  let other := app (app x seed) cell
+  let branch := app (app x cell) nextCell
+  let queueHistory := [seed, nextCell, branch, middle, other, tail]
+  let callbackHistory :=
+    archiveMixedStackCallbackHistory (target + 1) levels levels
+  let handoffHistory := callbackHistory ++ queueHistory
+  let growthHistory := archiveIndexedBPowerStackHistoryBlock
+    (target + 1) 1 baseLevels
+  have hbasePositive : forall level, level ∈ baseLevels → 0 < level := by
+    simpa [baseLevels] using archiveMixedStackCallbackBase_positive levels
+  obtain ⟨entryHistory, hentry⟩ :=
+    archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact
+      0 target [] levels (by simp) suffix
+  have hentry' :
+      LOStepsExact 20
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive 1 stack)
+          (entryHistory ++ suffix)) := by
+    simpa [frame, stack, payload, archiveTowerStack, archivePayload,
+      archiveFrame, archiveActive, tower, A, B] using hentry
+  have hhandoff := archiveActive_firstZero_mixedStack_handoff_lo_exact
+    (target + 1) levels (entryHistory ++ suffix)
+  have hhandoff' :
+      LOStepsExact (14 + archiveMixedStackCallbackCost levels)
+        (applyLOArguments (archiveActive 1 stack)
+          (entryHistory ++ suffix))
+        (applyLOArguments (archiveActive (target + 1) (app B base))
+          (handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, stack, base, baseLevels, x, handoffPayload, seed, tail,
+      cell, nextCell, middle, other, branch, callbackHistory, queueHistory,
+      handoffHistory, archiveMixedStackCallbackBase,
+      archiveMixedStackCallbackHistory, archiveTowerStack, archiveFrame,
+      archiveActive, towerZeroIteratorTail, B, List.append_assoc,
+      List.cons_append] using hhandoff
+  have hgrowth := archiveActive_positive_BPower_stack_transition_lo_exact
+    (target + 1) 0 (by omega) baseLevels hbasePositive
+    (handoffHistory ++ entryHistory ++ suffix)
+  have hgrowth' :
+      LOStepsExact
+        (8 * (0 + 1) + 8 * (target + 1) + 10 + 2 * baseLevels.length)
+        (applyLOArguments (archiveActive (target + 1) (app B base))
+          (handoffHistory ++ entryHistory ++ suffix))
+        (applyLOArguments (archiveActive (target + 1) nextPayload)
+          (growthHistory ++ handoffHistory ++ entryHistory ++ suffix)) := by
+    simpa [frame, base, nextPayload, growthHistory, bIter,
+      archiveIndexedBPowerStackHistoryBlock, archiveTowerStack, B,
+      List.append_assoc] using hgrowth
+  have htotal := loStepsExact_trans hentry'
+    (loStepsExact_trans hhandoff' hgrowth')
+  have hcost :
+      20 + (14 + archiveMixedStackCallbackCost levels +
+        (8 * (0 + 1) + 8 * (target + 1) + 10 + 2 * baseLevels.length)) =
+          60 + 8 * target + archiveMixedStackCallbackCost levels +
+            2 * baseLevels.length := by omega
+  rw [hcost] at htotal
+  refine ⟨growthHistory ++ handoffHistory ++ entryHistory, ?_⟩
+  simpa [frame, stack, payload, baseLevels, base, nextPayload,
+    growthHistory, handoffHistory, archiveMixedStackCallbackBase,
+    archiveMixedStackCallbackHistory, archiveIndexedBPowerStackHistoryBlock,
+    archiveTowerStack, archivePayload, archiveFrame, archiveActive, bIter, B,
+    List.append_assoc, List.cons_append] using htotal
+
+#print axioms archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch
