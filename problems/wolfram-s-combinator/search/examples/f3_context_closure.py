@@ -479,6 +479,33 @@ def term_compact(term):
         return "h"
     return f"({term_compact(term[0])} {term_compact(term[1])})"
 
+def g3_subtree_count(term):
+    """Count occurrences of subterms whose exact G-table state is 3."""
+    if term == "s":
+        return (0, 0)
+    if term == "hole":
+        return (1, 0)
+    left_state, left_count = g3_subtree_count(term[0])
+    right_state, right_count = g3_subtree_count(term[1])
+    state = g_rows[left_state][right_state]
+    return (state, left_count + right_count + int(state == 3))
+
+def g3_normal_subtrees(term):
+    """Collect normal-form subterms whose exact G-table state is 3."""
+    if term == "s":
+        return (0, True, set())
+    if term == "hole":
+        return (1, True, set())
+    left_state, left_normal, left_g3 = g3_normal_subtrees(term[0])
+    right_state, right_normal, right_g3 = g3_normal_subtrees(term[1])
+    state = g_rows[left_state][right_state]
+    normal = (left_normal and right_normal
+              and symbolic_root_contract(term) is None)
+    candidates = left_g3 | right_g3
+    if state == 3 and normal:
+        candidates.add(term)
+    return (state, normal, candidates)
+
 state_three_root_witness_leaves = term_leaf_count(state_three_root_witness)
 state_three_root_witness_holes = term_hole_count(state_three_root_witness)
 state_three_root_witness_target_holes = term_hole_count(state_three_root_witness_target)
@@ -622,6 +649,7 @@ context_depth11_profile_checks = 0
 context_depth11_profile_match = True
 context_depth11_one_step_target_states = set()
 context_depth11_accepted_hit = None
+context_depth11_g3_subtree_counts = []
 context_one_step_validation_terms = 0
 context_one_step_validation_match = True
 accepted_exclusion_mask = sum(
@@ -637,10 +665,14 @@ for term in context_search_depth:
         context_one_step_validation_match = False
         break
     context_one_step_validation_terms += 1
+context_search_g3_subtree_counts = [
+    g3_subtree_count(term)[1] for term in context_search_depth
+]
 for term in context_depth10_frontier:
     for successor, _ in symbolic_all_steps(term):
         context_depth11_terms_seen += 1
         state, _, profiles = annotated_state_and_redex_profiles(successor)
+        context_depth11_g3_subtree_counts.append(g3_subtree_count(successor)[1])
         product_state = (eval_term(successor), state)
         context_depth11_product_states.add(product_state)
         context_depth11_redex_profiles.update(profiles)
@@ -826,6 +858,10 @@ print(f"f3_seed_s_one_step_summary_validation_terms={context_one_step_validation
 print(f"f3_seed_s_one_step_summary_validation_match={context_one_step_validation_match}")
 print(f"f3_seed_s_distance11_one_step_target_product_states={sorted(context_depth11_one_step_target_states)}")
 print(f"f3_seed_s_distance11_one_step_accepted_hit={context_depth11_accepted_hit is not None}")
+print(f"f3_seed_s_ball10_g3_subtree_count_range={(min(context_search_g3_subtree_counts), max(context_search_g3_subtree_counts))}")
+print(f"f3_seed_s_ball10_without_proper_g3_subterm={sum(count == 1 for count in context_search_g3_subtree_counts)}")
+print(f"f3_seed_s_distance11_g3_subtree_count_range={(min(context_depth11_g3_subtree_counts), max(context_depth11_g3_subtree_counts))}")
+print(f"f3_seed_s_distance11_without_proper_g3_subterm={sum(count == 1 for count in context_depth11_g3_subtree_counts)}")
 print(f"f3_seed_s_lo_steps={context_lo_steps}")
 print(f"f3_seed_s_lo_product_states={sorted(context_lo_product_states)}")
 print(f"f3_seed_s_lo_max_leaves={context_lo_max_leaf_count}")
