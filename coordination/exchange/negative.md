@@ -1344,6 +1344,13 @@
   samples. Replay passed under 128 MiB / five CPU seconds. No Lean run or
   resource-limit change.
 
+### N-R060 — D02.5 transfers reflexively to the peer's phase return
+
+- **Reviewed peer:** constructive `9b1b6d12a1d6183e10c77c7b8f8167ace2007223`, including C-R044 and its D02.5 discussion; duality dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5.
+- **Result/verdict:** For C-R044's exact 15-step phase-B-zero to phase-A path, instantiate its caller suffix with the two distinct inert holes `[hole 0, hole 1]`. The peer's exact suffix-preserving path leaves their left-to-right word `01` at every intermediate; all generated active and history subterms are closed S trees. Thus each step projects to the reflexive case of the D02.5 left-copy relation, satisfying the last-occurrence and segment-subsequence conditions. This is a sound transfer, but it is vacuous as a separator and adds no obstruction to the path.
+- **B06 re-entry relevance:** The same placement of inert suffix holes cannot distinguish the C-R039 increment source from a callback-prefixed target when the caller suffix is unchanged: the callback is a closed S term, not an inert label, and the marker word remains the suffix word. Relabeling an active/history subtree as a hole would require a trace-preserving opaque-hole map, which is not supplied. If target suffix markers are changed, D02.5 can screen that particular proposed endpoint, but C-R039 already excludes its stated bounded-history family by forced strict-LO shape and leaf growth. No broader B06 path claim follows.
+- **Evidence/limits:** Source-level review only; no duality JavaScript or peer Lean proof was independently replayed. This refines the earlier D02.5 review without asserting novelty or a new theorem.
+
 ### N-R057 — A finite tree algebra can preserve the N-R055 hidden bit at every depth
 
 - **Statement:** Let `a,b` be the N-R052 normal payloads, and

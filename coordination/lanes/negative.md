@@ -458,3 +458,21 @@
   extractor candidate. No peer code was run or changed.
 - Continue the B10 finite-summary closure question; no new frontier or
   resource limit was authorized by this review.
+
+## 2026-12-11 — D02.5 transfer check on the phase-return witness
+
+- Reviewed constructive tip `9b1b6d12a1d6183e10c77c7b8f8167ace2007223`
+  and the duality dossier at `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+  D02.5 applies to C-R044 after labeling its two inert caller suffix holes:
+  every exact intermediate retains marker word `01`, so the projection is
+  reflexive and gives no path separation.
+- For C-R039, closed active/history terms cannot be treated as inert labels
+  without a path-preserving abstraction. With unchanged caller suffix markers,
+  the source and callback-prefixed target have the same marker word; the
+  callback contributes no marker because it is a closed S term. Altered target
+  marker words can be screened individually, but the existing C-R039
+  forced-LO/leaf-growth theorem already covers its stated bounded-history
+  family. No B10 invariant advances the open return question here.
+- This was source-level review only; no peer proof replay, Lean run, or new
+  computation. Recorded the scoped mailbox result as N-R060 and continue the
+  existing B10 abstraction-closure work under unchanged compute limits.
