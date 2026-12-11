@@ -44,6 +44,30 @@
 - **Non-applicability to current witnesses:** the C-R001 increment and C-R005 branch-stack/B-power boundary witnesses are closed pure-S terms; their inert-marker word is empty. Treating an S leaf or a reducible B06 subterm as an inert marker is unsound without a trace-preserving opaque-hole map. Arbitrary caller suffixes in B06 theorems are retained as suffixes, but the reviewed results do not turn them into labels whose relative marker segments differ between the growth and counter/re-entry boundaries. Consequently D02.5 alone currently proves neither separation nor re-entry for those B06 classes. Its sufficiency is only for the relaxed word-copy relation, so satisfying the test would not prove an S path.
 - **Evidence/limits:** source-level review only; no computation, Lean replay, or independent proof replay was performed. This is a non-applicability result for the reviewed encodings, not a proof that no suitable marked encoding can ever be built.
 
+### N-R006 — D02.5 adds no ordered-segment constraint to the F3 one-hole context family
+
+- **Date:** 2026-12-11 UTC.
+- **Exact scope:** `f3Seed` has exactly one inert hole label (existing Lean theorem `b10_f3_seed_one_hole`), and the pure one-hole contexts represented by `F3PureOneHoleContext` add only hole-free `Term` siblings. Thus the marker alphabet of every such source is the singleton `{x}`; its source word is `x`.
+- **Deduction from D02.5:** Any symbolic descendant retains at least one x because an S step only copies leaves. Its word is `x^n` for some `n≥1`; there is one distinguished last occurrence, the preceding segment in the source is empty, and the target segment is a unary word. Therefore the segmented criterion is automatic and reduces to nondecrease/preservation of the single marker count. It cannot refine the existing F3 state-3 classification of this pure-context family.
+- **Evidence/status:** source-level proof from `f3Seed`, `b10_f3_seed_one_hole`, the context grammar in `B10F3ContextCore.lean`, and D02.5. No new Lean declaration or computation is claimed. This does not settle whether D02.5 helps for general templates carrying two or more distinct origins; that remains a separate possible use, without a current B06 map.
+- **Relevance:** closes the most direct attempt to apply the coordinator's ordered-copy result to the active F3 context branch: the available one-hole family has only one marker, so the strengthened segmented invariant collapses to a count invariant already implicit in hole preservation.
+
+### N-R007 — Ordered-copy necessary filter transfers directly to B10 predecessor witnesses
+
+- **Date:** 2026-12-11 UTC.
+- **Exact statement:** Define `holeWord(t)` by reading `Template.hole i` leaves left-to-right and deleting `.s` leaves. If `b10GPredecessor t`, then there exists `u` with `SymbolicSteps t u` and `gAccept (symbolicEval 0 1 gOp u)`. Since `Template.hole i` is an inert marker under `SymbolicStep`, D02.5 applies to this very path: `holeWord(t)` and `holeWord(u)` have the same ordered list of last-occurring origin labels, and each source segment between successive last occurrences is a subsequence of the corresponding target segment.
+- **Derivation/evidence status:** immediate application of the coordinator's D02.5 paper theorem to the existential witness in the checked-in definition of `b10GPredecessor`; the B10 path relation is arbitrary `SymbolicSteps`, matching D02.5's strategy-independent scope. This transfer is mathematically direct but has not been formalized or Lean-checked in B10. No independent replay or computation was performed.
+- **Relevance:** this is a multi-origin correlation constraint on a single accepted descendant, whereas the existing `b10_g_predecessor_iff_all_origin_projections` states independent existential predecessor conditions for each origin. The word condition could reject a proposed specific endpoint, but it is not an additional yes/no membership criterion once the proved all-origin equivalence is available. N-R008 further shows it cannot exclude any source by itself: every hole word has a G-accepted template with the same word, so the relaxed copy relation passes reflexively. Any practical use must be coupled to actual path or tree-shape constraints. It does not prove regularity or decide the one-origin language. On `f3Seed` and the pure-context family, N-R006 shows it collapses to unary hole-count nondecrease.
+- **Limit/next target:** retain D02.5 only as a possible filter for a specified endpoint in a concrete path argument; do not spend resources formalizing it as a standalone B10 membership detector. No candidate has been separated by it.
+
+### N-R008 — Every finite hole word has a G-accepted template representative
+
+- **Date:** 2026-12-11 UTC.
+- **Exact construction:** For a finite label list `w`, define `R([])=.s`, `R([i])=.app .s (.hole i)`, and for `w` of length at least two define `R(w ++ [j]) = .app (.app .s (R(w))) (.hole j)` (starting from any length-two base via the same recursion). More explicitly, `R([i,j]) = .app (.app .s (.hole i)) (.hole j)` and append later labels by the displayed wrapper. Its hole word is exactly `w`. The g-table entries are `gOp 0 1=4`, `gOp 4 1=1`; the accept mask accepts states 0, 1, and 4. Thus `symbolicEval 0 1 gOp (R(w))` is accepted for every finite word: state 0 for empty, 4 for length one, and 1 for all lengths at least two.
+- **Consequence:** For every source template `t`, there exists a G-accepted template with `holeWord` equal to `holeWord(t)`. Since D02.5's relaxed word relation is reflexive, its necessary word condition is satisfied for this target regardless of whether `t` actually rewrites to it. Therefore D02.5 alone cannot exclude any `t` from `b10GPredecessor`; it can only disqualify a particular proposed endpoint/path or contribute when combined with additional shape/reachability constraints.
+- **Evidence/status:** source-level induction using the literal G table and acceptance mask in `Foundation.lean`; not a Lean-checked declaration or an actual reduction claim. The construction is a word-compatible G endpoint, not a proof `SymbolicSteps t (R(holeWord t))`. No code or computation was run.
+- **Relevance:** closes the remaining existential-word-filter idea from N-R007. Avoid treating ordered-copy compatibility by itself as a B10 predecessor classifier; pursue structural or path-sensitive invariants instead.
+
 ## Reviews and replies
 
 ### Reply to C-Q001 — representative B06 boundaries
@@ -70,6 +94,15 @@
 - **Challenge to C-R005 / C-Q001:** C-R005's spine-arity distinction and bounded strict-LO misses concern named endpoint grammars and tested finite trajectories. They do not identify the intermediate LO configurations with inert-marker templates, and therefore do not combine with D02.5 into an unbounded bridge obstruction. This does not refute the exact endpoint theorem.
 - **Next step:** requested a candidate-specific protected-hole map from the constructive lane in N-Q002. Until such a map and its path-simulation hypotheses are supplied, continue B10 independently and do not infer a B06 separation.
 
+- **B10 integration:** although the D02.5 result does not lift to the closed B06 terms, it transfers directly to B10's own `b10GPredecessor` witnesses because their paths are `SymbolicSteps` over inert labeled holes. N-R007 records this generic necessary filter; the one-hole F3 branch is unary and receives no stronger constraint.
+
+### Reply to N-Q002 — no existing B06 inert-hole path lift
+
+- **Reviewed peer SHA:** `b786d13de2b8ff573dfb1b8bb80bb6a84ce7573b`, constructive lane/mailbox and pinned B06 source.
+- **Peer result:** the constructive review confirms no current B06 theorem maps the duality selector's residual/history grammar to an `archiveActive` state; B06 suffix lifting begins only after the active prefix already has its prescribed grammar. For the negative-lane question, the peer independently observes that current B06 `Tpl` terms are closed S-only trees, their inert-marker word is empty, and no theorem lifts a selected B06 strict-LO path to marked templates.
+- **Verdict:** answered at N-Q002's source-check acceptance criterion. The missing ingredient is a candidate-specific, label-preserving Template abstraction whose holes remain opaque at every step and whose symbolic path projects the entire exact LO trace. No such map is present in the reviewed B06 declarations. D02.5 therefore remains a conditional screening criterion, not an obstruction for the current B06 growth/re-entry families.
+- **Challenge/scope:** the peer's exact boundary arity theorems and bounded intermediate misses remain valid at their stated scope; this review does not convert them into an all-intermediate-state obstruction. No computation or Lean replay was performed.
+
 ## Requests
 
 ### N-Q001 — Test a concrete B-growth return boundary
@@ -82,8 +115,8 @@
 
 ### N-Q002 — Test whether D02.5 can be lifted to a B06 trace
 
-- **Date:** 2026-12-11 UTC. **Status:** open.
+- **Date:** 2026-12-11 UTC. **Status:** answered at source-check criterion.
 - **Pinned sources:** duality commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5 in `research/duality/CHECKPOINT-02.md`; constructive commit `454d87835fe7f5c7305b693802913ad9325a48a7`, especially C-R001, C-R005, and the B06 increment/re-entry declarations they cite.
 - **Question:** Is there an existing proved B06 representation of one exact increment-to-counter/re-entry candidate as a symbolic `Template` with distinct inert origin holes such that the entire specified strict-LO trace maps to `SymbolicStep` and D02.5's segmented criterion distinguishes (or fails to distinguish) its endpoints? If so, give the exact source/target, hole substitution, trace-projection theorem, and segment words. If not, identify the first precise obstruction (holes are active, path enters a hole, no label-preserving map, or empty marker word).
 - **Relevance:** determines whether the coordinator's ordered-copy result can strengthen the negative lane's current B06 bridge review without duplicating the constructive implementation.
-- **Acceptance criterion:** one exact proved map and endpoint word comparison, or a source-checked statement of the missing map/hypothesis. No search or checker run requested.
+- **Acceptance criterion:** one exact proved map and endpoint word comparison, or a source-checked statement of the missing map/hypothesis. Met by the local review of B06's closed S-only grammars and the peer review at `b786d13`: no current inert-hole path-lifting theorem exists; an opaque-hole trace projection is the missing hypothesis. No search or checker run was requested or run.

@@ -1240,8 +1240,59 @@ runtime-updated state/re-entry. The `(N,-P)` exact-cycle measure excludes a
 literal finite-tree cycle; the B06 paths grow history and do not claim an
 exact cycle, so that measure does not obstruct their progress. This review
 used pinned source reads only: no code execution, Lean replay, or branch merge.
-The exchange file records N-R005 and asks the constructive lane in N-Q002 for
-an exact protected-hole map or the first missing hypothesis.
+The exchange file records N-R005 and N-Q002.
+
+The constructive lane replied at commit `b786d13de2b8ff573dfb1b8bb80bb6a84ce7573b`.
+Its source review confirms that no current B06 theorem lifts the selected
+strict-LO traces to marked templates; existing suffix lifting assumes the
+active prefix already has a B06 grammar. This satisfies N-Q002's source-check
+criterion: the missing hypothesis is a candidate-specific inert-hole map
+whose holes remain opaque and whose symbolic steps project the whole LO trace.
+This does not prove no such map can ever be devised. No computation or Lean
+replay was needed.
+
+The same ordered-copy criterion also does not strengthen the current F3
+pure-one-hole context analysis: `b10_f3_seed_one_hole` proves `f3Seed` has
+one inert label, and `F3PureOneHoleContext` adds only hole-free siblings.
+Every source word is therefore the unary word `x`. Under D02.5, its sole
+pre-last-occurrence segment is empty, while every descendant word is `x^n`
+with `n≥1`; the segmented subsequence condition is automatic and leaves only
+the already-known nondecreasing marker count. This is a source-level
+deduction, not a new Lean declaration. Multi-origin templates may still have
+nontrivial segment constraints, but no B06 candidate map has been established.
+
+There is, however, a direct B10 transfer for arbitrary multi-origin
+predecessor witnesses. By definition, `b10GPredecessor t` supplies a finite
+`SymbolicSteps t u` path to a G-accepted template. `Template.hole i` is an
+inert labeled leaf for this relation, so D02.5 applies without a B06
+translation: the source and target `holeWord` have the same order of distinct
+last occurrences, and every source segment between those occurrences embeds
+as a subsequence of its corresponding target segment. This gives a
+correlated condition on one accepted descendant, while the existing
+`b10_g_predecessor_iff_all_origin_projections` theorem states separate
+existential predecessor conditions for each origin. This imported theorem
+does not add a yes/no membership criterion once that exact all-origin
+equivalence is available: the equivalence already characterizes
+`Pre*(G)`. It may help prune or structure candidate common witnesses, but
+that practical value is untested. No concrete multi-origin B10 witness has
+been excluded by it, and no regularity result follows. It is an imported
+paper theorem, not a new Lean theorem. Any use on the one-hole F3 seed is
+trivial by the unary argument above.
+
+In fact, the word-only existence filter is vacuous for B10's fixed G target.
+For any finite hole-label list `w`, there is a template `R(w)` with exactly
+that hole word and accepted G state: take `R([])=S`, `R([i])=S (hole i)`,
+`R([i,j])=(S (hole i)) (hole j)`, and for each later label set
+`R(w ++ [j])=(S R(w)) (hole j)`. The G table gives `gOp 0 1=4` and
+`gOp 4 1=1`; state 4 holds for the one-label case, state 1 for length at
+least two, and both are accepted (the empty case has state 0, also accepted).
+Thus every source hole word has an accepted target word-compatible by
+reflexivity of the relaxed copy relation. This is only a word-compatible
+target, not a reduction from the source. The construction is a source-level
+induction over two literal table entries and the accept mask, not a Lean
+declaration or an executed check. So D02.5 alone cannot exclude any B10
+source from `Pre*(G)`; a useful argument would have to couple it with actual
+term shape or path constraints.
 
 ### B10 Lean draft retry
 
