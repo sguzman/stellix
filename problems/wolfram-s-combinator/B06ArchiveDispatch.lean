@@ -27732,4 +27732,36 @@ theorem archiveCounterStackBitDispatcher_one_then_state_step
 
 #print axioms archiveCounterStackBitDispatcher_one_then_state_step
 
+/-- Every B06 active state has at least twenty leaves, uniformly in its
+fields and caller suffix. Its fixed active prefix contains `tower 2` and
+`tower 3`, contributing nine and eleven leaves before payloads are counted. -/
+theorem archiveCounterStackStateTerm_at_least_twenty_leaves
+    (state : ArchiveCounterStackState) (suffix : List Tpl) :
+    20 ≤ tplLeaves (archiveCounterStackStateTerm state suffix) := by
+  unfold archiveCounterStackStateTerm
+  rw [tplLeaves_applyLOArguments]
+  simp only [archiveActive, tplLeaves, tower_tpl_leaves]
+  omega
+
+#print axioms archiveCounterStackStateTerm_at_least_twenty_leaves
+
+/-- A B06 state cannot be converted by native LO to either literal input
+accepted by the checkpoint-05 shared bit dispatcher. This rules out only the
+direct whole-state-as-bit interface; it says nothing about extracting a tag
+through an intermediate context. -/
+theorem archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit
+    (state : ArchiveCounterStackState) (suffix : List Tpl)
+    {bit : Tpl} (hbit : bit = s ∨ bit = B) :
+    ¬ LOSteps (archiveCounterStackStateTerm state suffix) bit := by
+  intro hsteps
+  have hmono := tplLeaves_le_of_LOSteps hsteps
+  have hlarge := archiveCounterStackStateTerm_at_least_twenty_leaves state suffix
+  rcases hbit with rfl | rfl
+  · simp [tplLeaves] at hmono
+    omega
+  · simp [B, tplLeaves] at hmono
+    omega
+
+#print axioms archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit
+
 end Lemora.PureS.B06ArchiveDispatch

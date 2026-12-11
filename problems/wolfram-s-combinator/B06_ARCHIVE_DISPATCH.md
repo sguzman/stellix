@@ -3271,3 +3271,9 @@ Fresh pinned B06 check passed; both zero-branch declarations audit to `[propext,
 The supplied-one branch is now formalized as well. With `D=C B`, `V=(x (B x)) y`, and `W=(x (D x)) y`, its nine-step endpoint is `y [V, (x y) V, W, H]`. If `y` is a B06 state, the ordinary state transition consumes those three generated entries plus the caller suffix. `archiveCounterStackBitDispatcher_one_lo_exact` and `archiveCounterStackBitDispatcher_one_then_state_step` audit to `[propext, Quot.sound]`.
 
 The focused offline Rust mode `--archive-counter-stack-bit-dispatcher-one-only` passed the concrete phase-A positive-count case: all nine dispatcher redex addresses, six B06 contractions, exact endpoint/history, and caller marker retention. Together the zero and one theorems prove both finite supplied-bit branches enter the B06 transition grammar. Neither theorem synthesizes the bit from the current state or gives a loop/re-entry, so the control objective remains open.
+
+## Whole-state literal-bit obstruction — 2026-12-11
+
+`archiveCounterStackStateTerm_at_least_twenty_leaves` proves every B06 active state, with arbitrary suffix, has at least 20 leaves. The fixed active prefix alone contains `tower 2` and `tower 3`, contributing nine and eleven leaves; payloads and suffixes add nonnegative weight. Since `tplLeaves_le_of_LOSteps` proves leaf count never decreases, `archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit` rules out reducing the entire active state to literal `S` or `B=S S` for use as the checkpoint-05 dispatcher bit. Both declarations audit to `[propext, Quot.sound]`.
+
+This excludes only the whole-state-to-literal-bit strategy. A context may inspect or extract a smaller state tag, and an alternate representation may supply a bit without reducing the entire state. The theorem narrows the missing runtime-bit bridge; it does not prove that no controller can generate one.

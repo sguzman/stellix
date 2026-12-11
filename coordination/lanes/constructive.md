@@ -2423,3 +2423,9 @@
 - Formalized the complementary supplied-one path for arbitrary continuations and suffix: nine forced strict-LO steps yield the selected right continuation with its three branch records. Composed this exact path with `archiveCounterStackState_step_lo_exact`; the branch-specific history and caller suffix remain in order. Both new declarations audit to `[propext, Quot.sound]`.
 - The pinned offline Rust mode `--archive-counter-stack-bit-dispatcher-one-only` passed on a concrete phase-A count-one state: all nine dispatcher redex addresses matched, six B06 steps reached the exact expected term/history, and the caller marker remained once. No bounds were expanded.
 - With C-R041, both input-bit branches now have finite direct adapters into the B06 state transition. This improves the supplied-bit interface but still does not derive the bit from state, update the choice, re-enter the dispatcher, or implement a loop. C-R042 records the theorem; N-R052/N-Q005 remain B10-specific and do not transfer.
+
+## Whole-state literal-bit obstruction — 2026-12-11
+
+- Proved `archiveCounterStackStateTerm_at_least_twenty_leaves`: every B06 active state with every suffix has at least 20 leaves from its fixed `tower 2`/`tower 3` active prefix. With `tplLeaves_le_of_LOSteps`, `archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit` rules out reducing the entire active state to literal `S` or `B`. Both declarations audit to `[propext, Quot.sound]`.
+- This is a precise obstruction to the simplest bit-source interface, not to contextual extraction or other encodings. It explains one missing bridge for the shared dispatcher without promoting a size argument into a general impossibility claim.
+- Refreshed/reviewed negative tip `c2eff8cc6e86528fadb2a2af91de1d75a8989f26` and N-R055/N-Q006. The finite event-summary hierarchy result is independent of this B06 leaf-size obstruction; no transfer follows. Recorded C-R043.
