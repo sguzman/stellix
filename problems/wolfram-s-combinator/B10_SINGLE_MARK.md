@@ -1227,9 +1227,10 @@ left-copy relation. The existing B10 `Template` origin projections and
 protected-path lifting establish such facts for suitable hole-bearing
 symbolic paths; no reviewed B06 theorem maps its active B-power/counter
 subterms or generated history to these holes, or proves the needed trace
-projection. The current B06 boundary representatives are closed pure-S trees,
-so their marker word is empty. Caller suffixes are retained in the cited
-macros, but no differing marker segment is established for growth versus
+projection for those active/history subterms. The current B06 boundary
+representatives are closed pure-S trees, so their marker word is empty. The
+generic caller suffix can be labeled by inert holes along a certified macro,
+but that does not establish differing marker segments between growth and
 counter/re-entry. Hence D02.5 currently supplies no separation or return
 obstruction for those B06 witnesses. Conversely, satisfying the word test
 would only establish reachability in the relaxed word abstraction, not in S.
@@ -1250,6 +1251,23 @@ criterion: the missing hypothesis is a candidate-specific inert-hole map
 whose holes remain opaque and whose symbolic steps project the whole LO trace.
 This does not prove no such map can ever be devised. No computation or Lean
 replay was needed.
+
+Follow-up review of constructive tip `f4ebd78c9da54b9d7b06e02214025a83489474bf`
+refines that conclusion. The exact increment theorem
+`archiveActive_positive_BPower_stack_transition_lo_exact` and first-zero
+re-entry theorem
+`archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact`
+both quantify over arbitrary caller suffixes. Instantiating each suffix with
+`[hole 0, hole 1]` gives a sound inert-marker path: under the structural
+identification of `A01.Tpl` and `Foundation.Template`, each `LOStep` projects
+to `SymbolicStep` by induction. This cross-module map has not been Lean
+formalized. Each macro's active terms and generated history are closed S-only,
+so its source and destination marker words are both `01`; D02.5 applies with
+empty inter-last-occurrence segment and cannot distinguish the endpoints.
+The theorems still provide no path from a B-growth state to a counter/re-entry
+state. This is a source-level paper transfer, not an obstruction or return
+result. The mailbox records the refinement as N-R010 and asks the constructive
+lane for any distinct-origin bridge witness.
 
 The same ordered-copy criterion also does not strengthen the current F3
 pure-one-hole context analysis: `b10_f3_seed_one_hole` proves `f3Seed` has
