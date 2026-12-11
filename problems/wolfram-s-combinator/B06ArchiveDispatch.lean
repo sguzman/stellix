@@ -22440,6 +22440,41 @@ theorem tplLeaves_applyLOArguments_cons (term arg : Tpl)
   simp [List.map, List.sum_cons, Nat.add_assoc, Nat.add_comm,
     Nat.add_left_comm]
 
+/-- Reformatting one tower-stack head as an archive payload over the tail
+adds exactly 44 S leaves to the active core, independently of the head,
+remaining stack, base, and retained caller suffix. This makes the natural
+same-suffix pop-to-counter candidate compatible with leaf monotonicity. -/
+theorem archiveActive_payload_of_towerStack_head_leaf_gain
+    (head : Nat) (levels : List Nat) (base : Tpl) (suffix : List Tpl) :
+    tplLeaves (applyLOArguments
+      (archiveActive 2 (archivePayload head 2 (archiveTowerStack levels base)))
+      suffix) =
+    tplLeaves (applyLOArguments
+      (archiveActive 2 (archiveTowerStack (head :: levels) base)) suffix) + 44 := by
+  let seed := archiveTowerStack levels base
+  have hframe : tplLeaves (archiveFrame 2) = 21 := by
+    simp [archiveFrame, tplLeaves, tower_tpl_leaves]
+  have hpayload :
+      tplLeaves (archivePayload head 2 seed) =
+        tplLeaves (app (tower head) seed) + 22 := by
+    simp only [archivePayload, tplLeaves]
+    rw [hframe]
+    omega
+  have hactive (payload : Tpl) :
+      tplLeaves (archiveActive 2 payload) = 20 + 2 * tplLeaves payload := by
+    simp [archiveActive, tplLeaves, tower_tpl_leaves]
+    omega
+  have hcore :
+      tplLeaves (archiveActive 2 (archivePayload head 2 seed)) =
+        tplLeaves (archiveActive 2 (app (tower head) seed)) + 44 := by
+    rw [hactive, hactive, hpayload]
+    omega
+  rw [tplLeaves_applyLOArguments, tplLeaves_applyLOArguments, hcore]
+  simp [seed, archiveTowerStack]
+  omega
+
+#print axioms archiveActive_payload_of_towerStack_head_leaf_gain
+
 /-- The selector increment boundary has 18 more leaves than the next
 selector's initialized active core, independently of the working counter.
 Appending the same suffix to both sides adds the same leaf count. -/

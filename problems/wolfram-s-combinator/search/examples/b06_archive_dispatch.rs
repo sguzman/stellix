@@ -6175,6 +6175,22 @@ fn archive_counter_stack_pop_next_head_probe() {
 
                 let next_seed = archive_tower_stack(&tail, base.clone());
                 let next_payload = archive_payload(next_head, 2, next_seed);
+                let core_len = spine_arguments(&archive_active(2, residual_stack.clone())).len();
+                let pop_arguments = spine_arguments(&state)
+                    .into_iter()
+                    .cloned()
+                    .collect::<Vec<_>>();
+                let pop_suffix = pop_arguments[core_len..].to_vec();
+                let source_leaves = leaves(&state);
+                let target_leaves = leaves(&apply(
+                    archive_active(2, next_payload.clone()),
+                    pop_suffix,
+                ));
+                assert_eq!(
+                    target_leaves,
+                    source_leaves + 44,
+                    "same-history next-head payload has the exact 44-leaf gain",
+                );
                 let mut hit = None;
                 let mut scanned = 0usize;
                 for offset in 0..=600 {
@@ -6203,7 +6219,7 @@ fn archive_counter_stack_pop_next_head_probe() {
                 max_steps = max_steps.max(scanned);
                 max_leaves = max_leaves.max(leaves(&state));
                 println!(
-                    "archive_counter_stack_pop_next_head\treset={reset}\tnext={next_head}\ttail={tail:?}\tsteps={scanned}\thit={hit:?}\tleaves={}\tmarker=retained",
+                    "archive_counter_stack_pop_next_head\treset={reset}\tnext={next_head}\ttail={tail:?}\tsteps={scanned}\thit={hit:?}\tsource_leaves={source_leaves}\ttarget_leaves={target_leaves}\tleaves={}\tmarker=retained",
                     leaves(&state),
                 );
                 cases += 1;
