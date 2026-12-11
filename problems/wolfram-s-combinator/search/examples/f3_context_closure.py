@@ -167,6 +167,11 @@ def symbolic_all_steps(term, address=()):
             successors.append(((term[0], child), child_address))
     return successors
 
+def term_at_address(term, address):
+    for side in address:
+        term = term[0] if side == "L" else term[1]
+    return term
+
 s_term = "s"
 b_term = app(s_term, s_term)
 a_term = app(app(s_term, b_term), b_term)
@@ -461,6 +466,23 @@ context_search_product_states = {
 context_search_terms_through_depth_10 = sum(
     depth <= 10 for depth in context_search_depth.values()
 )
+context_reduct_profiles = set()
+context_local_redex_pairs = set()
+context_expanded_steps = 0
+for term, depth in context_search_depth.items():
+    if depth > 9:
+        continue
+    for successor, address in symbolic_all_steps(term):
+        redex = term_at_address(term, address)
+        x, y, z = redex[0][0][1], redex[0][1], redex[1]
+        contracted = symbolic_root_contract(redex)
+        context_reduct_profiles.add((
+            eval_exclusion_term(x), eval_exclusion_term(y), eval_exclusion_term(z)
+        ))
+        context_local_redex_pairs.add((
+            eval_exclusion_term(redex), eval_exclusion_term(contracted)
+        ))
+        context_expanded_steps += 1
 
 # Follow the actual deterministic strict-LO orbit separately. This single
 # path is capped by 100 contractions and 10,000 S/hole leaves; it is not a
@@ -584,6 +606,13 @@ print(f"f3_seed_s_reduct_bfs_terms_through_depth_10={context_search_terms_throug
 print(f"f3_seed_s_reduct_bfs_max_leaves={context_search_max_leaf_count}")
 print(f"f3_seed_s_reduct_bfs_truncation_reasons={sorted(context_search_truncation_reasons)}")
 print(f"f3_seed_s_reduct_bfs_product_states={sorted(context_search_product_states)}")
+print(f"f3_seed_s_reduct_bfs_expanded_step_count_through_depth_9={context_expanded_steps}")
+print(f"f3_seed_s_reduct_bfs_unique_redex_argument_profiles={len(context_reduct_profiles)}")
+print(f"f3_seed_s_reduct_bfs_redex_argument_profiles={sorted(context_reduct_profiles)}")
+print(f"f3_seed_s_reduct_bfs_witness_redex_profile_seen={root_witness_triple in context_reduct_profiles}")
+print(f"f3_seed_s_reduct_bfs_unique_local_redex_pairs={len(context_local_redex_pairs)}")
+print(f"f3_seed_s_reduct_bfs_local_redex_pairs={sorted(context_local_redex_pairs)}")
+print(f"f3_seed_s_reduct_bfs_local_redex_pair_projections={sorted((pair, (exclusion_f_projection[pair[0]], exclusion_g_projection[pair[0]]), (exclusion_f_projection[pair[1]], exclusion_g_projection[pair[1]])) for pair in context_local_redex_pairs)}")
 print(f"f3_seed_s_reduct_bfs_accepted_hit={context_search_hit is not None}")
 if context_search_hit is not None:
     print(f"f3_seed_s_reduct_bfs_hit_depth={context_search_depth[context_search_hit]}")

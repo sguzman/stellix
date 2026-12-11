@@ -1344,7 +1344,7 @@ abstract path, is the concrete evidence.
 ### Bounded reduct frontier for the specific context `f3Seed S`
 
 The latest capped script extends the analysis from its first LO step to two
-source-specific reductions checks. First, it enumerates every contextual
+source-specific reduction checks. First, it enumerates every contextual
 redex successor from `f3Seed S` breadth-first. With an 800-unique-term cap,
 256-leaf cap, 128 MiB virtual-memory limit and five CPU seconds, it discovers
 all 692 terms at rewrite distances 0 through 10, with no G-accepted term.
@@ -1354,6 +1354,17 @@ having discovered 108 terms at distance 11; no leaf cap fires and the largest
 discovered tree has 218 leaves. This is complete through distance 10 only,
 not an exclusion from `Pre*(G)`.
 
+The replay also inspects every redex in all 297 terms at distances 0 through 9,
+covering 1,338 one-step contractions. Their S-argument tuples produce 16
+distinct 60-state profiles; none is the N-R009 accepting-root profile
+`(0,31,1)`. The local redex state pairs are only `(3,3)`, `(53,53)`,
+`(55,59)`, and `(56,56)`, projecting respectively to
+`(3,3)→(3,3)`, `(16,3)→(16,3)`, `(18,1)→(22,1)`, and `(19,3)→(19,3)`.
+Thus some local subterms can already have accepted G states while the whole
+term remains rejected by its outer context. The missing accepting-root
+profile is a candidate syntax-sensitive distinction; this bounded set has
+not been proved closed under arbitrary rewrites.
+
 Second, it follows the exact deterministic strict-LO orbit for 73
 contractions, stopping when the next term crosses the 10,000-leaf guard. The
 last term has 10,340 leaves and 958 hole occurrences. Every one of the 74
@@ -1362,9 +1373,9 @@ orbit is not proved to normalize or retain this state indefinitely. This
 concrete syntax-sensitive frontier explains why the 60-state abstract
 rewrite closure's accepted descendants do not themselves give a path from
 `f3Seed S`. In particular, the separate 12-leaf state-3 witness has an
-accepted root reduct, whereas all terms through distance 10 from `f3Seed S`
-remain at `(3,3)`. A finite signature preserving this local frontier remains
-open.
+accepted root reduct with a profile absent from all inspected redexes, whereas
+all terms through distance 10 from `f3Seed S` remain at `(3,3)`. A finite
+signature preserving this local frontier remains open.
 
 Replay under fixed limits:
 
@@ -1372,9 +1383,10 @@ Replay under fixed limits:
 bash -c 'ulimit -v 131072; ulimit -t 5; exec python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
 ```
 
-The output reports the BFS depth histogram, cap reason, strict-LO step count,
-product-state set and final leaf/hole counts. This is bounded corroboration,
-not Lean verification or an unbounded predecessor result.
+The output reports the BFS depth histogram, cap reason, local redex profiles,
+strict-LO step count, product-state set and final leaf/hole counts. This is
+bounded corroboration, not Lean verification or an unbounded predecessor
+result.
 
 Reproduction:
 
