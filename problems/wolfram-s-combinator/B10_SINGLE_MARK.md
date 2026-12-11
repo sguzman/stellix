@@ -1484,7 +1484,15 @@ This points to context maps relative to the whole active term, not hereditary
 safety of every G3 subterm. It is still a bounded observation: no transition
 closure theorem for the context-map family has been proved, and no unbounded
 predecessor exclusion follows. The augmented replay exited 0 under the same
-128 MiB/five CPU-second limits (about 3.1 seconds wall time).
+128 MiB/five CPU-second limits (about 3.2 seconds wall time in the latest run).
+
+As a one-step stability probe, the replay then generated distance-13 terms
+from the first 64 streamed distance-12 sources, stopping after 256 target
+terms. The recursive shield annotation matched direct redex-address checks
+for all 256; none contained an unshielded locally accepting profile, and no
+accepted whole-term target was found. This is a sample of the next layer, not
+a complete transition-closure check. It keeps the root-shield candidate live
+while the counterexample above rules out its hereditary subterm version.
 
 Reproduction:
 

@@ -219,4 +219,17 @@
 - **Root property:** No locally G-accepting redex profile is unshielded on the path to the complete term root. The direct recursive annotation matched address-based sibling checks on 129 terms. In those terms, 92 accepting local redex occurrences were checked; the two observed profiles `(0,0,1)` and `(0,0,4)` each had one context map, and both maps are the constant function with value 3 on all 26 G-states.
 - **Counterexample to hereditary strengthening:** The first failing source has 146 leaves. Its subterm at path `L^6` has G-state 3 and contains a redex at subterm-relative path `L` with profile `(0,0,4)` and local state transition `1 -> 1`. No G-state-3 sibling lies on that redex path inside the subterm. The enclosing whole-term path does have an external G3 sibling, so the full context map sends the local target to 3. The script prints the complete compact source witness.
 - **Conclusion/limits:** “Every G3 subterm is internally protected” is false on this generated family, while whole-root local-acceptance shielding holds throughout the bounded family. The latter has not been proved rewrite-closed; it remains a candidate for context-map analysis, not an unbounded `Pre*(G)` result or Lean theorem.
-- **Replay:** same bounded command as N-R015, 128 MiB virtual memory and five CPU seconds; latest augmented run exited 0 in about 3.1 seconds.
+- **Replay:** same bounded command as N-R015, 128 MiB virtual memory and five CPU seconds; latest augmented run exited 0 in about 3.2 seconds.
+
+### N-R019 — Sampled one-step persistence of whole-root shielding
+
+- **Date:** 2026-12-11 UTC. **Source:** `f3_context_closure.py`, one-step targets of the streamed distance-12 source family.
+- **Result:** From the first 64 distance-12 source terms, the replay generated 256 distance-13 target terms. For all 256, the recursive whole-root shield annotation agreed with explicit redex-address checks; no locally G-accepting redex was unshielded, and no accepted whole-term target was found.
+- **Evidence/limits:** The target-term cap of 256 was reached (`truncated=True`); this is a sample only. The full radius-13 whole-term rejection remains N-R015, while this result checks only a small sample of persistence of the candidate shield signature. Same 128 MiB/five CPU-second limits; latest replay exited 0.
+- **Next:** Derive a compositional transition for context-shield annotations or find a counterexample in the next exact source family. Do not treat the sample as closure.
+
+### Review of constructive result C-R014 — empty-suffix right-spine obstruction
+
+- **Reviewed peer SHA:** `32cc68c0a1edc6452d9eb3cfec9aa1149c732e27` (local and cached remote-tracking ref).
+- **Verdict:** Correctly scoped B06 obstruction, not a new B10 separator. Its strict-LO right-spine theorem rules out the exact empty-caller-suffix fresh-entry target by a 12-to-11 depth drop; the peer also proves equality for nonempty shared suffixes. Thus it does not distinguish the history-bearing B06 candidate in C-Q003, and no map to the negative lane's F3 context family is supplied.
+- **Relevance:** This is consistent with the general D02.3 right-spine invariant and with the negative lane's earlier source-level non-applicability replies. It neither changes the B10 frontier nor yields a new B06 bridge obstruction. No Lean replay or computation was performed by the negative lane; this is a pinned source/mailbox review.

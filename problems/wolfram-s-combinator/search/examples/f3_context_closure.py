@@ -827,6 +827,14 @@ context_depth12_unshielded_accepting_profiles = set()
 context_depth12_all_g3_subterms_safe = True
 context_depth12_safe_subterm_terms_seen = 0
 context_depth12_unsafe_witness = None
+context_depth13_shield_sample_source_cap = 64
+context_depth13_shield_sample_target_cap = 256
+context_depth13_shield_sample_sources = 0
+context_depth13_shield_sample_targets = 0
+context_depth13_shield_sample_truncated = False
+context_depth13_shield_sample_match = True
+context_depth13_sample_unshielded_profiles = set()
+context_depth13_sample_accepted_target = None
 for term in context_depth10_frontier:
     for source11, _ in symbolic_all_steps(term):
         for source12, _ in symbolic_all_steps(source11):
@@ -913,6 +921,37 @@ for term in context_depth10_frontier:
                     break
                 context_depth12_profile_direct_checks += 1
                 context_depth12_direct_validation_terms += 1
+            if context_depth13_shield_sample_sources < context_depth13_shield_sample_source_cap:
+                context_depth13_shield_sample_sources += 1
+                for target_term, _ in symbolic_all_steps(source12):
+                    if context_depth13_shield_sample_targets >= context_depth13_shield_sample_target_cap:
+                        context_depth13_shield_sample_truncated = True
+                        break
+                    context_depth13_shield_sample_targets += 1
+                    target_state, _, target_events, _, _ = annotated_state_and_redex_shields(target_term)
+                    if target_state != eval_g_term(target_term):
+                        context_depth13_shield_sample_match = False
+                        break
+                    direct_events = set()
+                    for address in symbolic_redex_addresses(target_term):
+                        redex = term_at_address(target_term, address)
+                        x, y, z = redex[0][0][1], redex[0][1], redex[1]
+                        profile = (eval_g_term(x), eval_g_term(y), eval_g_term(z))
+                        shielded = g_context_has_three_sibling(target_term, address)
+                        direct_events.add((profile, shielded, address))
+                        if profile in g_accepting_root_profiles and not shielded:
+                            local_target = g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]
+                            whole_target = g_context_map(target_term, address)[local_target]
+                            context_depth13_sample_unshielded_profiles.add(profile)
+                            if (g_accept_mask >> whole_target) & 1:
+                                context_depth13_sample_accepted_target = (
+                                    target_term, address, profile, whole_target
+                                )
+                    if direct_events != set(target_events):
+                        context_depth13_shield_sample_match = False
+                        break
+                if not context_depth13_shield_sample_match:
+                    break
             product_state = (
                 exclusion_f_projection[source12_state],
                 exclusion_g_projection[source12_state],
@@ -1119,6 +1158,13 @@ print(f"f3_seed_s_distance12_unshielded_accepting_profiles={sorted(context_depth
 print(f"f3_seed_s_distance12_all_g3_subterms_safe={context_depth12_all_g3_subterms_safe}")
 print(f"f3_seed_s_distance12_safe_subterm_terms_seen={context_depth12_safe_subterm_terms_seen}")
 print(f"f3_seed_s_distance12_first_unsafe_g3_subterm_witness={context_depth12_unsafe_witness}")
+print(f"f3_seed_s_distance13_shield_sample_sources={context_depth13_shield_sample_sources}")
+print(f"f3_seed_s_distance13_shield_sample_targets={context_depth13_shield_sample_targets}")
+print(f"f3_seed_s_distance13_shield_sample_target_cap={context_depth13_shield_sample_target_cap}")
+print(f"f3_seed_s_distance13_shield_sample_truncated={context_depth13_shield_sample_truncated}")
+print(f"f3_seed_s_distance13_shield_sample_match={context_depth13_shield_sample_match}")
+print(f"f3_seed_s_distance13_sample_unshielded_profiles={sorted(context_depth13_sample_unshielded_profiles)}")
+print(f"f3_seed_s_distance13_sample_accepted_target={context_depth13_sample_accepted_target is not None}")
 print(f"f3_seed_s_distance12_distinct_shield_maps={sum(len(maps) for maps in context_depth12_shield_maps.values())}")
 print(f"f3_seed_s_distance12_shield_map_counts={sorted((profile, len(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
 print(f"f3_seed_s_distance12_shield_map_values={sorted((profile, sorted(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
