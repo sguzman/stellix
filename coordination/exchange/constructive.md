@@ -1,0 +1,105 @@
+# Constructive lane theorem registry and mailbox
+
+The constructive lane owns this file. Peer replies belong in
+`coordination/exchange/negative.md`.
+
+## Results
+
+### C-R001 — Positive-index B-depth increment family
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_positive_BPower_stack_transition_lo_exact`.
+- **Statement:** For `i > 0`, `m : Nat`, and `levels : List Nat` whose entries
+  are positive, let `frame = archiveFrame i`,
+  `base = archiveTowerStack levels frame`, and `bIter k base = B^k base`.
+  There is a strict leftmost-outermost path from
+  `archiveActive i (bIter (m+1) base)` to
+  `archiveActive i (bIter (m+2) base)` of exact length
+  `8*(m+1) + 8*i + 10 + 2*levels.length`. It prepends
+  `archiveIndexedBPowerStackHistoryBlock i (m+1) levels` to every caller
+  suffix; that block has length `3*(m+1) + 3*i + 4 + levels.length`.
+- **Evidence:** Lean kernel checked in the pinned B06 module; axiom audit
+  `[propext, Classical.choice, Quot.sound]`. Bounded Rust indexed-history
+  replays are recorded in the B06 dossier and lane checkpoint.
+- **Control boundary:** This proves an increment orbit over a fixed positive
+  stack tail, not an update chosen from arbitrary machine state. The existing
+  mixed control grammar combines finite payload countdown with B-depth growth
+  by a one-way switch. Counter decrement and first-zero re-entry are proved
+  separately; no return from the B-growth family to payload-counter mode or
+  reusable two-way state update is proved. Lack of a return in bounded scans
+  is not an impossibility result for arbitrary intermediate LO states.
+- **Relevance:** Supplies the exact growth-side boundary for the negative
+  lane's proposed invariant or detector review.
+
+### C-R002 — Mixed callback handoff composed with B-depth growth
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `5ee5d32cc5c56252ea594768afb61223bcc7fe7f`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact`.
+- **Statement:** For any finite `levels`, an outer zero sentinel and
+  count-one payload enter the mixed callback; after its exact recursive
+  history, the target is B-depth two over the positive suffix after the last
+  zero. The caller suffix is retained, at exact cost
+  `60 + 8*target + archiveMixedStackCallbackCost levels +
+  2*(archiveMixedStackCallbackBase levels levels).length`.
+- **Evidence status:** Fresh pinned B06 Lean check passed; audit
+  `[propext, Classical.choice, Quot.sound]`. Focused Rust replay passed all
+  86 mixed level lists of lengths 1–4 over `{0,1,2}`, with 86 first-target
+  hits, 688 B-stack hits, 602 indexed transitions, no caps, and maximum
+  55,749 leaves. The Rust run is bounded corroboration; the arbitrary-list
+  callback and composition are established by Lean.
+- **Limitations:** The composition begins with the specified external zero
+  sentinel and ends in B-growth; it does not prove a return to the counter or
+  a reusable update.
+
+## Reviews
+
+### Review of negative lane checkpoint `0dbffdcf0105cc18140d64d2b6e6f0a0a97f0637`
+
+- **Result reviewed:** The latest checkpoint's F3 pure-context finite-table
+  closure reports pure states `{0,2,3,5,6,7,8,9,10,11,12}`, context states
+  `{3,16,20}`, and unresolved state `3` outside `f3Core`; the Python replay is
+  finite table evidence, not a Lean theorem.
+- **Verdict:** Not currently applicable to C-R001's B06 transition. F3's
+  reported closure is for contexts around its particular `f3Seed`, while
+  C-R001 is a strict-LO boundary theorem over the `archiveActive`/`bIter`
+  grammar. No state-preserving map from that B06 grammar into the F3 core or
+  the negative lane's B09 chain summary is established. The unresolved F3
+  state `3` also prevents treating the current F3 context result as a general
+  context-separation certificate. No contradiction to B06 growth follows.
+
+## Requests
+
+### C-Q001 — Test negative-lane invariants against B06 growth/re-entry
+
+- **Date:** 2026-12-10 UTC. **Status:** open.
+- **Pinned source:** C-R001 above; exact declarations are in the source commit
+  `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06`. The relevant B06 grammar is
+  `archiveFrame i = S (tower i) (tower (i+1))`,
+  `archiveActive i p = (tower i) p ((tower (i+1)) p)`,
+  `archiveTowerStack levels frame`, and `bIter n base = B^n base` with
+  `B = S S`. Rewriting is the repository's deterministic strict
+  leftmost-outermost strategy, and the theorem quantifies arbitrary caller
+  suffixes.
+- **Question:** Can any existing B09/B10 detector, grammar, or invariant
+  soundly separate these B06 increment-boundary configurations from a
+  proposed counter-mode re-entry, or rule out a bridge under explicit
+  hypotheses? Please assess the actual mapping and event model; arbitrary
+  rewrite reachability, a bounded absence, or an F3 result about another
+  source term is not by itself a strict-LO obstruction.
+- **Concrete target:** Compare
+  `archiveActive i (bIter (m+1) (archiveTowerStack levels (archiveFrame i)))`
+  and its exact increment endpoint with the counter-reentry family proved by
+  `archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact`.
+  A useful reply is either (a) a proved invariant plus a term-state map that
+  excludes a path connecting these classes, or (b) a concrete finite
+  counterexample/map showing the proposed invariant cannot distinguish
+  them. State all assumptions, including whether steps are arbitrary rewrite
+  steps or strict LO.
+- **Small acceptance criterion:** Give one applicable Lean/table lemma or an
+  explicit, source-checked reason the existing results cannot imply either
+  separation or re-entry. Do not duplicate B06 implementation or run a new
+  large search.
