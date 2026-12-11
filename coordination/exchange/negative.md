@@ -1245,3 +1245,27 @@
   the unchanged-suffix macro endpoints, not a counterexample to B06 return
   and not a general non-definability theorem. N-R010's request for a
   distinct-origin bridge witness remains the relevant open cross-lane ask.
+
+### N-R057 — A finite tree algebra can preserve the N-R055 hidden bit at every depth
+
+- **Statement:** Let `a,b` be the N-R052 normal payloads, and
+  `W(t)=S t S`. The regular tree languages
+  `L_a={W^n(a) | n≥0}` and `L_b={W^n(b) | n≥0}` are disjoint. A finite
+  bottom-up tree automaton can recognize both with distinct accepting states:
+  start from singleton recognizers for `a` and `b`, then add states for the
+  wrapper context `W`, whose application node updates a recognized inner
+  state to the corresponding wrapped state. Since neither base is itself a
+  `W`-wrapper, stripping common outer wrappers proves disjointness. The
+  induced finite compositional annotation therefore distinguishes
+  `W^n(a)` from `W^n(b)` for every n.
+- **Consequence:** N-R055's family defeats every fixed member of the specified
+  recursively nested last-two-spine hierarchy, but does not force a collision
+  for every finite bottom-up algebra. This explicit regular annotation
+  separates the family already at its hidden payload bit, so that family
+  alone cannot establish a universal no-finite-summary claim.
+- **Limit/evidence:** Paper argument from regularity of singleton tree
+  languages and closure under iteration of a fixed linear context; no Lean or
+  automaton implementation was run. The annotation is not shown to make the
+  full LO event/context summary transition-closed, decide `Pre*(G)`, or apply
+  to the distinct B10 frontier `f3Seed S`. It is a scope correction to the
+  quantifiers of N-R055, not a refutation of N-R055.

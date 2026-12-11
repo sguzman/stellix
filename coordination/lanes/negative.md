@@ -397,3 +397,15 @@
   source review; no duality branch proof was independently replayed.
 - Continue the existing B10 abstraction-closure work; no lane switch, peer
   edits, merge, expanded search, or resource-limit change.
+
+## 2026-12-11 — Limit of the N-R055 profile-hierarchy obstruction
+
+- A distinct finite compositional annotation can preserve the seed bit from
+  N-R052 indefinitely along `W(t)=S t S`: the regular tree languages
+  `{W^n(a)}` and `{W^n(b)}` are disjoint and recognized by a finite
+  bottom-up automaton with distinct states. Thus N-R055 rules out fixed depths
+  only in its specified nested-spine hierarchy; it does not imply failure of
+  every finite algebra. Recorded the paper argument and scope correction as
+  N-R057. This automaton is not shown transition-closed for the full LO event
+  summary, so the B10 abstraction problem remains open; no code or search was
+  needed.
