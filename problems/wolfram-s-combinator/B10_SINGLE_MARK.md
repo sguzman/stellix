@@ -1984,9 +1984,8 @@ exited 0 under 128 MiB / five CPU seconds. It parsed the pinned G table,
 checked `f_C0=f_C1` on all 71,708 root states, and found exactly 17,576 states
 where the extra frame contributes its root event; the profile assertions and
 P witness passed. This is bounded finite-table corroboration, not a proof of
-the general composition identity. Next determine whether the boundary
-functions have symbolic constructor updates sufficient to compute successor
-event signatures from the summary alone.
+the general composition identity. The symbolic frame updates are given in the
+following N-R050 section; N-R052 tests their transition-closure limit.
 
 ### Symbolic frame updates for affine event actions (N-R050)
 
@@ -2027,3 +2026,47 @@ N-R041 source collision. It still does not retain explicit redex addresses
 or establish that an arbitrary strict-LO successor summary can be recovered
 from the unordered event set. Transition closure, a uniform lift bound, and
 `Pre*(G)` decidability remain open. Paper proof only; no Lean check.
+
+### A small transition collision for the affine event summary (N-R052)
+
+The affine context action repairs the particular N-R041 collision, but the
+event descriptor still uses only a G-state triple for the redex arguments.
+This loses information needed by the next event profile. Let
+
+```text
+a = S (S ((S S) S))
+b = S ((S (S S)) S)
+T_a = S a S S
+T_b = S b S S
+```
+
+Both `a` and `b` are normal, have G state 16, and differ in Q's last-spine
+state (7 versus 10). Each source `T_a`, `T_b` has exactly one redex, at the
+root. Their common summary is root Q state `(14,S,3,[0,0])` and event
+`((16,0,0),(id,∅))`; the affine context is the identity in both cases. The
+forced steps are
+
+```text
+S a S S -> (a S)(S S)
+S b S S -> (b S)(S S).
+```
+
+The reducts have equal root Q state `(14,S,3,[0,2])`, but each has one root
+redex with event profile `(7,0,2)` and `(10,0,2)`, respectively. Hence the
+current `(root Q, {(G-profile, affine-context)})` summary is not transition-
+closed. It omits the first argument's trailing-spine Q state. Upgrading local
+profiles to Q triples is the next candidate; this example does not refute
+that refinement or all finite abstractions.
+
+Exact replay:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_affine_summary_collision.py
+```
+
+It passed under 128 MiB and five CPU seconds, checking the pinned table values,
+payload normality, unique source redexes, equal source summaries, both exact
+native contractions, and unequal successor event profiles. This is finite
+exact evidence, not Lean verification. The checker reproduces this concrete
+calculation; it is not a search over larger terms.

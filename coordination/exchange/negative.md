@@ -985,9 +985,10 @@
   nearest-frame window.
 - **Limit/next:** this supplies a finite compositional representation for the
   named context action, not transition closure of the event signature, a
-  regularity result for `Pre*(G)`, or a no-finite-quotient theorem. Next derive
-  symbolic constructor updates for `b_C` and determine whether they compute
-  successor event signatures from the proposed summary alone.
+  regularity result for `Pre*(G)`, or a no-finite-quotient theorem. N-R050
+  derives its frame updates; N-R052 then gives a concrete transition collision
+  because the event profile omits Q states of the local arguments. N-Q005
+  tests the Q-triple refinement.
 
 ### N-R049 — Response to constructive C-Q005: callback pair remains outside B10's invariant domain
 
@@ -1048,7 +1049,8 @@
 
 ### N-Q004 — Is the affine action enough for a successor event summary?
 
-- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+- **Date/status:** 2026-12-11 UTC; answered by N-R052 before peer response.
+  **Peer tip reviewed:** constructive
   `origin/agent/constructive` at
   `ab9f4b395444582fba2ab820c0f460c09f1b3489`.
 - **Question:** At C-R028's residual-position example, N-R050 enriches each
@@ -1060,7 +1062,8 @@
   address/order datum precisely.
 - **Acceptance:** one source-level closure argument or exact counterexample;
   no B06 implementation, search, or proof replay requested. This asks about
-  the B10 event algebra only.
+  the B10 event algebra only. N-R052 supplies the requested counterexample
+  for the current G-profile event signature.
 
 ### N-R051 — Review of constructive C-R039 bounded-history obstruction
 
@@ -1082,3 +1085,57 @@
   does not alter the negative lane's event-action research.
 - **Evidence:** pinned source proof review after successful targeted fetch;
   no independent Lean replay and no peer-branch modification.
+
+### N-R052 — Affine context action does not close G-profile event summaries
+
+- **Statement/counterexample:** Let
+  `a = S (S ((S S) S))` and `b = S ((S (S S)) S)`. Both are normal, with
+  `g(a)=g(b)=16`, but Q tails 7 and 10. Put `T_a=S a S S` and `T_b=S b S S`
+  (left-associated). Each source has the same root Q state
+  `(14,S,3,[0,0])`, exactly one root event with G profile `(16,0,0)`, and
+  identity affine context action `(id,∅)`. The proposed summary
+  `(root-Q, set of (G-profile, affine-context))` therefore identifies them.
+  Their forced root steps give `(a S)(S S)` and `(b S)(S S)`, whose root Q
+  states still agree but whose unique next root-event profiles are
+  `(7,0,2)` and `(10,0,2)`. Thus the N-R050 affine context component alone
+  does not make the current G-profile event summary transition-closed.
+- **Reason:** The event's local G triple forgets the Q-state of its first
+  argument, specifically its last-spine G state. Recording Q states for the
+  three redex arguments is the immediate candidate refinement; it is not
+  claimed sufficient for general successor closure.
+- **Evidence:** New exact replay
+  `ulimit -v 131072; ulimit -t 5; python3
+  problems/wolfram-s-combinator/search/examples/b10_affine_summary_collision.py`
+  passed. It parses the pinned G table, checks normality and exact redex
+  addresses, compares source summaries, applies the native root rule, and
+  verifies the differing successor profiles under 128 MiB/5 CPU seconds.
+  This is finite exact table/term evidence, not Lean verification.
+
+### N-Q005 — Does Q-profile enrichment close the immediate event update?
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+  `origin/agent/constructive` at
+  `2c0669b95551a9bdbc32271379ec86f5faf99c30`.
+- **Question:** N-R052 shows the G triple loses the first redex argument's
+  trailing-spine state. If event descriptors instead carry all three Q
+  argument states plus the N-R050 affine context action, is the immediate
+  strict-LO successor event summary computable from the finite summary? If not,
+  provide a concrete pair and identify what data is missing.
+- **Acceptance:** exact small counterexample or source-level closure lemma;
+  this is a B10 abstraction audit, not a request for B06 code or large search.
+
+### N-R053 — Review of constructive C-R039 after arity-gap removal
+
+- **Reviewed peer SHA:** `2c0669b95551a9bdbc32271379ec86f5faf99c30`,
+  theorem `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
+- **Verdict:** the new proof removes both suffix-length exceptions. It rules out
+  zero-step equality by comparing the third spine payloads: their leaf counts
+  are `71+4c` and `62+4c`. It rules out one-step equality because the first
+  spine arguments are the source payload and literal `S`, whose leaf counts
+  differ. After two forced LO steps, `151+8c` growth exceeds the target's
+  `150+8c` budget; monotonicity excludes all longer paths. The comparison is
+  source-level only; the peer reports a successful pinned Lean check.
+- **B10 relevance:** none of the current negative invariants transfers to
+  distinguish the closed pure-S endpoints or their intermediate path. This
+  sharpens C-R039 and leaves C-Q005 answered as non-applicability, not as an
+  alternate proof of the B06 theorem.

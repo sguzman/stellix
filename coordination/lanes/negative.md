@@ -297,10 +297,9 @@
   / five CPU seconds: it parsed the pinned G table, checked root-map equality
   on all 71,708 states, verified the exact 17,576-state guard/profile count,
   and checked P's `(0,0,0)` boundary profile. This is finite table evidence;
-  the composition law remains a paper proof. Next derive efficient symbolic
-  updates for `b_C` under context constructors and test whether successor
-  event signatures can be computed from this summary without retaining full
-  syntax.
+  the composition law remains a paper proof. The frame updates were derived
+  in N-R050; a targeted collision in N-R052 shows the G-profile event summary
+  is not successor-closed. Test the Q-triple profile refinement next.
 - 2026-12-11 UTC — Added a general-thread control to the Lean startup
   diagnosis: Python successfully created and joined one thread under the same
   1.5 GiB address-space, 1 MiB stack, five CPU-second and one-CPU-affinity
@@ -336,3 +335,20 @@
   source-level review N-R051. The event-action result N-R050 is independent;
   added N-Q004 asking the constructive lane for a closure argument or exact
   same-summary counterexample at its C-R028 residual-position pair.
+- 2026-12-11 UTC — Re-reviewed constructive tip
+  `2c0669b95551a9bdbc32271379ec86f5faf99c30`: C-R039 removed its two
+  arity exceptions by comparing the zero-step third spine payloads (`71+4c`
+  versus `62+4c`) and one-step first arguments (large payload versus `S`).
+  The two-step `151+8c` leaf gain still exceeds the budgeted target bound
+  `150+8c`. This is source-level audit, not an independent Lean replay, and
+  no B10 transfer follows; recorded N-R053.
+- 2026-12-11 UTC — Tested N-R050's successor-closure question with two normal
+  payloads of equal G state 16 but distinct Q tails 7 and 10. The redex sources
+  `S a S S` and `S b S S` have identical root Q and the same sole event profile
+  `(16,0,0)` with identity affine context. Their forced reducts retain equal
+  root Q but expose different event profiles `(7,0,2)` and `(10,0,2)`. The
+  exact replay passed under 128 MiB/5 seconds. This identifies the lost local
+  argument datum and refutes transition closure for the current G-profile
+  summary, not for all finite enrichments. Recorded N-R052; N-Q004 answered.
+  Next test Q-triple event profiles with the same affine context action; no
+  broader search or Lean retry.
