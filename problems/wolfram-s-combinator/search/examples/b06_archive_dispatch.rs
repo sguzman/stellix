@@ -6261,6 +6261,43 @@ fn archive_counter_stack_repeat_entry_scan_probe() {
         );
         let next_entry_callback = app(next_entry_seed, next_entry_payload);
         let next_entry_args = spine_arguments(&next_entry);
+        let source_args = spine_arguments(&state);
+        assert!(source_args.len() >= next_entry_args.len());
+        let suffix = source_args[next_entry_args.len()..]
+            .iter()
+            .map(|term| (*term).clone())
+            .collect::<Vec<_>>();
+        let mut fresh_entry_target = next_entry.clone();
+        fresh_entry_target = app(fresh_entry_target, next_entry_callback.clone());
+        for argument in &suffix {
+            fresh_entry_target = app(fresh_entry_target, argument.clone());
+        }
+        assert_eq!(
+            leaves(&fresh_entry_target),
+            leaves(&state) + 77 + 6 * counter,
+            "fresh callback target has the proved exact leaf gap",
+        );
+        let source_payload = archive_payload(
+            counter + 1,
+            2,
+            archive_tower_stack(&[3], app(tower(counter + 2), app(Expr::S, frame.clone()))),
+        );
+        let after_first = lo_step(&state).expect("increment endpoint remains reducible");
+        assert_ne!(
+            spine_arguments(&after_first).len(),
+            spine_arguments(&fresh_entry_target).len(),
+            "one-step state cannot equal fresh callback target by spine arity",
+        );
+        let after_second = lo_step(&after_first).expect("second forced LO step exists");
+        assert_eq!(
+            leaves(&after_second),
+            leaves(&state) + 2 * leaves(&source_payload) + 9,
+            "the first two forced steps have exact proved leaf gain",
+        );
+        assert!(
+            leaves(&after_second) > leaves(&fresh_entry_target),
+            "the source overshoots callback target after two forced steps",
+        );
         let mut active_core_hit = None;
         let mut fresh_history_hit = None;
         let mut scanned = 0usize;

@@ -27266,4 +27266,155 @@ theorem archiveCounterStack_positive_increment_no_fresh_entry_reentry
 
 #print axioms archiveCounterStack_positive_increment_no_fresh_entry_reentry
 
+/-- Replacing the fresh callback history cannot rescue this re-entry if its
+total leaf weight grows by at most `73 + 2*c`, except at the two explicitly
+excluded suffix-length arities. This is a size-budget obstruction, not a
+classification of arbitrary history rewrites. -/
+theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry
+    (counter : Nat) (sourceSuffix targetSuffix : List Tpl)
+    (hsourceArityGap : sourceSuffix.length ≠ targetSuffix.length + 1)
+    (hfirstArityGap : sourceSuffix.length ≠ targetSuffix.length + 2)
+    (hbudget : (targetSuffix.map tplLeaves).sum ≤
+      (sourceSuffix.map tplLeaves).sum + 73 + 2 * counter) :
+    ¬ LOSteps
+      (archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ sourceSuffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1)))
+        (archiveCounterStackInputHistory (.positive (counter + 1)) ++
+          targetSuffix)) := by
+  let payload := archivePayload (counter + 1) 2
+    (archiveTowerStack [3]
+      (archiveSeed (counter + 1) (archiveFrame 2)))
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let target := archiveCounterStackStateTerm
+    (archiveCounterStackInputState (.positive (counter + 1)))
+    (archiveCounterStackInputHistory (.positive (counter + 1)) ++
+      targetSuffix)
+  let targetSame := archiveCounterStackStateTerm
+    (archiveCounterStackInputState (.positive (counter + 1)))
+    (archiveCounterStackInputHistory (.positive (counter + 1)) ++
+      sourceSuffix)
+  let afterFirst := applyLOArguments
+    (archiveCounterStackPopAfterFirst payload) sourceSuffix
+  let afterSecond := applyLOArguments
+    (archiveCounterStackPopAfterSecond payload) sourceSuffix
+  have hfirstTwo := archiveActive_two_first_two_LOSteps payload sourceSuffix
+  have hfirst : LOStep source afterFirst := by
+    simpa [source, payload, afterFirst, archiveCounterStackStateTerm,
+      archiveCounterStackStateSeed, archiveActive, archivePayload,
+      archiveTowerStack, archiveSeed, archiveFrame, tower, B] using hfirstTwo.1
+  have hsecond : LOStep afterFirst afterSecond := by
+    simpa [afterFirst, afterSecond] using hfirstTwo.2
+  have hbase := archiveCounterStack_positive_increment_fresh_entry_leaf_gain
+    counter sourceSuffix
+  have hnew : tplLeaves target =
+        tplLeaves (archiveActive 2
+          (archivePayload (counter + 1) 2
+            (archiveSeed (counter + 2) (archiveFrame 2)))) +
+          tplLeaves (archiveInvokePositiveUpdateCallback (counter + 1) 1) +
+          (targetSuffix.map tplLeaves).sum := by
+    change tplLeaves (applyLOArguments
+      (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveSeed (counter + 2) (archiveFrame 2))))
+      (archiveInvokePositiveUpdateCallback (counter + 1) 1 ::
+        targetSuffix)) = _
+    rw [tplLeaves_applyLOArguments]
+    simp [List.map, List.sum_cons, Nat.add_assoc]
+  have hold : tplLeaves targetSame =
+        tplLeaves (archiveActive 2
+          (archivePayload (counter + 1) 2
+            (archiveSeed (counter + 2) (archiveFrame 2)))) +
+          tplLeaves (archiveInvokePositiveUpdateCallback (counter + 1) 1) +
+          (sourceSuffix.map tplLeaves).sum := by
+    change tplLeaves (applyLOArguments
+      (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveSeed (counter + 2) (archiveFrame 2))))
+      (archiveInvokePositiveUpdateCallback (counter + 1) 1 ::
+        sourceSuffix)) = _
+    rw [tplLeaves_applyLOArguments]
+    simp [List.map, List.sum_cons, Nat.add_assoc]
+  have hbaseRewrite := hbase
+  change tplLeaves targetSame =
+    tplLeaves source + (77 + 6 * counter) at hbaseRewrite
+  have htargetUpper : tplLeaves target ≤
+      tplLeaves source + 150 + 8 * counter := by
+    calc
+      tplLeaves target =
+          tplLeaves (archiveActive 2
+            (archivePayload (counter + 1) 2
+              (archiveSeed (counter + 2) (archiveFrame 2)))) +
+            tplLeaves (archiveInvokePositiveUpdateCallback (counter + 1) 1) +
+            (targetSuffix.map tplLeaves).sum := hnew
+      _ ≤ tplLeaves (archiveActive 2
+            (archivePayload (counter + 1) 2
+              (archiveSeed (counter + 2) (archiveFrame 2)))) +
+            tplLeaves (archiveInvokePositiveUpdateCallback (counter + 1) 1) +
+            (sourceSuffix.map tplLeaves).sum + (73 + 2 * counter) := by omega
+      _ = tplLeaves targetSame + (73 + 2 * counter) := by rw [hold]
+      _ = tplLeaves source + (77 + 6 * counter) +
+          (73 + 2 * counter) := by rw [hbaseRewrite]
+      _ = tplLeaves source + 150 + 8 * counter := by omega
+  have hpayload : tplLeaves payload = 71 + 4 * counter := by
+    simp [payload, archivePayload, archiveTowerStack, archiveSeed,
+      archiveFrame, tplLeaves, tower_tpl_leaves]
+    omega
+  have hafterSize : tplLeaves afterSecond =
+      tplLeaves source + 2 * tplLeaves payload + 9 := by
+    simpa [source, afterSecond, payload] using
+      archiveActive_two_first_two_leaf_gain payload sourceSuffix
+  have hover : tplLeaves target < tplLeaves afterSecond := by
+    have hnumeric : tplLeaves source + 150 + 8 * counter <
+        tplLeaves source + 2 * tplLeaves payload + 9 := by
+      rw [hpayload]
+      omega
+    exact Nat.lt_of_le_of_lt htargetUpper
+      (by rw [hafterSize]; exact hnumeric)
+  have hfirstArity : (spineArgs afterFirst).length =
+      sourceSuffix.length + 3 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [archiveCounterStackPopAfterFirst, spineArgs]
+  have htargetArity : (spineArgs target).length =
+      targetSuffix.length + 5 := by
+    change (spineArgs (applyLOArguments
+      (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveSeed (counter + 2) (archiveFrame 2))))
+      (archiveInvokePositiveUpdateCallback (counter + 1) 1 ::
+        targetSuffix))).length = targetSuffix.length + 5
+    rw [terminalSpineArgs_applyLOArguments]
+    have hcore : (spineArgs (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveSeed (counter + 2) (archiveFrame 2))))).length = 4 := by
+      simp [archiveActive, spineArgs, tower_spineArgs_length]
+    simp only [hcore, List.length_append, List.length_cons]
+    omega
+  have hfirstNeTarget : afterFirst ≠ target := by
+    intro heq
+    have hlen := congrArg (fun term => (spineArgs term).length) heq
+    rw [hfirstArity, htargetArity] at hlen
+    exact hfirstArityGap (by omega)
+  have hsourceArity : (spineArgs source).length = sourceSuffix.length + 4 := by
+    rw [terminalSpineArgs_applyLOArguments]
+    have hcore : (spineArgs (archiveActive 2 payload)).length = 4 := by
+      simp [archiveActive, spineArgs, tower_spineArgs_length]
+    simp only [hcore, List.length_append]
+    omega
+  have hsourceNeTarget : source ≠ target := by
+    intro heq
+    have hlen := congrArg (fun term => (spineArgs term).length) heq
+    rw [hsourceArity, htargetArity] at hlen
+    exact hsourceArityGap (by omega)
+  intro hpath
+  rcases loSteps_inv_first hfirst hpath with heq | hrest
+  · exact hsourceNeTarget heq.symm
+  · rcases loSteps_inv_first hsecond hrest with heq | hrest₂
+    · exact hfirstNeTarget heq.symm
+    · have hmonotone := tplLeaves_le_of_LOSteps hrest₂
+      exact (Nat.not_le_of_gt hover) hmonotone
+
+#print axioms archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry
+
 end Lemora.PureS.B06ArchiveDispatch

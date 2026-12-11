@@ -727,3 +727,29 @@ The constructive lane owns this file. Peer replies belong in
 - **Acceptance:** Either provide that map and a preserved invariant, or name
   the first missing hypothesis/counterexample showing why current B09/B10
   results do not apply. No new search or proof replay is requested.
+
+### C-R039 — Bounded re-encoded histories cannot bridge the increment
+
+- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`,
+  `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
+- **Statement:** For every counter and arbitrary source/target suffix lists,
+  if the target suffix has at most `73 + 2*counter` more total S leaves, and
+  the source and target suffix lengths avoid the two exact spine-arity
+  coincidences (`sourceSuffix.length` is neither `targetSuffix.length+1` nor
+  `targetSuffix.length+2`), there is no strict-LO path from the completed
+  increment state with `sourceSuffix` to the next positive selector input
+  with its prescribed callback prepended to `targetSuffix`.
+- **Proof/evidence:** The target with unchanged suffix is `77 + 6*counter`
+  leaves above the source. The budget bounds the re-encoded target by
+  `150 + 8*counter` above it, while the first two forced LO steps add
+  `151 + 8*counter`. The length hypotheses exclude exactly the zero-step and
+  one-step spine-arity coincidences. LO uniqueness and monotone leaf count
+  exclude every longer path. Fresh pinned B06 check passed; audit
+  `[propext, Classical.choice, Quot.sound]`, no forbidden axioms. Negative
+  peer tip `0ce70aa196213686273917a4cc71e990b63f3c4f` was refreshed and remains
+  unchanged; no current B09/B10 result is claimed to transfer.
+- **Limit/relevance:** This screens arbitrary contents and lengths within the
+  stated leaf budget except those two arity coincidences. Larger history
+  growth, either resonant suffix length, another active index, or another
+  state grammar remain open. It identifies a quantitative cost and exact
+  arity conditions for any proposed B06 return.

@@ -3180,3 +3180,70 @@ caps, passed 12 cases with new assertions for the exact two-step gain and
 overshoot. This is a same-history, same-active-index obstruction only. It
 does not cover a target carrying additional callback history or another
 state encoding, so a programmable B06 update remains open.
+
+## Callback-prefixed positive-entry target — 2026-12-11
+
+The previous leaf-count obstruction did not cover the next selector's fresh
+callback record: that entry target is `77 + 6*counter` leaves larger than the
+completed positive increment. The source's first two strict-LO contractions
+now close this exact case. `archiveCounterStack_positive_increment_no_fresh_entry_reentry`
+proves for every `counter` and every caller suffix that the completed
+increment cannot reach the next positive input state with its prescribed
+callback prepended. The forced first successor has a different left-spine
+arity from the target. By the second forced step, the source has gained
+`2*|payload|+9 = 151 + 8*counter` leaves, strictly more than the target's
+`77 + 6*counter` gap. Strict-LO successor uniqueness fixes both steps and
+leaf count cannot decrease afterward.
+
+Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The
+obstruction audits to `[propext, Classical.choice, Quot.sound]`; generic LO
+uniqueness and path decomposition helpers have no axioms. No forbidden axioms
+or compile errors were reported.
+
+The existing Rust `--archive-counter-stack-repeat-entry-scan-only` probe was
+extended without changing its two selectors, 600-step horizon, or
+250,000-leaf guard. For both selectors 2 and 3, exact assertions verified the
+callback target's `77 + 6*counter` size gap, the first successor's arity
+mismatch, and the exact two-step leaf gain and overshoot. The bounded scans
+still found no active-core or callback target within 600 steps; no leaf cap
+was hit, markers were retained, and final sizes were 65,558 and 65,621
+leaves. Command:
+
+```text
+nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-repeat-entry-scan-only
+```
+
+The all-counter/all-suffix path obstruction comes from Lean; the Rust run is
+finite corroboration. This excludes the exact callback-prefixed re-entry
+grammar only. Other callback records, active indexes, intermediate encodings,
+or a genuinely programmable state remain open.
+
+## Budget for re-encoded histories — 2026-12-11
+
+The exact callback obstruction extends to arbitrary history contents and
+lengths under a size budget plus two explicit nonresonance conditions.
+`archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`
+states that for every counter, source suffix and target suffix, no strict-LO
+path reaches the next positive selector state with its callback prepended
+when the target suffix adds at most `73 + 2*counter` leaves, provided the
+source and target suffix lengths differ by neither one nor two in the
+direction that would align the zero-step or first-step left-spine arities.
+The suffix entries need not be closed or have any prescribed shape.
+
+With the original suffix retained, the callback-prefixed target is
+`77 + 6*counter` leaves above the completed increment. The budget therefore
+places any candidate target at most `150 + 8*counter` leaves above the source.
+The first two forced source contractions add exactly `151 + 8*counter`.
+The two length conditions rule out zero- and one-step hits by spine arity.
+Deterministic LO path decomposition and leaf monotonicity rule out every
+longer path.
+
+Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The
+theorem audits to `[propext, Classical.choice, Quot.sound]`; no forbidden
+axioms or compile errors were reported. This is a general parameterized proof,
+not a finite scan. It leaves history growth above the budget, the two
+arity-resonant suffix lengths, alternate active indexes, and alternate state
+grammars open. No separate Rust test was needed for this strengthened
+size-budget theorem; the existing repeat-entry Rust probe separately
+corroborates the exact callback case for selectors 2 and 3 under its unchanged
+bounds.

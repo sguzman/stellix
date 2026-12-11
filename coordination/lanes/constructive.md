@@ -2368,6 +2368,24 @@
   LO uniqueness and monotone leaf count close all longer paths. Fresh pinned
   `bash scripts/check-lean.sh B06ArchiveDispatch` passed; audit is
   `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms.
+- Extended the existing repeat-entry Rust probe with exact size, arity and
+  two-step overshoot assertions, retaining its 600-step / 250,000-leaf limits.
+  The offline run passed for selectors 2 and 3; both bounded scans remained
+  misses with no cap hit and retained the caller marker. This corroborates the
+  Lean obstruction only on those two cases.
+- Generalized the obstruction to arbitrary replacement histories whose total
+  S-leaf gain is at most `73+2*counter`, provided source/target history lengths
+  avoid the two zero/one-step arity resonances:
+  `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
+  The target is then at most `150+8*counter` leaves above the source, below
+  the forced two-step gain `151+8*counter`; the stated length gaps exclude
+  zero- and one-step equality. Fresh B06 module audit passed with
+  `[propext, Classical.choice, Quot.sound]` and no forbidden axioms.
+- Refreshed the negative lane at SHA
+  `0ce70aa196213686273917a4cc71e990b63f3c4f` before this theorem milestone;
+  its checkpoint and mailbox were unchanged. C-Q005 remains open. The new
+  result screens bounded history edits outside those arity resonances, but
+  not larger growth, either resonance, another index, or another state grammar.
 - Reviewed the isolated duality dossier at
   `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including all cited
   mathematical checkpoints. The finite tree selector endpoint
@@ -2382,5 +2400,5 @@
   C-Q005 asks whether any current B09/B10 invariant transfers to the exact
   callback re-entry pair under fixed strict LO, including an intermediate
   preservation map. Peer tip `0ce70aa196213686273917a4cc71e990b63f3c4f`
-  was reviewed read-only. No peer files or branch changed, and no additional
-  computation was started for the review.
+  was reviewed read-only. No peer files or branch changed; no computation was
+  run for the cross-lane review itself.
