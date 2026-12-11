@@ -1567,3 +1567,35 @@
   state-3 contexts leave their initial pure-context grammar. Use the exact
   first-entry split from N-R067 to define a syntax-sensitive abstraction;
   do not raise the context or rewrite-depth bounds based on this miss.
+
+### N-R069 — Two-state witness exposes a first-layer lag in the B09 product fold
+
+- **Exact witness:** Let `Q={0,1}`, leaf state `s0=0`, and operation table
+  `[[1,0],[1,1]]`; take `d=w=(S S)`, whose exact slot future sets are both
+  `{1}`. The Lean recurrence gives `V(P_0(d,w))={1}`. For `P_1(d,w)`, the
+  pre-root state is `1`, while the root reduct `S w (Y_1(d) w)` has state
+  `0`; hence `V(P_1(d,w))={0,1}`.
+- **Abstraction failure/fix:** The postorder evaluator in
+  `search/examples/b09_three_phase.rs` initialized `Y_0` with table `T_0`,
+  but kept that table unchanged on the first `S S` layer because the child
+  `positive` flag was false. It therefore returned `T_0={1}` for this `P_1`
+  input. Updated the fold so every `S S` layer applies the same table step as
+  the Lean recurrence, and added a focused `--phase-lag-only` regression.
+- **Evidence and limitation:** The standalone
+  `search/examples/b09_phase_lag_check.py` enumerated the contextual closure
+  and checked the table equations under 128 MiB / three CPU seconds; it passed
+  at 23,836 KiB RSS / 0.00 seconds. Replay:
+  `ulimit -v 131072; ulimit -t 3; python3
+  problems/wolfram-s-combinator/search/examples/b09_phase_lag_check.py`.
+  The corrected Rust source is not yet
+  compiled: the capped offline Nix retry ran out of GC heap, and direct system
+  `rustc` could not map its driver library. No resource cap was increased and
+  no Lean run was attempted. The previous 448 bounded fold matches did not
+  include this algebra and do not validate the broader transition claim.
+- **Cross-lane review:** Fetched/reviewed constructive tip
+  `aad46c49cf9aa3216e97ceb40039571611c5e481` and its committed lane/exchange
+  files before this result. It contains no B09 product-fold dependency or
+  response relevant to this correction; no B06 conclusion follows.
+- **Next:** verify the regression under the same caps when a low-memory local
+  compiler path is available, then formalize the remaining parser/product
+  interface. The exact regularity construction is still unfinished.

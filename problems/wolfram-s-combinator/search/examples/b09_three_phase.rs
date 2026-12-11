@@ -220,11 +220,10 @@ fn bottom_up_state_inner(a: &Automaton, t: &Term, base_table: &[Vec<bool>]) -> B
             } else if l.is_ss {
                 r.chain_y.as_ref().map(|inner| {
                     let ss = a.delta[a.leaf][a.leaf];
-                    let table = if inner.positive {
-                        update_chain_table(a, &inner.table, &inner.y_map)
-                    } else {
-                        base_table.to_vec()
-                    };
+                    // Each `SS` layer advances the table recurrence once,
+                    // including the first layer above `Y_0`. The base table
+                    // belongs to `P_0`; `Y_1` must carry the `P_1` table.
+                    let table = update_chain_table(a, &inner.table, &inner.y_map);
                     let y_map = inner.y_map.iter().map(|q| a.delta[ss][*q]).collect::<Vec<_>>();
                     ChainYState { d_states: inner.d_states.clone(), y_map, table, positive: true }
                 })
@@ -518,6 +517,26 @@ fn algebra(n: usize, seed: usize) -> Automaton {
 }
 
 fn main() {
+    // Regression for the first chain layer. The two-state algebra has
+    // s=0 and rows (1,0),(1,1). With d=w=SS, V(d)=V(w)={1}; the exact P_1
+    // summary is {0,1}, while the old bottom-up fold incorrectly reused P_0's
+    // table and returned {1}.
+    let phase_lag = Automaton {
+        leaf: 0,
+        delta: vec![vec![1, 0], vec![1, 1]],
+        accept: vec![false, false],
+    };
+    let ss = app(Term::S, Term::S);
+    let p1 = chain(1, ss.clone(), ss.clone());
+    let p1_exact = exact_chain_formula(&phase_lag, 1, &ss, &ss);
+    assert_eq!(p1_exact, vec![true, true]);
+    assert_eq!(concrete_future(&phase_lag, &p1, 16), p1_exact);
+    assert_eq!(bottom_up_state(&phase_lag, &p1).extended, Some(p1_exact));
+    if std::env::args().any(|arg| arg == "--phase-lag-only") {
+        println!("first-chain-layer regression passed: exact and bottom-up states are {{0,1}}");
+        return;
+    }
+
     let mut components = vec![Term::S];
     for n in 0..=5 {
         let t = tower(n);

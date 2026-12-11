@@ -635,3 +635,24 @@
   `aad46c49cf9aa3216e97ceb40039571611c5e481`; its exact three-step
   obstruction is already reviewed in N-R065. Continue the bounded-scope
   syntax-sensitive B10 argument without expanding its frontier.
+
+## 2026-12-11 — Correct B09 product-fold phase index
+
+- Resumed the unfinished B09 automaton-product obligation rather than count
+  the earlier bounded fold checks as general verification. Derived a
+  two-state counterexample to the postorder evaluator: for leaf `0`, table
+  `[[1,0],[1,1]]`, and slots `d=w=SS`, the exact `P_1` future set is `{0,1}`
+  while the old fold returned `{1}` because it kept the `P_0` table on the
+  first `S S` layer.
+- Changed the B09 Rust fold to advance its finite table at every `S S` layer
+  and added the `--phase-lag-only` focused regression. The standalone
+  `search/examples/b09_phase_lag_check.py` enumerates the exact contextual
+  closure and table equations; it passed at 23,836 KiB RSS / 0.00 seconds
+  under 128 MiB / three CPU seconds. The Rust patch is uncompiled: capped Nix
+  could not allocate its local GC heap, and direct `rustc` could not map its
+  driver library under the same 128 MiB cap. No limit was raised.
+- Documented N-R069 in the owned exchange and B09 dossier. The remaining
+  N-B09 task is to verify the corrected fold and complete the product with
+  the inherited D grammar as a formal bottom-up automaton; only then move to
+  the next campaign direction. Keep the existing 128 MiB / five-second
+  research envelope.

@@ -241,6 +241,54 @@ with the recursive summary and concrete closures. This validates the finite
 table recurrence on those inputs; the table is still a recurrence replay, not a
 standalone bottom-up parser for arbitrary input trees.
 
+### First-layer phase lag found in the postorder fold (N-R069)
+
+The postorder fold's `ChainYState` stores the summary table associated with
+its encoded `Y_n(d)`. The table at `Y_0(d)` is `T_0`, the exact `P_0` table.
+Every application of the fixed `S S` prefix advances the index, so the state
+for `Y_(n+1)(d)` must carry `T_(n+1)`, computed by one `b09ChainTableStep`
+from the preceding table and `YState_n`. The earlier Rust branch reused `T_0`
+on the first prefix because its `positive` flag was false, making a concrete
+`P_1` fold return the `P_0` summary.
+
+Exact two-state witness: use leaf state `0`, operation table
+`[[1,0],[1,1]]`, and `d=w=(S S)`. Both slots are normal and have future set
+`{1}`. The Lean recurrence gives `V(P_0)={1}`; `P_1` has the pre-root state
+`1` and its root reduct has state `0`; its remaining inner `P_0` contraction
+stays at state `0`. Thus `V(P_1)={0,1}`. The old fold returned `{1}`. The
+standalone checker `search/examples/b09_phase_lag_check.py` enumerates this
+exact contextual closure and computes the finite table rows. Under 128 MiB /
+three CPU seconds it reproduced `Y_0={0}`, `Y_1={1}`, `T_0={1}`,
+`T_1={0,1}` at 23,836 KiB RSS / 0.00 seconds. The Rust source is corrected
+to advance the table on every `S S` layer and includes a `--phase-lag-only`
+regression mode. Replay the standalone calculation with:
+
+```sh
+ulimit -v 131072; ulimit -t 3
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b09_phase_lag_check.py
+```
+
+The focused Rust regression command, when the local compiler starts within
+the unchanged cap, is:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+nix develop --offline .#search -c cargo run --offline --release --locked \
+  --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+  --example b09_three_phase -- --phase-lag-only
+```
+
+The corrected Rust source has not yet been compiled or run. The offline Nix
+replay could not initialize under the existing 128 MiB virtual-memory cap;
+the sandbox first denied its local daemon socket, and the approved retry
+failed when the capped Nix GC could not expand its heap. A direct system
+`rustc` retry under the same cap failed mapping its driver shared library.
+No limit was raised. The earlier 448 fold comparisons remain evidence only
+for their tested inputs and did not cover this algebra. Re-run the focused
+regression under the same cap when a low-memory local toolchain path is
+available; do not treat the correction as compiled evidence yet.
+
 A postorder product-state evaluator now tracks inherited D summaries,
 underapplied `S w` prefixes, chain-spine annotations `(V(d),YState_n,T_n)`, and
 the extended future-state subset. Its local transitions update the Y map and
