@@ -27603,4 +27603,133 @@ theorem archiveCounterStackBitDispatcher_zero_then_state_step
 
 #print axioms archiveCounterStackBitDispatcher_zero_then_state_step
 
+/-- Continuation form of the checkpoint-05 shared bit dispatcher on its one
+input. This branch emits three residual records before the caller suffix. -/
+theorem archiveCounterStackBitDispatcher_one_lo_exact
+    (x y : Tpl) (suffix : List Tpl) :
+    LOStepsExact 9
+      (applyLOArguments
+        (app (app (app (app s s) (app s B)) B) x) (y :: suffix))
+      (applyLOArguments y
+        ([app (app x (app B x)) y,
+          app (app x y) (app (app x (app B x)) y),
+          app (app x (app (app (app s B) B) x)) y] ++ suffix)) := by
+  let c := app s B
+  let d := app c B
+  let bx := app B x
+  let dx := app d x
+  let w := app (app x dx) y
+  let v := app (app x bx) y
+  let p0 := app (app (app (app s s) c) B) x
+  let p1 := app (app (app s B) d) x
+  let p2 := app (app (app B x) dx) y
+  let p3 := app (app (app s dx) (app x dx)) y
+  let p4 := app (app dx y) w
+  let p5 := app (app (app B x) bx) y
+  let p6 := app (app (app s bx) (app x bx)) y
+  let p7 := app (app (app B x) y) v
+  let p8 := app (app (app s y) (app x y)) v
+  let p9 := app (app y v) (app (app x y) v)
+  have h1 : LOStep (app (app (app s s) c) B)
+      (app (app s B) d) := by
+    exact LOStep.root s c B
+  have h1Args : 3 ≤ (spineArgs (app (app (app s s) c) B)).length := by
+    simp [spineArgs]
+  have h1' := loStep_lift_over_argument_suffix h1 h1Args (x :: y :: suffix)
+  have h2 : LOStep (app (app (app s B) d) x)
+      (app (app B x) (app d x)) := by
+    exact LOStep.root B d x
+  have h2Args : 3 ≤ (spineArgs (app (app (app s B) d) x)).length := by
+    simp [spineArgs]
+  have h2' := loStep_lift_over_argument_suffix h2 h2Args (y :: suffix)
+  have h3 : LOStep (app (app B x) (app d x))
+      (app (app s (app d x)) (app x (app d x))) := by
+    exact LOStep.root s x (app d x)
+  have h3Args : 3 ≤ (spineArgs (app (app B x) (app d x))).length := by
+    simp [spineArgs, B]
+  have h3' := loStep_lift_over_argument_suffix h3 h3Args (y :: suffix)
+  have h4 : LOStep (app (app (app s (app d x)) (app x (app d x))) y)
+      (app (app (app d x) y) (app (app x (app d x)) y)) := by
+    exact LOStep.root (app d x) (app x (app d x)) y
+  have h4Args : 3 ≤
+      (spineArgs (app (app (app s (app d x)) (app x (app d x))) y)).length := by
+    simp [spineArgs]
+  have h4' := loStep_lift_over_argument_suffix h4 h4Args suffix
+  have h5 : LOStep (app (app (app s B) B) x)
+      (app (app B x) (app B x)) := by
+    exact LOStep.root B B x
+  have h5Args : 3 ≤ (spineArgs (app (app (app s B) B) x)).length := by
+    simp [spineArgs]
+  have h5' := loStep_lift_over_argument_suffix h5 h5Args (y :: w :: suffix)
+  have h6 : LOStep (app (app B x) (app B x))
+      (app (app s (app B x)) (app x (app B x))) := by
+    exact LOStep.root s x (app B x)
+  have h6Args : 3 ≤ (spineArgs (app (app B x) (app B x))).length := by
+    simp [spineArgs, B]
+  have h6' := loStep_lift_over_argument_suffix h6 h6Args (y :: w :: suffix)
+  have h7 : LOStep (app (app (app s (app B x)) (app x (app B x))) y)
+      (app (app (app B x) y) (app (app x (app B x)) y)) := by
+    exact LOStep.root (app B x) (app x (app B x)) y
+  have h7Args : 3 ≤
+      (spineArgs (app (app (app s (app B x)) (app x (app B x))) y)).length := by
+    simp [spineArgs]
+  have h7' := loStep_lift_over_argument_suffix h7 h7Args (w :: suffix)
+  have h8 : LOStep (app (app B x) y)
+      (app (app s y) (app x y)) := by
+    exact LOStep.root s x y
+  have h8Args : 3 ≤ (spineArgs (app (app B x) y)).length := by
+    simp [spineArgs, B]
+  have h8' := loStep_lift_over_argument_suffix h8 h8Args (v :: w :: suffix)
+  have h9 : LOStep (app (app (app s y) (app x y)) v)
+      (app (app y v) (app (app x y) v)) := by
+    exact LOStep.root y (app x y) v
+  have h9Args : 3 ≤ (spineArgs (app (app (app s y) (app x y)) v)).length := by
+    simp [spineArgs]
+  have h9' := loStep_lift_over_argument_suffix h9 h9Args (w :: suffix)
+  have hpath := LOStepsExact.next h1'
+    (LOStepsExact.next h2'
+      (LOStepsExact.next h3'
+        (LOStepsExact.next h4'
+          (LOStepsExact.next h5'
+            (LOStepsExact.next h6'
+              (LOStepsExact.next h7'
+                (LOStepsExact.next h8'
+                  (LOStepsExact.next h9' (LOStepsExact.refl _)))))))))
+  simpa [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, c, d, bx, dx, w, v,
+    applyLOArguments, List.cons_append, List.append_assoc] using hpath
+
+#print axioms archiveCounterStackBitDispatcher_one_lo_exact
+
+/-- The supplied one bit selects the right B06 continuation; after its exact
+nine-step dispatch, the ordinary B06 transition consumes the generated
+three-entry residual list and preserves the caller suffix. -/
+theorem archiveCounterStackBitDispatcher_one_then_state_step
+    (state : ArchiveCounterStackState)
+    (hpositive : ∀ level, level ∈ state.levels → 0 < level)
+    (other : Tpl) (suffix : List Tpl) :
+    LOStepsExact (9 + archiveCounterStackStateStepCost state)
+      (applyLOArguments
+        (app (app (app (app s s) (app s B)) B) other)
+          (archiveCounterStackStateTerm state [] :: suffix))
+      (archiveCounterStackStateTerm
+        (archiveCounterStackStateNext state)
+        (archiveCounterStackStateHistory state ++
+          [app (app other (app B other)) (archiveCounterStackStateTerm state []),
+            app (app other (archiveCounterStackStateTerm state []))
+              (app (app other (app B other)) (archiveCounterStackStateTerm state [])),
+            app (app other (app (app (app s B) B) other))
+              (archiveCounterStackStateTerm state [])] ++ suffix)) := by
+  let selected := archiveCounterStackStateTerm state []
+  have hdispatch := archiveCounterStackBitDispatcher_one_lo_exact
+    other selected suffix
+  have hstep := archiveCounterStackState_step_lo_exact state hpositive
+    ([app (app other (app B other)) selected,
+      app (app other selected) (app (app other (app B other)) selected),
+      app (app other (app (app (app s B) B) other)) selected] ++ suffix)
+  have hcombined := loStepsExact_trans hdispatch hstep
+  simpa [selected, applyLOArguments, List.cons_append,
+    List.append_assoc] using hcombined
+
+#print axioms archiveCounterStackBitDispatcher_one_then_state_step
+
 end Lemora.PureS.B06ArchiveDispatch

@@ -2417,3 +2417,9 @@
 - Added and ran the focused offline Rust mode `--archive-counter-stack-bit-dispatcher-zero-only`. For a concrete phase-A count-one state, the exact 3-step dispatch and 6-step B06 transition matched the expected active term/history; all dispatcher addresses matched the forced left-spine positions and the caller marker remained once. No search horizon or resource limit was expanded.
 - Refreshed negative tip `7be0be51e625d31fd21dd6a905accd556f04213c`; reviewed N-R052/N-Q005. N-R052 exactly refutes the old event summary, while N-Q005 remains about a stronger B10 abstraction. The B06 adapter has no map into that abstraction and is not evidence for its closure. Recorded C-R041.
 - Still open: the 9-step supplied-one branch's adapter, generation of a bit from B06 state, and a loop/re-entry that chooses a fresh transition. The result advances the one-shot interface but does not close controllable state update.
+
+## Shared bit-dispatcher one branch — 2026-12-11
+
+- Formalized the complementary supplied-one path for arbitrary continuations and suffix: nine forced strict-LO steps yield the selected right continuation with its three branch records. Composed this exact path with `archiveCounterStackState_step_lo_exact`; the branch-specific history and caller suffix remain in order. Both new declarations audit to `[propext, Quot.sound]`.
+- The pinned offline Rust mode `--archive-counter-stack-bit-dispatcher-one-only` passed on a concrete phase-A count-one state: all nine dispatcher redex addresses matched, six B06 steps reached the exact expected term/history, and the caller marker remained once. No bounds were expanded.
+- With C-R041, both input-bit branches now have finite direct adapters into the B06 state transition. This improves the supplied-bit interface but still does not derive the bit from state, update the choice, re-enter the dispatcher, or implement a loop. C-R042 records the theorem; N-R052/N-Q005 remain B10-specific and do not transfer.
