@@ -27267,13 +27267,11 @@ theorem archiveCounterStack_positive_increment_no_fresh_entry_reentry
 #print axioms archiveCounterStack_positive_increment_no_fresh_entry_reentry
 
 /-- Replacing the fresh callback history cannot rescue this re-entry if its
-total leaf weight grows by at most `73 + 2*c`, except at the two explicitly
-excluded suffix-length arities. This is a size-budget obstruction, not a
-classification of arbitrary history rewrites. -/
+total leaf weight grows by at most `73 + 2*c`. This holds for arbitrary
+suffix contents and lengths: positional payload comparisons rule out zero
+and one step, and the size budget rules out longer paths. -/
 theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry
     (counter : Nat) (sourceSuffix targetSuffix : List Tpl)
-    (hsourceArityGap : sourceSuffix.length ≠ targetSuffix.length + 1)
-    (hfirstArityGap : sourceSuffix.length ≠ targetSuffix.length + 2)
     (hbudget : (targetSuffix.map tplLeaves).sum ≤
       (sourceSuffix.map tplLeaves).sum + 73 + 2 * counter) :
     ¬ LOSteps
@@ -27291,6 +27289,8 @@ theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reen
     (archiveCounterStackInputState (.positive (counter + 1)))
     (archiveCounterStackInputHistory (.positive (counter + 1)) ++
       targetSuffix)
+  let targetPayload := archivePayload (counter + 1) 2
+    (archiveSeed (counter + 2) (archiveFrame 2))
   let targetSame := archiveCounterStackStateTerm
     (archiveCounterStackInputState (.positive (counter + 1)))
     (archiveCounterStackInputHistory (.positive (counter + 1)) ++
@@ -27308,6 +27308,34 @@ theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reen
     simpa [afterFirst, afterSecond] using hfirstTwo.2
   have hbase := archiveCounterStack_positive_increment_fresh_entry_leaf_gain
     counter sourceSuffix
+  have hpayload : tplLeaves payload = 71 + 4 * counter := by
+    simp [payload, archivePayload, archiveTowerStack, archiveSeed,
+      archiveFrame, tplLeaves, tower_tpl_leaves]
+    omega
+  have htargetPayload : tplLeaves targetPayload = 62 + 4 * counter := by
+    simp [targetPayload, archivePayload, archiveSeed, archiveFrame,
+      tplLeaves, tower_tpl_leaves]
+    omega
+  have hsourceArgs : spineArgs source =
+      [s, tower 1, payload, app (tower 3) payload] ++ sourceSuffix := by
+    change spineArgs (applyLOArguments (archiveActive 2 payload) sourceSuffix) = _
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [archiveActive, spineArgs, tower, B, List.append_assoc]
+  have hfirstArgs : spineArgs afterFirst =
+      [payload, app (tower 1) payload, app (tower 3) payload] ++
+        sourceSuffix := by
+    change spineArgs (applyLOArguments
+      (archiveCounterStackPopAfterFirst payload) sourceSuffix) = _
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [archiveCounterStackPopAfterFirst, spineArgs, List.append_assoc]
+  have htargetArgs : spineArgs target =
+      [s, tower 1, targetPayload, app (tower 3) targetPayload,
+        archiveInvokePositiveUpdateCallback (counter + 1) 1] ++
+        targetSuffix := by
+    change spineArgs (applyLOArguments (archiveActive 2 targetPayload)
+      (archiveInvokePositiveUpdateCallback (counter + 1) 1 :: targetSuffix)) = _
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [archiveActive, spineArgs, tower, B, List.append_assoc]
   have hnew : tplLeaves target =
         tplLeaves (archiveActive 2
           (archivePayload (counter + 1) 2
@@ -27357,10 +27385,6 @@ theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reen
       _ = tplLeaves source + (77 + 6 * counter) +
           (73 + 2 * counter) := by rw [hbaseRewrite]
       _ = tplLeaves source + 150 + 8 * counter := by omega
-  have hpayload : tplLeaves payload = 71 + 4 * counter := by
-    simp [payload, archivePayload, archiveTowerStack, archiveSeed,
-      archiveFrame, tplLeaves, tower_tpl_leaves]
-    omega
   have hafterSize : tplLeaves afterSecond =
       tplLeaves source + 2 * tplLeaves payload + 9 := by
     simpa [source, afterSecond, payload] using
@@ -27372,41 +27396,26 @@ theorem archiveCounterStack_positive_increment_no_bounded_reencoded_history_reen
       omega
     exact Nat.lt_of_le_of_lt htargetUpper
       (by rw [hafterSize]; exact hnumeric)
-  have hfirstArity : (spineArgs afterFirst).length =
-      sourceSuffix.length + 3 := by
-    rw [terminalSpineArgs_applyLOArguments]
-    simp [archiveCounterStackPopAfterFirst, spineArgs]
-  have htargetArity : (spineArgs target).length =
-      targetSuffix.length + 5 := by
-    change (spineArgs (applyLOArguments
-      (archiveActive 2
-        (archivePayload (counter + 1) 2
-          (archiveSeed (counter + 2) (archiveFrame 2))))
-      (archiveInvokePositiveUpdateCallback (counter + 1) 1 ::
-        targetSuffix))).length = targetSuffix.length + 5
-    rw [terminalSpineArgs_applyLOArguments]
-    have hcore : (spineArgs (archiveActive 2
-        (archivePayload (counter + 1) 2
-          (archiveSeed (counter + 2) (archiveFrame 2))))).length = 4 := by
-      simp [archiveActive, spineArgs, tower_spineArgs_length]
-    simp only [hcore, List.length_append, List.length_cons]
-    omega
   have hfirstNeTarget : afterFirst ≠ target := by
     intro heq
-    have hlen := congrArg (fun term => (spineArgs term).length) heq
-    rw [hfirstArity, htargetArity] at hlen
-    exact hfirstArityGap (by omega)
-  have hsourceArity : (spineArgs source).length = sourceSuffix.length + 4 := by
-    rw [terminalSpineArgs_applyLOArguments]
-    have hcore : (spineArgs (archiveActive 2 payload)).length = 4 := by
-      simp [archiveActive, spineArgs, tower_spineArgs_length]
-    simp only [hcore, List.length_append]
+    have hargs := congrArg spineArgs heq
+    rw [hfirstArgs, htargetArgs] at hargs
+    have hhead := congrArg (fun args : List Tpl => args.head?) hargs
+    have hpayloadEq : payload = s := by simpa using hhead
+    have hleaves := congrArg tplLeaves hpayloadEq
+    rw [hpayload] at hleaves
+    change 71 + 4 * counter = 1 at hleaves
     omega
   have hsourceNeTarget : source ≠ target := by
     intro heq
-    have hlen := congrArg (fun term => (spineArgs term).length) heq
-    rw [hsourceArity, htargetArity] at hlen
-    exact hsourceArityGap (by omega)
+    have hargs := congrArg spineArgs heq
+    rw [hsourceArgs, htargetArgs] at hargs
+    have hthird := congrArg
+      (fun args : List Tpl => (args.drop 2).head?) hargs
+    have hpayloadEq : payload = targetPayload := by simpa using hthird
+    have hleaves := congrArg tplLeaves hpayloadEq
+    rw [hpayload, htargetPayload] at hleaves
+    omega
   intro hpath
   rcases loSteps_inv_first hfirst hpath with heq | hrest
   · exact hsourceNeTarget heq.symm

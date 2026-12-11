@@ -3221,29 +3221,29 @@ or a genuinely programmable state remain open.
 ## Budget for re-encoded histories — 2026-12-11
 
 The exact callback obstruction extends to arbitrary history contents and
-lengths under a size budget plus two explicit nonresonance conditions.
+lengths under a size budget.
 `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`
 states that for every counter, source suffix and target suffix, no strict-LO
 path reaches the next positive selector state with its callback prepended
-when the target suffix adds at most `73 + 2*counter` leaves, provided the
-source and target suffix lengths differ by neither one nor two in the
-direction that would align the zero-step or first-step left-spine arities.
-The suffix entries need not be closed or have any prescribed shape.
+when the target suffix adds at most `73 + 2*counter` leaves. There is no
+restriction on suffix length, contents, or whether entries contain variables.
 
 With the original suffix retained, the callback-prefixed target is
 `77 + 6*counter` leaves above the completed increment. The budget therefore
 places any candidate target at most `150 + 8*counter` leaves above the source.
 The first two forced source contractions add exactly `151 + 8*counter`.
-The two length conditions rule out zero- and one-step hits by spine arity.
-Deterministic LO path decomposition and leaf monotonicity rule out every
-longer path.
+For zero steps, the third source and target spine arguments have respectively
+`71 + 4*counter` and `62 + 4*counter` leaves. After one step, the first
+source spine argument is the full source payload while the target's first
+argument is `S`; their leaf counts differ. These positional checks rule out
+zero- and one-step hits even if the spine arities coincide. Deterministic LO
+path decomposition and leaf monotonicity rule out every longer path.
 
 Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The
 theorem audits to `[propext, Classical.choice, Quot.sound]`; no forbidden
 axioms or compile errors were reported. This is a general parameterized proof,
-not a finite scan. It leaves history growth above the budget, the two
-arity-resonant suffix lengths, alternate active indexes, and alternate state
-grammars open. No separate Rust test was needed for this strengthened
-size-budget theorem; the existing repeat-entry Rust probe separately
-corroborates the exact callback case for selectors 2 and 3 under its unchanged
-bounds.
+not a finite scan. It leaves history growth above the budget, alternate
+active indexes, and alternate state grammars open. No separate Rust test was
+needed for this strengthened size-budget theorem; the existing repeat-entry
+Rust probe separately corroborates the exact callback case for selectors 2
+and 3 under its unchanged bounds.

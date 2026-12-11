@@ -2373,19 +2373,21 @@
   The offline run passed for selectors 2 and 3; both bounded scans remained
   misses with no cap hit and retained the caller marker. This corroborates the
   Lean obstruction only on those two cases.
-- Generalized the obstruction to arbitrary replacement histories whose total
-  S-leaf gain is at most `73+2*counter`, provided source/target history lengths
-  avoid the two zero/one-step arity resonances:
+- Generalized the obstruction to arbitrary replacement histories of any
+  lengths whose total S-leaf gain is at most `73+2*counter`:
   `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
   The target is then at most `150+8*counter` leaves above the source, below
-  the forced two-step gain `151+8*counter`; the stated length gaps exclude
-  zero- and one-step equality. Fresh B06 module audit passed with
+  the forced two-step gain `151+8*counter`. For zero steps the third spine
+  payloads differ in leaf count (`71+4c` vs `62+4c`); after one step the
+  source's first spine argument is its large payload while the target's is
+  `S`. These block zero/one-step hits even at arity resonances. Fresh B06
+  module audit passed with
   `[propext, Classical.choice, Quot.sound]` and no forbidden axioms.
 - Refreshed the negative lane at SHA
   `0ce70aa196213686273917a4cc71e990b63f3c4f` before this theorem milestone;
   its checkpoint and mailbox were unchanged. C-Q005 remains open. The new
-  result screens bounded history edits outside those arity resonances, but
-  not larger growth, either resonance, another index, or another state grammar.
+  result screens history edits within the leaf budget at every suffix length,
+  but not larger growth, another index, or another state grammar.
 - Reviewed the isolated duality dossier at
   `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including all cited
   mathematical checkpoints. The finite tree selector endpoint
