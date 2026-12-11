@@ -22125,6 +22125,23 @@ theorem archiveCounterStack_selector_increment_endpoint_ne_next_entry
     .phaseA 1 suffix h
   simp [archiveCounterStackInputState] at hdecoded
 
+/- The same direct re-entry mismatch holds after every selector-qualified
+increment: the produced state has the incremented count and stack `[3]`,
+whereas the next selector initializes that count with a new saved level and
+an empty stack. -/
+theorem archiveCounterStack_positive_increment_endpoint_ne_next_entry
+    (counter : Nat) (suffix : List Tpl) :
+    archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix ≠
+      archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1))) suffix := by
+  intro h
+  have hdecoded := archiveCounterStackStateTerm_stack_reset_injective
+    .phaseA (counter + 1) suffix h
+  simp [archiveCounterStackInputState] at hdecoded
+
+#print axioms archiveCounterStack_positive_increment_endpoint_ne_next_entry
+
 /-- An A-phase archived stack seed cannot equal a B-phase seed: the former's
 left child is some tower (odd leaf count), while the latter's fixed dispatcher
 left child has even leaf count. -/
@@ -22227,6 +22244,32 @@ theorem archiveCounterStackState_run_endpoint_decode
 #print axioms archivePayload_counter_seed_injective
 #print axioms archiveCounterStackStateTerm_fields_injective
 #print axioms archiveCounterStackState_run_endpoint_decode
+
+/-- No finite run of the fixed counter/stack macro grammar can reparse the
+state produced by a selector-qualified increment as the next selector's
+entry state. Every such run preserves the old saved level; the next selector
+requires a different one. This is only a state-grammar endpoint obstruction,
+not a classification of intermediate native LO terms. -/
+theorem archiveCounterStack_positive_increment_run_ne_next_entry
+    (counter rounds : Nat) (suffix : List Tpl) :
+    let state : ArchiveCounterStackState :=
+      ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+    let trail := archiveCounterStackStateRunHistory state rounds ++ suffix
+    archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds) trail ≠
+      archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1))) trail := by
+  dsimp only
+  let state : ArchiveCounterStackState :=
+    ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+  let trail := archiveCounterStackStateRunHistory state rounds ++ suffix
+  intro h
+  have hfields := archiveCounterStackStateTerm_fields_injective trail h
+  have hreset := hfields.2.2.2
+  rw [archiveCounterStackStateIterate_resetLevel] at hreset
+  simp [state, archiveCounterStackInputState] at hreset
+
+#print axioms archiveCounterStack_positive_increment_run_ne_next_entry
 
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =

@@ -1874,3 +1874,33 @@
   exact intermediate-state return/re-entry lemma or another shared state
   grammar, without repeating the already closed selector proof or treating
   bounded misses/boundary disjointness as impossibility.
+
+## Uniform selector-increment return test — 2026-12-10
+
+- Added `archiveCounterStack_positive_increment_endpoint_ne_next_entry`:
+  for every `counter`, the one-cycle output
+  `A(counter+1, reset=counter+1, levels=[3])` is not the next selector's
+  `A(counter+1, reset=counter+2, levels=[])` parse. Added
+  `archiveCounterStack_positive_increment_run_ne_next_entry`: after any
+  finite run in the explicit A/B state macro grammar, its output cannot parse
+  as that next selector state with the same history/suffix, because the run
+  preserves the old reset level. This is exact for the macro grammar; no
+  claim is made about intermediate native LO terms outside the grammar.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited
+  0. Both new declarations audit to `[propext, Classical.choice,
+  Quot.sound]`; the module log contains no `sorryAx`, `Lean.ofReduceBool`,
+  or `trustCompiler`. Unrelated pre-existing Lean linter warnings remain.
+- The sandbox Rust invocation initially failed to reach the Lix daemon socket;
+  the approved host retry of the same offline command passed. The focused
+  `--archive-counter-stack-increment-only` replay checked positive selector
+  inputs 1–4, with exact cycle costs 37, 49, 61, and 73, resulting counts
+  1–4, stack `[3]`, and both caller markers retained. This is bounded
+  corroboration of the one-cycle output, not the all-counter Lean result or
+  an intermediate-return test.
+- Refreshed the negative branch to SHA
+  `6a178abf053c591a571aeab0097c2c4f5bcb7c9b`; its latest N-R005/N-Q002
+  material is unchanged from the preceding review. C-Q001 remains answered
+  only at its source-review acceptance criterion; the stronger bridge
+  question across arbitrary intermediate LO states remains open. The new
+  decoder corollary narrows re-entry failure inside the fixed state grammar,
+  but supplies no new grammar for rewriting its saved level.

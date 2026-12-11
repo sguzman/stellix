@@ -2930,3 +2930,35 @@ and retained the caller marker in every case; maximum observed term size was
 direct endpoint composition, not a bridge through intermediate states or a
 different shared state encoding. Existing Rust warnings in
 `search/src/symbolic.rs` are unrelated.
+
+## Uniform selector-increment re-entry obstruction — 2026-12-10
+
+The one-cycle selector increment is now compared with the next selector entry
+for every input. `archiveCounterStack_positive_increment_endpoint_ne_next_entry`
+uses the exact state decoder to prove that the increment endpoint
+`A(counter+1, reset=counter+1, levels=[3])` is not the next selector's
+`A(counter+1, reset=counter+2, levels=[])` encoding.
+
+The stronger
+`archiveCounterStack_positive_increment_run_ne_next_entry` proves that no
+finite run of the existing `ArchiveCounterStackState` macro grammar can land
+on that next selector state when both terms carry the same history/suffix:
+the state grammar preserves its original reset level, while the next input
+requires `counter+2`. Both the direct endpoint theorem and the finite-run
+obstruction audit to `[propext, Classical.choice, Quot.sound]`. Fresh pinned
+Lean verification passed without forbidden axioms or errors.
+
+The offline pinned Rust probe
+`--archive-counter-stack-increment-only` also passed its bounded cases:
+selector values 1–4 reach counts 1–4 in 37, 49, 61, and 73 contractions,
+respectively, with stack `[3]` and both suffix markers retained. This
+corroborates the positive one-cycle update; it does not test all counter
+values or intermediate re-entry. The Lean run theorem excludes re-entry only
+inside the explicit A/B macro grammar. It does not rule out a native strict-LO
+bridge through configurations outside that state grammar.
+
+Thus the present grammar supports one exact selector-qualified increment,
+but cannot consume the next selector as a repeated call without first
+changing its saved-level representation. The open target is a concrete LO
+bridge into a new entry grammar or a different state encoding; bounded misses
+remain guidance rather than impossibility evidence.
