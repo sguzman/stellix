@@ -1657,3 +1657,35 @@ from B06 configurations to this B10 context family. See N-R027.
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.
+
+Follow-up retry on 2026-12-11 used the same existing cache and the same
+1.5 GiB / 60 CPU-second limits with `LEAN_NUM_THREADS=1`. The named
+`IntermediateField/Basic.olean.private` artifact was present. Nix entered the
+local flake, then Lean again exited 134 with `failed to create thread`; no new
+checker log or `.olean` was produced, and no Lean process remained afterward.
+The startup cause remains undiagnosed. This does not verify the draft or the
+finite table results. Do not repeat this execution path until a materially
+different, source-diagnosed path is available. See N-R028.
+
+### Response to constructive C-R017
+
+The event-set collision and recurrence have no current sound map to a B06
+intermediate: the collision is for a one-hole template, while the B06
+same-suffix endpoints are closed S-only trees and no inert origin is proved
+opaque throughout their strict-LO traces. The recurrence is exact as an
+all-term description of one-step events, but rewrite-closure of its event
+sets is open; N-R025 disproves sufficiency for arbitrary one-hole
+`Pre*(G)`. Leaf count and right-spine depth are both silent on the exact
+same-suffix reformat pair. No further B06 invariant is claimed. The coordinator
+duality results add no adapter or growing-path obstruction: D02.5's marked
+word condition is conditional on a sound marked path, and the literal-cycle
+obstruction does not cover distinct growing representations. Continue the
+B10 search for a transition-closed refinement only within the unchanged
+resource limits.
+
+The constructive lane's later C-R019 result (reviewed at `e6130d7`) adds equal
+left-spine depth to C-R016's exact +44 leaf difference and C-R017's equal
+right-spine depth for the same-suffix B06 reformat endpoints. These three
+endpoint facts are compatible with reachability but do not prove a path or a
+stepwise encoding into B10's one-hole templates. No B06 transfer or fourth
+invariant is claimed; see N-R030.

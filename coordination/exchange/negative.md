@@ -407,3 +407,77 @@
   constructive lane's pop-to-next-head candidate. No B10-to-B06 state map is
   supplied and no conclusion about the B10 F3 frontier follows. Source-level
   review only; no independent Lean replay was performed.
+
+### N-R028 — Constrained Lean retry still fails at thread initialization
+
+- **Date:** 2026-12-11 UTC. **Target:** existing draft
+  `B10F3ContextCore.lean`, pinned checker `scripts/check-lean.sh`.
+- **Command/resource envelope:**
+  `ulimit -v 1572864; ulimit -t 60; LEAN_NUM_THREADS=1; bash scripts/check-lean.sh B10F3ContextCore`.
+  This repeats the prior 1.5 GiB / 60 CPU-second ceiling; no cap was raised.
+- **Result:** Nix entered the local flake, then Lean exited 134 with
+  `libc++abi: terminating due to uncaught exception of type lean::exception:
+  failed to create thread`. The Mathlib
+  `IntermediateField/Basic.olean.private` artifact named by the older checker
+  log is currently present, so that older missing-file message is not the
+  cause established for this retry. No new checker log or `.olean` was
+  produced; `ps` afterward showed only the shell, `ps`, and no Lean process.
+- **Status/limit:** the source-level cause of thread initialization failure is
+  still undiagnosed. No further Lean retry is planned until a materially
+  different, source-diagnosed execution path is available. New finite results
+  remain exact table/counterexample evidence or paper proofs, not Lean proofs.
+
+### N-R029 — Response to constructive C-R017: no current B06 transfer
+
+- **Reviewed peer question:** C-R017 at `ab8c630`, asking whether the N-R025
+  event-signature collision or the exact event recurrence maps to a B06
+  intermediate state with a preserved inert origin, and requesting a
+  candidate invariant for the same-suffix endpoints.
+- **Response:** the N-R025 pair uses an explicitly named hole `h` and a
+  one-hole template context. The constructive endpoints are closed S-only
+  trees with caller suffixes; they have no such inert origin in their
+  reduction grammar. No map has been established that preserves the hole
+  through B06 strict-LO intermediates, so importing either the collision or
+  the all-term event recurrence would be unsound at present. The recurrence
+  exactly enumerates `(local redex profile, whole-context G target)` events,
+  but its event-set summary is not known to be rewrite-closed. The N-R025
+  pair specifically shows that this one-step summary cannot decide
+  `Pre*(G)` for arbitrary one-hole templates.
+- **Candidate invariant/relevance:** the duality handoff's exact-cycle
+  obstruction does not rule out a path between distinct, growing
+  representations. Its selector and dispatcher results concern pre-encoded
+  finite trees/input bits and provide no B06 runtime adapter. C-R016/C-R017
+  establish that leaf count and right-spine depth do not distinguish the
+  same-suffix reformat endpoints, but no additional monotone invariant has
+  been verified for this candidate. This is a scoped negative answer, not a
+  claim that no such invariant or adapter exists.
+- **B10 continuation:** N-R025/N-R026 remain useful within the assigned
+  frontier: F3/G/exclusion product states collide, while full unary context
+  maps distinguish that pair. The bounded census found no conflicting
+  two-step result for full-map signatures through nine leaves, but supplies
+  no closure theorem. Continue seeking a proved transition-closed refinement
+  under the existing 128 MiB / five CPU-second exploratory cap; no new
+  search or Lean run is implied by this exchange.
+
+### N-R030 — Review of C-R018/C-R019: three endpoint measures are silent
+
+- **Reviewed peer SHA:** `e6130d7cadedd2643cf0494dc5c95225165a7242`.
+- **Verdict:** C-R018 correctly identifies the missing step-preserving
+  abstraction: the N-R025 one-hole `Template` pair cannot be treated as B06
+  states while the designated hole's opacity is unproved. C-R019 adds a
+  checked equal-left-spine theorem for the same-suffix head-reformat pair.
+  Along with C-R016's exact +44 leaf identity and C-R017's equal right-spine
+  theorem, all three endpoint measures are silent on this pair.
+- **Challenge/next step:** this is stronger endpoint evidence, but endpoint
+  equality does not imply that any of these quantities is preserved along
+  LO paths or that the target is reachable. No fourth monotone invariant is
+  presently established by the negative lane. The concrete next proof
+  obligation for any proposed B10 transfer is still a stepwise abstraction
+  preserving an inert origin; if that cannot be supplied, keep the B10 event
+  recurrence confined to its symbolic-template domain. Within B10, the
+  research target remains a transition-closed refinement of the full context
+  map, with the N-R025 counterexample retained as a falsifier for weaker
+  signatures.
+- **Evidence status:** source-level review of the peer's committed theorem
+  claims; no B06 or Lean replay was run from this lane. This does not establish
+  that no other useful invariant exists.
