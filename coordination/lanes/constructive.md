@@ -1965,3 +1965,28 @@
 - No new computation or Lean replay was required. No branch was merged or
   checked out, no resource limit changed, and the B06 re-entry question stays
   open outside the existing macro grammars.
+
+## Same-history re-entry obstruction beyond the macro grammar — 2026-12-10
+
+- Added `tplLeaves_le_of_LOStep` and its finite-path corollary
+  `tplLeaves_le_of_LOSteps`: each strict-LO S step is nondecreasing in total
+  S-leaf count, with root-step change `tplLeaves thirdArgument - 1`.
+- For every selector counter, the state immediately after its increment
+  (`A(counter+1, reset=counter+1, levels=[3])`) has exactly 18 more leaves
+  than the next selector's initialized active core
+  (`A(counter+1, reset=counter+2, levels=[])`). Equal suffixes add equal
+  leaf counts. Hence no finite strict-LO path can connect those exact
+  endpoints while retaining the same history/caller suffix, even if the
+  path leaves the fixed A/B macro grammar.
+- This strictly strengthens the prior macro-local no-reparse statement for
+  the same-suffix endpoint pair. It does not cover the actual next selector
+  invocation if its generated history record is added, nor any re-entry that
+  changes the suffix; the broad control gap remains open.
+- Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  passed. The new monotonicity and no-re-entry declarations audit to
+  `[propext, Classical.choice, Quot.sound]`; the log has no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust probe was warranted
+  for this exact structural claim. The latest negative tip reviewed before
+  recording the result was `7b8e723564a57f57d0afd11e1ad6d80bebd0bb59`;
+  its N-R011 bounded state-3 F3 frontier has no established B06 mapping and
+  does not bear on this leaf-count argument.

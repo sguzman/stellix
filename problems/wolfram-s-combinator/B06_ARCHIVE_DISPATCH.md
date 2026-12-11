@@ -2981,3 +2981,26 @@ no-return theorem and not evidence about other entry encodings. It complements
 the existing selector-1 scan without changing its limits. The remaining
 research target is a structurally specified intermediate grammar or a new
 state encoding that can pass the saved level to a repeatable instruction.
+
+### Same-history re-entry is impossible even outside the macro grammar
+
+The new `tplLeaves_le_of_LOStep` and `tplLeaves_le_of_LOSteps` lemmas prove
+that every finite native strict-LO path is nondecreasing in total S-leaf
+count. At a root contraction the change is exactly the number of leaves in
+the third argument minus one; contextual LO steps preserve that inequality.
+For every counter, `archiveCounterStack_positive_increment_leaf_gap` proves
+that the selector increment endpoint
+`A(counter+1, reset=counter+1, levels=[3])` has 18 more leaves than the next
+selector's initialized state
+`A(counter+1, reset=counter+2, levels=[])`. Equal caller/history suffixes
+contribute the same amount on both sides. Therefore
+`archiveCounterStack_positive_increment_no_LO_reentry_same_suffix` rules out
+every finite strict-LO bridge between those exact endpoints, even if it
+passes through configurations outside `ArchiveCounterStackState`.
+
+The suffix condition matters: this result does not cover re-entry that
+changes or extends the history, including the next selector's own generated
+entry record. It is not a general impossibility result for B06 control. The
+proof is Lean-kernel checked in the pinned module; its declarations audit to
+`[propext, Classical.choice, Quot.sound]`, with no forbidden axioms. No new
+Rust run was needed for this structural endpoint theorem.

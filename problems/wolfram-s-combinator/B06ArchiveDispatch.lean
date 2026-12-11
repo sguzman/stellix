@@ -22388,6 +22388,90 @@ theorem archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix
 
 #print axioms archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix
 
+/-- Every native leftmost-outermost contraction preserves or increases the
+number of leaves. At a root S step the change is `tplLeaves z - 1`; the
+contextual constructors preserve the inequality. -/
+theorem tplLeaves_le_of_LOStep {source target : Tpl}
+    (step : LOStep source target) :
+    tplLeaves source ≤ tplLeaves target := by
+  induction step with
+  | root x y z =>
+      have hz : 0 < tplLeaves z := by
+        induction z with
+        | s => simp [tplLeaves]
+        | hole _ => simp [tplLeaves]
+        | app left right ihLeft ihRight =>
+            simp [tplLeaves]
+            omega
+      simp [tplLeaves]
+      omega
+  | left _ _ ih =>
+      simp [tplLeaves]
+      omega
+  | right _ _ _ ih =>
+      simp [tplLeaves]
+      omega
+
+theorem tplLeaves_le_of_LOSteps {source target : Tpl}
+    (steps : LOSteps source target) :
+    tplLeaves source ≤ tplLeaves target := by
+  induction steps with
+  | refl _ => exact Nat.le_refl _
+  | next step rest ih =>
+      exact Nat.le_trans (tplLeaves_le_of_LOStep step) ih
+
+#print axioms tplLeaves_le_of_LOStep
+#print axioms tplLeaves_le_of_LOSteps
+
+theorem tplLeaves_applyLOArguments (term : Tpl) (args : List Tpl) :
+    tplLeaves (applyLOArguments term args) =
+      tplLeaves term + (args.map tplLeaves).sum := by
+  induction args generalizing term with
+  | nil => simp [applyLOArguments]
+  | cons arg rest ih =>
+      simp [applyLOArguments, tplLeaves, ih, Nat.add_assoc,
+        Nat.add_comm, Nat.add_left_comm]
+
+/-- The selector increment boundary has 18 more leaves than the next
+selector's initialized active core, independently of the working counter.
+Appending the same suffix to both sides adds the same leaf count. -/
+theorem archiveCounterStack_positive_increment_leaf_gap
+    (counter : Nat) (suffix : List Tpl) :
+    tplLeaves
+        (archiveCounterStackStateTerm
+          ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix) =
+      tplLeaves
+        (archiveCounterStackStateTerm
+          (archiveCounterStackInputState (.positive (counter + 1))) suffix) + 18 := by
+  simp only [archiveCounterStackStateTerm]
+  rw [tplLeaves_applyLOArguments, tplLeaves_applyLOArguments]
+  simp [archiveCounterStackStateTerm, archiveCounterStackInputState,
+    archiveCounterStackStateSeed, archiveCounterStackStateBSeed,
+    archiveSeed, archivePayload, archiveActive, archiveFrame,
+    archiveTowerStack, tplLeaves, tower_tpl_leaves, B]
+  omega
+
+#print axioms archiveCounterStack_positive_increment_leaf_gap
+
+/-- No finite strict-LO path, even one leaving the explicit A/B macro
+grammar, can take the selector increment endpoint to the next selector's
+initialized active state while retaining exactly the same suffix. The
+obstruction is the 18-leaf decrease required at the endpoint. It does not
+cover a re-entry that changes or extends the history suffix. -/
+theorem archiveCounterStack_positive_increment_no_LO_reentry_same_suffix
+    (counter : Nat) (suffix : List Tpl) :
+    ¬ LOSteps
+      (archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ suffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1))) suffix) := by
+  intro steps
+  have hleaves := tplLeaves_le_of_LOSteps steps
+  rw [archiveCounterStack_positive_increment_leaf_gap] at hleaves
+  omega
+
+#print axioms archiveCounterStack_positive_increment_no_LO_reentry_same_suffix
+
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =
       List.replicate (rounds + 1) 3 := by
