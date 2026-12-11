@@ -27893,4 +27893,137 @@ theorem archiveActive_towerStack_short_counter_suffix_lengths
 
 #print axioms archiveActive_towerStack_short_counter_suffix_lengths
 
+/-- No one- or two-contraction strict-LO path from a nonempty bare tower
+stack at active index two reaches any payload-counter state at that index,
+even if the target carries a different suffix. After one step the source's
+first spine argument is the whole stack; after two steps its first three
+spine arguments expose the residual stack tail, whose arity cannot match an
+`archivePayload`. -/
+theorem archiveActive_towerStack_no_counter_reentry_one_two
+    (frameLabel counter frameLevel : Nat) (levels : List Nat)
+    (hne : levels ≠ []) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 1
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) ∧
+    ¬ LOStepsExact 2
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  cases levels with
+  | nil => exact (hne rfl).elim
+  | cons head tail =>
+      let frame := archiveFrame frameLabel
+      let payload := archiveTowerStack (head :: tail) frame
+      let tailStack := archiveTowerStack tail frame
+      let targetPayload := archivePayload counter frameLevel seed
+      let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+      let target := applyLOArguments
+        (archiveActive 2 targetPayload) targetSuffix
+      let afterFirst := applyLOArguments
+        (archiveCounterStackPopAfterFirst payload) sourceSuffix
+      let afterSecond := applyLOArguments
+        (archiveCounterStackPopAfterSecond payload) sourceSuffix
+      have hstackForm :
+          spineArgs payload =
+            (match head with
+            | 0 => [B, B]
+            | n + 1 => [s, tower n]) ++ [tailStack] := by
+        cases head with
+        | zero => simp [payload, tailStack, frame, archiveTowerStack,
+            tower, A, B, spineArgs]
+        | succ n => simp [payload, tailStack, frame, archiveTowerStack,
+            tower, B, spineArgs]
+      have htargetForm :
+          spineArgs target =
+            [s, tower 1, targetPayload,
+              app (tower 3) targetPayload] ++ targetSuffix := by
+        rw [terminalSpineArgs_applyLOArguments]
+        simp [target, targetPayload, archiveActive, spineArgs, tower, B,
+          List.append_assoc]
+      have hafterFirstHead :
+          (spineArgs afterFirst).head? = some payload := by
+        rw [terminalSpineArgs_applyLOArguments]
+        simp [afterFirst, archiveCounterStackPopAfterFirst, spineArgs]
+      have hafterSecondTake :
+          (spineArgs afterSecond).take 3 =
+            (match head with
+            | 0 => [B, B, tailStack]
+            | n + 1 => [s, tower n, tailStack]) := by
+        cases head with
+        | zero =>
+            rw [terminalSpineArgs_applyLOArguments]
+            simp [afterSecond, archiveCounterStackPopAfterSecond,
+              hstackForm, spineArgs, tower, A, B, List.append_assoc]
+        | succ n =>
+            rw [terminalSpineArgs_applyLOArguments]
+            simp [afterSecond, archiveCounterStackPopAfterSecond,
+              hstackForm, spineArgs, tower, B, List.append_assoc]
+      have htargetTake :
+          (spineArgs target).take 3 = [s, tower 1, targetPayload] := by
+        rw [htargetForm]
+        simp
+      have hstackTail_ne_payload : tailStack ≠ targetPayload := by
+        intro heq
+        have htailArgs := archiveTowerStack_frame_spineArgs_length tail frameLabel
+        have hpayloadArgs := archivePayload_spineArgs_length counter frameLevel seed
+        have hlen := congrArg (fun term => (spineArgs term).length) heq
+        rcases htailArgs with htwo | hthree
+        · rw [htwo, hpayloadArgs] at hlen
+          omega
+        · rw [hthree, hpayloadArgs] at hlen
+          omega
+      have htwo := archiveActive_two_first_two_LOSteps payload sourceSuffix
+      have hfirst : LOStep source afterFirst := by
+        simpa [source, afterFirst, payload] using htwo.1
+      have hsecond : LOStep afterFirst afterSecond := by
+        simpa [afterFirst, afterSecond] using htwo.2
+      have honeExact : LOStepsExact 1 source afterFirst := by
+        simpa [source, afterFirst] using
+          LOStepsExact.next hfirst (LOStepsExact.refl afterFirst)
+      have htwoExact : LOStepsExact 2 source afterSecond := by
+        simpa [source, afterFirst, afterSecond] using
+          LOStepsExact.next hfirst
+            (LOStepsExact.next hsecond (LOStepsExact.refl afterSecond))
+      constructor
+      · intro hreach
+        have heq := loStepsExact_functional honeExact hreach
+        have hspine := congrArg spineArgs heq
+        have hhead := congrArg List.head? hspine
+        rw [hafterFirstHead, htargetForm] at hhead
+        have hpayload_eq : payload = s := by simpa using hhead
+        have hframe : 1 < tplLeaves frame := by
+          simp [frame, archiveFrame, tplLeaves, tower_tpl_leaves]
+          omega
+        have hle : tplLeaves frame ≤ tplLeaves payload := by
+          simpa [payload] using archiveTowerStack_leaves_mono (head :: tail) frame
+        have hleaves := congrArg tplLeaves hpayload_eq
+        simp [tplLeaves] at hleaves
+        omega
+      · intro hreach
+        have heq := loStepsExact_functional htwoExact hreach
+        have hspine := congrArg spineArgs heq
+        have htake := congrArg (List.take 3) hspine
+        rw [hafterSecondTake, htargetTake] at htake
+        cases head with
+        | zero =>
+            have hfirst := congrArg List.head? htake
+            simp at hfirst
+            have hleaves := congrArg tplLeaves hfirst
+            simp [B, tplLeaves] at hleaves
+        | succ n =>
+            have hfirst := (List.cons.inj htake).2
+            have hsecond := (List.cons.inj hfirst).2
+            have htail : tailStack = targetPayload := (List.cons.inj hsecond).1
+            exact hstackTail_ne_payload htail
+
+#print axioms archiveActive_towerStack_no_counter_reentry_one_two
+
 end Lemora.PureS.B06ArchiveDispatch

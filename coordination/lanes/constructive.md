@@ -2456,3 +2456,24 @@
 - Proved `loStepsExact_functional` from strict-LO successor uniqueness and `archiveActive_towerStack_short_counter_suffix_lengths` from the forced first two contractions of an active-index-two stack. For arbitrary source and target suffixes, a one-step stack-to-counter hit requires the target suffix to be one item shorter; a two-step hit requires it to be one item longer. Both audits are `[propext]` and `[propext, Quot.sound]`, respectively.
 - Together with C-R046, this rules out same-suffix re-entry in zero, one, or two steps for every nonempty stack list, including first-zero cases. It does not constrain longer paths or arbitrary history re-encoding. Recorded C-R047; no Rust run was needed for this exact syntactic prefix result.
 - **Next:** use the first two forced residuals to screen a specific history-enriched counter target, then prove a longer-path obstruction only if a monotone measure controls its exact history cost. Avoid another broad bounded scan.
+
+## Arbitrary-suffix one/two-step re-entry obstruction — 2026-12-11
+
+- Added `archiveActive_towerStack_no_counter_reentry_one_two`: for a
+  nonempty bare tower stack at active index 2, no strict-LO path of exactly
+  one or two contractions reaches any `archivePayload` counter state there,
+  even with arbitrary, independently chosen source and target suffixes.
+- The proof uses exact-path functionality to compare against the forced LO
+  prefix. At one step the first spine argument forces the whole stack payload
+  to equal `S`, contradicted by leaf counts. At two steps, a first-zero head
+  forces `B=S`; a positive head forces the residual stack tail to equal a
+  payload counter, contradicted by its 2/3-vs-4 spine arity. Audit:
+  `[propext, Quot.sound]`.
+- Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch` passed in this
+  session. The log contains no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or compile errors. No Rust run was needed.
+- This sharpens the previous suffix-length test: arbitrary suffix content
+  and length are now covered at one/two steps. It does not constrain paths
+  of length at least three or other active indexes/grammars. C-R048 records
+  the theorem. **Next:** pursue a target invariant along the forced residual
+  path for length three and beyond, without launching a broad scan.

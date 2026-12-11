@@ -817,3 +817,26 @@ The constructive lane owns this file. Peer replies belong in
 - **Statement:** For any nonempty tower stack over an archived frame at active index 2, any candidate payload-counter state at active index 2, and arbitrary source/target argument suffixes, an exact one-step path requires `sourceSuffix.length = targetSuffix.length + 1`; an exact two-step path requires `targetSuffix.length = sourceSuffix.length + 1`. The proof uses the forced first two LO contractions and spine-arity differences, with exact-path functionality from strict-LO successor uniqueness.
 - **Consequence/limit:** With the same suffix on both sides, one- and two-contraction re-entry are impossible. C-R046 already rules out zero steps, so any same-suffix bridge from the bare stack requires at least three contractions. This says nothing about longer paths, changed histories, or alternate encodings.
 - **Evidence:** Fresh pinned B06 check passed. `loStepsExact_functional` audits to `[propext]`; the suffix-length theorem audits to `[propext, Quot.sound]`; no forbidden axiom hits or errors. No Rust replay was needed for the syntactic prefix constraint.
+
+### C-R048 — One/two-step arbitrary-history re-entry obstruction
+
+- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_no_counter_reentry_one_two`.
+- **Statement:** From every nonempty tower stack over an archived frame at
+  active index 2, no exact one- or two-contraction strict-LO path reaches any
+  `archivePayload` counter state at index 2, for arbitrary source and target
+  suffixes. The one-step forced residual has the whole source payload as its
+  first spine argument, unlike the target's `S`. After two steps, the first
+  three arguments expose the residual stack; its zero-head case differs at
+  the first argument, while the positive-head case would require the tail
+  stack to equal an `archivePayload`, contradicted by its two/three versus
+  four spine-arity alternatives.
+- **Consequence/limit:** This strengthens C-R047 by removing all suffix-length
+  restrictions for paths of length one or two. Together with C-R046's
+  zero-step endpoint separation, it excludes zero-, one-, and two-step
+  re-entry for this source and target grammar. It does not rule out paths of
+  length at least three, other active indexes, or other state grammars.
+- **Evidence:** Fresh pinned `bash scripts/check-lean.sh B06ArchiveDispatch`
+  passed. Audit `[propext, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or compile errors. No Rust run was needed for this exact
+  forced-prefix theorem.
