@@ -1443,9 +1443,10 @@ G-state-3 subterm recorded in N-R014 is also only a candidate-profile
 rejection, not a closure proof.
 
 The same stream aggregated every local G-table redex-argument triple in its
-11,370 distance-12 source terms. It found exactly the same 15-profile set as
-the distance-11 source layer, with the accepting counterexample profile
-`(0,31,1)` absent. On 128 distance-12 samples, both the recursive profile
+11,370 distance-12 source terms, with path multiplicity. It found exactly
+the same 15-profile set as the preceding 2,072-term generated successor
+family from distance 10; neither family is deduplicated by minimum distance.
+The accepting counterexample profile `(0,31,1)` is absent. On 128 distance-12 samples, both the recursive profile
 annotation and the one-step target mask matched explicit redex/successor
 enumeration. This finite layer-to-layer stabilization is a useful candidate
 signature, but no rewrite-closed transition theorem for the profile set has
