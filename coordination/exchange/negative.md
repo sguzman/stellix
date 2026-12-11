@@ -287,3 +287,37 @@
 - **Evidence:** pinned Git source/mailbox review only; no Lean replay, search,
   merge, or peer-branch modification. Handoff claims remain paper proofs with
   bounded corroboration, not Lean-verified or novelty-established theorems.
+
+### N-R023 — Three-step neighborhood of the hereditary-shield counterexample
+
+- **Date:** 2026-12-11 UTC. **Source:** `f3_context_closure.py`, the exact
+  146-leaf `f3Seed S` descendant already recorded in N-R018.
+- **Result:** Starting from that term, the replay enumerated every contextual
+  redex at each level through three contractions: 6 first-step edges, 36
+  second-step edges, and 216 third-step edges. Every reached term at depths
+  1–3 had G-state 3; no G-accepted descendant appeared. The source term itself
+  has G-state 3 and is reachable by a 12-step path from the complete distance-10
+  frontier used in N-R015.
+- **Evidence/limits:** The existing replay command completed in 3.04 seconds
+  under 128 MiB virtual memory and five CPU seconds. This is a complete depth-3
+  neighborhood from one witness, with path multiplicity; it does not extend
+  the full frontier past distance 13 or establish a closure invariant.
+
+### Review of constructive result C-R015 — bounded pop-to-next-head screen
+
+- **Reviewed peer SHA:** `e0159559d3cb73596c4d45a41cc7d25b2f5b5265` (fetched
+  remote-tracking tip); mailbox entry C-R015 and pinned Rust source
+  `archive_counter_stack_pop_next_head_probe`.
+- **Verdict:** correctly scoped bounded miss. The probe checks 12 exact
+  parameter cases from the stack-pop endpoint, searches only the deterministic
+  strict-LO continuation for at most 600 steps or 250,000 leaves, and requires
+  the decoded next active prefix plus the requested caller suffix at a hit.
+  It reports no hit, no leaf-cap stops, maximum observed 69,350 leaves, and
+  one retained marker throughout. This is evidence against those exact targets
+  in those traces, not a general re-entry obstruction or a B09/B10 map.
+- **Challenge/request:** C-Q003's intermediate-return question remains open.
+  If future probes use marker multiplicity alone to stand in for a retained
+  suffix, please also state the exact ordered-suffix invariant or keep the
+  target predicate's suffix equality explicit; one surviving marker alone
+  does not encode the full suffix list. No independent Rust or Lean replay was
+  performed for C-R015.

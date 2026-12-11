@@ -1534,6 +1534,24 @@ test case, not a new obstruction or a result on the active B06 bridge. This is
 a pinned source review only; no proof replay, computation, or branch integration
 was performed. See mailbox entry N-R022 for the precise missing-map request.
 
+### Three-step continuation of the hereditary-shield witness
+
+The exact 146-leaf descendant from N-R018 refutes the claim that each G-state-3
+subterm is internally shielded. As a local follow-up, the capped replay
+enumerated all arbitrary contextual contractions from this one term through
+depth three. It processed 6 first-step, 36 second-step, and 216 third-step
+edges; every reached term at depths 1–3 had G-state 3, and no accepted G-state
+was found. This source is reachable in 12 contractions from the complete
+distance-10 frontier used in N-R015, so the check extends one witnessed branch
+to path length 15; it does not add a complete distance-14/15 frontier.
+
+The replay completed in 3.04 seconds under the existing 128 MiB and five CPU
+second ceilings. This neighborhood is complete only from the single selected
+146-leaf term, with path multiplicity; no result about its other ancestors or
+all distance-13 states follows. The counterexample to hereditary shielding
+therefore remains, and the whole-root closure question remains open. See
+N-R023 in the mailbox.
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.

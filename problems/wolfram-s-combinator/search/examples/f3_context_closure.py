@@ -856,6 +856,7 @@ context_depth12_unshielded_accepting_profiles = set()
 context_depth12_all_g3_subterms_safe = True
 context_depth12_safe_subterm_terms_seen = 0
 context_depth12_unsafe_witness = None
+context_depth12_unsafe_term = None
 context_depth13_shield_sample_source_cap = 64
 context_depth13_shield_sample_target_cap = 256
 context_depth13_shield_sample_sources = 0
@@ -907,6 +908,7 @@ for term in context_depth10_frontier:
                         source_leaf_count,
                         term_compact(source12) if source_leaf_count <= 500 else "omitted_over_500_leaves",
                     )
+                    context_depth12_unsafe_term = source12
             context_depth12_unshielded_accepting_profiles.update(
                 profile for profile, shielded, _ in shield_events
                 if profile in g_accepting_root_profiles and not shielded
@@ -1044,6 +1046,52 @@ context_depth13_complete = (
     and (context_depth12_redex_profiles & g_accepting_root_profiles)
         <= context_depth12_shield_maps.keys()
 )
+
+# Continue only the concrete 146-leaf witness that refutes hereditary
+# shielding. Its exact three-step neighborhood can expose a nearby accepted
+# reduct without broadening the global frontier or its resource ceiling.
+context_unsafe_first_edges = 0
+context_unsafe_second_edges = 0
+context_unsafe_third_edges = 0
+context_unsafe_bounded_states = set()
+context_unsafe_bounded_accepted_hit = None
+context_unsafe_bounded_hit_depth = None
+if context_depth12_unsafe_term is not None:
+    for first, first_address in symbolic_all_steps(context_depth12_unsafe_term):
+        context_unsafe_first_edges += 1
+        first_state = eval_g_term(first)
+        context_unsafe_bounded_states.add(first_state)
+        if (g_accept_mask >> first_state) & 1:
+            context_unsafe_bounded_accepted_hit = (
+                1, first_address, term_compact(first)
+            )
+            context_unsafe_bounded_hit_depth = 1
+            break
+        for second, second_address in symbolic_all_steps(first):
+            context_unsafe_second_edges += 1
+            second_state = eval_g_term(second)
+            context_unsafe_bounded_states.add(second_state)
+            if (g_accept_mask >> second_state) & 1:
+                context_unsafe_bounded_accepted_hit = (
+                    2, first_address, second_address, term_compact(second)
+                )
+                context_unsafe_bounded_hit_depth = 2
+                break
+            for third, third_address in symbolic_all_steps(second):
+                context_unsafe_third_edges += 1
+                third_state = eval_g_term(third)
+                context_unsafe_bounded_states.add(third_state)
+                if (g_accept_mask >> third_state) & 1:
+                    context_unsafe_bounded_accepted_hit = (
+                        3, first_address, second_address, third_address,
+                        term_compact(third)
+                    )
+                    context_unsafe_bounded_hit_depth = 3
+                    break
+            if context_unsafe_bounded_accepted_hit is not None:
+                break
+        if context_unsafe_bounded_accepted_hit is not None:
+            break
 
 # Follow the actual deterministic strict-LO orbit separately. This single
 # path is capped by 100 contractions and 10,000 S/hole leaves; it is not a
@@ -1225,6 +1273,13 @@ print(f"f3_seed_s_distance14_outcome_validation_terms={context_depth14_outcome_v
 print(f"f3_seed_s_distance14_outcome_validation_match={context_depth14_outcome_validation_match}")
 print(f"f3_seed_s_distance14_target_g_states={sorted(context_depth14_target_g_states)}")
 print(f"f3_seed_s_distance14_accepted_hit={context_depth14_accepted_hit}")
+print(f"f3_seed_s_unsafe_witness_leaves={term_leaf_count(context_depth12_unsafe_term) if context_depth12_unsafe_term is not None else None}")
+print(f"f3_seed_s_unsafe_witness_g_state={eval_g_term(context_depth12_unsafe_term) if context_depth12_unsafe_term is not None else None}")
+print(f"f3_seed_s_unsafe_witness_depth1_edges={context_unsafe_first_edges}")
+print(f"f3_seed_s_unsafe_witness_depth2_edges={context_unsafe_second_edges}")
+print(f"f3_seed_s_unsafe_witness_depth3_edges={context_unsafe_third_edges}")
+print(f"f3_seed_s_unsafe_witness_bounded_g_states={sorted(context_unsafe_bounded_states)}")
+print(f"f3_seed_s_unsafe_witness_bounded_accepted_hit={context_unsafe_bounded_accepted_hit}")
 print(f"f3_seed_s_distance12_distinct_shield_maps={sum(len(maps) for maps in context_depth12_shield_maps.values())}")
 print(f"f3_seed_s_distance12_shield_map_counts={sorted((profile, len(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
 print(f"f3_seed_s_distance12_shield_map_values={sorted((profile, sorted(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
@@ -1261,6 +1316,9 @@ print(f"b06_counter_to_growth_states_minimal_zero={composite_states}")
 print("b06_sample_terms_are_pure_s=True")
 
 if (not context_depth10_complete
+        or context_depth12_unsafe_term is None
+        or term_leaf_count(context_depth12_unsafe_term) != 146
+        or eval_g_term(context_depth12_unsafe_term) != 3
         or context_depth11_terms_seen != context_depth10_steps_seen
         or context_depth11_profile_checks != context_depth11_terms_seen
         or not context_depth11_profile_match
