@@ -133,6 +133,27 @@ def eval_exclusion_term(term):
         return 0 if term == "s" else 1
     return exclusion_rows[eval_exclusion_term(term[0])][eval_exclusion_term(term[1])]
 
+def symbolic_root_contract(term):
+    if (isinstance(term, tuple) and isinstance(term[0], tuple)
+            and isinstance(term[0][0], tuple) and term[0][0][0] == "s"):
+        x, y, z = term[0][0][1], term[0][1], term[1]
+        return ((x, z), (y, z))
+    return None
+
+def symbolic_lo_step(term, address=()):
+    contracted = symbolic_root_contract(term)
+    if contracted is not None:
+        return contracted, address
+    if not isinstance(term, tuple):
+        return None
+    left_step = symbolic_lo_step(term[0], address + ("L",))
+    if left_step is not None:
+        return (left_step[0], term[1]), left_step[1]
+    right_step = symbolic_lo_step(term[1], address + ("R",))
+    if right_step is not None:
+        return (term[0], right_step[0]), right_step[1]
+    return None
+
 s_term = "s"
 b_term = app(s_term, s_term)
 a_term = app(app(s_term, b_term), b_term)
@@ -181,6 +202,11 @@ left_one_hole_context = app(s_term, f3_seed_term)
 g_accept_mask = 67108855
 right_context_g_state = eval_g_term(right_one_hole_context)
 left_context_g_state = eval_g_term(left_one_hole_context)
+right_context_lo = symbolic_lo_step(right_one_hole_context)
+if right_context_lo is None:
+    raise SystemExit("f3Seed S unexpectedly has no symbolic LO step")
+right_context_lo_term, right_context_lo_address = right_context_lo
+right_context_lo_g_state = eval_g_term(right_context_lo_term)
 seed_g_state = eval_g_term(f3_seed_term)
 if seed_g_state != 3:
     raise SystemExit(f"unexpected G state for f3Seed: {seed_g_state}")
@@ -240,6 +266,142 @@ if context_product_projection != {(3, 3), (16, 3), (20, 3)} or context_g_accepte
         f"states={sorted(context_product_projection)}, accepted={sorted(context_g_accepted)}"
     )
 
+# Sound finite over-approximation of arbitrary SymbolicStep transitions on
+# the 60-state product algebra. Root redex triples generate abstract root-step
+# pairs; closing each pair under every left/right application context gives
+# all abstract contextual one-step transitions. The use of every Fin 60 state
+# (including possibly unrealizable ones) intentionally over-approximates.
+abstract_steps = set()
+root_step_triples = {}
+for x in range(60):
+    for y in range(60):
+        for z in range(60):
+            source = exclusion_op(exclusion_op(exclusion_op(0, x), y), z)
+            target = exclusion_op(exclusion_op(x, z), exclusion_op(y, z))
+            abstract_steps.add((source, target))
+            root_step_triples.setdefault((source, target), (x, y, z))
+
+step_queue = list(abstract_steps)
+for source, target in step_queue:
+    for context_state in range(60):
+        for pair in (
+            (exclusion_op(source, context_state),
+             exclusion_op(target, context_state)),
+            (exclusion_op(context_state, source),
+             exclusion_op(context_state, target)),
+        ):
+            if pair not in abstract_steps:
+                abstract_steps.add(pair)
+                step_queue.append(pair)
+
+step_successors = [[] for _ in range(60)]
+for source, target in abstract_steps:
+    step_successors[source].append(target)
+abstract_descendants = set(context_exclusion_states)
+descendant_queue = list(abstract_descendants)
+for source in descendant_queue:
+    for target in step_successors[source]:
+        if target not in abstract_descendants:
+            abstract_descendants.add(target)
+            descendant_queue.append(target)
+abstract_descendant_accepting = {
+    state for state in abstract_descendants
+    if (g_accept_mask >> exclusion_g_projection[state]) & 1
+}
+state_three_starts = {
+    state for state in context_exclusion_states
+    if exclusion_f_projection[state] == 3 and exclusion_g_projection[state] == 3
+}
+if len(state_three_starts) != 1:
+    raise SystemExit(f"expected one product state for (3,3), got {sorted(state_three_starts)}")
+state_three_reachable = set(state_three_starts)
+state_three_queue = list(state_three_starts)
+for source in state_three_queue:
+    for target in step_successors[source]:
+        if target not in state_three_reachable:
+            state_three_reachable.add(target)
+            state_three_queue.append(target)
+state_three_reachable_accepting = {
+    state for state in state_three_reachable
+    if (g_accept_mask >> exclusion_g_projection[state]) & 1
+}
+state_three_direct_accepted_roots = sorted(
+    (target, triple)
+    for (source, target), triple in root_step_triples.items()
+    if source in state_three_starts
+    and (g_accept_mask >> exclusion_g_projection[target]) & 1
+)
+root_witness_state, root_witness_triple = state_three_direct_accepted_roots[0]
+root_x, root_y, root_z = root_witness_triple
+if root_witness_triple != (0, 31, 1) or root_witness_state != 13:
+    raise SystemExit(
+        f"unexpected shortest direct state-three redex witness: "
+        f"{root_witness_triple}->{root_witness_state}"
+    )
+state_three_redex_y_block = app(app(s_term, s_term), s_term)
+state_three_redex_y = app(
+    app(state_three_redex_y_block, state_three_redex_y_block),
+    state_three_redex_y_block,
+)
+if eval_exclusion_term(state_three_redex_y) != root_y:
+    raise SystemExit("explicit state-three redex Y does not evaluate to state 31")
+state_three_root_witness = app(
+    app(app(s_term, s_term), state_three_redex_y), "hole"
+)
+state_three_root_witness_target = symbolic_root_contract(state_three_root_witness)
+if (eval_exclusion_term(state_three_root_witness) not in state_three_starts
+        or eval_exclusion_term(state_three_root_witness_target) != root_witness_state
+        or eval_term(state_three_root_witness) != 3
+        or eval_g_term(state_three_root_witness) != 3
+        or eval_term(state_three_root_witness_target) != 3
+        or eval_g_term(state_three_root_witness_target) != 1
+        or not ((g_accept_mask >> eval_g_term(state_three_root_witness_target)) & 1)):
+    raise SystemExit("constructed state-three root-step witness failed exact replay")
+
+def term_leaf_count(term):
+    if term in ("s", "hole"):
+        return 1
+    return term_leaf_count(term[0]) + term_leaf_count(term[1])
+
+def term_hole_count(term):
+    if term in ("s", "hole"):
+        return 0 if term == "s" else 1
+    return term_hole_count(term[0]) + term_hole_count(term[1])
+
+def term_compact(term):
+    if term == "s":
+        return "S"
+    if term == "hole":
+        return "h"
+    return f"({term_compact(term[0])} {term_compact(term[1])})"
+
+state_three_root_witness_leaves = term_leaf_count(state_three_root_witness)
+state_three_root_witness_holes = term_hole_count(state_three_root_witness)
+state_three_root_witness_target_holes = term_hole_count(state_three_root_witness_target)
+state_three_root_witness_text = (
+    term_compact(state_three_root_witness)
+    if state_three_root_witness_leaves <= 500 else "omitted_over_500_leaves"
+)
+state_three_abstract_path = []
+if state_three_reachable_accepting:
+    path_parent = {next(iter(state_three_starts)): None}
+    path_queue = list(path_parent)
+    goal = None
+    for source in path_queue:
+        if (g_accept_mask >> exclusion_g_projection[source]) & 1:
+            goal = source
+            break
+        for target in step_successors[source]:
+            if target not in path_parent:
+                path_parent[target] = source
+                path_queue.append(target)
+    if goal is None:
+        raise SystemExit("accepted abstract descendant missing from BFS")
+    while goal is not None:
+        state_three_abstract_path.append(goal)
+        goal = path_parent[goal]
+    state_three_abstract_path.reverse()
+
 # Representative exact endpoints from C-R001 and C-R002/C-Q001, with the
 # smallest count-one zero-stack handoff (target=0, levels=[]).
 growth_base = frame_at(1)
@@ -277,12 +439,30 @@ print(f"f3_seed_right_s_g_state={right_context_g_state}")
 print(f"f3_seed_right_s_g_accepts={bool((g_accept_mask >> right_context_g_state) & 1)}")
 print(f"f3_seed_left_s_g_state={left_context_g_state}")
 print(f"f3_seed_left_s_g_accepts={bool((g_accept_mask >> left_context_g_state) & 1)}")
+print(f"f3_seed_right_s_lo_address={''.join(right_context_lo_address) or 'root'}")
+print(f"f3_seed_right_s_lo_g_state={right_context_lo_g_state}")
+print(f"f3_seed_right_s_lo_g_accepts={bool((g_accept_mask >> right_context_lo_g_state) & 1)}")
 print(f"f3_seed_g_state={seed_g_state}")
 print("g_left_and_right_extensions_of_state3=[3]")
 print(f"exclusion_pure_state_count={len(pure_exclusion_states)}")
 print(f"exclusion_one_hole_context_state_count={len(context_exclusion_states)}")
 print(f"exclusion_one_hole_context_product_states={sorted(context_product_projection)}")
 print(f"exclusion_one_hole_context_accepting_state_count={len(context_g_accepted)}")
+print(f"abstract_contextual_step_pair_count={len(abstract_steps)}")
+print(f"abstract_f3_context_descendant_state_count={len(abstract_descendants)}")
+print(f"abstract_f3_context_descendant_accepting_states={sorted(abstract_descendant_accepting)}")
+print(f"abstract_state_three_seed={sorted(state_three_starts)}")
+print(f"abstract_state_three_descendant_count={len(state_three_reachable)}")
+print(f"abstract_state_three_accepting_descendants={sorted(state_three_reachable_accepting)}")
+print(f"abstract_state_three_shortest_accepting_path={state_three_abstract_path}")
+print(f"abstract_state_three_direct_accepted_root_triples={state_three_direct_accepted_roots}")
+print(f"state_three_root_step_witness_triple={root_witness_triple}")
+print(f"state_three_root_step_witness_states={eval_exclusion_term(state_three_root_witness)}->{root_witness_state}")
+print(f"state_three_root_step_witness_g_target={eval_g_term(state_three_root_witness_target)}")
+print(f"state_three_root_step_witness_f3_states={eval_term(state_three_root_witness)}->{eval_term(state_three_root_witness_target)}")
+print(f"state_three_root_step_witness_holes={state_three_root_witness_holes}->{state_three_root_witness_target_holes}")
+print(f"state_three_root_step_witness_leaf_count={state_three_root_witness_leaves}")
+print(f"state_three_root_step_witness_term={state_three_root_witness_text}")
 print(f"base_callback_source_state={source_state}")
 print(f"base_callback_destination_state={destination_state}")
 print("base_callback_states_in_f3_core=False")

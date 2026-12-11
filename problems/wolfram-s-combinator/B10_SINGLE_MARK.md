@@ -1294,6 +1294,41 @@ declaration or an executed check. So D02.5 alone cannot exclude any B10
 source from `Pre*(G)`; a useful argument would have to couple it with actual
 term shape or path constraints.
 
+### One-hole state-3 predecessor witness
+
+The low-cap table script now constructs an explicit one-hole counterexample
+to treating F3 state 3 as a no-predecessor class. Let `D=(S S)S`,
+`Y=(D D)D`, and `T=((S S)Y)h`, with `h=Template.hole 0`. This is a root
+redex with arguments `S`, `Y`, and `h`, so
+
+```text
+T = ((S S) Y) h  ->  (S h) (Y h).
+```
+
+The source and target both have F3 state 3; their G-table states are 3 and 1
+respectively, and state 1 is G-accepted. The hole count is `1→2`, and the
+source has 12 leaves. Hence this explicit symbolic one-step witness lies in
+`b10GPredecessor` by its definition, despite the source's F3 state and direct
+G rejection. The root contraction is the direct `SymbolicStep.root` instance;
+the exact table replay checks the evaluations, and the existing
+`g_high_level_correspondence` transfers G-table acceptance to the inherited
+compositional language. This is not a new Lean declaration. The script
+reproduces the term under 128 MiB and 5 CPU seconds.
+
+This disproves any F3-state-only attempt to exclude all state-3 templates from
+`Pre*(G)`. It does not show that a pure context of `f3Seed` with state 3 has an
+accepted descendant; the specific context `f3Seed S` still has G state 3
+after its first strict-LO step, and its later behavior is unresolved. The
+script's 60-state abstract rewrite closure also reaches accepted states, but
+that closure is only an over-approximation; the explicit `T` step, not the
+abstract path, is the concrete evidence.
+
+Reproduction:
+
+```sh
+bash -c 'ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
+```
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.
