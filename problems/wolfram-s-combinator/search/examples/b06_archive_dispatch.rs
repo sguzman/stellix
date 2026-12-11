@@ -6038,12 +6038,35 @@ fn archive_counter_stack_repeat_entry_scan_probe() {
             2,
             archive_payload(counter + 1, 2, next_base),
         );
-        let mut hit = None;
+        let next_entry_seed = app(
+            tower(counter + 3),
+            app(Expr::S, frame.clone()),
+        );
+        let next_entry_payload = app(
+            app(tower(counter + 1), app(Expr::S, frame.clone())),
+            next_entry_seed.clone(),
+        );
+        let next_entry_callback = app(next_entry_seed, next_entry_payload);
+        let next_entry_args = spine_arguments(&next_entry);
+        let mut active_core_hit = None;
+        let mut fresh_history_hit = None;
         let mut scanned = 0usize;
         let mut leaf_cap_hit = false;
         for offset in 0..=600 {
-            if has_active_prefix_with_marker(&state, &next_entry, &marker) {
-                hit = Some(offset);
+            if active_core_hit.is_none()
+                && has_active_prefix_with_marker(&state, &next_entry, &marker)
+            {
+                active_core_hit = Some(offset);
+            }
+            let state_args = spine_arguments(&state);
+            let fresh_history_match = state_args.len() > next_entry_args.len() + 1
+                && state_args[..next_entry_args.len()] == next_entry_args[..]
+                && state_args[next_entry_args.len()] == &next_entry_callback
+                && state_args.last() == Some(&&marker);
+            if fresh_history_hit.is_none() && fresh_history_match {
+                fresh_history_hit = Some(offset);
+            }
+            if active_core_hit.is_some() && fresh_history_hit.is_some() {
                 break;
             }
             if offset == 600 {
@@ -6057,16 +6080,10 @@ fn archive_counter_stack_repeat_entry_scan_probe() {
                 break;
             }
         }
-        if let Some(offset) = hit {
-            println!(
-                "archive_counter_stack_repeat_entry_hit\tselector={selector}\tsteps_after_increment={offset}"
-            );
-        } else {
-            println!(
-                "archive_counter_stack_repeat_entry_no_hit\tselector={selector}\tsteps_scanned={scanned}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained",
-                leaves(&state),
-            );
-        }
+        println!(
+            "archive_counter_stack_repeat_entry_scan\tselector={selector}\tsteps_scanned={scanned}\tactive_core_hit={active_core_hit:?}\tfresh_callback_hit={fresh_history_hit:?}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained",
+            leaves(&state),
+        );
     }
 }
 

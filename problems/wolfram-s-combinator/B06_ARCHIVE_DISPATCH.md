@@ -3018,3 +3018,16 @@ monotonicity is compatible with reaching this history-extended state and
 cannot decide whether such a path exists. Both exact formulas are Lean
 checked; they sharpen the obstruction boundary but do not establish a
 reusable update.
+
+### Bounded scan for a fresh-history re-entry
+
+The repeat-entry probe also checks the exact initialized target after the
+next positive selector's five-step adapter, with its prescribed callback
+history record as the first suffix item ahead of the retained prior history
+and caller markers. Under the same 600-step horizon and 250,000-leaf guard,
+selectors 2 and 3 produced no hit either for the next active core or for this
+fresh-callback form. Both scans completed 600 contractions, retained the
+marker, and ended at 65,558 and 65,621 leaves without hitting the cap. This
+bounded miss tests the size-compatible target from
+`archiveCounterStack_positive_increment_fresh_entry_leaf_gain`; it neither
+proves impossibility nor excludes a later or differently encoded return.
