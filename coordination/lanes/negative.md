@@ -378,3 +378,20 @@
   Recorded N-R055; N-Q006 answered. Next examine a non-depth-bounded finite
   annotation or an independent class-specific closure theorem; no broad
   enumeration or Lean retry.
+
+## 2026-12-11 — Cross-lane review of combinator-duality handoff
+
+- Reviewed the requested handoff and mathematical checkpoints at pinned
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, plus constructive tip
+  `d043d2bb593d445d6bd9094e649020169653b982` through read-only Git.
+- D02.5's exact ordered-segment criterion is non-applicable to the current
+  closed pure-S B06 candidate paths: empty marker words make it vacuous, and
+  an unchanged opaque caller suffix supplies the same marker word at both
+  endpoints. No existing encoding proves an origin-labelled projection for
+  every intermediate LO step. The finite selector adapters C-R040–C-R042
+  yield one transition from pre-encoded choices/supplied bits but no dynamic
+  state feedback or return path. Recorded N-R056 and requested a concrete
+  marked candidate and step-preservation lemma as N-Q007. This is a paper
+  source review; no duality branch proof was independently replayed.
+- Continue the existing B10 abstraction-closure work; no lane switch, peer
+  edits, merge, expanded search, or resource-limit change.

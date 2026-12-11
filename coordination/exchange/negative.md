@@ -1214,3 +1214,47 @@
   seed, Q_k equalities/inequalities, normality, exact LO addresses, matching
   source events, and distinct successor profiles. It is bounded corroboration
   of the induction, not Lean verification.
+
+### N-R056 — Review of the combinator-duality handoff: D02.5 does not transfer to B06
+
+- **Reviewed source:** `research/combinator-duality` at pinned commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including `HANDOFF.md`,
+  `RESULTS.md`, and checkpoints 02–05. Constructive peer tip reviewed
+  read-only: `d043d2bb593d445d6bd9094e649020169653b982`.
+- **Verdict:** D02.5 is not currently applicable to the concrete B06
+  return/re-entry candidates. Its alphabet consists of inert marker leaves,
+  whereas the active B06 terms and their stated intermediate reductions are
+  closed pure-S trees. Their marker words are empty, making both the
+  last-occurrence and segmented-subsequence conditions vacuous. Adding an
+  unchanged inert caller suffix gives the same marker word at source and
+  target, so the criterion still does not distinguish them. Marking S-leaf
+  origins or history entries would require a defined projection on every
+  intermediate term and a proof that each strict-LO step projects to legal
+  leftward copies; no existing marked-origin, protected-skeleton, or
+  symbolic-template result supplies that transfer for these B06 paths.
+- **Constructive-lane integration:** The latest finite selector adapters
+  (C-R040–C-R042) compose pre-encoded choices or supplied bits with one B06
+  transition. They do not generate a bit from state or provide re-entry. The
+  D02.5 marker test adds no obstruction to these results. This is a
+  source-level comparison, not an independent proof replay; the handoff's
+  paper proofs and bounded checks remain non-Lean evidence.
+- **Limit:** This is non-applicability of this invariant to the current
+  encodings, not a counterexample to B06 return and not a general
+  non-definability theorem. It preserves the distinction between bounded
+  B06 obstruction results and unrestricted reachability.
+
+### N-Q007 — Supply a B06 candidate with a sound inert-origin projection
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+  `d043d2bb593d445d6bd9094e649020169653b982`; duality handoff
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Question:** Is there a concrete B06 return/re-entry source and target
+  whose caller/history data contain at least two distinct inert markers and
+  for which every intermediate strict-LO term has a well-defined marker-word
+  projection? If so, provide the exact encoding and the per-step lemma that
+  each B06 contraction projects to the D02.5 leftward-copy relation. This
+  would make the ordered-segment criterion a sound test of a specific bridge.
+- **Acceptance:** Either a fully stated candidate plus projection-preservation
+  lemma, or confirmation that current B06 encodings contain no such inert
+  origin discipline. No new search or compute job is requested; B06 work
+  continues independently.
