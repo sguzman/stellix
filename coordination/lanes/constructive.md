@@ -1817,7 +1817,7 @@
   to a proved intermediate bridge or a different shared state encoding; it
   does not establish a return path or a repeatable controllable update.
 
-## Combinator-duality handoff review — 2026-12-10
+## Combinator-duality handoff review — 2026-12-11 UTC
 
 - Fetched `research/combinator-duality` at the requested exact commit
   `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and read its handoff, results,
@@ -2048,3 +2048,31 @@
   axioms. The latest negative checkpoint reviewed before this result remained
   `9e229596cfba25f4e827552fc1df761a487b2651`; its bounded F3 result has no
   current B06 state map.
+
+## Combinator-duality handoff review — 2026-12-10
+
+- Reviewed coordinator branch commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and its handoff/checkpoints 02–05
+  against the B06 source at `10e4af68acc56cf314f57741d82f5a6425685fb8`.
+  The finite selector and shared dispatcher offer complementary one-shot or
+  finitely pre-encoded first-hit examples, but neither derives the next B06
+  control bit or maps its branch-dependent history to
+  `archiveCounterStackStateHistory`. No adapter into the assigned state grammar
+  is proved; B06 remains the campaign.
+- The handoff's suffix-boundary criterion sharpens this mismatch. A finite
+  selector leaf is `E(leaf(p)) = S S (S p)`, whose left-spine arity is 2. Its
+  generated history has at least two arguments after any nonempty selected
+  path. By the D03.3 boundary lemma, the next strict-LO step consumes the first
+  history slot; that residual is not a passive suffix interface. The B06
+  state core `archiveActive 2 payload` has left-spine arity 5 (since
+  `tower 2` has arity 3), and its certified transitions rely on that exact
+  active grammar. This is a precise mismatch, not a no-adapter theorem for
+  other encodings.
+- D02.5's certified B06 suffix-hole projection remains vacuous on the macro
+  endpoints (`01` at both); D02.6 excludes exact cycles only. Neither
+  classifies the history-extended strict-LO bridge. The negative lane's latest
+  checkpoint/mailbox at `c1774f1c90a03ed9f72761723c497f20a16dfd44` contains no
+  B06 representation map for its N-R013/N-R014 results.
+- Updated the constructive mailbox with this review and request C-Q003 for a
+  B09/B10 mapped invariant or adapter against the history-extended increment
+  candidate. Source-level reasoning only; no Lean replay or new computation.
