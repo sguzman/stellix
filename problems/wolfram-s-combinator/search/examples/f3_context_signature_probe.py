@@ -182,6 +182,13 @@ def full_context_events(t):
         for address in redex_addresses(t)
     )
 
+def addressed_full_signature(t):
+    return (
+        state(t), head(t),
+        tuple((address, redex_profile(t, address), context_map(t, address))
+              for address in redex_addresses(t)),
+    )
+
 def explicit_steps(t):
     return [(replace_at(t, address, contract(at(t, address))), address)
             for address in redex_addresses(t)]
@@ -415,3 +422,60 @@ if full_transition_collision is not None:
         if set(steps(source)) != set(explicit_steps(source)):
             raise SystemExit("full-map transition witness disagrees with redex addresses")
     print("full_map_transition_witness_explicitly_verified=True")
+
+# Test whether retaining exact addresses as well as event maps determines the
+# next full-map event signatures on the same finite domain.
+addressed_representatives = {}
+addressed_transition_collision = None
+addressed_terms_seen = 0
+for n in range(1, full_max_leaves + 1):
+    for hole_count in (0, 1):
+        for term in terms(n, hole_count):
+            addressed_terms_seen += 1
+            if state(term) != 3 or not outcomes(term):
+                continue
+            sig_addressed = addressed_full_signature(term)
+            previous = addressed_representatives.get(sig_addressed)
+            if previous is None:
+                addressed_representatives[sig_addressed] = term
+                continue
+            left_next = frozenset(
+                full_signature(successor)
+                for successor, _ in steps(previous)
+            )
+            right_next = frozenset(
+                full_signature(successor)
+                for successor, _ in steps(term)
+            )
+            if left_next != right_next:
+                addressed_transition_collision = (
+                    previous, term, left_next, right_next
+                )
+                break
+        if addressed_transition_collision is not None:
+            break
+    if addressed_transition_collision is not None:
+        break
+print(f"addressed_census_leaf_cap={full_max_leaves}")
+print(f"addressed_census_terms={addressed_terms_seen}")
+print(f"addressed_distinct_signatures={len(addressed_representatives)}")
+print(f"addressed_transition_collision="
+      f"{addressed_transition_collision is not None}")
+if addressed_transition_collision is not None:
+    left, right, left_next, right_next = addressed_transition_collision
+    print(f"addressed_transition_left={compact(left)}")
+    print(f"addressed_transition_right={compact(right)}")
+    print(f"addressed_transition_shared_signature="
+          f"{addressed_full_signature(left)}")
+    print(f"addressed_transition_left_successors="
+          f"{sorted(((compact(t), full_signature(t)) for t, _ in steps(left)), key=lambda x: x[0])}")
+    print(f"addressed_transition_right_successors="
+          f"{sorted(((compact(t), full_signature(t)) for t, _ in steps(right)), key=lambda x: x[0])}")
+    if addressed_full_signature(left) != addressed_full_signature(right):
+        raise SystemExit("reported addressed sources do not share signature")
+    if left_next == right_next:
+        raise SystemExit("reported addressed transition sets are equal")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("addressed transition disagrees with explicit redexes")
+    print("addressed_transition_witness_explicitly_verified=True")

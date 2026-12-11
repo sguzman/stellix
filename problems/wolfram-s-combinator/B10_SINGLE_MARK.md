@@ -1708,3 +1708,23 @@ fact does not restore transition closure or prove the signature decides
 `Pre*(G)`. Reproduction and bounds are recorded in N-R031. A useful next
 refinement must explain redexes exposed next to a contraction while avoiding
 an unbounded encoding of the entire tree.
+
+### Addressed event signatures also fail transition closure — N-R032
+
+Add each exact redex address to the preceding full-map event signature. The
+small templates `A = ((S S) h) S` and
+`B = ((S S) ((S S) h)) S` still collide: each has G-state 3, head descriptor
+`(3,)`, and a sole root event with local profile `(0,1,0)` and identity
+context map. After that root step, A becomes `((S S) (h S))`, with no redex.
+B becomes `((S S) (((S S) h) S))`, whose right child is a new redex with
+profile `(0,1,0)` and context map
+`(5,1,5,3,4,5,12,17,8,14,10,22,12,13,14,23,24,17,18,14,20,24,22,23,24,1)`.
+
+The exact probe checked the source signatures and successor signatures and
+matched the contractions against explicit address enumeration. It found the
+pair after 375 generated templates and 62 addressed signatures, stopping at
+the first collision under the unchanged 128 MiB / five CPU-second limit.
+This is a finite counterexample to address-augmented transition closure, not
+a complete domain census, a Lean result, or a B06 obstruction. The missing
+information here is the internal spine shape of the contracted arguments,
+which determines the newly exposed redex. See N-R032.

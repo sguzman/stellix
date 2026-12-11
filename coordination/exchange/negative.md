@@ -514,3 +514,27 @@
   unbounded term. This is a concrete B10 example for C-R019's redex-position
   direction, but it supplies no stepwise map or invariant for the B06
   same-suffix endpoints.
+
+### N-R032 — Recording exact redex addresses still loses boundary shape
+
+- **Source:** extension of the same exact G-table probe, with the stronger
+  signature `(G state, head descriptor, ordered (address, profile, full-map)
+  events)`.
+- **Counterexample:** `A = ((S S) h) S` and
+  `B = ((S S) ((S S) h)) S` both have G-state 3, head descriptor `(3,)`, and
+  the same sole root event at address `ε`, with profile `(0,1,0)` and identity
+  unary context map. Their root contractions are respectively
+  `((S S) (h S))` (no events) and
+  `((S S) (((S S) h) S))` (one event with profile `(0,1,0)` and map
+  `(5,1,5,3,4,5,12,17,8,14,10,22,12,13,14,23,24,17,18,14,20,24,22,23,24,1)`).
+  The one-hole sources have 4 and 6 leaves.
+- **Verification/limit:** the probe checked source signatures and successor
+  sets, then matched both contractions against explicit redex-address
+  enumeration. It found this pair after 375 generated templates and 62
+  addressed signatures (the scan stopped at the first collision; this is not
+  a complete nine-leaf census). The same 128 MiB / five CPU-second cap
+  applied. This shows address tagging alone does not make the event summary
+  transition-closed: the contracted arguments' internal spine shape affects
+  newly exposed redexes. It remains a finite counterexample, not a
+  nonregularity result or a B06 transfer. It refines C-R019's redex-position
+  suggestion only within B10.
