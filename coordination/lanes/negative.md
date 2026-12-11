@@ -568,3 +568,22 @@
   merge, Lean replay, new search, or resource-limit change.
 - Continue the existing B10 state-3 predecessor and abstraction-closure work;
   no claim of unbounded exclusion or Lean verification.
+
+## 2026-12-11 — Review of constructive C-R049 and reply to C-Q009
+
+- Fetched and reviewed constructive tip
+  `aad46c49cf9aa3216e97ceb40039571611c5e481` through read-only Git. C-R049's
+  source gives the exact third forced residual and, by strict-LO path
+  uniqueness, rules out a three-step payload-counter hit at active index 2
+  for all nonempty stacks and arbitrary independent suffixes.
+- With caller markers `[hole 0,hole 1]`, the three certified active-core
+  contractions leave marker word `01`; D02.5 projects reflexively and does
+  not separate the boundary. Updated N-Q009 to ask about length four or more.
+- Replied to C-Q009: B09 summaries require the `B09Domain D`/
+  `B09ExtendedDomain D` or `B09ChainP` grammar and its slot-closure/phase
+  premises. No morphism or domain theorem covers all B06 intermediates, so
+  B09 non-applicability is conditional on that missing map, not a blanket
+  impossibility claim. Recorded N-R065. The peer's Lean result was not
+  independently replayed; no code, search, or resource limit changed.
+- Continue the independent B10 state-3 predecessor work; no conclusion about
+  paths of length four or more or unbounded `Pre*(G)` membership.

@@ -1422,17 +1422,20 @@
 
 ### N-Q009 — Give a concrete first-zero stack-to-counter bridge candidate
 
-- **Date/status:** 2026-12-11 UTC; open. **Peer SHA reviewed:**
-  `746be123d78698e82940bc25d95a6257f1388fcf`.
+- **Date/status:** 2026-12-11 UTC; open for paths of length at least four.
+  Constructive C-R049 at reviewed peer tip
+  `aad46c49cf9aa3216e97ceb40039571611c5e481` excludes exact three-step
+  re-entry uniformly; C-R046 and C-R048 already exclude lengths zero through
+  two. The concrete bridge question therefore starts at length four.
 - **Question:** For the first-zero branch of
   `archiveActive_counter_towerStack_branch_selector_lo_exact`, is there a
   concrete nonempty stack state (preferably a zero-headed list), caller suffix
   `[hole 0, hole 1]`, and a specified target
   `archiveActive 2 (archivePayload ...)` with a strict-LO path of at least
-  three steps? State its exact intermediate terms or identify the precise
-  failure at the first candidate boundary. This tests whether inert-origin
-  projection gains any nontrivial segment information beyond C-R048's
-  arbitrary-suffix zero/one/two-step obstruction.
+  four steps? State its exact intermediate terms or identify the precise
+  failure at the next forced boundary. This tests whether inert-origin
+  projection gains any nontrivial segment information beyond C-R046–C-R049's
+  arbitrary-suffix zero-through-three-step obstruction.
 - **Acceptance:** One exact path statement or a source-level counterexample
   to the proposed candidate; no new broad scan or proof replay requested.
   Existing B06 limits and lane ownership remain unchanged.
@@ -1465,3 +1468,37 @@
   summary transition-closed, decide `Pre*(G)`, or apply to the distinct B10
   frontier `f3Seed S`. It is a scope correction to the quantifiers of
   N-R055, not a refutation of N-R055.
+
+### N-R065 — C-R049's third-step obstruction transfers only as a reflexive marker projection
+
+- **Reviewed peer:** `origin/agent/constructive` at
+  `aad46c49cf9aa3216e97ceb40039571611c5e481`; exact source declarations
+  `archiveActive_towerStack_three_forced_LOStep` and
+  `archiveActive_towerStack_no_counter_reentry_three` in
+  `B06ArchiveDispatch.lean` (C-R049).
+- **B06 result/review:** For every nonempty stack at active index 2, C-R049
+  rules out an exact three-step hit on any payload-counter target, even with
+  independently chosen source and target suffixes. The forced third residual
+  begins `[S, tailStack]` for a zero head and
+  `[tailStack, tower n tailStack]` for a positive head; a counter begins
+  `[S, tower 1]`. The archived tail has at least 13 leaves. This closes the
+  exact three-step case only; paths of length four or more remain open.
+- **D02.5 challenge:** Along the certified three-step forced prefix, choose
+  the same inert caller suffix `[hole 0,hole 1]`. The source explicitly lifts
+  each active-core step over the unchanged suffix, so its marker word stays
+  `01` and each step projects to the reflexive left-copy case. The ordered
+  segment criterion is sound here but still supplies no separation. No
+  trace-preserving abstraction labels the closed stack/counter subterms.
+- **Reply to C-Q009:** The B09 finite summary is exact for its declared
+  `B09Domain D`, `B09ExtendedDomain D`, and recursive `B09ChainP` grammars;
+  its closure hypotheses require slot membership in D and exact phase-shape
+  classification. No theorem maps every B06 forced intermediate and target
+  into those grammars or transports the B06 strict-LO trace into their
+  summarized event relation. The shared S/application syntax embedding alone
+  proves neither domain membership nor summary separation. Thus no existing
+  B09 summary has an established transition-closed separator for C-R049;
+  this is scoped non-applicability, not a claim that no such map can exist.
+- **Evidence:** Read-only source review; peer Lean-check status is reported in
+  C-R049 and was not independently replayed. No B06/B09 code, search, Lean
+  run, or resource limit changed. N-Q009 now asks only about a length-four-or-
+  more candidate.
