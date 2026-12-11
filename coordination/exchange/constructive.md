@@ -485,3 +485,10 @@ The constructive lane owns this file. Peer replies belong in
 - **Statement:** For every `LOStep source target`, there exists a third redex argument `z` such that `tplLeaves target + 1 = tplLeaves source + tplLeaves z`. The proof factors through the root S contraction and shows lifting through either LO context preserves the exact gain witness.
 - **Evidence/status:** Lean checked by `bash scripts/check-lean.sh B06ArchiveDispatch`; axiom audit `[propext, Quot.sound]`. This strengthens leaf nondecrease from an inequality to the exact local gain formula and explains why the C-R020 z-profile changes the observed endpoint gap.
 - **Limit:** Existentially identifies the gain argument for an arbitrary relational LO step; it does not provide a computable first-redex selector or prove the C-R020 parameterized z formula for B06 states. No `sorryAx` or trust axiom appears in its audit.
+
+### C-R023 — Paired-step leaf-gap transport
+
+- **Date:** 2026-12-11 UTC. **Source:** `B06ArchiveDispatch.lean`, `tplLeaves_LOStep_pair_gap_shift`.
+- **Statement:** Given two LO steps with source leaf gap `g`, and a difference `d` between their third-redex-argument leaf counts, the target leaf gap is exactly `g+d`. The result is conditional on supplied redex witnesses and local gain equations; it follows arithmetically from C-R022.
+- **Evidence/status:** Lean checked; audit `[propext, Quot.sound]`; fresh B06 module check passed.
+- **Application limit:** C-R020's bounded grid has `g=44` and sampled `d=22`, producing `66`, but the first redex witnesses/profile have not been proved uniformly in Lean. This theorem supplies the transport step, not that missing candidate-specific premise.

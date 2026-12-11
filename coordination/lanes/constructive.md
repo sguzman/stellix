@@ -2182,6 +2182,13 @@
   after the first contraction. It still does not identify the z term in the
   general B06 family; next formalize that first-redex selector/profile or
   redirect effort to a programmable state update.
+- Added `tplLeaves_LOStep_pair_gap_shift`: for paired LO steps, supplied exact
+  third-argument gain witnesses and a source gap `g` imply target gap `g+d`,
+  where `d` is the difference of redex-argument leaf counts. Fresh B06 check
+  passed; audit `[propext, Quot.sound]`. This formally explains the observed
+  `44→66` update when combined with C-R020's bounded `+22` redex-profile data,
+  but the candidate-specific first-step witnesses remain unproved. Recorded
+  C-R023 and retain that exact missing premise as the next Lean target.
 - Refreshed negative lane tip `b6c460f49008ac8fab4f8c8ed3722aa9349c68b6`.
   N-R029/N-R030 confirm the B10 context map currently has no step-preserving
   B06 transfer and no additional monotone invariant; this agrees with the

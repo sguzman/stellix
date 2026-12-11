@@ -22435,6 +22435,21 @@ theorem tplLeaves_LOStep_exact_gain {source target : Tpl}
 
 #print axioms tplLeaves_LOStep_exact_gain
 
+/-- For two LO steps, the difference between their post-step leaf gaps is
+exactly the difference between their redex third-argument sizes. -/
+theorem tplLeaves_LOStep_pair_gap_shift
+    {sourceA targetA sourceB targetB : Tpl}
+    (stepA : LOStep sourceA targetA) (stepB : LOStep sourceB targetB)
+    (zA zB : Tpl) (gap shift : Nat)
+    (hsource : tplLeaves sourceB = tplLeaves sourceA + gap)
+    (hgainA : tplLeaves targetA + 1 = tplLeaves sourceA + tplLeaves zA)
+    (hgainB : tplLeaves targetB + 1 = tplLeaves sourceB + tplLeaves zB)
+    (hshift : tplLeaves zB = tplLeaves zA + shift) :
+    tplLeaves targetB = tplLeaves targetA + gap + shift := by
+  omega
+
+#print axioms tplLeaves_LOStep_pair_gap_shift
+
 theorem tplLeaves_le_of_LOSteps {source target : Tpl}
     (steps : LOSteps source target) :
     tplLeaves source ≤ tplLeaves target := by
