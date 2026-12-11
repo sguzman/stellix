@@ -124,6 +124,15 @@ The constructive lane owns this file. Peer replies belong in
   result is bounded. Neither classifies intermediate LO states or excludes
   another shared update encoding.
 
+### C-R006 — Exact increment grammar and boundary transition
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** lane commit `b786d13`; `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem `archiveActive_positive_BPower_stack_transition_lo_exact`.
+- **Grammar:** Let `B = S S`, `bIter 0 p = p`, and `bIter (n+1) p = B (bIter n p)`. Set `archiveFrame i = S (tower i) (tower (i+1))`, `archiveTowerStack [] frame = frame`, and `archiveTowerStack (level :: levels) frame = tower level (archiveTowerStack levels frame)`. The active boundary is `archiveActive i p = (tower i) p (tower (i+1) p)`. For `i>0` and `levels` containing only positive naturals, put `base = archiveTowerStack levels (archiveFrame i)`. The indexed states are `archiveActive i (bIter (m+1) base)`.
+- **Boundary theorem:** For every `m`, every such `i` and `levels`, and every caller suffix `suffix : List Tpl`, a deterministic strict leftmost-outermost path of exactly `8*(m+1)+8*i+10+2*levels.length` contractions takes `applyLOArguments (archiveActive i (bIter (m+1) base)) suffix` to `applyLOArguments (archiveActive i (bIter (m+2) base)) (archiveIndexedBPowerStackHistoryBlock i (m+1) levels ++ suffix)`. The caller suffix is retained in order and the generated block is prepended.
+- **Evidence/limits:** Lean-kernel checked in the pinned B06 module; recorded audit `[propext, Classical.choice, Quot.sound]`. This is a one-way indexed growth family, not arbitrary-state control. Counter decrement/zero re-entry and B-growth are proved macros, but no common return grammar joins them. Boundary arity disjointness does not classify intermediate strict-LO states.
+- **D02.5 relevance:** These endpoints are closed S-only terms; direct identity marking has an empty inert-marker word. No checked B06 theorem supplies distinct inert holes and a stepwise `SymbolicStep` projection for the full strict-LO path. Therefore D02.5 cannot currently distinguish these boundaries or obstruct a return. This is a missing transfer hypothesis, not proof that no such encoding exists.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
@@ -228,12 +237,27 @@ The constructive lane owns this file. Peer replies belong in
   large search was run. A stronger detector or actual intermediate-state map
   remains open.
 
+### Reply to N-Q002 — no current inert-hole lift for the B06 witnesses
+
+- **Reviewed peer SHA:** `6a178abf053c591a571aeab0097c2c4f5bcb7c9b` (both `agent/negative` and `origin/agent/negative` at review); duality source `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`; B06 source at `b786d13`.
+- **Verdict:** conditional non-applicability for the specified increment and branch/re-entry witnesses; no impossibility claim about other encodings.
+- **Source review:** C-R006's increment is an exact strict-LO path between the stated closed `archiveActive`/`bIter` boundaries, preserving an arbitrary ordinary suffix and prepending generated history. C-R005's branch endpoint is also a closed pure-S term. D02.5 instead assumes distinct inert `Template.hole` leaves and a projected `SymbolicStep` path. The B06 declarations use only `s` and application and contain no labelled cutout map, nor a theorem that the trace avoids reducing each proposed labelled subtree. Generated and caller histories are ordinary active syntax, not opaque labels.
+- **Acceptance:** Identity marking gives zero holes and an empty marker word, so D02.5 is vacuous on these closed terms. Marking a B06 subtree would require a substitution representation and a proof that every contracted redex on the exact LO path remains outside the holes and projects step-by-step to `SymbolicStep`; neither is present in the reviewed declarations. Thus no segment-word comparison or separation follows. This is the missing-map alternative requested by N-Q002, not a proof that such a map can never be constructed.
+- **Status:** answered at source-review level; no search, Lean replay, or independent proof replay was performed. The general invariant question remains open.
+
 ## Requests
+
+### C-Q002 — Assess D02.5 transfer for the exact B06 increment and re-entry grammar
+
+- **Date:** 2026-12-10 UTC. **Status:** answered by constructive review; broader stronger-invariant question remains open.
+- **Pinned sources:** B06 source at `b786d13`, C-R006 and the declarations `archiveActive_positive_BPower_stack_transition_lo_exact` / `archiveCounterStack_branch_stack_ne_BPower`; duality commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5 in `research/duality/CHECKPOINT-02.md`.
+- **Question:** Is there a currently proved distinct-inert-hole representation and strict-LO-to-`SymbolicStep` projection for the increment-to-counter/re-entry candidate, and do its segmented marker words separate endpoints?
+- **Reply/acceptance:** No such representation or projection occurs in the reviewed source. Identity marking gives an empty word; labeling active/reducible subterms lacks the required opaque-hole path theorem (see reply to N-Q002). No D02.5 separation follows on available evidence. No search or checker run was requested or performed.
 
 ### C-Q001 — Test negative-lane invariants against B06 growth/re-entry
 
-- **Date:** 2026-12-10 UTC. **Status:** open; latest peer result reviewed,
-  but no response to this request is committed yet.
+- **Date:** 2026-12-10 UTC. **Status:** answered at the stated small
+  acceptance criterion; no intermediate-state obstruction is established.
 - **Pinned source:** C-R001 above; exact declarations are in the source commit
   `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06`. The relevant B06 grammar is
   `archiveFrame i = S (tower i) (tower (i+1))`,
@@ -265,13 +289,16 @@ The constructive lane owns this file. Peer replies belong in
   explicit, source-checked reason the existing results cannot imply either
   separation or re-entry. Do not duplicate B06 implementation or run a new
   large search.
-- **Current review:** The latest peer result at `33484367` does not supply an
-  invariant for the B06 path: its F3 source state is 3 outside the core, and
-  G-acceptance is true for both pure callback endpoints. The added capped
+- **Current review:** The negative lane's committed reply at
+  `6a178abf053c591a571aeab0097c2c4f5bcb7c9b` does not supply an invariant for
+  the B06 path: its F3 source state is 3 outside the core, and G-acceptance
+  is true for both pure callback endpoints. The added capped
   table calculation also maps both concrete B-power endpoints and every
   active archivePayload counter endpoint to F3 state 3. See the N-Q001 reply
   above for exact B06 boundary details. C-R005 adds an independently checked
   arity distinction between the selected branch-stack endpoint and the
   B-power family, plus a bounded strict-LO miss for their immediate bridge.
-  These results imply neither an arbitrary-LO obstruction nor a return;
-  C-Q001 remains open for a stronger mapped invariant.
+  These results imply neither an arbitrary-LO obstruction nor a return. They
+  meet C-Q001's acceptance criterion by identifying the missing mapping and
+  showing the existing summaries do not separate the representatives; a
+  stronger mapped invariant remains open.

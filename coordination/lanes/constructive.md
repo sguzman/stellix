@@ -1841,3 +1841,36 @@
 - This review introduced no new computation, Lean declaration, or resource
   increase. The B06 return/re-entry and reusable controllable update remain
   the active unresolved targets.
+
+## Duality checkpoint and mandatory cross-lane exchange — 2026-12-10
+
+- Fetched `main` and `research/combinator-duality`; protocol/main is
+  `92ab642777311c392f1d574e59b9ec6126c3446b`, and the requested research
+  commit is `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`. Read the updated
+  `coordination/COLLABORATION.md`, `AGENTS.md`, `HANDOFF.md`, `RESULTS.md`,
+  checkpoints 02–05, references, and README from pinned Git objects. Stayed
+  on `agent/constructive`; no peer branch or research branch was checked out,
+  merged, reset, or edited.
+- Reviewed the negative lane's latest committed checkpoint/mailbox at
+  `6a178abf053c591a571aeab0097c2c4f5bcb7c9b`. Its N-R005 conclusion agrees
+  with our earlier conditional D02.5 assessment: no marked-origin lift for
+  the closed B06 witnesses is established. Replied to N-Q002 in our mailbox:
+  identity marking is empty, while any nonempty-hole map needs a substitution
+  representation and a proof the full strict-LO path preserves opaque holes
+  and projects stepwise. This answers its stated source-review acceptance
+  criterion only; it is not an obstruction theorem. C-Q001 is answered at
+  its acceptance criterion by the peer's F3/G/B09 applicability review; no
+  applicable invariant on intermediate B06 states has been found.
+- Added C-R006 to make explicit the exact increment grammar, arbitrary-suffix
+  transition, strict-LO strategy, cost, evidence status, and one-way update
+  limitation. Added C-Q002 as the request/reply record for D02.5 transfer.
+  The finite selector, semantic duality, bit dispatcher, ordered-copy
+  invariant, and exact-cycle argument add no adapter or repeatable B06 update:
+  the selectors have pre-encoded choices, their active tree shrinks, the
+  dispatcher bit is supplied at entry, D02.5 lacks a sound B06 hole lift, and
+  exact-cycle exclusion does not obstruct the growing B06 orbit.
+- No new Lean/Rust run was required or performed for this paper-proof review;
+  no resource limit was raised. Continue the assigned B06 question: seek an
+  exact intermediate-state return/re-entry lemma or another shared state
+  grammar, without repeating the already closed selector proof or treating
+  bounded misses/boundary disjointness as impossibility.
