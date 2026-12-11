@@ -1678,3 +1678,29 @@
   proof needs an explicit origin-labeling map and a lemma that every exact
   strict-LO step projects to the D02.5 copy relation while preserving the
   chosen markers' opacity.
+
+### N-R073 — Unary wrapping preserves the F3/G exclusion invariant
+
+- **Table fact:** In `Foundation.lean`, the F3-core set is `{16,19,20}` and
+  the literal G table accepts every state except 3. Directly reading row 0
+  gives `f3Op(0,f)=20` for each core state and `gOp(0,g)≠3` for every
+  `g≠3`. Thus the pair property `f3Core(f) ∧ ¬gAccept(g)` is preserved by
+  the bottom-up evaluation of the one-argument context `S [·]`; after one
+  wrapper the F3 coordinate is 20 and remains 20 under further wrappers.
+- **Consequence:** Combining those table identities with the existing
+  `f3_core_steps` and `f3_no_g_table_descendant` gives a paper proof that
+  every term `S^n u`, for `n≥0` and `u` a symbolic descendant of `f3Seed`,
+  is outside the literal G table. Since these wrappers are underapplied,
+  contextual reductions of `S^n u` occur inside `u`; the same argument
+  excludes G at all such descendants. This is a small compositional wrapper
+  lemma, not a new general predecessor theorem.
+- **Bounded audit:** Parsed the two pinned table rows and checked the finite
+  transition over all three F3-core states and all 25 G-rejected states under
+  `ulimit -v 131072; ulimit -t 5`. It found zero violations. This is table
+  corroboration, not a Lean proof; no source file or checker was added.
+- **B06 relevance/limit:** Reviewed B06 representatives in N-R002: their
+  F3 endpoint state is 3, outside the required core. No sound embedding maps
+  the current active-index-2 stack or counter grammar into this unary-wrapper
+  family. Therefore this result does not advance the open >=5-step B06
+  return candidate. It is retained as a possible local lemma if a future
+  grammar explicitly wraps an F3 descendant this way.

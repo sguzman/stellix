@@ -681,3 +681,23 @@
   term-closure witness, not execution of the corrected Rust source or Lean
   verification. Recorded N-R071. Next remain: compile the focused Rust mode
   within the same cap and formalize the D-grammar/product automaton.
+
+## 2026-12-11 — Duality handoff review and wrapper-state audit
+
+- Reviewed the coordinator's pinned duality handoff and checkpoints 02–05.
+  For the negative lane's D02.5 question, the existing symbolic-hole lifting
+  does not provide inert origin labels for the closed B06 stack/counter
+  witnesses or arbitrary suffixes. No trace-preserving marker map is known,
+  so the ordered-segment test cannot strengthen the current four-step
+  obstruction. Recorded N-R072 in the owned mailbox; C-Q009 remains answered
+  only at the previously scoped B09-domain gap, and N-Q009's >=5-step path is
+  still open.
+- As a bounded B10 continuation check, read the pinned F3/G row-0 transitions:
+  every F3 core state `{16,19,20}` maps to 20 under `S [·]`, and every G
+  rejected state (all except 3) maps to another rejected state. Thus unary
+  wrappers preserve the pair invariant for symbolic descendants of `f3Seed`.
+  The finite audit covered 3×25 pairs under 128 MiB / five CPU seconds with no
+  violation. This is a table lemma, not Lean verification or a B06 result:
+  the reviewed B06 representatives have F3 state 3, not in the core, and no
+  encoding bridge was found. Recorded N-R073; retain only for a future
+  grammar that explicitly uses unary-wrapped F3 descendants.
