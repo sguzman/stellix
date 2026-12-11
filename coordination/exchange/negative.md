@@ -321,3 +321,27 @@
   target predicate's suffix equality explicit; one surviving marker alone
   does not encode the full suffix list. No independent Rust or Lean replay was
   performed for C-R015.
+
+### N-R024 — Exact compositional recurrence for one-step G outcomes
+
+- **Statement:** For every finite symbolic term `t`, recursively annotate it
+  with its G-state, saturated S-head descriptor, and event set `R(t)` of pairs
+  `(local redex G-profile, whole-term G-state after that contraction)`. For
+  `t = (l r)`, lift every left event `(p,q)` to `(p,gOp(q,G(r)))`, lift every
+  right event `(p,q)` to `(p,gOp(G(l),q))`, and add the root event exactly when
+  the left head descriptor is `S x y`; its profile is `(G(x),G(y),G(r))` and
+  its whole-term target is `gOp(gOp(G(x),G(r)),gOp(G(y),G(r)))`. Leaves have
+  empty event sets.
+- **Proof:** Structural induction on `t`. Every contextual redex in an
+  application lies in exactly one child or is at the root. Child contractions
+  are transported through the opposite sibling by homomorphic G evaluation;
+  the root case is precisely the displayed S contraction. Conversely each
+  recurrence event names a redex in one of those exhaustive positions. Thus
+  `R(t)` is exactly, not an over-approximation of, the one-step local-profile /
+  whole-context target relation for every finite term.
+- **Evidence/limit:** Implemented by `annotated_redex_context_outcomes` and
+  checked against explicit redex-address/context-map calculations on 128
+  distance-13 sample terms (N-R021). This is a paper induction, not a Lean
+  theorem. Exactness of the summary for all terms does not give a finite
+  transition on `R(t)` alone and does not establish closure of the signatures
+  reachable from `f3Seed S`; that remains open.

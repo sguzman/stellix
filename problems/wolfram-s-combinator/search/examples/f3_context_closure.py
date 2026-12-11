@@ -203,7 +203,12 @@ def g_context_map(term, address):
     return mapping
 
 def annotated_redex_context_outcomes(term):
-    """Return exact (local G profile, whole-context target G) events."""
+    """Return exact (local G profile, whole-context target G) events.
+
+    By structural induction, these are exactly all one-step redex outcomes:
+    left events lift through the right sibling, right events through the left,
+    and an exposed S x y prefix contributes the root contraction.
+    """
     if term == "s":
         return (0, (0,), frozenset())
     if term == "hole":

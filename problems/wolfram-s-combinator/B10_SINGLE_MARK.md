@@ -1552,6 +1552,35 @@ all distance-13 states follows. The counterexample to hereditary shielding
 therefore remains, and the whole-root closure question remains open. See
 N-R023 in the mailbox.
 
+### Exact all-term recurrence for one-step context outcomes
+
+For any finite template `t`, let `G(t)` be its bottom-up G-table state, and
+define `R(t)` to contain `(p,q)` whenever some redex in `t` has local G
+argument profile `p` and its contraction gives whole-term G state `q`. The
+recursive annotation in `f3_context_closure.py` computes this relation exactly:
+
+```text
+R(S) = R(hole) = ∅
+R(l r) = { (p, gOp(q, G(r))) : (p,q) ∈ R(l) }
+       ∪ { (p, gOp(G(l), q)) : (p,q) ∈ R(r) }
+       ∪ { ((G(x),G(y),G(r)), gOp(gOp(G(x),G(r)),gOp(G(y),G(r)))) }
+```
+
+The last set is included only when the exposed left spine of `l` is `S x y`;
+it describes the root contraction. Structural induction proves exactness:
+every redex of an application is in its left child, right child, or at its
+root, and G evaluation transports each child contractum through the sibling by
+one table operation. Conversely every event in the recurrence comes from one
+of those concrete redex positions. Thus this summary is exact for every finite
+term, not merely the sampled frontier.
+
+This all-term recurrence sharpens what N-R021's 128 explicit address checks
+were corroborating. It still does not make `R(t)` a transition-closed abstract
+state: the recurrence for a successor may depend on syntax and redex positions
+that `R(t)` forgets. Establishing a finite closed quotient for descendants of
+`f3Seed S`, or finding an accepted descendant, remains the B10 problem. This is
+a paper induction; the Lean draft has not been compiled.
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.
