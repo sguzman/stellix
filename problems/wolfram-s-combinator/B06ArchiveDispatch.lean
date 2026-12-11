@@ -2478,6 +2478,42 @@ theorem applyLOArguments_suffix_left_injective (left right : Tpl)
         simpa [applyLOArguments] using h
       exact (Tpl.app.inj (ih (app left argument) (app right argument) h')).1
 
+theorem spineArgs_applyLOArguments (term : Tpl) (suffix : List Tpl) :
+    spineArgs (applyLOArguments term suffix) = spineArgs term ++ suffix := by
+  induction suffix generalizing term with
+  | nil => simp [applyLOArguments]
+  | cons argument rest ih =>
+      simp [applyLOArguments, spineArgs, ih, List.append_assoc]
+
+/-- Equal left-associated applications with suffixes of equal length have
+equal bases and equal suffixes. -/
+theorem applyLOArguments_equal_length_injective (left right : Tpl)
+    (leftSuffix rightSuffix : List Tpl)
+    (h : applyLOArguments left leftSuffix =
+      applyLOArguments right rightSuffix)
+    (hlen : leftSuffix.length = rightSuffix.length) :
+    left = right ∧ leftSuffix = rightSuffix := by
+  induction leftSuffix generalizing left right rightSuffix with
+  | nil =>
+      cases rightSuffix with
+      | nil => exact ⟨h, rfl⟩
+      | cons argument rest => simp at hlen
+  | cons argument rest ih =>
+      cases rightSuffix with
+      | nil => simp at hlen
+      | cons otherArgument otherRest =>
+          have h' :
+              applyLOArguments (app left argument) rest =
+                applyLOArguments (app right otherArgument) otherRest := by
+            simpa [applyLOArguments] using h
+          have hlen' : rest.length = otherRest.length := by
+            simpa using hlen
+          obtain ⟨hbase, htail⟩ :=
+            ih (app left argument) (app right otherArgument)
+              otherRest h' hlen'
+          have hparts := Tpl.app.inj hbase
+          exact ⟨hparts.1, by simp [hparts.2, htail]⟩
+
 /-- The positive second-dispatch result retains the payload injectively. -/
 theorem archiveActivePositiveIteratorNext_injective (k : Nat)
     {left right : Tpl}
@@ -22245,6 +22281,61 @@ theorem archiveCounterStackState_run_endpoint_decode
 #print axioms archiveCounterStackStateTerm_fields_injective
 #print axioms archiveCounterStackState_run_endpoint_decode
 
+/-- State decoding remains injective even when the two terms carry different
+history/suffix lists. Every active state core has the same four-argument
+spine, so equality first forces suffix lengths to agree, after which the
+left-associated suffixes can be cancelled. -/
+theorem archiveCounterStackStateTerm_fields_injective_suffixes
+    (left right : ArchiveCounterStackState)
+    (leftSuffix rightSuffix : List Tpl)
+    (h : archiveCounterStackStateTerm left leftSuffix =
+      archiveCounterStackStateTerm right rightSuffix) :
+    left.mode = right.mode ∧ left.counter = right.counter ∧
+      left.levels = right.levels ∧ left.resetLevel = right.resetLevel ∧
+      leftSuffix = rightSuffix := by
+  have hCore :
+      applyLOArguments
+          (archiveActive 2
+            (archivePayload left.counter 2
+              (match left.mode with
+              | .phaseA => archiveCounterStackStateSeed left
+              | .phaseB => archiveCounterStackStateBSeed left))) leftSuffix =
+        applyLOArguments
+          (archiveActive 2
+            (archivePayload right.counter 2
+              (match right.mode with
+              | .phaseA => archiveCounterStackStateSeed right
+              | .phaseB => archiveCounterStackStateBSeed right))) rightSuffix := by
+    simpa [archiveCounterStackStateTerm] using h
+  have hArgs := congrArg spineArgs hCore
+  rw [spineArgs_applyLOArguments, spineArgs_applyLOArguments] at hArgs
+  have hLengths := congrArg (fun args : List Tpl => args.length) hArgs
+  have hSuffixLength : leftSuffix.length = rightSuffix.length := by
+    simp [List.length_append, archiveActive, spineArgs,
+      tower_spineArgs_length] at hLengths
+    omega
+  obtain ⟨_, hSuffix⟩ := applyLOArguments_equal_length_injective
+    (archiveActive 2
+      (archivePayload left.counter 2
+        (match left.mode with
+        | .phaseA => archiveCounterStackStateSeed left
+        | .phaseB => archiveCounterStackStateBSeed left)))
+    (archiveActive 2
+      (archivePayload right.counter 2
+        (match right.mode with
+        | .phaseA => archiveCounterStackStateSeed right
+        | .phaseB => archiveCounterStackStateBSeed right)))
+    leftSuffix rightSuffix hCore hSuffixLength
+  have hsameSuffix :
+      archiveCounterStackStateTerm left leftSuffix =
+        archiveCounterStackStateTerm right leftSuffix := by
+    simpa [hSuffix] using h
+  have hfields := archiveCounterStackStateTerm_fields_injective
+    leftSuffix hsameSuffix
+  exact ⟨hfields.1, hfields.2.1, hfields.2.2.1, hfields.2.2.2, hSuffix⟩
+
+#print axioms archiveCounterStackStateTerm_fields_injective_suffixes
+
 /-- No finite run of the fixed counter/stack macro grammar can reparse the
 state produced by a selector-qualified increment as the next selector's
 entry state. Every such run preserves the old saved level; the next selector
@@ -22270,6 +22361,32 @@ theorem archiveCounterStack_positive_increment_run_ne_next_entry
   simp [state, archiveCounterStackInputState] at hreset
 
 #print axioms archiveCounterStack_positive_increment_run_ne_next_entry
+
+/-- No finite run in the fixed A/B macro grammar can equal the next
+selector's initialized active state, even if its history/suffix differs.
+This remains scoped to the grammar endpoints, not all strict-LO intermediate
+terms. -/
+theorem archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix
+    (counter rounds : Nat) (leftSuffix rightSuffix : List Tpl) :
+    let state : ArchiveCounterStackState :=
+      ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+    archiveCounterStackStateTerm
+        (archiveCounterStackStateIterate state rounds) leftSuffix ≠
+      archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1))) rightSuffix := by
+  dsimp only
+  let state : ArchiveCounterStackState :=
+    ⟨.phaseA, counter + 1, counter + 1, [3]⟩
+  intro h
+  have hfields := archiveCounterStackStateTerm_fields_injective_suffixes
+    (archiveCounterStackStateIterate state rounds)
+    (archiveCounterStackInputState (.positive (counter + 1)))
+    leftSuffix rightSuffix h
+  have hreset := hfields.2.2.2.1
+  rw [archiveCounterStackStateIterate_resetLevel] at hreset
+  simp [state, archiveCounterStackInputState] at hreset
+
+#print axioms archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix
 
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =

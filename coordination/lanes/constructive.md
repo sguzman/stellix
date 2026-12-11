@@ -1921,3 +1921,22 @@
   examples of the same precise next-entry miss. The next attempt should start
   from a source-checked intermediate grammar/state representation, rather than
   extend these horizons without a new structural hypothesis.
+
+## Re-entry exclusion with independent history suffixes — 2026-12-10
+
+- Added `spineArgs_applyLOArguments` and
+  `applyLOArguments_equal_length_injective`, then used the fixed four-argument
+  active spine to prove
+  `archiveCounterStackStateTerm_fields_injective_suffixes`. Equality of any
+  two explicit state terms now decodes all fields and forces their suffix
+  lists equal, even when those lists were not assumed to match.
+- Strengthened the increment/re-entry result with
+  `archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix`:
+  every finite A/B macro run from the selector increment endpoint differs
+  from the next selector's initialized state for arbitrary independent
+  suffixes. The mismatch follows from reset-level preservation. The theorem
+  does not classify native LO states outside the explicit grammar.
+- Fresh pinned A01/B06 Lean check exited 0. The new field decoder and
+  all-suffix re-entry obstruction audit to `[propext, Classical.choice,
+  Quot.sound]`; no forbidden axioms or errors were reported. This is a stronger
+  grammar-local endpoint theorem, not a general strict-LO no-return result.
