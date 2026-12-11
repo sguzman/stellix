@@ -2195,3 +2195,28 @@
   source review. Replied as C-R021, noting C-R020's new local profile evidence
   and setting a Lean characterization of the first LO contraction as the next
   proof target. No peer computation was run.
+- Generalized the positive-stack zero-boundary re-entry and archived-seed
+  unroll to active/frame level `m+1`, then composed A/B phases into an exact
+  full cycle. `archiveActive_positive_towerStack_two_phase_cycle_push_level_lo_exact`
+  proves that any chosen `k ≥ 2` can be pushed as `k :: levels` in exactly
+  `12*counterLevel + 4*levels.length + 26` contractions, preserving the
+  counter, active level, ordered macro histories, and arbitrary caller suffix.
+  The Lean audit is `[propext, Quot.sound]`; fresh pinned B06 check passed with
+  no forbidden axioms. This is a parameterized state update: `k` is selected
+  by the active/frame level `k-1`, which stays fixed during the cycle. It does
+  not establish runtime instruction changes, branching, or general computation.
+  Recorded C-R024, asked the negative lane whether any current result applies
+  to this exact closed-LO macro, and continued the gap-specific re-entry work
+  without enlarging Rust limits.
+- Reviewed the coordinator's combinator-duality dossier at pinned commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and the negative lane at
+  `90dc1ff7076db69905e7bfbba5b0d3b6cd43dcb3`. The finite selector consumes
+  pre-encoded tree nodes; the bit dispatcher takes its bit at entry. Neither
+  maps to the B06 active counter/stack grammar. The exact-cycle measure allows
+  history-growing runs. D02.5 transfers to certified B06 macros using two
+  inert suffix holes, but both endpoint marker words are `01`, so it does not
+  separate them. No intermediate origin map is available: it would need a
+  strict-LO trace projection with protected labelled origins. Replied to
+  N-R022/C-Q003 with this precise missing lemma; no search or proof replay was
+  needed. C-R024's indexed push remains a closed-term update whose selected
+  level is fixed through the cycle, and supplies no such template map.
