@@ -72,6 +72,37 @@ if any(op(x, y) not in pure for x in pure for y in pure):
 if any(op(c, p) not in contexts or op(p, c) not in contexts for c in contexts for p in pure):
     raise SystemExit("context-state set is not closed")
 
+# The constructive lane's base mixed-callback step, with frameLevel 0 and
+# empty outer/remaining stacks, is an S/app-only term pair. This direct syntax
+# embedding into Foundation.Template needs no hole interpretation.
+def app(left, right):
+    return (left, right)
+
+def eval_term(term):
+    if term == "s":
+        return s
+    return op(eval_term(term[0]), eval_term(term[1]))
+
+s_term = "s"
+b_term = app(s_term, s_term)
+a_term = app(app(s_term, b_term), b_term)
+
+def tower_term(level):
+    return a_term if level == 0 else app(b_term, tower_term(level - 1))
+
+frame_term = app(app(s_term, tower_term(0)), tower_term(1))
+callback_source = app(frame_term, app(b_term, frame_term))
+callback_destination = app(
+    app(tower_term(0), app(b_term, frame_term)),
+    app(tower_term(1), app(b_term, frame_term)),
+)
+source_state = eval_term(callback_source)
+destination_state = eval_term(callback_destination)
+if source_state != 3 or destination_state != 3 or source_state in core:
+    raise SystemExit(
+        f"unexpected base callback F3 states: {source_state} -> {destination_state}"
+    )
+
 print(f"f3_table_shape={len(rows)}x{len(rows[0])}")
 print(f"f3_seed_state={seed_state}")
 print(f"pure_states={sorted(pure)}")
@@ -79,3 +110,6 @@ print(f"pure_context_states={sorted(contexts)}")
 print(f"f3_core_states={sorted(core)}")
 print(f"context_states_in_core={sorted(contexts & core)}")
 print(f"context_states_outside_core={sorted(contexts - core)}")
+print(f"base_callback_source_state={source_state}")
+print(f"base_callback_destination_state={destination_state}")
+print("base_callback_states_in_f3_core=False")

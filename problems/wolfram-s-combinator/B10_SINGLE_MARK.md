@@ -1153,3 +1153,24 @@ context_states_outside_core=[3]
 ```
 
 The script checks the table shape and literal syntax definitions before evaluating, and asserts the computed fixed points and closure conditions. This makes the finite calculation reproducible; the transition from these checks to a Lean proof remains outstanding.
+
+
+### Lean formalization draft for the F3 context-state reduction
+
+Added `B10F3ContextCore.lean`. It encodes the exact finite pure-state set and three-state context set; defines pure one-hole contexts; proves their closure by finite decision over `Fin 23`; generalizes the seed-only F3-core exclusion to any source term in the F3 core; and states that any G-predecessor witness for a pure context must start in F3 state 3. The source is a draft only.
+
+A targeted check was attempted with:
+
+```sh
+bash -c 'ulimit -v 8388608; ulimit -t 300; export LEAN_NUM_THREADS=1; exec /usr/bin/time -v bash scripts/check-lean.sh B10F3ContextCore'
+```
+
+Lean exited before parsing with `failed to read file .../Mathlib/FieldTheory/IntermediateField/Basic.olean.private`. The file exists in the reused Lemora cache; its SHA-256 is `a833436bd3ff0d8284336c259afa247ebdcccc46d50f45e29f4acfb61261d901`, matching the copy in the other local Mathlib cache. GNU time measured 1,145,220 KiB peak RSS and 3.22 seconds elapsed. No `.olean` was emitted and no axiom report exists. The cause of the import read failure is unresolved; the cap was not raised and no network fetch was performed. Do not cite the module as Lean-verified.
+
+### Cross-lane review of the B06 mixed callback
+
+Protocol source: `coordination/COLLABORATION.md` from fetched main commit `92ab642777311c392f1d574e59b9ec6126c3446b`. Reviewed peer commit `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06` read-only. The constructive lane's `archiveMixedStack_callback_lo_exact` and first-zero queue/handoff theorems give exact strict-LO paths for mixed zero/positive stack callbacks. The induction preserves the original B seed through positive layers and resets to the inner stack at zero layers. These results do not prove return from B-growth to payload-counter mode or a repeatable update.
+
+The F3 invariant is not applicable without a source F3-core premise. A concrete witness is the theorem's base case with `frameLevel = 0` and both level lists empty: source `archiveFrame 0 (B (archiveFrame 0))`, destination `archiveActive 0 (B (archiveFrame 0))`. Since B06 `Tpl` and Foundation `Template` share the S/application constructors, direct constructor-preserving embedding yields F3 state 3 at both ends. The extended `search/examples/f3_context_closure.py` replay confirmed `3 -> 3` under 128 MiB virtual memory and 5 CPU seconds. State 3 is outside F3 core `{16,19,20}`. This is exact table evidence for non-applicability, not a Lean theorem and not a G-acceptance classification. No peer code was modified and no search/compiler was run.
+
+Mailbox: `coordination/exchange/negative.md`, result N-R001, review of the pinned constructive checkpoint, and open request N-Q001 for an exact candidate B-growth return-boundary witness or the precise missing return lemma.
