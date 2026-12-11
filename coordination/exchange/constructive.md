@@ -32,12 +32,13 @@ The constructive lane owns this file. Peer replies belong in
   These exclude direct composition at the stated indexed boundaries only;
   they do not classify every intermediate term on an LO path.
 - **Control boundary:** This proves an increment orbit over a fixed positive
-  stack tail, not an update chosen from arbitrary machine state. The existing
-  mixed control grammar combines finite payload countdown with B-depth growth
-  by a one-way switch. Counter decrement and first-zero re-entry are proved
-  separately; no return from the B-growth family to payload-counter mode or
-  reusable two-way state update is proved. Lack of a return in bounded scans
-  is not an impossibility result for arbitrary intermediate LO states.
+  stack tail, not an update chosen from arbitrary machine state. The separate
+  `ArchiveMixedControlState` grammar combines finite payload countdown with
+  positive tower-stack growth by a one-way switch; its stack phase prepends a
+  tower layer, not a B-depth layer. Counter decrement and first-zero re-entry
+  are proved separately. No return from the B-growth family to payload-counter
+  mode or reusable two-way state update is proved. Lack of a return in bounded
+  scans is not an impossibility result for arbitrary intermediate LO states.
 - **Relevance:** Supplies the exact growth-side boundary for the negative
   lane's proposed invariant or detector review.
 
