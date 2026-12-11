@@ -274,6 +274,19 @@ def bounded_frame_signature(t, frame_limit):
         ))
     return (state(t), head(t), tuple(events))
 
+def root_spine_interface(t):
+    """Finite root descriptor retaining marker-headed arity and last args."""
+    args = []
+    node = t
+    while isinstance(node, tuple):
+        args.append(state(node[1]))
+        node = node[0]
+    return (node, min(3, len(args)), tuple(reversed(args[-3:])))
+
+def root_interface_signature(t):
+    """Candidate compositional interface: root spine plus full-map events."""
+    return (state(t), root_spine_interface(t), full_context_events(t))
+
 def explicit_steps(t):
     return [(replace_at(t, address, contract(at(t, address))), address)
             for address in redex_addresses(t)]
@@ -823,3 +836,56 @@ if frame_window_example is not None:
     print(f"frame_window_target_right_signature="
           f"{bounded_frame_signature(right_target, k)}")
 print("frame_window_family_explicitly_verified=True")
+
+# Test whether a richer finite root spine descriptor makes the full-map event
+# signature transition-closed on the bounded single-hole state-3 domain.
+interface_limit = 10
+interface_terms_seen = 0
+interface_candidates = 0
+interface_representatives = {}
+interface_collision = None
+for n in range(1, interface_limit + 1):
+    for term in terms(n, 1):
+        interface_terms_seen += 1
+        if state(term) != 3 or not redex_addresses(term):
+            continue
+        interface_candidates += 1
+        source_sig = root_interface_signature(term)
+        next_sigs = frozenset(root_interface_signature(next_term)
+                              for next_term, _ in steps(term))
+        previous = interface_representatives.get(source_sig)
+        if previous is None:
+            interface_representatives[source_sig] = (term, next_sigs)
+            continue
+        if previous[1] != next_sigs:
+            interface_collision = (previous[0], term, previous[1], next_sigs)
+            break
+    if interface_collision is not None:
+        break
+print(f"root_interface_leaf_cap={interface_limit}")
+print(f"root_interface_terms_seen={interface_terms_seen}")
+print(f"root_interface_candidates={interface_candidates}")
+print(f"root_interface_distinct_signatures={len(interface_representatives)}")
+print(f"root_interface_transition_collision="
+      f"{interface_collision is not None}")
+if interface_collision is not None:
+    left, right, left_next, right_next = interface_collision
+    print(f"root_interface_left={compact(left)}")
+    print(f"root_interface_right={compact(right)}")
+    print(f"root_interface_shared={root_interface_signature(left)}")
+    print(f"root_interface_left_next={sorted(map(repr, left_next))}")
+    print(f"root_interface_right_next={sorted(map(repr, right_next))}")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("root-interface source steps disagree with direct enumeration")
+        for successor, _ in steps(source):
+            if set(steps(successor)) != set(explicit_steps(successor)):
+                raise SystemExit("root-interface successor steps disagree with direct enumeration")
+    if root_interface_signature(left) != root_interface_signature(right):
+        raise SystemExit("reported root-interface collision has unequal sources")
+    if (frozenset(root_interface_signature(t) for t, _ in steps(left))
+            == frozenset(root_interface_signature(t) for t, _ in steps(right))):
+        raise SystemExit("reported root-interface collision has equal successor sets")
+    print("root_interface_collision_explicitly_verified=True")
+else:
+    print("root_interface_domain_complete_through_leaf_cap=True")

@@ -1786,3 +1786,30 @@ The probe checked k=1 through 12 under 128 MiB / five CPU seconds, including
 exact source and target redex addresses, profiles, context maps, and signature
 comparisons. It agrees with the paper induction but is finite corroboration.
 No Lean theorem has been added; see N-R037.
+
+### Candidate finite root-spine interface — N-R040
+
+To replace the failed fixed-frame windows, the probe tested the compositional
+signature consisting of the whole G state, the root left-spine head kind,
+arity capped at three and G states of its last three arguments, together with
+the full-map event signature (each redex's local G profile and unary
+G-context map).
+
+This interface is not transition-closed. Let
+`Q = (((S S) S) S)`, `A = h Q`, and `B = h (Q S)`. Both sources have G state
+3 and root descriptor `('h', 1, (5,))`. Each has one `(0,0,0)` event with
+constant-3 whole-context map. A's redex is at `R`; B's is at `R L`. The unique
+reduct of A has no redex. The unique reduct of B exposes a root redex at `R`
+with profile `(0,2,0)` and constant-3 map. Thus G state 5 for the root
+argument, even combined with its finite root-spine descriptor, does not retain
+the argument's internal event placement.
+
+The bounded script found this after 183 generated one-hole terms: 37
+state-3/redex candidates and 36 signatures before the first collision. It
+checked the four source/successor steps against direct redex-address
+enumeration under the existing 128 MiB and five CPU-second limits. The scan
+stopped at the first collision, so these counts are not a complete census.
+This is a concrete failure of one finite compositional candidate, not a claim
+that all finite interfaces fail. The next candidate must compose child event
+and context actions, rather than propagate only the child's G state; define
+that algebra and prove its application rule before expanding the search.

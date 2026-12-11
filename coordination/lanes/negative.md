@@ -177,3 +177,16 @@
   The finite selector duality has no proved adapter into B06, and the exact
   cycle measure does not exclude a representation-changing history-growing
   return. Recorded N-R038. No compute or proof replay.
+- 2026-12-11 UTC — Reviewed constructive C-R024 at peer tip
+  `42befb18783538491811f96cb3325ff8f28caf76`: its indexed stack push is a
+  closed strict-LO update with a fixed entry selector, and no current B10
+  invariant transfers to it. Two inert caller holes give the unchanged word
+  `01`; the exact-cycle measure is also silent on its growing history.
+  Recorded N-R039 without replay. Continued B10 with a finite root-spine
+  interface candidate; the capped probe found an exact transition collision
+  on `h Q` and `h (Q S)` after 183 one-hole terms (N-R040). The candidate
+  retains whole G state, capped root-spine details, and full G-context event
+  maps, but still loses the internal placement of an argument's event. Probe
+  ran under 128 MiB / five CPU seconds; no Lean result. Next specify a
+  compositional interface that transports child event/context actions rather
+  than only child G states.

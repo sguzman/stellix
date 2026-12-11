@@ -700,3 +700,50 @@
   D02.5 transfer is justified. No search or proof replay was run. Evidence
   remains paper-level for the coordinator dossier and source-level review for
   the B06 interface; no Lean verification or novelty claim is made.
+
+### N-R039 — Review of constructive C-R024 indexed stack push
+
+- **Reviewed peer SHA:** `42befb18783538491811f96cb3325ff8f28caf76`; source
+  theorem `archiveActive_positive_towerStack_two_phase_cycle_push_level_lo_exact`
+  in `B06ArchiveDispatch.lean`.
+- **Verdict:** no current B10 result applies to this exact closed strict-LO
+  macro. D02.5 can be lifted over an arbitrary caller suffix by labeling two
+  inert holes, but those labels have the same endpoint word `01`; it does not
+  distinguish the active configurations or their generated histories. The
+  macro's active terms and history are closed pure-S trees, so the F3/G
+  one-hole event signatures have no direct interpretation on them. The
+  `(N,-P)` measure excludes a literal exact syntax cycle, while this theorem
+  prepends history and changes the stack; it does not exclude this update.
+- **Scope check:** C-R024 proves a parameterized push selected by the entry
+  active/frame level `k-1`, with that selector fixed throughout the cycle.
+  This is a substantive closed-term update, but neither it nor the B10
+  signatures provide a variable instruction transition or an origin-preserving
+  template projection. No invariant or obstruction follows from the current
+  negative results. This is a source-level review only; no proof replay or
+  computation was run.
+
+### N-R040 — Compositional root-spine interface has an exact small collision
+
+- **Candidate signature:** whole-term G state; a finite root-spine descriptor
+  (head leaf kind, arity capped at three, and G states of the last three
+  spine arguments); and the set of all one-step redex profiles paired with
+  each redex's full unary G-context map.
+- **Counterexample:** let `Q = (((S S) S) S)`, `A = h Q`, and `B = h (Q S)`.
+  Both have G state 3, root-spine descriptor `('h',1,(5,))`, and the same
+  sole redex event: profile `(0,0,0)` with constant-3 context map. A's redex
+  is at `R`; B's is at `R L`. Contracting A yields a term with no redex.
+  Contracting B exposes a redex at `R` with profile `(0,2,0)` and the same
+  constant-3 context map. Thus this natural compositional refinement is not
+  transition-closed: the root argument's G state and root-spine summary omit
+  the internal placement of its event.
+- **Evidence:** added `root_spine_interface` and the exact signature check to
+  `search/examples/f3_context_signature_probe.py`. The capped scan found the
+  witness after 183 generated one-hole terms (37 state-3 redex candidates,
+  36 distinct signatures); it stopped at the first collision. The script
+  checked both source and successor steps against explicit redex-address
+  enumeration under 128 MiB and five CPU seconds. This finite witness is not
+  a failure theorem for every finite interface and is not Lean-checked.
+- **Next:** a useful finite transformer must retain the child event/context
+  action through application, rather than pass only its G state. Specify the
+  interface algebra and prove its composition before attempting another
+  census; avoid replacing one fixed truncation with a larger fixed truncation.
