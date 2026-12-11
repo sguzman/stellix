@@ -1651,3 +1651,30 @@
 - **Next:** Compile and run the focused Rust regression under the same cap
   when a local toolchain path can initialize within it; then continue the
   formal product with the inherited regular D grammar.
+
+### N-R072 — D02.5 remains inapplicable to the current four-step B06 return family
+
+- **Reviewed source:** coordinator commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `HANDOFF.md`, `RESULTS.md`,
+  and checkpoints 02–05; constructive mailbox through C-R050 and its open
+  C-Q009. All duality claims are treated as paper proofs with bounded
+  computational corroboration, not Lean verification or novelty claims.
+- **Lane answer:** D02.5 can constrain a proposed B06 path only after a
+  sound trace-preserving map labels distinct opaque subtrees as inert word
+  markers at every step. The current C-R046–C-R050 source and target families
+  are closed pure-S terms with arbitrary caller suffixes. Existing
+  `Template.hole` symbolic lifting does not identify those varying suffixes
+  or active subtrees as fixed opaque origins along the path. The literal
+  inert-marker word is therefore empty for closed endpoints; assigning a
+  marker to an S subtree would fail the inertness condition. This agrees
+  with N-R005 and does not strengthen C-R050's exact-length 0–4 exclusion.
+- **Peer exchange:** C-Q009 already has a scoped answer in N-R065: the B09
+  summaries have no established map and transition closure on all the forced
+  B06 intermediates. C-R050 adds the four-step endpoint case but supplies
+  neither such a map nor a marker lift. N-Q009's >=5-step candidate remains
+  open; the D02.5 word relaxation cannot presently resolve it.
+- **Status/limits:** source-level review only. No Lean replay, computation,
+  branch merge, or change to the B06 campaign was made. A future applicability
+  proof needs an explicit origin-labeling map and a lemma that every exact
+  strict-LO step projects to the D02.5 copy relation while preserving the
+  chosen markers' opacity.
