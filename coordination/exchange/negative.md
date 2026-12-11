@@ -1544,3 +1544,26 @@
   descendants of `f3Seed S` remain in state 3 or decide `Pre*(G)`. Use the
   first-entry split to target a syntax-sensitive invariant; do not expand the
   bounded rewrite frontier.
+
+### N-R068 — No accepted descendant through three steps for small state-3 pure contexts
+
+- **Source/domain:** `search/examples/b10_f3_context_short_paths.py`; all
+  one-hole contexts built from `f3Seed` by at most three successive left/right
+  applications of closed pure-S siblings with at most four leaves, filtered
+  to F3 state 3. Each source has G state 3.
+- **Result:** The complete context layers contain `1,18,324,5832` terms;
+  5,931 state-3 source instances were checked. Unrestricted redex enumeration
+  found no G-accepted descendant at distance 0, 1, 2, or 3. The audit covered
+  12,389 first-step redexes, 30,701 second-step redexes, and 97,331 third-step
+  redexes. No frontier from a prior search was reused or enlarged.
+- **Replay/evidence:** `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f
+  'max_rss_kib=%M elapsed_sec=%e' python3
+  problems/wolfram-s-combinator/search/examples/b10_f3_context_short_paths.py`
+  passed at 61,312 KiB RSS / 1.40 s. Exact bounded tree/table evidence; no
+  Lean replay.
+- **Limit/next:** This finite syntax box supplies neither an unbounded
+  `Pre*(G)` exclusion nor a statement about arbitrary pure contexts of
+  `f3Seed`. The unresolved proof obligation is still the behavior after
+  state-3 contexts leave their initial pure-context grammar. Use the exact
+  first-entry split from N-R067 to define a syntax-sensitive abstraction;
+  do not raise the context or rewrite-depth bounds based on this miss.

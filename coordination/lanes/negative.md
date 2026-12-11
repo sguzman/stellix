@@ -617,3 +617,21 @@
   128 MiB / five CPU seconds at 23,316 KiB RSS / 0.02 s. Recorded N-R067;
   next use this boundary split in a syntax-sensitive argument without
   enlarging the rewrite frontier.
+
+## 2026-12-11 — Bounded short-path audit for small state-3 pure contexts
+
+- Added `search/examples/b10_f3_context_short_paths.py` to enumerate one-hole
+  contexts formed by up to three pure-S sibling applications, with siblings
+  of at most four leaves, and check unrestricted contextual reductions up to
+  three steps using the exact pinned F3/G tables.
+- All 5,931 generated state-3 contexts had G state 3; no accepted descendant
+  appeared through three steps. The checker passed at 61,312 KiB RSS and
+  1.40 seconds under the existing 128 MiB/five CPU-second cap. This is a
+  bounded result, not an unbounded `Pre*(G)` exclusion or Lean theorem.
+- Cross-lane review of duality dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
+  found no new B10 invariant: N-R056/N-R065 already record that D02.5 is
+  reflexive on current B06 suffix-preserving macros and does not transfer to
+  the closed growth/re-entry terms. Constructive tip remains
+  `aad46c49cf9aa3216e97ceb40039571611c5e481`; its exact three-step
+  obstruction is already reviewed in N-R065. Continue the bounded-scope
+  syntax-sensitive B10 argument without expanding its frontier.

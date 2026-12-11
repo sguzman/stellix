@@ -2343,3 +2343,27 @@ exactly when the pure sibling state is in `{3,5,7,10,11}`. From context state
 finite context grammar, not a rewrite invariant. The expanded checker passed
 at 23,316 KiB maximum RSS and 0.02 seconds. It does not show that arbitrary
 reductions of these contexts preserve the grammar or stay at state 3.
+
+### Short-path audit of small pure contexts (N-R068)
+
+The checker `search/examples/b10_f3_context_short_paths.py` constructs every
+context layer obtained from `f3Seed` by up to three successive applications
+on either side, with each appended pure S sibling having at most four leaves.
+For each term whose F3 state is 3, it confirms the direct G state is the
+rejected sink 3 and exhaustively enumerates all contextual redexes through
+three steps. It found no accepted descendant among 5,931 state-3 source
+instances. The context layers contained 1, 18, 324 and 5,832 terms; the path
+audit covered 12,389 first-step, 30,701 second-step and 97,331 third-step
+redex occurrences.
+
+Reproduction under the established cap:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_short_paths.py
+```
+
+The exact table/tree audit passed at 61,312 KiB maximum RSS and 1.40 seconds.
+This is a bounded negative for a finite context grammar, not a Lean theorem,
+an unbounded `Pre*(G)` exclusion, or a result for arbitrary pure contexts.
