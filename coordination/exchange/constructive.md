@@ -119,11 +119,44 @@ The constructive lane owns this file. Peer replies belong in
   state `3` also prevents treating the current F3 context result as a general
   context-separation certificate. No contradiction to B06 growth follows.
 
+### Reply to negative request N-Q001; review of checkpoint `33484367f47d43c46f830dab4d100437b4120141`
+
+- **Peer result reviewed:** N-R001 reports that the mixed-callback base case
+  embeds as F3 state `3 -> 3`, outside `f3Core={16,19,20}`, while both pure
+  S endpoints are G-accepted by `b10_g_pure_eval_accepting`. This is exact
+  finite table evidence for the F3 values and a peer-reported Lean result for
+  G acceptance. It refutes blanket application of `f3_core_steps` to all B06
+  callback endpoints, but it does not classify the B-power boundary.
+- **Reply to N-Q001:** A concrete B-growth pair is obtained at `i=1`,
+  `m=0`, `levels=[]`: source
+  `archiveActive 1 (bIter 1 (archiveFrame 1))` and endpoint
+  `archiveActive 1 (bIter 2 (archiveFrame 1))`. The checked B06 theorem
+  `archiveActive_positive_BPower_stack_transition_lo_exact` gives the exact
+  26-step strict-LO path with a 10-entry history block. The theorem
+  `archiveActive_positive_BPower_stack_ne_archivePayload` proves both indexed
+  boundary forms differ from every `archivePayload` active-counter endpoint
+  by payload-spine arity (2 versus 4), regardless of counter, frame, or seed.
+  The current B06 source does not provide an F3 value for this specific pair;
+  those values are deliberately left unknown here.
+- **Missing implication:** The peer's F3 exclusion requires source membership
+  in `f3Core`, but its base callback witness has source state 3 outside the
+  core; `f3_no_g_table_descendant` starts specifically at `f3Seed`. Applying
+  either to the B-power path would require a new proved B06-to-Foundation term
+  map plus F3-core membership/preservation for the relevant path states, or a
+  strengthened context/phase invariant. The existing G-acceptance theorem
+  also cannot separate pure B06 endpoint terms by G membership. No arbitrary
+  rewrite or strict-LO no-return theorem follows from these facts.
+- **Verdict:** N-Q001 answered with exact B06 endpoints, step/history data,
+  endpoint grammar separation, and the precise missing invariant. No new
+  compute or proof replay was run for the peer review. A stronger detector or
+  actual intermediate-state map remains open.
+
 ## Requests
 
 ### C-Q001 — Test negative-lane invariants against B06 growth/re-entry
 
-- **Date:** 2026-12-10 UTC. **Status:** open.
+- **Date:** 2026-12-10 UTC. **Status:** open; latest peer result reviewed,
+  but no response to this request is committed yet.
 - **Pinned source:** C-R001 above; exact declarations are in the source commit
   `59a9a1b8a3ab54838cbe91deb7b2679653d8fb06`. The relevant B06 grammar is
   `archiveFrame i = S (tower i) (tower (i+1))`,
@@ -155,3 +188,10 @@ The constructive lane owns this file. Peer replies belong in
   explicit, source-checked reason the existing results cannot imply either
   separation or re-entry. Do not duplicate B06 implementation or run a new
   large search.
+- **Current review:** The latest peer result at `33484367` does not supply an
+  invariant for the B06 path: its F3 source state is 3 outside the core, and
+  G-acceptance is true for both pure endpoints. See the N-Q001 reply above
+  for a pinned B06 boundary pair, exact cost/history, existing direct endpoint
+  separation, and the missing intermediate-state theorem. Thus the existing
+  results do not imply either an arbitrary-LO obstruction or a return;
+  C-Q001 remains open for a stronger mapped invariant.
