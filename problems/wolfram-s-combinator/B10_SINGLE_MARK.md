@@ -1415,6 +1415,33 @@ strict-LO step count, product-state set and final leaf/hole counts. This is
 bounded corroboration, not Lean verification or an unbounded predecessor
 result.
 
+### Exact distance-13 continuation — 2026-12-11 UTC
+
+The complete BFS source ball through distance 10 is unchanged (692 terms;
+the 800-term cap stops after discovering 108 distance-11 terms). The exact
+distance-10 layer has 395 terms and all 2,072 outgoing contractions were
+processed. To reach distance 13 without storing larger levels, the replay
+streamed two further concrete contractions from that layer and applied the
+recursive exact one-step summary to each resulting distance-12 term. It
+processed 11,370 such terms with path multiplicity, below the separate
+30,000-summary cap. The source terms and every one-step target in this
+extension had product state `(F3,G)=(3,3)`; no accepted target occurred. The
+extension completed under 128 MiB virtual memory and 5 CPU seconds (reported
+wall time 1.49 seconds).
+
+Completeness is by shortest-path prefixes: any term at minimum distance 13
+has a distance-10 prefix in the fully enumerated ball, then appears among the
+two streamed successor layers, and its final one-step reduct states are
+included by the summary. Distances at most 12 are covered by the prior exact
+frontier. The summary recurrence's direct target sets had previously matched
+explicit successor enumeration on all 800 terms in the capped graph. This
+was supplemented by direct target-set enumeration on 128 of the 11,370
+distance-12 terms; all 128 matched exactly. This remains exact finite table
+computation plus a structural recurrence, not a Lean-checked theorem or an
+unbounded `Pre*(G)` exclusion. The bounded absence of a proper normal
+G-state-3 subterm recorded in N-R014 is also only a candidate-profile
+rejection, not a closure proof.
+
 Reproduction:
 
 ```sh
