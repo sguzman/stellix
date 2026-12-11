@@ -2873,3 +2873,14 @@ impossibility for arbitrary intermediate LO states. Cross-lane review and a
 specific invariant question are registered at
 `coordination/exchange/constructive.md` (C-R001/C-Q001); the peer checkpoint
 reviewed is `agent/negative` at `0dbffdc`.
+
+The stronger finite-run composition
+`archiveActive_counter_one_mixedStack_BPower_run_lo_exact` starts at the same
+count-one state and reaches depth `rounds + 2` over the returned positive
+suffix after any additional `rounds : Nat`. Its cost is the initial
+count-one-to-depth-two cost plus the existing quadratic indexed-orbit cost
+`4*rounds^2 + (8 + 8*(target+1) + 14 + 2*baseLevels.length)*rounds`. It
+preserves the full run history and caller suffix. The fresh pinned Lean B06
+check passes; its audit is `[propext, Classical.choice, Quot.sound]`, with no
+errors or forbidden axioms. This proves closure of the mixed entry into the
+unbounded B-depth orbit schema, not an interactive controller or return path.

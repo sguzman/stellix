@@ -2729,6 +2729,16 @@ reusable controllable update is proved. Cross-lane review of negative commit
 `0dbffdc` and request C-Q001 are in
 `coordination/exchange/constructive.md`.
 
+Composed the count-one mixed-stack entry through the full finite indexed
+B-growth orbit in `archiveActive_counter_one_mixedStack_BPower_run_lo_exact`.
+For any additional `rounds`, the endpoint is B-depth `rounds+2` over the
+positive suffix after the last zero; the exact cost is the depth-two mixed
+entry cost plus `4*rounds^2 + (8 + 8*(target+1) + 14 + 2*base_levels.length)*rounds`.
+The pinned B06 Lean check passed, with audit
+`[propext, Classical.choice, Quot.sound]` and no errors or forbidden axioms.
+This is a parameterized finite orbit, not a counter return or controllable
+update.
+
 Finite stack-tail orbit and boundary audit (2026-12-09): added
 `archiveActive_positive_BPower_stack_orbit_lo_exact`, composing any finite
 number of exact increments at cost

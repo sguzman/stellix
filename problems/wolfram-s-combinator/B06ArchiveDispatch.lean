@@ -25391,4 +25391,71 @@ theorem archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact
 
 #print axioms archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact
 
+/-- After the mixed count-one handoff reaches B-depth two, the indexed
+stack-tail orbit can run for any additional finite number of rounds. The
+complete history is prepended before the caller suffix. -/
+theorem archiveActive_counter_one_mixedStack_BPower_run_lo_exact
+    (target rounds : Nat) (levels : List Nat) (suffix : List Tpl) :
+    let frame := archiveFrame (target + 1)
+    let stack := archiveTowerStack (0 :: levels) frame
+    let payload := archivePayload 1 1 stack
+    let baseLevels := archiveMixedStackCallbackBase levels levels
+    let base := archiveTowerStack baseLevels frame
+    let finalPayload := bIter (1 + rounds + 1) base
+    exists history,
+      LOStepsExact
+        ((60 + 8 * target + archiveMixedStackCallbackCost levels +
+            2 * baseLevels.length) +
+          (4 * rounds ^ 2 +
+            (8 + 8 * (target + 1) + 14 + 2 * baseLevels.length) * rounds))
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) finalPayload)
+          (history ++ suffix)) := by
+  dsimp only
+  let frame := archiveFrame (target + 1)
+  let stack := archiveTowerStack (0 :: levels) frame
+  let payload := archivePayload 1 1 stack
+  let baseLevels := archiveMixedStackCallbackBase levels levels
+  let base := archiveTowerStack baseLevels frame
+  let finalPayload := bIter (1 + rounds + 1) base
+  obtain ⟨firstHistory, hfirst⟩ :=
+    archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact
+      target levels suffix
+  have hfirst' :
+      LOStepsExact
+        (60 + 8 * target + archiveMixedStackCallbackCost levels +
+          2 * baseLevels.length)
+        (applyLOArguments (archiveActive 1 payload) suffix)
+        (applyLOArguments (archiveActive (target + 1) (bIter 2 base))
+          (firstHistory ++ suffix)) := by
+    simpa [frame, stack, payload, baseLevels, base,
+      archiveMixedStackCallbackBase, archivePayload, archiveTowerStack,
+      archiveFrame, archiveActive, bIter, B, List.append_assoc] using hfirst
+  have hbasePositive : forall level, level ∈ baseLevels → 0 < level := by
+    simpa [baseLevels] using archiveMixedStackCallbackBase_positive levels
+  let runHistory := archiveIndexedBPowerStackRunHistory
+    (target + 1) 1 baseLevels rounds
+  have horbit := archiveActive_positive_BPower_stack_orbit_lo_exact
+    (target + 1) 1 rounds (by omega) baseLevels hbasePositive
+    (firstHistory ++ suffix)
+  have horbit' :
+      LOStepsExact
+        (4 * rounds ^ 2 +
+          (8 * 1 + 8 * (target + 1) + 14 + 2 * baseLevels.length) * rounds)
+        (applyLOArguments (archiveActive (target + 1) (bIter 2 base))
+          (firstHistory ++ suffix))
+        (applyLOArguments (archiveActive (target + 1) finalPayload)
+          (runHistory ++ firstHistory ++ suffix)) := by
+    simpa [frame, base, finalPayload, runHistory, bIter,
+      archiveIndexedBPowerStackRunHistory, archiveTowerStack, B,
+      List.append_assoc] using horbit
+  have htotal := loStepsExact_trans hfirst' horbit'
+  refine ⟨runHistory ++ firstHistory, ?_⟩
+  simpa [frame, stack, payload, baseLevels, base, finalPayload,
+    runHistory, archiveMixedStackCallbackBase, archiveIndexedBPowerStackRunHistory,
+    archivePayload, archiveTowerStack, archiveFrame, archiveActive, bIter, B,
+    List.append_assoc] using htotal
+
+#print axioms archiveActive_counter_one_mixedStack_BPower_run_lo_exact
+
 end Lemora.PureS.B06ArchiveDispatch
