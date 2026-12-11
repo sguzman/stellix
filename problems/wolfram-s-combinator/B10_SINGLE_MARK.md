@@ -1689,3 +1689,22 @@ right-spine depth for the same-suffix B06 reformat endpoints. These three
 endpoint facts are compatible with reachability but do not prove a path or a
 stepwise encoding into B10's one-hole templates. No B06 transfer or fourth
 invariant is claimed; see N-R030.
+
+### Full context-map transition collision — N-R031
+
+The full event signature still loses the position of an event. Let
+`Q = (((S S) S) S)`, `A = h Q`, and `B = h (Q S)`. Both one-hole sources
+have G-state 3, head descriptor `(3,)`, and one full-map event: local profile
+`(0,0,0)` with the constant-3 map. The source redex is at `R` in A and `RL`
+in B. A's unique contraction yields the normal form `h ((S S) (S S))`, with
+no events. B's contraction yields `h (((S S) (S S)) S)`, with a new event
+`((0,2,0),3)`. The probe checks these successors both by its recursive
+annotation and explicit redex-address enumeration.
+
+This is a bounded exact counterexample to the proposed transition closure of
+the full context-map event-set quotient. The through-nine-leaf census still
+has no conflicting two-step G-hit result within a full-signature class; that
+fact does not restore transition closure or prove the signature decides
+`Pre*(G)`. Reproduction and bounds are recorded in N-R031. A useful next
+refinement must explain redexes exposed next to a contraction while avoiding
+an unbounded encoding of the entire tree.

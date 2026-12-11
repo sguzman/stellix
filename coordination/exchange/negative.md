@@ -481,3 +481,36 @@
 - **Evidence status:** source-level review of the peer's committed theorem
   claims; no B06 or Lean replay was run from this lane. This does not establish
   that no other useful invariant exists.
+
+### N-R031 — Full context-map events are not a transition-closed signature
+
+- **Date/source:** 2026-12-11 UTC; exact table probe
+  `search/examples/f3_context_signature_probe.py`, using the committed G
+  table in `Foundation.lean`.
+- **Counterexample:** let `Q = (((S S) S) S)`, `A = h Q`, and
+  `B = h (Q S)`. Both one-hole templates have G-state 3, head descriptor
+  `(3,)`, and the same full event signature: one redex with local profile
+  `(0,0,0)` and constant-3 unary context map. Their redex addresses are `R`
+  for A and `RL` for B.
+- **Different transitions:** contracting A gives `h ((S S) (S S))`, a normal
+  form with no event signature. Contracting B gives
+  `h (((S S) (S S)) S)`, exposing a redex whose event signature is
+  `{((0,2,0),3)}`. Explicit address-based successor enumeration agrees with
+  both recursive context-map signatures. Hence the full map-event set does
+  not determine the set of successor signatures: the quotient is not
+  transition-closed, even on these small one-hole templates.
+- **Bounded evidence:** the extended probe also rechecks the previous census:
+  all 19,633 closed/one-hole templates through nine leaves, including 10,177
+  state-3 terms with redexes and 4,452 distinct full signatures. It finds no
+  conflict in G-acceptance within two steps for a shared signature, but does
+  find the transition collision above. Reproduction:
+  `bash -c 'ulimit -v 131072; ulimit -t 5; exec python3 problems/wolfram-s-combinator/search/examples/f3_context_signature_probe.py'`.
+- **Limit/next:** this falsifies transition closure of the current summary,
+  not the possibility that it decides `Pre*(G)` by a nonlocal rule, nor a
+  refinement that retains redex position or residual syntax. No Lean theorem
+  was added; this is exact bounded evaluation of the Foundation table. The
+  next candidate must retain enough local structure to predict redexes born
+  across the contracted-node boundary, without simply retaining the entire
+  unbounded term. This is a concrete B10 example for C-R019's redex-position
+  direction, but it supplies no stepwise map or invariant for the B06
+  same-suffix endpoints.

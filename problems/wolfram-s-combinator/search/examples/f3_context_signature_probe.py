@@ -1,4 +1,4 @@
-"""Find small terms where the exact one-step G event signature loses updates."""
+"""Find small losses of information in exact one-step G event signatures."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -352,6 +352,7 @@ full_terms_seen = 0
 full_state3_redex_terms = 0
 full_representatives = {}
 full_two_step_collision = None
+full_transition_collision = None
 for n in range(1, full_max_leaves + 1):
     for hole_count in (0, 1):
         for term in terms(n, hole_count):
@@ -364,15 +365,53 @@ for n in range(1, full_max_leaves + 1):
             previous = full_representatives.get(sig_full)
             if previous is None:
                 full_representatives[sig_full] = (term, witness)
-            elif bool(previous[1]) != bool(witness):
-                full_two_step_collision = (previous[0], term, previous[1], witness)
-                break
-        if full_two_step_collision is not None:
+            else:
+                if (full_two_step_collision is None
+                        and bool(previous[1]) != bool(witness)):
+                    full_two_step_collision = (
+                        previous[0], term, previous[1], witness
+                    )
+                if full_transition_collision is None:
+                    left_next = frozenset(
+                        full_signature(successor)
+                        for successor, _ in steps(previous[0])
+                    )
+                    right_next = frozenset(
+                        full_signature(successor)
+                        for successor, _ in steps(term)
+                    )
+                    if left_next != right_next:
+                        full_transition_collision = (
+                            previous[0], term, left_next, right_next
+                        )
+        if (full_two_step_collision is not None
+                and full_transition_collision is not None):
             break
-    if full_two_step_collision is not None:
+    if (full_two_step_collision is not None
+            and full_transition_collision is not None):
         break
 print(f"full_map_census_leaf_cap={full_max_leaves}")
 print(f"full_map_census_terms={full_terms_seen}")
 print(f"full_map_state3_redex_terms={full_state3_redex_terms}")
 print(f"full_map_distinct_signatures={len(full_representatives)}")
 print(f"full_map_two_step_acceptance_collision={full_two_step_collision is not None}")
+print(f"full_map_transition_collision={full_transition_collision is not None}")
+if full_transition_collision is not None:
+    left, right, left_next, right_next = full_transition_collision
+    print(f"full_map_transition_left={compact(left)}")
+    print(f"full_map_transition_right={compact(right)}")
+    print(f"full_map_transition_shared_signature={full_signature(left)}")
+    print(f"full_map_transition_left_redex_addresses={redex_addresses(left)}")
+    print(f"full_map_transition_right_redex_addresses={redex_addresses(right)}")
+    print(f"full_map_transition_left_successors="
+          f"{sorted(((compact(t), signature(t)) for t, _ in steps(left)), key=lambda x: x[0])}")
+    print(f"full_map_transition_right_successors="
+          f"{sorted(((compact(t), signature(t)) for t, _ in steps(right)), key=lambda x: x[0])}")
+    if full_signature(left) != full_signature(right):
+        raise SystemExit("reported transition sources do not share full signature")
+    if left_next == right_next:
+        raise SystemExit("reported transition successor sets are equal")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("full-map transition witness disagrees with redex addresses")
+    print("full_map_transition_witness_explicitly_verified=True")
