@@ -1460,6 +1460,32 @@ family. Thus profile-set membership without the surrounding context action
 cannot serve as the exclusion invariant. A finite shield/context-map summary
 is the next candidate; no such summary has yet been proved closed.
 
+### Context-shield refinement and internal counterexample — 2026-12-11 UTC
+
+The recursive annotation now records, for each redex, whether any sibling on
+its path to the current term root has G-state 3. Across all 11,370 streamed
+distance-12 source terms, no locally G-accepting redex was unshielded at the
+whole-term root. Direct checks on 129 source terms matched this annotation;
+the 92 locally accepting redex occurrences in those samples were masked by
+two constant context maps, one for each profile `(0,0,1)` and `(0,0,4)`. Each
+map sends all 26 possible local G-states to 3. This explains the rejected
+whole-term targets in those samples.
+
+A stronger recursive condition fails. In the first failing 146-leaf source,
+the G-state-3 subterm at path `L^6` contains a redex at its own path `L` with
+profile `(0,0,4)`. That redex's local G-state is `1 -> 1`, and it has no
+G-state-3 sibling within the subterm; a sibling outside that subterm has
+state 3 and makes the full context map constant 3. Thus “every G3 subterm is
+internally safe” is false even though the full root remains protected. The
+exact path, profile, local states, and replayed source term are emitted by the
+bounded script.
+
+This points to context maps relative to the whole active term, not hereditary
+safety of every G3 subterm. It is still a bounded observation: no transition
+closure theorem for the context-map family has been proved, and no unbounded
+predecessor exclusion follows. The augmented replay exited 0 under the same
+128 MiB/five CPU-second limits (about 3.1 seconds wall time).
+
 Reproduction:
 
 ```sh

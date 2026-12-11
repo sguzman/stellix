@@ -183,6 +183,85 @@ def symbolic_redex_addresses(term, address=()):
     addresses.extend(symbolic_redex_addresses(term[1], address + ("R",)))
     return addresses
 
+def g_context_map(term, address):
+    """Return the G-table unary map induced by the context at address."""
+    node = term
+    path = []
+    for side in address:
+        if side == "L":
+            path.append((side, eval_g_term(node[1])))
+            node = node[0]
+        else:
+            path.append((side, eval_g_term(node[0])))
+            node = node[1]
+    mapping = tuple(range(26))
+    for side, sibling_state in reversed(path):
+        if side == "L":
+            mapping = tuple(g_rows[state][sibling_state] for state in mapping)
+        else:
+            mapping = tuple(g_rows[sibling_state][state] for state in mapping)
+    return mapping
+
+def annotated_state_and_redex_shields(term):
+    """Annotate redex shields and whether every G=3 subterm is one-step safe."""
+    if term == "s":
+        return (0, (0,), frozenset(), True, None)
+    if term == "hole":
+        return (1, (3,), frozenset(), True, None)
+    left_state, left_head, left_events, left_safe, left_bad = annotated_state_and_redex_shields(term[0])
+    right_state, _, right_events, right_safe, right_bad = annotated_state_and_redex_shields(term[1])
+    events = {
+        (profile, shielded or right_state == 3, ("L",) + address)
+        for profile, shielded, address in left_events
+    }
+    events.update(
+        (profile, shielded or left_state == 3, ("R",) + address)
+        for profile, shielded, address in right_events
+    )
+    if left_head[0] == 0:
+        head = (1, right_state)
+    elif left_head[0] == 1:
+        head = (2, left_head[1], right_state)
+    else:
+        head = (3,)
+        if left_head[0] == 2:
+            events.add(((left_head[1], left_head[2], right_state), False, ()))
+    state = g_rows[left_state][right_state]
+    own_safe = (
+        state != 3
+        or not any(
+            profile in g_accepting_root_profiles and not shielded
+            for profile, shielded, _ in events
+        )
+    )
+    if not left_safe:
+        bad = (("L",) + left_bad[0], left_bad[1], left_bad[2])
+    elif not right_safe:
+        bad = (("R",) + right_bad[0], right_bad[1], right_bad[2])
+    elif not own_safe:
+        profile, _, address = next(
+            event for event in events
+            if event[0] in g_accepting_root_profiles and not event[1]
+        )
+        bad = ((), address, profile)
+    else:
+        bad = None
+    return (state, head, frozenset(events), left_safe and right_safe and own_safe, bad)
+
+def g_context_has_three_sibling(term, address):
+    """Check whether any sibling on this redex's outer context has G-state 3."""
+    node = term
+    for side in address:
+        if side == "L":
+            sibling_state = eval_g_term(node[1])
+            node = node[0]
+        else:
+            sibling_state = eval_g_term(node[0])
+            node = node[1]
+        if sibling_state == 3:
+            return True
+    return False
+
 s_term = "s"
 b_term = app(s_term, s_term)
 a_term = app(app(s_term, b_term), b_term)
@@ -741,6 +820,13 @@ context_depth12_redex_profiles = set()
 context_depth12_profile_match = True
 context_depth12_profile_direct_checks = 0
 context_depth12_profile_direct_match = True
+context_depth12_shield_maps = {}
+context_depth12_shield_checks = 0
+context_depth12_shield_match = True
+context_depth12_unshielded_accepting_profiles = set()
+context_depth12_all_g3_subterms_safe = True
+context_depth12_safe_subterm_terms_seen = 0
+context_depth12_unsafe_witness = None
 for term in context_depth10_frontier:
     for source11, _ in symbolic_all_steps(term):
         for source12, _ in symbolic_all_steps(source11):
@@ -752,26 +838,77 @@ for term in context_depth10_frontier:
             if source12_state != eval_exclusion_term(source12):
                 context_depth12_summary_match = False
                 break
-            profile_state, _, profiles = annotated_state_and_redex_profiles(source12)
+            profile_state, _, shield_events, all_g3_subterms_safe, unsafe_witness = annotated_state_and_redex_shields(source12)
+            profiles = {profile for profile, _, _ in shield_events}
             if profile_state != eval_g_term(source12):
                 context_depth12_profile_match = False
                 break
             context_depth12_redex_profiles.update(profiles)
-            if context_depth12_direct_validation_terms < context_depth12_direct_validation_cap:
+            context_depth12_safe_subterm_terms_seen += 1
+            if not all_g3_subterms_safe:
+                context_depth12_all_g3_subterms_safe = False
+                if context_depth12_unsafe_witness is None:
+                    subterm_path, redex_path, profile = unsafe_witness
+                    redex_address = subterm_path + redex_path
+                    source_leaf_count = term_leaf_count(source12)
+                    redex = term_at_address(source12, redex_address)
+                    local_target = g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]
+                    context_depth12_unsafe_witness = (
+                        subterm_path,
+                        redex_path,
+                        profile,
+                        eval_g_term(term_at_address(source12, subterm_path)),
+                        eval_g_term(redex),
+                        local_target,
+                        g_context_has_three_sibling(source12, redex_address),
+                        g_context_map(source12, redex_address)[local_target],
+                        source_leaf_count,
+                        term_compact(source12) if source_leaf_count <= 500 else "omitted_over_500_leaves",
+                    )
+            context_depth12_unshielded_accepting_profiles.update(
+                profile for profile, shielded, _ in shield_events
+                if profile in g_accepting_root_profiles and not shielded
+            )
+            needs_shield_profile_sample = any(
+                profile in g_accepting_root_profiles
+                and profile not in context_depth12_shield_maps
+                for profile in profiles
+            )
+            if (context_depth12_direct_validation_terms < context_depth12_direct_validation_cap
+                    or needs_shield_profile_sample):
                 direct_mask = 0
                 for target_term, _ in symbolic_all_steps(source12):
                     direct_mask |= 1 << eval_exclusion_term(target_term)
                 if direct_mask != target_mask:
                     context_depth12_direct_validation_match = False
                     break
-                direct_profiles = set()
+                direct_profile_shields = set()
                 for address in symbolic_redex_addresses(source12):
                     redex = term_at_address(source12, address)
                     x, y, z = redex[0][0][1], redex[0][1], redex[1]
-                    direct_profiles.add((
+                    profile = (
                         eval_g_term(x), eval_g_term(y), eval_g_term(z)
-                    ))
-                if direct_profiles != set(profiles):
+                    )
+                    shielded = g_context_has_three_sibling(source12, address)
+                    direct_profile_shields.add((profile, shielded, address))
+                    if profile in g_accepting_root_profiles:
+                        if not shielded:
+                            context_depth12_shield_match = False
+                            break
+                        context_map = g_context_map(source12, address)
+                        local_source = eval_g_term(redex)
+                        local_target = g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]
+                        whole_state = eval_g_term(source12)
+                        if (context_map[local_source] != whole_state
+                                or context_map[local_target] != whole_state
+                                or any(state != 3 for state in context_map)):
+                            context_depth12_shield_match = False
+                            break
+                        context_depth12_shield_maps.setdefault(profile, set()).add(context_map)
+                        context_depth12_shield_checks += 1
+                if not context_depth12_shield_match:
+                    break
+                if direct_profile_shields != set(shield_events):
                     context_depth12_profile_direct_match = False
                     break
                 context_depth12_profile_direct_checks += 1
@@ -805,8 +942,12 @@ context_depth13_complete = (
     and context_depth12_direct_validation_match
     and context_depth12_profile_match
     and context_depth12_profile_direct_match
-    and context_depth12_direct_validation_terms == context_depth12_direct_validation_cap
-    and context_depth12_profile_direct_checks == context_depth12_direct_validation_cap
+    and context_depth12_shield_match
+    and not context_depth12_unshielded_accepting_profiles
+    and context_depth12_direct_validation_terms >= context_depth12_direct_validation_cap
+    and context_depth12_profile_direct_checks >= context_depth12_direct_validation_cap
+    and (context_depth12_redex_profiles & g_accepting_root_profiles)
+        <= context_depth12_shield_maps.keys()
 )
 
 # Follow the actual deterministic strict-LO orbit separately. This single
@@ -972,6 +1113,15 @@ print(f"f3_seed_s_distance12_direct_validation_match={context_depth12_direct_val
 print(f"f3_seed_s_distance12_profile_match={context_depth12_profile_match}")
 print(f"f3_seed_s_distance12_profile_direct_checks={context_depth12_profile_direct_checks}")
 print(f"f3_seed_s_distance12_profile_direct_match={context_depth12_profile_direct_match}")
+print(f"f3_seed_s_distance12_shield_checks={context_depth12_shield_checks}")
+print(f"f3_seed_s_distance12_shield_match={context_depth12_shield_match}")
+print(f"f3_seed_s_distance12_unshielded_accepting_profiles={sorted(context_depth12_unshielded_accepting_profiles)}")
+print(f"f3_seed_s_distance12_all_g3_subterms_safe={context_depth12_all_g3_subterms_safe}")
+print(f"f3_seed_s_distance12_safe_subterm_terms_seen={context_depth12_safe_subterm_terms_seen}")
+print(f"f3_seed_s_distance12_first_unsafe_g3_subterm_witness={context_depth12_unsafe_witness}")
+print(f"f3_seed_s_distance12_distinct_shield_maps={sum(len(maps) for maps in context_depth12_shield_maps.values())}")
+print(f"f3_seed_s_distance12_shield_map_counts={sorted((profile, len(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
+print(f"f3_seed_s_distance12_shield_map_values={sorted((profile, sorted(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
 print(f"f3_seed_s_distance12_redex_profile_count={len(context_depth12_redex_profiles)}")
 print(f"f3_seed_s_distance12_redex_profiles={sorted(context_depth12_redex_profiles)}")
 print(f"f3_seed_s_distance12_locally_accepting_profiles={sorted((profile, g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]) for profile in context_depth12_redex_profiles & g_accepting_root_profiles)}")
