@@ -149,6 +149,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Result/evidence:** The pinned offline release run passed. Neither selector had a hit; neither trace reached the leaf cap. After 600 contractions the terms had 65,558 and 65,621 leaves, respectively, and both retained the marker.
 - **Limit:** This is a bounded miss for two trajectories and one exact active-state grammar. It does not rule out later return, another re-entry encoding, or a path that first leaves and later re-enters outside the tested horizon. The Lean theorem C-R007 still gives the only unbounded conclusion, restricted to the explicit A/B macro grammar.
 
+### C-R009 — Fixed-grammar re-entry obstruction with arbitrary suffixes
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `d3e8edb`, `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, `archiveCounterStackStateTerm_fields_injective_suffixes` and `archiveCounterStack_positive_increment_run_ne_next_entry_any_suffix`.
+- **Exact result:** Every `ArchiveCounterStackState` has the same four-argument active spine. Equality of two encoded state terms therefore forces the argument suffixes to have equal lengths; recursive cancellation then forces the suffixes and all decoded fields to agree. Using this decoder and the existing reset-level invariant, for every counter, number of macro rounds, and two arbitrary independent suffix lists, the A/B run from selector-increment output A `(counter+1, reset=counter+1, [3])` cannot equal the next selector's active initialization A `(counter+1, reset=counter+2, [])`.
+- **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0. Both new theorems audit to `[propext, Classical.choice, Quot.sound]`; `.stellix/lean/B06ArchiveDispatch.log` has no `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hits.
+- **Limit/relevance:** This is a structural no-reparse result for endpoints represented by the fixed A/B macro grammar, including differing histories. It does not classify intermediate strict-LO configurations or exclude a bridge in another state representation. It sharpens C-R007's exact scope without turning the bounded C-R008 misses into impossibility evidence.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
