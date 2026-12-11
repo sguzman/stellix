@@ -3019,6 +3019,41 @@ cannot decide whether such a path exists. Both exact formulas are Lean
 checked; they sharpen the obstruction boundary but do not establish a
 reusable update.
 
+### Indexed stack-push cycle: exact replay and branch handoff screen
+
+The indexed cycle `archiveActive_positive_towerStack_two_phase_cycle_push_level_lo_exact`
+was independently replayed with exact readback terms for push levels 2–4,
+counter levels 0–2, and positive stack lists `[]`, `[1]`, and `[2,3]`. All 27
+strict-LO traces matched the complete generated B/A history, the predicted
+`12*c + 4*|levels| + 26` cost, and the caller suffix `[Var 97, Var 98]` in its
+original final position. Generated history length was checked as
+`11 + 2*|levels| + 6*c`; the largest endpoint had 5,230 leaves. The pinned
+offline Rust replay is finite corroboration, not a proof beyond the Lean
+theorem. Command:
+
+```text
+nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-indexed-tower-stack-push-cycle-only
+```
+
+To test a concrete route toward changing the selected instruction level, a
+second probe began at the source-indexed positive branch endpoint and searched
+for the exact input grammar of the indexed push cycle: same destination frame,
+payload counter `0..2`, and the branch-pushed tower stack over the matching
+`archiveSeed`. Across 16 combinations of source/target levels `0..1`, count
+delays `0..1`, and tails `[]`/`[1]`, there were no hits within 600 additional
+strict-LO contractions. No trace reached the existing 250,000-leaf guard;
+maximum observed size was 92,287 leaves and both caller markers persisted.
+This is a bounded miss for that specific re-entry grammar, not an unbounded
+return obstruction or evidence against other encodings. The exact command and
+candidate are recorded as C-R026/C-R027 in the constructive exchange. Next,
+seek a source-checked shared state grammar with a genuine selector update, or
+derive an invariant that classifies this history-bearing bridge; do not infer
+impossibility from this horizon. Command:
+
+```text
+nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-branch-to-indexed-push-reentry-only
+```
+
 The strict-LO obstruction also tolerates distinct source and target suffixes:
 `archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain`
 rules out the same active-state pair whenever the target suffix has at most

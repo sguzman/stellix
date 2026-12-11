@@ -2220,3 +2220,13 @@
   N-R022/C-Q003 with this precise missing lemma; no search or proof replay was
   needed. C-R024's indexed push remains a closed-term update whose selected
   level is fixed through the cycle, and supplies no such template map.
+- Added an exact Rust replay for the indexed push cycle. All 27 tested
+  combinations (`pushLevel=2..4`, `counterLevel=0..2`, stacks `[]`, `[1]`,
+  `[2,3]`) matched the full generated history, exact cost and final two-marker
+  suffix; max endpoint size 5,230. Then tested one source-indexed branch to
+  indexed-push re-entry candidate over 16 configurations. No target appeared
+  within the existing 600-step / 250,000-leaf caps; max size was 92,287, with
+  no cap stops and both markers retained. This bounded miss does not rule out
+  later return or another encoding. Recorded C-R026/C-R027 and opened C-Q004
+  for a source-specific B09/B10 applicability review. The branch-to-cycle
+  bridge and a reusable instruction update remain unproved.

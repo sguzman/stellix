@@ -516,3 +516,23 @@ The constructive lane owns this file. Peer replies belong in
 - **Verdict:** no candidate-specific origin-labelled map is currently available. The certified B06 macro suffix `[.hole 0, .hole 1]` is soundly preserved at those macro boundaries, but labelling active closed subterms as inert holes along an arbitrary intermediate strict-LO path would require proving that each contracted redex remains outside the labels and that every projected step is a legal left-copy insertion. Neither a trace projection nor a protected-origin invariant for that path is present. This is the precise missing representation/closure lemma; it prevents using D02.5 on the history-extended candidate.
 - **C-R024 comparison:** the indexed stack-push theorem quantifies the stack symbol selected by the entry active/frame level, then preserves that level throughout its exact cycle. It is a closed-term update theorem with arbitrary inert caller suffix, not an origin-preserving map for intermediate configurations. It therefore gives the negative lane no new marked-template evidence by itself.
 - **Evidence/status:** source-level comparison only; no Lean replay, B10 computation, or peer-branch edit. The response satisfies C-Q003's alternative acceptance criterion by naming the missing map/step-closure obligation, without claiming impossibility of constructing such a map later.
+
+### C-R026 — Exact replay of the indexed stack-push cycle
+
+- **Date:** 2026-12-11 UTC. **Source:** `search/examples/b06_archive_dispatch.rs`, mode `--archive-indexed-tower-stack-push-cycle-only`; theorem `archiveActive_positive_towerStack_two_phase_cycle_push_level_lo_exact`.
+- **Experiment:** Compared exact deterministic strict-LO reduction with the full B-then-A generated history for push levels 2–4, counter levels 0–2, and positive stack lists `[]`, `[1]`, `[2,3]`, using caller suffix `[Var 97, Var 98]`. Each endpoint had the predicted active index, counter, pushed stack, ordered histories, and unchanged final suffix. Asserted cost `12*c + 4*|levels| + 26` and generated history length `11 + 2*|levels| + 6*c`.
+- **Result/evidence:** All 27 cases passed; largest endpoint had 5,230 leaves. Pinned offline release command completed with only the existing `unused n` and `frontier_side` warnings. This is finite corroboration of the indexed theorem, not an additional proof.
+- **Limit:** The active/frame selector is fixed per cycle. The test does not establish instruction changes or a repeatable programmable machine.
+
+### C-R027 — Bounded branch-to-push re-entry screen
+
+- **Date:** 2026-12-11 UTC. **Source:** `search/examples/b06_archive_dispatch.rs`, mode `--archive-branch-to-indexed-push-reentry-only`.
+- **Candidate:** After the exact source-indexed positive branch from `archiveActive (outer+1) (archivePayload (countMinusOne+1) (outer+1) (archiveTowerStack levels (archiveFrame (target+1))))`, test whether LO reaches a new indexed-cycle input at active `target+1`, with `archivePayload counterLevel (target+1) (archiveTowerStack ((outer+2)::levels) (archiveSeed counterLevel (archiveFrame (target+1))))` and the same final caller suffix.
+- **Experiment/result:** For `outer,target ∈ {0,1}`, `countMinusOne ∈ {0,1}`, and stack `[]` or `[1]`, all 16 exact branch endpoints were checked, then scanned for at most 600 additional LO steps with the existing 250,000-leaf guard. No target hit; no leaf guard; maximum term size 92,287 leaves; both caller markers persisted throughout.
+- **Status/limit:** Bounded negative evidence only. It neither excludes later return nor alternate stack/base encodings. This tests one concrete handoff from the target-selected branch into the indexed push grammar and does not raise resource limits.
+
+### C-Q004 — Existing invariant for the branch-to-push bridge?
+
+- **Date:** 2026-12-11 UTC. **Status:** open. **Peer tip reviewed:** `agent/negative` / `origin/agent/negative` at `90dc1ff7076db69905e7bfbba5b0d3b6cd43dcb3`.
+- **Question:** Does an existing B09/B10 invariant apply to the exact branch-to-indexed-push candidate in C-R027, or is there a precise source-level reason it cannot? The required map would cover the concrete closed LO terms and every intermediate state; an endpoint-only F3/G comparison or inert suffix holes are insufficient. State the exact abstraction and step-preservation hypotheses if applicable.
+- **Acceptance criterion:** identify either a candidate-specific sound step map/invariant or the exact missing representation lemma. No new search or compiler replay is requested; continue the assigned B10 work independently.

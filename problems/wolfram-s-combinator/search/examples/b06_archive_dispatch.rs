@@ -5757,6 +5757,219 @@ fn archive_tower_stack_history(levels: &[usize], frame: &Expr, seed: &Expr) -> V
     }
 }
 
+fn archive_positive_payload_countdown_history(
+    outer_level: usize,
+    count: usize,
+    seed: &Expr,
+) -> Vec<Expr> {
+    let mut history = Vec::new();
+    for remaining in 0..count {
+        history.extend(archive_positive_payload_history(outer_level, remaining, seed));
+    }
+    history
+}
+
+/// Replay the new index-parametric stack-push cycle against its full exact
+/// readback list, including arbitrary positive input levels and caller suffix.
+fn archive_indexed_tower_stack_push_cycle_probe() {
+    let suffix = vec![Expr::Var(97), Expr::Var(98)];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let level_lists = [vec![], vec![1], vec![2, 3]];
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+
+    for push_level in 2..=4 {
+        let m = push_level - 2;
+        let active_level = push_level - 1;
+        for counter_level in 0..=2 {
+            for levels in &level_lists {
+                let frame = archive_frame(active_level);
+                let base = app(
+                    tower(counter_level + 1),
+                    app(Expr::S, frame.clone()),
+                );
+                let seed = archive_tower_stack(levels, base.clone());
+                let step = app(Expr::S, frame.clone());
+                let b_seed = archive_zero_iterator_tail(&step, &seed);
+
+                let tail_a = archive_zero_iterator_tail(&step, &seed);
+                let predecessor_a = archive_payload(counter_level, active_level, tail_a.clone());
+                let zero_payload_a = archive_payload(0, active_level, seed.clone());
+                let outer_seed_a = app(tower(push_level), zero_payload_a.clone());
+                let outer_predecessor_a = app(
+                    app(tower(m), zero_payload_a),
+                    outer_seed_a.clone(),
+                );
+                let pending_a = apply(step.clone(), [seed.clone(), tail_a.clone()]);
+                let mut history_a = vec![app(tail_a.clone(), predecessor_a)];
+                history_a.extend(archive_tower_stack_history(levels, &base, &tail_a));
+                history_a.extend([pending_a, outer_seed_a, outer_predecessor_a]);
+                history_a.extend(archive_positive_payload_countdown_history(
+                    m,
+                    counter_level,
+                    &seed,
+                ));
+
+                let tail_b = archive_zero_iterator_tail(&step, &b_seed);
+                let zero_payload_b = archive_payload(0, active_level, b_seed.clone());
+                let outer_seed_b = app(tower(push_level), zero_payload_b.clone());
+                let outer_predecessor_b = app(
+                    app(tower(m), zero_payload_b),
+                    outer_seed_b.clone(),
+                );
+                let pending_b = apply(step.clone(), [b_seed.clone(), tail_b.clone()]);
+                let next_seed = app(tower(push_level), seed.clone());
+                let next_outer_predecessor = app(
+                    app(tower(m), seed.clone()),
+                    next_seed.clone(),
+                );
+                let predecessor_b =
+                    archive_payload(counter_level, active_level, next_seed.clone());
+                let callback = apply(b(), [step.clone(), seed.clone()]);
+                let mut history_b = vec![app(next_seed.clone(), predecessor_b)];
+                history_b.extend(archive_tower_stack_history(levels, &base, &next_seed));
+                history_b.extend([
+                    next_outer_predecessor,
+                    callback,
+                    tail_b,
+                    pending_b,
+                    outer_seed_b,
+                    outer_predecessor_b,
+                ]);
+                history_b.extend(archive_positive_payload_countdown_history(
+                    m,
+                    counter_level,
+                    &b_seed,
+                ));
+
+                let input = apply(
+                    archive_active(
+                        active_level,
+                        archive_payload(counter_level, active_level, seed.clone()),
+                    ),
+                    suffix.clone(),
+                );
+                let mut pushed_levels = vec![push_level];
+                pushed_levels.extend(levels.iter().copied());
+                let pushed_seed = archive_tower_stack(&pushed_levels, base);
+                let generated_history_len = history_b.len() + history_a.len();
+                let mut full_history = history_b;
+                full_history.extend(history_a);
+                full_history.extend(suffix.clone());
+                let expected = apply(
+                    archive_active(
+                        active_level,
+                        archive_payload(counter_level, active_level, pushed_seed),
+                    ),
+                    full_history,
+                );
+                let steps = 12 * counter_level + 4 * levels.len() + 26;
+                assert_eq!(generated_history_len, 11 + 2 * levels.len() + 6 * counter_level);
+                assert_eq!(reduce_exactly(input, steps), expected,
+                    "indexed stack push level={push_level} counter={counter_level} levels={levels:?}");
+                let args = spine_arguments(&expected);
+                assert!(args.ends_with(&suffix_refs), "caller suffix order is retained");
+                for marker in [97, 98] {
+                    assert_eq!(occurrences(&expected, marker), 1);
+                }
+                max_leaves = max_leaves.max(leaves(&expected));
+                cases += 1;
+            }
+        }
+    }
+    println!(
+        "archive_indexed_tower_stack_push_cycle\tcases={cases}\tpush_levels=2..4\tcounter_levels=0..2\tstack_shapes=3\tmax_leaves={max_leaves}\tmarkers=2"
+    );
+}
+
+/// Screen whether a source-indexed branch endpoint can re-enter the exact
+/// input grammar of the indexed push cycle, under the existing bounded caps.
+fn archive_branch_to_indexed_push_reentry_probe() {
+    let suffix = vec![Expr::Var(95), Expr::Var(96)];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let stacks = [vec![], vec![1]];
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut leaf_caps = 0usize;
+    let mut max_leaves = 0usize;
+    let mut max_steps = 0usize;
+
+    for outer_level in 0..=1 {
+        for target in 0..=1 {
+            let active_index = target + 1;
+            let frame = archive_frame(active_index);
+            for levels in &stacks {
+                for count_minus_one in 0..=1 {
+                    let seed = archive_tower_stack(levels, frame.clone());
+                    let input = apply(
+                        archive_active(
+                            outer_level + 1,
+                            archive_payload(count_minus_one + 1, outer_level + 1, seed.clone()),
+                        ),
+                        suffix.clone(),
+                    );
+                    let mut pushed_levels = vec![outer_level + 2];
+                    pushed_levels.extend(levels.iter().copied());
+                    let branch_cost = 6 * count_minus_one + 21 + 4 * levels.len();
+                    let mut state = reduce_exactly(input, branch_cost);
+                    assert_eq!(
+                        archive_active_prefix(&state, 6),
+                        Some((active_index, archive_tower_stack(&pushed_levels, frame.clone()))),
+                        "source-indexed branch endpoint"
+                    );
+                    assert!(spine_arguments(&state).ends_with(&suffix_refs));
+
+                    let mut hit = None;
+                    let mut scanned = 0usize;
+                    for offset in 0..=600 {
+                        if offset > 0 {
+                            for counter_level in 0..=2 {
+                                let base = app(
+                                    tower(counter_level + 1),
+                                    app(Expr::S, frame.clone()),
+                                );
+                                let cycle_seed = archive_tower_stack(&pushed_levels, base);
+                                let expected_payload =
+                                    archive_payload(counter_level, active_index, cycle_seed);
+                                if archive_active_prefix(&state, 6)
+                                    == Some((active_index, expected_payload))
+                                    && spine_arguments(&state).ends_with(&suffix_refs)
+                                {
+                                    hit = Some((offset, counter_level, leaves(&state)));
+                                    break;
+                                }
+                            }
+                            if hit.is_some() {
+                                break;
+                            }
+                        }
+                        if offset == 600 || leaves(&state) >= 250_000 {
+                            if leaves(&state) >= 250_000 {
+                                leaf_caps += 1;
+                            }
+                            break;
+                        }
+                        state = lo_step(&state).expect("branch follow-on remains reducible");
+                        scanned += 1;
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                    }
+                    if let Some((offset, counter_level, size)) = hit {
+                        println!("archive_branch_to_indexed_push_hit\touter={outer_level}\ttarget={target}\tlevels={levels:?}\tcount_minus_one={count_minus_one}\tsteps_after_branch={offset}\tcycle_counter={counter_level}\tleaves={size}");
+                        hits += 1;
+                    }
+                    max_steps = max_steps.max(scanned);
+                    max_leaves = max_leaves.max(leaves(&state));
+                    for marker in [95, 96] {
+                        assert_eq!(occurrences(&state, marker), 1);
+                    }
+                    cases += 1;
+                }
+            }
+        }
+    }
+    println!("archive_branch_to_indexed_push_summary\tcases={cases}\thits={hits}\tstep_cap=600\tleaf_cap=250000\tleaf_caps={leaf_caps}\tmax_steps={max_steps}\tmax_leaves={max_leaves}\tmarkers=2");
+}
+
 fn archive_zero_iterator_tail(step: &Expr, seed: &Expr) -> Expr {
     app(app(step.clone(), app(b(), step.clone())), seed.clone())
 }
@@ -12374,6 +12587,14 @@ fn archive_wrapped_payload_reentry_probe() {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--archive-indexed-tower-stack-push-cycle-only") {
+        archive_indexed_tower_stack_push_cycle_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-branch-to-indexed-push-reentry-only") {
+        archive_branch_to_indexed_push_reentry_probe();
+        return;
+    }
     if let Some(iterations) = std::env::args()
         .find_map(|arg| {
             arg.strip_prefix("--b06-depth-raise-iterations=")
