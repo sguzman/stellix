@@ -133,6 +133,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence/limits:** Lean-kernel checked in the pinned B06 module; recorded audit `[propext, Classical.choice, Quot.sound]`. This is a one-way indexed growth family, not arbitrary-state control. Counter decrement/zero re-entry and B-growth are proved macros, but no common return grammar joins them. Boundary arity disjointness does not classify intermediate strict-LO states.
 - **D02.5 relevance:** These endpoints are closed S-only terms; direct identity marking has an empty inert-marker word. No checked B06 theorem supplies distinct inert holes and a stepwise `SymbolicStep` projection for the full strict-LO path. Therefore D02.5 cannot currently distinguish these boundaries or obstruct a return. This is a missing transfer hypothesis, not proof that no such encoding exists.
 
+### C-R007 — Selector increment cannot re-enter its next entry inside the fixed state grammar
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `214f2b0`, `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorems `archiveCounterStack_positive_increment_endpoint_ne_next_entry` and `archiveCounterStack_positive_increment_run_ne_next_entry`.
+- **Exact result:** For every `counter`, the selector-qualified one-cycle endpoint is the state A `(counter+1, reset=counter+1, levels=[3])`; the next selector's initialized state is A `(counter+1, reset=counter+2, levels=[])`. The endpoint theorem proves these active terms differ with any shared suffix. More strongly, for every finite `rounds`, the term of the explicit `ArchiveCounterStackState` iterate from the first state, carrying `archiveCounterStackStateRunHistory ++ suffix`, differs from the next selector state with the same trail. The reason is that every macro-grammar run preserves its initial reset level, which differs from the next entry's required level.
+- **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0. Both declarations audit to `[propext, Classical.choice, Quot.sound]`; log `.stellix/lean/B06ArchiveDispatch.log`, with no forbidden axioms. The offline Rust mode `--archive-counter-stack-increment-only` passed selector values 1–4 at costs 37, 49, 61, 73, producing counts 1–4 and stack `[3]` while retaining two caller markers. This is bounded corroboration only.
+- **Limit/relevance:** This rules out direct iteration and every finite reparse within the existing A/B macro grammar. It does not rule out an intermediate native strict-LO bridge outside that grammar or establish a general controllable update. It tightens the required bridge obligation for C-B06-01.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
