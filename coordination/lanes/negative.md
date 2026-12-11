@@ -190,3 +190,14 @@
   ran under 128 MiB / five CPU seconds; no Lean result. Next specify a
   compositional interface that transports child event/context actions rather
   than only child G states.
+- 2026-12-11 UTC — Lifted event context maps to the full finite root algebra
+  `(G state, head kind, spine arity capped at 3, last-argument G state)` of
+  5,408 states, and recorded each redex's three argument states. This folds
+  arbitrary-depth contexts, unlike a fixed frame window. It separates
+  N-R040 but still has an exact collision: `S (h Q)` and `S (h (Q S))` share
+  root state, local redex argument states, and the full context transformer;
+  after one step only the second has a redex. The capped scan found it after
+  435 one-hole terms (120 candidates/117 signatures), with explicit successor
+  checks under 128 MiB / five CPU seconds. Recorded N-R041. This rejects one
+  richer finite interface only. Next encode context action on event-bearing
+  states or derive a general refinement hierarchy; no Lean replay yet.

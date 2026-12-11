@@ -747,3 +747,41 @@
   action through application, rather than pass only its G state. Specify the
   interface algebra and prove its composition before attempting another
   census; avoid replacing one fixed truncation with a larger fixed truncation.
+
+### N-R041 — Finite context transformer over a richer root algebra still collides
+
+- **Candidate algebra:** each term maps homomorphically to one of 5,408
+  abstract states `(G state, head kind, arity capped at 3, last-argument G
+  state)`. For each redex, the event records the three argument states in
+  this algebra and the exact context function on all 5,408 states. Context
+  functions compose along arbitrary-depth paths; unlike N-R037's windows,
+  this folds the whole context into a finite transformer.
+- **Counterexample:** with `Q = (((S S) S) S)`, take
+  `A = S (h Q)` and `B = S (h (Q S))`. Both have root abstract state
+  `(3,0,1,3)`, one redex whose three argument states are all `(0,0,0,0)`,
+  and exactly equal full context functions on the 5,408-state domain. Their
+  unique redexes are at `R R` and `R R L`. After contraction A has no redex;
+  after contraction B has a redex whose argument states are
+  `(0,0,0,0)`, `(2,0,1,0)`, `(0,0,0,0)`. Hence this lifted transformer plus
+  finite local argument states is still not transition-closed.
+- **Paper verification of the source collision:** the G table has row 1
+  constant 3 and `g[0,3]=3`. For every abstract input `x`, both contexts
+  `S (h x)` and `S (h (x S))` therefore have the same Q value
+  `(3,0,1,3)`: the inner `h` application resets its G component to 3, and
+  the outer S application has one argument whose G state is 3. The event is
+  the same redex Q with three S arguments, and both root context functions
+  are this same constant map. The distinct target event sets follow directly
+  from `Q → ((S S) (S S))` and the fact that appending S to that contractum
+  creates a saturated S redex.
+- **Evidence:** the bounded exact probe found the collision after 435
+  generated one-hole terms (120 state-3/redex candidates, 117 signatures),
+  stopping at that first collision. Both source and successor steps matched
+  explicit redex-address enumeration. The same run confirms the unlifted
+  N-R040 source pair is separated. Execution used 128 MiB and five CPU
+  seconds; these are finite checks, not Lean proof or a universal failure
+  theorem for finite abstractions.
+- **Next:** the context transformer now carries the complete action on its
+  declared finite algebra, so simply storing more frames or another root
+  scalar is not the next step. Either define a compositional state whose
+  transformation tracks event-bearing subterms, or prove a general hierarchy
+  showing why every fixed finite lift loses a deeper event distinction.

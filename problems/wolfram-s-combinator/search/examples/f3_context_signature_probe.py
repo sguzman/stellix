@@ -889,3 +889,146 @@ if interface_collision is not None:
     print("root_interface_collision_explicitly_verified=True")
 else:
     print("root_interface_domain_complete_through_leaf_cap=True")
+
+# Lift the context transformer from G states to a finite root interface. The
+# interface stores G state, spine-head kind, capped arity, and the last spine
+# argument's G state. A context is represented by its exact action on every
+# abstract interface state, so arbitrary frame depth is folded by composition.
+Q_STATE_COUNT = 26 * 2 * 4 * 26
+
+def q_encode(q):
+    gs, kind, arity, last = q
+    return (((gs * 2 + kind) * 4 + arity) * 26 + last)
+
+def q_decode(code):
+    last = code % 26
+    code //= 26
+    arity = code % 4
+    code //= 4
+    kind = code % 2
+    gs = code // 2
+    return (gs, kind, arity, last)
+
+def q_value(term):
+    gs = state(term)
+    kind = 0 if term == "s" else 1 if term == "h" else q_value(term[0])[1]
+    spine = root_spine_interface(term)
+    last = spine[2][-1] if spine[2] else 0
+    return (gs, kind, spine[1], last)
+
+def q_apply(left, right):
+    return (g[left[0]][right[0]], left[1], min(3, left[2] + 1), right[0])
+
+def q_context_map(term, address):
+    node = term
+    frames = []
+    for side in address:
+        if side == "L":
+            frames.append((side, q_value(node[1])))
+            node = node[0]
+        else:
+            frames.append((side, q_value(node[0])))
+            node = node[1]
+    outputs = []
+    for code in range(Q_STATE_COUNT):
+        value = q_decode(code)
+        for side, sibling in reversed(frames):
+            value = q_apply(value, sibling) if side == "L" else q_apply(sibling, value)
+        outputs.append(q_encode(value))
+    return tuple(outputs)
+
+def q_interface_signature(term):
+    events = frozenset((tuple(q_value(arg) for arg in
+                              (at(term, address)[0][0][1],
+                               at(term, address)[0][1],
+                               at(term, address)[1])),
+                        q_context_map(term, address))
+                       for address in redex_addresses(term))
+    return (q_value(term), events)
+
+def q_signature_summary(sig):
+    return (sig[0], tuple(sorted(profile for profile, _ in sig[1])))
+
+def first_q_map_difference(left_events, right_events):
+    for left_profile, left_map in left_events:
+        for right_profile, right_map in right_events:
+            if left_profile == right_profile and left_map != right_map:
+                index = next(i for i, (x, y) in enumerate(zip(left_map, right_map))
+                             if x != y)
+                return (left_profile, index, left_map[index], right_map[index])
+    return None
+
+# Check whether this lifted transformer separates the N-R040 source collision,
+# then screen the complete one-hole state-3 domain through seven leaves.
+q_left = app("h", redex_core)
+q_right = app("h", app(redex_core, "s"))
+if root_interface_signature(q_left) != root_interface_signature(q_right):
+    raise SystemExit("expected the earlier root-interface collision")
+q_source_separated = q_interface_signature(q_left) != q_interface_signature(q_right)
+if not q_source_separated:
+    raise SystemExit("lifted context transformer did not separate N-R040 sources")
+for source in (q_left, q_right):
+    if set(steps(source)) != set(explicit_steps(source)):
+        raise SystemExit("lifted-interface witness disagrees with direct redex enumeration")
+print(f"lifted_context_interface_states={Q_STATE_COUNT}")
+print(f"lifted_context_separates_NR040={q_source_separated}")
+print(f"lifted_context_left_q={q_value(q_left)}")
+print(f"lifted_context_right_q={q_value(q_right)}")
+
+q_leaf_limit = 7
+q_terms_seen = 0
+q_candidates = 0
+q_representatives = {}
+q_collision = None
+for n in range(1, q_leaf_limit + 1):
+    for term in terms(n, 1):
+        q_terms_seen += 1
+        if state(term) != 3 or not redex_addresses(term):
+            continue
+        q_candidates += 1
+        source_sig = q_interface_signature(term)
+        next_sigs = frozenset(q_interface_signature(next_term)
+                              for next_term, _ in steps(term))
+        previous = q_representatives.get(source_sig)
+        if previous is None:
+            q_representatives[source_sig] = (term, next_sigs)
+            continue
+        if previous[1] != next_sigs:
+            q_collision = (previous[0], term, previous[1], next_sigs)
+            break
+    if q_collision is not None:
+        break
+print(f"lifted_context_leaf_cap={q_leaf_limit}")
+print(f"lifted_context_terms_seen={q_terms_seen}")
+print(f"lifted_context_candidates={q_candidates}")
+print(f"lifted_context_distinct_signatures={len(q_representatives)}")
+print(f"lifted_context_transition_collision={q_collision is not None}")
+if q_collision is not None:
+    left, right, left_next, right_next = q_collision
+    expected_left = app("s", app("h", redex_core))
+    expected_right = app("s", app("h", app(redex_core, "s")))
+    if left != expected_left or right != expected_right:
+        raise SystemExit("lifted-interface first collision changed unexpectedly")
+    print(f"lifted_context_collision_left={compact(left)}")
+    print(f"lifted_context_collision_right={compact(right)}")
+    print(f"lifted_context_collision_shared_summary="
+          f"{q_signature_summary(q_interface_signature(left))}")
+    print(f"lifted_context_collision_left_next_count={len(left_next)}")
+    print(f"lifted_context_collision_right_next_count={len(right_next)}")
+    print(f"lifted_context_collision_left_only_summaries="
+          f"{[q_signature_summary(sig) for sig in left_next - right_next]}")
+    print(f"lifted_context_collision_right_only_summaries="
+          f"{[q_signature_summary(sig) for sig in right_next - left_next]}")
+    left_only_events = [event for sig in left_next - right_next for event in sig[1]]
+    right_only_events = [event for sig in right_next - left_next for event in sig[1]]
+    print(f"lifted_context_collision_map_difference="
+          f"{first_q_map_difference(left_only_events, right_only_events)}")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("lifted-interface collision disagrees with direct redex enumeration")
+        for successor, _ in steps(source):
+            if set(steps(successor)) != set(explicit_steps(successor)):
+                raise SystemExit("lifted-interface successor disagrees with direct enumeration")
+    print("lifted_context_collision_explicitly_verified=True")
+else:
+    print("lifted_context_domain_complete_through_leaf_cap=True")

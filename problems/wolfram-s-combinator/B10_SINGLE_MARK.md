@@ -1813,3 +1813,44 @@ This is a concrete failure of one finite compositional candidate, not a claim
 that all finite interfaces fail. The next candidate must compose child event
 and context actions, rather than propagate only the child's G state; define
 that algebra and prove its application rule before expanding the search.
+
+### Finite root-context transformer — N-R041
+
+The next candidate gives every term a state in the finite algebra
+`Q = G × HeadKind × Arity₃ × LastArgG`, where `G` is the 26-state G algebra,
+`HeadKind` distinguishes S from the inert hole, `Arity₃` caps the left-spine
+arity at three, and `LastArgG` records the G state of the outermost spine
+argument (zero when there is none). Thus `|Q| = 5,408`, and the state is
+compositional under application. A redex event records the three argument
+states in Q and the exact context function `Q → Q`, represented by its output
+on every abstract Q state. Context functions compose across arbitrary depth.
+
+Even this signature is not transition-closed. Let `Q₀ = (((S S) S) S)`,
+`A = S (h Q₀)`, and `B = S (h (Q₀ S))`. Both have root state
+`(3,0,1,3)` and a single redex whose three Q argument states are
+`(0,0,0,0)`. Their complete context functions agree on all 5,408 Q states.
+The redexes are at `R R` and `R R L`. Contracting A leaves no redex; after
+contracting B, a redex appears at `R R` with argument Q states
+`(0,0,0,0)`, `(2,0,1,0)`, `(0,0,0,0)`. The finite transformer therefore
+retains arbitrary context depth but still omits an event-bearing distinction
+that matters in a redex argument.
+
+The source equality has a short paper proof from the G table. Its row 1 is
+constant 3 and `g[0,3]=3`. For any abstract state `x`, the two contexts
+`S (h x)` and `S (h (x S))` both have Q state `(3,0,1,3)`: applying `h`
+resets either child to G state 3, then the outer S has one argument of state
+3. Thus their context maps agree on every Q input, not just on realized
+terms. The inner redex Q₀ is identical in both sources. After Q₀ contracts
+to `((S S) (S S))`, the first target has no redex; the second contains that
+contractum applied to S and hence exposes the new redex. The bounded replay
+checks these calculations against the concrete table and redex enumerator.
+
+The exact one-hole scan through seven leaves stopped at this first collision:
+435 generated terms, 120 G-state-3 redex candidates, 117 signatures.
+Recursive and direct redex enumerations agreed for both sources and their
+successors. The probe ran under the existing 128 MiB and five CPU-second
+caps. This is a counterexample to this specified finite algebra and event
+signature, not to every finite interface; no Lean verification was obtained.
+The next proof target is a compositional context action that tracks
+event-bearing states. Another fixed-depth refinement would repeat the issue
+already exposed by N-R037.
