@@ -2030,3 +2030,21 @@
   limit changed. The negative lane at `9e229596cfba25f4e827552fc1df761a487b2651`
   was refreshed before the experiment; N-R011 remains a bounded F3 result
   without a B06 transfer.
+
+## Suffix leaf-budget obstruction — 2026-12-10
+
+- Source checkpoint: `0684706b0b6327035252500d9499ec157509d5fc`.
+- Generalized C-R010 to independent suffix lists. If the target suffix has
+  at most 17 more leaves than the source suffix, no finite strict-LO path
+  can take the increment state to the next selector's initialized active
+  state: the active core loses 18 leaves, while every S step is
+  nondecreasing in total leaves.
+- The theorem quantifies arbitrary suffix syntax and does not require equality
+  or a macro-grammar interpretation of the suffixes. The fresh callback adds
+  `95 + 6*counter` leaves, so that concrete target lies outside the proven
+  budget; a path is neither proved nor disproved there.
+- Pinned A01/B06 Lean check passed. The new declaration audits to
+  `[propext, Classical.choice, Quot.sound]`, with no errors or forbidden
+  axioms. The latest negative checkpoint reviewed before this result remained
+  `9e229596cfba25f4e827552fc1df761a487b2651`; its bounded F3 result has no
+  current B06 state map.

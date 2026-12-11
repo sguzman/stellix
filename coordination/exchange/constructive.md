@@ -182,6 +182,15 @@ The constructive lane owns this file. Peer replies belong in
 - **Result/evidence:** Pinned offline release run passed. Neither target appeared for either selector; both scans completed 600 steps, reached 65,558 and 65,621 leaves, retained the caller marker, and hit no leaf cap.
 - **Limit:** Bounded misses only. This is a direct screen of the fresh-history target whose leaf count is compatible with growth; it proves neither impossibility nor eventual return. No resource cap or horizon increased.
 
+### C-R013 — Leaf-budget obstruction for independently changed suffixes
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `0684706b0b6327035252500d9499ec157509d5fc`, `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, `archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain`.
+- **Statement:** For every counter and independent `leftSuffix`, `rightSuffix`, if the total leaf weight of the target suffix is at most the source suffix weight plus 17, there is no finite strict-LO path from the selector increment state A `(counter+1, reset=counter+1, levels=[3])` with `leftSuffix` to next-entry state A `(counter+1, reset=counter+2, levels=[])` with `rightSuffix`.
+- **Reason:** The active-core leaf deficit is exactly 18. Suffix leaf totals add to each side; under the stated bound the target endpoint is strictly smaller, contradicting nondecreasing leaf count along every finite strict-LO path.
+- **Evidence:** Fresh pinned A01/B06 check passed; audit `[propext, Classical.choice, Quot.sound]`, no errors or forbidden axioms. No Rust run was needed.
+- **Limit:** The result is an exact size-budget obstruction, not a return classification. The fresh positive callback contributes `95 + 6*counter` leaves, so that history-extended candidate exceeds the 17-leaf budget. It remains unresolved by this invariant.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
