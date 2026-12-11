@@ -587,3 +587,18 @@
   independently replayed; no code, search, or resource limit changed.
 - Continue the independent B10 state-3 predecessor work; no conclusion about
   paths of length four or more or unbounded `Pre*(G)` membership.
+
+## 2026-12-11 — F3 relation closure from state 3
+
+- Added `search/examples/b10_f3_relation_closure.py` to compute the exact
+  closure of the checked-in `f3PairMask` relation from state 3, separately
+  from concrete rewrite-frontier enumeration.
+- The relation closure is `{3,7,8,16,17,18,19,20,21,22}`; it intersects the
+  protected core `{16,19,20}` but also contains six non-core states. Thus the
+  existing F3 certificate relation alone cannot prove that all descendants
+  from state 3 enter the protected core. Those states are relation-allowed,
+  not shown concretely reachable from `f3Seed S`.
+- The exact mask audit passed under 128 MiB / five CPU seconds, measuring
+  23,536 KiB RSS and 0.01 seconds. No Lean run or frontier expansion.
+  Recorded N-R066; next refine the state-3 argument with term syntax or
+  residual-history information.

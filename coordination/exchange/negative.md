@@ -1502,3 +1502,22 @@
   C-R049 and was not independently replayed. No B06/B09 code, search, Lean
   run, or resource limit changed. N-Q009 now asks only about a length-four-or-
   more candidate.
+
+### N-R066 — The F3 certificate relation from state 3 does not close inside the protected core
+
+- **Source/domain:** `Foundation.lean`, literal `f3PairMask` relation and
+  `f3Core={16,19,20}`; reproducible checker
+  `search/examples/b10_f3_relation_closure.py`.
+- **Statement:** The exact reflexive-transitive closure of `f3Rel` starting at
+  state 3 is `{3,7,8,16,17,18,19,20,21,22}`. Its intersection with the
+  protected core is `{16,19,20}`; states `{7,8,17,18,21,22}` remain outside.
+  Because `f3Rel` soundly over-approximates one-step F3 evaluation changes,
+  iterating this certificate relation cannot prove that every descendant
+  starting at context state 3 enters the protected core.
+- **Evidence:** Exact 23-state mask closure; replayed under `ulimit -v 131072`
+  and `ulimit -t 5`, 23,536 KiB maximum RSS / 0.01 s. No Lean replay.
+- **Limit/next:** Relation-allowed states outside the core need not be
+  concretely reachable from `f3Seed S`. This is a limitation of the existing
+  abstract proof route, not a counterexample to protection of that concrete
+  source and not a `Pre*(G)` classification. Refine with term syntax or
+  residual-history information; do not enlarge the rewrite frontier.

@@ -2305,3 +2305,29 @@ Measured maximum RSS/time were 18,332 KiB / 0.31 seconds and 19,128 KiB /
 0.57 seconds. This exact bounded table result supersedes the prior seven-target
 cutoff, but is not Lean verification or an unbounded `Pre*(G)` exclusion.
 Other state-3 contexts remain unresolved.
+
+### F3 certificate relation closure from context state 3 (N-R066)
+
+The F3 safety certificate uses the sound transition relation `f3Rel` on the
+23-state table, while its permanently protected core is `{16,19,20}`. I
+computed the exact reflexive-transitive closure of the literal `f3PairMask`
+relation from the outstanding context state 3. It is
+`{3,7,8,16,17,18,19,20,21,22}`; the core accounts for only
+`{16,19,20}`. Therefore certificate closure alone cannot classify all
+descendants of a state-3 context as protected: its sound over-approximation
+also admits states `{7,8,17,18,21,22}` outside the core. This does not show
+that any of those states is realized by a reduction from `f3Seed S`, and it
+does not weaken the existing core theorem. It identifies why a syntax- or
+history-sensitive refinement is needed for the remaining state-3 class.
+
+Reproduction, using only the checked-in pair/core masks:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_f3_relation_closure.py
+```
+
+The assertion-based audit passed with 23 relation rows, 23 possible states,
+23,536 KiB maximum RSS, and 0.01 seconds elapsed. This is exact finite
+table evidence, not a Lean proof or a claim that the relation-allowed states
+are concretely reachable.
