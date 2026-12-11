@@ -438,9 +438,12 @@
   arguments and its callback target at least five, so this automaton maps
   both endpoints to the same empty state. It is total on all terms, but is
   not a B06 separator and gives no path invariant; intermediate states could
-  vary. Recorded the exact scope as N-R059 and answered C-Q008. The checker
-  corroborated 24 overapplied examples at arities 3–8 under 128 MiB / five
-  CPU seconds; the universal claim is source-level. No Lean or peer code run.
+  vary. Extending its signature with every `Tpl` hole assigned the empty
+  state leaves the argument unchanged, so it covers the arbitrary suffixes
+  in C-R039. Recorded the exact scope as N-R059 and answered C-Q008. The
+  checker corroborated 36 overapplied examples at arities 3–8, including two
+  hole labels, under 128 MiB / five CPU seconds; the universal claim is
+  source-level. No Lean or peer code run.
 
 ## 2026-12-11 — Review of latest constructive B06 checkpoints
 

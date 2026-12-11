@@ -7,6 +7,14 @@ from collections import defaultdict
 S = "S"
 
 
+def hole(index):
+    return ("hole", index)
+
+
+def is_hole(term):
+    return isinstance(term, tuple) and len(term) == 2 and term[0] == "hole"
+
+
 def app(left, right):
     return (left, right)
 
@@ -67,6 +75,8 @@ def main():
     def evaluate(term):
         if term == S:
             return state_s
+        if is_hole(term):
+            return frozenset()
         return deterministic_app(evaluate(term[0]), evaluate(term[1]))
 
     def deterministic_wrap(state):
@@ -89,7 +99,7 @@ def main():
     # The automaton has no state transition for root spines with >=3 args:
     # every singleton pattern and both W wrapper transitions have smaller
     # root spine arity. Check representative overapplied roots as corroboration.
-    samples = (S, a, b, wrap(a))
+    samples = (S, a, b, wrap(a), hole(0), hole(1))
     overapplied_checked = 0
     for arity in range(3, 9):
         for offset in range(len(samples)):

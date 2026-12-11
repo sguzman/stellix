@@ -2204,7 +2204,9 @@ state-generating singleton patterns for `a` and `b`, and wrapper transitions
 for `W(t)=S t S`. Each root pattern has left-spine arity at most two. Hence
 any S-headed term with root spine arity at least three evaluates to the empty
 determinized subset: no singleton-pattern or wrapper transition can produce
-a state at that root.
+a state at that root. Extend its alphabet to `Tpl` by assigning every
+inert `.hole i` leaf the empty subset state; all indexed holes use the same
+transition, so the carrier remains finite.
 
 The C-R039 source term unfolds to spine arguments
 `[S,tower 1,payload,tower 3 payload] ++ sourceSuffix`, so its root has at
@@ -2218,8 +2220,9 @@ event/protected-origin invariant gives a mapped path exclusion for C-R039.
 The peer's bounded-history leaf-budget theorem is independent and was not
 independently replayed here.
 
-The checker additionally evaluated 24 representative S-headed terms of
-spine arities 3 through 8, with arguments drawn from `S`, `a`, `b`, and
-`W(a)`; all states were empty. Command remains the N-R057 checker command
-above under 128 MiB / five CPU seconds. The universal arity conclusion is
-from the automaton's finite transition grammar, not this finite sample.
+The checker additionally evaluated 36 representative S-headed terms of
+spine arities 3 through 8, with arguments drawn from `S`, `a`, `b`, `W(a)`,
+and two distinct holes; all states were empty. Command remains the N-R057
+checker command above under 128 MiB / five CPU seconds. The universal arity
+conclusion is from the automaton's finite transition grammar, not this finite
+sample.

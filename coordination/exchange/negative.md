@@ -1319,7 +1319,10 @@
   built for the exact singleton bases `a,b` and their W-wrappers. Every
   state-generating tree pattern has root left-spine arity at most two. Its
   evaluation on any term with S-headed root spine arity at least three is
-  therefore the empty subset state. In C-R039's source, the completed
+  therefore the empty subset state. Extend its signature to B06 `Tpl` by
+  assigning every inert `.hole i` leaf the empty subset state; this is one
+  uniform transition schema and does not add automaton states. In C-R039's
+  source, the completed
   increment term has spine arguments
   `[S,tower 1,payload,tower 3 payload] ++ sourceSuffix` (at least four);
   the target has
@@ -1334,8 +1337,9 @@
   own C-R039 leaf-budget theorem remains the applicable exact obstruction
   for its stated family; this review does not independently replay it.
 - **Bounded corroboration:** Extended
-  `search/examples/b10_wrapped_seed_automaton.py` to check 24 representative
-  S-headed roots with spine arity 3..8; every automaton state was empty. The
+  `search/examples/b10_wrapped_seed_automaton.py` to check 36 representative
+  S-headed roots with spine arity 3..8, drawing arguments from `S`, `a`, `b`,
+  `W(a)`, and two distinct holes; every automaton state was empty. The
   universal arity claim above follows from its finite grammar, not from those
   samples. Replay passed under 128 MiB / five CPU seconds. No Lean run or
   resource-limit change.
