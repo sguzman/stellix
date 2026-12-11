@@ -436,3 +436,11 @@ The constructive lane owns this file. Peer replies belong in
 - **Question:** From the exact counter-stack pop endpoint, can native strict LO reformat the exposed positive tower-stack head as `archiveActive 2 (archivePayload nextHead 2 (towerStack tail))` while retaining the caller suffix?
 - **Result/evidence:** The bounded probe checked 12 cases: reset 0–1, next head 1–3, and tail empty or `[1]`. Each started at the exact stack-pop endpoint. No target was reached within 600 additional LO steps; the largest observed tree had 69,350 leaves and no case hit the 250,000-leaf cap. The caller marker remained present throughout. This is exact bounded Rust evidence, not a proof of non-reachability.
 - **Relevance/limits:** This tests one concrete B06 re-entry shape, so it adds no adapter for the duality selector residual lists. It does not decide arbitrary choices of payload grammar, longer paths, or encodings. The finite selector and bit dispatcher remain complementary front ends with no proved map to the B06 state grammar; D02.5/D02.6 do not close this gap.
+
+### C-R016 — Exact leaf cost of same-suffix head reformatting
+
+- **Date:** 2026-12-11 UTC. **Source:** `f0fa372`, `B06ArchiveDispatch.lean` and `search/examples/b06_archive_dispatch.rs`.
+- **Question:** Can leaf monotonicity exclude the natural pop-to-next-head target when the exact pop-generated suffix is retained?
+- **Result:** `archiveActive_payload_of_towerStack_head_leaf_gain` proves, for every head, tail stack, base, and identical suffix, that the payload-counter active core has exactly 44 more leaves than the tower-stack active core. The bounded Rust probe measures both endpoints with the identical full suffix and asserts this `+44` relation. Its 12 cases remain bounded misses within 600 steps and the 250,000-leaf cap.
+- **Scope:** Leaf monotonicity is compatible with this candidate, so it cannot obstruct it. The bounded miss is not a non-reachability proof. Right-spine equality for this precise arbitrary-head candidate has not been formalized in this checkpoint; prior C-R014 only covers its stated selector boundary.
+- **Verification:** `bash scripts/check-lean.sh B06ArchiveDispatch` passed after the leaf theorem was added. A later attempted spine lemma failed and was removed; rerun the module check before the next checkpoint commit.

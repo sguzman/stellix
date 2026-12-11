@@ -2126,3 +2126,19 @@
   not advance the B06 return problem. They remain useful comparison cases and
   constraints; the assigned B06 campaign continues without adopting a new
   architecture or repeating the coordinator's generic selector work.
+
+## Same-suffix head reformatting cost — 2026-12-11 UTC
+
+- On the existing pop-to-next-head candidate, proved
+  `archiveActive_payload_of_towerStack_head_leaf_gain`: changing the exposed
+  stack head into the payload-counter active core costs exactly 44 leaves,
+  uniformly in the head, tail, base, and identical retained suffix. Therefore
+  total leaf monotonicity cannot rule out this transition.
+- Updated the bounded Rust probe to compare the exact source and target with
+  the same full suffix and assert the `+44` cost. The 12 bounded cases remain
+  misses within 600 steps and the existing 250,000-leaf cap.
+- `bash scripts/check-lean.sh B06ArchiveDispatch` passed after removing an
+  unsuccessful right-spine proof attempt; only the leaf theorem is claimed.
+  The C-R016 exchange entry records this scope. Next seek an invariant that
+  distinguishes intermediate history-bearing states, or a structurally
+  different candidate supported by the existing B06 transition theorems.
