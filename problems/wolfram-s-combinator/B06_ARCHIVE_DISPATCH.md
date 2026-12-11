@@ -3094,3 +3094,37 @@ marker, and ended at 65,558 and 65,621 leaves without hitting the cap. This
 bounded miss tests the size-compatible target from
 `archiveCounterStack_positive_increment_fresh_entry_leaf_gain`; it neither
 proves impossibility nor excludes a later or differently encoded return.
+
+## Exact first-redex profile of the pop-to-next-head pair — 2026-12-11
+
+The initial strict-LO step of `archiveActive 2 payload` is now proved by
+`archiveActive_two_first_LOStep`: it contracts the left `tower 2` application
+with arguments `(S, tower 1, payload)`. The corresponding suffix theorem
+`archiveActive_two_first_LOStep_suffix` proves this same contraction remains
+the first LO step after any finite argument suffix is appended, preserving
+that suffix verbatim.
+
+For the source payload
+`archiveTowerStack (nextHead :: tail) (archiveSeed reset (archiveFrame 2))`
+and target payload
+`archivePayload nextHead 2 (archiveTowerStack tail
+  (archiveSeed reset (archiveFrame 2)))`, theorem
+`archiveCounterStack_pop_first_redex_payload_gap` proves that the target's
+third redex argument has exactly 22 more S leaves than the source's for all
+natural reset/head values and every tail list. This is stronger than the
+bounded all-one-tail formula: the gap follows from inserting the fixed
+subtree `S (archiveFrame 2)` above the same residual tail.
+
+The source-side argument itself has the general formula
+`34 + 2*nextHead + 2*reset + sum_{level in tail}(5 + 2*level)`, proved by
+`archiveTowerStack_leaves_sum` and
+`archiveCounterStack_pop_source_redex_payload_leaves_general`. Thus the
+bounded Rust expression `34 + 2*nextHead + 2*reset + 7*tail.length` is its
+all-one-tail specialization, while the exact +22 comparison holds for
+arbitrary tail contents.
+
+Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed. All four new
+theorems audit to `[propext, Quot.sound]`; the module log reports no errors or
+forbidden axioms. This is a local first-step theorem only. The observed exact
+address `L^(16 + 3*reset + tail.length)` remains bounded Rust evidence, and
+neither the local +22 gap nor the address pattern excludes a later return.

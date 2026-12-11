@@ -2273,3 +2273,25 @@
   boundary lemma linking this address to history-list length, then try to
   instantiate it on the arbitrary reset/tail grammar; no arbitrary-parameter
   theorem follows from the 12-case sample.
+- Proved the exact first LO step at `archiveActive 2`: it contracts the
+  `(S, tower 1, payload)` redex; `archiveActive_two_first_LOStep_suffix`
+  lifts that contraction across every finite suffix. The redex payloads in
+  the pop-to-next-head pair differ by exactly 22 leaves for every reset,
+  next head, and arbitrary tail list, because the target payload inserts
+  precisely `S (archiveFrame 2)` above the shared tail. Fresh pinned B06
+  check passed; audits are `[propext, Quot.sound]`, no errors or forbidden
+  axioms. This proves the local event-profile shift beyond the 12-case
+  sample, but says nothing about later paths and does not prove the redex
+  address formula. Recorded C-R033 and updated the B06 dossier. Continue by
+  proving the exact left-depth relation between a lifted first redex and the
+  generated history length.
+- Generalized the source-side third-redex-argument size to arbitrary stack
+  tails: `archiveTowerStack_leaves_sum` gives the exact overhead
+  `sum (5 + 2*level)` for the wrappers, and
+  `archiveCounterStack_pop_source_redex_payload_leaves_general` specializes
+  it to `34 + 2*nextHead + 2*reset + sum_tail(5+2*level)`. This specializes
+  to the bounded Rust formula on all-one tails and combines with C-R033's
+  exact +22 target gap. Fresh pinned B06 check passed; the new formula audits
+  to `[propext, Quot.sound]`, with no errors/forbidden axioms. Recorded
+  C-R034. The remaining local-profile task is the exact LO address exponent
+  from the history list; neither local leaf formula is a path obstruction.

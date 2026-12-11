@@ -26741,4 +26741,93 @@ theorem archiveActive_counter_one_mixedStack_BPower_run_lo_exact
 
 #print axioms archiveActive_counter_one_mixedStack_BPower_run_lo_exact
 
+/-- For active index two, the first strict-LO contraction is the redex in the
+left `tower 2` application. Its arguments are exactly `S`, `tower 1`, and the
+active payload; the second active argument and any later suffix are not read. -/
+theorem archiveActive_two_first_LOStep (payload : Tpl) :
+    LOStep (archiveActive 2 payload)
+      (app
+        (app (app s payload) (app (tower 1) payload))
+        (app (tower 3) payload)) := by
+  have hroot :
+      LOStep
+        (app (app (app s s) (tower 1)) payload)
+        (app (app s payload) (app (tower 1) payload)) :=
+    LOStep.root s (tower 1) payload
+  have hargs :
+      3 ≤ (spineArgs
+        (app (app (app s s) (tower 1)) payload)).length := by
+    simp [spineArgs]
+  apply LOStep.left (app (tower 3) payload)
+  · exact appended_term_not_root_redex hargs
+  · simpa [archiveActive, tower, B] using hroot
+
+/-- The same first contraction remains leftmost after every arbitrary finite
+suffix is appended. This makes the redex payload available for exact local
+leaf accounting in history-bearing B06 configurations. -/
+theorem archiveActive_two_first_LOStep_suffix (payload : Tpl)
+    (suffix : List Tpl) :
+    LOStep (applyLOArguments (archiveActive 2 payload) suffix)
+      (applyLOArguments
+        (app
+          (app (app s payload) (app (tower 1) payload))
+          (app (tower 3) payload)) suffix) := by
+  apply loStep_lift_over_argument_suffix
+    (archiveActive_two_first_LOStep payload) ?_ suffix
+  simp [archiveActive, spineArgs, tower, B]
+
+private theorem archiveTowerStack_leaves_sum
+    (levels : List Nat) (base : Tpl) :
+    tplLeaves (archiveTowerStack levels base) =
+      tplLeaves base + (levels.map (fun level => 5 + 2 * level)).sum := by
+  induction levels generalizing base with
+  | nil => simp [archiveTowerStack]
+  | cons level rest ih =>
+      rw [archiveTowerStack, tplLeaves, tower_tpl_leaves, ih base]
+      simp only [List.map_cons, List.sum_cons]
+      omega
+
+theorem archiveCounterStack_pop_source_redex_payload_leaves_general
+    (reset nextHead : Nat) (tail : List Nat) :
+    tplLeaves
+      (archiveTowerStack (nextHead :: tail)
+        (archiveSeed reset (archiveFrame 2))) =
+      34 + 2 * nextHead + 2 * reset +
+        (tail.map (fun level => 5 + 2 * level)).sum := by
+  have hstack := archiveTowerStack_leaves_sum tail
+    (archiveSeed reset (archiveFrame 2))
+  have hframe : tplLeaves (archiveFrame 2) = 21 := by
+    simp [archiveFrame, tplLeaves, tower_tpl_leaves]
+  have hseed :
+      tplLeaves (archiveSeed reset (archiveFrame 2)) = 29 + 2 * reset := by
+    simp only [archiveSeed, tplLeaves, tower_tpl_leaves]
+    rw [hframe]
+    omega
+  rw [archiveTowerStack, tplLeaves, tower_tpl_leaves, hstack, hseed]
+  omega
+
+/-- The first redex's third argument is 22 leaves larger on the target side
+of the pop-to-next-head comparison. Together with the suffix-stability lemma
+above, this proves the observed local +22 shift for arbitrary reset/head
+indices and every all-one residual tail, without making a claim about later
+steps of the two LO paths. -/
+theorem archiveCounterStack_pop_first_redex_payload_gap
+    (reset nextHead : Nat) (tail : List Nat) :
+    tplLeaves
+        (archivePayload nextHead 2
+          (archiveTowerStack tail (archiveSeed reset (archiveFrame 2)))) =
+      tplLeaves
+        (archiveTowerStack (nextHead :: tail)
+          (archiveSeed reset (archiveFrame 2))) + 22 := by
+  have hframe : tplLeaves (archiveFrame 2) = 21 := by
+    simp [archiveFrame, tplLeaves, tower_tpl_leaves]
+  simp only [archivePayload, archiveTowerStack, tplLeaves]
+  rw [hframe]
+  omega
+
+#print axioms archiveActive_two_first_LOStep
+#print axioms archiveActive_two_first_LOStep_suffix
+#print axioms archiveCounterStack_pop_source_redex_payload_leaves_general
+#print axioms archiveCounterStack_pop_first_redex_payload_gap
+
 end Lemora.PureS.B06ArchiveDispatch
