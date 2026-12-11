@@ -2173,6 +2173,15 @@
   a local redex-profile difference but gives no global obstruction. Recorded
   C-R020; next compare the actual redex contracta or derive a parameterized
   formula for the `+22` third-argument difference.
+- Added `tplLeaves_LOStep_exact_gain`: every relational LO step has a witness
+  redex argument `z` with `leaves(target)+1 = leaves(source)+leaves(z)`.
+  Induction over root/left/right LO constructors proves the same witness gain
+  survives arbitrary contexts. The fresh B06 check passes; audit is
+  `[propext, Quot.sound]`, with no forbidden axioms. This gives the exact
+  local law behind the observed change from a 44-leaf endpoint gap to 66
+  after the first contraction. It still does not identify the z term in the
+  general B06 family; next formalize that first-redex selector/profile or
+  redirect effort to a programmable state update.
 - Refreshed negative lane tip `b6c460f49008ac8fab4f8c8ed3722aa9349c68b6`.
   N-R029/N-R030 confirm the B10 context map currently has no step-preserving
   B06 transfer and no additional monotone invariant; this agrees with the

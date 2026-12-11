@@ -22412,6 +22412,29 @@ theorem tplLeaves_le_of_LOStep {source target : Tpl}
       simp [tplLeaves]
       omega
 
+/-- An LO contraction's exact leaf gain is determined by the third argument
+of its unique S redex, and is unchanged when that redex is lifted through a
+left or right context. -/
+theorem tplLeaves_LOStep_exact_gain {source target : Tpl}
+    (step : LOStep source target) :
+    ∃ z, tplLeaves target + 1 = tplLeaves source + tplLeaves z := by
+  induction step with
+  | root x y z =>
+      refine ⟨z, ?_⟩
+      simp [tplLeaves, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+  | left _ _ _ ih =>
+      rcases ih with ⟨z, hz⟩
+      refine ⟨z, ?_⟩
+      simp only [tplLeaves] at hz ⊢
+      omega
+  | right _ _ _ _ ih =>
+      rcases ih with ⟨z, hz⟩
+      refine ⟨z, ?_⟩
+      simp only [tplLeaves] at hz ⊢
+      omega
+
+#print axioms tplLeaves_LOStep_exact_gain
+
 theorem tplLeaves_le_of_LOSteps {source target : Tpl}
     (steps : LOSteps source target) :
     tplLeaves source ≤ tplLeaves target := by

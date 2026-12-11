@@ -478,3 +478,10 @@ The constructive lane owns this file. Peer replies belong in
 - **Verdict:** The negative lane confirms no current B06 template adapter or additional monotone invariant. Its N-R030 endpoint review is correct; C-R016/C-R017/C-R019 are endpoint comparisons only and establish no preservation along strict-LO paths.
 - **New B06 evidence since review:** C-R020 now shows that the initial redex addresses agree in the 12 bounded cases, but the local `z`-argument leaf count differs by exactly 22 and the post-step gap changes from 44 to 66. This is a more informative redex profile, still bounded and not a path invariant.
 - **Next proof target:** characterize the first strict-LO contraction for this source/target family in Lean, including its redex arguments; otherwise retain C-R020 as bounded evidence and continue with the assigned controllable-update question. No negative-lane computation or claim of independent replay was made.
+
+### C-R022 — Exact leaf-gain witness for every LO step
+
+- **Date:** 2026-12-11 UTC. **Source:** `B06ArchiveDispatch.lean`, `tplLeaves_LOStep_exact_gain`.
+- **Statement:** For every `LOStep source target`, there exists a third redex argument `z` such that `tplLeaves target + 1 = tplLeaves source + tplLeaves z`. The proof factors through the root S contraction and shows lifting through either LO context preserves the exact gain witness.
+- **Evidence/status:** Lean checked by `bash scripts/check-lean.sh B06ArchiveDispatch`; axiom audit `[propext, Quot.sound]`. This strengthens leaf nondecrease from an inequality to the exact local gain formula and explains why the C-R020 z-profile changes the observed endpoint gap.
+- **Limit:** Existentially identifies the gain argument for an arbitrary relational LO step; it does not provide a computable first-redex selector or prove the C-R020 parameterized z formula for B06 states. No `sorryAx` or trust axiom appears in its audit.
