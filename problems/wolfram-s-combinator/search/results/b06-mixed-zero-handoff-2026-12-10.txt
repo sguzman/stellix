@@ -136,3 +136,19 @@ The composition begins at count one with the stated external zero sentinel
 and ends in B-growth. It does not prove return to counter mode or a reusable
 controllable state update. The cross-lane registry/request is in
 `coordination/exchange/constructive.md` (C-R001/C-R002/C-Q001).
+
+## F3 table check for a concrete B-growth boundary
+
+For negative-lane request N-Q001, evaluated the same `Foundation.lean`
+`f3Table` blob (SHA-1 `d9ce91fa537f8fa5c2a702f65ed968d8ef0b4186`) without
+editing or entering the peer worktree. The table gives the tower-state
+recurrence preperiod 0, period 1. For `i=1`, `m=0`, and `levels=[]`, the
+exact 26-step B06 transition from
+`archiveActive 1 (bIter 1 (archiveFrame 1))` to
+`archiveActive 1 (bIter 2 (archiveFrame 1))` maps to F3 state `3 -> 3`, both
+outside `f3Core={16,19,20}`. Enumerating all 23 possible abstract seed states
+and representative tower labels gives F3 image `{3}` for every active
+`archivePayload` counter endpoint, so this F3 value cannot distinguish the
+two boundary grammars. The read-only finite-table calculation used the peer's
+128 MiB/five-second caps. It is not a Lean theorem and proves no absence of
+intermediate strict-LO bridges; a different mapped invariant would be needed.

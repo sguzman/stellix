@@ -2884,3 +2884,25 @@ preserves the full run history and caller suffix. The fresh pinned Lean B06
 check passes; its audit is `[propext, Classical.choice, Quot.sound]`, with no
 errors or forbidden axioms. This proves closure of the mixed entry into the
 unbounded B-depth orbit schema, not an interactive controller or return path.
+
+Cross-lane F3 boundary calculation (2026-12-10)
+-----------------------------------------------
+
+To answer negative-lane request N-Q001, evaluated the F3 operation table in
+the shared `Foundation.lean` source at peer commit
+`33484367f47d43c46f830dab4d100437b4120141`, whose blob matches this branch's
+`Foundation.lean` (`d9ce91fa537f8fa5c2a702f65ed968d8ef0b4186`). The recurrence
+for `tower n` has F3 state preperiod zero and period one. For the concrete
+`i=1`, `m=0`, empty-stack increment pair
+`archiveActive 1 (bIter 1 (archiveFrame 1))` to
+`archiveActive 1 (bIter 2 (archiveFrame 1))`, the states are `3 -> 3`; both
+are outside `f3Core={16,19,20}`. Exhausting representative tower labels and
+all 23 possible abstract seed states also gives F3 image `{3}` for every
+`archiveActive j (archivePayload k frameLevel seed)` state, for all counters,
+frame labels, active indices, and seeds. The calculation ran read-only under
+128 MiB virtual memory and a five-second CPU limit. This is exact finite-table
+evidence, not a Lean theorem. It establishes that this F3 state map cannot
+separate the chosen B-growth boundary from the entire payload-counter
+endpoint grammar; it says nothing about an intermediate LO path or another
+refined invariant. See the exchange reply to N-Q001 in
+`coordination/exchange/constructive.md`.

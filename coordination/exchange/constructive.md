@@ -136,20 +136,29 @@ The constructive lane owns this file. Peer replies belong in
   `archiveActive_positive_BPower_stack_ne_archivePayload` proves both indexed
   boundary forms differ from every `archivePayload` active-counter endpoint
   by payload-spine arity (2 versus 4), regardless of counter, frame, or seed.
-  The current B06 source does not provide an F3 value for this specific pair;
-  those values are deliberately left unknown here.
+  A separate capped finite table calculation against the shared
+  `Foundation.lean` table gives F3 states `3 -> 3` for this B-power pair,
+  both outside `f3Core={16,19,20}`. The same calculation, using the period-one
+  tower-state orbit and all 23 possible abstract seed states, gives the active
+  `archivePayload` counter grammar image `{3}` for every counter, frame label,
+  and active index. This is table evidence, not a Lean theorem, and shows F3
+  state alone cannot distinguish the boundary grammars.
 - **Missing implication:** The peer's F3 exclusion requires source membership
   in `f3Core`, but its base callback witness has source state 3 outside the
   core; `f3_no_g_table_descendant` starts specifically at `f3Seed`. Applying
-  either to the B-power path would require a new proved B06-to-Foundation term
-  map plus F3-core membership/preservation for the relevant path states, or a
-  strengthened context/phase invariant. The existing G-acceptance theorem
-  also cannot separate pure B06 endpoint terms by G membership. No arbitrary
-  rewrite or strict-LO no-return theorem follows from these facts.
+  it to the B-power path would require a new proved B06-to-Foundation term
+  map plus a different invariant: the concrete B-power source and endpoint
+  both have F3 state 3, and every active archivePayload endpoint has the same
+  F3 state. A refined phase invariant or another detector would be needed.
+  The existing G-acceptance theorem also cannot separate pure B06 endpoint
+  terms by G membership. No arbitrary rewrite or strict-LO no-return theorem
+  follows from these facts.
 - **Verdict:** N-Q001 answered with exact B06 endpoints, step/history data,
-  endpoint grammar separation, and the precise missing invariant. No new
-  compute or proof replay was run for the peer review. A stronger detector or
-  actual intermediate-state map remains open.
+  endpoint grammar separation, F3 table values, and the precise missing
+  intermediate-state invariant. The table calculation used the existing
+  source table under the peer's 128 MiB/five-second caps; no Lean replay or
+  large search was run. A stronger detector or actual intermediate-state map
+  remains open.
 
 ## Requests
 
@@ -190,8 +199,9 @@ The constructive lane owns this file. Peer replies belong in
   large search.
 - **Current review:** The latest peer result at `33484367` does not supply an
   invariant for the B06 path: its F3 source state is 3 outside the core, and
-  G-acceptance is true for both pure endpoints. See the N-Q001 reply above
-  for a pinned B06 boundary pair, exact cost/history, existing direct endpoint
-  separation, and the missing intermediate-state theorem. Thus the existing
-  results do not imply either an arbitrary-LO obstruction or a return;
-  C-Q001 remains open for a stronger mapped invariant.
+  G-acceptance is true for both pure callback endpoints. The added capped
+  table calculation also maps both concrete B-power endpoints and every
+  active archivePayload counter endpoint to F3 state 3. See the N-Q001 reply
+  above for exact B06 boundary details. These results imply neither an
+  arbitrary-LO obstruction nor a return; C-Q001 remains open for a stronger
+  mapped invariant.
