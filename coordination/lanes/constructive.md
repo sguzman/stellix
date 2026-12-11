@@ -2477,3 +2477,28 @@
   of length at least three or other active indexes/grammars. C-R048 records
   the theorem. **Next:** pursue a target invariant along the forced residual
   path for length three and beyond, without launching a broad scan.
+
+## Three-step arbitrary-suffix re-entry obstruction — 2026-12-11
+
+- Extended the forced LO analysis by one step. For a nonempty active-index-2
+  tower stack, `archiveActive_towerStack_three_forced_LOStep` gives the exact
+  third contraction for both zero and positive outer heads. In the zero case
+  the first two spine arguments of the new reduct are `[S, tailStack]`; in
+  the positive case they are `[tailStack, tower n tailStack]`.
+- `archiveActive_towerStack_no_counter_reentry_three` uses exact-path
+  functionality and the counter prefix `[S, tower 1]`. Every archived tail
+  stack has at least 13 leaves, whereas `S` has one and `tower 1` has seven.
+  Thus neither head case can reach any payload-counter target at index 2 in
+  exactly three steps, regardless of source/target suffix contents or
+  lengths. Audit `[propext, Quot.sound]`.
+- Fresh `bash scripts/check-lean.sh B06ArchiveDispatch` passed. The exact
+  theorem audit has no forbidden axioms or compile errors. No Rust run was
+  needed.
+- Together with C-R046 and C-R048, this rules out zero through three steps
+  for the stated active-index-2 grammar. Paths of at least four contractions,
+  other active indexes and alternate state encodings remain open. Refreshed
+  peer lane SHA `258ef6cd58dcc2b6545b0cc807554aa2333cf03f`; N-R059 through
+  N-R062 provide no transition-closed map on these exact B06 intermediates.
+  Opened C-Q009 for a source-level applicability review; no peer response is
+  presumed. **Next:** inspect the fourth forced residual and seek a uniform
+  structural invariant, rather than broaden the bounded scan.

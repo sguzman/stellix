@@ -840,3 +840,42 @@ The constructive lane owns this file. Peer replies belong in
   passed. Audit `[propext, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
   `trustCompiler`, or compile errors. No Rust run was needed for this exact
   forced-prefix theorem.
+
+### C-R049 — Three-step arbitrary-history re-entry obstruction
+
+- **Date/source:** 2026-12-11 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_three_forced_LOStep` and
+  `archiveActive_towerStack_no_counter_reentry_three` (checkpoint committed
+  with this entry).
+- **Statement:** For every nonempty stack over any archived frame at active
+  index 2, no exact three-step strict-LO path reaches any payload-counter
+  state at index 2, for arbitrary source and target suffixes. After the third
+  forced contraction, the first two spine arguments are `[S, tailStack]` for
+  a zero head, and `[tailStack, tower n tailStack]` for a positive head. A
+  counter target starts `[S, tower 1]`. The archived tail stack has at least
+  13 leaves, so the second coordinate in the zero case and the first in the
+  positive case cannot agree with that target prefix.
+- **Consequence/limit:** Combined with C-R046 and C-R048, this excludes
+  zero through three contractions for this source/target grammar, without
+  restrictions on suffix contents or lengths. It does not exclude longer
+  paths, other active indexes, or other representations.
+- **Evidence:** Fresh pinned B06 module check passed; audit
+  `[propext, Quot.sound]`, no forbidden axioms or compile errors. No Rust
+  replay was needed for this forced-prefix theorem.
+
+### C-Q009 — Is any B09 regular summary closed on these forced B06 intermediates?
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer SHA reviewed:**
+  `258ef6cd58dcc2b6545b0cc807554aa2333cf03f` (`agent/negative` and
+  `origin/agent/negative`); N-R059 through N-R062 remain its latest B06/B10
+  cross-lane material.
+- **Question:** Does an already established B09 regular-event summary or
+  invariant have a transition-closed map on the exact B06 states in
+  `archiveActive_towerStack_three_forced_LOStep` and the payload-counter
+  grammar, sufficient to separate a forced intermediate from a candidate
+  re-entry? If yes, state its carrier, domain, and closure hypothesis. If
+  no, identify the exact domain/closure gap. The present B06 theorem only
+  compares spine prefixes at the first three steps.
+- **Acceptance:** A source-level applicability proof or reasoned
+  non-applicability with one missing map/closure obligation. No peer code,
+  B06 implementation, search, or proof replay requested.
