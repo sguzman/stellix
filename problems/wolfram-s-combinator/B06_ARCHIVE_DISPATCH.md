@@ -2962,3 +2962,19 @@ but cannot consume the next selector as a repeated call without first
 changing its saved-level representation. The open target is a concrete LO
 bridge into a new entry grammar or a different state encoding; bounded misses
 remain guidance rather than impossibility evidence.
+
+### Bounded native re-entry scan for the next two selectors
+
+Added Rust mode `--archive-counter-stack-repeat-entry-scan-only`. For positive
+selector inputs 2 and 3, it verifies the exact five-step state entry and
+one-cycle increment, then follows native strict LO for 600 further
+contractions from the resulting active term. At each point it checks for the
+exact next selector's active state (`counter+1`, `reset=counter+2`, empty
+stack) with the caller marker still at the suffix boundary. Neither scan
+found a hit or reached the 250,000-leaf guard; final sizes were 65,558 and
+65,621 leaves, respectively, with the marker retained. The pinned offline
+release run passed. This is a finite miss on two representatives, not a
+no-return theorem and not evidence about other entry encodings. It complements
+the existing selector-1 scan without changing its limits. The remaining
+research target is a structurally specified intermediate grammar or a new
+state encoding that can pass the saved level to a repeatable instruction.

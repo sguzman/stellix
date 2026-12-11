@@ -1904,3 +1904,20 @@
   question across arbitrary intermediate LO states remains open. The new
   decoder corollary narrows re-entry failure inside the fixed state grammar,
   but supplies no new grammar for rewriting its saved level.
+
+## Targeted post-increment native re-entry screen — 2026-12-10
+
+- Added Rust mode `--archive-counter-stack-repeat-entry-scan-only` to test
+  the next out-of-grammar route from selector increments 2 and 3. After
+  asserting the exact entry and reset-cycle endpoint, the reducer followed
+  strict LO for at most 600 steps and checked the precise next-selector
+  active state with marker retention. Neither case hit; neither reached the
+  existing 250,000-leaf guard. Final sizes were 65,558 and 65,621 leaves.
+- The pinned offline release run passed. This is bounded evidence for two
+  trajectories, not a general bridge obstruction. No resource limits were
+  changed. The proof-backed conclusion remains restricted to the explicit
+  A/B state macro grammar; the all-intermediate LO return question is open.
+- The new mode plus the earlier selector-1 screen now provide three bounded
+  examples of the same precise next-entry miss. The next attempt should start
+  from a source-checked intermediate grammar/state representation, rather than
+  extend these horizons without a new structural hypothesis.

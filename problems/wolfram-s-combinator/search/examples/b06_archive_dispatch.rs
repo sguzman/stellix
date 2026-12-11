@@ -6007,6 +6007,69 @@ fn archive_counter_stack_relevel_scan_probe() {
     }
 }
 
+/// Probe the next two selector-driven increments for a native LO re-entry to
+/// the exact next-selector active state. This is bounded guidance only.
+fn archive_counter_stack_repeat_entry_scan_probe() {
+    let marker = Expr::Var(99);
+    let suffix = vec![Expr::Var(98), marker.clone()];
+    let frame = archive_frame(2);
+
+    for counter in 1..=2 {
+        let selector = counter + 1;
+        let mut state = apply(archive_invoke(selector, frame.clone()), suffix.clone());
+        let entry_steps = 5;
+        state = reduce_exactly(state, entry_steps);
+        let cycle_steps = 12 * counter + 32;
+        state = reduce_exactly(state, cycle_steps);
+
+        let current_base = app(tower(counter + 2), app(Expr::S, frame.clone()));
+        let current = archive_active(
+            2,
+            archive_payload(
+                counter + 1,
+                2,
+                archive_tower_stack(&[3], current_base),
+            ),
+        );
+        assert!(has_active_prefix_with_marker(&state, &current, &marker));
+
+        let next_base = app(tower(counter + 3), app(Expr::S, frame.clone()));
+        let next_entry = archive_active(
+            2,
+            archive_payload(counter + 1, 2, next_base),
+        );
+        let mut hit = None;
+        let mut scanned = 0usize;
+        let mut leaf_cap_hit = false;
+        for offset in 0..=600 {
+            if has_active_prefix_with_marker(&state, &next_entry, &marker) {
+                hit = Some(offset);
+                break;
+            }
+            if offset == 600 {
+                break;
+            }
+            state = lo_step(&state).expect("post-increment LO path remains reducible");
+            scanned += 1;
+            assert_eq!(occurrences(&state, 99), 1, "repeat-entry scan retains marker");
+            if leaves(&state) >= 250_000 {
+                leaf_cap_hit = true;
+                break;
+            }
+        }
+        if let Some(offset) = hit {
+            println!(
+                "archive_counter_stack_repeat_entry_hit\tselector={selector}\tsteps_after_increment={offset}"
+            );
+        } else {
+            println!(
+                "archive_counter_stack_repeat_entry_no_hit\tselector={selector}\tsteps_scanned={scanned}\tleaf_cap_hit={leaf_cap_hit}\tleaves={}\tmarker=retained",
+                leaves(&state),
+            );
+        }
+    }
+}
+
 /// Test whether a positive tower stack layer can act as a countdown whose
 /// zero continuation is the remaining stack. This is a distinct pop route:
 /// the payload count is the top level and its seed is the tail stack.
@@ -12256,6 +12319,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-relevel-scan-only") {
         archive_counter_stack_relevel_scan_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-repeat-entry-scan-only") {
+        archive_counter_stack_repeat_entry_scan_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-only") {
