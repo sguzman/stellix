@@ -1854,3 +1854,29 @@ signature, not to every finite interface; no Lean verification was obtained.
 The next proof target is a compositional context action that tracks
 event-bearing states. Another fixed-depth refinement would repeat the issue
 already exposed by N-R037.
+
+### Event-bearing context probe — N-R042
+
+To test how a surrounding context treats an input that itself contains an
+event, the probe term is `P = ((S S) S)`. It has S-spine arity two and no
+redex; `P S` has an S redex at its root. For each event, the signature adds
+the N-R041 finite signature of the complete source context after substituting
+P at that event address. This is one fixed input probe for the context action,
+not a representation of the full function on all event-bearing states.
+
+The probe distinguishes the two N-R041 sources: replacing Q by P produces
+`S (h P)` versus `S (h (P S))`; only the latter has an event. The bounded
+one-hole scan through six leaves covered all 351 terms of those sizes. Among
+them 100 state-3 terms had redexes, giving 100 distinct probe signatures and
+no transition collision. The seven-leaf term in the N-R041 pair is outside
+the scan and was compared directly. The exact substitutions and source and
+successor redexes were checked by direct enumeration under 128 MiB and five
+CPU seconds.
+
+This is limited positive evidence for the probe. It is not a transition
+closure result for larger terms, and the N-R041 root state is not yet proved
+compositional for event formation: its last-argument-only summary need not
+determine a new root redex when another argument is appended. Define an
+event-bearing finite algebra with enough spine data to compute root events,
+measure its state/table cost under the existing caps, and prove its application
+rule before extending the search. No Lean theorem was added.

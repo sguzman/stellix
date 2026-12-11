@@ -785,3 +785,29 @@
   scalar is not the next step. Either define a compositional state whose
   transformation tracks event-bearing subterms, or prove a general hierarchy
   showing why every fixed finite lift loses a deeper event distinction.
+
+### N-R042 — One event-bearing context probe separates N-R041 on a bounded domain
+
+- **Probe:** `P = ((S S) S)` has an S-headed spine of arity two and no redex;
+  `P S` exposes an S redex. For each source event, extend the N-R041 record
+  with the N-R041 signature of the full context after replacing that redex by
+  P. This is one fixed test of the context's action on an event-bearing term,
+  not its full action on every event-bearing state.
+- **Result:** this added probe separates the N-R041 pair
+  `S (h Q)` / `S (h (Q S))`. The capped complete scan through six total
+  leaves processed 351 one-hole terms, 100 state-3 terms with redexes, and
+  100 distinct probe signatures; no transition collision occurred in that
+  domain. The seven-leaf member of the N-R041 pair is outside this census but
+  its probe signature was compared directly.
+- **Evidence/limit:** the script checks `P` is initially redex-free and `P S`
+  has a redex, then computes context-probe signatures by exact substitution
+  and checks transitions against direct redex-address enumeration. It passed
+  under 128 MiB / five CPU seconds. This bounded result does not show
+  transition closure at larger sizes. Nor is the signature yet proved
+  bottom-up compositional: the current 5,408-state root algebra stores only
+  the last spine-argument G state, which may not determine root events when
+  application adds a further argument. No Lean verification was obtained.
+- **Next:** define a finite event-bearing algebra with enough trailing spine
+  data to compute root events under application, then establish a compositional
+  context action before broadening the census. Track its state/table size
+  under the existing caps.

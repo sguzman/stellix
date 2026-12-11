@@ -201,3 +201,13 @@
   checks under 128 MiB / five CPU seconds. Recorded N-R041. This rejects one
   richer finite interface only. Next encode context action on event-bearing
   states or derive a general refinement hierarchy; no Lean replay yet.
+- 2026-12-11 UTC — Added one fixed event-bearing context probe
+  `P = ((S S) S)` to the N-R041 event signature. It separates that witness
+  pair; a complete one-hole scan through six leaves processed 351 terms and
+  100 state-3/redex candidates with 100 distinct signatures and no transition
+  collision. The seven-leaf member of N-R041 was separately checked. Exact
+  direct-redex assertions passed under 128 MiB / five CPU seconds. This does
+  not establish a compositional finite algebra or closure beyond six leaves;
+  the current context state may omit tail-spine data needed to form a root
+  event. Recorded N-R042; next define and size an event-bearing algebra before
+  any larger scan. No Lean verification.

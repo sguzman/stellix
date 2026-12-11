@@ -946,8 +946,23 @@ def q_interface_signature(term):
                        for address in redex_addresses(term))
     return (q_value(term), events)
 
+def q_probe_signature(term, probe):
+    """Add one event-bearing context probe at each redex occurrence."""
+    events = frozenset((tuple(q_value(arg) for arg in
+                              (at(term, address)[0][0][1],
+                               at(term, address)[0][1],
+                               at(term, address)[1])),
+                        q_context_map(term, address),
+                        q_interface_signature(replace_at(term, address, probe)))
+                       for address in redex_addresses(term))
+    return (q_value(term), events)
+
 def q_signature_summary(sig):
     return (sig[0], tuple(sorted(profile for profile, _ in sig[1])))
+
+def q_probe_signature_summary(sig):
+    return (sig[0], tuple(sorted((local_args, q_signature_summary(probe))
+                                 for local_args, _, probe in sig[1])))
 
 def first_q_map_difference(left_events, right_events):
     for left_profile, left_map in left_events:
@@ -1032,3 +1047,66 @@ if q_collision is not None:
     print("lifted_context_collision_explicitly_verified=True")
 else:
     print("lifted_context_domain_complete_through_leaf_cap=True")
+
+# Add a finite test of each context transformer on an event-bearing probe.
+# The probe has a two-argument S spine, so appending S exposes a root redex.
+event_probe = app(app("s", "s"), "s")
+if redex_addresses(event_probe):
+    raise SystemExit("event probe unexpectedly starts with a redex")
+if not redex_addresses(app(event_probe, "s")):
+    raise SystemExit("event probe does not expose a redex after appending S")
+probe_separates_nr041 = (
+    q_probe_signature(q_collision[0], event_probe)
+    != q_probe_signature(q_collision[1], event_probe)
+)
+if not probe_separates_nr041:
+    raise SystemExit("event-bearing probe did not separate N-R041 sources")
+print(f"event_bearing_probe_separates_NR041={probe_separates_nr041}")
+
+probe_leaf_limit = 6
+probe_terms_seen = 0
+probe_candidates = 0
+probe_representatives = {}
+probe_collision = None
+for n in range(1, probe_leaf_limit + 1):
+    for term in terms(n, 1):
+        probe_terms_seen += 1
+        if state(term) != 3 or not redex_addresses(term):
+            continue
+        probe_candidates += 1
+        source_sig = q_probe_signature(term, event_probe)
+        next_sigs = frozenset(q_probe_signature(next_term, event_probe)
+                              for next_term, _ in steps(term))
+        previous = probe_representatives.get(source_sig)
+        if previous is None:
+            probe_representatives[source_sig] = (term, next_sigs)
+            continue
+        if previous[1] != next_sigs:
+            probe_collision = (previous[0], term, previous[1], next_sigs)
+            break
+    if probe_collision is not None:
+        break
+print(f"event_probe_leaf_cap={probe_leaf_limit}")
+print(f"event_probe_terms_seen={probe_terms_seen}")
+print(f"event_probe_candidates={probe_candidates}")
+print(f"event_probe_distinct_signatures={len(probe_representatives)}")
+print(f"event_probe_transition_collision={probe_collision is not None}")
+if probe_collision is not None:
+    left, right, left_next, right_next = probe_collision
+    print(f"event_probe_collision_left={compact(left)}")
+    print(f"event_probe_collision_right={compact(right)}")
+    print(f"event_probe_collision_shared_events="
+          f"{len(q_probe_signature(left, event_probe)[1])}")
+    print(f"event_probe_collision_left_only="
+          f"{[q_probe_signature_summary(sig) for sig in left_next - right_next]}")
+    print(f"event_probe_collision_right_only="
+          f"{[q_probe_signature_summary(sig) for sig in right_next - left_next]}")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("event-probe source disagrees with direct redex enumeration")
+        for successor, _ in steps(source):
+            if set(steps(successor)) != set(explicit_steps(successor)):
+                raise SystemExit("event-probe successor disagrees with direct redex enumeration")
+    print("event_probe_collision_explicitly_verified=True")
+else:
+    print("event_probe_domain_complete_through_leaf_cap=True")
