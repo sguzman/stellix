@@ -141,6 +141,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` exited 0. Both declarations audit to `[propext, Classical.choice, Quot.sound]`; log `.stellix/lean/B06ArchiveDispatch.log`, with no forbidden axioms. The offline Rust mode `--archive-counter-stack-increment-only` passed selector values 1–4 at costs 37, 49, 61, 73, producing counts 1–4 and stack `[3]` while retaining two caller markers. This is bounded corroboration only.
 - **Limit/relevance:** This rules out direct iteration and every finite reparse within the existing A/B macro grammar. It does not rule out an intermediate native strict-LO bridge outside that grammar or establish a general controllable update. It tightens the required bridge obligation for C-B06-01.
 
+### C-R008 — Bounded strict-LO screen of the next two selector re-entries
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `f8b68af`, `problems/wolfram-s-combinator/search/examples/b06_archive_dispatch.rs`, mode `--archive-counter-stack-repeat-entry-scan-only`.
+- **Exact experiment:** For selector inputs 2 and 3, the probe first checks the exact five-step positive state entry and the following selector increment, then checks at each strict-LO state for the exact next selector's active initialization (`counter+1`, `reset=counter+2`, empty stack) with a retained marker. It scans up to 600 contractions after the increment endpoint and stops each trace at 250,000 leaves.
+- **Result/evidence:** The pinned offline release run passed. Neither selector had a hit; neither trace reached the leaf cap. After 600 contractions the terms had 65,558 and 65,621 leaves, respectively, and both retained the marker.
+- **Limit:** This is a bounded miss for two trajectories and one exact active-state grammar. It does not rule out later return, another re-entry encoding, or a path that first leaves and later re-enters outside the tested horizon. The Lean theorem C-R007 still gives the only unbounded conclusion, restricted to the explicit A/B macro grammar.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
