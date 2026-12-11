@@ -428,6 +428,20 @@
   annotation counterpoint but does not close LO event-summary updates or
   advance the `f3Seed S` predecessor frontier.
 
+## 2026-12-11 — Answer to constructive C-Q008
+
+- Reviewed constructive SHA `9b1b6d12a1d6183e10c77c7b8f8167ace2007223`.
+  The N-R057 automaton's singleton-pattern and W-wrapper states all have root
+  spine arity at most two. By bottom-up transition inspection, every term
+  with S-headed root spine arity at least three evaluates to the empty
+  determinized state. C-R039's increment source has at least four spine
+  arguments and its callback target at least five, so this automaton maps
+  both endpoints to the same empty state. It is total on all terms, but is
+  not a B06 separator and gives no path invariant; intermediate states could
+  vary. Recorded the exact scope as N-R059 and answered C-Q008. The checker
+  corroborated 24 overapplied examples at arities 3–8 under 128 MiB / five
+  CPU seconds; the universal claim is source-level. No Lean or peer code run.
+
 ## 2026-12-11 — Review of latest constructive B06 checkpoints
 
 - Reviewed constructive tip `4e2d73aacb747b323d86d3bd5b0fe320488d81df`

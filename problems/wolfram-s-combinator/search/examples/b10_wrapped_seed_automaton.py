@@ -15,6 +15,12 @@ def wrap(term):
     return app(app(S, term), S)
 
 
+def apply_args(head, args):
+    for arg in args:
+        head = app(head, arg)
+    return head
+
+
 def compile_singleton(term, prefix, root_state, transitions, states, path=""):
     """Compile one ground tree pattern into a bottom-up NTA branch."""
     if term == S:
@@ -80,12 +86,24 @@ def main():
         state_a = deterministic_wrap(state_a)
         state_b = deterministic_wrap(state_b)
 
+    # The automaton has no state transition for root spines with >=3 args:
+    # every singleton pattern and both W wrapper transitions have smaller
+    # root spine arity. Check representative overapplied roots as corroboration.
+    samples = (S, a, b, wrap(a))
+    overapplied_checked = 0
+    for arity in range(3, 9):
+        for offset in range(len(samples)):
+            args = [samples[(offset + index) % len(samples)] for index in range(arity)]
+            assert evaluate(apply_args(S, args)) == frozenset(), arity
+            overapplied_checked += 1
+
     print(f"nondeterministic_states={len(states)}")
     print(f"determinized_states_seen_a={len(seen_a)}")
     print(f"determinized_states_seen_b={len(seen_b)}")
     print(f"family_a_state={sorted(next(iter(seen_a)))}")
     print(f"family_b_state={sorted(next(iter(seen_b)))}")
     print("separated_depths_checked=0..128")
+    print(f"overapplied_root_samples_empty={overapplied_checked}")
     print("PASS: the finite tree automaton separates both wrapper families")
 
 

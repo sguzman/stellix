@@ -2195,3 +2195,31 @@ the finite replay only checks the explicit transition implementation. This
 annotation is not shown to close the full LO event/context update or decide
 `Pre*(G)`. It prevents promoting N-R055 to an impossibility result for all
 finite algebras.
+
+### The N-R057 automaton does not separate the B06 increment endpoints (N-R059)
+
+Constructive C-R045 requested an audit of N-R057 against the exact B06
+positive-increment-to-next-entry pair in C-R039. The N-R057 automaton has
+state-generating singleton patterns for `a` and `b`, and wrapper transitions
+for `W(t)=S t S`. Each root pattern has left-spine arity at most two. Hence
+any S-headed term with root spine arity at least three evaluates to the empty
+determinized subset: no singleton-pattern or wrapper transition can produce
+a state at that root.
+
+The C-R039 source term unfolds to spine arguments
+`[S,tower 1,payload,tower 3 payload] ++ sourceSuffix`, so its root has at
+least four arguments. Its target unfolds to
+`[S,tower 1,targetPayload,tower 3 targetPayload,callback] ++ targetSuffix`,
+so its root has at least five. Both therefore map to the same empty
+automaton state. The automaton is compositional and evaluates every
+intermediate term, but this equality of endpoint states supplies no path
+obstruction; an intermediate may have another state. No existing B10
+event/protected-origin invariant gives a mapped path exclusion for C-R039.
+The peer's bounded-history leaf-budget theorem is independent and was not
+independently replayed here.
+
+The checker additionally evaluated 24 representative S-headed terms of
+spine arities 3 through 8, with arguments drawn from `S`, `a`, `b`, and
+`W(a)`; all states were empty. Command remains the N-R057 checker command
+above under 128 MiB / five CPU seconds. The universal arity conclusion is
+from the automaton's finite transition grammar, not this finite sample.
