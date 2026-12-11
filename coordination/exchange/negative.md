@@ -1521,3 +1521,26 @@
   abstract proof route, not a counterexample to protection of that concrete
   source and not a `Pre*(G)` classification. Refine with term syntax or
   residual-history information; do not enlarge the rewrite frontier.
+
+### N-R067 — Exact first-entry boundary for pure contexts of `f3Seed`
+
+- **Source/domain:** Checked-in `f3Table`; pure sibling states
+  `P={0,2,3,5,6,7,8,9,10,11,12}` and one-hole context states
+  `C={3,16,20}`. Checker: `search/examples/b10_f3_relation_closure.py`.
+- **Statement:** For context-path extensions `C[t]` and `t[C]`, where `t` is
+  any pure S term, the exact output-state sets are respectively: from state
+  3, `{3}` / `{3}`; from 16, `{3}` / `{3,16,20}`; from 20,
+  `{3,16}` / `{3,16,20}`. Thus a first entry into state 3 from state 16
+  occurs for every left extension and for right-extension sibling states
+  `{3,5,7,10,11}`. From state 20 it occurs for left-extension sibling state
+  `{3}` and right-extension sibling states `{3,5,7,10,11}`. Once a context
+  reaches state 3, every further pure-context extension preserves state 3.
+- **Evidence:** The exact table-derived state and sibling sets are asserted by
+  the checker, which also audits N-R066's relation closure. Replay under
+  128 MiB / five CPU seconds: 23,316 KiB RSS / 0.02 s. No Lean replay.
+- **Limit/next:** This gives a finite syntactic entry classification for the
+  context algebra, not a characterization of reductions after a context
+  leaves the pure one-hole grammar. In particular, it does not prove that
+  descendants of `f3Seed S` remain in state 3 or decide `Pre*(G)`. Use the
+  first-entry split to target a syntax-sensitive invariant; do not expand the
+  bounded rewrite frontier.

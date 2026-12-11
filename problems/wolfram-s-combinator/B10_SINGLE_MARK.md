@@ -2331,3 +2331,15 @@ The assertion-based audit passed with 23 relation rows, 23 possible states,
 23,536 KiB maximum RSS, and 0.01 seconds elapsed. This is exact finite
 table evidence, not a Lean proof or a claim that the relation-allowed states
 are concretely reachable.
+
+The same low-cost audit now also reconstructs the pure F3 state set and the
+exact one-hole context transitions. From context state 3, adjoining any pure
+term on either side leaves state 3. From context state 16, a left extension
+always enters 3; a right extension has output set `{3,16,20}` and enters 3
+exactly when the pure sibling state is in `{3,5,7,10,11}`. From context state
+20, left extensions have outputs `{3,16}` and enter 3 only for sibling state
+3; right extensions have outputs `{3,16,20}` and enter 3 for sibling states
+`{3,5,7,10,11}`. These are exact table-level first-entry conditions for the
+finite context grammar, not a rewrite invariant. The expanded checker passed
+at 23,316 KiB maximum RSS and 0.02 seconds. It does not show that arbitrary
+reductions of these contexts preserve the grammar or stay at state 3.

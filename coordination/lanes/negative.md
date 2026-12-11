@@ -602,3 +602,18 @@
   23,536 KiB RSS and 0.01 seconds. No Lean run or frontier expansion.
   Recorded N-R066; next refine the state-3 argument with term syntax or
   residual-history information.
+
+## 2026-12-11 — First-entry classification for F3 state-3 contexts
+
+- Extended the same table-only checker to audit the exact pure-state and
+  one-hole-context transition sets. Context states are `{3,16,20}`; from
+  states 16 and 20, the table identifies which side/sibling-state extensions
+  first enter 3, while state 3 is absorbing under further pure-context
+  extensions. In particular, `f3Seed S` enters 3 from context state 16 by
+  adjoining the pure S term on the right.
+- This is a finite first-entry grammar classification. It does not constrain
+  rewrites that leave the pure one-hole context grammar, prove descendant
+  state-3 invariance, or decide `Pre*(G)`. The expanded replay passed under
+  128 MiB / five CPU seconds at 23,316 KiB RSS / 0.02 s. Recorded N-R067;
+  next use this boundary split in a syntax-sensitive argument without
+  enlarging the rewrite frontier.
