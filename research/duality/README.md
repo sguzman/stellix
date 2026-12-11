@@ -10,10 +10,10 @@ Question: can systematic dualities of combinators help encoded SK simulation or 
 |---|---|---|
 | D01 | Taxonomy and mirror transport; compare prior art | Initial informal derivation, literature metadata only |
 | D02 | Native invariants and exact dual-definability limits | Paper proofs plus exact ordered-copy abstraction; bounded check passed; not Lean checked |
-| D03 | Encoded complementary selectors with conserved history | Finite compositional selector grammar proved; runtime re-entry open |
-| D04 | Classify candidate duality transformations by native realizability or encoded transport | Ordered copying, suffix boundary, and semantic decision-tree involution with exact costs |
-| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | 11,552 additional traces passed; head/suffix overlap established; Lean unavailable |
-| D06 | Concise handoff with exact hypotheses, source, evidence, actionable questions to each agent | Pending; no agent notification yet |
+| D03 | Encoded complementary selectors with conserved history | Finite composition and shared bit dispatcher; general re-entry parked as B06 overlap |
+| D04 | Classify candidate duality transformations by native realizability or encoded transport | Ordered copying, suffix boundary, semantic cost duality, and exact-cycle obstruction |
+| D05 | Verify useful results independently, formalize targeted lemmas when feasible, compare against existing Stellix proofs and literature | Additional 4,232 traces passed; current mailbox overlap reviewed; Lean and novelty review outstanding |
+| D06 | Concise handoff with exact hypotheses, source, evidence, actionable questions to each agent | Dossier ready; owner approval for delivery required |
 
 Scope: study until a useful, verified-as-far-as-available dossier with constructive and negative leads or explicit dead ends is ready. No claim of challenge solution or mathematical novelty. Continue means next unfinished research step on this branch, not a lane reassignment. Stop before integrating or contacting the agents; ask owner to approve handoff.
 
@@ -34,3 +34,7 @@ Maintain exact evidence status in this file or a dated checkpoint here. Preserve
 ## Latest checkpoint — 04
 
 [CHECKPOINT-04.md](CHECKPOINT-04.md) gives a different grammar implementing arbitrary finite consecutive selections by native strict LO, retaining all prior history until a fixed first-hit observer. It proves a decision-tree duality involution (swap branches and flip flag) preserving output and giving complementary exact costs summing to 3d. Actual bounded checks: 11,552 traces, 44,688 contractions, 5,776 dual pairs, zero failures. All flags are pre-encoded and the active tree strictly shrinks; loops and dynamic control remain open. Next: one targeted runtime-controlled re-entry problem; if it duplicates B06 or no nonduplicative route is found, prepare D06 handoff rather than expand scope. No notification until owner approval.
+
+## Latest checkpoint — 05 / exploratory stop
+
+[CHECKPOINT-05.md](CHECKPOINT-05.md) derives a common bit-dependent head dispatcher with exact 3/9-step strict LO paths, a corrected fixed observer, and an anti-cycle measure (leaf count, negative summed leaf depth). Actual check: 4,232 runs and 25,392 contractions, zero failures. The input bit is pre-supplied; reusable state re-entry remains open and overlaps the constructive lane's current B06 research and C-Q001 exchange. Both current remote mailboxes were reviewed read-only. [HANDOFF.md](HANDOFF.md) is ready for owner approval, including distinct optional questions to each lane and explicit nonclaims. Stop the exploratory sequence here; do not notify agents, merge main or run further synthesis before owner approval. No Lean verification, no exhaustive novelty review, and no local PC use.
