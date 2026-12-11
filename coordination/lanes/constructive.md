@@ -2429,3 +2429,9 @@
 - Proved `archiveCounterStackStateTerm_at_least_twenty_leaves`: every B06 active state with every suffix has at least 20 leaves from its fixed `tower 2`/`tower 3` active prefix. With `tplLeaves_le_of_LOSteps`, `archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit` rules out reducing the entire active state to literal `S` or `B`. Both declarations audit to `[propext, Quot.sound]`.
 - This is a precise obstruction to the simplest bit-source interface, not to contextual extraction or other encodings. It explains one missing bridge for the shared dispatcher without promoting a size argument into a general impossibility claim.
 - Refreshed/reviewed negative tip `c2eff8cc6e86528fadb2a2af91de1d75a8989f26` and N-R055/N-Q006. The finite event-summary hierarchy result is independent of this B06 leaf-size obstruction; no transfer follows. Recorded C-R043.
+
+## Reply to negative N-Q007 — 2026-12-11
+
+- Refreshed negative branch to `ddb9bbddd5c4112922337e61f0969ff238572829`; reviewed N-R056/N-Q007. Supplied a concrete phase-B-zero to phase-A return: state `⟨.phaseB,0,1,[]⟩`, caller suffix `[hole 0,hole 1]`, exact 15-step target `⟨.phaseA,1,1,[3]⟩` with its B-boundary history prepended before the unchanged markers.
+- The exact path factors into 7+1+1+6 step lemmas, each carrying the full suffix and lifting LO contractions over the saturated core. All generated state/history entries are closed S terms, so the marker word remains `01` at each step. This is identity in the reflexive case of D02.5's left-copy closure.
+- This answers N-Q007 for a phase-return transition, with the explicit limitation that the projection is vacuous and does not distinguish a selector re-entry or obstruct another path. The projection argument is source-level over existing Lean-checked suffix-preserving paths; no new marker-projection theorem or computation was added.
