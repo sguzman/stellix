@@ -172,6 +172,17 @@ def term_at_address(term, address):
         term = term[0] if side == "L" else term[1]
     return term
 
+def symbolic_redex_addresses(term, address=()):
+    """Enumerate redex positions without constructing reduct trees."""
+    if not isinstance(term, tuple):
+        return []
+    addresses = []
+    if symbolic_root_contract(term) is not None:
+        addresses.append(address)
+    addresses.extend(symbolic_redex_addresses(term[0], address + ("L",)))
+    addresses.extend(symbolic_redex_addresses(term[1], address + ("R",)))
+    return addresses
+
 s_term = "s"
 b_term = app(s_term, s_term)
 a_term = app(app(s_term, b_term), b_term)
@@ -231,6 +242,28 @@ if seed_g_state != 3:
 
 def exclusion_op(left, right):
     return exclusion_rows[left][right]
+
+def exclusion_after_contract_at(term, address):
+    """Evaluate a whole reduct by folding the local contraction through context."""
+    parents = []
+    node = term
+    for side in address:
+        if side == "L":
+            parents.append(("L", eval_exclusion_term(node[1])))
+            node = node[0]
+        else:
+            parents.append(("R", eval_exclusion_term(node[0])))
+            node = node[1]
+    contracted = symbolic_root_contract(node)
+    if contracted is None:
+        raise SystemExit("redex address does not end at a redex")
+    value = eval_exclusion_term(contracted)
+    for side, sibling_value in reversed(parents):
+        if side == "L":
+            value = exclusion_op(value, sibling_value)
+        else:
+            value = exclusion_op(sibling_value, value)
+    return value
 
 pure_exclusion_states = {0}
 changed = True
@@ -484,6 +517,49 @@ for term, depth in context_search_depth.items():
         ))
         context_expanded_steps += 1
 
+# Audit the complete distance-10 layer once, without retaining its successors.
+# This is separately bounded so the 800-state BFS cap is not raised.
+context_depth10_frontier = [
+    term for term, depth in context_search_depth.items() if depth == 10
+]
+context_depth10_step_cap = 5000
+context_depth10_steps_seen = 0
+context_depth10_target_product_states = set()
+context_depth10_hit = None
+context_depth10_truncated = False
+# Validate the context fold against explicitly materialized successors on the
+# already-computed shallow frontier before using it on larger reducts.
+context_fold_checks = 0
+for term, depth in context_search_depth.items():
+    if depth > 9:
+        continue
+    for successor, address in symbolic_all_steps(term):
+        folded = exclusion_after_contract_at(term, address)
+        if folded != eval_exclusion_term(successor):
+            raise SystemExit("context-fold evaluation disagrees with explicit reduct")
+        context_fold_checks += 1
+for term in context_depth10_frontier:
+    for address in symbolic_redex_addresses(term):
+        context_depth10_steps_seen += 1
+        if context_depth10_steps_seen > context_depth10_step_cap:
+            context_depth10_truncated = True
+            break
+        target_state = exclusion_after_contract_at(term, address)
+        product_state = (
+            exclusion_f_projection[target_state],
+            exclusion_g_projection[target_state],
+        )
+        context_depth10_target_product_states.add(product_state)
+        if (g_accept_mask >> product_state[1]) & 1:
+            context_depth10_hit = (term, address, target_state)
+            break
+    if context_depth10_hit is not None or context_depth10_truncated:
+        break
+context_depth10_complete = (
+    not context_depth10_truncated
+    and context_depth10_hit is None
+)
+
 # Follow the actual deterministic strict-LO orbit separately. This single
 # path is capped by 100 contractions and 10,000 S/hole leaves; it is not a
 # completeness claim for arbitrary SymbolicSteps.
@@ -619,6 +695,14 @@ if context_search_hit is not None:
     print(f"f3_seed_s_reduct_bfs_hit_g_state={eval_g_term(context_search_hit)}")
     print(f"f3_seed_s_reduct_bfs_path_addresses={[''.join(address) or 'root' for address, _ in context_search_path]}")
     print(f"f3_seed_s_reduct_bfs_hit_term={term_compact(context_search_hit)}")
+print(f"f3_seed_s_distance10_frontier_terms={len(context_depth10_frontier)}")
+print(f"f3_seed_s_context_fold_validation_checks={context_fold_checks}")
+print(f"f3_seed_s_distance10_frontier_steps_seen={context_depth10_steps_seen}")
+print("f3_seed_s_distance10_frontier_successors_materialized=False")
+print(f"f3_seed_s_distance10_frontier_target_product_states={sorted(context_depth10_target_product_states)}")
+print(f"f3_seed_s_distance10_frontier_truncated={context_depth10_truncated}")
+print(f"f3_seed_s_distance10_frontier_complete={context_depth10_complete}")
+print(f"f3_seed_s_distance10_frontier_accepted_hit={context_depth10_hit is not None}")
 print(f"f3_seed_s_lo_steps={context_lo_steps}")
 print(f"f3_seed_s_lo_product_states={sorted(context_lo_product_states)}")
 print(f"f3_seed_s_lo_max_leaves={context_lo_max_leaf_count}")
