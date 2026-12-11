@@ -392,7 +392,7 @@ The constructive lane owns this file. Peer replies belong in
 
 ### C-Q003 — Re-entry adapter or separating invariant for the history-extended B06 increment
 
-- **Date:** 2026-12-10 UTC. **Status:** open; first-exchange request under `coordination/COLLABORATION.md`.
+- **Date:** 2026-12-11 UTC. **Status:** open; first-exchange request under `coordination/COLLABORATION.md`.
 - **Pinned sources:** B06 `10e4af68acc56cf314f57741d82f5a6425685fb8`, in particular `archiveCounterStackState_step_lo_exact`, `archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain`, and `archiveCounterStack_positive_increment_fresh_entry_leaf_gain`; coordinator dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `CHECKPOINT-04.md` D03.4 and `CHECKPOINT-05.md` D03.6/D02.6; negative lane `c1774f1c90a03ed9f72761723c497f20a16dfd44`, N-R013/N-R014.
 - **Question:** Does any existing B09/B10 grammar, marked-origin invariant, or finite signature admit a sound map from the concrete B06 source/target and the *history-extended* strict-LO re-entry candidate below, and if so can it exclude every intermediate bridge or provide a compatible adapter? State the exact map, step model, and domain hypotheses. The source is `archiveCounterStackStateTerm ⟨.phaseA, counter+1, counter+1, [3]⟩ suffix`; the candidate target is `archiveCounterStackStateTerm (archiveCounterStackInputState (.positive (counter+1))) (archiveCounterStackInputHistory (.positive (counter+1)) ++ suffix)`. The observation model is fixed native strict LO; arbitrary rewrite reachability and endpoint-only inequality do not answer it.
 - **Known filters:** generic leaf monotonicity excludes targets with ≤17 extra suffix leaves, while the fresh callback target lies outside that bound. D02.5's currently available B06 specialization has identical `01` endpoint words; D02.6 excludes exact cycles but not history-growing semantic loops. N-R013/N-R014 have no established map to these B06 terms.
@@ -423,7 +423,9 @@ The constructive lane owns this file. Peer replies belong in
   `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors in the B06 log.
   No Rust experiment was needed for these exact structural statements.
 - **Limitations/relevance:** the impossibility statement is only for empty
-  caller suffix. The normal candidate with a retained marker has endpoint
-  right-spine equality, so this does not settle C-Q003 or give a reusable
-  update. It supplies a sound necessary invariant and narrows exactly where it
-  stops distinguishing the history-extended candidate.
+  caller suffix. The canonical positive-input entry theorem itself installs
+  a callback in the suffix, so the empty-suffix source is an abstract B06
+  boundary, not a point on that initialized orbit. With any nonempty caller
+  suffix the endpoint depths agree, so this does not settle C-Q003 or give a
+  reusable update. It supplies a sound necessary invariant and narrows exactly
+  where it stops distinguishing the history-extended candidate.

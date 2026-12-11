@@ -2092,6 +2092,10 @@
   `preArgs ++ [last]`. Since every nonempty finite suffix has a final element,
   the invariant cannot obstruct the ordinary retained-marker instance. This
   is a scoped addition to C-R010/C-R013, not resolution of C-Q003.
+- The canonical positive-input entry theorem already puts its callback into
+  the suffix, so this empty-suffix source is an abstract state boundary rather
+  than a point on that initialized orbit. The actual history-bearing source
+  lies in the equality case above.
 - Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed.
   Exact audits for new results use `[propext, Classical.choice, Quot.sound]`
   or `[propext, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
