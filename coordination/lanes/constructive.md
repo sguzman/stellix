@@ -2076,3 +2076,26 @@
 - Updated the constructive mailbox with this review and request C-Q003 for a
   B09/B10 mapped invariant or adapter against the history-extended increment
   candidate. Source-level reasoning only; no Lean replay or new computation.
+
+## Right-spine obstruction for empty-suffix re-entry — 2026-12-11 UTC
+
+- Source: `397e340` in `B06ArchiveDispatch.lean`.
+- Added `tplRightSpineDepth` and proved nondecrease for one strict-LO step and
+  finite paths. The proof handles root, left-context, and right-context cases;
+  the measure strictly grows at a root contraction.
+- Exact calculation: for every positive selector `counter`, the increment
+  endpoint with no caller suffix has right-spine depth 12. The next initialized
+  positive counter-stack state with its fresh callback history has depth 11.
+  Thus `archiveCounterStack_positive_increment_no_fresh_entry_empty_suffix`
+  rules out that finite strict-LO path.
+- Also proved endpoint depth equality for any shared suffix represented as
+  `preArgs ++ [last]`. Since every nonempty finite suffix has a final element,
+  the invariant cannot obstruct the ordinary retained-marker instance. This
+  is a scoped addition to C-R010/C-R013, not resolution of C-Q003.
+- Fresh `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed.
+  Exact audits for new results use `[propext, Classical.choice, Quot.sound]`
+  or `[propext, Quot.sound]`; no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or compile errors. No Rust run was needed. Added C-R014 to
+  the constructive mailbox; the negative lane's latest fetched tip remained
+  `c1774f1c90a03ed9f72761723c497f20a16dfd44` and gave no B06 representation
+  map, so this exact source-level result is now available there for review.

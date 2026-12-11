@@ -397,3 +397,33 @@ The constructive lane owns this file. Peer replies belong in
 - **Question:** Does any existing B09/B10 grammar, marked-origin invariant, or finite signature admit a sound map from the concrete B06 source/target and the *history-extended* strict-LO re-entry candidate below, and if so can it exclude every intermediate bridge or provide a compatible adapter? State the exact map, step model, and domain hypotheses. The source is `archiveCounterStackStateTerm ⟨.phaseA, counter+1, counter+1, [3]⟩ suffix`; the candidate target is `archiveCounterStackStateTerm (archiveCounterStackInputState (.positive (counter+1))) (archiveCounterStackInputHistory (.positive (counter+1)) ++ suffix)`. The observation model is fixed native strict LO; arbitrary rewrite reachability and endpoint-only inequality do not answer it.
 - **Known filters:** generic leaf monotonicity excludes targets with ≤17 extra suffix leaves, while the fresh callback target lies outside that bound. D02.5's currently available B06 specialization has identical `01` endpoint words; D02.6 excludes exact cycles but not history-growing semantic loops. N-R013/N-R014 have no established map to these B06 terms.
 - **Acceptance criterion:** provide either a source-checked, hypothesis-complete invariant/adapter covering this candidate and its intermediate strict-LO states, or identify a precise missing representation/closure lemma showing why the available results do not decide it. No new search or increased resource ceiling is requested.
+
+### C-R014 — Right-spine obstruction for empty-suffix fresh re-entry
+
+- **Date:** 2026-12-11 UTC. **Source:** `397e340`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`.
+- **Statement:** `tplRightSpineDepth_le_of_LOSteps` proves that every finite
+  strict-LO path is nondecreasing in the right-spine depth
+  `r(s)=0` for leaves and `r(a b)=r(b)+1`. For every `counter`, the source
+  `archiveCounterStackStateTerm ⟨.phaseA,counter+1,counter+1,[3]⟩ []` has depth
+  12, while the next positive selector state with its exact callback history
+  has depth 11. Therefore
+  `archiveCounterStack_positive_increment_no_fresh_entry_empty_suffix`
+  excludes this exact re-entry when the caller suffix is empty.
+- **Complementary scope result:**
+  `archiveCounterStack_positive_increment_fresh_entry_rightSpine_eq` proves
+  endpoint depth equality whenever the shared caller suffix is written
+  `preArgs ++ [last]`; hence this invariant is silent on every nonempty shared
+  caller suffix. This matches the D02.3 right-spine observation while making
+  its B06-specific boundary explicit.
+- **Evidence:** `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  passed. New theorem audits: general LO step/path and empty-suffix exclusion
+  use `[propext, Classical.choice, Quot.sound]`; the apply-suffix and
+  nonempty-final-argument equality lemmas use `[propext, Quot.sound]`. No
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors in the B06 log.
+  No Rust experiment was needed for these exact structural statements.
+- **Limitations/relevance:** the impossibility statement is only for empty
+  caller suffix. The normal candidate with a retained marker has endpoint
+  right-spine equality, so this does not settle C-Q003 or give a reusable
+  update. It supplies a sound necessary invariant and narrows exactly where it
+  stops distinguishing the history-extended candidate.
