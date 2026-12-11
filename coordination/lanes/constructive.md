@@ -2103,3 +2103,26 @@
   the constructive mailbox; the negative lane's latest fetched tip remained
   `c1774f1c90a03ed9f72761723c497f20a16dfd44` and gave no B06 representation
   map, so this exact source-level result is now available there for review.
+
+## Duality handoff follow-up and pop-to-next-head screen — 2026-12-11 UTC
+
+- Reviewed coordinator handoff and `RESULTS.md`, `CHECKPOINT-02.md` through
+  `CHECKPOINT-05.md` at `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+  The constructive-lane question is already answered at source level: the
+  finite selector removes pre-encoded tree nodes, while the shared dispatcher
+  supplies its bit at entry; neither residual list is proved to parse as a
+  B06 active counter/stack state. Existing B06 suffix lifting starts only
+  after that active prefix is supplied. This is a precise interface mismatch,
+  not an impossibility result for other encodings.
+- As a narrow continuation of the checkpointed “pop-to-next-head” question,
+  ran `--archive-counter-stack-pop-next-head-only` under the existing 600-step
+  and 250,000-leaf caps. For 12 cases (reset 0–1, next head 1–3, tail empty
+  or `[1]`), the exact stack-pop endpoint retained its caller marker, but no
+  `archiveActive 2 (archivePayload nextHead 2 (towerStack tail))` target was
+  reached within 600 further strict-LO steps. The largest observed tree had
+  69,350 leaves; no leaf cap was hit. This is bounded negative evidence only,
+  not an arbitrary-path obstruction. No Lean check was run.
+- The finite selector/dispatcher and D02.5/D02.6 observations therefore do
+  not advance the B06 return problem. They remain useful comparison cases and
+  constraints; the assigned B06 campaign continues without adopting a new
+  architecture or repeating the coordinator's generic selector work.

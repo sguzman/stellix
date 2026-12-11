@@ -6136,6 +6136,84 @@ fn archive_counter_stack_pop_probe() {
     println!("archive_counter_stack_pop_summary\tcases={cases}\tformula=6*head+6*reset+2*tail_len+20\tmax_leaves={max_leaves}\tmarkers=retained");
 }
 
+/// After the exact counter-stack pop exposes the remaining positive tower
+/// stack, test whether native LO reformats its next layer as a payload counter
+/// over the remaining tail. This is a bounded candidate screen only.
+fn archive_counter_stack_pop_next_head_probe() {
+    let marker = Expr::Var(107);
+    let suffix = vec![Expr::Var(108), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let frame = archive_frame(2);
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut max_leaves = 0usize;
+    let mut max_steps = 0usize;
+    let mut capped = 0usize;
+    for reset in 0..=1 {
+        let base = app(tower(reset + 1), app(Expr::S, frame.clone()));
+        for next_head in 1..=3 {
+            for tail in [vec![], vec![1usize]] {
+                let rest = std::iter::once(next_head)
+                    .chain(tail.iter().copied())
+                    .collect::<Vec<_>>();
+                let residual_stack = archive_tower_stack(&rest, base.clone());
+                let mut state = apply(
+                    archive_active(2, archive_payload(1, 2, residual_stack.clone())),
+                    suffix.clone(),
+                );
+                let pop_steps = 6 + 6 * reset + 2 * rest.len() + 20;
+                for _ in 0..pop_steps {
+                    state = lo_step(&state).expect("pop prefix remains reducible");
+                    assert_eq!(occurrences(&state, 107), 1, "pop prefix retains marker");
+                }
+                assert_eq!(
+                    archive_active_prefix(&state, 2)
+                        .map(|(index, payload)| (index, payload.clone())),
+                    Some((2, residual_stack.clone())),
+                    "probe begins at the exact stack-pop endpoint",
+                );
+
+                let next_seed = archive_tower_stack(&tail, base.clone());
+                let next_payload = archive_payload(next_head, 2, next_seed);
+                let mut hit = None;
+                let mut scanned = 0usize;
+                for offset in 0..=600 {
+                    if let Some((index, payload)) = archive_active_prefix(&state, 2) {
+                        if index == 2
+                            && payload == next_payload
+                            && spine_arguments(&state).ends_with(&suffix_refs)
+                        {
+                            hit = Some(offset);
+                            break;
+                        }
+                    }
+                    if offset == 600 || leaves(&state) >= 250_000 {
+                        if leaves(&state) >= 250_000 {
+                            capped += 1;
+                        }
+                        break;
+                    }
+                    state = lo_step(&state).expect("post-pop LO trace remains reducible");
+                    scanned += 1;
+                    assert_eq!(occurrences(&state, 107), 1, "post-pop trace retains marker");
+                }
+                if hit.is_some() {
+                    hits += 1;
+                }
+                max_steps = max_steps.max(scanned);
+                max_leaves = max_leaves.max(leaves(&state));
+                println!(
+                    "archive_counter_stack_pop_next_head\treset={reset}\tnext={next_head}\ttail={tail:?}\tsteps={scanned}\thit={hit:?}\tleaves={}\tmarker=retained",
+                    leaves(&state),
+                );
+                cases += 1;
+            }
+        }
+    }
+    assert_eq!(cases, 12);
+    println!("archive_counter_stack_pop_next_head_summary\tcases={cases}\thits={hits}\tmax_steps={max_steps}\tmax_leaves={max_leaves}\tleaf_caps={capped}\tmarkers=retained");
+}
+
 /// Test whether a nonempty stack stored under a target frame survives the
 /// one-to-zero payload branch as an exact mixed-control stack-growth state.
 fn archive_counter_stack_targeted_branch_probe() {
@@ -12344,6 +12422,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-only") {
         archive_counter_stack_pop_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-pop-next-head-only") {
+        archive_counter_stack_pop_next_head_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-only") {

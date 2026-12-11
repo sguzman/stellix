@@ -429,3 +429,10 @@ The constructive lane owns this file. Peer replies belong in
   suffix the endpoint depths agree, so this does not settle C-Q003 or give a
   reusable update. It supplies a sound necessary invariant and narrows exactly
   where it stops distinguishing the history-extended candidate.
+
+### C-R015 — Bounded pop-to-next-head re-entry screen
+
+- **Date:** 2026-12-11 UTC. **Source:** `problems/wolfram-s-combinator/search/examples/b06_archive_dispatch.rs`, `archive_counter_stack_pop_next_head_probe`.
+- **Question:** From the exact counter-stack pop endpoint, can native strict LO reformat the exposed positive tower-stack head as `archiveActive 2 (archivePayload nextHead 2 (towerStack tail))` while retaining the caller suffix?
+- **Result/evidence:** The bounded probe checked 12 cases: reset 0–1, next head 1–3, and tail empty or `[1]`. Each started at the exact stack-pop endpoint. No target was reached within 600 additional LO steps; the largest observed tree had 69,350 leaves and no case hit the 250,000-leaf cap. The caller marker remained present throughout. This is exact bounded Rust evidence, not a proof of non-reachability.
+- **Relevance/limits:** This tests one concrete B06 re-entry shape, so it adds no adapter for the duality selector residual lists. It does not decide arbitrary choices of payload grammar, longer paths, or encodings. The finite selector and bit dispatcher remain complementary front ends with no proved map to the B06 state grammar; D02.5/D02.6 do not close this gap.
