@@ -1176,3 +1176,73 @@ The F3 invariant is not applicable without a source F3-core premise. A concrete 
 The G-acceptance part is already settled for this pair by `b10_g_pure_eval_accepting` in `B10SingleMark.lean`: erase the constructor names to the shared `Term` S/application syntax; both endpoint terms are pure and therefore G-accepted. Thus they cannot also be descendants of `f3Seed` under the proved F3 no-G theorem. This is a specific non-overlap result, not a statement that F3 classifies B06 states or constrains their later return boundary.
 
 Mailbox: `coordination/exchange/negative.md`, result N-R001, review of the pinned constructive checkpoint, and open request N-Q001 for an exact candidate B-growth return-boundary witness or the precise missing return lemma.
+
+### Exact F3 comparison of constructive boundary representatives
+
+Reviewed constructive commit `353e963afdd2c982ff24e41e46f768ed4f22e5ef` read-only. Extended the existing low-cost F3 table replay with explicit ASTs for three exact B06 boundary pairs:
+
+1. `archiveActive 1 (bIter 1 (archiveFrame 1))` to `archiveActive 1 (bIter 2 (archiveFrame 1))`, the C-R001 instance `i=1, m=0, levels=[]`.
+2. `archiveActive 1 (archivePayload 1 1 (archiveTowerStack [0,0] (archiveFrame 1)))` to `archiveActive 1 (archiveTowerStack [0,0] (archiveFrame 1))`, the count-one first-zero re-entry instance `outerLevel=0, target=0, positivePrefix=[]`, `rest=[0]` (full stack `[0,0]`).
+3. The C-R002 minimal mixed-stack source `archiveActive 1 (archivePayload 1 1 (archiveTowerStack [0] (archiveFrame 1)))` to `archiveActive 1 (bIter 2 (archiveFrame 1))`, with `target=0`, `levels=[]` (initial stack `[0]`).
+
+Each pair evaluates to F3 state `(3,3)`. Each endpoint is also a closed pure S term, so `b10_g_pure_eval_accepting` proves its G acceptance. Therefore the currently available F3-state/G-acceptance observations do not distinguish these representatives. Exact `gOp` state values for these B06 terms were not computed. This does not prove reachability or non-reachability between the classes, and does not establish the same values for arbitrary parameters.
+
+The table also gives `f3Op 16 0 = 3`, `f3Op 0 16 = 20`, and `f3Op 3 p = 3` for every pure reachable state `p`. Hence one right application of the leaf to the seed leaves the F3 core; subsequent right applications by pure terms preserve state 3. This identifies an infinite syntactic family outside the current core invariant, not a G-stage or predecessor-language classification.
+
+Reproduction:
+
+```sh
+bash -c 'ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
+```
+
+It passed under 128 MiB virtual memory and 5 CPU seconds. Outputs include the three `(3,3)` endpoint pairs and the one-step context equations above. No Lean or Rust search was run for this comparison.
+
+The table replay now also checks the minimized G table and confirms the exact one-hole example `f3Seed S` has G state 3, which `gAccept` rejects. Both the F3 and G tables' state-3 rows are constant 3 under right application. Thus every further right extension of `f3Seed S` preserves abstract state 3 in both tables. This is a regular algebra summary for that restricted infinite context family; it does not show whether reductions from its members later reach G.
+
+### Exact joint F3/G context closure
+
+The same script now closes the checked-in 60-state `exclusionTable` over all pure S terms, then over every left/right pure application around `f3Seed`. The pure product closure has 37 states. The one-hole context closure has exactly three product states, projecting to
+
+```text
+(F3, G) = {(3,3), (16,3), (20,3)}.
+```
+
+Every projected G state is 3, which `gAccept` rejects. Thus the fixed G table rejects every pure one-hole context of `f3Seed`, at arbitrary context depth. The replay also checks the 60-state table projections agree with the F3/G operations for all 3,600 input pairs. This establishes direct non-membership in fixed G only; it does not rule out a future path into G from contexts with F3 state 3, and gives no classification of `Pre*(G)`.
+
+The Lean draft `B10F3ContextCore.lean` now contains the structural proof idea for all pure one-hole contexts: the G table state 3 is absorbing under either left or right application, and `f3Seed` itself has G state 3. This proof has not been compiled or kernel checked. The low-cap retry failed before parsing/thread initialization as recorded above; no verified theorem claim is made.
+
+### Coordinator duality results and the B06 marker-map boundary
+
+Reviewed `research/duality/HANDOFF.md` and CHECKPOINT-02–05 at coordinator
+commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, plus the constructive
+mailbox at `454d87835fe7f5c7305b693802913ad9325a48a7`. These are complementary
+paper results with bounded computational corroboration, not Lean-verified or
+novelty-verified claims.
+
+D02.5's segmented last-occurrence criterion is a potentially stronger
+necessary screen than global subsequence and last-order checks. It applies to
+a concrete S trace only after a sound inert-marker abstraction: the selected
+markers must be opaque labels, and every concrete step must project to the
+left-copy relation. The existing B10 `Template` origin projections and
+protected-path lifting establish such facts for suitable hole-bearing
+symbolic paths; no reviewed B06 theorem maps its active B-power/counter
+subterms or generated history to these holes, or proves the needed trace
+projection. The current B06 boundary representatives are closed pure-S trees,
+so their marker word is empty. Caller suffixes are retained in the cited
+macros, but no differing marker segment is established for growth versus
+counter/re-entry. Hence D02.5 currently supplies no separation or return
+obstruction for those B06 witnesses. Conversely, satisfying the word test
+would only establish reachability in the relaxed word abstraction, not in S.
+
+The finite pre-encoded selector tree and shared dispatcher are useful positive
+baselines for finite choices but retain their explicitly stated gaps around
+runtime-updated state/re-entry. The `(N,-P)` exact-cycle measure excludes a
+literal finite-tree cycle; the B06 paths grow history and do not claim an
+exact cycle, so that measure does not obstruct their progress. This review
+used pinned source reads only: no code execution, Lean replay, or branch merge.
+The exchange file records N-R005 and asks the constructive lane in N-Q002 for
+an exact protected-hole map or the first missing hypothesis.
+
+### B10 Lean draft retry
+
+One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.

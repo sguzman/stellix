@@ -77,6 +77,31 @@ theorem f3PureOneHoleContext_eval (context : F3PureOneHoleContext) :
       · rw [f3PureContextTemplate_eval]
         exact f3PureContext_pure_eval left
 
+theorem gOp_state_three_right (q : Fin 26) : gOp 3 q = 3 := by
+  decide
+
+theorem gOp_state_three_left (q : Fin 26) : gOp q 3 = 3 := by
+  decide
+
+/-- The rejected G state 3 is absorbing in either application position. Thus
+every pure one-hole context of f3Seed is itself rejected by the fixed G table;
+this says nothing about its future descendants. -/
+theorem f3PureOneHoleContext_g_state (context : F3PureOneHoleContext) :
+    symbolicEval 0 1 gOp (f3PlugPureContext context) = 3 := by
+  induction context with
+  | hole => decide
+  | appLeft context right ih =>
+      simp only [f3PlugPureContext, symbolicEval, ih]
+      exact gOp_state_three_right _
+  | appRight left context ih =>
+      simp only [f3PlugPureContext, symbolicEval, ih]
+      exact gOp_state_three_left _
+
+theorem f3PureOneHoleContext_not_g (context : F3PureOneHoleContext) :
+    ¬ gAccept (symbolicEval 0 1 gOp (f3PlugPureContext context)) := by
+  rw [f3PureOneHoleContext_g_state]
+  decide
+
 /-- F3 core membership is preserved along every symbolic rewrite and excludes
     the fixed G language. This generalizes the seed-only exclusion. -/
 theorem f3_core_source_no_g_descendant {t u : Template}
@@ -115,6 +140,10 @@ theorem f3_pure_context_predecessor_starts_in_three
 #print axioms f3PureContext_left_closed
 #print axioms f3PureContext_right_closed
 #print axioms f3PureOneHoleContext_eval
+#print axioms gOp_state_three_right
+#print axioms gOp_state_three_left
+#print axioms f3PureOneHoleContext_g_state
+#print axioms f3PureOneHoleContext_not_g
 #print axioms f3_core_source_no_g_descendant
 #print axioms f3_pure_context_predecessor_starts_in_three
 
