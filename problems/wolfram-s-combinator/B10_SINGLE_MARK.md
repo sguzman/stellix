@@ -2227,7 +2227,7 @@ checker command above under 128 MiB / five CPU seconds. The universal arity
 conclusion is from the automaton's finite transition grammar, not this finite
 sample.
 
-### Two-suffix state-3 context frontier (N-R061)
+### Two- and three-suffix state-3 context frontiers (N-R061, N-R062)
 
 As a narrow continuation of the unresolved pure-context state-3 branch, the
 new checker `search/examples/b10_f3_context_extension.py` studies the exact
@@ -2252,7 +2252,18 @@ ulimit -v 131072; ulimit -t 5
 ```
 
 The term cap is 800 and the leaf cap is 256. Generation of distance 11
-reached the term cap; no conclusion is made beyond radius 10. The recorded
-run used 15,036 KiB maximum RSS and 0.07 seconds. This is exact bounded table
-evidence, not a Lean proof or an unbounded exclusion from `Pre*(G)`. The
-older `f3Seed S` frontier remains separate and unresolved.
+reached the term cap; the complete ball stops at radius 10. The two-slot
+replay used 19,124 KiB maximum RSS and 0.20 seconds. The checker then streams
+the complete outgoing edges of the radius-10 layer. For the three-slot
+context, deleting its final `S` maps all 692 terms through radius 10 onto the
+two-slot ball, and all 692 per-source successor sets agree under this map.
+All 2,072 outgoing edge instances from the distance-10 layer project exactly.
+Of those, 2,065 targets under the 256-leaf limit have F3/G state `(3,3)` and
+remain rejected; seven larger targets, up to 289 leaves, were not table
+evaluated. The three-slot replay used 19,424 KiB maximum RSS and 0.29 seconds.
+
+This is exact bounded graph/table evidence, not a Lean proof or an unbounded
+exclusion from `Pre*(G)`. It illustrates the suffix boundary: the added S
+remains passive while every reached base term avoids spine arity two. This is
+only verified through the finite radius above; the older `f3Seed S` frontier
+and the state-3 predecessor question remain unresolved.

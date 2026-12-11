@@ -488,11 +488,35 @@
   `1,1,1,2,3,6,13,30,71,169,395`; none is G-accepted. No term in those full
   layers has outer form `(t S)` with `t` S-headed of spine arity two, the
   exact redex boundary that activates the appended slot. Generation of
-  distance 11 was interrupted at the term cap. The recorded replay measured
-  15,036 KiB maximum RSS and 0.07 seconds elapsed.
+  distance 11 was interrupted at the term cap; the current checker also
+  streams the radius-10 outgoing layer, omitting seven targets above the leaf
+  cap from table evaluation. Its recorded two-slot replay measured
+  19,124 KiB maximum RSS and 0.20 seconds elapsed.
 - Exact reproducible implementation:
   `problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py`.
   This is finite table evidence, not a Lean theorem or an unbounded
   `Pre*(G)` result. It does not replace the older `f3Seed S` campaign.
   Recorded in the mailbox as N-R061; continue seeking a symbolic invariant,
   without enlarging the frontier or changing resource limits.
+
+## 2026-12-11 — Suffix projection for the three-slot context
+
+- Extended the same checker to `((f3Seed S) S) S` and compared it with the
+  two-slot context by erasing its final `S`. Both have exact F3/G source state
+  `(3,3)`. Complete rewrite layers through radius 10 are isomorphic under
+  this projection: 692 terms, with every layer matched, all 692 source terms'
+  outgoing successor sets checked, and all 2,072 edge instances from layer 10
+  projected exactly. No root boundary redex activates that suffix in the
+  complete ball.
+- Streamed the radius-10 outgoing layer without retaining a larger frontier.
+  Among its 2,072 edges, all 2,065 targets at most 256 leaves evaluate to
+  `(F3,G)=(3,3)` and remain rejected. Seven target instances exceed the leaf
+  cap (maximum 289 leaves) and were not table-evaluated; no radius-11 blanket
+  claim follows.
+- The exact run used 128 MiB virtual memory / five CPU seconds, measured
+  19,424 KiB RSS and 0.29 seconds. Checker asserts the layer map, all edge
+  projections and the under-cap target profile. Evidence is bounded and not
+  Lean-verified. Peer C-R046 at constructive SHA
+  `b2b3485211cbbd17493c8a4850f282ca080f86c7` concerns B06 endpoint syntax and
+  does not transfer to this B10 question. Recorded as N-R062; continue the
+  state-3 predecessor analysis without expanding search or resource caps.
