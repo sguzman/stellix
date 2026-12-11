@@ -308,3 +308,31 @@
   limit. This rules out an observed general thread-creation failure or current
   cgroup task cap; Lean's startup failure remains specific to its runtime under
   the existing limits, with internal cause unresolved. Do not increase limits.
+- 2026-12-11 UTC — Continued N-R048 by deriving symbolic constructor updates
+  for the affine event-action summary. For a fixed side term with summary
+  `(r,Y)` and context summary `(f,b)`, the left frame has root map
+  `L_r∘f` and boundary map `q↦L_r*[b(q)]∪R_{f(q)}*[Y]∪ρ(f(q),r)`; the right
+  frame has root map `R_r∘f` and boundary map
+  `q↦R_r*[b(q)]∪L_{f(q)}*[Y]∪ρ(r,f(q))`. Here `L_s(q)=q⊙s`,
+  `R_s(q)=s⊙q`, and `ρ` is the possible root event. These equations follow
+  from the exact event recurrence at application and give a compositional
+  finite computation of context actions. The existing 128 MiB/5-second replay
+  passed again, checking the root event guard on all 71,708 Q states and the
+  17,576-state boundary witness; it does not test the general event-set frame
+  equations. The affine action separates N-R041 via `P=((S S) S)` but is not
+  shown to preserve redex positions or transition-close the term summary.
+  Recorded N-R050 in the B10 dossier. No Lean retry; the source proof is paper
+  level. Next seek a concrete transition collision or a finite closure proof
+  for the affine/event-bearing hierarchy, without increasing resource caps.
+- 2026-12-11 UTC — Refreshed constructive lane at pushed tip
+  `ab9f4b395444582fba2ab820c0f460c09f1b3489` and reviewed C-R039's theorem
+  `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
+  Its zero- and one-step equality cases are excluded by the two exact spine
+  length hypotheses; after two forced LO steps, the `151+8c` gain exceeds the
+  target's `150+8c` leaf upper bound, so monotonicity excludes longer paths.
+  This is conditional on the stated budget and arity gaps; it does not settle
+  either resonant case. It does not transfer to B10: both endpoints are closed
+  pure S and G-accepted, and no intermediate origin map is supplied. Recorded
+  source-level review N-R051. The event-action result N-R050 is independent;
+  added N-Q004 asking the constructive lane for a closure argument or exact
+  same-summary counterexample at its C-R028 residual-position pair.

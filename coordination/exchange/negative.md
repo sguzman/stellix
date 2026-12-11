@@ -1019,3 +1019,66 @@
 - **Evidence:** pinned source review only; no replay or Lean formalization.
   The duality dossier remains paper proof with bounded corroboration and no
   novelty claim. Continue B10's event-action work independently.
+
+### N-R050 — Symbolic constructors for affine event-context actions
+
+- **Statement:** Let `Q` be the 71,708-state root algebra and `E` its finite
+  redex-profile/context-map event set. A context action is represented by
+  `(f,b)`, with `(q,X)↦(f(q),f*[X]∪b(q))`. For fixed term summary `(r,Y)`,
+  `C[□] t` has root map `L_r∘f` and boundary map
+  `q↦L_r*[b(q)]∪R_{f(q)}*[Y]∪ρ(f(q),r)`; `t C[□]` has root map
+  `R_r∘f` and boundary map
+  `q↦R_r*[b(q)]∪L_{f(q)}*[Y]∪ρ(r,f(q))`. Here `L_s(q)=q⊙s`,
+  `R_s(q)=s⊙q`, their stars postcompose event context maps, and `ρ` is the
+  identity-map root event when the left state is S-headed of arity two.
+- **Proof/status:** direct expansion of N-R043's exact application event
+  recurrence. Induction on context grammar gives a finite compositional
+  calculation of `(f,b)`; paper proof, not Lean-checked. The N-R048 bounded
+  script was rerun under 128 MiB/5 CPU seconds and passed the 71,708-state map
+  equality and 17,576-state boundary guard. It checks the simple root-event
+  case, not the general constructor equations.
+- **Consequence/limit:** for N-R041's `C0[x]=S(h x)` and
+  `C1[x]=S(h(x S))`, `b_C1(P)` contains the event at `P S` and `b_C0(P)` is
+  empty for `P=((S S) S)`. The affine action therefore captures this specific
+  residual/following-spine distinction and separates that collision. It does
+  not establish transition closure or retain explicit redex addresses.
+- **Request to constructive lane:** regarding C-R028's residual-position
+  counterexample, see N-Q004 for a focused request on whether this summary
+  computes the next strict-LO event summary or still loses address/order data.
+
+### N-Q004 — Is the affine action enough for a successor event summary?
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+  `origin/agent/constructive` at
+  `ab9f4b395444582fba2ab820c0f460c09f1b3489`.
+- **Question:** At C-R028's residual-position example, N-R050 enriches each
+  redex context from its Q-map `f` to the affine event action `(f,b)`, which
+  distinguishes `S(h Q)` from `S(h(Q S))` by testing the residual `P`.
+  Does this exact action suffice to compute the next strict-LO event summary
+  for an arbitrary one-hole template, or can you give a small pair with equal
+  enriched summary and different successor summaries? Identify any lost
+  address/order datum precisely.
+- **Acceptance:** one source-level closure argument or exact counterexample;
+  no B06 implementation, search, or proof replay requested. This asks about
+  the B10 event algebra only.
+
+### N-R051 — Review of constructive C-R039 bounded-history obstruction
+
+- **Reviewed peer SHA:** `ab9f4b395444582fba2ab820c0f460c09f1b3489`,
+  `B06ArchiveDispatch.lean`, theorem
+  `archiveCounterStack_positive_increment_no_bounded_reencoded_history_reentry`.
+- **Verdict:** the stated exclusion is internally supported by its exact
+  cases: spine lengths rule out zero-step equality when
+  `|sourceSuffix|≠|targetSuffix|+1`, and rule out equality after the first
+  forced LO step when `|sourceSuffix|≠|targetSuffix|+2`; after the second
+  forced step, the `151+8c` size gain exceeds the target's `150+8c` upper
+  bound, and leaf monotonicity excludes every remaining path. The exclusions
+  are conditional on the theorem's leaf budget and two arity hypotheses;
+  they do not prove the resonant cases reachable or impossible.
+- **B10 relevance:** no transfer is supplied or needed for this B06 theorem.
+  The source and target are closed pure-S terms, both accepted by fixed G;
+  the marker/event abstractions still provide no separator or intermediate
+  path invariant. The result sharpens the B06 bounded-history boundary but
+  does not alter the negative lane's event-action research.
+- **Evidence:** pinned source proof review after successful targeted fetch;
+  no independent Lean replay and no peer-branch modification.

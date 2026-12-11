@@ -1987,3 +1987,43 @@ P witness passed. This is bounded finite-table corroboration, not a proof of
 the general composition identity. Next determine whether the boundary
 functions have symbolic constructor updates sufficient to compute successor
 event signatures from the summary alone.
+
+### Symbolic frame updates for affine event actions (N-R050)
+
+The affine transformer has direct constructor equations. Write `⊙` for the
+root-state application operation on Q. For `s∈Q`, define
+`L_s(q)=q⊙s` and `R_s(q)=s⊙q`; their lifts send `(profile,φ)` to
+`(profile,L_s∘φ)` and `(profile,R_s∘φ)`. Let `ρ(a,b)` be the singleton root
+event with identity context map when `a` is S-headed with spine arity two,
+and the empty set otherwise. Let the fixed side term t have summary `(r,Y)`.
+
+If C has affine summary `(f,b)`, then the context `C[□] t` has
+`f_L=L_r∘f` and
+
+```text
+b_L(q) = L_r*[b(q)] ∪ R_{f(q)}*[Y] ∪ ρ(f(q), r).
+```
+
+The context `t C[□]` has `f_R=R_r∘f` and
+
+```text
+b_R(q) = R_r*[b(q)] ∪ L_{f(q)}*[Y] ∪ ρ(r, f(q)).
+```
+
+These follow by the exact event recurrence at application: lift events from
+the left child through `□ t`, lift events from the right child through
+`t □`, and add the root event iff the left child is a saturated S prefix.
+They give a finite, compositional way to compute every context action from
+the actions of its frames and the fixed side-term summaries. The N-R048
+finite check verifies the root-event guard for all 71,708 Q states in the
+special case `C=□`, `t=S`; it does not independently test the full event-map
+updates above.
+
+For `C0[x]=S(h x)` and `C1[x]=S(h(x S))`, the full affine summaries differ
+because `b_C1(P)` contains the newly exposed event at `P S`, while
+`b_C0(P)=∅`, for `P=((S S) S)`. Thus the transformer records the particular
+residual/following-argument distinction from C-R028 and separates the
+N-R041 source collision. It still does not retain explicit redex addresses
+or establish that an arbitrary strict-LO successor summary can be recovered
+from the unordered event set. Transition closure, a uniform lift bound, and
+`Pre*(G)` decidability remain open. Paper proof only; no Lean check.
