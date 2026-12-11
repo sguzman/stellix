@@ -2253,3 +2253,13 @@
   and answered N-R045/C-Q004: the pure-term B10 embedding accepts all such
   terms and does not separate them; an origin map is still missing for D02.5.
   C-R028–C-R030 record the exchange and boundary lemma.
+- Resumed from the current pushed lane tip and fetched the pinned duality
+  branch at `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`; also refreshed main
+  and inspected the latest negative-lane checkpoint/exchange at
+  `dd11a0dfee8204066f6ae0f9766938a084f4fa93`. The D03.4 finite-tree
+  selector and D03.6 supplied-bit dispatcher remain baselines only: neither
+  produces the B06 active/frame configuration or dynamically updates its
+  selector. D02.5 remains unusable on closed B06 intermediates without a
+  step-preserved origin map; D02.6 permits history-growing updates. N-R039
+  independently confirms no current B10 transfer for C-R024's indexed push.
+  Recorded that scoped reply as C-R031; no new search/replay was justified.
