@@ -2012,3 +2012,21 @@
   `9e229596cfba25f4e827552fc1df761a487b2651`. N-R011's complete bounded
   distance-11 frontier remains specific to the F3 seed/context family and has
   no established B06 state map; recorded the cross-review in our mailbox.
+
+## Bounded fresh-history re-entry scan — 2026-12-10
+
+- Source checkpoint: `3a2e92041449b81e318cc781a577a37c75d09d38`.
+- Extended the existing repeat-entry Rust probe to check both the next active
+  core and its exact initialized form after the next positive entry appends
+  `archiveInvokePositiveUpdateCallback` as the first suffix record. The scan
+  retains its prior bounds: selectors 2 and 3, at most 600 strict-LO steps,
+  and a 250,000-leaf guard.
+- Pinned offline release run passed. Neither form appeared for either
+  selector. Both scans used all 600 steps, retained the caller marker, and
+  ended at 65,558 and 65,621 leaves below the cap.
+- This is a bounded miss on the history-extended, size-compatible candidate;
+  it is not an impossibility result. The fresh history makes the endpoint
+  larger, so the leaf-count theorem cannot exclude later return. No resource
+  limit changed. The negative lane at `9e229596cfba25f4e827552fc1df761a487b2651`
+  was refreshed before the experiment; N-R011 remains a bounded F3 result
+  without a B06 transfer.

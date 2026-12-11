@@ -174,6 +174,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence:** Fresh pinned A01/B06 check passed. The raw-call obstruction audits to `[propext, Classical.choice, Quot.sound]`; the exact fresh-history leaf equation audits to `[propext, Quot.sound]`. No forbidden axioms or Lean errors; no Rust run was needed for these exact equations.
 - **Limit/relevance:** The raw-call theorem rules out only that exact same-suffix syntax. Because adding the callback makes the target larger, leaf monotonicity cannot exclude the history-extended initialized state. It supplies no path or reusable state update; a stronger invariant is still needed there.
 
+### C-R012 — Bounded strict-LO scan of the fresh-history re-entry target
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `3a2e92041449b81e318cc781a577a37c75d09d38`, `problems/wolfram-s-combinator/search/examples/b06_archive_dispatch.rs`, mode `--archive-counter-stack-repeat-entry-scan-only`.
+- **Experiment:** Starting after the exact selector entry and one increment for selectors 2 and 3, follow strict LO for at most 600 additional contractions, checking both the next active core and the precise initialized state with `archiveInvokePositiveUpdateCallback` as its first suffix item. Retain the existing 250,000-leaf stop and caller marker assertion.
+- **Result/evidence:** Pinned offline release run passed. Neither target appeared for either selector; both scans completed 600 steps, reached 65,558 and 65,621 leaves, retained the caller marker, and hit no leaf cap.
+- **Limit:** Bounded misses only. This is a direct screen of the fresh-history target whose leaf count is compatible with growth; it proves neither impossibility nor eventual return. No resource cap or horizon increased.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
