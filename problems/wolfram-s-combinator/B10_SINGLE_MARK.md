@@ -1581,6 +1581,48 @@ that `R(t)` forgets. Establishing a finite closed quotient for descendants of
 `f3Seed S`, or finding an accepted descendant, remains the B10 problem. This is
 a paper induction; the Lean draft has not been compiled.
 
+### Counterexample: exact one-step signature does not determine `Pre*(G)`
+
+The one-step event relation is exact but forgets redex positions and residual
+syntax. A bounded census found two one-hole templates with the same event
+signature and different predecessor-language membership. Put
+
+```text
+D = S ((S S) S)
+Q = ((S S) S) D
+A = h Q
+B = (Q S) h
+```
+
+Both `A` and `B` have G-state 3, the same implementation head descriptor
+`(3,)`, and the same single event `((0,0,7),3)`: their unique source redex is
+the root of `Q`, with the same local argument profile and whole-context target
+state.
+
+For `A`, that redex is at address `R` and contracts as
+`h Q → h ((S D)(S D))`. The result is a normal form (its only S-headed spine
+subterms have fewer than three arguments) and remains G-rejected. Thus no
+finite reduct of `A` is in G. For `B`, the same `Q` redex is at `LL`:
+
+```text
+(Q S) h → (((S D)(S D)) S) h → ((D S)((S D) S)) h.
+```
+
+The second contraction is at `L`; the final term has G-state 25, which is
+accepted. Therefore `A ∉ Pre*(G)` while `B ∈ Pre*(G)`, despite identical
+`(G-state, head descriptor, R(t))` signatures. This refutes that signature as
+a sufficient classifier on the full one-hole template domain. It does not
+refute a refinement that retains redex addresses/residual syntax, or a
+signature specialized to the pure contexts around `f3Seed`.
+
+The independent probe enumerated pure and one-hole terms by increasing leaf
+count and stopped at this 9-leaf counterexample, after examining 16,132 terms.
+It checked the source event sets and one-step successors against explicit
+redex-address enumeration and context-map evaluation; the two-step accepted
+endpoint evaluates to 25. The run stayed within 128 MiB and five CPU seconds.
+See N-R025. This is exact bounded table evidence plus a direct finite argument,
+not a Lean proof or a global statement about all possible refined signatures.
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.

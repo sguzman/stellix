@@ -345,3 +345,28 @@
   theorem. Exactness of the summary for all terms does not give a finite
   transition on `R(t)` alone and does not establish closure of the signatures
   reachable from `f3Seed S`; that remains open.
+
+### N-R025 — Same one-step signature, opposite predecessor membership
+
+- **Statement/counterexample:** Let `D = S ((S S) S)`,
+  `Q = ((S S) S) D`, `A = h Q`, and `B = (Q S) h`, where `h` is one inert
+  template hole. Both sources have G-state 3, the same implemented head
+  descriptor `(3,)`, and the identical singleton event set
+  `{((0,0,7),3)}` from N-R024. Nevertheless, `A ∉ Pre*(G)` and `B ∈ Pre*(G)`.
+- **Exact reason:** `A` has exactly one redex, at `R`, contracting `Q` to
+  `(S D)(S D)`; `h ((S D)(S D))` is a G-rejected normal form. For `B`, the
+  unique first redex is `Q` at `LL`, yielding `((S D)(S D) S) h`; the new
+  redex at `L` contracts this to `((D S)((S D) S)) h`, whose G-state is 25 and
+  is accepted. The source event signature has forgotten where the old redex
+  sits and which spine the residual contractum creates.
+- **Evidence:** `f3_context_signature_probe.py` found the pair while scanning
+  one-hole and closed terms in increasing leaf count, stopping at a 9-leaf
+  witness. It enumerated 16,132 terms before stopping; recursive outcomes and
+  steps for both sources and their first successors matched independent
+  redex-address/context-map calculations. The replay completed under 128 MiB
+  and five CPU seconds. This is an exact finite counterexample, not Lean proof.
+- **Scope:** it disproves sufficiency of `(G-state, head descriptor, R(t))`
+  as a classifier for `Pre*(G)` over all one-hole templates. The terms are not
+  shown to lie in the restricted pure-context family around `f3Seed`; a
+  signature specialized to that family or refined with redex positions and
+  residual structure remains possible.
