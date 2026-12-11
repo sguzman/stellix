@@ -1241,6 +1241,14 @@
   D02.5 marker test adds no obstruction to these results. This is a
   source-level comparison, not an independent proof replay; the handoff's
   paper proofs and bounded checks remain non-Lean evidence.
+- **Negative-lane invariant domain:** N-R055 is an all-depth paper collision
+  for the specified `Q_k` hierarchy and common one-hole contexts, not for all
+  finite algebras or arbitrary B06 paths. Separately, the exact F3/G context
+  table covers pure one-hole contexts of `f3Seed` and directly rejects them
+  from G; whether state-3 members of that family have any accepted descendant
+  in `Pre*(G)` remains unresolved. D02.5 is unary/trivial on that domain
+  (N-R006), so it does not close that gap. These limits keep the B10 frontier
+  distinct from the B06 return question.
 - **Limit:** This is non-applicability of the D02.5 *separation criterion* to
   the unchanged-suffix macro endpoints, not a counterexample to B06 return
   and not a general non-definability theorem. N-R010's request for a

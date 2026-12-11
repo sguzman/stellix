@@ -395,6 +395,11 @@
   state feedback or return path. Refined the earlier review as N-R056; the
   distinct-origin bridge request in N-R010 remains open. This is a paper
   source review; no duality branch proof was independently replayed.
+- The strongest current N-R055 result remains restricted to its specified
+  all-depth `Q_k` hierarchy/common one-hole collision. On the separate F3
+  frontier, the table rejects pure one-hole contexts of `f3Seed` directly
+  from G, but state-3 membership in `Pre*(G)` remains unresolved; D02.5 is
+  unary/trivial there (N-R006). No result transfers to arbitrary B06 paths.
 - Continue the existing B10 abstraction-closure work; no lane switch, peer
   edits, merge, expanded search, or resource-limit change.
 
