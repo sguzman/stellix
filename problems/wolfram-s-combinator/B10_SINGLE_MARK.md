@@ -1623,6 +1623,37 @@ endpoint evaluates to 25. The run stayed within 128 MiB and five CPU seconds.
 See N-R025. This is exact bounded table evidence plus a direct finite argument,
 not a Lean proof or a global statement about all possible refined signatures.
 
+### Product-state collision and full-context-map refinement
+
+The two templates above also both evaluate to F3 state 3, G state 3, and
+exclusion-table state 3. Their unique first successors remain at those same
+three table states. So the existing 60-state product abstraction also fails
+to distinguish this nonmember of `Pre*(G)` from the member, even when the
+one-step event signature is available.
+
+Their full unary G-context maps at the unique source redex do differ. The map
+for `A` is constant 3. The map for `B` sends input states 0, 2, and 5 to 1;
+states 19 and 25 to 25; and every other state to 3. Both send the actual local
+contractum state 9 to root state 3, which is why the N-R025 event set loses
+this distinction. Full context maps are therefore a meaningful refinement
+candidate, though this single pair does not prove they suffice.
+
+The probe also exhausted all closed and exactly-one-hole templates through
+nine leaves: 19,633 terms total, of which 10,177 have G-state 3 and at least
+one redex. Their 4,452 distinct signatures of `(G state, head descriptor,
+local profile/full context-map set)` had no collision between a two-step
+G-accepted descendant and no such descendant. The census stayed within 128
+MiB and five CPU seconds. This is only a finite-depth test of a bounded
+reachability horizon; full-map signature closure and `Pre*(G)` classification
+remain open. See N-R026.
+
+The constructive lane's latest result C-R016, reviewed at commit
+`f0fa37252b9e3678f84d2ad6954bd3d53bc4bc9d`, proves that reframing a tower-stack
+head as a payload over the tail adds exactly 44 leaves with the same caller
+suffix. This means the target is compatible with the native leaf monotonicity
+invariant; it is not evidence of a path or re-entry. It does not supply a map
+from B06 configurations to this B10 context family. See N-R027.
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.

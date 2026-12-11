@@ -6,6 +6,13 @@ import re
 
 foundation = Path(__file__).resolve().parents[2] / "Foundation.lean"
 source = foundation.read_text()
+f3_match = re.search(r"def f3Table\b.*?:=\s*#\[(.*?)\n\]", source, re.S)
+if f3_match is None:
+    raise SystemExit("could not locate f3Table")
+f3 = [[int(x) for x in re.findall(r"\d+", row)]
+       for row in re.findall(r"#\[([^\]]*)\]", f3_match.group(1))]
+if len(f3) != 23 or any(len(row) != 23 for row in f3):
+    raise SystemExit("unexpected f3Table shape")
 table_match = re.search(r"def gTable\b.*?:=\s*#\[(.*?)\n\]", source, re.S)
 if table_match is None:
     raise SystemExit("could not locate gTable")
@@ -13,6 +20,13 @@ g = [[int(x) for x in re.findall(r"\d+", row)]
      for row in re.findall(r"#\[([^\]]*)\]", table_match.group(1))]
 if len(g) != 26 or any(len(row) != 26 for row in g):
     raise SystemExit("unexpected gTable shape")
+exclusion_match = re.search(r"def exclusionTable\b.*?:=\s*#\[(.*?)\n\]", source, re.S)
+if exclusion_match is None:
+    raise SystemExit("could not locate exclusionTable")
+exclusion = [[int(x) for x in re.findall(r"\d+", row)]
+             for row in re.findall(r"#\[([^\]]*)\]", exclusion_match.group(1))]
+if len(exclusion) != 60 or any(len(row) != 60 for row in exclusion):
+    raise SystemExit("unexpected exclusionTable shape")
 accept_match = re.search(r"^abbrev gAccept\b.*?\((\d+)\s*:\s*Nat\)\.testBit", source, re.M)
 if accept_match is None:
     raise SystemExit("could not locate gAccept mask")
@@ -26,6 +40,18 @@ def state(t):
     if t in ("s", "h"):
         return 0 if t == "s" else 1
     return g[state(t[0])][state(t[1])]
+
+@lru_cache(None)
+def f3_state(t):
+    if t in ("s", "h"):
+        return 0 if t == "s" else 1
+    return f3[f3_state(t[0])][f3_state(t[1])]
+
+@lru_cache(None)
+def exclusion_state(t):
+    if t in ("s", "h"):
+        return 0 if t == "s" else 1
+    return exclusion[exclusion_state(t[0])][exclusion_state(t[1])]
 
 @lru_cache(None)
 def terms(n, holes):
@@ -114,6 +140,9 @@ def replace_at(t, address, replacement):
     return (t[0], replace_at(t[1], tuple(rest), replacement))
 
 def context_target(t, address, local_state):
+    return context_map(t, address)[local_state]
+
+def context_map(t, address):
     node = t
     path = []
     for side in address:
@@ -123,10 +152,14 @@ def context_target(t, address, local_state):
         else:
             path.append((side, state(node[0])))
             node = node[1]
-    result = local_state
+    mapping = tuple(range(26))
     for side, sibling in reversed(path):
-        result = g[result][sibling] if side == "L" else g[sibling][result]
-    return result
+        mapping = tuple(
+            g[state_value][sibling] if side == "L"
+            else g[sibling][state_value]
+            for state_value in mapping
+        )
+    return mapping
 
 def explicit_outcomes(t):
     result = set()
@@ -137,6 +170,17 @@ def explicit_outcomes(t):
         local = g[g[profile[0]][profile[2]]][g[profile[1]][profile[2]]]
         result.add((profile, context_target(t, address, local)))
     return frozenset(result)
+
+def redex_profile(t, address):
+    r = at(t, address)
+    x, y, z = r[0][0][1], r[0][1], r[1]
+    return (state(x), state(y), state(z))
+
+def full_context_events(t):
+    return frozenset(
+        (redex_profile(t, address), context_map(t, address))
+        for address in redex_addresses(t)
+    )
 
 def explicit_steps(t):
     return [(replace_at(t, address, contract(at(t, address))), address)
@@ -150,6 +194,9 @@ def holes(t):
 
 def signature(t):
     return (state(t), head(t), outcomes(t))
+
+def full_signature(t):
+    return (state(t), head(t), full_context_events(t))
 
 def compact(t):
     if t == "s":
@@ -240,6 +287,21 @@ if collision is not None:
     print(f"left_holes={holes(left)}")
     print(f"right_holes={holes(right)}")
     print(f"shared_signature={sig}")
+    print(f"left_f3_state={f3_state(left)}")
+    print(f"right_f3_state={f3_state(right)}")
+    print(f"shared_f3_g_state={(f3_state(left), state(left))}")
+    print(f"left_exclusion_state={exclusion_state(left)}")
+    print(f"right_exclusion_state={exclusion_state(right)}")
+    left_maps = [(address, context_map(left, address))
+                 for address in redex_addresses(left)]
+    right_maps = [(address, context_map(right, address))
+                  for address in redex_addresses(right)]
+    print(f"left_full_context_maps={left_maps}")
+    print(f"right_full_context_maps={right_maps}")
+    print(f"full_context_maps_equal={sorted(m for _, m in left_maps) == sorted(m for _, m in right_maps)}")
+    profile = next(iter(sig[2]))[0]
+    local_target = g[g[profile[0]][profile[2]]][g[profile[1]][profile[2]]]
+    print(f"shared_local_target_g_state={local_target}")
     for label, term in (("left", left), ("right", right)):
         if outcomes(term) != explicit_outcomes(term):
             raise SystemExit(f"recursive/direct outcome mismatch for {label} source")
@@ -258,6 +320,10 @@ if collision is not None:
     right_first = steps(right)
     print(f"left_first_successors={[(path, compact(term), state(term), signature(term), len(steps(term))) for term, path in left_first]}")
     print(f"right_first_successors={[(path, compact(term), state(term), signature(term), len(steps(term))) for term, path in right_first]}")
+    print(f"left_first_f3_states={[f3_state(term) for term, _ in left_first]}")
+    print(f"right_first_f3_states={[f3_state(term) for term, _ in right_first]}")
+    print(f"left_first_exclusion_states={[exclusion_state(term) for term, _ in left_first]}")
+    print(f"right_first_exclusion_states={[exclusion_state(term) for term, _ in right_first]}")
     print(f"right_accepted_target_g_state={None if right_accept is None else state(right_accept[-1])}")
     if left_accept is None:
         left_steps = steps(left)
@@ -277,3 +343,36 @@ if collision is not None:
     print(f"left_successor_count={len(left_next)}")
     print(f"right_successor_count={len(right_next)}")
     print(f"shared_event_targets_rejected={all(not accepted(q) for _, q in sig[2])}")
+
+# Probe whether retaining each entire unary context map repairs this collision
+# on all pure and one-hole templates through nine leaves. This is still a
+# bounded domain check, not a closure proof for Pre*(G).
+full_max_leaves = 9
+full_terms_seen = 0
+full_state3_redex_terms = 0
+full_representatives = {}
+full_two_step_collision = None
+for n in range(1, full_max_leaves + 1):
+    for hole_count in (0, 1):
+        for term in terms(n, hole_count):
+            full_terms_seen += 1
+            if state(term) != 3 or not outcomes(term):
+                continue
+            full_state3_redex_terms += 1
+            sig_full = full_signature(term)
+            witness = accepted_within_two_steps(term)
+            previous = full_representatives.get(sig_full)
+            if previous is None:
+                full_representatives[sig_full] = (term, witness)
+            elif bool(previous[1]) != bool(witness):
+                full_two_step_collision = (previous[0], term, previous[1], witness)
+                break
+        if full_two_step_collision is not None:
+            break
+    if full_two_step_collision is not None:
+        break
+print(f"full_map_census_leaf_cap={full_max_leaves}")
+print(f"full_map_census_terms={full_terms_seen}")
+print(f"full_map_state3_redex_terms={full_state3_redex_terms}")
+print(f"full_map_distinct_signatures={len(full_representatives)}")
+print(f"full_map_two_step_acceptance_collision={full_two_step_collision is not None}")

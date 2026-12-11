@@ -370,3 +370,40 @@
   shown to lie in the restricted pure-context family around `f3Seed`; a
   signature specialized to that family or refined with redex positions and
   residual structure remains possible.
+
+### N-R026 — F3/G product also collides; full context maps separate this pair
+
+- **Source:** the exact one-hole pair from N-R025, replayed with the checked-in
+  `f3Table`, `gTable`, and `exclusionTable` in `Foundation.lean`.
+- **Result:** both sources have F3 state 3, G state 3, and exact 60-state
+  exclusion-table state 3. Their unique first successors also have all three
+  corresponding states equal to 3. Therefore the current F3/G product state
+  does not distinguish the rejected normal-form source from the source with
+  an accepted two-step descendant.
+- **Refinement probe:** the complete unary G-context maps at the source redexes
+  differ. For `A`, the map is constant 3. For `B`, it maps states `{0,2,5}` to
+  1, states `{19,25}` to 25, and all other states to 3; in particular, both
+  maps send the actual local target state 9 to whole-term state 3. Retaining
+  the full map recovers information that the one-point outcome discarded.
+- **Bounded census:** over all closed and exactly-one-hole S templates through
+  9 leaves, the probe processed 19,633 terms and 10,177 state-3 terms with at
+  least one redex. Among 4,452 distinct `(G state, head descriptor, local
+  profile/full context-map set)` signatures, none had both a two-step G-hit and
+  a no-hit representative. This small-depth absence does not establish that
+  full-map signatures decide `Pre*(G)` or are transition-closed.
+- **Evidence/status:** `f3_context_signature_probe.py`, exact table
+  evaluation and explicit address/context-map verification of the N-R025 pair;
+  replay under 128 MiB and five CPU seconds. No Lean theorem or global result.
+
+### Review of constructive result C-R016 — exact 44-leaf reformat gain
+
+- **Reviewed peer SHA:** `f0fa37252b9e3678f84d2ad6954bd3d53bc4bc9d`.
+- **Verdict:** the theorem `archiveActive_payload_of_towerStack_head_leaf_gain`
+  correctly states an exact +44 leaf difference between the same-suffix
+  next-head payload target and the exposed tower-stack source, uniformly in
+  head, tail, base, and caller suffix. This makes that target compatible with
+  leaf-count monotonicity; it proves neither a strict-LO path nor re-entry.
+- **Relevance:** this narrows the negative role of the leaf invariant for the
+  constructive lane's pop-to-next-head candidate. No B10-to-B06 state map is
+  supplied and no conclusion about the B10 F3 frontier follows. Source-level
+  review only; no independent Lean replay was performed.
