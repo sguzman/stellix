@@ -6184,8 +6184,52 @@ fn archive_counter_stack_pop_next_head_probe() {
                 let source_leaves = leaves(&state);
                 let target_leaves = leaves(&apply(
                     archive_active(2, next_payload.clone()),
-                    pop_suffix,
+                    pop_suffix.clone(),
                 ));
+                let target = apply(archive_active(2, next_payload.clone()), pop_suffix);
+                let source_first = lo_step_with_address(&state);
+                let target_first = lo_step_with_address(&target);
+                let source_next_address = source_first
+                    .as_ref()
+                    .map(|(_, address)| if address.is_empty() { "root".to_string() } else { address.clone() });
+                let target_next_address = target_first
+                    .as_ref()
+                    .map(|(_, address)| if address.is_empty() { "root".to_string() } else { address.clone() });
+                let source_next_leaves = source_first.as_ref().map(|(term, _)| leaves(term));
+                let target_next_leaves = target_first.as_ref().map(|(term, _)| leaves(term));
+                let redex_profile = |term: &Expr, first: &Option<(Expr, String)>| {
+                    first.as_ref().and_then(|(_, address)| {
+                        redex_arguments_at(term, address).map(|(x, y, z)| {
+                            (leaves(x), leaves(y), leaves(z))
+                        })
+                    })
+                };
+                let source_redex_profile = redex_profile(&state, &source_first);
+                let target_redex_profile = redex_profile(&target, &target_first);
+                let same_first_address = source_next_address == target_next_address;
+                let post1_leaf_gap = source_next_leaves
+                    .zip(target_next_leaves)
+                    .map(|(source, target)| target - source);
+                assert!(same_first_address, "first LO redex address agrees");
+                assert_eq!(post1_leaf_gap, Some(66), "first-step gap update");
+                assert_eq!(
+                    source_redex_profile.map(|(x, y, _)| (x, y)),
+                    target_redex_profile.map(|(x, y, _)| (x, y)),
+                    "first redex x/y argument leaf counts agree",
+                );
+                assert_eq!(
+                    target_redex_profile.map(|(_, _, z)| z)
+                        .zip(source_redex_profile.map(|(_, _, z)| z))
+                        .map(|(target, source)| target - source),
+                    Some(22),
+                    "target first redex z argument is 22 leaves larger",
+                );
+                let expected_source_z = 34 + 2 * next_head + 2 * reset + 7 * tail.len();
+                assert_eq!(
+                    source_redex_profile.map(|(_, _, z)| z),
+                    Some(expected_source_z),
+                    "source first-redex z leaf formula on the bounded grid",
+                );
                 assert_eq!(
                     target_leaves,
                     source_leaves + 44,
@@ -6219,7 +6263,7 @@ fn archive_counter_stack_pop_next_head_probe() {
                 max_steps = max_steps.max(scanned);
                 max_leaves = max_leaves.max(leaves(&state));
                 println!(
-                    "archive_counter_stack_pop_next_head\treset={reset}\tnext={next_head}\ttail={tail:?}\tsteps={scanned}\thit={hit:?}\tsource_leaves={source_leaves}\ttarget_leaves={target_leaves}\tleaves={}\tmarker=retained",
+                    "archive_counter_stack_pop_next_head\treset={reset}\tnext={next_head}\ttail={tail:?}\tsteps={scanned}\thit={hit:?}\tsource_leaves={source_leaves}\ttarget_leaves={target_leaves}\tsame_first_address={same_first_address}\tpost1_leaf_gap={post1_leaf_gap:?}\tsource_first={source_next_address:?}\ttarget_first={target_next_address:?}\tsource_redex={source_redex_profile:?}\ttarget_redex={target_redex_profile:?}\tsource_after1={source_next_leaves:?}\ttarget_after1={target_next_leaves:?}\tleaves={}\tmarker=retained",
                     leaves(&state),
                 );
                 cases += 1;

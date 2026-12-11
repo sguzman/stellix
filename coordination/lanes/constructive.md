@@ -2162,3 +2162,14 @@
   still does not distinguish the same-suffix endpoint pair. Recorded C-R019;
   next investigate redex-position or ordered-history data rather than another
   endpoint size/spine statistic.
+- Extended only the existing bounded Rust probe to record the first redex
+  address and local argument leaf profile on the source and target. In all 12
+  cases, the first address agreed (`L^16`–`L^20`), while profiles were
+  `(1,7,z)` versus `(1,7,z+22)`, with sampled
+  `z=34+2*nextHead+2*reset+7*tail.length`; after one LO step the leaf gap
+  became 66.
+  Added assertions for these observations, and reran the same 600-step and
+  250,000-leaf caps: 12 misses, max 69,350 leaves, no cap stops. This identifies
+  a local redex-profile difference but gives no global obstruction. Recorded
+  C-R020; next compare the actual redex contracta or derive a parameterized
+  formula for the `+22` third-argument difference.
