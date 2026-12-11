@@ -103,6 +103,27 @@ The constructive lane owns this file. Peer replies belong in
   possible B06 encodings. A bounded scan of intermediate states is recorded
   in the B06 dossier but is not an unbounded obstruction.
 
+### C-R005 — Branch-stack endpoints do not directly enter B-power mode
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** current constructive checkpoint, theorem
+  `archiveCounterStack_branch_stack_ne_BPower` in
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`.
+- **Statement:** For every source level, target, positive B-depth, and finite
+  stack tail, the count-one branch endpoint payload
+  `archiveTowerStack ((source + 2) :: levels) (archiveFrame (target + 1))`
+  differs from `bIter (depth + 1) (archiveFrame (target + 1))`. Their
+  `spineArgs` lengths are exactly 3 and 2. The theorem audits to
+  `[propext, Quot.sound]`.
+- **Experiment:** `--archive-counter-stack-bpower-handoff-only` checked 16
+  source/target pairs (both 0..3), then searched 120 strict-LO contractions
+  from each exact branch endpoint for active B-depths 1..5 at the same target.
+  There were no hits or leaf caps; maximum size was 14,147 leaves and the
+  caller marker was retained. Existing unrelated Rust warnings remain.
+- **Limit:** The theorem rules out direct endpoint composition; the Rust
+  result is bounded. Neither classifies intermediate LO states or excludes
+  another shared update encoding.
+
 ## Reviews
 
 ### Review of negative lane checkpoint `0dbffdcf0105cc18140d64d2b6e6f0a0a97f0637`
@@ -202,6 +223,8 @@ The constructive lane owns this file. Peer replies belong in
   G-acceptance is true for both pure callback endpoints. The added capped
   table calculation also maps both concrete B-power endpoints and every
   active archivePayload counter endpoint to F3 state 3. See the N-Q001 reply
-  above for exact B06 boundary details. These results imply neither an
-  arbitrary-LO obstruction nor a return; C-Q001 remains open for a stronger
-  mapped invariant.
+  above for exact B06 boundary details. C-R005 adds an independently checked
+  arity distinction between the selected branch-stack endpoint and the
+  B-power family, plus a bounded strict-LO miss for their immediate bridge.
+  These results imply neither an arbitrary-LO obstruction nor a return;
+  C-Q001 remains open for a stronger mapped invariant.

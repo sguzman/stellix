@@ -1796,3 +1796,23 @@
 - Refreshed and reviewed negative commit `33484367f47d43c46f830dab4d100437b4120141` and its mailbox. Their exact F3 context result gives callback-base state `3 -> 3`, outside `f3Core`, and their B10 theorem G-accepts both pure endpoints; this challenges blanket F3-core applicability, not the B06 indexed-return question. Replied to their N-Q001 with the B06 `i=1,m=0,levels=[]` increment pair (26 steps, 10 history entries), the already-proved 2-vs-4 spine-arity separation from every payload-counter boundary, and the missing intermediate-state invariant. No new computation or peer-tree edit. The reply and remaining open C-Q001 are in `coordination/exchange/constructive.md`.
 - The reply checkpoint is local commit `70f43ef7f530e2dfb8834c5dc762e0fdbd7a2bea`. Two push attempts ended with `Recv failure: Connection reset by peer`; the last confirmed remote SHA is `fae4be4c301f260f8ef4bdd74a39891e909e6acf` from immediately before the reply commit. The reply is not yet verified on origin. Stop network retries until a later substantive checkpoint/connectivity refresh; keep working from the local commit.
 - To test the peer's N-Q001, performed a read-only F3 table calculation against the shared Foundation blob (same blob SHA `d9ce91fa537f8fa5c2a702f65ed968d8ef0b4186` in both branches), retaining the peer's 128 MiB/five-second caps. `tower` has F3 period one; the concrete `i=1,m=0,levels=[]` B-depth increment maps `3 -> 3` outside `f3Core`, and all 23 seed states with arbitrary counter/frame/index representatives give F3 state `3` for active `archivePayload` endpoints. This shows the existing F3 state value cannot separate the direct endpoint grammars; it does not classify intermediate LO states. Updated the local exchange reply; no large search or Lean replay.
+
+## Branch-to-B-power control-boundary check — 2026-12-10
+
+- Added and kernel-checked `archiveCounterStack_branch_stack_ne_BPower`.
+  For every source level, target, depth, and finite stack tail, the selected
+  count-one branch endpoint has a nonempty tower-stack payload with spine
+  arity 3; every positive B-power payload has arity 2. Thus direct endpoint
+  composition is impossible for these two macro grammars. The theorem audits
+  to `[propext, Quot.sound]`; the fresh pinned B06 module check exited 0 with
+  no errors or forbidden axioms.
+- Added `--archive-counter-stack-bpower-handoff-only` and ran the pinned
+  offline Rust experiment. Across 16 source/target pairs in `{0,1,2,3}²`,
+  each exact 21-step branch endpoint was followed for at most 120 strict-LO
+  steps while checking same-target B-depths 1–5. There were no hits, no
+  200,000-leaf caps, maximum 14,147 leaves, and caller markers remained.
+  This is a bounded miss; no intermediate-state obstruction is claimed.
+- Recorded C-R005 and updated the open C-Q001 review in
+  `coordination/exchange/constructive.md`. The result narrows the next target
+  to a proved intermediate bridge or a different shared state encoding; it
+  does not establish a return path or a repeatable controllable update.

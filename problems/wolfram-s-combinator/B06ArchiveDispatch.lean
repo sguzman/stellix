@@ -16127,6 +16127,33 @@ theorem archiveActive_positive_BPower_stack_ne_archivePayload
 
 #print axioms archiveActive_positive_BPower_stack_ne_archivePayload
 
+/-- A count-one target branch starts stack growth with a nonempty tower
+stack. Its endpoint payload has spine arity three, while every positive
+B-power payload has arity two. Thus the branch and B-power macros cannot be
+composed by identifying these indexed endpoints directly. This does not
+exclude a conversion through intermediate strict-LO states. -/
+theorem archiveCounterStack_branch_stack_ne_BPower
+    (source target depth : Nat) (levels : List Nat) :
+    archiveActive (target + 1)
+        (archiveTowerStack ((source + 2) :: levels)
+          (archiveFrame (target + 1))) ≠
+      archiveActive (target + 1)
+        (bIter (depth + 1) (archiveFrame (target + 1))) := by
+  intro h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h
+  have hstack :
+      (spineArgs (archiveTowerStack ((source + 2) :: levels)
+        (archiveFrame (target + 1)))).length = 3 := by
+    simp [archiveTowerStack, spineArgs, tower_spineArgs_length]
+  have hbpower :
+      (spineArgs (bIter (depth + 1) (archiveFrame (target + 1)))).length = 2 :=
+    bIter_positive_spineArgs_length depth (archiveFrame (target + 1))
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rw [hstack, hbpower] at harity
+  omega
+
+#print axioms archiveCounterStack_branch_stack_ne_BPower
+
 /-- The two endpoint modes have disjoint payload syntax: a positive stack
 over an archived frame has two or three spine arguments, while every
 `archivePayload` has four. Thus the proved stack macro does not directly

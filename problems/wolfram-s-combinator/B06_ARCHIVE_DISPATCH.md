@@ -2906,3 +2906,27 @@ separate the chosen B-growth boundary from the entire payload-counter
 endpoint grammar; it says nothing about an intermediate LO path or another
 refined invariant. See the exchange reply to N-Q001 in
 `coordination/exchange/constructive.md`.
+
+Counter-branch to B-power handoff probe (2026-12-10)
+----------------------------------------------------
+
+To test whether the target-selected count-one branch can enter the B-power
+increment family directly, added
+`archiveCounterStack_branch_stack_ne_BPower`. For every source level, target,
+depth, and finite stack tail, the branch endpoint payload is a nonempty
+`archiveTowerStack` with `spineArgs` length 3, whereas every positive
+`bIter` payload has spine length 2. The active-indexed endpoints therefore
+differ by a simple exact arity invariant. The theorem passed the fresh pinned
+B06 Lean check with audit `[propext, Quot.sound]` and no errors or forbidden
+axioms.
+
+The focused offline Rust mode
+`--archive-counter-stack-bpower-handoff-only` began at the exact 21-step
+branch endpoint for each of 16 `(source,target)` pairs in `{0,1,2,3}²`. It
+then followed strict LO for up to 120 more contractions, checking same-target
+active B-depths 1 through 5. It found no hits, reached no 200,000-leaf cap,
+and retained the caller marker in every case; maximum observed term size was
+14,147 leaves. The bounded miss is only guidance. The theorem excludes
+direct endpoint composition, not a bridge through intermediate states or a
+different shared state encoding. Existing Rust warnings in
+`search/src/symbolic.rs` are unrelated.

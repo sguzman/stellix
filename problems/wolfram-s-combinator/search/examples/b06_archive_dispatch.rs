@@ -6289,6 +6289,88 @@ fn archive_counter_stack_branch_at_level_probe() {
     );
 }
 
+/// Test whether a target-selected, one-unit stack branch can hand off into
+/// the separately proved B-power depth-increment family. Each case begins at
+/// the exact 21-step branch endpoint, then follows deterministic strict LO
+/// reductions and checks B-depths 1..5 at the same active target.
+fn archive_counter_stack_bpower_handoff_probe() {
+    let marker = Expr::Var(101);
+    let suffix = vec![Expr::Var(102), marker.clone()];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut cases = 0usize;
+    let mut hits = 0usize;
+    let mut capped = 0usize;
+    let mut max_leaves = 0usize;
+    for outer_level in 0..=3 {
+        for target in 0..=3 {
+            let frame = archive_frame(target + 1);
+            let start = apply(
+                archive_active(
+                    outer_level + 1,
+                    archive_payload(1, outer_level + 1, frame.clone()),
+                ),
+                suffix.clone(),
+            );
+            let mut state = reduce_exactly(start, 21);
+            let (branch_index, branch_payload) = archive_active_prefix(&state, 6)
+                .expect("count-one branch reaches an active endpoint");
+            assert_eq!(branch_index, target + 1);
+            assert_eq!(
+                branch_payload,
+                archive_tower_stack(&[outer_level + 2], frame.clone()),
+                "branch endpoint carries the source-index layer"
+            );
+            assert!(spine_arguments(&state).ends_with(&suffix_refs));
+
+            let mut hit = None;
+            let mut scanned = 0usize;
+            for offset in 0..=120 {
+                if let Some((index, _payload)) = archive_active_prefix(&state, 6) {
+                    if index == target + 1 {
+                        for depth in 1..=5 {
+                            let candidate = archive_active(
+                                target + 1,
+                                b_iter(depth, frame.clone()),
+                            );
+                            if has_active_prefix_with_marker(&state, &candidate, &marker) {
+                                hit = Some((offset, depth));
+                                break;
+                            }
+                        }
+                    }
+                }
+                if hit.is_some() || offset == 120 || leaves(&state) >= 200_000 {
+                    if leaves(&state) >= 200_000 {
+                        capped += 1;
+                    }
+                    break;
+                }
+                state = lo_step(&state).expect("branch continuation remains reducible");
+                scanned += 1;
+                assert_eq!(occurrences(&state, 101), 1, "handoff retains marker");
+            }
+            max_leaves = max_leaves.max(leaves(&state));
+            if let Some((offset, depth)) = hit {
+                println!(
+                    "archive_counter_stack_bpower_handoff_hit\touter={outer_level}\ttarget={target}\tsteps_after_branch={offset}\tdepth={depth}\tleaves={}",
+                    leaves(&state)
+                );
+                hits += 1;
+            } else {
+                println!(
+                    "archive_counter_stack_bpower_handoff_miss\touter={outer_level}\ttarget={target}\tsteps_scanned={scanned}\tleaves={}\tmarker=retained",
+                    leaves(&state)
+                );
+            }
+            assert_eq!(occurrences(&state, 101), 1, "final state retains marker");
+            cases += 1;
+        }
+    }
+    println!(
+        "archive_counter_stack_bpower_handoff_summary\tcases={cases}\thits={hits}\tdepths=1..5\tstep_cap=120\tleaf_cap=200000\tleaf_caps={capped}\tmax_leaves={max_leaves}\tmarker=retained"
+    );
+}
+
 /// Replay arbitrary-index first-zero stack re-entry across positive counts.
 fn archive_counter_stack_first_zero_at_level_probe() {
     let marker = Expr::Var(96);
@@ -12190,6 +12272,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-branch-at-level-only") {
         archive_counter_stack_branch_at_level_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-counter-stack-bpower-handoff-only") {
+        archive_counter_stack_bpower_handoff_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-at-level-only") {
