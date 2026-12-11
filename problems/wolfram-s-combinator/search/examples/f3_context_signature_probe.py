@@ -189,6 +189,70 @@ def addressed_full_signature(t):
               for address in redex_addresses(t)),
     )
 
+def capped_left_spine(t):
+    arity = 0
+    while isinstance(t, tuple):
+        arity = min(3, arity + 1)
+        t = t[0]
+    return (t, arity)
+
+def left_spine_state_profile(t):
+    args = []
+    while isinstance(t, tuple):
+        args.append(t[1])
+        t = t[0]
+    return (t, min(3, len(args)),
+            tuple(state(arg) for arg in reversed(args[-3:])))
+
+def spine_augmented_signature(t):
+    events = []
+    for address in redex_addresses(t):
+        r = at(t, address)
+        x, y, z = r[0][0][1], r[0][1], r[1]
+        events.append((
+            address,
+            (state(x), state(y), state(z)),
+            context_map(t, address),
+            (capped_left_spine(x), capped_left_spine(y), capped_left_spine(z)),
+        ))
+    return (state(t), head(t), tuple(events))
+
+def spine_state_signature(t):
+    events = []
+    for address in redex_addresses(t):
+        r = at(t, address)
+        x, y, z = r[0][0][1], r[0][1], r[1]
+        events.append((
+            address,
+            (state(x), state(y), state(z)),
+            context_map(t, address),
+            (left_spine_state_profile(x), left_spine_state_profile(y),
+             left_spine_state_profile(z)),
+        ))
+    return (state(t), head(t), tuple(events))
+
+def nearest_frame_signature(t):
+    events = []
+    for address in redex_addresses(t):
+        r = at(t, address)
+        x, y, z = r[0][0][1], r[0][1], r[1]
+        if address:
+            parent = at(t, address[:-1])
+            side = address[-1]
+            sibling = parent[1] if side == "L" else parent[0]
+            frame = (side, state(sibling))
+        else:
+            frame = None
+        events.append((
+            address,
+            (state(x), state(y), state(z)),
+            context_map(t, address),
+            (left_spine_state_profile(x), left_spine_state_profile(y),
+             left_spine_state_profile(z)),
+            frame,
+        ))
+    return (state(t), head(t), tuple(events))
+
 def explicit_steps(t):
     return [(replace_at(t, address, contract(at(t, address))), address)
             for address in redex_addresses(t)]
@@ -479,3 +543,179 @@ if addressed_transition_collision is not None:
         if set(steps(source)) != set(explicit_steps(source)):
             raise SystemExit("addressed transition disagrees with explicit redexes")
     print("addressed_transition_witness_explicitly_verified=True")
+
+# Try a finite argument-shape refinement: retain each redex argument's head
+# leaf and left-spine arity, capped at three, in addition to exact addresses
+# and full context maps.
+spined_representatives = {}
+spined_transition_collision = None
+spined_terms_seen = 0
+for n in range(1, full_max_leaves + 1):
+    for hole_count in (0, 1):
+        for term in terms(n, hole_count):
+            spined_terms_seen += 1
+            if state(term) != 3 or not outcomes(term):
+                continue
+            sig_spined = spine_augmented_signature(term)
+            previous = spined_representatives.get(sig_spined)
+            if previous is None:
+                spined_representatives[sig_spined] = term
+                continue
+            left_next = frozenset(
+                spine_augmented_signature(successor)
+                for successor, _ in steps(previous)
+            )
+            right_next = frozenset(
+                spine_augmented_signature(successor)
+                for successor, _ in steps(term)
+            )
+            if left_next != right_next:
+                spined_transition_collision = (previous, term)
+                break
+        if spined_transition_collision is not None:
+            break
+    if spined_transition_collision is not None:
+        break
+print(f"spined_census_leaf_cap={full_max_leaves}")
+print(f"spined_census_terms={spined_terms_seen}")
+print(f"spined_distinct_signatures={len(spined_representatives)}")
+print(f"spined_transition_collision={spined_transition_collision is not None}")
+if spined_transition_collision is not None:
+    left, right = spined_transition_collision
+    print(f"spined_transition_left={compact(left)}")
+    print(f"spined_transition_right={compact(right)}")
+    print(f"spined_transition_shared_signature="
+          f"{spine_augmented_signature(left)}")
+    print(f"spined_transition_left_successors="
+          f"{sorted(((compact(t), spine_augmented_signature(t))
+                      for t, _ in steps(left)), key=lambda x: x[0])}")
+    print(f"spined_transition_right_successors="
+          f"{sorted(((compact(t), spine_augmented_signature(t))
+                      for t, _ in steps(right)), key=lambda x: x[0])}")
+    if spine_augmented_signature(left) != spine_augmented_signature(right):
+        raise SystemExit("spined sources do not share the reported signature")
+    if (frozenset(spine_augmented_signature(t) for t, _ in steps(left))
+            == frozenset(spine_augmented_signature(t) for t, _ in steps(right))):
+        raise SystemExit("spined transition successor sets are equal")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("spined transition disagrees with explicit redexes")
+    print("spined_transition_witness_explicitly_verified=True")
+
+# Refine again with the G states of the first three arguments along each
+# redex argument's left spine. This can distinguish equal arity/head profiles
+# whose spine arguments occur in a different order.
+spine_state_representatives = {}
+spine_state_transition_collision = None
+spine_state_terms_seen = 0
+for n in range(1, full_max_leaves + 1):
+    for hole_count in (0, 1):
+        for term in terms(n, hole_count):
+            spine_state_terms_seen += 1
+            if state(term) != 3 or not outcomes(term):
+                continue
+            sig_spine_state = spine_state_signature(term)
+            previous = spine_state_representatives.get(sig_spine_state)
+            if previous is None:
+                spine_state_representatives[sig_spine_state] = term
+                continue
+            left_next = frozenset(
+                spine_state_signature(successor)
+                for successor, _ in steps(previous)
+            )
+            right_next = frozenset(
+                spine_state_signature(successor)
+                for successor, _ in steps(term)
+            )
+            if left_next != right_next:
+                spine_state_transition_collision = (previous, term)
+                break
+        if spine_state_transition_collision is not None:
+            break
+    if spine_state_transition_collision is not None:
+        break
+print(f"spine_state_census_leaf_cap={full_max_leaves}")
+print(f"spine_state_census_terms={spine_state_terms_seen}")
+print(f"spine_state_distinct_signatures={len(spine_state_representatives)}")
+print(f"spine_state_transition_collision="
+      f"{spine_state_transition_collision is not None}")
+if spine_state_transition_collision is not None:
+    left, right = spine_state_transition_collision
+    print(f"spine_state_transition_left={compact(left)}")
+    print(f"spine_state_transition_right={compact(right)}")
+    print(f"spine_state_transition_shared_signature="
+          f"{spine_state_signature(left)}")
+    print(f"spine_state_transition_left_successors="
+          f"{sorted(((compact(t), spine_state_signature(t))
+                      for t, _ in steps(left)), key=lambda x: x[0])}")
+    print(f"spine_state_transition_right_successors="
+          f"{sorted(((compact(t), spine_state_signature(t))
+                      for t, _ in steps(right)), key=lambda x: x[0])}")
+    if spine_state_signature(left) != spine_state_signature(right):
+        raise SystemExit("spine-state sources do not share the reported signature")
+    if (frozenset(spine_state_signature(t) for t, _ in steps(left))
+            == frozenset(spine_state_signature(t) for t, _ in steps(right))):
+        raise SystemExit("spine-state transition successor sets are equal")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("spine-state transition disagrees with explicit redexes")
+    print("spine_state_transition_witness_explicitly_verified=True")
+
+# Keep one more bit of context: the side and G-state of the nearest sibling
+# frame above each redex. This distinguishes an outer composed context map
+# that hides different local applications at the redex boundary.
+frame_representatives = {}
+frame_transition_collision = None
+frame_terms_seen = 0
+for n in range(1, full_max_leaves + 1):
+    for hole_count in (0, 1):
+        for term in terms(n, hole_count):
+            frame_terms_seen += 1
+            if state(term) != 3 or not outcomes(term):
+                continue
+            sig_frame = nearest_frame_signature(term)
+            previous = frame_representatives.get(sig_frame)
+            if previous is None:
+                frame_representatives[sig_frame] = term
+                continue
+            left_next = frozenset(
+                nearest_frame_signature(successor)
+                for successor, _ in steps(previous)
+            )
+            right_next = frozenset(
+                nearest_frame_signature(successor)
+                for successor, _ in steps(term)
+            )
+            if left_next != right_next:
+                frame_transition_collision = (previous, term)
+                break
+        if frame_transition_collision is not None:
+            break
+    if frame_transition_collision is not None:
+        break
+print(f"nearest_frame_census_leaf_cap={full_max_leaves}")
+print(f"nearest_frame_census_terms={frame_terms_seen}")
+print(f"nearest_frame_distinct_signatures={len(frame_representatives)}")
+print(f"nearest_frame_transition_collision="
+      f"{frame_transition_collision is not None}")
+if frame_transition_collision is not None:
+    left, right = frame_transition_collision
+    print(f"nearest_frame_transition_left={compact(left)}")
+    print(f"nearest_frame_transition_right={compact(right)}")
+    print(f"nearest_frame_transition_shared_signature="
+          f"{nearest_frame_signature(left)}")
+    print(f"nearest_frame_transition_left_successors="
+          f"{sorted(((compact(t), nearest_frame_signature(t))
+                      for t, _ in steps(left)), key=lambda x: x[0])}")
+    print(f"nearest_frame_transition_right_successors="
+          f"{sorted(((compact(t), nearest_frame_signature(t))
+                      for t, _ in steps(right)), key=lambda x: x[0])}")
+    if nearest_frame_signature(left) != nearest_frame_signature(right):
+        raise SystemExit("nearest-frame sources do not share the reported signature")
+    if (frozenset(nearest_frame_signature(t) for t, _ in steps(left))
+            == frozenset(nearest_frame_signature(t) for t, _ in steps(right))):
+        raise SystemExit("nearest-frame transition successor sets are equal")
+    for source in (left, right):
+        if set(steps(source)) != set(explicit_steps(source)):
+            raise SystemExit("nearest-frame transition disagrees with explicit redexes")
+    print("nearest_frame_transition_witness_explicitly_verified=True")

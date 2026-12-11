@@ -538,3 +538,85 @@
   newly exposed redexes. It remains a finite counterexample, not a
   nonregularity result or a B06 transfer. It refines C-R019's redex-position
   suggestion only within B10.
+
+### N-R033 — Capped argument spines do not restore event closure
+
+- **Refinement tested:** each addressed event now also records each argument's
+  head leaf and left-spine arity capped at three. This distinguishes N-R032's
+  pair but still does not determine the successor signatures.
+- **Witness:** `A = ((S S) ((S S) h)) S` and
+  `B = ((S S) ((S h) S)) S` share G-state 3, head `(3,)`, root event profile
+  `(0,1,0)`, identity context map, and argument spine descriptors
+  `((S,0),(S,2),(S,0))`. After contraction, A's new event has profile
+  `(0,1,0)`; B's has `(1,0,0)`, both under the same whole-context map.
+- **Evidence/limit:** first collision after 376 generated templates and 66
+  signatures; source and successors checked against explicit redex positions
+  under 128 MiB / five CPU seconds. The scan stopped at the collision. A
+  capped arity plus head kind loses the states/order inside spine arguments;
+  this is not a complete domain scan or unbounded claim.
+
+### N-R034 — Spine-argument state profiles still omit parent context
+
+- **Refinement tested:** record the G-states of the first three left-spine
+  arguments of each redex argument, in addition to address, full context map,
+  local profile, and capped spine descriptor.
+- **Witness:** `A = h (Q S)` and `B = h (Q (S S))`, where
+  `Q = (((S S) S) S)`. Both have the same redex at `RL`, with local profile
+  `(0,0,0)`, all three redex arguments equal to `S`, and constant-3 whole
+  context map. After contraction, the new event has profile `(0,2,0)` for A
+  and `(0,2,2)` for B: the differing parent sibling is `S` versus `(S S)`.
+- **Evidence/limit:** collision after 828 generated templates and 189
+  spine-state signatures, verified against explicit contractions under the
+  same cap. This shows argument-only spine profiles omit the context frame
+  that supplies the new redex's third argument.
+
+### N-R035 — One nearest context frame also fails
+
+- **Witness:** `A = h (Q S)` and `B = (h S) (Q S)` with the same `Q` as
+  N-R034. Both have the redex at `RL`, the same local profile, argument spine
+  states, full context map, and nearest frame `(L,0)`. After contraction, A's
+  newly exposed event has nearest frame `(R,1)`; B's has `(R,3)`.
+- **Evidence/limit:** first collision after 940 generated templates and 222
+  nearest-frame signatures, with explicit successor checks under the same
+  resource cap. A single parent frame does not retain the outer context that
+  masks the source events. These are finite counterexamples, not a global
+  failure theorem for all finite abstractions.
+- **Next abstraction:** test a compositional context transformer over a finite
+  root interface (G state plus a capped head-spine profile) instead of
+  retaining an unbounded list of frames. State the interface and transitions
+  explicitly before a larger census; then formalize its small-step soundness
+  in Lean if the checker path can be source-diagnosed.
+
+### N-R036 — Review of constructive C-R020/C-R021
+
+- **Reviewed peer SHA:** `ddaab8e3af65db2e66768f9a26fc3414f708dbda`.
+- **Verdict:** the source supports C-R020's bounded observation: the twelve
+  sampled B06 source/target pairs have equal first-redex addresses and
+  first-two-argument leaf counts, but the third arguments differ by 22
+  leaves; the asserted 12-case checks run at the previously stated horizon
+  and tree cap. This is evidence for a more informative local profile, not a
+  path invariant or a quantified theorem over arbitrary stacks.
+- **Cross-lane relation:** N-R033–N-R035 show in B10 that redex addresses,
+  G-state argument profiles, and even capped argument-spine summaries plus
+  one context frame can each discard information relevant to successor
+  events. They do not map these B10 terms to B06. C-R021's Lean target is
+  appropriately scoped to an exact first-contraction theorem; its parameter
+  ranges and suffix equality will matter when checking the bounded `+22`
+  formula for generality. No B06 Lean replay or Rust rerun was done here.
+
+### N-R036 — Review of constructive C-R020/C-R021
+
+- **Reviewed peer SHA:** `ddaab8e3af65db2e66768f9a26fc3414f708dbda`.
+- **Verdict:** the source supports C-R020's bounded observation: the twelve
+  sampled B06 source/target pairs have equal first-redex addresses and
+  first-two-argument leaf counts, but the third arguments differ by 22
+  leaves; the asserted 12-case checks run at the previously stated horizon
+  and tree cap. This is evidence for a more informative local profile, not a
+  path invariant or a quantified theorem over arbitrary stacks.
+- **Cross-lane relation:** N-R033–N-R035 show in B10 that redex addresses,
+  G-state argument profiles, and even capped argument-spine summaries plus
+  one context frame can each discard information relevant to successor
+  events. They do not map these B10 terms to B06. C-R021's Lean target is
+  appropriately scoped to an exact first-contraction theorem; its parameter
+  ranges and suffix equality will matter when checking the bounded `+22`
+  formula for generality. No B06 Lean replay or Rust rerun was done here.

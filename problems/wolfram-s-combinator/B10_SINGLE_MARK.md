@@ -1728,3 +1728,33 @@ This is a finite counterexample to address-augmented transition closure, not
 a complete domain census, a Lean result, or a B06 obstruction. The missing
 information here is the internal spine shape of the contracted arguments,
 which determines the newly exposed redex. See N-R032.
+
+### Further transition-signature failures — N-R033 through N-R035
+
+Three successively richer finite annotations still fail to determine the
+successor annotation sets on the bounded one-hole domain:
+
+- Capping each redex argument's left-spine arity and retaining its head leaf
+  separates N-R032 but fails on
+  `((S S) ((S S) h)) S` versus `((S S) ((S h) S)) S`. The sources agree on
+  profile `(0,1,0)`, identity context map, and descriptors
+  `((S,0),(S,2),(S,0))`; their reducts expose profiles `(0,1,0)` and
+  `(1,0,0)` respectively (N-R033).
+- Recording the G-states of each argument's first three left-spine arguments
+  still fails on `h (Q S)` versus `h (Q (S S))`,
+  `Q = (((S S) S) S)`. The redex itself is identical; the right sibling at
+  its parent differs in G-state 0 versus 2, changing the new event profile
+  from `(0,2,0)` to `(0,2,2)` (N-R034).
+- Adding the nearest parent side and sibling G-state still fails on
+  `h (Q S)` versus `(h S) (Q S)`. Both source events have nearest frame
+  `(L,0)` and constant-3 whole-context map; after contraction their new
+  nearest frames are `(R,1)` and `(R,3)` (N-R035).
+
+The capped runs found these witnesses after 376/66, 828/189, and 940/222
+generated-term/signature counts. Each scan stopped at its first collision;
+none is a complete nine-leaf census. The output includes explicit source and
+successor signatures and checks each transition against direct redex-address
+enumeration. The repeated pattern suggests a compositional context
+transformer over a finite root interface may retain the necessary information
+without storing the entire frame list. This is only a next proof candidate;
+no such finite transformer or Lean theorem has yet been established.
