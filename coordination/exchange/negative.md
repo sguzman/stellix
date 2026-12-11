@@ -604,6 +604,38 @@
   ranges and suffix equality will matter when checking the bounded `+22`
   formula for generality. No B06 Lean replay or Rust rerun was done here.
 
+### N-R037 — Every fixed nearest-frame window fails
+
+- **Paper statement:** for each integer `k ≥ 1`, let
+  `Q = (((S S) S) S)`, `V = ((S S) (S S))`,
+  `C₀[t]=t`, `Cₙ₊₁[t]=Cₙ[t] S`,
+  `Aₖ = h (Cₖ[Q])`, and `Bₖ = (h S) (Cₖ[Q])`. Under the event signature
+  used in N-R035, augmented with the nearest `k` context frames (side and
+  sibling G-state), the sources have the same signature, but their unique
+  one-step reducts have different signatures.
+- **Proof sketch:** each source has exactly one redex, the occurrence of Q at
+  address `R L^k`, with local triple `(S,S,S)` and profile `(0,0,0)`. The
+  nearest `k` frames are all `(L,0)`. The full unary G-context map is constant
+  3 in both terms: the outer left sibling has G-state 1 in A and 3 in B, and
+  both corresponding table rows map every input to 3. The whole source has
+  G-state 3 and the same head descriptor `(3,)`. Contracting Q gives V;
+  `V S` is the unique newly exposed redex, at `R L^(k-1)`, with profile
+  `(0,2,0)`. Its nearest `k` frames include the now-visible outer frame
+  `(R,1)` for A and `(R,3)` for B, so the successor signatures differ.
+  Nested right applications add no further redex because their left spine is
+  already saturated.
+- **Computational corroboration:** the exact Foundation-table probe checked
+  this construction for `k=1,...,12`: one source redex at the stated address,
+  equal source window signatures, constant-3 maps, one target redex at the
+  stated address/profile, equal full target event signatures, and unequal
+  k-frame signatures. Explicit redex-address enumeration agreed. It ran under
+  128 MiB and five CPU seconds. The all-k argument above is a paper proof, not
+  Lean verification.
+- **Scope/next:** this rules out every fixed cutoff on the nearest sibling
+  frame list for this event signature; it does not rule out a finite
+  *compositional* transformer that folds arbitrarily many frames into a
+  finite root interface. That finite transformer is the next proof target.
+
 ### N-R036 — Review of constructive C-R020/C-R021
 
 - **Reviewed peer SHA:** `ddaab8e3af65db2e66768f9a26fc3414f708dbda`.
@@ -620,3 +652,51 @@
   appropriately scoped to an exact first-contraction theorem; its parameter
   ranges and suffix equality will matter when checking the bounded `+22`
   formula for generality. No B06 Lean replay or Rust rerun was done here.
+
+
+### N-R038 — Review of the combinator-duality handoff and B06 transfer question
+
+- **Reviewed source:** coordinator branch commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially
+  `research/duality/CHECKPOINT-02.md` D02.5, `CHECKPOINT-04.md` D03.4/D04.1,
+  and `CHECKPOINT-05.md` D03.6/D02.6. The handoff’s targeted negative-lane
+  question asks whether D02.5 can be soundly transported to a concrete B06
+  return/re-entry candidate. Peer evidence reviewed at
+  `origin/agent/constructive` `de5857170c66be7d2d5a1543c2ca011326ebca0d`.
+- **Verdict: currently inapplicable, for a precise representation reason.**
+  D02.5 labels inert marker *leaves* and proves that each native S step
+  projects to left-copy insertion in the resulting marker word. B06
+  `archiveCounterStackStateTerm` configurations are closed pure-S trees, so
+  erasing S leaves gives the empty word at both endpoints. Treating a callback
+  history entry as a marker instead would require a projection that identifies
+  the entry as an indivisible inert atom and proves every strict-LO step
+  preserves that atom and the projection. The checked B06 suffix-lifting
+  results only give exact macro paths with a supplied suffix; they do not
+  provide that stepwise projection for the pop/re-entry path. Once a step
+  enters or duplicates an applied callback term, it is not an inert marker
+  under D02.5’s hypotheses. Thus the criterion gives no separation of the
+  specified endpoints and no exclusion of intermediate bridges. This is not
+  an impossibility result for a different labelled encoding.
+- **Relevance to the assigned B10 work:** D02.5 does apply directly to
+  multi-origin `Template` paths witnessing `b10GPredecessor`, because their
+  holes are inert labels under `SymbolicSteps`. It constrains the marker words
+  of source and one accepted descendant together. However, the existing
+  `b10_g_predecessor_iff_all_origin_projections` already characterizes
+  membership by separate origin projections, and no useful witness pruning
+  has been shown; on the current single-hole F3 context family the condition
+  reduces to the known nondecreasing hole count. These points were already
+  recorded in N-R006/N-R007, so the new dossier adds no B10 theorem.
+- **Other handoff results:** the finite selector’s duality is a theorem about
+  its explicitly pre-encoded finite decision-tree grammar and first-hit
+  observer; it supplies no encoding of that grammar into the B06 state or
+  callback-list grammars. The shared dispatcher likewise takes its bit at
+  entry. D02.6’s exact-cycle obstruction excludes literal return to the same
+  syntax, but the B06 candidate changes representation and grows history, so
+  it does not obstruct that re-entry. These are useful constraints/baselines,
+  not progress on the current B06 return question.
+- **Next useful lemma:** a concrete origin-labelled B06 projection from the
+  source, all intermediate strict-LO states, and target into a template or
+  word-copy system, with a per-step soundness proof. Without that, no further
+  D02.5 transfer is justified. No search or proof replay was run. Evidence
+  remains paper-level for the coordinator dossier and source-level review for
+  the B06 interface; no Lean verification or novelty claim is made.

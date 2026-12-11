@@ -253,6 +253,27 @@ def nearest_frame_signature(t):
         ))
     return (state(t), head(t), tuple(events))
 
+def bounded_frame_signature(t, frame_limit):
+    events = []
+    for address in redex_addresses(t):
+        r = at(t, address)
+        x, y, z = r[0][0][1], r[0][1], r[1]
+        frames = []
+        for distance in range(1, min(frame_limit, len(address)) + 1):
+            parent = at(t, address[:-distance])
+            side = address[-distance]
+            sibling = parent[1] if side == "L" else parent[0]
+            frames.append((side, state(sibling)))
+        events.append((
+            address,
+            (state(x), state(y), state(z)),
+            context_map(t, address),
+            (left_spine_state_profile(x), left_spine_state_profile(y),
+             left_spine_state_profile(z)),
+            tuple(frames),
+        ))
+    return (state(t), head(t), tuple(events))
+
 def explicit_steps(t):
     return [(replace_at(t, address, contract(at(t, address))), address)
             for address in redex_addresses(t)]
@@ -719,3 +740,86 @@ if frame_transition_collision is not None:
         if set(steps(source)) != set(explicit_steps(source)):
             raise SystemExit("nearest-frame transition disagrees with explicit redexes")
     print("nearest_frame_transition_witness_explicitly_verified=True")
+
+# A parameterized family shows that any fixed frame-window depth can miss an
+# outer sibling that moves into the window when a redex contracts.
+def right_wrap(term, count):
+    for _ in range(count):
+        term = app(term, "s")
+    return term
+
+frame_window_cases = 0
+frame_window_verified = False
+frame_window_example = None
+redex_core = app(app(app("s", "s"), "s"), "s")
+if g[1] != [3] * 26 or g[3] != [3] * 26:
+    raise SystemExit("expected constant-3 G rows for states 1 and 3")
+for frame_limit in range(1, 13):
+    shared = right_wrap(redex_core, frame_limit)
+    left_source = app("h", shared)
+    right_source = app(app("h", "s"), shared)
+    expected_source_address = ("R",) + ("L",) * frame_limit
+    expected_target_address = ("R",) + ("L",) * (frame_limit - 1)
+    if (redex_addresses(left_source) != [expected_source_address]
+            or redex_addresses(right_source) != [expected_source_address]):
+        raise SystemExit("frame-window family has an unexpected source redex")
+    if (redex_profile(left_source, expected_source_address) != (0, 0, 0)
+            or redex_profile(right_source, expected_source_address) != (0, 0, 0)):
+        raise SystemExit("frame-window family source profile mismatch")
+    left_steps = steps(left_source)
+    right_steps = steps(right_source)
+    if (len(left_steps) != 1 or len(right_steps) != 1
+            or left_steps[0][1] != right_steps[0][1]):
+        raise SystemExit("frame-window family source redex mismatch")
+    if bounded_frame_signature(left_source, frame_limit) != \
+            bounded_frame_signature(right_source, frame_limit):
+        raise SystemExit("frame-window family sources do not match")
+    if full_signature(left_source) != full_signature(right_source):
+        raise SystemExit("frame-window family full source signatures differ")
+    for source in (left_source, right_source):
+        if not all(value == 3 for value in
+                   context_map(source, expected_source_address)):
+            raise SystemExit("frame-window family source map is not constant 3")
+    left_target, _ = left_steps[0]
+    right_target, _ = right_steps[0]
+    if (redex_addresses(left_target) != [expected_target_address]
+            or redex_addresses(right_target) != [expected_target_address]):
+        raise SystemExit("frame-window family target redex address mismatch")
+    if (redex_profile(left_target, expected_target_address) != (0, 2, 0)
+            or redex_profile(right_target, expected_target_address) != (0, 2, 0)):
+        raise SystemExit("frame-window family target profile mismatch")
+    if (not all(value == 3 for value in
+                context_map(left_target, expected_target_address))
+            or not all(value == 3 for value in
+                       context_map(right_target, expected_target_address))):
+        raise SystemExit("frame-window family target maps are not constant 3")
+    if full_signature(left_target) != full_signature(right_target):
+        raise SystemExit("frame-window family targets lack a shared single event")
+    if (bounded_frame_signature(left_target, frame_limit)
+            == bounded_frame_signature(right_target, frame_limit)):
+        raise SystemExit("fixed frame window did not distinguish target contexts")
+    if (set(left_steps) != set(explicit_steps(left_source))
+            or set(right_steps) != set(explicit_steps(right_source))):
+        raise SystemExit("frame-window family failed explicit step audit")
+    frame_window_cases += 1
+    if frame_window_example is None:
+        frame_window_example = (
+            frame_limit, left_source, right_source, left_target, right_target
+        )
+frame_window_verified = frame_window_cases == 12
+print(f"frame_window_depths_tested={frame_window_cases}")
+print(f"frame_window_family_verified={frame_window_verified}")
+if frame_window_example is not None:
+    k, left_source, right_source, left_target, right_target = frame_window_example
+    print(f"frame_window_example_k={k}")
+    print(f"frame_window_source_left={compact(left_source)}")
+    print(f"frame_window_source_right={compact(right_source)}")
+    print(f"frame_window_source_signature="
+          f"{bounded_frame_signature(left_source, k)}")
+    print(f"frame_window_target_left={compact(left_target)}")
+    print(f"frame_window_target_right={compact(right_target)}")
+    print(f"frame_window_target_left_signature="
+          f"{bounded_frame_signature(left_target, k)}")
+    print(f"frame_window_target_right_signature="
+          f"{bounded_frame_signature(right_target, k)}")
+print("frame_window_family_explicitly_verified=True")

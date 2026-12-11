@@ -1758,3 +1758,31 @@ enumeration. The repeated pattern suggests a compositional context
 transformer over a finite root interface may retain the necessary information
 without storing the entire frame list. This is only a next proof candidate;
 no such finite transformer or Lean theorem has yet been established.
+
+### Parametric fixed-frame-window obstruction — N-R037
+
+For each fixed `k ≥ 1`, define the left-associated wrapper
+`C₀[t]=t`, `Cₙ₊₁[t]=Cₙ[t] S`, with
+`Q = (((S S) S) S)`, `V = ((S S) (S S))`, and the one-hole templates
+`Aₖ = h (Cₖ[Q])`, `Bₖ = (h S) (Cₖ[Q])`.
+
+Both sources have exactly one redex, the Q occurrence at `R L^k`, with local
+G profile `(0,0,0)` and identical argument spine data. The nearest k context
+frames are `(L,0)^k` in both. Their whole-term G-state is 3 and their full
+unary context maps are constant 3: the outer left sibling is h (state 1) in
+A and h S (state 3) in B, and either row maps every input to 3. Their head
+descriptors also agree. Thus any event signature retaining this data and
+only a fixed k-frame window identifies Aₖ and Bₖ.
+
+After Q contracts to V, `V S` is the unique new redex at `R L^(k-1)` with
+profile `(0,2,0)`. Its nearest k frames contain `(k-1)` copies of `(L,0)`,
+followed by the outer frame `(R,1)` for A and `(R,3)` for B. Therefore the
+successor k-window signatures differ. This proves that no fixed nearest-frame
+cutoff closes the current event-signature transition rule, for any k; it
+does not rule out a finite compositional context transformer that folds an
+arbitrarily deep context into a finite interface.
+
+The probe checked k=1 through 12 under 128 MiB / five CPU seconds, including
+exact source and target redex addresses, profiles, context maps, and signature
+comparisons. It agrees with the paper induction but is finite corroboration.
+No Lean theorem has been added; see N-R037.
