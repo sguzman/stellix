@@ -2156,3 +2156,42 @@ problems/wolfram-s-combinator/search/examples/b10_spine_profile_hierarchy.py`
 passed for k=0..8 under 128 MiB/five CPU seconds, checking exact source and
 successor event profiles and LO addresses. It corroborates, but does not
 prove, the general induction; no Lean check was made.
+
+### A finite tree automaton separates the N-R055 witness families (N-R057)
+
+The all-depth collision in N-R055 is specific to its recursively nested
+last-two-spine summaries. Let `a,b` be its two distinct normal payloads and
+`W(t)=S t S`. Define the regular tree grammars
+
+```text
+A ::= a | W(A)
+B ::= b | W(B).
+```
+
+Neither base has the outer shape `W(t)` (their left-spine arity is one,
+whereas a W-wrapper has arity two). The languages are disjoint: from any
+equality `W^m(a)=W^n(b)`, strip the common outer wrappers using injectivity of
+W; if the exponents then agree it implies `a=b`, and if they differ one base
+must itself be a W-wrapper. Both are impossible. The grammar is a finite
+bottom-up nondeterministic tree automaton: compile the two finite base trees
+as singleton patterns and add wrapper states for `(S,A)` then `(WA,S)` and
+similarly for B. Its powerset determinization is a finite compositional
+annotation with distinct states on every `W^n(a)` and `W^n(b)`.
+
+The reproducible checker
+`search/examples/b10_wrapped_seed_automaton.py` constructs this 11-state
+nondeterministic automaton and evaluates its determinized transitions on the
+two wrapper orbits. Under 128 MiB and five CPU seconds it verified depths
+0..128; each orbit remained in a distinct singleton deterministic state
+(`{A}` versus `{B}`). Command:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_wrapped_seed_automaton.py
+```
+
+The induction and regular-language argument prove separation for all depths;
+the finite replay only checks the explicit transition implementation. This
+annotation is not shown to close the full LO event/context update or decide
+`Pre*(G)`. It prevents promoting N-R055 to an impossibility result for all
+finite algebras.

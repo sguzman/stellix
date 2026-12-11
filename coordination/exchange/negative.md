@@ -1328,9 +1328,14 @@
   for every finite bottom-up algebra. This explicit regular annotation
   separates the family already at its hidden payload bit, so that family
   alone cannot establish a universal no-finite-summary claim.
-- **Limit/evidence:** Paper argument from regularity of singleton tree
-  languages and closure under iteration of a fixed linear context; no Lean or
-  automaton implementation was run. The annotation is not shown to make the
-  full LO event/context summary transition-closed, decide `Pre*(G)`, or apply
-  to the distinct B10 frontier `f3Seed S`. It is a scope correction to the
-  quantifiers of N-R055, not a refutation of N-R055.
+- **Evidence:** Paper proof plus the reproducible checker
+  `search/examples/b10_wrapped_seed_automaton.py`. Under the existing
+  `ulimit -v 131072; ulimit -t 5` envelope it constructed an 11-state
+  nondeterministic bottom-up automaton, applied subset transitions on depths
+  0..128, and found distinct singleton deterministic states `{A}` and `{B}`
+  throughout. This is bounded corroboration of the all-depth language proof,
+  not Lean verification.
+- **Limit:** The annotation is not shown to make the full LO event/context
+  summary transition-closed, decide `Pre*(G)`, or apply to the distinct B10
+  frontier `f3Seed S`. It is a scope correction to the quantifiers of
+  N-R055, not a refutation of N-R055.

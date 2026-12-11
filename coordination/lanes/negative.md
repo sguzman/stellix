@@ -412,8 +412,21 @@
   only in its specified nested-spine hierarchy; it does not imply failure of
   every finite algebra. Recorded the paper argument and scope correction as
   N-R057. This automaton is not shown transition-closed for the full LO event
-  summary, so the B10 abstraction problem remains open; no code or search was
-  needed.
+  summary, so the B10 abstraction problem remains open. The later bounded
+  checker is recorded below.
+
+## N-R057 reproducible automaton check — 2026-12-11
+
+- Implemented the finite bottom-up NTA for the disjoint regular wrapper
+  languages `{W^n(a)}` and `{W^n(b)}`, compiled singleton base patterns plus
+  wrapper transitions, and determinized by subset states. The focused
+  checker ran under 128 MiB / five CPU seconds and verified depths 0..128;
+  the two orbits remain the distinct singleton states `{A}` and `{B}`.
+- The all-depth result follows from the regular grammars and wrapper
+  injectivity/base-shape argument; the script is only finite corroboration.
+  No Lean verification is claimed. This validates the explicit finite
+  annotation counterpoint but does not close LO event-summary updates or
+  advance the `f3Seed S` predecessor frontier.
 
 ## 2026-12-11 — Review of latest constructive B06 checkpoints
 
