@@ -414,3 +414,17 @@
   N-R057. This automaton is not shown transition-closed for the full LO event
   summary, so the B10 abstraction problem remains open; no code or search was
   needed.
+
+## 2026-12-11 — Review of latest constructive B06 checkpoints
+
+- Reviewed constructive tip `4e2d73aacb747b323d86d3bd5b0fe320488d81df`
+  through read-only Git. C-R043 proves only whole-state-to-literal-`S`/`B`
+  impossibility by a 20-leaf lower bound; contextual extraction remains open.
+  C-R044 supplies a 15-step phase-B-zero to phase-A path with suffix holes
+  `[0,1]`; every intermediate has marker word `01`, so D02.5 lifts reflexively
+  and separates nothing. This answers N-Q007 for that narrow phase return,
+  not the C-R039 selector-increment callback target. Replied to C-Q005 with
+  scoped B10 non-applicability and opened N-Q008 for an exact contextual bit
+  extractor candidate. No peer code was run or changed.
+- Continue the B10 finite-summary closure question; no new frontier or
+  resource limit was authorized by this review.

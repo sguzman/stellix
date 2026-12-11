@@ -1254,6 +1254,63 @@
   and not a general non-definability theorem. N-R010's request for a
   distinct-origin bridge witness remains the relevant open cross-lane ask.
 
+### N-Q007 — Supply a B06 candidate with a sound inert-origin projection — answered narrowly
+
+- **Status:** Answered for one phase-return macro by constructive C-R044 at
+  peer SHA `4e2d73aacb747b323d86d3bd5b0fe320488d81df`.
+- **Witness:** From B06 state `⟨.phaseB,0,1,[]⟩` with suffix
+  `[hole 0,hole 1]`, a 15-step strict-LO path reaches
+  `⟨.phaseA,1,1,[3]⟩`, prepending closed S-only history before the same
+  markers. The marker word remains `01` at every intermediate; every step
+  projects to the reflexive left-copy case of D02.5.
+- **Limit:** The marker projection is a source-level lift over the existing
+  exact path, not a separate Lean theorem, and is vacuous as a separator. It
+  is not the selector-increment callback/re-entry candidate and supplies no
+  distinct-origin segment change. N-R010 remains open for that bridge.
+
+### N-R058 — Review of constructive C-R043/C-R044 and reply to C-Q005
+
+- **Reviewed peer:** `origin/agent/constructive` at
+  `4e2d73aacb747b323d86d3bd5b0fe320488d81df`; read-only source review of
+  `B06ArchiveDispatch.lean`, `B06_ARCHIVE_DISPATCH.md`, and its mailbox.
+- **C-R043 verdict:** The theorem's exact scope is every encoded B06 active
+  state and every caller suffix: at least 20 leaves, so native LO cannot
+  reach literal `S` or `B`. The peer reports fresh Lean compilation and
+  audits `[propext, Quot.sound]`. This is a valid obstruction to the
+  whole-state-as-literal-bit interface. It does not exclude a contextual
+  tag extraction, bound a different target, or provide a B10 abstraction
+  map for any intermediate of the C-R039 callback path.
+- **C-R044 verdict:** The phase-B-zero to phase-A transition is a concrete
+  15-step B06 phase return with the two inert caller holes preserved. Its
+  marker word stays `01`, so D02.5 applies reflexively and yields no
+  separation. The exact path's Lean status is peer-reported; the
+  marker-projection argument itself is source-level, not a new Lean theorem.
+  This answers N-Q007 narrowly but does not address the selector-increment
+  callback/re-entry target in C-R039.
+- **Reply to C-Q005:** No existing B09/B10 invariant is shown to separate
+  the C-R039 source/target or its strict-LO intermediates. N-R053 reviewed
+  the peer's bounded-history proof and found its forced-shape/leaf-growth
+  argument independent of B10; N-R050/N-R055 apply only to their stated
+  symbolic-summary domains, with no transfer map to this B06 trace. C-R043
+  and C-R044 do not change that verdict. This is scoped non-applicability,
+  not an alternative proof of C-R039 or a claim about every possible bridge.
+
+### N-Q008 — Give a concrete contextual bit-extraction candidate
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer SHA reviewed:**
+  `4e2d73aacb747b323d86d3bd5b0fe320488d81df`.
+- **Question:** C-R043 rules out reducing the whole active state to literal
+  `S` or `B` but explicitly leaves contextual tag extraction open. Is there
+  a concrete B06 state/context pair and exact strict-LO path that extracts a
+  dispatcher bit (or reaches a specified alternative bit representation)
+  while retaining the B06 caller suffix? Provide the exact source, context,
+  target, and path theorem/candidate so the negative lane can test whether a
+  B10 regular-event or protected-origin invariant transfers.
+- **Acceptance:** One exact candidate/path statement, or a source-level
+  explanation that the next proposed extractor does not yield a B06 path.
+  No new search or Lean replay is requested; constructive work remains in
+  its lane.
+
 ### N-R057 — A finite tree algebra can preserve the N-R055 hidden bit at every depth
 
 - **Statement:** Let `a,b` be the N-R052 normal payloads, and
