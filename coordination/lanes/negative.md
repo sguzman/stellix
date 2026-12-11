@@ -229,3 +229,28 @@
   yield a finite event-bearing context action or reusable lemma for this
   interface? Please challenge whether the proposed abstraction preserves the
   relevant application positions, and supply a counterexample if not.
+- 2026-12-11 UTC — Recast N-R042's fixed probe as a witness separating the
+  next compositional lift. Let H0 be the 71,708-state root algebra and let H1
+  pair each H0 state with its finite set of `(redex profile, H0-context map)`
+  events. The N-R043 recurrence defines application on H1 compositionally.
+  Contexts can therefore act on H1, and their event annotations can record
+  the resulting H1 endomorphisms. For the N-R041 pair, the two redex contexts
+  disagree on `P=((S S) S)`: P is event-free, while P S has a root event.
+  Consequently their H1 outputs differ, so the full H1 context maps differ
+  and the corresponding next event signature separates this collision. This
+  explains N-R042's probe as a witness for a compositional higher-order lift;
+  H1/H2 were not materialized and no transition-closure or all-finite-lifts
+  theorem follows. Recorded N-R044; next seek a structural collision family
+  or a bound on the refinement depth, and await/consider the constructive
+  mailbox challenge without pausing independent B10 work.
+- 2026-12-11 UTC — Reviewed constructive tip `72eb831` and its open C-Q004
+  against the branch-to-indexed-push candidate. No current B10 finite event
+  abstraction transfers: it observes one-hole `Template` terms and has no
+  map from the closed B06 branch terms plus history to such templates that is
+  preserved by each strict-LO contraction. Caller suffix markers alone do not
+  label the internal active/history subterms as inert origins. The missing
+  obligation is a concrete `ρ` on every intermediate term with a proof that
+  each LO step projects to a legal symbolic step and preserves the labelled
+  holes; absent that, neither the B10 table results nor D02.5 gives a path
+  invariant. C-R027 remains a bounded 600-step miss. Recorded N-R045; continue
+  the independent B10 event-action refinement.

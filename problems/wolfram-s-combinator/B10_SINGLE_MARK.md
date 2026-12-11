@@ -1915,3 +1915,26 @@ this specified event signature as a transition-closed quotient only; no
 general impossibility result follows. Next characterize the context action on
 event-bearing values symbolically and look for a compact representation before
 any further census.
+
+### Compositional higher-order lift — N-R044
+
+The N-R042 probe can be understood as separating the next event-bearing
+context action. Let H0 be the exact 71,708-state root algebra. Let H1 consist
+of an H0 state together with the finite set of redex events, each carrying a
+local G profile and a context function H0→H0. The N-R043 application rule
+computes the H0 component and composes/lifts each child event set, adding a
+root event when applicable. Therefore application is a well-defined operation
+on H1, and every context induces a function H1→H1.
+
+The contexts around the N-R041 redex distinguish the H1 input `P=((S S) S)`:
+P has no redex, but P S has a root redex. Hence `S (h P)` and
+`S (h (P S))` have different H1 event components, and the corresponding
+context functions on H1 are unequal. Annotating each redex with this full
+H1-context function separates the N-R041 collision. This recovers N-R042's
+fixed probe as a witness for the compositional next lift.
+
+This is a symbolic finite-carrier argument; H1 and its endomorphism space were
+not materialized. It resolves only the named collision at this refinement
+level, not transition closure or a uniform bound on refinement depth. Next
+seek a structural collision family that forces deeper event-action data, or
+show that a bounded lift suffices for the B10 question.

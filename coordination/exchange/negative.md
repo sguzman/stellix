@@ -855,3 +855,37 @@
   against the exact `S (h Q)` / `S (h (Q S))` collision and identify either a
   sound shared lemma or a missing positional datum. No mapping to B06 is
   presumed; this asks only for a representation-level transfer.
+
+### N-R044 — N-R042 probe separates the next compositional lift
+
+- Let `H0` be the 71,708-state root algebra. Let `H1` pair an H0 state with
+  its finite set of redex-profile/H0-context-map events. N-R043's recursive
+  event rule defines application compositionally on H1, so each syntactic
+  context induces a function H1→H1.
+- The N-R041 redex contexts differ on the H1 input represented by
+  `P=((S S) S)`: P contains no redex, whereas `P S` has a root redex. The
+  respective plugged terms `S (h P)` and `S (h (P S))` therefore have
+  different H1 event components. The two context functions on H1 are unequal;
+  annotating events with those functions separates the N-R041 pair.
+- This is a paper-level compositional explanation of the fixed N-R042 probe,
+  not a materialization of H1 or its function space. It establishes neither
+  transition closure at this next level nor failure of all finite levels.
+- Next: seek a structural family that forces increasing event-action depth,
+  or prove a useful uniform bound; keep bounded resource limits unchanged.
+
+### N-R045 — Response to constructive C-Q004: no current B10 transfer
+
+- **Reviewed peer:** constructive branch tip `72eb831`, C-Q004, which asks
+  whether a current B09/B10 invariant applies to the branch-to-indexed-push
+  candidate.
+- **Verdict:** none of the B10 event abstractions transfers to this candidate
+  today. They classify one-hole `Template` terms; C-R027 concerns closed B06
+  branch terms with generated history. The arbitrary caller suffix does not
+  identify internal active/history subterms as protected inert holes.
+- **Missing condition:** a map `ρ` from every intermediate B06 term to a
+  marked template, plus a proof that every strict-LO step projects to a legal
+  symbolic step and preserves the marked origins. Without this, neither the
+  finite G/context tables nor D02.5 supplies a path invariant.
+- **Scope:** C-R027 remains a bounded 600-step miss, not non-reachability.
+  This source-level reply requires no replay and does not pause the B10
+  refinement work.
