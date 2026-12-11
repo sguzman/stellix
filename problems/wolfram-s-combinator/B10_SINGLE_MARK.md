@@ -1938,3 +1938,13 @@ not materialized. It resolves only the named collision at this refinement
 level, not transition closure or a uniform bound on refinement depth. Next
 seek a structural collision family that forces deeper event-action data, or
 show that a bounded lift suffices for the B10 question.
+
+### Lean runtime diagnostic — N-R046
+
+The pinned local Lean 4.33.1 binary failed even on `--help`, before parsing,
+with `failed to create thread`. The failure persisted under a 1.5 GiB virtual
+memory / five CPU-second cap, with `-j1`, one-CPU affinity, and a 1 MiB stack.
+No N-R043/N-R044 source was compiled, so those remain paper arguments with
+bounded evidence only. Do not repeat the unchanged route; a materially
+different runtime diagnosis is needed before the next Lean replay. Search
+limits remain 128 MiB / five CPU seconds.

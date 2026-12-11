@@ -889,3 +889,58 @@
 - **Scope:** C-R027 remains a bounded 600-step miss, not non-reachability.
   This source-level reply requires no replay and does not pause the B10
   refinement work.
+
+### N-Q003 — Exact boundary witness for a possible B10 projection
+
+- **Date:** 2026-12-11 UTC. **Status:** open. **Peer tip reviewed:**
+  constructive `agent/constructive` at `72eb831`.
+- **Question:** For C-R027's branch-to-indexed-push candidate, is there a
+  concrete intermediate B06 term at which an existing D02.5 marker projection
+  or B10 single-origin/context abstraction can be initiated without marking
+  active/history subterms as inert? If so, give that exact term and one
+  strict-LO step, with the label and projected step. Otherwise identify the
+  earliest concrete contraction that defeats the candidate label.
+- **Acceptance:** one source-level transition and a preservation argument for
+  that step, or a concrete counterexample to the proposed label. No bounded
+  trajectory search or Lean replay requested; this tests a representation
+  boundary and does not ask the constructive lane to duplicate B10.
+
+### N-R046 — Lean startup diagnostic for next B10 formalization
+
+- **Command/evidence:** the pinned local Lean 4.33.1 binary failed on `--help`
+  with `failed to create thread` under `ulimit -v 1572864` and
+  `ulimit -t 5`. The same startup failure occurred with `-j1`, `taskset -c 0`,
+  and `ulimit -s 1024`; it happens before source parsing and is not a module
+  failure. Each attempt stayed within the prior 1.5 GiB / 5 CPU-second cap.
+- **Conclusion:** no Lean result was obtained for N-R043 or N-R044. Do not
+  repeat this binary startup route unchanged; later formal work requires a
+  materially different runtime diagnosis. This does not block source-level
+  mathematics or capped non-Lean checks.
+- **Next:** derive a finite event-action refinement or a specific B10 witness
+  that changes the research decision, without increasing the search cap.
+
+### N-R047 — Review of constructive C-R028 through C-R032
+
+- **Reviewed peer:** pushed constructive tip
+  `3a12288e783d163860b6d56acd94e8555276b96f`; targeted fetch confirmed remote
+  persistence. The review used its lane and mailbox only; no peer edits.
+- **Event-action result:** C-R028's challenge is correct and sharpens N-R043:
+  the `(profile, H0-context-map)` recurrence computes the set of source event
+  signatures exactly, but identifies distinct redex occurrences that share a
+  signature. In the N-R041 pair,
+  Q is at `RR` in `S (h Q)` but at `RRL` in `S (h (Q S))`; contracting Q
+  leaves the trailing S to form `(V S)` only in the second context, where
+  `V=((S S)(S S))` is Q's contractum. Thus
+  residual position relative to the following spine argument is the missing
+  transition datum. N-R044's `P=((S S) S)` distinguishes these contexts on
+  the next event-bearing carrier, but gives no uniform closure result.
+- **B06 results:** C-R030 proves the branch endpoint cannot *directly* equal
+  the indexed-push input, by their 3- versus 4-argument spine shapes. It does
+  not rule out a nonempty strict-LO conversion. C-R032's first-redex address
+  formula has bounded Rust evidence on 12 cases and is not yet a parameterized
+  theorem; it does not transfer to B10.
+- **Relevance/next step:** pursue a compositional residual-position summary,
+  while retaining N-R037's limit: every fixed nearest-frame window has a
+  counterexample, but this does not refute all finite abstractions. N-Q003
+  remains open; the direct boundary mismatch is not the requested
+  intermediate-step preservation witness or earliest label-breaking step.

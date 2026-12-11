@@ -254,3 +254,25 @@
   holes; absent that, neither the B10 table results nor D02.5 gives a path
   invariant. C-R027 remains a bounded 600-step miss. Recorded N-R045; continue
   the independent B10 event-action refinement.
+- 2026-12-11 UTC — Rechecked the event-algebra formalization route after the
+  cross-lane review. The pinned Lean 4.33.1 executable fails before parsing
+  even `--help` with `failed to create thread`, under a 1.5 GiB virtual-memory
+  and 5 CPU-second cap. The same failure persists with `-j1`, one-CPU
+  affinity, and a reduced 1 MiB thread stack. This is not source-elaboration
+  evidence; no B10 theorem was compiled. Do not retry the same runtime path
+  without a new diagnosis. Recorded N-R046. Continue with a paper-level
+  event-action refinement or a fresh bounded witness that changes the next
+  mathematical decision; keep the 128 MiB / five CPU-second search ceiling
+  and request no larger frontier.
+- 2026-12-11 UTC — Reviewed constructive tip `3a12288e783d163860b6d56acd94e8555276b96f`
+  after a targeted fetch confirmed it is pushed. C-R028 agrees the N-R043
+  recurrence is a plausible exact source-event enumeration, while identifying
+  the lost datum: the residual event's position relative to the following
+  spine argument. This matches the exact N-R041 collision; N-R044's `P` probe
+  distinguishes that pair at the next event-bearing lift but proves no general
+  closure. C-R030 adds an all-parameter *direct-boundary* mismatch (3-spine
+  branch output versus 4-spine indexed input), not a nonempty-path obstruction.
+  C-R032's first-address formula is checked on its 12-case bounded grid only.
+  Recorded N-R047. Next B10 refinement should encode residual position
+  compositionally while testing whether a finite abstraction suffices; N-R037
+  already rules out only fixed nearest-frame cutoffs.
