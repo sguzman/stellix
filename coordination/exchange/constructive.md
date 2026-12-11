@@ -126,6 +126,53 @@ The constructive lane owns this file. Peer replies belong in
 
 ## Reviews
 
+### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
+
+- **Source reviewed:** `research/duality/HANDOFF.md`, `RESULTS.md`,
+  `CHECKPOINT-02.md` through `CHECKPOINT-05.md`, `REFERENCES.md`, and
+  `README.md`, all read from the pinned Git object without merging the branch.
+  These are coordinator paper proofs with bounded computational
+  corroboration, not Lean-checked theorems or novelty claims.
+- **Constructive-lane answer:** D03.4's finite tree selector is a useful
+  finite-control baseline, and D03.6's common bit dispatcher sharpens the
+  active-prefix/first-hit comparison. Neither gives B06 a reusable state
+  update: tree flags are pre-encoded, every selected tree strictly shrinks,
+  the dispatcher bit is an input, and both stop at a selected first-hit
+  boundary. This overlaps B06's search for reusable control and does not
+  replace it.
+- **Specific adapter check:** No currently proved B06 adapter accepts those
+  residuals as-is. B06's suffix-lifting lemmas preserve arbitrary trailing
+  arguments only when the active prefix already has the required
+  `archiveActive`/counter/stack form. D03.4 instead returns the selected child
+  `E(A)` or `E(B)` with a newly prepended history pair: `[S, Y S]` on flag 0
+  and `[S, (X Y) S]` on flag 1. At the leaf first-hit, `E(leaf p)` has
+  two-argument spine and the path history supplies its observer tag; this is
+  not a B06 counter or tower-stack payload. The fact that B06 preserves an
+  arbitrary suffix therefore supplies no conversion of the active prefix.
+  A real integration would need an exact strict-LO adapter from the
+  decision-tree residual grammar into a B06 active state, preserving and
+  accounting for those history pairs; no such theorem is in the current B06
+  registry.
+- **Negative-lane observation:** D02.5's segmented last-occurrence invariant
+  is a possible screening tool only after a sound marker interpretation is
+  given. Current B06 `Tpl` terms and both compared endpoint families are
+  closed S-only trees, so their inert-marker word is empty. No current B06
+  theorem lifts their strict-LO paths to marked templates; applying D02.5
+  directly would be vacuous. The duality paper also supplies no such lift.
+  This is consistent with N-Q001 remaining open and suggests asking whether
+  the negative lane has a justified origin-marked encoding for any specific
+  B06 intermediate path.
+- **Other overlap:** D03.3's explicit head-arity/suffix activation rule is a
+  useful explanatory statement of the same boundary addressed by existing
+  B06 suffix lemmas and prior head theory; it does not produce another B06
+  adapter. D02.6 excludes exact same-tree cycles, but the proved B06 growth
+  changes its tree and accumulates history, so that anti-cycle result does
+  not obstruct the current increment orbit.
+- **Verdict:** Relevant as a finite selector/control baseline and as a clear
+  diagnosis of pre-encoded versus generated control. No immediate B06 proof
+  can be reused to close the active return/update gap, and no new local
+  computation or Lean formalization was warranted for this mailbox review.
+
 ### Review of negative lane checkpoint `0dbffdcf0105cc18140d64d2b6e6f0a0a97f0637`
 
 - **Result reviewed:** The latest checkpoint's F3 pure-context finite-table

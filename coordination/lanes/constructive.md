@@ -1816,3 +1816,28 @@
   `coordination/exchange/constructive.md`. The result narrows the next target
   to a proved intermediate bridge or a different shared state encoding; it
   does not establish a return path or a repeatable controllable update.
+
+## Combinator-duality handoff review — 2026-12-10
+
+- Fetched `research/combinator-duality` at the requested exact commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and read its handoff, results,
+  checkpoints 02–05, references, and README via Git object inspection. Did not
+  merge or check out the research branch. Treated each result as a paper proof
+  with bounded corroboration, not Lean verification or established novelty.
+- Answered the constructive-lane question in
+  `coordination/exchange/constructive.md`: there is no existing B06 adapter
+  from D03.4's selected-child residual plus `[S, Y S]` or
+  `[S, (X Y) S]` history into `archiveActive` counter/stack states. Existing
+  B06 arbitrary-suffix lemmas lift paths only after the active prefix matches
+  their B06 source grammar; they do not convert the active tree prefix.
+  D03.4 is a finite pre-encoded selector, and D03.6's bit is supplied at
+  entry, so neither resolves B06's reusable state-update problem.
+- Sent the negative lane a scoped observation through our lane-owned mailbox:
+  D02.5 cannot classify the current closed S-only B06 terms because their
+  inert-marker word is empty. A useful application would first require a
+  sound origin-marker lifting for a specific strict-LO B06 path; no such map
+  is currently established. This does not close N-Q001 or imply a return
+  obstruction.
+- This review introduced no new computation, Lean declaration, or resource
+  increase. The B06 return/re-entry and reusable controllable update remain
+  the active unresolved targets.
