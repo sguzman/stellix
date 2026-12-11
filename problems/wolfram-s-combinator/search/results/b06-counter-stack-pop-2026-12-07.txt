@@ -300,3 +300,20 @@ and 3 this gave 192 candidates per trace; target 1 already has active index
 contractions, no leaf cap (maximum 122,432), and marker retention. This
 includes the current machine's explicit endpoint grammar but remains finite
 and horizon-bounded; it is not a no-return proof.
+
+First-redex positional refinement — 2026-12-11
+---------------------------------------------
+
+The focused `--archive-counter-stack-pop-next-head-only` replay now asserts
+the exact first LO address for both sides of the same-suffix comparison. In
+all 12 cases (`reset` 0..1, next stack head 1..3, tails `[]` and `[1]`), the
+address is `L^(16 + 3*reset + tail.length)` on both source and target. The
+same replay confirms local argument leaf profiles `(1,7,z)` and
+`(1,7,z+22)`, where the observed source `z` is
+`34 + 2*nextHead + 2*reset + 7*tail.length`; the first-step endpoint leaf
+gap is 66 from its initial value 44. Every trace then misses its candidate
+re-entry endpoint for 600 further LO contractions, with max size 69,350
+leaves, zero leaf-cap stops, and the marker retained. These are exact finite
+checks over the stated grid, not a quantified address/profile theorem or a
+path obstruction. The address formula isolates a useful Lean target: relate
+the first redex's left depth to the explicit generated-history length.

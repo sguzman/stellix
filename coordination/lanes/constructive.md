@@ -2263,3 +2263,13 @@
   step-preserved origin map; D02.6 permits history-growing updates. N-R039
   independently confirms no current B10 transfer for C-R024's indexed push.
   Recorded that scoped reply as C-R031; no new search/replay was justified.
+- Refined C-R020's existing bounded probe with an exact first-address
+  assertion on both same-suffix endpoints. The pinned offline release replay
+  passed all 12 cases: address `L^(16 + 3*reset + tail.length)`, source/target
+  third-redex-argument leaf counts differing by 22, and first-step leaf gap
+  66. The 600-step/250,000-leaf bounds were unchanged; all candidate scans
+  still missed, max size 69,350 leaves, no caps, marker retained. Recorded
+  C-R032 and the exact replay in the pop dossier. Next prove a generic spine
+  boundary lemma linking this address to history-list length, then try to
+  instantiate it on the arbitrary reset/tail grammar; no arbitrary-parameter
+  theorem follows from the 12-case sample.

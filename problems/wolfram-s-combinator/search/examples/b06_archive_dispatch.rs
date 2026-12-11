@@ -6420,10 +6420,21 @@ fn archive_counter_stack_pop_next_head_probe() {
                 let source_redex_profile = redex_profile(&state, &source_first);
                 let target_redex_profile = redex_profile(&target, &target_first);
                 let same_first_address = source_next_address == target_next_address;
+                let expected_first_address = "L".repeat(16 + 3 * reset + tail.len());
                 let post1_leaf_gap = source_next_leaves
                     .zip(target_next_leaves)
                     .map(|(source, target)| target - source);
                 assert!(same_first_address, "first LO redex address agrees");
+                assert_eq!(
+                    source_next_address.as_deref(),
+                    Some(expected_first_address.as_str()),
+                    "first LO address depends only on reset depth and tail length",
+                );
+                assert_eq!(
+                    target_next_address.as_deref(),
+                    Some(expected_first_address.as_str()),
+                    "target first LO address matches the source spine position",
+                );
                 assert_eq!(post1_leaf_gap, Some(66), "first-step gap update");
                 assert_eq!(
                     source_redex_profile.map(|(x, y, _)| (x, y)),
