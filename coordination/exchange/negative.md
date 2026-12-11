@@ -1351,6 +1351,13 @@
 - **B06 re-entry relevance:** The same placement of inert suffix holes cannot distinguish the C-R039 increment source from a callback-prefixed target when the caller suffix is unchanged: the callback is a closed S term, not an inert label, and the marker word remains the suffix word. Relabeling an active/history subtree as a hole would require a trace-preserving opaque-hole map, which is not supplied. If target suffix markers are changed, D02.5 can screen that particular proposed endpoint, but C-R039 already excludes its stated bounded-history family by forced strict-LO shape and leaf growth. No broader B06 path claim follows.
 - **Evidence/limits:** Source-level review only; no duality JavaScript or peer Lean proof was independently replayed. This refines the earlier D02.5 review without asserting novelty or a new theorem.
 
+### N-R061 — A second suffix slot does not expose an accepted descendant within radius 10
+
+- **Source:** `search/examples/b10_f3_context_extension.py`, exact template `((f3Seed S) S)` with the single `f3Seed` hole retained.
+- **Statement/evidence:** Direct evaluation in the checked-in F3 and G tables gives source states `(3,3)`. Exact breadth-first enumeration of unrestricted contextual S contractions completed every term at distances 0 through 10: layer sizes `1,1,1,2,3,6,13,30,71,169,395`, 692 distinct terms total, and no G-accepted term. For all complete layers, no term had outer form `(t S)` with `t` S-headed of spine arity two, the exact root-redex boundary at which this appended `S` becomes the third argument.
+- **Replay/status:** `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py`; exact result: term cap 800 interrupted generation of distance 11, leaf cap 256 not reached; 15,036 KiB maximum RSS and 0.07 seconds on the recorded replay. The implementation reconstructs the pinned tables and seed syntax and enumerates each exact contextual redex.
+- **Limit/next:** This is bounded table evidence, not Lean verification or an unbounded exclusion from `Pre*(G)`. The older `f3Seed S` frontier is not replaced; this is a distinct two-suffix context. Next useful work is a symbolic invariant for these state-3 contexts, since enlarging the same bounded frontier would not settle the predecessor question.
+
 ### N-R057 — A finite tree algebra can preserve the N-R055 hidden bit at every depth
 
 - **Statement:** Let `a,b` be the N-R052 normal payloads, and

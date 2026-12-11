@@ -476,3 +476,23 @@
 - This was source-level review only; no peer proof replay, Lean run, or new
   computation. Recorded the scoped mailbox result as N-R060 and continue the
   existing B10 abstraction-closure work under unchanged compute limits.
+
+## 2026-12-11 — Two-suffix F3 context frontier
+
+- Continued the unresolved state-3 context branch with the distinct template
+  `((f3Seed S) S)`, retaining `f3Seed`'s single inert hole. Its exact F3/G
+  table state is `(3,3)`. The new bounded checker enumerates all unrestricted
+  contextual rewrites, rather than only strict LO.
+- Under 128 MiB virtual memory, five CPU seconds, 800 unique terms, and 256
+  leaves, the complete radius-10 ball contains 692 terms in layers
+  `1,1,1,2,3,6,13,30,71,169,395`; none is G-accepted. No term in those full
+  layers has outer form `(t S)` with `t` S-headed of spine arity two, the
+  exact redex boundary that activates the appended slot. Generation of
+  distance 11 was interrupted at the term cap. The recorded replay measured
+  15,036 KiB maximum RSS and 0.07 seconds elapsed.
+- Exact reproducible implementation:
+  `problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py`.
+  This is finite table evidence, not a Lean theorem or an unbounded
+  `Pre*(G)` result. It does not replace the older `f3Seed S` campaign.
+  Recorded in the mailbox as N-R061; continue seeking a symbolic invariant,
+  without enlarging the frontier or changing resource limits.

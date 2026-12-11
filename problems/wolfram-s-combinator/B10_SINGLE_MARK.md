@@ -2226,3 +2226,33 @@ and two distinct holes; all states were empty. Command remains the N-R057
 checker command above under 128 MiB / five CPU seconds. The universal arity
 conclusion is from the automaton's finite transition grammar, not this finite
 sample.
+
+### Two-suffix state-3 context frontier (N-R061)
+
+As a narrow continuation of the unresolved pure-context state-3 branch, the
+new checker `search/examples/b10_f3_context_extension.py` studies the exact
+one-hole template `((f3Seed S) S)`. It reconstructs `f3Seed` and the F3/G
+tables from `Foundation.lean`, retains the inert hole, and verifies that the
+source has F3 and G states `(3,3)`.
+
+The checker enumerates every unrestricted contextual S contraction by
+recursively testing each tree node for an exact three-argument S redex. Its
+complete distance layers 0 through 10 have sizes
+`1,1,1,2,3,6,13,30,71,169,395` (692 distinct terms); no term is G-accepted.
+It also checks that no term in those layers has outer form `(t S)` with `t`
+S-headed of spine arity two, the exact root-redex boundary at which the
+second appended slot would be activated.
+
+Replay under the same limits:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py
+```
+
+The term cap is 800 and the leaf cap is 256. Generation of distance 11
+reached the term cap; no conclusion is made beyond radius 10. The recorded
+run used 15,036 KiB maximum RSS and 0.07 seconds. This is exact bounded table
+evidence, not a Lean proof or an unbounded exclusion from `Pre*(G)`. The
+older `f3Seed S` frontier remains separate and unresolved.
