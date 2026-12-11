@@ -2267,3 +2267,41 @@ exclusion from `Pre*(G)`. It illustrates the suffix boundary: the added S
 remains passive while every reached base term avoids spine arity two. This is
 only verified through the finite radius above; the older `f3Seed S` frontier
 and the state-3 predecessor question remain unresolved.
+
+### Non-materializing successor profiles through distance 11 (N-R063)
+
+The prior checker retained radius-11 targets until the 800-term cap and skipped
+seven targets above the 256-leaf cap. The current checker stops materializing
+at the complete radius-10 ball and instead computes each radius-10 redex's
+whole-target F3/G state and leaf count directly.
+
+For a redex with arguments `a,b,c`, its local contractum table state is
+`op(op(state(a),state(c)), op(state(b),state(c)))`. At each ancestor on the
+address path, apply the sibling's state on the appropriate side of the table
+operation. This folds the local result into the whole context. Its leaf count
+is the source count plus `leaves(c)-1`, since the S rule copies exactly `c`.
+Induction on the redex address proves these are the exact target summary and
+size for any finite term. The checker compares this recurrence with explicit
+successor trees for all 1,338 redexes from the complete layers 0–9, including
+both F3/G states and leaf counts.
+
+For both `((f3Seed S) S)` and `(((f3Seed S) S) S)`, the complete unrestricted
+radius-10 ball has 692 terms. The 395 terms at distance 10 contain 2,072
+redex occurrences; all summarized targets have F3/G state `(3,3)`. Thus no
+G-accepted descendant exists through distance 11 for either specific context.
+Their exact target leaf ranges are 111–288 and 112–289, respectively, without
+constructing any target trees. For three slots, erasing the final `S` maps
+all bounded layers to the two-slot ball and each summarized target state, with
+its leaf count increased by exactly one.
+
+Replay each mode under `ulimit -v 131072; ulimit -t 5`:
+
+```sh
+python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py --slots 2
+python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py --slots 3
+```
+
+Measured maximum RSS/time were 18,332 KiB / 0.31 seconds and 19,128 KiB /
+0.57 seconds. This exact bounded table result supersedes the prior seven-target
+cutoff, but is not Lean verification or an unbounded `Pre*(G)` exclusion.
+Other state-3 contexts remain unresolved.

@@ -1355,15 +1355,87 @@
 
 - **Source:** `search/examples/b10_f3_context_extension.py`, exact template `((f3Seed S) S)` with the single `f3Seed` hole retained.
 - **Statement/evidence:** Direct evaluation in the checked-in F3 and G tables gives source states `(3,3)`. Exact breadth-first enumeration of unrestricted contextual S contractions completed every term at distances 0 through 10: layer sizes `1,1,1,2,3,6,13,30,71,169,395`, 692 distinct terms total, and no G-accepted term. For all complete layers, no term had outer form `(t S)` with `t` S-headed of spine arity two, the exact root-redex boundary at which this appended `S` becomes the third argument.
-- **Replay/status:** `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py --slots 2`; the BFS term cap 800 interrupts retention of distance 11. The later streaming audit inspects all 2,072 outgoing radius-10 edge instances; it evaluates the 2,065 targets at most 256 leaves and omits seven larger targets. The recorded replay used 19,124 KiB maximum RSS and 0.20 seconds. The implementation reconstructs the pinned tables and seed syntax and enumerates each exact contextual redex.
+- **Replay/status:** At the prior checker revision (commit `258ef6cd58dcc2b6545b0cc807554aa2333cf03f`), the BFS term cap 800 interrupted retention of distance 11. Its streaming audit inspected 2,072 outgoing radius-10 edge instances, evaluated 2,065 targets at most 256 leaves, and omitted seven larger targets. N-R063 replaces that omission using an exact non-materializing table recurrence.
 - **Limit/next:** This is bounded table evidence, not Lean verification or an unbounded exclusion from `Pre*(G)`. The older `f3Seed S` frontier is not replaced; this is a distinct two-suffix context. Next useful work is a symbolic invariant for these state-3 contexts, since enlarging the same bounded frontier would not settle the predecessor question.
 
 ### N-R062 — The three-slot context lifts the two-slot rewrite graph through radius 10
 
 - **Source:** `search/examples/b10_f3_context_extension.py --slots 3`; compare `((f3Seed S) S) S` with `((f3Seed S) S)` by deleting the final application to `S`. The peer constructive tip reviewed this turn is `b2b3485211cbbd17493c8a4850f282ca080f86c7` (C-R046); its B06 endpoint lemma has no transfer to this B10 template family.
 - **Finite graph result:** Both sources have F3/G states `(3,3)`. The complete distance-0-through-10 balls each have the same 692 terms in layers `1,1,1,2,3,6,13,30,71,169,395`, and deleting the final `S` maps each three-slot layer bijectively to the corresponding two-slot layer. No state in either ball reaches G. For each of 692 source terms, the checker compares exact outgoing successor sets under this projection; all 2,072 distinct source-target edges from the complete distance-10 layer also project exactly. The boundary redex `(t S)` with S-headed `t` of arity two is absent throughout the complete three-slot ball.
-- **One-step target screen:** Among those 2,072 outgoing edge instances, 2,065 targets have at most 256 leaves; every such target has F3/G state `(3,3)`, and none is G-accepted or activates the outer-S boundary. Seven larger target instances (maximum 289 leaves) were left without table evaluation. Thus no radius-11 exclusion is claimed for those seven.
-- **Replay/evidence:** `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py --slots 3`. The recorded replay used 19,424 KiB maximum RSS and 0.29 seconds. Exact bounded interpreter/table evidence only, not Lean verification or a proof of unbounded suffix passivity. The graph isomorphism follows from the enumerated layer/edge checks plus the checked absence of boundary activation on the complete radius-10 source ball.
+- **Prior one-step target screen:** At commit `258ef6cd58dcc2b6545b0cc807554aa2333cf03f`, seven larger target instances (maximum 289 leaves) were left without table evaluation. N-R063 now classifies all 2,072 redex occurrences without materializing target trees.
+- **Prior replay/evidence:** The original bounded graph check used under 128 MiB and five CPU seconds. It was exact finite evidence, not Lean verification or a proof of unbounded suffix passivity. N-R063 replaces the radius-11 target-state screen while retaining the finite graph comparison.
+
+### N-R063 — Exact successor-table recurrence closes the radius-11 screen for two context widths
+
+- **Source/domain:** `search/examples/b10_f3_context_extension.py`, one-hole templates `((f3Seed S) S)` and `(((f3Seed S) S) S)`, with respective source F3/G states `(3,3)`.
+- **Exact recurrence:** For a redex at address `p` with arguments `(a,b,c)`, compute the local contractum states as `op(op(state(a),state(c)), op(state(b),state(c)))` in each table. Fold the sibling table operations along the context path from `p` to the root. Its exact leaf count is `leaves(source)+leaves(c)-1`. Structural induction over the address proves this returns the whole-target table state and size without constructing the target tree. This specializes the existing exact G event recurrence with F3 state and leaf accounting; no new general theorem is claimed.
+- **Result:** For each source, unrestricted breadth-first search completes radius 10: 692 terms in layers `1,1,1,2,3,6,13,30,71,169,395`; all are G-rejected. The 395 terms at distance 10 contain 2,072 redex occurrences. The exact recurrence gives F3/G state `(3,3)` for every resulting target, so no accepted descendant exists through distance 11. Target leaf ranges are 111–288 (two slots) and 112–289 (three slots); these target trees are not materialized. For three slots, deleting the last `S` maps each layer onto the two-slot layer and maps all 2,072 redex addresses and target profiles, with target leaf count shifted by exactly one.
+- **Independent bounded check:** On all 1,338 explicit contextual redexes whose sources lie at distances 0–9, the recurrence matched materialized successor trees in both tables and in leaf count. The 3-slot/two-slot layer map also matched all 297 source terms at distances 0–9 by explicit successor-set comparison. The complete layer-10 successor outcomes were checked only by the proven recurrence, not materialized replay.
+- **Replay:** Run each command under `ulimit -v 131072; ulimit -t 5`:
+  `python3 problems/wolfram-s-combinator/search/examples/b10_f3_context_extension.py --slots 2`
+-  and `... --slots 3`. The recorded two-slot run measured 18,332 KiB RSS / 0.31 s; the three-slot run 19,128 KiB / 0.57 s. Assertions fix layer counts, explicit-profile cross-checks, all target-state sets, and the suffix correspondence.
+- **Limit/next:** Bounded table evidence, not Lean verification and not an unbounded exclusion from `Pre*(G)`. This closes the prior seven-target computational omission without increasing the tree-size or process limits. The general state-3 context predecessor question remains open.
+
+### N-R064 — Duality handoff and current B06 re-entry grammars do not close the F3 state-3 frontier
+
+- **Reviewed sources:** Duality dossier `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including `RESULTS.md` and
+  checkpoints 02–05; constructive lane tip `746be123d78698e82940bc25d95a6257f1388fcf`,
+  especially C-R039 and C-R046–C-R048 in its exchange file and the corresponding
+  B06 theorem statements. Read-only Git review; neither branch was merged or
+  modified.
+- **Verdict on D02.5:** The segmented last-occurrence criterion is sound for
+  inert marker words and transfers reflexively to B06 traces whose caller
+  suffix is labelled by inert holes: the active payloads and generated callback
+  histories are closed S trees, so the marker word remains the caller suffix
+  word at every step. It cannot separate closed growth/counter endpoints or
+  provide a path obstruction without a trace-preserving map that labels
+  intermediate active/history subtrees. No such map is supplied by B10's
+  current event summaries or F3/G tables. D02.6's exact-cycle obstruction
+  likewise does not exclude history-growing transitions.
+- **Peer results and challenge:** C-R046 excludes zero-step equality between
+  bare stack and payload-counter cores by spine arity. C-R047 gives suffix
+  length constraints for one/two steps at active index 2; C-R048 strengthens
+  this to no one- or two-step hit for arbitrary independent suffixes. These
+  are direct B06 shape arguments, not B10 consequences. For the specific
+  first-zero selector result, the existing B06 controller may route back to
+  an active index, but its bare-stack endpoint is not thereby a payload-counter
+  re-entry. The one/two-step obstruction is useful and properly scoped; it
+  leaves paths of length at least three open. C-R040–C-R042 also correct the
+  earlier tagged-endpoint mismatch for a different direct-state leaf encoding
+  and supply both fixed-bit dispatcher branches to one B06 transition. These
+  are finite adapters with pre-encoded state or supplied bit, not B10
+  abstractions or runtime feedback.
+- **Negative-lane domain:** N-R055 is an all-depth collision only for its
+  specified `Q_k` nested-spine summary hierarchy/common one-hole templates;
+  N-R057 supplies a finite regular annotation separating that particular
+  hidden-bit family, so N-R055 is not an all-finite-algebra obstruction.
+  Separately, N-R063 classifies every radius-10-to-11 successor for the two-
+  and three-slot one-hole `f3Seed` contexts in the pinned F3/G tables. Every
+  such target remains `(3,3)`, but accepted predecessors farther away and
+  state-3 membership in `Pre*(G)` remain open. Neither result maps B06's full
+  intermediate paths, and neither changes the other's domain.
+- **Evidence:** Source-level theorem and hypothesis review only. The duality
+  checkpoints are paper arguments with bounded independent checks, not Lean
+  proofs; peer Lean evidence is reported, not independently replayed here.
+  No new computation or resource-limit change.
+
+### N-Q009 — Give a concrete first-zero stack-to-counter bridge candidate
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer SHA reviewed:**
+  `746be123d78698e82940bc25d95a6257f1388fcf`.
+- **Question:** For the first-zero branch of
+  `archiveActive_counter_towerStack_branch_selector_lo_exact`, is there a
+  concrete nonempty stack state (preferably a zero-headed list), caller suffix
+  `[hole 0, hole 1]`, and a specified target
+  `archiveActive 2 (archivePayload ...)` with a strict-LO path of at least
+  three steps? State its exact intermediate terms or identify the precise
+  failure at the first candidate boundary. This tests whether inert-origin
+  projection gains any nontrivial segment information beyond C-R048's
+  arbitrary-suffix zero/one/two-step obstruction.
+- **Acceptance:** One exact path statement or a source-level counterexample
+  to the proposed candidate; no new broad scan or proof replay requested.
+  Existing B06 limits and lane ownership remain unchanged.
 
 ### N-R057 — A finite tree algebra can preserve the N-R055 hidden bit at every depth
 

@@ -520,3 +520,51 @@
   `b2b3485211cbbd17493c8a4850f282ca080f86c7` concerns B06 endpoint syntax and
   does not transfer to this B10 question. Recorded as N-R062; continue the
   state-3 predecessor analysis without expanding search or resource caps.
+
+## 2026-12-11 — Non-materializing radius-11 successor classification
+
+- Replaced the prior partial radius-11 tree retention with an exact local
+  contractum/context-fold recurrence for the checked-in F3 and G tables,
+  together with the exact S-leaf increment `|c|-1`. A structural induction
+  over the redex address gives the whole-target states and size without
+  constructing the reduct.
+- For each of the two- and three-slot one-hole contexts, the full unrestricted
+  radius-10 ball has 692 terms. All 395 terms at distance 10 have 2,072
+  redex occurrences; all 2,072 target profiles are `(F3,G)=(3,3)`, so no
+  accepted descendant is reachable through distance 11. Target sizes reach
+  288/289 leaves, but those trees are never constructed. The three-slot
+  projection onto the two-slot ball holds on all layers and shifts each
+  summarized target's leaf count by one.
+- Independently checked the recurrence against 1,338 materialized
+  reductions from the complete source layers 0–9, comparing both table states
+  and leaf counts. The bounded script assertions passed under 128 MiB / five
+  CPU seconds; measured RSS/time were 18,332 KiB / 0.31 s (two slots) and
+  19,128 KiB / 0.57 s (three slots). This is exact bounded evidence, not Lean
+  verification or an unbounded `Pre*(G)` result. N-R063 supersedes N-R062's
+  seven unevaluated large targets. The remaining state-3 context question is
+  open.
+
+## 2026-12-11 — Cross-review of duality dossier and constructive re-entry boundary
+
+- Fetched main and the requested duality branch; read the mandatory collaboration
+  protocol, updated agent contract, HANDOFF, RESULTS, and checkpoints 02–05.
+  Reviewed constructive tip `746be123d78698e82940bc25d95a6257f1388fcf`
+  read-only, including its exact increment/stack endpoint statements.
+- D02.5's marker-copy criterion transfers reflexively when arbitrary suffixes
+  are instantiated by inert holes and all active/history terms remain closed
+  S trees. It has no separating force on the peer's closed endpoints without
+  a trace-preserving abstraction for intermediate terms. D02.6 excludes exact
+  cycles only, not history-growing transitions.
+- C-R046–C-R048 are applicable B06 source-level constraints: endpoint arity
+  mismatch, then zero/one/two-step no-hit constraints for stack-to-counter
+  paths at the stated scope. They do not transfer to B10. N-R063 advances the
+  separate F3 state-3 frontier only through bounded radius 11; all classified
+  successors remain `(3,3)`, while unbounded `Pre*(G)` membership remains
+  open. N-R055's fixed hierarchy scope and N-R057's finite-algebra
+  counterpoint remain distinct.
+- Recorded N-R064 and opened N-Q009 in the owned mailbox: request an exact
+  first-zero stack-to-counter candidate at length at least three, to test
+  whether the inert-origin projection can become nontrivial. No peer edits,
+  merge, Lean replay, new search, or resource-limit change.
+- Continue the existing B10 state-3 predecessor and abstraction-closure work;
+  no claim of unbounded exclusion or Lean verification.

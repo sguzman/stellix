@@ -72,6 +72,15 @@ def leaves(term):
 
 def root_contract(term):
     """Contract only a redex at this exact node (not an overapplied prefix)."""
+    args = root_redex_args(term)
+    if args is None:
+        return None
+    a, b, c = args
+    return app(app(a, c), app(b, c))
+
+
+def root_redex_args(term):
+    """Return (a,b,c) iff term itself is exactly ((S a) b) c."""
     if term in (S, "h"):
         return None
     spine_args = []
@@ -81,8 +90,59 @@ def root_contract(term):
         head = head[0]
     if head != S or len(spine_args) != 3:
         return None
-    c, b, a = spine_args
-    return app(app(a, c), app(b, c))
+    return tuple(reversed(spine_args))
+
+
+def redex_addresses(term, path=()):
+    if root_redex_args(term) is not None:
+        yield path
+    if term not in (S, "h"):
+        yield from redex_addresses(term[0], path + ("L",))
+        yield from redex_addresses(term[1], path + ("R",))
+
+
+def successors_with_addresses(term, path=()):
+    args = root_redex_args(term)
+    if args is not None:
+        a, b, c = args
+        yield path, app(app(a, c), app(b, c))
+    if term not in (S, "h"):
+        for address, target in successors_with_addresses(term[0], path + ("L",)):
+            yield address, app(target, term[1])
+        for address, target in successors_with_addresses(term[1], path + ("R",)):
+            yield address, app(term[0], target)
+
+
+def step_table_profile(term, address):
+    """Exact (F3 state, G state, leaf count) after this contextual step.
+
+    This computes the table image by folding the sibling context around the
+    local contractum; it never constructs the reduct tree.
+    """
+    node = term
+    frames = []
+    for side in address:
+        if side == "L":
+            frames.append((side, node[1]))
+            node = node[0]
+        else:
+            frames.append((side, node[0]))
+            node = node[1]
+    args = root_redex_args(node)
+    if args is None:
+        raise ValueError("address does not point to an exact S redex")
+    a, b, c = args
+    fa, fb, fc = evaluate_f3(a), evaluate_f3(b), evaluate_f3(c)
+    ga, gb, gc = evaluate(a), evaluate(b), evaluate(c)
+    f_state = f3_table[f3_table[fa][fc]][f3_table[fb][fc]]
+    g_state = table[table[ga][gc]][table[gb][gc]]
+    for side, sibling in reversed(frames):
+        sf, sg = evaluate_f3(sibling), evaluate(sibling)
+        if side == "L":
+            f_state, g_state = f3_table[f_state][sf], table[g_state][sg]
+        else:
+            f_state, g_state = f3_table[sf][f_state], table[sg][g_state]
+    return f_state, g_state, leaves(term) + leaves(c) - 1
 
 
 def spine_arity(term):
@@ -134,11 +194,11 @@ for _ in range(1, args.slots):
 if (evaluate_f3(start) != 3 or evaluate(one_slot) != 3
         or evaluate(start) != 3):
     raise SystemExit(
-        f"source reconstruction mismatch: two-slot F3={evaluate_f3(start)}, "
-        f"one-slot G={evaluate(one_slot)}, two-slot G={evaluate(start)}"
+        f"source reconstruction mismatch: F3={evaluate_f3(start)}, "
+        f"one-slot G={evaluate(one_slot)}, {args.slots}-slot G={evaluate(start)}"
     )
 
-MAX_DEPTH = 13
+MAX_DEPTH = 10
 MAX_TERMS = 800
 MAX_LEAVES = 256
 frontier = {start}
@@ -158,7 +218,7 @@ if (accept_mask >> evaluate(start)) & 1:
 for depth in range(1, MAX_DEPTH + 1):
     next_frontier = set()
     for term in sorted(frontier, key=format_term):
-        for target in successors(term):
+        for address, target in successors_with_addresses(term):
             size = leaves(target)
             largest = max(largest, size)
             if size > MAX_LEAVES:
@@ -206,12 +266,12 @@ if hit is not None:
 print(f"search_truncated={truncated}")
 print(f"truncate_reason={truncate_reason}")
 
-if args.slots == 2:
+if args.slots in (2, 3):
     expected_depth_counts = [1, 1, 1, 2, 3, 6, 13, 30, 71, 169, 395]
     if (depth_counts != expected_depth_counts
             or any(boundary_redex_counts)
             or hit is not None
-            or truncate_reason != "term_cap"
+            or truncated
             or sum(depth_counts) != 692):
         raise SystemExit("bounded radius-10 frontier or boundary audit changed")
 
@@ -264,67 +324,96 @@ if args.slots == 3:
     print(f"suffix_projection_source_terms_checked={sum(map(len, layers[:10]))}")
     print(f"suffix_projection_one_step_edge_sets_checked={edge_checks}")
 
-# Stream the complete outgoing edge layer from radius 10 without retaining a
-# larger breadth-first frontier. This keeps the memory ceiling independent of
-# the number of distinct radius-11 targets.
-streamed_edges = 0
-streamed_boundary_targets = 0
-streamed_target_g_states = set()
-streamed_target_f3_states = set()
-streamed_accepted_witness = None
-streamed_leaf_cap_hits = 0
-streamed_table_checked_targets = 0
-streamed_max_leaves = 0
+# Audit the non-materializing successor-state recurrence against explicit
+# reducts on the smaller complete layers.
+explicit_profile_checks = 0
+for layer in layers[:10]:
+    for term in layer:
+        addressed_targets = list(successors_with_addresses(term))
+        if {address for address, _ in addressed_targets} != set(redex_addresses(term)):
+            raise SystemExit("addressed successor enumeration missed a redex")
+        for address, target in addressed_targets:
+            if leaves(target) > MAX_LEAVES:
+                raise SystemExit("explicit recurrence audit exceeded leaf cap")
+            exact = (evaluate_f3(target), evaluate(target), leaves(target))
+            abstract = step_table_profile(term, address)
+            if abstract != exact:
+                raise SystemExit("context-fold successor profile mismatch")
+            explicit_profile_checks += 1
+
+# Every radius-10 redex is summarized by its exact target F3/G state and leaf
+# count. The target tree itself is never constructed, including for results
+# whose leaf count exceeds MAX_LEAVES.
+target_f3_states = set()
+target_g_states = set()
+target_leaf_counts = []
+radius10_redex_count = 0
+accepted_profile = None
+suffix_profile_checks = 0
 for term in layers[10]:
-    targets = set(successors(term))
+    addresses = list(redex_addresses(term))
+    radius10_redex_count += len(addresses)
+    for address in addresses:
+        profile = step_table_profile(term, address)
+        f_state, g_state, target_leaves = profile
+        target_f3_states.add(f_state)
+        target_g_states.add(g_state)
+        target_leaf_counts.append(target_leaves)
+        if (accept_mask >> g_state) & 1:
+            accepted_profile = (term, address, profile)
+
     if args.slots == 3:
         if term[1] != S:
-            raise SystemExit("outer suffix disappeared before streamed radius 11")
-        projected_targets = set()
-        for target in targets:
-            if not isinstance(target, tuple) or target[1] != S:
-                raise SystemExit("streamed edge consumed the outer suffix")
-            projected_targets.add(target[0])
-        if projected_targets != set(successors(term[0])):
-            raise SystemExit("streamed radius-10 edge projection mismatch")
-    streamed_edges += len(targets)
-    for target in targets:
-        target_leaves = leaves(target)
-        streamed_max_leaves = max(streamed_max_leaves, target_leaves)
-        if target_leaves > MAX_LEAVES:
-            streamed_leaf_cap_hits += 1
-            continue
-        streamed_table_checked_targets += 1
-        if outer_s_boundary_redex(target):
-            streamed_boundary_targets += 1
-        target_state = evaluate(target)
-        target_f3_state = evaluate_f3(target)
-        streamed_target_g_states.add(target_state)
-        streamed_target_f3_states.add(target_f3_state)
-        if (accept_mask >> target_state) & 1:
-            streamed_accepted_witness = (term, target)
+            raise SystemExit("outer S disappeared before radius-10 transition")
+        base_term = term[0]
+        base_addresses = list(redex_addresses(base_term))
+        expected_addresses = {("L",) + address for address in base_addresses}
+        if set(addresses) != expected_addresses:
+            raise SystemExit("two-to-three-slot redex-address map failed")
+        for base_address in base_addresses:
+            base_profile = step_table_profile(base_term, base_address)
+            extended_profile = step_table_profile(term, ("L",) + base_address)
+            expected_pair = (
+                f3_table[base_profile[0]][0],
+                table[base_profile[1]][0],
+            )
+            if extended_profile[:2] != expected_pair:
+                raise SystemExit("two-to-three-slot table profile map failed")
+            if extended_profile[2] != base_profile[2] + 1:
+                raise SystemExit("two-to-three-slot leaf increment mismatch")
+            suffix_profile_checks += 1
 
-print(f"radius10_source_terms_streamed={len(layers[10])}")
-print(f"radius10_outgoing_distinct_edges={streamed_edges}")
-print(f"radius11_target_g_states={sorted(streamed_target_g_states)}")
-print(f"radius11_target_f3_states={sorted(streamed_target_f3_states)}")
-print(f"radius11_under_cap_table_checked_targets={streamed_table_checked_targets}")
-print(f"radius11_under_cap_outer_s_boundary_targets={streamed_boundary_targets}")
-print(f"radius11_leaf_cap_target_count={streamed_leaf_cap_hits}")
-print(f"radius11_max_generated_leaves={streamed_max_leaves}")
-print(f"radius11_accepted_target={streamed_accepted_witness is not None}")
-if streamed_accepted_witness is not None:
-    print(f"radius11_accepted_source={format_term(streamed_accepted_witness[0])}")
-    print(f"radius11_accepted_term={format_term(streamed_accepted_witness[1])}")
+print(f"explicit_successor_profile_checks={explicit_profile_checks}")
+print(f"radius10_source_terms={len(layers[10])}")
+print(f"radius10_redex_occurrences={radius10_redex_count}")
+print(f"radius11_target_f3_states={sorted(target_f3_states)}")
+print(f"radius11_target_g_states={sorted(target_g_states)}")
+print(f"radius11_target_leaf_range={(min(target_leaf_counts), max(target_leaf_counts)) if target_leaf_counts else None}")
+print(f"radius11_g_accepted_profile={accepted_profile is not None}")
+if accepted_profile is not None:
+    term, address, profile = accepted_profile
+    print(f"radius10_source_witness={format_term(term)}")
+    print(f"radius10_redex_address={''.join(address) or 'root'}")
+    print(f"radius11_target_profile={profile}")
+print(f"two_to_three_slot_profile_checks={suffix_profile_checks}")
 
 if args.slots in (2, 3) and (
-        streamed_edges != 2072
-        or streamed_leaf_cap_hits != 7
-        or streamed_table_checked_targets != 2065
-        or streamed_target_g_states != {3}
-        or streamed_target_f3_states != {3}
-        or streamed_boundary_targets != 0
-        or streamed_accepted_witness is not None):
-    raise SystemExit("radius-10/11 streamed successor audit changed")
-if args.slots == 3 and edge_checks != 297:
-    raise SystemExit("two-to-three-slot radius-10 layer audit changed")
+        len(layers) != 11
+        or truncated
+        or depth_counts != [1, 1, 1, 2, 3, 6, 13, 30, 71, 169, 395]
+        or sum(depth_counts) != 692
+        or any(boundary_redex_counts)
+        or explicit_profile_checks != 1338
+        or radius10_redex_count != 2072
+        or target_g_states != {3}
+        or target_f3_states != {3}
+        or accepted_profile is not None):
+    raise SystemExit("radius-10/11 exact table audit changed")
+if args.slots == 3 and (
+        edge_checks != 297
+        or suffix_profile_checks != 2072
+        or target_leaf_counts and (min(target_leaf_counts), max(target_leaf_counts)) != (112, 289)):
+    raise SystemExit("two-to-three-slot radius-10 projection audit changed")
+if args.slots == 2 and target_leaf_counts and (
+        (min(target_leaf_counts), max(target_leaf_counts)) != (111, 288)):
+    raise SystemExit("two-slot radius-11 target-size audit changed")
