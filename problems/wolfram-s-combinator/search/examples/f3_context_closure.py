@@ -154,6 +154,19 @@ def symbolic_lo_step(term, address=()):
         return (term[0], right_step[0]), right_step[1]
     return None
 
+def symbolic_all_steps(term, address=()):
+    """Enumerate every one-redex contextual SymbolicStep successor."""
+    successors = []
+    contracted = symbolic_root_contract(term)
+    if contracted is not None:
+        successors.append((contracted, address))
+    if isinstance(term, tuple):
+        for child, child_address in symbolic_all_steps(term[0], address + ("L",)):
+            successors.append(((child, term[1]), child_address))
+        for child, child_address in symbolic_all_steps(term[1], address + ("R",)):
+            successors.append(((term[0], child), child_address))
+    return successors
+
 s_term = "s"
 b_term = app(s_term, s_term)
 a_term = app(app(s_term, b_term), b_term)
@@ -382,6 +395,104 @@ state_three_root_witness_text = (
     term_compact(state_three_root_witness)
     if state_three_root_witness_leaves <= 500 else "omitted_over_500_leaves"
 )
+
+# Explore the exact arbitrary-rewrite reduct graph of the concrete unresolved
+# pure context f3Seed S, with hard depth/state/tree caps. This is a
+# candidate-specific bounded check, not a claim about all pure contexts.
+context_search_max_depth = 100
+context_search_state_cap = 800
+context_search_leaf_cap = 256
+context_search_depth = {right_one_hole_context: 0}
+context_search_parent = {}
+context_search_queue = [right_one_hole_context]
+context_search_cursor = 0
+context_search_hit = None
+context_search_truncated = False
+context_search_truncation_reasons = set()
+context_search_max_processed_depth = 0
+context_search_max_leaf_count = term_leaf_count(right_one_hole_context)
+while context_search_cursor < len(context_search_queue):
+    current = context_search_queue[context_search_cursor]
+    context_search_cursor += 1
+    depth = context_search_depth[current]
+    context_search_max_processed_depth = max(context_search_max_processed_depth, depth)
+    if depth >= context_search_max_depth:
+        continue
+    for successor, address in symbolic_all_steps(current):
+        if successor in context_search_depth:
+            continue
+        if term_leaf_count(successor) > context_search_leaf_cap:
+            context_search_truncated = True
+            context_search_truncation_reasons.add("leaf_cap")
+            continue
+        if len(context_search_depth) >= context_search_state_cap:
+            context_search_truncated = True
+            context_search_truncation_reasons.add("state_cap")
+            break
+        context_search_depth[successor] = depth + 1
+        context_search_max_leaf_count = max(
+            context_search_max_leaf_count, term_leaf_count(successor)
+        )
+        context_search_parent[successor] = (current, address)
+        successor_g_state = eval_g_term(successor)
+        if (g_accept_mask >> successor_g_state) & 1:
+            context_search_hit = successor
+            break
+        context_search_queue.append(successor)
+    if context_search_hit is not None or context_search_truncated:
+        break
+
+context_search_path = []
+if context_search_hit is not None:
+    cursor = context_search_hit
+    while cursor != right_one_hole_context:
+        predecessor, address = context_search_parent[cursor]
+        context_search_path.append((address, cursor))
+        cursor = predecessor
+    context_search_path.reverse()
+context_search_exhausted = (
+    context_search_cursor >= len(context_search_queue)
+    and not context_search_truncated
+    and context_search_hit is None
+)
+context_search_product_states = {
+    (eval_term(term), eval_g_term(term)) for term in context_search_depth
+}
+context_search_terms_through_depth_10 = sum(
+    depth <= 10 for depth in context_search_depth.values()
+)
+
+# Follow the actual deterministic strict-LO orbit separately. This single
+# path is capped by 100 contractions and 10,000 S/hole leaves; it is not a
+# completeness claim for arbitrary SymbolicSteps.
+context_lo_max_steps = 100
+context_lo_leaf_cap = 10000
+context_lo_term = right_one_hole_context
+context_lo_steps = 0
+context_lo_max_leaf_count = term_leaf_count(context_lo_term)
+context_lo_product_states = {(eval_term(context_lo_term), eval_g_term(context_lo_term))}
+context_lo_hit = None
+context_lo_stopped_by_leaf_cap = False
+context_lo_normal = False
+context_lo_last_address = ()
+for index in range(1, context_lo_max_steps + 1):
+    lo_result = symbolic_lo_step(context_lo_term)
+    if lo_result is None:
+        context_lo_normal = True
+        break
+    context_lo_term, context_lo_last_address = lo_result
+    context_lo_steps = index
+    leaf_count = term_leaf_count(context_lo_term)
+    context_lo_max_leaf_count = max(context_lo_max_leaf_count, leaf_count)
+    product_state = (eval_term(context_lo_term), eval_g_term(context_lo_term))
+    context_lo_product_states.add(product_state)
+    if (g_accept_mask >> product_state[1]) & 1:
+        context_lo_hit = context_lo_term
+        break
+    if leaf_count > context_lo_leaf_cap:
+        context_lo_stopped_by_leaf_cap = True
+        break
+
 state_three_abstract_path = []
 if state_three_reachable_accepting:
     path_parent = {next(iter(state_three_starts)): None}
@@ -463,6 +574,30 @@ print(f"state_three_root_step_witness_f3_states={eval_term(state_three_root_witn
 print(f"state_three_root_step_witness_holes={state_three_root_witness_holes}->{state_three_root_witness_target_holes}")
 print(f"state_three_root_step_witness_leaf_count={state_three_root_witness_leaves}")
 print(f"state_three_root_step_witness_term={state_three_root_witness_text}")
+print(f"f3_seed_s_reduct_bfs_depth={context_search_max_depth}")
+print(f"f3_seed_s_reduct_bfs_unique_terms={len(context_search_depth)}")
+print(f"f3_seed_s_reduct_bfs_truncated={context_search_truncated}")
+print(f"f3_seed_s_reduct_bfs_exhausted={context_search_exhausted}")
+print(f"f3_seed_s_reduct_bfs_max_processed_depth={context_search_max_processed_depth}")
+print(f"f3_seed_s_reduct_bfs_depth_histogram={sorted((depth, sum(d == depth for d in context_search_depth.values())) for depth in set(context_search_depth.values()))}")
+print(f"f3_seed_s_reduct_bfs_terms_through_depth_10={context_search_terms_through_depth_10}")
+print(f"f3_seed_s_reduct_bfs_max_leaves={context_search_max_leaf_count}")
+print(f"f3_seed_s_reduct_bfs_truncation_reasons={sorted(context_search_truncation_reasons)}")
+print(f"f3_seed_s_reduct_bfs_product_states={sorted(context_search_product_states)}")
+print(f"f3_seed_s_reduct_bfs_accepted_hit={context_search_hit is not None}")
+if context_search_hit is not None:
+    print(f"f3_seed_s_reduct_bfs_hit_depth={context_search_depth[context_search_hit]}")
+    print(f"f3_seed_s_reduct_bfs_hit_g_state={eval_g_term(context_search_hit)}")
+    print(f"f3_seed_s_reduct_bfs_path_addresses={[''.join(address) or 'root' for address, _ in context_search_path]}")
+    print(f"f3_seed_s_reduct_bfs_hit_term={term_compact(context_search_hit)}")
+print(f"f3_seed_s_lo_steps={context_lo_steps}")
+print(f"f3_seed_s_lo_product_states={sorted(context_lo_product_states)}")
+print(f"f3_seed_s_lo_max_leaves={context_lo_max_leaf_count}")
+print(f"f3_seed_s_lo_final_hole_count={term_hole_count(context_lo_term)}")
+print(f"f3_seed_s_lo_last_address={''.join(context_lo_last_address) or 'root'}")
+print(f"f3_seed_s_lo_accepted_hit={context_lo_hit is not None}")
+print(f"f3_seed_s_lo_normal={context_lo_normal}")
+print(f"f3_seed_s_lo_leaf_cap_stopped={context_lo_stopped_by_leaf_cap}")
 print(f"base_callback_source_state={source_state}")
 print(f"base_callback_destination_state={destination_state}")
 print("base_callback_states_in_f3_core=False")

@@ -1341,6 +1341,41 @@ script's 60-state abstract rewrite closure also reaches accepted states, but
 that closure is only an over-approximation; the explicit `T` step, not the
 abstract path, is the concrete evidence.
 
+### Bounded reduct frontier for the specific context `f3Seed S`
+
+The latest capped script extends the analysis from its first LO step to two
+source-specific reductions checks. First, it enumerates every contextual
+redex successor from `f3Seed S` breadth-first. With an 800-unique-term cap,
+256-leaf cap, 128 MiB virtual-memory limit and five CPU seconds, it discovers
+all 692 terms at rewrite distances 0 through 10, with no G-accepted term.
+Every one of the 800 distinct discovered terms has exact product table state
+`(F3,G)=(3,3)`. It then reaches the state cap while processing distance 10,
+having discovered 108 terms at distance 11; no leaf cap fires and the largest
+discovered tree has 218 leaves. This is complete through distance 10 only,
+not an exclusion from `Pre*(G)`.
+
+Second, it follows the exact deterministic strict-LO orbit for 73
+contractions, stopping when the next term crosses the 10,000-leaf guard. The
+last term has 10,340 leaves and 958 hole occurrences. Every one of the 74
+observed terms has product table state `(F3,G)=(3,3)` and is G-rejected. The
+orbit is not proved to normalize or retain this state indefinitely. This
+concrete syntax-sensitive frontier explains why the 60-state abstract
+rewrite closure's accepted descendants do not themselves give a path from
+`f3Seed S`. In particular, the separate 12-leaf state-3 witness has an
+accepted root reduct, whereas all terms through distance 10 from `f3Seed S`
+remain at `(3,3)`. A finite signature preserving this local frontier remains
+open.
+
+Replay under fixed limits:
+
+```sh
+bash -c 'ulimit -v 131072; ulimit -t 5; exec python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
+```
+
+The output reports the BFS depth histogram, cap reason, strict-LO step count,
+product-state set and final leaf/hole counts. This is bounded corroboration,
+not Lean verification or an unbounded predecessor result.
+
 Reproduction:
 
 ```sh
