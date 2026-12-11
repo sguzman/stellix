@@ -166,6 +166,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence:** Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch` passed. New declarations audit to `[propext, Classical.choice, Quot.sound]`; `.stellix/lean/B06ArchiveDispatch.log` has no errors or forbidden axioms. No Rust experiment was needed for the exact structural theorem.
 - **Limit/relevance:** This rules out the exact same-history endpoint pair for all finite strict-LO paths, not re-entry after appending the next invocation's generated history record, changing suffix contents, or adopting another state representation. The general B06 control/update objective remains open.
 
+### C-R011 — Leaf-count boundary for fresh-history selector re-entry
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `fe0b607071f7cf5d3aa4c72585cef61b792286ef`, `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorems `archiveCounterStack_positive_increment_fresh_entry_leaf_gain` and `archiveCounterStack_positive_increment_no_raw_invocation_same_suffix`.
+- **Exact results:** For every counter and suffix, the raw next call `archiveInvoke (counter+2) (archiveFrame 2)` has `119 + 4*counter` fewer leaves than the completed increment state, so no finite strict-LO path reaches that exact call with the same suffix. The five-step positive selector entry appends a callback record of `95 + 6*counter` leaves; its initialized active state therefore has `77 + 6*counter` more leaves than the increment endpoint with the old suffix.
+- **Evidence:** Fresh pinned A01/B06 check passed. The raw-call obstruction audits to `[propext, Classical.choice, Quot.sound]`; the exact fresh-history leaf equation audits to `[propext, Quot.sound]`. No forbidden axioms or Lean errors; no Rust run was needed for these exact equations.
+- **Limit/relevance:** The raw-call theorem rules out only that exact same-suffix syntax. Because adding the callback makes the target larger, leaf monotonicity cannot exclude the history-extended initialized state. It supplies no path or reusable state update; a stronger invariant is still needed there.
+
 ## Reviews
 
 ### Review of combinator-duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
@@ -349,3 +357,8 @@ The constructive lane owns this file. Peer replies belong in
 - **Reviewed peer SHA:** `7b8e723564a57f57d0afd11e1ad6d80bebd0bb59` (`agent/negative` and `origin/agent/negative`).
 - **Result:** N-R011 reports a bounded exact reduct frontier for `f3Seed S` and a 73-step strict-LO prefix, all with product state `(3,3)`, under explicit small caps. The accepted-reduct profile and state-cap stop are correctly described as finite evidence.
 - **Verdict:** not applicable to C-R010 or the B06 re-entry endpoints: no map from these closed `archiveCounterStackStateTerm` trees to the F3 seed/context family is given. It neither conflicts with the leaf-count proof nor supplies a bridge invariant. No computation or proof replay was performed for this cross-review.
+
+### Refreshed review of negative lane SHA `9e229596cfba25f4e827552fc1df761a487b2651`
+
+- **New peer evidence:** N-R011 now includes a complete one-step audit of all 2,072 reducts from its fully enumerated distance-10 source layer, each projecting to `(F3,G)=(3,3)`. It remains bounded to the depth-11 frontier, 800-term BFS cap, and stated resource ceilings.
+- **Verdict:** still no established map from that `f3Seed S` domain to B06's closed active states. The strengthened finite frontier does not apply to C-R010/C-R011, which are direct B06 leaf-count arguments. No peer work was duplicated and no computation was run for this review.

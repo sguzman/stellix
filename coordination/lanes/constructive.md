@@ -1991,3 +1991,24 @@
   recording the result was `7b8e723564a57f57d0afd11e1ad6d80bebd0bb59`;
   its N-R011 bounded state-3 F3 frontier has no established B06 mapping and
   does not bear on this leaf-count argument.
+
+## Exact size of a fresh selector history — 2026-12-10
+
+- Source checkpoint: `fe0b607071f7cf5d3aa4c72585cef61b792286ef`.
+- The next raw selector term `archiveInvoke (counter+2) (archiveFrame 2)`
+  has `119 + 4*counter` fewer S-leaves than the completed increment state.
+  Generic strict-LO leaf monotonicity therefore rules out a path to that exact
+  same-suffix invocation syntax.
+- The positive input's five-step entry instead adds its callback history
+  record, which has `95 + 6*counter` leaves. The initialized active state
+  after adding that record has `77 + 6*counter` more leaves than the
+  increment endpoint. This is compatible with leaf monotonicity and therefore
+  leaves the history-extended re-entry path unresolved; it neither proves nor
+  constructs that path.
+- Fresh pinned A01/B06 Lean check passed. The raw-call theorem audits to
+  `[propext, Classical.choice, Quot.sound]`; the fresh-history equation to
+  `[propext, Quot.sound]`. No Rust probe was useful for these exact formulas.
+- Refreshed negative-lane checkpoint/mailbox at
+  `9e229596cfba25f4e827552fc1df761a487b2651`. N-R011's complete bounded
+  distance-11 frontier remains specific to the F3 seed/context family and has
+  no established B06 state map; recorded the cross-review in our mailbox.
