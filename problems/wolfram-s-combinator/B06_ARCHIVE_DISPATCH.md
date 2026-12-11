@@ -3019,6 +3019,15 @@ cannot decide whether such a path exists. Both exact formulas are Lean
 checked; they sharpen the obstruction boundary but do not establish a
 reusable update.
 
+The strict-LO obstruction also tolerates distinct source and target suffixes:
+`archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain`
+rules out the same active-state pair whenever the target suffix has at most
+17 more leaves than the source suffix. The 18-leaf active-core decrease then
+still forces total leaf decrease. The positive-entry callback adds
+`95 + 6*counter` suffix leaves, so this theorem does not cover that
+history-extended candidate. This is an exact size-budget criterion, not a
+classification of paths when the suffix budget exceeds 17.
+
 ### Bounded scan for a fresh-history re-entry
 
 The repeat-entry probe also checks the exact initialized target after the

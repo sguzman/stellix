@@ -22553,6 +22553,66 @@ theorem archiveCounterStack_positive_increment_no_raw_invocation_same_suffix
 
 #print axioms archiveCounterStack_positive_increment_no_raw_invocation_same_suffix
 
+/-- The same leaf-count obstruction tolerates different suffixes as long as
+the target suffix contributes at most 17 more leaves than the source suffix.
+The 18-leaf active-core decrease then cannot be paid for by suffix growth. -/
+theorem archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain
+    (counter : Nat) (leftSuffix rightSuffix : List Tpl)
+    (hsuffix : (rightSuffix.map tplLeaves).sum ≤
+      (leftSuffix.map tplLeaves).sum + 17) :
+    ¬ LOSteps
+      (archiveCounterStackStateTerm
+        ⟨.phaseA, counter + 1, counter + 1, [3]⟩ leftSuffix)
+      (archiveCounterStackStateTerm
+        (archiveCounterStackInputState (.positive (counter + 1))) rightSuffix) := by
+  intro steps
+  have hmono := tplLeaves_le_of_LOSteps steps
+  have hbudget :
+      tplLeaves
+          (archiveCounterStackStateTerm
+            ⟨.phaseA, counter + 1, counter + 1, [3]⟩ leftSuffix) +
+        (rightSuffix.map tplLeaves).sum =
+      tplLeaves
+          (archiveCounterStackStateTerm
+            (archiveCounterStackInputState (.positive (counter + 1))) rightSuffix) +
+        18 + (leftSuffix.map tplLeaves).sum := by
+    have hsource := tplLeaves_applyLOArguments
+      (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveTowerStack [3]
+            (archiveSeed (counter + 1) (archiveFrame 2))))) leftSuffix
+    have htarget := tplLeaves_applyLOArguments
+      (archiveActive 2
+        (archivePayload (counter + 1) 2
+          (archiveSeed (counter + 2) (archiveFrame 2)))) rightSuffix
+    have hcore := archiveCounterStack_positive_increment_leaf_gap counter []
+    have hsource' :
+        tplLeaves
+            (archiveCounterStackStateTerm
+              ⟨.phaseA, counter + 1, counter + 1, [3]⟩ leftSuffix) =
+          tplLeaves
+              (archiveCounterStackStateTerm
+                ⟨.phaseA, counter + 1, counter + 1, [3]⟩ []) +
+            (leftSuffix.map tplLeaves).sum := by
+      simpa [archiveCounterStackStateTerm, archiveCounterStackStateSeed,
+        archiveSeed, archiveTowerStack, applyLOArguments, Nat.add_assoc] using hsource
+    have htarget' :
+        tplLeaves
+            (archiveCounterStackStateTerm
+              (archiveCounterStackInputState (.positive (counter + 1))) rightSuffix) =
+          tplLeaves
+              (archiveCounterStackStateTerm
+                (archiveCounterStackInputState (.positive (counter + 1))) []) +
+            (rightSuffix.map tplLeaves).sum := by
+      simpa [archiveCounterStackStateTerm,
+        archiveCounterStackInputState, archiveCounterStackStateSeed,
+        archiveSeed, archiveTowerStack, applyLOArguments, Nat.add_assoc] using htarget
+    rw [hsource', htarget', hcore]
+    omega
+  omega
+
+#print axioms archiveCounterStack_positive_increment_no_LO_reentry_small_suffix_gain
+
 theorem archiveReplicate_three_stack_succ (rounds : Nat) :
     List.replicate rounds 3 ++ [3] =
       List.replicate (rounds + 1) 3 := by
