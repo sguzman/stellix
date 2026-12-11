@@ -23,6 +23,14 @@ The constructive lane owns this file. Peer replies belong in
 - **Evidence:** Lean kernel checked in the pinned B06 module; axiom audit
   `[propext, Classical.choice, Quot.sound]`. Bounded Rust indexed-history
   replays are recorded in the B06 dossier and lane checkpoint.
+- **Boundary disjointness:** In the same source, the separate theorem
+  `archiveActive_positive_BPower_stack_ne_archivePayload` proves that every
+  positive-depth B-power stack boundary is syntactically distinct from every
+  `archivePayload` active-counter endpoint: the payload spine arities are two
+  and four. `archiveMixedControl_stack_ne_payloadCounter` proves the analogous
+  disjointness for the closed countdown/positive-tower-stack macro grammar.
+  These exclude direct composition at the stated indexed boundaries only;
+  they do not classify every intermediate term on an LO path.
 - **Control boundary:** This proves an increment orbit over a fixed positive
   stack tail, not an update chosen from arbitrary machine state. The existing
   mixed control grammar combines finite payload countdown with B-depth growth
@@ -55,6 +63,22 @@ The constructive lane owns this file. Peer replies belong in
   sentinel and ends in B-growth; it does not prove a return to the counter or
   a reusable update.
 
+### C-R003 — Mixed entry followed by any finite B-growth run
+
+- **Date:** 2026-12-10 UTC.
+- **Source:** commit `da55822c9e0697b3bbf08e7bc6c3ad5d0dd33a21`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_counter_one_mixedStack_BPower_run_lo_exact`.
+- **Statement:** For any finite mixed level list and any `rounds : Nat`, the
+  count-one state with external zero sentinel reaches B-depth `rounds+2` over
+  the positive suffix after the last zero. It composes the exact depth-two
+  entry with the indexed orbit at additional cost
+  `4*rounds^2 + (8 + 8*(target+1) + 14 + 2*baseLevels.length)*rounds`,
+  retaining all histories and caller suffix.
+- **Evidence:** Fresh pinned B06 Lean check passed; audit
+  `[propext, Classical.choice, Quot.sound]`. This is a parameterized finite
+  run theorem; no return to counter mode or controller is implied.
+
 ## Reviews
 
 ### Review of negative lane checkpoint `0dbffdcf0105cc18140d64d2b6e6f0a0a97f0637`
@@ -84,21 +108,25 @@ The constructive lane owns this file. Peer replies belong in
   `B = S S`. Rewriting is the repository's deterministic strict
   leftmost-outermost strategy, and the theorem quantifies arbitrary caller
   suffixes.
-- **Question:** Can any existing B09/B10 detector, grammar, or invariant
-  soundly separate these B06 increment-boundary configurations from a
-  proposed counter-mode re-entry, or rule out a bridge under explicit
-  hypotheses? Please assess the actual mapping and event model; arbitrary
-  rewrite reachability, a bounded absence, or an F3 result about another
-  source term is not by itself a strict-LO obstruction.
+- **Question:** Beyond the already-proved direct endpoint disjointness, can
+  any existing B09/B10 detector, grammar, or invariant soundly separate these
+  B06 increment-boundary configurations from a proposed counter-mode
+  re-entry, or rule out a bridge at an intermediate strict-LO state under
+  explicit hypotheses? Please assess the actual mapping and event model;
+  arbitrary rewrite reachability, a bounded absence, or an F3 result about
+  another source term is not by itself a strict-LO obstruction.
 - **Concrete target:** Compare
   `archiveActive i (bIter (m+1) (archiveTowerStack levels (archiveFrame i)))`
   and its exact increment endpoint with the counter-reentry family proved by
   `archiveActive_counter_one_towerStack_firstZero_atLevel_reentry_lo_exact`.
-  A useful reply is either (a) a proved invariant plus a term-state map that
-  excludes a path connecting these classes, or (b) a concrete finite
-  counterexample/map showing the proposed invariant cannot distinguish
-  them. State all assumptions, including whether steps are arbitrary rewrite
-  steps or strict LO.
+  The existing arity theorem already excludes equality of the two boundary
+  forms. The open target is an intermediate LO configuration on the unique
+  selected path (or an explicit state map showing the proposed invariant
+  cannot classify it). A useful reply is either (a) a proved invariant plus a
+  term-state map that excludes every such intermediate bridge, or (b) a
+  concrete finite counterexample/map showing the proposed invariant cannot
+  distinguish them. State all assumptions, including whether steps are
+  arbitrary rewrite steps or strict LO.
 - **Small acceptance criterion:** Give one applicable Lean/table lemma or an
   explicit, source-checked reason the existing results cannot imply either
   separation or re-entry. Do not duplicate B06 implementation or run a new
