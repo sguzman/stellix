@@ -229,6 +229,13 @@ if eval_term(f3_seed_term) != seed_state:
 right_one_hole_context = app(f3_seed_term, s_term)
 left_one_hole_context = app(s_term, f3_seed_term)
 g_accept_mask = 67108855
+g_accepting_root_profiles = {
+    (x, y, z)
+    for x in range(26)
+    for y in range(26)
+    for z in range(26)
+    if (g_accept_mask >> g_rows[g_rows[x][z]][g_rows[y][z]]) & 1
+}
 right_context_g_state = eval_g_term(right_one_hole_context)
 left_context_g_state = eval_g_term(left_one_hole_context)
 right_context_lo = symbolic_lo_step(right_one_hole_context)
@@ -948,6 +955,7 @@ print(f"f3_seed_s_distance10_frontier_accepted_hit={context_depth10_hit is not N
 print(f"f3_seed_s_distance11_terms_seen={context_depth11_terms_seen}")
 print(f"f3_seed_s_distance11_product_states={sorted(context_depth11_product_states)}")
 print(f"f3_seed_s_distance11_redex_profiles={sorted(context_depth11_redex_profiles)}")
+print(f"f3_seed_s_distance11_locally_accepting_profiles={sorted((profile, g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]) for profile in context_depth11_redex_profiles & g_accepting_root_profiles)}")
 print(f"f3_seed_s_distance11_profile_checks={context_depth11_profile_checks}")
 print(f"f3_seed_s_distance11_profile_match={context_depth11_profile_match}")
 print(f"f3_seed_s_distance11_accepting_redex_profile_seen={root_witness_triple in context_depth11_redex_profiles}")
@@ -966,6 +974,7 @@ print(f"f3_seed_s_distance12_profile_direct_checks={context_depth12_profile_dire
 print(f"f3_seed_s_distance12_profile_direct_match={context_depth12_profile_direct_match}")
 print(f"f3_seed_s_distance12_redex_profile_count={len(context_depth12_redex_profiles)}")
 print(f"f3_seed_s_distance12_redex_profiles={sorted(context_depth12_redex_profiles)}")
+print(f"f3_seed_s_distance12_locally_accepting_profiles={sorted((profile, g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]) for profile in context_depth12_redex_profiles & g_accepting_root_profiles)}")
 print(f"f3_seed_s_distance12_accepting_redex_profile_seen={root_witness_triple in context_depth12_redex_profiles}")
 print(f"f3_seed_s_distance12_product_states={sorted(context_depth12_product_states)}")
 print(f"f3_seed_s_distance13_one_step_target_product_states={sorted(context_depth13_product_states)}")

@@ -1452,6 +1452,14 @@ enumeration. This finite layer-to-layer stabilization is a useful candidate
 signature, but no rewrite-closed transition theorem for the profile set has
 been established.
 
+Enumerating all 26³ G-state triples shows that two profiles in this observed
+set, `(0,0,1)` and `(0,0,4)`, contract locally to accepted G-state 1. Both
+profiles occur in each generated frontier. Nevertheless the exact whole-term
+one-step target summary remains `(3,3)` throughout the distance-12 source
+family. Thus profile-set membership without the surrounding context action
+cannot serve as the exclusion invariant. A finite shield/context-map summary
+is the next candidate; no such summary has yet been proved closed.
+
 Reproduction:
 
 ```sh
