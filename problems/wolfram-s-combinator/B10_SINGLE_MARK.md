@@ -1377,6 +1377,33 @@ accepted root reduct with a profile absent from all inspected redexes, whereas
 all terms through distance 10 from `f3Seed S` remain at `(3,3)`. A finite
 signature preserving this local frontier remains open.
 
+### Exact distance-12 continuation — 2026-12-11 UTC
+
+The distance-10 layer is complete: all 395 source terms were processed,
+giving 2,072 one-step contractions. A context-fold through the finite
+60-state exclusion algebra showed every distance-11 target is `(F3,G)=(3,3)`.
+The fold was checked against direct whole-term evaluation on all 1,338
+materialized transitions from source distances 0–9.
+
+To cover one more step without storing successor trees, the script uses an
+exact recursive one-step summary `(state, head, targets)`. `head` records
+whether the term is `S`, `S x`, `S x y`, or another left-spine shape, with the
+abstract argument states when needed. `targets` is the set of product states
+of every one-redex reduct. At an application, child targets are mapped through
+the operation table; if the left child has head `S x y`, the root target
+`(x z)(y z)` is added. These are exactly the three cases for a contextual
+one-step contraction (left child, right child, or root). The recurrence
+matched direct successor enumeration for all 800 terms in the capped graph.
+
+Applied to each of the 2,072 generated distance-11 terms, the summary returned
+only target state `(3,3)`; no G-accepted target occurred. The direct local
+redex profile annotation also matched explicit redex extraction for all 2,072
+terms. Together with the complete radius-10 ball, this gives bounded
+arbitrary-rewrite rejection through distance 12 for `f3Seed S`. Reproduction
+uses the same command and caps below. This is exact finite table evidence,
+not a Lean-checked summary theorem, an unbounded `Pre*(G)` result, or a claim
+about other pure contexts.
+
 Replay under fixed limits:
 
 ```sh

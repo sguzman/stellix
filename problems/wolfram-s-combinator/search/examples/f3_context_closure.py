@@ -265,6 +265,59 @@ def exclusion_after_contract_at(term, address):
             value = exclusion_op(sibling_value, value)
     return value
 
+def exclusion_one_step_summary(term):
+    """Return exact whole state, spine descriptor, and one-step target mask."""
+    if term == "s":
+        return (0, (0,), 0)
+    if term == "hole":
+        return (1, (3,), 0)
+    left_state, left_head, left_targets = exclusion_one_step_summary(term[0])
+    right_state, _, right_targets = exclusion_one_step_summary(term[1])
+    state = exclusion_op(left_state, right_state)
+    targets = 0
+    bits = left_targets
+    while bits:
+        bit = bits & -bits
+        target = bit.bit_length() - 1
+        targets |= 1 << exclusion_op(target, right_state)
+        bits ^= bit
+    bits = right_targets
+    while bits:
+        bit = bits & -bits
+        target = bit.bit_length() - 1
+        targets |= 1 << exclusion_op(left_state, target)
+        bits ^= bit
+    if left_head[0] == 0:
+        head = (1, right_state)
+    elif left_head[0] == 1:
+        head = (2, left_head[1], right_state)
+    else:
+        head = (3,)
+        if left_head[0] == 2:
+            xz = exclusion_op(left_head[1], right_state)
+            yz = exclusion_op(left_head[2], right_state)
+            targets |= 1 << exclusion_op(xz, yz)
+    return (state, head, targets)
+
+def annotated_state_and_redex_profiles(term):
+    """Return algebra state, top S-spine descriptor, and all redex triples."""
+    if term == "s":
+        return (0, (0,), frozenset())
+    if term == "hole":
+        return (1, (3,), frozenset())
+    left_state, left_head, left_profiles = annotated_state_and_redex_profiles(term[0])
+    right_state, _, right_profiles = annotated_state_and_redex_profiles(term[1])
+    profiles = left_profiles | right_profiles
+    if left_head[0] == 0:
+        head = (1, right_state)
+    elif left_head[0] == 1:
+        head = (2, left_head[1], right_state)
+    else:
+        head = (3,)
+        if left_head[0] == 2:
+            profiles = profiles | {(left_head[1], left_head[2], right_state)}
+    return (g_rows[left_state][right_state], head, profiles)
+
 pure_exclusion_states = {0}
 changed = True
 while changed:
@@ -560,6 +613,66 @@ context_depth10_complete = (
     and context_depth10_hit is None
 )
 
+# Stream the exact redex-profile sets of every distance-11 reduct. The source
+# ball through distance 10 is complete; successors are not retained.
+context_depth11_terms_seen = 0
+context_depth11_product_states = set()
+context_depth11_redex_profiles = set()
+context_depth11_profile_checks = 0
+context_depth11_profile_match = True
+context_depth11_one_step_target_states = set()
+context_depth11_accepted_hit = None
+context_one_step_validation_terms = 0
+context_one_step_validation_match = True
+accepted_exclusion_mask = sum(
+    1 << state for state in range(60)
+    if (g_accept_mask >> exclusion_g_projection[state]) & 1
+)
+for term in context_search_depth:
+    computed = exclusion_one_step_summary(term)[2]
+    direct = 0
+    for successor, _ in symbolic_all_steps(term):
+        direct |= 1 << eval_exclusion_term(successor)
+    if computed != direct:
+        context_one_step_validation_match = False
+        break
+    context_one_step_validation_terms += 1
+for term in context_depth10_frontier:
+    for successor, _ in symbolic_all_steps(term):
+        context_depth11_terms_seen += 1
+        state, _, profiles = annotated_state_and_redex_profiles(successor)
+        product_state = (eval_term(successor), state)
+        context_depth11_product_states.add(product_state)
+        context_depth11_redex_profiles.update(profiles)
+        summary_state, _, target_mask = exclusion_one_step_summary(successor)
+        if (summary_state != eval_exclusion_term(successor)
+                or state != eval_g_term(successor)):
+            context_depth11_profile_match = False
+            break
+        bits = target_mask
+        while bits:
+            bit = bits & -bits
+            target = bit.bit_length() - 1
+            context_depth11_one_step_target_states.add((
+                exclusion_f_projection[target], exclusion_g_projection[target]
+            ))
+            bits ^= bit
+        if target_mask & accepted_exclusion_mask:
+            context_depth11_accepted_hit = successor
+        direct_profiles = set()
+        for address in symbolic_redex_addresses(successor):
+            redex = term_at_address(successor, address)
+            x, y, z = redex[0][0][1], redex[0][1], redex[1]
+            direct_profiles.add((
+                eval_g_term(x), eval_g_term(y), eval_g_term(z)
+            ))
+        if direct_profiles != set(profiles):
+            context_depth11_profile_match = False
+            break
+        context_depth11_profile_checks += 1
+    if not context_depth11_profile_match:
+        break
+
 # Follow the actual deterministic strict-LO orbit separately. This single
 # path is capped by 100 contractions and 10,000 S/hole leaves; it is not a
 # completeness claim for arbitrary SymbolicSteps.
@@ -703,6 +816,16 @@ print(f"f3_seed_s_distance10_frontier_target_product_states={sorted(context_dept
 print(f"f3_seed_s_distance10_frontier_truncated={context_depth10_truncated}")
 print(f"f3_seed_s_distance10_frontier_complete={context_depth10_complete}")
 print(f"f3_seed_s_distance10_frontier_accepted_hit={context_depth10_hit is not None}")
+print(f"f3_seed_s_distance11_terms_seen={context_depth11_terms_seen}")
+print(f"f3_seed_s_distance11_product_states={sorted(context_depth11_product_states)}")
+print(f"f3_seed_s_distance11_redex_profiles={sorted(context_depth11_redex_profiles)}")
+print(f"f3_seed_s_distance11_profile_checks={context_depth11_profile_checks}")
+print(f"f3_seed_s_distance11_profile_match={context_depth11_profile_match}")
+print(f"f3_seed_s_distance11_accepting_redex_profile_seen={root_witness_triple in context_depth11_redex_profiles}")
+print(f"f3_seed_s_one_step_summary_validation_terms={context_one_step_validation_terms}")
+print(f"f3_seed_s_one_step_summary_validation_match={context_one_step_validation_match}")
+print(f"f3_seed_s_distance11_one_step_target_product_states={sorted(context_depth11_one_step_target_states)}")
+print(f"f3_seed_s_distance11_one_step_accepted_hit={context_depth11_accepted_hit is not None}")
 print(f"f3_seed_s_lo_steps={context_lo_steps}")
 print(f"f3_seed_s_lo_product_states={sorted(context_lo_product_states)}")
 print(f"f3_seed_s_lo_max_leaves={context_lo_max_leaf_count}")
@@ -718,3 +841,14 @@ print(f"b06_increment_states_i1_m0_empty={growth_states}")
 print(f"b06_counter_reentry_states_two_zero_stack={counter_states}")
 print(f"b06_counter_to_growth_states_minimal_zero={composite_states}")
 print("b06_sample_terms_are_pure_s=True")
+
+if (not context_depth10_complete
+        or context_depth11_terms_seen != context_depth10_steps_seen
+        or context_depth11_profile_checks != context_depth11_terms_seen
+        or not context_depth11_profile_match
+        or context_one_step_validation_terms != len(context_search_depth)
+        or not context_one_step_validation_match
+        or context_depth11_product_states != {(3, 3)}
+        or context_depth11_one_step_target_states != {(3, 3)}
+        or context_depth11_accepted_hit is not None):
+    raise SystemExit("bounded context frontier or exact summary audit failed")
