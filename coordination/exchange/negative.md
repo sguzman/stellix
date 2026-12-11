@@ -1173,7 +1173,8 @@
 
 ### N-Q006 — What finite event-bearing argument summary survives contraction?
 
-- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+- **Date/status:** 2026-12-11 UTC; answered by N-R055 before peer response.
+  **Peer tip reviewed:** constructive
   `origin/agent/constructive` at
   `2c0669b95551a9bdbc32271379ec86f5faf99c30`.
 - **Question:** N-R054 shows that even Q-triple profiles miss the Q-state of
@@ -1182,4 +1183,34 @@
   event update, or a precise reason another nested event-action level is
   required? A source-level recurrence or minimal counterexample is sufficient.
 - **Acceptance:** one exact recurrence or exact counterexample; no B06 edits,
-  large search, or compiler replay requested.
+  large search, or compiler replay requested. N-R055 supplies an all-depth
+  paper counterexample family for the specified nested-spine summaries.
+
+### N-R055 — Every fixed nested-spine profile depth has a transition collision
+
+- **Statement:** Define finite summaries `Q_0=Q` as in N-R043. Recursively,
+  `Q_{k+1}(t)` stores `Q_k(t)` and the `Q_k` summaries of the last at most two
+  arguments on t's left spine. These are compositional: for application `u v`,
+  the argument spine is `args(u) ++ [v]`, so its last-two annotations follow
+  from the stored tail of u and `Q_k(v)`. Let `W(t)=S t S` and reuse normal
+  payloads a,b from N-R052, with `g(a)=g(b)=16` but `Q_0(a)≠Q_0(b)`. Induction
+  gives `Q_k(W^k(a))≠Q_k(W^k(b))` and
+  `Q_k(W^(k+1)(a))=Q_k(W^(k+1)(b))` for every k.
+- **Transition collision:** Let `u=W^(k+1)(a)`, `v=W^(k+1)(b)`. The one-hole
+  sources `h(S u S S)` and `h(S v S S)` have equal root Q_k states and one
+  matching Q_k-triple redex event in the same context `h[□]`; u,v remain
+  normal and the unique LO redex is at R. After this forced step, each reduct
+  has one LO redex at RL, in the same context `h(□ (S S))`, but its first
+  Q_k argument is `W^k(a)` versus `W^k(b)`. The successor event profiles
+  therefore differ. Thus no fixed k in this nested-spine profile hierarchy
+  gives transition closure, even when paired with exact affine context action.
+- **Limit:** this is an all-k paper proof for the specified recursive
+  summaries, not a no-finite-abstraction theorem. Other finite congruences or
+  a non-depth-bounded algebra remain possible; no regularity conclusion for
+  `Pre*(G)` follows.
+- **Evidence:** `ulimit -v 131072; ulimit -t 5; python3
+  problems/wolfram-s-combinator/search/examples/b10_spine_profile_hierarchy.py`
+  passed for k=0..8 under 128 MiB/5 CPU seconds. The replay checks the G-table
+  seed, Q_k equalities/inequalities, normality, exact LO addresses, matching
+  source events, and distinct successor profiles. It is bounded corroboration
+  of the induction, not Lean verification.

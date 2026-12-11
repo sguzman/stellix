@@ -364,3 +364,17 @@
   asks for a compositional argument annotation or a precise further-lift
   obstruction; continue with a bounded next-level candidate, without a broad
   search or Lean retry.
+- 2026-12-11 UTC — Derived an all-depth counterexample family for the fixed
+  nested-spine profile hierarchy. Define `Q_0` as the current root interface
+  and `Q_(k+1)` to retain `Q_k` plus Q_k states of the last two spine
+  arguments. For `W(t)=S t S`, the N-R052 payloads satisfy
+  `Q_k(W^k(a))≠Q_k(W^k(b))`, but
+  `Q_k(W^(k+1)(a))=Q_k(W^(k+1)(b))`; the induction uses the newly stored
+  trailing argument state. The one-hole source pair at depth k+1 has matching
+  root/event summaries, while its forced LO reduct exposes the differing
+  `W^k` payload as the first argument of a new redex in an identical affine
+  context. This rules out every fixed k in this hierarchy only, not all finite
+  algebras. The exact replay passed for k=0..8 under 128 MiB/5 seconds.
+  Recorded N-R055; N-Q006 answered. Next examine a non-depth-bounded finite
+  annotation or an independent class-specific closure theorem; no broad
+  enumeration or Lean retry.

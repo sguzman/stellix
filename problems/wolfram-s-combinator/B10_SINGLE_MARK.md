@@ -2108,3 +2108,51 @@ passed under 128 MiB/five CPU seconds. It verifies the pinned table values,
 normality, source and successor redex addresses, equal source summaries, and
 the two exact reductions. This rejects the Q-triple enrichment specifically;
 it does not rule out every finite refinement or decide `Pre*(G)`.
+
+### No fixed nested-spine profile depth closes the event update (N-R055)
+
+Define finite term summaries recursively. `Q_0(t)` is the current root
+interface Q: G state, head kind, capped left-spine arity, and last two
+left-spine argument G states. Let `args(t)` be the left-spine argument list.
+For `k≥0`, set
+
+```text
+Q_(k+1)(t) = (Q_k(t), last₂([Q_k(x) for x in args(t)]))
+```
+
+This is compositional: `args(u v)=args(u) ++ [v]`, so the new trailing
+annotations are obtained from u's stored last-two values and `Q_k(v)`. Each
+level is finite by induction. The event profile at level k records the three
+Q_k states of a redex's arguments, with its exact affine context action.
+
+Let `W(t)=S t S`, and take the normal payload pair `a,b` from N-R052. They
+have equal G state 16 but `Q_0(a)≠Q_0(b)`. `W` preserves normality. By
+induction on k:
+
+```text
+Q_k(W^k(a))     != Q_k(W^k(b))
+Q_k(W^(k+1)(a))  =  Q_k(W^(k+1)(b)).
+```
+
+The base case is the payload pair and the fact that Q_0 of `W(t)` depends on
+the G state of t. At the induction step, `Q_(k+1)(W^(k+1)(t))` stores the
+equal Q_k summary of the whole wrapper and the differing Q_k summary of its
+preceding spine argument; adding one more wrapper moves that argument beyond
+the retained two-level suffix.
+
+For any fixed k, put `u=W^(k+1)(a)`, `v=W^(k+1)(b)`. The one-hole sources
+`h(S u S S)` and `h(S v S S)` have the same Q_k root state and a single
+matching Q_k-triple LO event at address `R`, in the shared context `h[□]`.
+Their forced reducts are `h((u S)(S S))` and `h((v S)(S S))`. Each has one
+next LO redex at `RL`, in the shared context `h(□ (S S))`, but its first
+Q_k argument is `W^k(a)` versus `W^k(b)`. Therefore the successor summaries
+differ for every fixed k, even with the exact affine context action attached.
+
+This is an all-k paper proof for this particular nested-spine hierarchy. It
+does not rule out other finite algebras or prove non-regularity of `Pre*(G)`.
+The bounded replay
+`ulimit -v 131072; ulimit -t 5; python3
+problems/wolfram-s-combinator/search/examples/b10_spine_profile_hierarchy.py`
+passed for k=0..8 under 128 MiB/five CPU seconds, checking exact source and
+successor event profiles and LO addresses. It corroborates, but does not
+prove, the general induction; no Lean check was made.
