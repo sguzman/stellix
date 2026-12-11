@@ -202,6 +202,35 @@ def g_context_map(term, address):
             mapping = tuple(g_rows[sibling_state][state] for state in mapping)
     return mapping
 
+def annotated_redex_context_outcomes(term):
+    """Return exact (local G profile, whole-context target G) events."""
+    if term == "s":
+        return (0, (0,), frozenset())
+    if term == "hole":
+        return (1, (3,), frozenset())
+    left_state, left_head, left_events = annotated_redex_context_outcomes(term[0])
+    right_state, _, right_events = annotated_redex_context_outcomes(term[1])
+    events = {
+        (profile, g_rows[image][right_state])
+        for profile, image in left_events
+    }
+    events.update(
+        (profile, g_rows[left_state][image])
+        for profile, image in right_events
+    )
+    if left_head[0] == 0:
+        head = (1, right_state)
+    elif left_head[0] == 1:
+        head = (2, left_head[1], right_state)
+    else:
+        head = (3,)
+        if left_head[0] == 2:
+            xz = g_rows[left_head[1]][right_state]
+            yz = g_rows[left_head[2]][right_state]
+            local_target = g_rows[xz][yz]
+            events.add(((left_head[1], left_head[2], right_state), local_target))
+    return (g_rows[left_state][right_state], head, frozenset(events))
+
 def annotated_state_and_redex_shields(term):
     """Annotate redex shields and whether every G=3 subterm is one-step safe."""
     if term == "s":
@@ -835,6 +864,11 @@ context_depth13_shield_sample_truncated = False
 context_depth13_shield_sample_match = True
 context_depth13_sample_unshielded_profiles = set()
 context_depth13_sample_accepted_target = None
+context_depth14_outcome_validation_cap = 128
+context_depth14_outcome_validation_terms = 0
+context_depth14_outcome_validation_match = True
+context_depth14_target_g_states = set()
+context_depth14_accepted_hit = None
 for term in context_depth10_frontier:
     for source11, _ in symbolic_all_steps(term):
         for source12, _ in symbolic_all_steps(source11):
@@ -933,12 +967,28 @@ for term in context_depth10_frontier:
                         context_depth13_shield_sample_match = False
                         break
                     direct_events = set()
+                    direct_outcomes = set()
                     for address in symbolic_redex_addresses(target_term):
                         redex = term_at_address(target_term, address)
                         x, y, z = redex[0][0][1], redex[0][1], redex[1]
                         profile = (eval_g_term(x), eval_g_term(y), eval_g_term(z))
                         shielded = g_context_has_three_sibling(target_term, address)
                         direct_events.add((profile, shielded, address))
+                        if context_depth14_outcome_validation_terms < context_depth14_outcome_validation_cap:
+                            local_target = g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]
+                            whole_target = g_context_map(target_term, address)[local_target]
+                            direct_outcomes.add((profile, whole_target))
+                            context_depth14_target_g_states.add(whole_target)
+                            if (g_accept_mask >> whole_target) & 1:
+                                product_target = exclusion_after_contract_at(target_term, address)
+                                context_depth14_accepted_hit = (
+                                    term_compact(target_term) if term_leaf_count(target_term) <= 500 else "omitted_over_500_leaves",
+                                    address,
+                                    profile,
+                                    whole_target,
+                                    exclusion_f_projection[product_target],
+                                    exclusion_g_projection[product_target],
+                                )
                         if profile in g_accepting_root_profiles and not shielded:
                             local_target = g_rows[g_rows[profile[0]][profile[2]]][g_rows[profile[1]][profile[2]]]
                             whole_target = g_context_map(target_term, address)[local_target]
@@ -950,6 +1000,12 @@ for term in context_depth10_frontier:
                     if direct_events != set(target_events):
                         context_depth13_shield_sample_match = False
                         break
+                    if context_depth14_outcome_validation_terms < context_depth14_outcome_validation_cap:
+                        outcome_state, _, outcome_events = annotated_redex_context_outcomes(target_term)
+                        if outcome_state != target_state or outcome_events != direct_outcomes:
+                            context_depth14_outcome_validation_match = False
+                            break
+                        context_depth14_outcome_validation_terms += 1
                 if not context_depth13_shield_sample_match:
                     break
             product_state = (
@@ -1165,6 +1221,10 @@ print(f"f3_seed_s_distance13_shield_sample_truncated={context_depth13_shield_sam
 print(f"f3_seed_s_distance13_shield_sample_match={context_depth13_shield_sample_match}")
 print(f"f3_seed_s_distance13_sample_unshielded_profiles={sorted(context_depth13_sample_unshielded_profiles)}")
 print(f"f3_seed_s_distance13_sample_accepted_target={context_depth13_sample_accepted_target is not None}")
+print(f"f3_seed_s_distance14_outcome_validation_terms={context_depth14_outcome_validation_terms}")
+print(f"f3_seed_s_distance14_outcome_validation_match={context_depth14_outcome_validation_match}")
+print(f"f3_seed_s_distance14_target_g_states={sorted(context_depth14_target_g_states)}")
+print(f"f3_seed_s_distance14_accepted_hit={context_depth14_accepted_hit}")
 print(f"f3_seed_s_distance12_distinct_shield_maps={sum(len(maps) for maps in context_depth12_shield_maps.values())}")
 print(f"f3_seed_s_distance12_shield_map_counts={sorted((profile, len(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")
 print(f"f3_seed_s_distance12_shield_map_values={sorted((profile, sorted(maps)) for profile, maps in context_depth12_shield_maps.items() if maps)}")

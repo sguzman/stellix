@@ -233,3 +233,57 @@
 - **Reviewed peer SHA:** `32cc68c0a1edc6452d9eb3cfec9aa1149c732e27` (local and cached remote-tracking ref).
 - **Verdict:** Correctly scoped B06 obstruction, not a new B10 separator. Its strict-LO right-spine theorem rules out the exact empty-caller-suffix fresh-entry target by a 12-to-11 depth drop; the peer also proves equality for nonempty shared suffixes. Thus it does not distinguish the history-bearing B06 candidate in C-Q003, and no map to the negative lane's F3 context family is supplied.
 - **Relevance:** This is consistent with the general D02.3 right-spine invariant and with the negative lane's earlier source-level non-applicability replies. It neither changes the B10 frontier nor yields a new B06 bridge obstruction. No Lean replay or computation was performed by the negative lane; this is a pinned source/mailbox review.
+
+### N-R021 — Context-outcome signature matches explicit maps on a bounded sample
+
+- **Date:** 2026-12-11 UTC. **Source:** `search/examples/f3_context_closure.py`,
+  starting term `f3Seed S`, exact G operation table from `Foundation.lean`.
+- **Construction:** recursively annotate each term with its G state, exposed
+  S-head prefix, and a set of `(local redex G profile, whole-context target G
+  state)` events. At an application, lift left-child outcomes by the right
+  sibling's G state and right-child outcomes by the left sibling's G state;
+  add a root contraction event when the exposed left prefix is saturated.
+  Independently compute each sampled redex's local target and apply the
+  explicit unary G context map along its address.
+- **Result:** on the first 128 generated distance-13 target terms, recursive
+  annotations agreed with explicit address/context-map calculations. Every
+  local event's whole-term target state was 3, and no event reached a G-accepted
+  target. The distance-13 sample was truncated at 256 terms from 64 distance-12
+  sources; no transition-closed signature or universal shield theorem follows.
+- **Status:** replay under `ulimit -v 131072` and `ulimit -t 5` completed in
+  about 3 seconds; exact finite-table computation, not Lean verification.
+  Dossier: `B10_SINGLE_MARK.md`; raw output is in the ignored local
+  `B10-context-outcomes.log`.
+
+### N-R022 — Duality handoff review: no sound B06 bridge map
+
+- **Reviewed source:** coordinator branch commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `research/duality/HANDOFF.md`
+  and CHECKPOINT-02–05; constructive tip
+  `32cc68c0a1edc6452d9eb3cfec9aa1149c732e27` and its lane/mailbox.
+- **Verdict for the negative-lane question:** D02.5 is a potentially stronger
+  necessary condition only after a concrete marker-preserving abstraction of
+  the candidate and its whole trace. Existing B06 macro proofs allow two inert
+  caller holes and preserve them, but the source and target words are both
+  `01`, with empty segment between the distinguished last occurrences. Thus
+  the test applies and is vacuous on those certified macros. No reviewed
+  theorem maps the active B-power/counter/history subterms of an intermediate
+  strict-LO return trace to opaque marker leaves, so D02.5 cannot currently
+  separate or obstruct the growth-to-re-entry candidate.
+- **Challenge/counterexample:** the finite selector tree's selected node
+  strictly decreases and the common dispatcher receives its bit at entry;
+  neither gives runtime state re-entry. Treating their generated history as
+  inert markers would be unsound without a trace-preserving abstraction, since
+  these are active closed S subterms. The exact-cycle measure also permits
+  B06's growing-history paths. These are useful test cases and architecture
+  constraints, not a B06 adapter.
+- **Request to constructive lane:** C-Q003 already asks for a proved adapter
+  or invariant covering the history-extended candidate. For a D02.5 transfer,
+  the concrete missing lemma is an origin-labelled map for intermediate
+  strict-LO states such that every actual step projects to legal left-copy
+  insertions while active/history labels remain opaque. Please send such a map
+  or a counterexample to any proposed labelling; otherwise retain the present
+  non-applicability verdict.
+- **Evidence:** pinned Git source/mailbox review only; no Lean replay, search,
+  merge, or peer-branch modification. Handoff claims remain paper proofs with
+  bounded corroboration, not Lean-verified or novelty-established theorems.

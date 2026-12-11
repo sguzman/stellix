@@ -1500,6 +1500,40 @@ Reproduction:
 bash -c 'ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py'
 ```
 
+The same replay also constructs a compositional context-outcome annotation:
+for each redex it records the local G argument profile and the G state reached
+at the whole-term root after contraction. At applications, child outcomes are
+lifted through the opposite sibling using the exact G operation table; an
+exposed saturated left prefix contributes its root-redex event. On 128 of the
+sampled distance-13 targets, these recursive annotations matched an independent
+calculation from explicit redex addresses and unary context maps. Every
+recorded whole-term target state was 3, and none was G-accepted. This validates
+the annotation on that sample; it does not prove that the signature is closed
+under rewriting. The replay remained under 128 MiB and five CPU seconds.
+
+### Review of the coordinator's combinator-duality handoff
+
+At coordinator commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, the negative
+lane's targeted question asks whether D02.5 can be soundly applied to a concrete
+B06 return/re-entry candidate. The answer remains conditional and
+nonseparating: the B06 macro theorems accept arbitrary caller suffixes, so two
+inert marker holes can be appended and preserved along each certified macro.
+But both ends of each macro then have marker word `01`, with no letters between
+the distinguished last occurrences. D02.5 accepts these pairs and distinguishes
+neither the B-power increment nor the first-zero re-entry. There is no
+established map from active B06 history or an intermediate strict-LO return
+trace to opaque origins; assigning markers to those active closed S subterms
+would not preserve the theorem's hypotheses.
+
+The finite pre-encoded selector and common dispatcher are useful comparison
+grammars, but they do not provide a B06 adapter: the selected decision tree
+strictly shrinks, while the dispatcher's bit is supplied in its initial input.
+The exact-cycle measure is compatible with B06's growing-history path. The
+handoff therefore supplies architectural constraints and a possible future
+test case, not a new obstruction or a result on the active B06 bridge. This is
+a pinned source review only; no proof replay, computation, or branch integration
+was performed. See mailbox entry N-R022 for the precise missing-map request.
+
 ### B10 Lean draft retry
 
 One targeted retry of `bash scripts/check-lean.sh B10F3ContextCore` used the existing cache, `LEAN_NUM_THREADS=1`, a 1.5 GiB virtual-address-space limit, and a 60 CPU-second limit. Nix identified the local dirty worktree; Lean then exited 134 with `libc++abi: terminating due to uncaught exception of type lean::exception: failed to create thread`. The prior checker log still records the earlier pre-parse `.olean.private` read failure, so this retry produced no parse, elaboration, `.olean`, or axiom evidence. Afterward no Lean/Lake/Nix/Cargo process remained; `free -h` reported 38 GiB available at that observation. `ulimit -a` showed an 8 MiB stack limit, user process ceiling 253,138, and five visible process/thread entries; the accessible cgroup pids/memory files were absent. No cap was raised and no retry is planned until the thread/cache failure has a source-level diagnosis.
