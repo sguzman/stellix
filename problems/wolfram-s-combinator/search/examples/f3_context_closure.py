@@ -730,6 +730,10 @@ context_depth12_direct_validation_match = True
 context_depth12_product_states = set()
 context_depth13_product_states = set()
 context_depth13_accepted_hit = None
+context_depth12_redex_profiles = set()
+context_depth12_profile_match = True
+context_depth12_profile_direct_checks = 0
+context_depth12_profile_direct_match = True
 for term in context_depth10_frontier:
     for source11, _ in symbolic_all_steps(term):
         for source12, _ in symbolic_all_steps(source11):
@@ -741,6 +745,11 @@ for term in context_depth10_frontier:
             if source12_state != eval_exclusion_term(source12):
                 context_depth12_summary_match = False
                 break
+            profile_state, _, profiles = annotated_state_and_redex_profiles(source12)
+            if profile_state != eval_g_term(source12):
+                context_depth12_profile_match = False
+                break
+            context_depth12_redex_profiles.update(profiles)
             if context_depth12_direct_validation_terms < context_depth12_direct_validation_cap:
                 direct_mask = 0
                 for target_term, _ in symbolic_all_steps(source12):
@@ -748,6 +757,17 @@ for term in context_depth10_frontier:
                 if direct_mask != target_mask:
                     context_depth12_direct_validation_match = False
                     break
+                direct_profiles = set()
+                for address in symbolic_redex_addresses(source12):
+                    redex = term_at_address(source12, address)
+                    x, y, z = redex[0][0][1], redex[0][1], redex[1]
+                    direct_profiles.add((
+                        eval_g_term(x), eval_g_term(y), eval_g_term(z)
+                    ))
+                if direct_profiles != set(profiles):
+                    context_depth12_profile_direct_match = False
+                    break
+                context_depth12_profile_direct_checks += 1
                 context_depth12_direct_validation_terms += 1
             product_state = (
                 exclusion_f_projection[source12_state],
@@ -776,7 +796,10 @@ context_depth13_complete = (
     not context_depth12_summaries_truncated
     and context_depth12_summary_match
     and context_depth12_direct_validation_match
+    and context_depth12_profile_match
+    and context_depth12_profile_direct_match
     and context_depth12_direct_validation_terms == context_depth12_direct_validation_cap
+    and context_depth12_profile_direct_checks == context_depth12_direct_validation_cap
 )
 
 # Follow the actual deterministic strict-LO orbit separately. This single
@@ -938,6 +961,12 @@ print(f"f3_seed_s_distance12_summary_truncated={context_depth12_summaries_trunca
 print(f"f3_seed_s_distance12_summary_match={context_depth12_summary_match}")
 print(f"f3_seed_s_distance12_direct_validation_terms={context_depth12_direct_validation_terms}")
 print(f"f3_seed_s_distance12_direct_validation_match={context_depth12_direct_validation_match}")
+print(f"f3_seed_s_distance12_profile_match={context_depth12_profile_match}")
+print(f"f3_seed_s_distance12_profile_direct_checks={context_depth12_profile_direct_checks}")
+print(f"f3_seed_s_distance12_profile_direct_match={context_depth12_profile_direct_match}")
+print(f"f3_seed_s_distance12_redex_profile_count={len(context_depth12_redex_profiles)}")
+print(f"f3_seed_s_distance12_redex_profiles={sorted(context_depth12_redex_profiles)}")
+print(f"f3_seed_s_distance12_accepting_redex_profile_seen={root_witness_triple in context_depth12_redex_profiles}")
 print(f"f3_seed_s_distance12_product_states={sorted(context_depth12_product_states)}")
 print(f"f3_seed_s_distance13_one_step_target_product_states={sorted(context_depth13_product_states)}")
 print(f"f3_seed_s_distance13_complete={context_depth13_complete}")
