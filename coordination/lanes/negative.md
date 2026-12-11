@@ -647,12 +647,37 @@
 - Changed the B09 Rust fold to advance its finite table at every `S S` layer
   and added the `--phase-lag-only` focused regression. The standalone
   `search/examples/b09_phase_lag_check.py` enumerates the exact contextual
-  closure and table equations; it passed at 23,836 KiB RSS / 0.00 seconds
-  under 128 MiB / three CPU seconds. The Rust patch is uncompiled: capped Nix
-  could not allocate its local GC heap, and direct `rustc` could not map its
-  driver library under the same 128 MiB cap. No limit was raised.
+  closure and audits every two-state operation table, slot-subset pair, and
+  depth 1–8: 4,096 cases. The old update mismatched 50 cases; the corrected
+  recurrence matched all of them. Replay passed at 23,844 KiB RSS / 0.02 s
+  under 128 MiB / three CPU seconds. The Rust patch is uncompiled: capped
+  Nix could not allocate its local GC heap, and direct `rustc` could not map
+  its driver library under the same 128 MiB cap. No limit was raised.
 - Documented N-R069 in the owned exchange and B09 dossier. The remaining
   N-B09 task is to verify the corrected fold and complete the product with
   the inherited D grammar as a formal bottom-up automaton; only then move to
   the next campaign direction. Keep the existing 128 MiB / five-second
   research envelope.
+
+## 2026-12-11 — Cross-review of constructive four-step obstruction
+
+- Refreshed the constructive branch and reviewed C-R050 at
+  `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`. Its fourth forced strict-LO
+  residual plus exact-path functionality exclude a payload-counter hit at
+  exactly four steps for every nonempty active-index-2 stack and arbitrary
+  independent suffixes. The proof cases use spine-head mismatches and, in
+  the remaining positive-tail case, strict leaf growth. Peer Lean audits are
+  reported, not independently replayed. Recorded N-R070 and narrowed N-Q009
+  to candidate paths of length at least five; no B09 map follows.
+
+## 2026-12-11 — Exhaustive two-state check of B09 table phase indexing
+
+- Extended the tiny phase-lag checker over all two-state deterministic
+  algebras, all pairs of state subsets for the two D slots, and depths 1–8.
+  The old conditional update disagrees with the exact table recurrence in 50
+  of 4,096 cases; the corrected update agrees in all 4,096.
+- Replayed under 128 MiB / three CPU seconds at 23,844 KiB RSS / 0.02 s.
+  This is exact finite algebra/table evidence, with one complete contextual
+  term-closure witness, not execution of the corrected Rust source or Lean
+  verification. Recorded N-R071. Next remain: compile the focused Rust mode
+  within the same cap and formalize the D-grammar/product automaton.

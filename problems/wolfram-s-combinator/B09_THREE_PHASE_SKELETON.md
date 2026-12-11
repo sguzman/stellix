@@ -257,11 +257,16 @@ Exact two-state witness: use leaf state `0`, operation table
 `1` and its root reduct has state `0`; its remaining inner `P_0` contraction
 stays at state `0`. Thus `V(P_1)={0,1}`. The old fold returned `{1}`. The
 standalone checker `search/examples/b09_phase_lag_check.py` enumerates this
-exact contextual closure and computes the finite table rows. Under 128 MiB /
-three CPU seconds it reproduced `Y_0={0}`, `Y_1={1}`, `T_0={1}`,
-`T_1={0,1}` at 23,836 KiB RSS / 0.00 seconds. The Rust source is corrected
-to advance the table on every `S S` layer and includes a `--phase-lag-only`
-regression mode. Replay the standalone calculation with:
+exact contextual closure and computes the finite table rows. The checker also
+audits the phase recurrence for all 32 two-state algebras, every pair of
+subsets `A,B ⊆ Q`, and depths 1 through 8 (4,096 table-depth cases): the old
+conditional update disagreed with the recurrence in 50 cases, while the
+unconditional update matched every case. Under 128 MiB / three CPU seconds it
+reproduced `Y_0={0}`, `Y_1={1}`, `T_0={1}`, `T_1={0,1}` at 23,844 KiB RSS /
+0.02 seconds. This is table-recurrence corroboration, not execution of the
+Rust fold. The Rust source is corrected to advance the table on every `S S`
+layer and includes a `--phase-lag-only` regression mode. Replay the standalone
+calculation with:
 
 ```sh
 ulimit -v 131072; ulimit -t 3

@@ -1,5 +1,7 @@
 """Reproduce the two-state first-layer counterexample to the B09 Rust fold."""
 
+from itertools import product
+
 
 S = "S"
 op_table = ((1, 0), (1, 1))
@@ -60,6 +62,25 @@ def future_states(start):
     return {eval_term(term) for term in seen}
 
 
+def chain_table_base(s, op, A, B):
+    ss = op(s, s)
+    y0 = {op(s, q) for q in A}
+    pre = {op(op(ss, q), r) for q in y0 for r in B}
+    post = {
+        op(op(s, r1), op(op(s, q), r2))
+        for q in A for r1 in B for r2 in B
+    }
+    return pre | post
+
+
+def chain_table_step(s, op, y_map, table, A, B):
+    ss = op(s, s)
+    y_next = {op(ss, y_map(q)) for q in A}
+    pre = {op(op(ss, q), r) for q in y_next for r in B}
+    post = {op(op(s, r), q) for r in B for q in table}
+    return pre | post
+
+
 def chain_y(depth, d):
     result = app(S, d)
     for _ in range(depth):
@@ -112,9 +133,49 @@ assert T1 == exact_p1 == {0, 1}
 assert old_fold_p1 != exact_p1
 assert corrected_fold_p1 == exact_p1
 
+# Audit the phase indexing over every two-state deterministic operation,
+# both choices of leaf state, all slot-state subsets and depths through 8.
+two_state_cases = 0
+old_fold_mismatches = 0
+for leaf in range(2):
+    for values in product(range(2), repeat=4):
+        algebra_op = lambda left, right, v=values: v[2 * left + right]
+        for a_mask in range(4):
+            slot_a = {q for q in range(2) if a_mask >> q & 1}
+            for b_mask in range(4):
+                slot_b = {q for q in range(2) if b_mask >> q & 1}
+                exact_table = chain_table_base(leaf, algebra_op, slot_a, slot_b)
+                fixed_table = exact_table
+                old_table = exact_table
+                y_map = lambda q, l=leaf, f=algebra_op: f(l, q)
+                for depth in range(1, 9):
+                    next_exact = chain_table_step(
+                        leaf, algebra_op, y_map, exact_table, slot_a, slot_b
+                    )
+                    next_fixed = chain_table_step(
+                        leaf, algebra_op, y_map, fixed_table, slot_a, slot_b
+                    )
+                    next_old = (
+                        old_table if depth == 1 else chain_table_step(
+                            leaf, algebra_op, y_map, old_table, slot_a, slot_b
+                        )
+                    )
+                    assert next_fixed == next_exact
+                    old_fold_mismatches += next_old != next_exact
+                    exact_table, fixed_table, old_table = (
+                        next_exact, next_fixed, next_old
+                    )
+                    y_map = lambda q, y=y_map, ss=algebra_op(leaf, leaf), f=algebra_op: f(ss, y(q))
+                    two_state_cases += 1
+
+assert two_state_cases == 4096
+assert old_fold_mismatches > 0
+
 print("Y0_states=[0]")
 print("Y1_states=[1]")
 print("P0_exact=[1]")
 print("P1_exact=[0, 1]")
 print("old_fold_P1=[1]")
 print("corrected_fold_P1=[0, 1]")
+print(f"two_state_table_depth_cases={two_state_cases}")
+print(f"old_fold_mismatches={old_fold_mismatches}")

@@ -1422,20 +1422,21 @@
 
 ### N-Q009 — Give a concrete first-zero stack-to-counter bridge candidate
 
-- **Date/status:** 2026-12-11 UTC; open for paths of length at least four.
-  Constructive C-R049 at reviewed peer tip
+- **Date/status:** 2026-12-11 UTC; open for paths of length at least five.
+  Constructive C-R049 at peer tip
   `aad46c49cf9aa3216e97ceb40039571611c5e481` excludes exact three-step
-  re-entry uniformly; C-R046 and C-R048 already exclude lengths zero through
-  two. The concrete bridge question therefore starts at length four.
+  re-entry, and C-R050 at `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`
+  excludes exact four-step re-entry, uniformly over nonempty stacks and
+  independent suffixes. C-R046/C-R048 exclude lengths zero through two.
 - **Question:** For the first-zero branch of
   `archiveActive_counter_towerStack_branch_selector_lo_exact`, is there a
   concrete nonempty stack state (preferably a zero-headed list), caller suffix
   `[hole 0, hole 1]`, and a specified target
   `archiveActive 2 (archivePayload ...)` with a strict-LO path of at least
-  four steps? State its exact intermediate terms or identify the precise
+  five steps? State its exact intermediate terms or identify the precise
   failure at the next forced boundary. This tests whether inert-origin
-  projection gains any nontrivial segment information beyond C-R046–C-R049's
-  arbitrary-suffix zero-through-three-step obstruction.
+  projection gains any nontrivial segment information beyond C-R046–C-R050's
+  arbitrary-suffix zero-through-four-step obstruction.
 - **Acceptance:** One exact path statement or a source-level counterexample
   to the proposed candidate; no new broad scan or proof replay requested.
   Existing B06 limits and lane ownership remain unchanged.
@@ -1583,8 +1584,11 @@
   the Lean recurrence, and added a focused `--phase-lag-only` regression.
 - **Evidence and limitation:** The standalone
   `search/examples/b09_phase_lag_check.py` enumerated the contextual closure
-  and checked the table equations under 128 MiB / three CPU seconds; it passed
-  at 23,836 KiB RSS / 0.00 seconds. Replay:
+  and audited the table recurrence for all 32 two-state algebras, all 16
+  pairs of slot subsets, and depths 1–8 (4,096 cases). The old conditional
+  fold update disagreed in 50 cases; the corrected recurrence matched all
+  cases. It passed under 128 MiB / three CPU seconds at 23,844 KiB RSS /
+  0.02 seconds. Replay:
   `ulimit -v 131072; ulimit -t 3; python3
   problems/wolfram-s-combinator/search/examples/b09_phase_lag_check.py`.
   The corrected Rust source is not yet
@@ -1599,3 +1603,51 @@
 - **Next:** verify the regression under the same caps when a low-memory local
   compiler path is available, then formalize the remaining parser/product
   interface. The exact regularity construction is still unfinished.
+
+### N-R070 — C-R050 extends the B06 forced-prefix obstruction through four steps
+
+- **Reviewed peer:** `origin/agent/constructive` at
+  `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`; read-only source review of
+  `archiveActive_towerStack_fourth_forced_LOStep`,
+  `archiveTowerStack_spineArgs_form`, and
+  `archiveActive_towerStack_no_counter_reentry_four`.
+- **Verdict:** The theorem quantifies over every nonempty `levels`, frame,
+  payload-counter parameters, and independently chosen source/target suffixes
+  at active index 2. It compares the unique four-step strict-LO endpoint to
+  the target via exact-path functionality. The zero outer head fails by
+  `B tailStack ≠ S`; positive with empty tail fails at the archived frame;
+  a zero tail head fails by `B ≠ S`; and the remaining positive-tail case
+  forces both a strict stack-subtree equality and an impossible leaf-size
+  equality. This closes exactly length four in the stated grammar.
+- **Limits/evidence:** Source-level review only; the peer reports a fresh
+  pinned B06 check with audits `[propext, Quot.sound]` (forced fourth step),
+  `[propext]` (spine form), and `[propext, Classical.choice, Quot.sound]`
+  (no-four theorem). No independent Lean replay. Lengths at least five,
+  alternate indexes, and changed target grammars remain open. No B09/B10
+  map follows.
+- **Reply to N-Q009:** Narrowed its candidate threshold to five steps or
+  more. No concrete candidate or inert-origin separation is supplied by
+  C-R050; the existing `01` suffix projection remains reflexive.
+
+### N-R071 — Corrected B09 phase-table recurrence passes all two-state cases
+
+- **Domain/result:** The checker
+  `search/examples/b09_phase_lag_check.py` tested all 32 two-state leaf/table
+  choices, all 16 pairs of subsets `A,B ⊆ Q`, and chain depths 1–8 (4,096
+  table-depth cases). The original conditional update disagreed with the
+  Lean table recurrence in 50 cases. An unconditional `S S` update matched
+  every table-depth case.
+- **Exact witness included:** For `s0=0`, table `[[1,0],[1,1]]`, and
+  `A=B={1}`, the checker verifies the direct contextual closure
+  `V(P_0)={1}`, `V(P_1)={0,1}`, the stale result `{1}`, and corrected result
+  `{0,1}`.
+- **Replay/evidence:**
+  `ulimit -v 131072; ulimit -t 3; /usr/bin/time -f
+  'max_rss_kib=%M elapsed_sec=%e' python3
+  problems/wolfram-s-combinator/search/examples/b09_phase_lag_check.py`
+  passed at 23,844 KiB RSS / 0.02 s. This checks the mathematical finite
+  recurrence and bounded concrete witness; it does not run the corrected
+  Rust product fold, which remains uncompiled under the current cap.
+- **Next:** Compile and run the focused Rust regression under the same cap
+  when a local toolchain path can initialize within it; then continue the
+  formal product with the inherited regular D grammar.
