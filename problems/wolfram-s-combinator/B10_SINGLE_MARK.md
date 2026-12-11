@@ -1948,3 +1948,42 @@ No N-R043/N-R044 source was compiled, so those remain paper arguments with
 bounded evidence only. Do not repeat the unchanged route; a materially
 different runtime diagnosis is needed before the next Lean replay. Search
 limits remain 128 MiB / five CPU seconds.
+
+### Affine event-context transformer — N-R048
+
+The higher-order event context action admits a structured finite summary.
+Let Q be the 71,708-state root algebra and E the finite set of event
+signatures `(local profile, Q-context map)`. A context C induces a root
+function `f_C:Q→Q` and a boundary-event function `b_C:Q→Finset E`, recording
+events contributed by the context outside its hole for each input root state.
+For an event set X, the exact action is
+`(q,X) ↦ (f_C(q), f_C*[X] ∪ b_C(q))`, where `f_C*` preserves the local
+profile and postcomposes each event's context map with `f_C`.
+
+Composition has the affine law
+`(f,b)∘(g,c)=(f∘g, q↦f*[c(q)] ∪ b(g(q)))`.
+It follows by expanding the two event unions after substituting one context
+inside another. Induction on the context grammar and N-R043's event recurrence
+gives the action: left/right application lift existing events, while root and
+context-side events are exactly the boundary function `b_C`.
+
+For the N-R041 contexts `C0[x]=S(h x)` and `C1[x]=S(h(x S))`, their root
+functions are equal on all Q states (N-R043). Yet `b_C0(q)=∅`, while `b_C1(q)`
+contains the event formed at `x S` exactly when q has S head and spine arity
+two. That is `26×26²=17,576` states of Q. The N-R042 probe P is one concrete
+witness. This identifies a finite compositional representation of the
+residual-position effect C-R028 highlighted, with no fixed frame-depth
+assumption.
+
+This is a paper proof; the boundary function and its function space were not
+materialized or Lean-checked. It does not establish transition closure or
+decidability of `Pre*(G)`. The targeted replay
+`ulimit -v 131072; ulimit -t 5; python3
+problems/wolfram-s-combinator/search/examples/b10_residual_event_transformer.py`
+exited 0 under 128 MiB / five CPU seconds. It parsed the pinned G table,
+checked `f_C0=f_C1` on all 71,708 root states, and found exactly 17,576 states
+where the extra frame contributes its root event; the profile assertions and
+P witness passed. This is bounded finite-table corroboration, not a proof of
+the general composition identity. Next determine whether the boundary
+functions have symbolic constructor updates sufficient to compute successor
+event signatures from the summary alone.

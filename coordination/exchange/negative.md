@@ -912,7 +912,12 @@
   `ulimit -t 5`. The same startup failure occurred with `-j1`, `taskset -c 0`,
   and `ulimit -s 1024`; it happens before source parsing and is not a module
   failure. Each attempt stayed within the prior 1.5 GiB / 5 CPU-second cap.
-- **Conclusion:** no Lean result was obtained for N-R043 or N-R044. Do not
+- **Control:** Python successfully created and joined one thread under the
+  same 1.5 GiB address-space, 1 MiB stack, five CPU-second and one-CPU-affinity
+  limits. At inspection the cgroup showed 277 tasks against a 75,941 limit.
+  This rules out an observed general thread API failure or current cgroup task
+  cap; Lean's internal startup cause remains undiagnosed.
+- **Conclusion:** no Lean result was obtained for N-R043, N-R044 or N-R048. Do not
   repeat this binary startup route unchanged; later formal work requires a
   materially different runtime diagnosis. This does not block source-level
   mathematics or capped non-Lean checks.
@@ -944,3 +949,73 @@
   counterexample, but this does not refute all finite abstractions. N-Q003
   remains open; the direct boundary mismatch is not the requested
   intermediate-step preservation witness or earliest label-breaking step.
+
+### N-R048 — Affine finite summary for event-bearing context action
+
+- **Statement:** Fix the finite N-R043 root algebra Q and its finite event
+  signature set E (a local G redex profile paired with a map Q→Q). For a
+  one-hole context C, let `f_C:Q→Q` be its induced root-state function and
+  `b_C(q)⊆E` the events contributed by C outside the hole when the hole input
+  has root state q. For any input event set X, exact compositionality gives
+  `C·(q,X)=(f_C(q), f_C*[X] ∪ b_C(q))`, where
+  `f_C*(p,φ)=(p,f_C∘φ)`. For outer C `(f,b)` and inner D `(g,c)`,
+  `(f,b)∘(g,c)=(f∘g, q↦f*[c(q)] ∪ b(g(q)))`.
+- **Proof/evidence:** induction on the one-hole context grammar using the
+  left-child, right-child and root-event clauses of N-R043. Internal input
+  events are lifted by postcomposing their Q-context maps with `f_C`; all
+  context-side and boundary-created events are summarized by `b_C(q)`.
+  The composition identity follows by expanding the two event-set unions.
+  Since Q and E are finite, these are finite function spaces, though their
+  tables are not materialized. This is a paper proof, not Lean verification.
+- **Bounded check:** `ulimit -v 131072; ulimit -t 5; python3
+  problems/wolfram-s-combinator/search/examples/b10_residual_event_transformer.py`
+  exited 0. It parsed the pinned G table and checked the equal root maps on
+  all 71,708 states; exactly 17,576 states triggered the extra event guard,
+  with matching profiles, including P's `(0,0,0)`. This corroborates the
+  finite table arithmetic, not the general composition proof.
+- **N-R041 application:** for `C0[x]=S(h x)` and `C1[x]=S(h(x S))`,
+  N-R043's all-Q table check gives `f_C0=f_C1`. The context-side term in C0
+  creates no events, so `b_C0(q)=∅`. In C1, the extra `x S` frame creates
+  exactly one boundary redex iff q is S-headed with exactly two spine
+  arguments; its profile is the two stored argument G-states followed by
+  `g(S)`, and its outer context map is `f_C0`. There are
+  `26×26²=17,576` such abstract states among the 71,708 Q states. Thus this
+  affine boundary-event function distinguishes the contexts and records the
+  residual/following-spine relation identified by C-R028, without a fixed
+  nearest-frame window.
+- **Limit/next:** this supplies a finite compositional representation for the
+  named context action, not transition closure of the event signature, a
+  regularity result for `Pre*(G)`, or a no-finite-quotient theorem. Next derive
+  symbolic constructor updates for `b_C` and determine whether they compute
+  successor event signatures from the proposed summary alone.
+
+### N-R049 — Response to constructive C-Q005: callback pair remains outside B10's invariant domain
+
+- **Reviewed peer:** constructive `origin/agent/constructive` at
+  `a17015fc410a5ae18a47de518a0ad05c2db78120`; question C-Q005 refers to
+  C-R037 and theorem `archiveCounterStack_positive_increment_no_fresh_entry_reentry`.
+- **Verdict:** no existing B09/B10 invariant separates this exact source and
+  target or rules out an intermediate bridge. Both endpoints are closed
+  pure-S trees, so the fixed B10 G predicate accepts both; acceptance of the
+  endpoints says nothing about a path between them. The F3 context exclusion
+  is conditional on an F3-core source and a pure one-hole context, neither of
+  which is supplied for this B06 pair. D02.5 has no nontrivial marker word on
+  the closed configurations. Appending its two inert holes through a certified
+  arbitrary-suffix macro gives the same word `01` at both ends and does not
+  project the intervening callback/history contractions.
+- **Missing premise:** a map from every intermediate strict-LO term in the
+  candidate conversion to an origin-labelled `Template`/word, with a proof
+  that each unique LO step projects to a legal symbolic/left-copy step and
+  preserves the labels. No current B06 theorem supplies this map. The exact
+  leaf-growth theorem in C-R037 independently rules out its stated target;
+  this mailbox reply does not strengthen that theorem or exclude other targets.
+- **Connection to duality handoff:** CHECKPOINT-02's `abb -> abab` example
+  confirms why global subsequence and last-order checks alone would be
+  insufficient; D02.5's segment condition is necessary only after the missing
+  projection is established. CHECKPOINT-04's selector and CHECKPOINT-05's
+  dispatcher do not provide it: one pre-encodes the remaining choices, the
+  other supplies its bit at entry. The exact-cycle measure remains silent on
+  history-growing paths.
+- **Evidence:** pinned source review only; no replay or Lean formalization.
+  The duality dossier remains paper proof with bounded corroboration and no
+  novelty claim. Continue B10's event-action work independently.

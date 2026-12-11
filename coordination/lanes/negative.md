@@ -276,3 +276,35 @@
   Recorded N-R047. Next B10 refinement should encode residual position
   compositionally while testing whether a finite abstraction suffices; N-R037
   already rules out only fixed nearest-frame cutoffs.
+- 2026-12-11 UTC — Derived a compositional affine summary for context action
+  on the N-R043 event carrier (N-R048). For finite root algebra Q and event
+  set X⊆E, a one-hole context C acts as
+  `(q,X) ↦ (f_C(q), f_C*[X] ∪ b_C(q))`, where `f_C:Q→Q` is its root-state
+  transformation, `f_C*(profile,φ)=(profile,f_C∘φ)`, and `b_C(q)` is the set
+  of events contributed outside the hole at input root state q. For outer C
+  and inner D, the composition law is
+  `(f_C,b_C)∘(f_D,b_D) = (f_C∘f_D,
+  q↦f_C*[b_D(q)]∪b_C(f_D(q)))`. Structural induction over context frames
+  and the exact event recurrence proves the law; the carrier is finite for
+  finite Q and E. For `C0[x]=S(h x)` and `C1[x]=S(h(x S))`, N-R043 gives
+  `f_C0=f_C1`, while `b_C0` is empty and `b_C1(q)` is a singleton exactly
+  when q is S-headed with spine arity two. This accounts for 17,576 of the
+  71,708 abstract root states and captures the residual/following-argument
+  relation without a fixed frame cutoff. This is a paper proof; the full
+  boundary-event function was not materialized or Lean-checked, and this
+  representation alone does not prove transition closure or decide `Pre*(G)`.
+  New targeted script `b10_residual_event_transformer.py` passed under 128 MiB
+  / five CPU seconds: it parsed the pinned G table, checked root-map equality
+  on all 71,708 states, verified the exact 17,576-state guard/profile count,
+  and checked P's `(0,0,0)` boundary profile. This is finite table evidence;
+  the composition law remains a paper proof. Next derive efficient symbolic
+  updates for `b_C` under context constructors and test whether successor
+  event signatures can be computed from this summary without retaining full
+  syntax.
+- 2026-12-11 UTC — Added a general-thread control to the Lean startup
+  diagnosis: Python successfully created and joined one thread under the same
+  1.5 GiB address-space, 1 MiB stack, five CPU-second and one-CPU-affinity
+  limits. At inspection the current cgroup had 277 tasks against a 75,941
+  limit. This rules out an observed general thread-creation failure or current
+  cgroup task cap; Lean's startup failure remains specific to its runtime under
+  the existing limits, with internal cause unresolved. Do not increase limits.
