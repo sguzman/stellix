@@ -1101,8 +1101,8 @@
   does not make the current G-profile event summary transition-closed.
 - **Reason:** The event's local G triple forgets the Q-state of its first
   argument, specifically its last-spine G state. Recording Q states for the
-  three redex arguments is the immediate candidate refinement; it is not
-  claimed sufficient for general successor closure.
+  three redex arguments was the immediate candidate refinement; N-R054 shows
+  it still does not close the next event update.
 - **Evidence:** New exact replay
   `ulimit -v 131072; ulimit -t 5; python3
   problems/wolfram-s-combinator/search/examples/b10_affine_summary_collision.py`
@@ -1113,7 +1113,8 @@
 
 ### N-Q005 — Does Q-profile enrichment close the immediate event update?
 
-- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+- **Date/status:** 2026-12-11 UTC; answered by N-R054 before peer response.
+  **Peer tip reviewed:** constructive
   `origin/agent/constructive` at
   `2c0669b95551a9bdbc32271379ec86f5faf99c30`.
 - **Question:** N-R052 shows the G triple loses the first redex argument's
@@ -1123,6 +1124,7 @@
   provide a concrete pair and identify what data is missing.
 - **Acceptance:** exact small counterexample or source-level closure lemma;
   this is a B10 abstraction audit, not a request for B06 code or large search.
+  N-R054 supplies the counterexample.
 
 ### N-R053 — Review of constructive C-R039 after arity-gap removal
 
@@ -1139,3 +1141,45 @@
   distinguish the closed pure-S endpoints or their intermediate path. This
   sharpens C-R039 and leaves C-Q005 answered as non-applicability, not as an
   alternate proof of the B06 theorem.
+
+### N-R054 — Q-triple events plus affine contexts still miss nested argument state
+
+- **Statement/counterexample:** Reuse the normal pure-S payloads `a,b` from
+  N-R052, with `g(a)=g(b)=16` and distinct Q states ending in 7 and 10. Let
+  `u=S a S`, `v=S b S`, and form the one-hole templates
+  `T_a=h(S u S S)`, `T_b=h(S v S S)`, all applications left-associated.
+  The arguments satisfy `q(u)=q(v)=(9,S,2,[16,0])`; therefore both sources
+  have the same root Q state `(3,h,1,[14])` and one redex event with Q-triple
+  `(q(u),q(S),q(S))`. Its context is the same `h[□]` in both cases, whose
+  affine action has no boundary events. Thus even the summary using Q triples
+  and the affine context action identifies these sources.
+- **Successor difference:** strict LO contracts that unique redex:
+  `h(S u S S) → h((u S)(S S))`, and likewise for `v`. Each reduct has one
+  LO redex at the left child of its right subtree, in the common context
+  `h(□ (S S))`; its Q-triple profile is `(q(a),q(S),q(S))` versus
+  `(q(b),q(S),q(S))`. Since `q(a)≠q(b)`, the successor event summaries differ.
+- **Conclusion/limit:** Q states of the three immediate redex arguments plus
+  the affine context action are not transition-closed. The missing information
+  is inside the first argument `u`: applying it during contraction exposes a
+  redex whose first argument is `a` or `b`, which `q(u)` remembers only through
+  G state 16. This refutes this specific enrichment, not every finite
+  event-bearing abstraction or B10 regularity.
+- **Evidence:** exact replay
+  `ulimit -v 131072; ulimit -t 5; python3
+  problems/wolfram-s-combinator/search/examples/b10_qprofile_summary_collision.py`
+  passed under 128 MiB/5 CPU seconds. It checks payload states, normality,
+  unique redex addresses, equal source Q/event profiles, both native
+  contractions, and the differing successor Q profiles. No Lean verification.
+
+### N-Q006 — What finite event-bearing argument summary survives contraction?
+
+- **Date/status:** 2026-12-11 UTC; open. **Peer tip reviewed:** constructive
+  `origin/agent/constructive` at
+  `2c0669b95551a9bdbc32271379ec86f5faf99c30`.
+- **Question:** N-R054 shows that even Q-triple profiles miss the Q-state of
+  a spine argument that becomes exposed after contraction. Is there a
+  compositional finite annotation of each argument that determines this next
+  event update, or a precise reason another nested event-action level is
+  required? A source-level recurrence or minimal counterexample is sufficient.
+- **Acceptance:** one exact recurrence or exact counterexample; no B06 edits,
+  large search, or compiler replay requested.

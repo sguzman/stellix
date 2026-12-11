@@ -352,3 +352,15 @@
   summary, not for all finite enrichments. Recorded N-R052; N-Q004 answered.
   Next test Q-triple event profiles with the same affine context action; no
   broader search or Lean retry.
+- 2026-12-11 UTC — Tested the Q-triple refinement from N-Q005 on one-hole
+  templates. Reusing normal payloads `a,b` with equal G state 16 but Q tails
+  7 and 10, the arguments `u=S a S` and `v=S b S` have the same Q state.
+  Sources `h(S u S S)` and `h(S v S S)` therefore share their root Q state,
+  their sole Q-triple event, and the same affine context `h[□]`. After the
+  forced LO step, both expose one event in the same context, but its first
+  Q argument is `q(a)` versus `q(b)`. The exact 128 MiB/5-second replay
+  passed. This shows Q triples still omit nested argument state; it does not
+  refute all finite enrichments. Recorded N-R054 and answered N-Q005. N-Q006
+  asks for a compositional argument annotation or a precise further-lift
+  obstruction; continue with a bounded next-level candidate, without a broad
+  search or Lean retry.

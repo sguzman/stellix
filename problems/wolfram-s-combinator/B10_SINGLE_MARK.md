@@ -2070,3 +2070,41 @@ payload normality, unique source redexes, equal source summaries, both exact
 native contractions, and unequal successor event profiles. This is finite
 exact evidence, not Lean verification. The checker reproduces this concrete
 calculation; it is not a search over larger terms.
+
+### Q-triple events still do not close the successor update (N-R054)
+
+The N-R052 gap is not fixed by recording Q states for each of the three
+arguments of a redex. Reuse
+`a = S (S ((S S) S))`, `b = S ((S (S S)) S)`, with equal G state 16 but
+`q(a)=(16,S,1,[7])` and `q(b)=(16,S,1,[10])`. Put
+`u=S a S`, `v=S b S`; these are normal and share Q state `(9,S,2,[16,0])`.
+The one-hole sources
+
+```text
+T_a = h (S u S S)
+T_b = h (S v S S)
+```
+
+have the same root Q state `(3,h,1,[14])`, one redex at address `R`, the
+same Q-triple `(q(u),q(S),q(S))`, and the same context action `h[□]` with no
+boundary event. Their strict-LO steps are
+
+```text
+h (S u S S) -> h ((u S)(S S))
+h (S v S S) -> h ((v S)(S S)).
+```
+
+Each result has one LO redex at address `RL`. These redexes share the same
+context `h(□ (S S))`, but their Q-triples are
+`(q(a),q(S),q(S))` and `(q(b),q(S),q(S))`. The successor event summaries
+therefore differ. The information lost is below the immediate redex argument:
+contraction applies `u`/`v` to `S`, exposing `a`/`b` as the first argument
+of a new redex, while the Q state of `u` stores only their common G state.
+
+The exact replay
+`ulimit -v 131072; ulimit -t 5; python3
+problems/wolfram-s-combinator/search/examples/b10_qprofile_summary_collision.py`
+passed under 128 MiB/five CPU seconds. It verifies the pinned table values,
+normality, source and successor redex addresses, equal source summaries, and
+the two exact reductions. This rejects the Q-triple enrichment specifically;
+it does not rule out every finite refinement or decide `Pre*(G)`.
