@@ -27764,4 +27764,28 @@ theorem archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit
 
 #print axioms archiveCounterStackStateTerm_cannot_reduce_to_dispatcher_bit
 
+/-- Any bare tower stack over an archived frame is distinct from every
+payload-counter state, even when the stack contains zero levels. The stack
+payload has two or three left-spine arguments; an `archivePayload` always
+has four. This rules out zero-step re-entry from either branch of the
+stack-selector macro, but not a path through intermediate terms. -/
+theorem archiveActive_towerStack_ne_payloadCounter
+    (activeIndex counterIndex frameLevel frameLabel counter : Nat)
+    (levels : List Nat) (seed : Tpl) :
+    archiveActive activeIndex (archiveTowerStack levels
+      (archiveFrame frameLabel)) ≠
+    archiveActive counterIndex (archivePayload counter frameLevel seed) := by
+  intro h
+  obtain ⟨_, hpayload⟩ := archiveActive_injective h
+  have hstack := archiveTowerStack_frame_spineArgs_length levels frameLabel
+  have hcounter := archivePayload_spineArgs_length counter frameLevel seed
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rcases hstack with htwo | hthree
+  · rw [htwo, hcounter] at harity
+    omega
+  · rw [hthree, hcounter] at harity
+    omega
+
+#print axioms archiveActive_towerStack_ne_payloadCounter
+
 end Lemora.PureS.B06ArchiveDispatch
