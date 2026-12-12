@@ -1261,3 +1261,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   Cache cap 2,048; run completed in about 2.1 s under the unchanged 128 MiB / 5
   CPU-second limits. Recorded N-R108 in the dossier/mailbox; this is not Lean
   verification and does not classify later descendants.
+- 2026-12-12 UTC — Generalized the first-boundary check to the entire existing
+  wrapper family `C_k=S^k C_0`, without changing the closure or resource caps.
+  For each of 6,083 reachable wrapped terms of at most 128 leaves, all 61,040
+  direct contextual reduct cases were checked via the exact G product summary;
+  no source or reduct was all-marked-G-accepted. Since each wrapper is
+  under-applied, arbitrary redexes stay inside the base term and lift with
+  `R^k`. For k≤107, any accepting path must take at least one more step after
+  its first over-bound term. Larger targets and seeds already above 128 leaves
+  remain open. Recorded N-R109; exact table/lifting evidence, not Lean proof.

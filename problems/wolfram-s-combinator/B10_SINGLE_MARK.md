@@ -3001,6 +3001,30 @@ ulimit -v 131072; ulimit -t 5
   python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step
   ```
 
+### N-R109 — First-boundary exclusion for the wrapped context family
+
+- For every exact reachable base term `t` in the complete 128-leaf closure
+  (353 terms), and every wrapper count `k` with `k + |t| ≤ 128`, checked the
+  marked-G summary of `S^k t` and of every direct contextual reduct. This is
+  6,083 wrapped source terms and 61,040 wrapped direct-reduct cases; no source
+  or reduct was all-marked-G-accepted.
+- Each wrapper is under-applied, so every reduction in `S^k t` occurs inside
+  `t`; the result is exactly `S^k t'`. The summary is computed by applying
+  the G product's S transition `k` times, so this covers arbitrary redex
+  positions and not only strict LO. Every path from `C_k=S^k C_0` that stays
+  within 128 leaves is already excluded by N-R104; the new check also excludes
+  acceptance on the first step that crosses the bound. For `k≤107` (the
+  seeds `C_k` themselves are within 128 leaves), any accepting path must
+  therefore take at least one more step after its first over-bound term.
+- For `k>107`, the source already exceeds 128 leaves, and larger targets are
+  unresolved. The finite table replay plus the wrapper-lifting argument is
+  not Lean verification. Reproduce with:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-slice --g-only-context-wrapper-frontier
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

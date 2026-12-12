@@ -1817,6 +1817,108 @@ if "--verify-root-edge" in sys.argv:
                             print(f"g_only_context_wrapper_hit_path={base_path}")
                             print(f"g_only_context_wrapper_hit_source={render(wrap_left(matching_context, wrapper_count))}")
                             print(f"g_only_context_wrapper_hit_target={render(endpoint)}")
+                    if "--g-only-context-wrapper-frontier" in sys.argv:
+                        wrapper_sources = 0
+                        wrapper_reduct_checks = 0
+                        wrapper_frontier_hit = None
+                        g_s_summary = g_descriptor("S")[0]
+                        for reachable in seen_terms:
+                            base_leaves = g_term_leaf_count(reachable)
+                            reduct_summaries = [
+                                (g_descriptor(reduct)[0], address)
+                                for reduct, address in g_all_direct_reducts(reachable)
+                            ]
+                            summary = g_descriptor(reachable)[0]
+                            for wrapper_count in range(leaf_cap - base_leaves + 1):
+                                wrapper_sources += 1
+                                if all_g_accepting(summary):
+                                    wrapper_frontier_hit = (
+                                        reachable, wrapper_count, None
+                                    )
+                                    break
+                                for reduct_summary, address in reduct_summaries:
+                                    wrapper_reduct_checks += 1
+                                    wrapped_summary = reduct_summary
+                                    for _ in range(wrapper_count):
+                                        wrapped_summary = g_app(g_s_summary, wrapped_summary)
+                                    if all_g_accepting(wrapped_summary):
+                                        wrapper_frontier_hit = (
+                                            reachable, wrapper_count, address
+                                        )
+                                        break
+                                if wrapper_frontier_hit is not None:
+                                    break
+                                summary = g_app(g_s_summary, summary)
+                            if wrapper_frontier_hit is not None:
+                                break
+                        print(
+                            f"g_only_context_wrapper_frontier_sources={wrapper_sources} "
+                            f"reduct_checks={wrapper_reduct_checks} "
+                            f"hit={wrapper_frontier_hit is not None}"
+                        )
+                        if complete_size_slice and wrapper_frontier_hit is None:
+                            print(
+                                "g_only_context_wrapper_frontier_complete="
+                                "no accepted endpoint or direct reduct from any wrapped in-slice term"
+                            )
+                        if wrapper_frontier_hit is not None:
+                            reachable, wrapper_count, address = wrapper_frontier_hit
+                            base_path = term_paths[reachable]
+
+                            def contract_at(term, redex_address):
+                                if redex_address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("wrapper frontier address is not a root redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("wrapper frontier address enters a leaf")
+                                direction, rest = redex_address[0], redex_address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid wrapper frontier address")
+
+                            def wrap_left(term, count):
+                                for _ in range(count):
+                                    term = ("S", term)
+                                return term
+
+                            source = wrap_left(matching_context, wrapper_count)
+                            replay = matching_context
+                            for base_address in base_path:
+                                replay = contract_at(replay, base_address)
+                            if replay != reachable:
+                                raise SystemExit("wrapper frontier base path replay failed")
+                            if address is not None:
+                                source_replay = source
+                                for base_address in base_path:
+                                    source_replay = contract_at(
+                                        source_replay,
+                                        "R" * wrapper_count + base_address,
+                                    )
+                                endpoint = contract_at(
+                                    source_replay,
+                                    "R" * wrapper_count + address,
+                                )
+                                if not all_g_accepting(g_descriptor(endpoint)[0]):
+                                    raise SystemExit("wrapper frontier target failed summary")
+                            else:
+                                endpoint = source
+                                for base_address in base_path:
+                                    endpoint = contract_at(
+                                        endpoint,
+                                        "R" * wrapper_count + base_address,
+                                    )
+                                if not all_g_accepting(g_descriptor(endpoint)[0]):
+                                    raise SystemExit("wrapped endpoint failed summary")
+                            print(f"g_only_context_wrapper_frontier_k={wrapper_count}")
+                            print(f"g_only_context_wrapper_frontier_base_path={base_path}")
+                            print(f"g_only_context_wrapper_frontier_redex={address}")
+                            print(f"g_only_context_wrapper_frontier_source={render(source)}")
+                            print(f"g_only_context_wrapper_frontier_target={render(endpoint)}")
 
                 reduct, address = g_strict_lo_step(src_term)
                 target_mask = pair[1][0][1]

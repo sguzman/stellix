@@ -2440,3 +2440,15 @@ path from a matching seed context or a `Pre*(G)` result.
 - The summary cache stayed capped at 2,048 entries; execution completed in
   about 2.1 seconds under 128 MiB / five CPU seconds. Bounded corroboration,
   not Lean verification or an all-length result.
+
+### N-R109 — Wrapped-family first-boundary audit
+
+- Crossed all 353 base terms in the complete 128-leaf closure with all
+  wrapper counts keeping the source at most 128 leaves: 6,083 source cases.
+  Checked every direct reduct under each wrapper, 61,040 cases total; zero
+  sources/reducts were all-marked-G-accepted.
+- Under-applied wrappers force every redex into the base term, and the exact
+  G summary lifts by repeated S application. Thus for each `C_k=S^k C_0` with
+  at most 128 source leaves, no path can hit G while remaining inside the
+  bound or on its first crossing step. Later over-bound descendants remain
+  open. Finite table evidence plus wrapper argument; not Lean-verified.
