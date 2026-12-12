@@ -2028,3 +2028,47 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
 - **Next:** derive an indexed or bitset query using the application table,
   then decide whether a full context-closed abstract relation is tractable
   within the unchanged resource envelope.
+
+### N-R087 — Single-mark signature admits an accepting abstract root escape
+
+- **Carrier/source:** Exact state type `Q × Finset Q` from
+  `b10SingleMarkEval`; table script
+  `search/examples/b10_single_mark_product_closure.py`. The seed-context
+  closure has 11 signatures and contains `(31,{3})`.
+- **Witness:** With applications left-associative, let
+  `x=((S ((S S) (S S))) S)`, `y=(S (((S S) (S h)) S))`, and
+  `z=((S S) (S S))`. The one-hole root redex `(((S x) y) z)` contracts to
+  `((x z) (y z))`. Exact table evaluation gives single-mark summaries
+  `(31,{3}) → (31,{48})`. The source signature is in the seed-context
+  closure. Q-state 3 projects to rejecting G-state 3; Q-state 48 projects to
+  accepting G-state 25.
+- **Search/evidence:** An indexed prefix pass found 190 `S x y` summaries,
+  29,431 matching prefix/suffix pairs, and 16,994,910 candidate triples. A
+  bitset-filtered pass found the witness after 12,620,608 candidates; it did
+  not enumerate the full relation. The targeted witness replay verified
+  argument-state reachability, source-context membership, and target
+  acceptance. Peak observed RSS was 63,036 KiB / 4.87 s for the bitset pass
+  and 23,636 KiB / 0.07 s for witness verification, under 128 MiB / five
+  seconds. No Lean proof or full relation closure was attempted.
+- **Consequence/limit:** The exact single-mark signature is insufficient by
+  itself for a forward-closed rejecting certificate containing all
+  seed-context summaries: a different term with the same source signature
+  has an accepting successor. This is not a concrete descendant of
+  `f3Seed`, does not settle `Pre*(G)`, and transfers nothing to B06. Refine by
+  retaining root/context decomposition; do not repeat the full triple scan.
+
+### N-R088 — Root arity splits the specific single-mark collision
+
+- **Witness pair:** The accepting redex source from N-R087 has S-headed root
+  arity 3 and single-mark summary `(31,{3})`. A generated pure context around
+  literal `f3Seed`,
+  `((((S (S S)) S) ((S ((S ((S S) S)) S)) (S h))) ((S S) S))`, has the same
+  summary but root arity 4.
+- **Conclusion/limit:** An arity descriptor distinguishing 3 from 4 separates
+  this one collision; the previous H1 category 3+ does not. This supplies no
+  transition closure for an arity-enriched summary, since contextual redexes
+  may occur below the root. Targeted syntax/table replay passed at 23,496 KiB
+  RSS / 0.07 s under 128 MiB / five CPU seconds. No Lean verification or
+  complete context relation was attempted.
+- **Next:** preserve the outer context action along with the root descriptor;
+  do not generalize the one-pair separation to all descendants.

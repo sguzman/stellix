@@ -2601,3 +2601,84 @@ temporary scan code was removed; the committed syntax-closure replay remains
 the reproducible N-R085 artifact. Do not rerun this triple scan unchanged.
 Next derive an indexed/bitset test from the compositional table maps before
 attempting any broader relation closure.
+
+### Single-mark state is not a forward-closed rejecting certificate (N-R087)
+
+The indexed prefix pass found 190 distinct summaries for `S x y` and 29,431
+`(prefix,z)` pairs whose source summary lies in the seed-context set. Those
+pairs represent 16,994,910 argument triples. A second pass precomputed the
+G-accepting conditions as 60-bit masks and stopped at the first abstract
+escape. It examined 12,620,608 triples before finding one. The complete
+root-source relation and contextual closure were not enumerated.
+
+The found summary edge is
+
+```text
+(31,{3}) -> (31,{48})
+```
+
+The source signature `(31,{3})` belongs to the exact 11-state pure-context
+closure around `f3Seed`. The one-hole template redex producing this edge has
+arguments
+
+```text
+x = ((S ((S S) (S S))) S)
+y = (S (((S S) (S h)) S))
+z = ((S S) (S S))
+```
+
+with applications left-associative, so its native root step is
+`(((S x) y) z) → ((x z) (y z))`. The ordinary erased evaluation is 31 on both
+sides. The marked projection changes from Q-state 3, whose G projection is
+rejecting state 3, to Q-state 48, whose G projection is accepting state 25.
+The checker verifies the argument summaries are reachable in the exact
+bottom-up template closure, the source summary is in the seed-context set,
+and the target's marked projections are G-accepted.
+
+This is a concrete one-step witness that the single-mark summary merges a
+seed-context representative with another term that has an accepting
+successor. Therefore no forward-closed rejecting certificate that depends
+only on this summary state can contain the full seed-context summary set.
+It does not show that the displayed redex is reachable from `f3Seed`, and it
+does not exclude a refinement that retains more residual syntax or context.
+
+Replays under the existing 128 MiB / five CPU-second envelope:
+
+```sh
+ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --root-candidate-count
+ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --root-accepted-escape
+ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge
+```
+
+The candidate count completed at 23,784 KiB RSS / 0.17 seconds. The indexed
+bitset pass stopped at the first witness at 63,036 KiB / 4.87 seconds; the
+targeted edge verification passed at 23,636 KiB / 0.07 seconds. These are
+bounded table computations, not Lean verification or a full abstract
+reachability closure. No B06 map follows. The finite carrier is now ruled out
+as a sufficient forward-closed certificate in its current form; next retain
+the decomposition of the root/context or identify a smaller exact class of
+summary collisions to refine without repeating the 17-million triple scan.
+
+#### A root-arity descriptor separates this witness pair (N-R088)
+
+The `--verify-root-edge` replay retains concrete syntax representatives. It
+confirms the redex source term has S-headed spine arity 3. It also builds a
+pure application context around the literal `f3Seed` whose single-mark
+summary is the same `(31,{3})`; this context term has S-headed spine arity 4.
+Thus a finite root descriptor that distinguishes arity 3 from arity 4 splits
+this particular signature collision. The earlier H1 profile used a 3+
+category, which would not split it; an exact-at-4 (or 4+) category is needed
+here.
+
+The representative context is
+
+```text
+((((S (S S)) S) ((S ((S ((S S) S)) S)) (S h))) ((S S) S))
+```
+
+Its summary and arity are computed directly from the finite table. This does
+not establish that an arity-enriched summary is forward-closed: contextual
+redexes can lie below the root, and no full relation was constructed. The
+targeted replay passed at 23,496 KiB RSS / 0.07 seconds under 128 MiB / five
+CPU seconds. Next preserve the outer context action as well as the root
+descriptor, and test whether it distinguishes all abstract escapes.

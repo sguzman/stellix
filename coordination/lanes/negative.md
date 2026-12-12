@@ -859,3 +859,38 @@ at 17/23 and inequality at 18/24 are unchanged.
   unchanged. Do not repeat the same triple scan. Next derive an indexed or
   bitset reduction test from the finite application table before attempting
   broader relation closure. Recorded as N-R086.
+
+## 2026-12-12 — Single-mark signature admits an accepting root escape
+
+- An indexed prefix pass found 190 `S x y` summary states, 29,431
+  prefix/suffix pairs matching the 11 seed-context signatures, and 16,994,910
+  argument triples. A bitset-filtered pass stopped at its first accepting
+  target after 12,620,608 candidates; the full root relation was not built.
+- The exact one-hole redex with arguments
+  `x=((S ((S S)(S S))) S)`, `y=(S (((S S)(S h)) S))`,
+  `z=((S S)(S S))` has single-mark summary `(31,{3})`; one native root step
+  yields summary `(31,{48})`. The source summary is in the pure-context
+  closure around `f3Seed`; G rejects marked state 3 and accepts marked state
+  48 (G-state 25). The direct witness check passed under 128 MiB / five
+  seconds at 23,636 KiB / 0.07 s.
+- This is a concrete counterexample to a forward-closed rejecting certificate
+  based only on the existing single-mark signature: another representative
+  of a seed-context summary has an accepting successor. It is not a path from
+  `f3Seed`, and says nothing about refinements retaining more residual syntax
+  or context. The prefix count ran at 23,784 KiB / 0.17 s; the bitset search
+  ran at 63,036 KiB / 4.87 s, within the existing cap. Recorded as N-R087.
+- Next refine the root/context decomposition without repeating the 17-million
+  candidate scan; do not infer a concrete `Pre*(G)` witness or B06 transfer.
+
+## 2026-12-12 — Root arity distinguishes the single-mark collision
+
+- The targeted witness replay now constructs syntax representatives. The
+  accepting redex source has summary `(31,{3})` and S-headed root arity 3. A
+  concrete pure application context around `f3Seed` has the same summary but
+  root arity 4. This verifies that a finite arity descriptor separating 3
+  from 4 resolves this particular collision. The earlier H1 cap `3+` does
+  not distinguish it.
+- Replay passed under 128 MiB / five seconds at 23,496 KiB RSS / 0.07 s.
+  This is one-pair evidence only; an arity-enriched state is not shown
+  forward-closed because reductions can occur under outer contexts. Recorded
+  N-R088. Next retain context action as well as root arity.
