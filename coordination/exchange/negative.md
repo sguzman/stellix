@@ -2261,6 +2261,26 @@ path from a matching seed context or a `Pre*(G)` result.
   no context/edge closure was computed. No broader separator or `Pre*(G)`
   conclusion follows; resource caps were unchanged.
 
+### N-R098 — First-argument state plus leaf parity still admits an LO escape
+
+- **Date/source:** 2026-12-12 UTC; current negative-lane script
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
+  mode `--arg1-mod2-context-check` (source commit recorded at push).
+- **Evidence/result:** For descriptor (single-mark state, first-argument
+  single-mark state, leaf residue mod 2), pure/context closures are complete
+  at 374/276 states. The edge closure reaches its fixed 512-state cap and
+  stops at 513, but a retained strict-LO witness has source/context descriptor
+  `((Q15,{3}),(Q14,{3}),1)` and target descriptor
+  `((Q15,{13}),(Q14,{46}),0)`. The target's marked Q-state 13 projects to
+  accepted G-state 1; the verified redex address is `LRRRroot`.
+- **Limit/next:** This refutes the mod-2 first-argument descriptor by a
+  concrete representative despite incomplete edge closure. Replay command
+  and exact terms are in `B10_SINGLE_MARK.md`; 23,616 KiB max RSS / 0.56 s
+  elapsed / 0.57 s user under 128 MiB / five CPU seconds. No Lean proof or
+  `Pre*(G)` classification; no cap increase. Next try relation-aware
+  compression or formalize the exact witness when pinned Lean can run within
+  the same limit.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`

@@ -1049,6 +1049,23 @@ at 17/23 and inequality at 18/24 are unchanged.
 - Next seek a compact size-aware, transition-closed abstraction; do not infer
   that residue modulo 3 solves the broader `Pre*(G)` question.
 
+## 2026-12-12 — First-argument plus leaf parity still has an LO escape (N-R098)
+
+- Tested descriptor `(single-mark state, first-argument single-mark state,
+  leaf count mod 2)`. Pure closure has 374 states and seed-context closure has
+  276, both complete. The lifted-edge closure stopped at 513/512, incomplete.
+- A retained source and pure `f3Seed` context share descriptor
+  `((Q15,{3}),(Q14,{3}),residue=1)`. Its strict-LO step at `LRRRroot` reaches
+  `((Q15,{13}),(Q14,{46}),residue=0)`, with target marked Q-state 13 mapped
+  to accepted G-state 1. Exact representatives are reconstructed,
+  reevaluated, and LO-replayed by the script. This refutes the mod-2
+  first-argument descriptor despite the incomplete exhaustive edge closure.
+- Replay completed at 23,616 KiB max RSS / 0.56 s elapsed / 0.57 s user under
+  128 MiB / five CPU seconds. It is bounded table/syntax evidence, not a
+  `Pre*(G)` classification or Lean proof. No cap was raised. Next test
+  relation-aware compression of the mod-2 carrier or give a formal version of
+  this exact witness when the pinned compiler can run within current limits.
+
 ## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
 
 - Added capped descriptor-growth ablations. Single-mark state + first-argument

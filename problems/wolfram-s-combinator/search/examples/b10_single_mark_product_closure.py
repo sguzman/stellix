@@ -648,7 +648,8 @@ if "--verify-root-edge" in sys.argv:
     if "--arg1-context-check" in sys.argv or \
        "--arg1-arity4-context-check" in sys.argv or \
        "--arg1-nested-arity4-context-check" in sys.argv or \
-       "--nested-arity-pump-check" in sys.argv:
+       "--nested-arity-pump-check" in sys.argv or \
+       "--arg1-mod2-context-check" in sys.argv:
         descriptor_cap = 512
         arg1_arity_cap = 4 if (
             "--arg1-arity4-context-check" in sys.argv or
@@ -661,6 +662,14 @@ if "--verify-root-edge" in sys.argv:
                 "--nested-arity-pump-check" in sys.argv
             ) else None
         )
+        arg1_residue_modulus = (
+            2 if "--arg1-mod2-context-check" in sys.argv else None
+        )
+
+        def arg1_leaf_count(term):
+            if isinstance(term, str):
+                return 1
+            return arg1_leaf_count(term[0]) + arg1_leaf_count(term[1])
 
         def arg1_descriptor(term):
             _head, args = spine(term)
@@ -671,11 +680,15 @@ if "--verify-root-edge" in sys.argv:
                 if arg1_arity_cap is not None else None,
                 min(arg1_first_arity_cap, len(spine(args[0])[1]))
                 if arg1_first_arity_cap is not None and args else None,
+                arg1_leaf_count(term) % arg1_residue_modulus
+                if arg1_residue_modulus is not None else None,
             )
 
         def arg1_app(left, right):
-            left_summary, left_arg1, left_arity, left_arg1_arity = left
-            right_summary, _right_arg1, right_arity, _right_arg1_arity = right
+            (left_summary, left_arg1, left_arity, left_arg1_arity,
+             left_residue) = left
+            (right_summary, _right_arg1, right_arity, _right_arg1_arity,
+             right_residue) = right
             result = (
                 app(left_summary, right_summary),
                 left_arg1 if left_arg1 is not None else right_summary,
@@ -683,11 +696,16 @@ if "--verify-root-edge" in sys.argv:
                 if arg1_arity_cap is not None else None,
             )
             if arg1_first_arity_cap is None:
-                return result + (None,)
-            first_arity = (
-                left_arg1_arity if left_arg1 is not None else right_arity
+                first_arity = None
+            else:
+                first_arity = (
+                    left_arg1_arity if left_arg1 is not None else right_arity
+                )
+            residue = (
+                (left_residue + right_residue) % arg1_residue_modulus
+                if arg1_residue_modulus is not None else None
             )
-            return result + (first_arity,)
+            return result + (first_arity, residue)
 
         pure_arg1 = {arg1_descriptor("S")}
         pure_arg1_terms = {arg1_descriptor("S"): "S"}

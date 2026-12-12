@@ -2930,6 +2930,31 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
 
+### N-R098 — First-argument state plus leaf parity still admits an LO escape
+
+For descriptor `(single-mark state, first-argument single-mark state, leaf
+count modulo 2)`, exact pure closure has 374 states and seed-context closure
+276. The lifted-edge closure exceeds the existing 512 cap at 513 and is
+incomplete. Nonetheless, the replay retains and verifies a concrete match:
+
+```text
+source and seed-context descriptor: ((Q15,{3}),(Q14,{3}),residue=1)
+strict-LO target descriptor:        ((Q15,{13}),(Q14,{46}),residue=0)
+target marked Q-state 13 -> G-state 1 (accepted)
+redex address: LRRRroot
+```
+
+The script reconstructs both representatives and verifies the deterministic
+LO step. Thus adding parity to the first-argument descriptor does not remove
+this collision. Replay completed at 23,616 KiB max RSS / 0.56 seconds elapsed
+/ 0.57 seconds user under 128 MiB / five CPU seconds. This is bounded evidence,
+not a full edge closure, `Pre*(G)` result, or Lean theorem. Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-mod2-context-check
+```
+
 ### N-R097 — Leaf residue 3 separates the pumped pair
 
 The N-R096 pump witness has exact leaf counts `|R₀|=30`, `|T₀|=33`, and
