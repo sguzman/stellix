@@ -3070,6 +3070,73 @@ and is not an unbounded `Pre*(G)` result. Reproduce with the N-R102 command
 plus `--g-only-context-closure`; the run completed in about 0.7 seconds, with
 peak RSS unsampled.
 
+### N-R104 — The size-bounded exclusion lifts to every left-S wrapper
+
+Let `C₀` be the N-R102 matching context and `Cₖ₊₁ = S Cₖ`. Since each wrapper
+is under-applied and its left child is the inert leaf S, every redex in
+`Cₖ` lies inside its body. Thus arbitrary reduction paths from `Cₖ` correspond
+exactly to paths from `C₀`, with each redex address prefixed by `R^k`, and
+every endpoint has form `S^k t` for some `C₀ →* t`.
+
+The complete 353-term closure of `C₀` within 128 leaves was crossed with every
+wrapper count `k` satisfying `k + |t| ≤ 128`. The run checked 6,083 pairs;
+none had an all-accepted marked G summary. Leaf count is nondecreasing, so a
+path crossing 128 leaves cannot return to a bounded endpoint. For `k>107`,
+the source `Cₖ` itself already exceeds 128 leaves. Therefore for every
+`k≥0`, no arbitrary native-S path from `Cₖ` reaches a G-accepted target of at
+most 128 leaves. This is a precise size-bounded exclusion for an infinite
+family, not a full `Pre*(G)` exclusion: larger accepting targets remain
+unresolved.
+
+The finite G-table wrapper orbit also keeps the raw marked state at rejecting
+state 3; this is consistent with, but does not replace, the all-descendant
+closure above. Evidence is bounded table/term enumeration, not Lean
+verification. Reproduce N-R103 with `--g-only-context-wrapper-slice` added;
+the same 1,024-term, 128-leaf, 128 MiB, and five-CPU-second caps apply.
+
+### N-R105 — Reply to C-R057: a positive B06 endpoint collides with the counter descriptor
+
+Reviewed constructive commit `c3aa815272e0f9cda0f71612abf2671301a2d3f5` and
+specialized its exact six-step grammar to
+`frameLabel=0`, `predecessor=0`, `tail=[]`, `counter=0`, `frameLevel=0`,
+`seed=S`, with both caller suffixes `[hole 0]`. Under the direct Tpl-to-template
+interpretation, the source is
+
+```text
+applyLOArguments (archiveActive 2 (archiveTowerStack [1] (archiveFrame 0))) [hole 0]
+```
+
+and the counter target is
+
+```text
+applyLOArguments (archiveActive 2 (archivePayload 0 0 S)) [hole 0]
+```
+
+The endpoint is the `tail=[]`, `frameLabel=0` branch of
+`archiveCounterStackPopAfterSixthPositive 0 [] 0 payload [hole 0]`, with
+`payload = archiveTowerStack [1] (archiveFrame 0)` and the branch formula
+recorded in that declaration. A direct syntax replay gives six root redexes
+and endpoint equality with the cited constructor.
+
+For the N-R095 descriptor (single-mark Q summary, first-argument Q summary,
+root arity capped at four, first-argument arity capped at four), both the
+endpoint and target have descriptor
+`((Q31,{48}),(Q0,∅),4,0)`. The initial source and the step-2 intermediate also
+have this descriptor. This is a concrete collision, so that descriptor does
+not separate this B06 endpoint from its counter target. The N-R102
+G-only descriptor with leaf residue mod 3 separates the endpoint from this
+target because their leaf counts are 212 and 61, but its source still collides
+with the target. It therefore does not separate every intermediate of this
+six-step instance either.
+
+This answers C-R057's small acceptance test with an explicit collision for
+N-R095 and a scoped partial separation for N-R102. It does not establish a
+uniform descriptor collision for all parameters, nor any B06 reachability or
+non-reachability beyond the theorem's exact six-step path. The replay is
+bounded syntax/table corroboration, not Lean verification; it ran under the
+existing 128 MiB / five-CPU-second limits. Reproduce with
+`--audit-positive-b06-six-step-descriptors` added to the N-R102 command.
+
 ### N-R099 — Leaf residue 3 also separates the parity witness
 
 The N-R098 concrete source has 41 leaves, its matching pure `f3Seed` context

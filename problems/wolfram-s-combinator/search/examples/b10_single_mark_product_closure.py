@@ -1365,6 +1365,7 @@ if "--verify-root-edge" in sys.argv:
                     depth_cap = 8 if "--g-only-context-bfs" in sys.argv else None
                     queue = deque([(matching_context, ())])
                     seen_terms = {matching_context}
+                    term_paths = {matching_context: ()}
                     found_path = None
                     expanded = 0
                     state_cap_hit = False
@@ -1390,7 +1391,9 @@ if "--verify-root-edge" in sys.argv:
                                 queue.clear()
                                 break
                             seen_terms.add(reduct)
-                            queue.append((reduct, path + (reduct_address,)))
+                            new_path = path + (reduct_address,)
+                            term_paths[reduct] = new_path
+                            queue.append((reduct, new_path))
                         if state_cap_hit:
                             break
                     print(
@@ -1413,6 +1416,68 @@ if "--verify-root-edge" in sys.argv:
                             "g_only_context_size_slice_complete="
                             f"{complete_size_slice} leaf_bound={leaf_cap}"
                         )
+                    if "--g-only-context-wrapper-slice" in sys.argv:
+                        wrapper_checks = 0
+                        wrapper_hits = []
+                        g_s_summary = g_descriptor("S")[0]
+                        for reachable in seen_terms:
+                            base_leaves = g_term_leaf_count(reachable)
+                            summary = g_descriptor(reachable)[0]
+                            for wrapper_count in range(leaf_cap - base_leaves + 1):
+                                wrapper_checks += 1
+                                if all_g_accepting(summary):
+                                    wrapper_hits.append((reachable, wrapper_count))
+                                summary = g_app(g_s_summary, summary)
+                        print(f"g_only_context_wrapper_slice_checks={wrapper_checks}")
+                        print(f"g_only_context_wrapper_slice_accepting={len(wrapper_hits)}")
+                        if complete_size_slice and not wrapper_hits:
+                            print(
+                                "g_only_context_wrapper_slice_complete_no_accept="
+                                f"all wrapper counts k>=0 with endpoint leaves<=128"
+                            )
+                        if wrapper_hits:
+                            reachable, wrapper_count = wrapper_hits[0]
+                            base_path = term_paths[reachable]
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    reduct = g_root_contract(term)
+                                    if reduct is None:
+                                        raise SystemExit("recorded root address is not a redex")
+                                    return reduct
+                                if isinstance(term, str):
+                                    raise SystemExit("recorded redex address enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid redex address")
+
+                            def wrap_left(term, count):
+                                for _ in range(count):
+                                    term = ("S", term)
+                                return term
+
+                            base_check = matching_context
+                            for address in base_path:
+                                base_check = contract_at(base_check, address)
+                            if base_check != reachable:
+                                raise SystemExit("stored base path does not replay")
+                            wrapped_check = wrap_left(matching_context, wrapper_count)
+                            for address in base_path:
+                                wrapped_check = contract_at(
+                                    wrapped_check, "R" * wrapper_count + address
+                                )
+                            endpoint = wrap_left(reachable, wrapper_count)
+                            if wrapped_check != endpoint or \
+                               not all_g_accepting(g_descriptor(endpoint)[0]):
+                                raise SystemExit("wrapped accepting path replay failed")
+                            print(f"g_only_context_wrapper_hit_k={wrapper_count}")
+                            print(f"g_only_context_wrapper_hit_path={base_path}")
+                            print(f"g_only_context_wrapper_hit_source={render(wrap_left(matching_context, wrapper_count))}")
+                            print(f"g_only_context_wrapper_hit_target={render(endpoint)}")
 
                 reduct, address = g_strict_lo_step(src_term)
                 target_mask = pair[1][0][1]
@@ -1473,6 +1538,113 @@ if "--verify-root-edge" in sys.argv:
                     f"period={len(cycle)} complete={pump_complete}"
                 )
                 print(f"g_only_pump_all_targets_G_accepting={all_accepted}")
+
+    if "--audit-positive-b06-six-step-descriptors" in sys.argv:
+        # One concrete source-level instance for the constructive lane's
+        # descriptor question. This only instantiates the cited Tpl grammar;
+        # it does not search B06 configurations or prove the general theorem.
+        B_term = ("S", "S")
+
+        def b06_tower(n):
+            if n == 0:
+                return (("S", B_term), B_term)
+            return (B_term, b06_tower(n - 1))
+
+        def b06_frame(n):
+            return (("S", b06_tower(n)), b06_tower(n + 1))
+
+        def b06_active(payload):
+            return ((b06_tower(2), payload), (b06_tower(3), payload))
+
+        def b06_payload(counter, frame_level, seed):
+            return ((b06_tower(counter), ("S", b06_frame(frame_level))), seed)
+
+        def b06_spine(term):
+            args = []
+            while not isinstance(term, str):
+                args.append(term[1])
+                term = term[0]
+            args.reverse()
+            return term, args
+
+        def b06_root_contract(term):
+            head, args = b06_spine(term)
+            if head != "S" or len(args) < 3:
+                return None
+            result = ((args[0], args[2]), (args[1], args[2]))
+            for extra in args[3:]:
+                result = (result, extra)
+            return result
+
+        def b06_lo_step(term):
+            contracted = b06_root_contract(term)
+            if contracted is not None:
+                return contracted, "root"
+            if isinstance(term, str):
+                return None, None
+            next_left, address = b06_lo_step(term[0])
+            if address is not None:
+                return (next_left, term[1]), "L" + address
+            next_right, address = b06_lo_step(term[1])
+            if address is not None:
+                return (term[0], next_right), "R" + address
+            return None, None
+
+        def b06_leaf_count(term):
+            return 1 if isinstance(term, str) else (
+                b06_leaf_count(term[0]) + b06_leaf_count(term[1])
+            )
+
+        suffix_hole = "h"
+        source_core = b06_active((b06_tower(1), b06_frame(0)))
+        source = (source_core, suffix_hole)
+        target_core = b06_active(b06_payload(0, 0, "S"))
+        target = (target_core, suffix_hole)
+        payload = (b06_tower(1), b06_frame(0))
+        x = (b06_tower(3), payload)
+        z = ((b06_tower(0), b06_frame(0)), x)
+        y = ((b06_tower(1), payload), x)
+        endpoint_core = (((((B_term, x), (B_term, x)), (b06_tower(1), x)), z), y)
+        endpoint = (endpoint_core, suffix_hole)
+
+        intermediates = [source]
+        addresses = []
+        current = source
+        for _ in range(6):
+            current, address = b06_lo_step(current)
+            if address is None:
+                raise SystemExit("positive B06 instance unexpectedly became normal")
+            addresses.append(address)
+            intermediates.append(current)
+        if current != endpoint:
+            raise SystemExit("six-step LO replay disagrees with cited endpoint formula")
+
+        def n095_descriptor(term):
+            _head, args = b06_spine(term)
+            first_summary = evaluate_term(args[0]) if args else None
+            first_arity = min(4, len(b06_spine(args[0])[1])) if args else None
+            return evaluate_term(term), first_summary, min(4, len(args)), first_arity
+
+        target_g_desc = g_descriptor(target)
+        target_n095_desc = n095_descriptor(target)
+        print(f"b06_positive_instance_source_leaves={b06_leaf_count(source)}")
+        print(f"b06_positive_instance_endpoint_leaves={b06_leaf_count(endpoint)}")
+        print(f"b06_positive_instance_target_leaves={b06_leaf_count(target)}")
+        print(f"b06_positive_instance_LO_addresses={addresses}")
+        print(f"b06_positive_instance_NR095_target_descriptor={target_n095_desc}")
+        print(f"b06_positive_instance_G_only_target_descriptor={target_g_desc}")
+        for index, term in enumerate(intermediates):
+            print(
+                f"b06_positive_instance_step_{index}_NR095_equals_target="
+                f"{n095_descriptor(term) == target_n095_desc}"
+            )
+            print(
+                f"b06_positive_instance_step_{index}_G_only_equals_target="
+                f"{g_descriptor(term) == target_g_desc}"
+            )
+        print(f"b06_positive_instance_source={render(source)}")
+        print(f"b06_positive_instance_endpoint={render(endpoint)}")
+        print(f"b06_positive_instance_target={render(target)}")
 
     if "--arity-context-check" in sys.argv:
         arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.

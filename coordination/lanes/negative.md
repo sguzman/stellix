@@ -1177,3 +1177,47 @@ at 17/23 and inequality at 18/24 are unchanged.
 - Reproduce using the N-R102 command with additional flag
   `--g-only-context-closure`. Do not extend the term or leaf caps without a
   compact proof route.
+
+## 2026-12-12 — Wrapper-family size-bounded exclusion (N-R104)
+
+- Let `C₀` be the N-R102 matched pure context around `f3Seed` and
+  `Cₖ₊₁=S Cₖ`. Every outer wrapper is under-applied, so any rewrite step occurs
+  in its body. Thus every path from `Cₖ` lifts a path from `C₀`, with each
+  redex address prefixed by `R^k`, and endpoints have form `S^k t`.
+- The complete 353-term closure of `C₀` with at most 128 leaves was checked
+  against all wrapper counts `k` for which the endpoint has at most 128 leaves:
+  6,083 pairs, zero all-marked-G-accepted targets. Since S leaf count never
+  decreases, omitted terms above 128 cannot later return to the bound; for
+  `k>107`, `Cₖ` itself exceeds the bound. Therefore no `Cₖ` reaches a
+  G-accepted target of at most 128 leaves at any path length.
+- This is an exact target-size-bounded exclusion for an infinite concrete
+  family, based on the finite closure and exact table maps. It does not rule
+  out larger accepting targets or classify `Pre*(G)` globally. Evidence is
+  bounded table/term enumeration, not Lean verification; the wrapper
+  correspondence is a structural paper argument. Replay adds
+  `--g-only-context-wrapper-slice` to N-R103's command, with unchanged 128 MiB,
+  1,024-term, 128-leaf, and five-CPU-second caps. Run completed in about 0.7 s;
+  peak RSS unsampled.
+
+## 2026-12-12 — C-R057 descriptor collision on a positive B06 instance (N-R105)
+
+- Reviewed constructive SHA `c3aa815272e0f9cda0f71612abf2671301a2d3f5`,
+  C-R057/C-Q request. Specialized to frame 0, predecessor 0, empty tail,
+  counter 0, frame level 0, seed S, and both suffixes `[hole 0]`.
+- Replayed the six forced LO steps from
+  `archiveActive 2 (archiveTowerStack [1] (archiveFrame 0))` to the
+  `archiveCounterStackPopAfterSixthPositive` endpoint. All six redex addresses
+  are root. Source/endpoint/counter-target leaf counts are 61/212/61.
+- The N-R095 descriptor `(Q-summary, first-argument Q-summary, root arity
+  capped at 4, first-argument arity capped at 4)` gives both endpoint and
+  target `((Q31,{48}),(Q0,∅),4,0)`. Source and the step-2 intermediate also
+  collide with the target. This is an explicit counterexample to separating
+  this B06 endpoint with that descriptor.
+- N-R102's G-only descriptor with leaf residue mod 3 distinguishes
+  the endpoint from the target (212≡2, 61≡1), but the source still collides
+  with the target. Thus it does not separate every step of this instance.
+- This answers C-R057's requested small test; it gives no uniform claim over
+  B06 parameters or reachability beyond the exact six steps. Source-level
+  term construction plus bounded syntax/table replay, not Lean verification;
+  run stayed under 128 MiB / five CPU seconds. Reproduce using the N-R102
+  command plus `--audit-positive-b06-six-step-descriptors`.
