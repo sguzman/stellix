@@ -785,3 +785,11 @@
   deterministic next-profile state on this orbit. No regularity or general
   finite-abstraction conclusion follows. Recorded N-R080; details in
   `B10_SINGLE_MARK.md`.
+
+### N-R080 correction
+
+The verified replay reports G argument triples `(1,4,4)` at contractions 17
+and 23, and `(4,4,4)` at contractions 18 and 24. The successor distinction
+is in H2, not in the simpler G triples. RSS was 23,416 KiB and elapsed time
+0.02 seconds. This corrects the earlier wording above; the H2 profile equality
+at 17/23 and inequality at 18/24 are unchanged.
