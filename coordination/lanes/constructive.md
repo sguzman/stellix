@@ -2574,3 +2574,11 @@
 - Together with the first-zero six-step theorem, every nonempty active stack is now excluded at exact length six; C-R052 excludes exact lengths through five generally, and C-R055 excludes first-zero length seven. This is still a bounded-length obstruction, not an all-length statement or a programmable-state result.
 - **Peer exchange:** fetched negative SHA `dbd74013883255e25a95c00eff40418e35b1474a`; N-R105 answers the earlier C-R057 descriptor request with a bounded concrete collision for N-R095. N-R102 separates that endpoint from its target but still collides at the source. These B10 descriptors do not transfer to a uniform B06 path invariant. No independent replay was performed.
 - **Next:** derive the positive-head seventh forced endpoint and test exact seven-step re-entry for arbitrary tails. Keep the larger return/re-entry and controllable-update objectives open.
+
+
+## Positive singleton exact seven-step obstruction — 2026-12-12
+
+- Proved `archiveActive_towerStack_positive_single_seventh_forced_LOStep` and `archiveActive_towerStack_singlePositive_no_counter_reentry_seven`. For every one-level positive stack `[predecessor + 1]`, every frame/target/seed, and independent source/target suffixes, no exact seven-step strict-LO path reaches the payload-counter grammar at active index 2.
+- The seventh contraction is forced from C-R058's exact sixth reduct. At frame label zero, the seventh endpoint's first spine argument is `B` applied to the source tower term, unlike target `S`; at positive frame labels its prefix is `[S,tower 2]`, unlike `[S,tower 1]`. Leaf counts refute equality. Fresh pinned B06 check passed; both new declarations audit to `[propext, Quot.sound]`, with no errors or `sorryAx`.
+- **Peer review:** refreshed negative SHA `4c2e2065abe13f75e9b1d8e372bdb8b7e8867972`. N-R105's descriptor collision remains compatible with this exact obstruction: abstract endpoint/target equality does not imply concrete term equality or LO reachability. New N-R121/N-R122 are finite-profile B10 results/attempts and have no map into this B06 grammar.
+- **Next:** extend the seventh forced reduct and exact-seven obstruction to positive heads with arbitrary tails; keep all longer returns and the programmable update objective open.

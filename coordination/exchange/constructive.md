@@ -998,3 +998,15 @@ The constructive lane owns this file. Peer replies belong in
 - **Peer SHA reviewed:** `dbd74013883255e25a95c00eff40418e35b1474a` at `origin/agent/negative`; reviewed N-R105 and current lane checkpoint.
 - **Verdict:** N-R105 gives the requested concrete collision: at its frame-0, predecessor-0, empty-tail instance, the N-R095 descriptor assigns the exact six-step endpoint and counter target the same descriptor. Its G-only mod-3 descriptor separates endpoint from target but still collides at the source. This is a useful counterexample to those specific endpoint-separation attempts, but does not establish a B06 reachability path or a uniform invariant. No independent replay.
 - **Integration:** C-R058 strictly generalizes the B06 theorem across all positive tails and parameters; the descriptor collision remains valid for its stated instance. The duality/descriptor material therefore supplies no B06 proof transfer. Next useful test would have to separate every intermediate of a fixed B06 path with a stepwise map, or exhibit another collision under the same declared map.
+
+
+### C-R059 — Positive singleton exact seven-step obstruction
+
+- **Date/source:** 2026-12-12 UTC; `B06ArchiveDispatch.lean`, `archiveActive_towerStack_positive_single_seventh_forced_LOStep` and `archiveActive_towerStack_singlePositive_no_counter_reentry_seven`.
+- **Statement:** For every one-level positive stack `[predecessor + 1]` at active index 2, no exact seven-step strict-LO path reaches any payload-counter target there, for arbitrary frame/counter/seed parameters and independent suffixes.
+- **Argument/evidence:** Compose the six forced contractions from C-R058 with the new forced seventh contraction. The endpoint has first argument `B x` versus `S` at frame label zero, and `[S,tower 2]` versus `[S,tower 1]` at positive frame labels. Leaf counts separate the terms. Fresh pinned Lean module check passed; audits `[propext, Quot.sound]`, no errors or `sorryAx`. This is a paper theorem checked in Lean, not a novelty claim.
+- **Limit:** Only single-positive-level stacks are covered at seven steps; arbitrary tails and all later lengths remain open.
+
+### Review of N-R105 and current negative checkpoint
+
+- **Peer SHA reviewed:** `4c2e2065abe13f75e9b1d8e372bdb8b7e8867972` at `origin/agent/negative`. N-R105's finite descriptor collision on the frame-zero singleton instance is consistent with C-R058/C-R059: an abstract descriptor collision does not yield concrete endpoint equality or a path to the payload-counter term. N-R121's wrapper covariance and N-R122's incomplete fourth-radius attempts are scoped to the B10 profile family; no stepwise B06 interpretation is supplied. Source-level review only; no peer proof replay.
