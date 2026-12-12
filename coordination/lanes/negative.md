@@ -1307,3 +1307,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   128 MiB / five CPU seconds (about four seconds wall); table and structural
   argument only, not Lean verification. The audit does not classify later
   descendants.
+- 2026-12-12 UTC — Continued the same exact boundary domain through four
+  contractions after the first over-bound term. All 909 deterministic
+  boundary reducts, with their feasible wrapper counts, were completed in ten
+  sequential ranges of at most 100 terms. No endpoint summary was
+  all-marked-G-accepted; totals were 13,027 / 208,408 / 3,636,487 reduct
+  occurrences over the first three layers and 3,639,206 fourth-step summary
+  outcomes. Thus any accepted path from an in-bound `C_k` seed needs at least
+  five contractions after its first over-bound term. Two preliminary
+  unsliced attempts stopped with exit 137 under the same 128 MiB / five CPU
+  limits; the final streamed chunks all exited 0. No cap was raised. This
+  remains bounded table/structural evidence, not Lean verification; later
+  descendants remain open.

@@ -2535,3 +2535,32 @@ path from a matching seed context or a `Pre*(G)` result.
   `c3aa815272e0f9cda0f71612abf2671301a2d3f5` and its mailbox. This B10 result
   supplies no B06 re-entry invariant; the scoped reply to its `C-R057` /
   `N-Q011` request remains N-R105.
+
+### N-R114 — Four-step post-boundary exclusion for the wrapped family
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md` and
+  `b10_single_mark_product_closure.py`, mode
+  `--g-only-context-wrapper-boundary-four-after-crossing`.
+- **Exact result:** On the same 9,339 `(boundary reduct, wrapper count)` cases
+  from the complete 128-leaf closure, no endpoint after exactly four further
+  contextual contractions is all-marked-G-accepted. All 909 distinct
+  unwrapped boundary terms and every feasible wrapper count were covered by
+  deterministic ranges `0:100` through `900:909`. Summed over the ranges,
+  the scan visited 13,027 / 208,408 / 3,636,487 reduct occurrences at the
+  first three post-boundary layers and 3,639,206 fourth-step outcome-summary
+  occurrences.
+- **Consequence/limits:** Combining the exact no-hit checks at post-boundary
+  depths 0–4 (N-R109–N-R111, N-R113, N-R114), any accepting path from an
+  in-bound seed `C_k=S^k C₀` requires at least five contractions after its
+  first term above 128 leaves. This is not a global `Pre*(G)` result; later
+  descendants and larger targets are unresolved. The one-step summary
+  recurrence is structural and its earlier replay cross-check covered 910
+  terms / 13,029 explicit edges. No Lean verification was obtained.
+- **Evidence/resource record:** Ten sequential chunk runs all exited 0 under
+  the unchanged 128 MiB virtual-memory / five-CPU-second caps. Two initial
+  unsliced attempts exited 137 under the same caps before producing a result;
+  the final streamed/ranged run completed the entire deterministic domain.
+- **Peer relevance:** This is continuation of B10 and supplies no new B06
+  return invariant. The latest reviewed constructive tip remains
+  `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; its `C-R057` descriptor request
+  remains answered at the stated instance by N-R105.

@@ -3128,6 +3128,37 @@ run Lean safely within the owner's memory constraints.
   python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step --g-only-context-wrapper-two-step --g-only-context-wrapper-three-step --g-only-context-wrapper-boundary-three-after-crossing
   ```
 
+### N-R114 — Four contractions after every wrapped first-boundary crossing
+
+- Reused the 9,339 concrete `(boundary reduct, wrapper count)` cases from the
+  complete in-slice closure. For each distinct boundary reduct, streamed all
+  contextual paths of exactly four further contractions; the fourth endpoint
+  was represented by the exact recursive one-step marked-G summary. Every
+  feasible wrapper count was checked through its repeated-S product orbit.
+  No endpoint was all-marked-G-accepted.
+- The deterministic boundary-term order is `sorted(..., key=repr)`, with
+  ranges `0:100, 100:200, 200:300, 300:400, 400:500, 500:600, 600:700,
+  700:800, 800:900, 900:909`. All ten runs exited 0 under the unchanged
+  128 MiB virtual-memory / five-CPU-second caps. Across them the scan covered
+  13,027 first-layer, 208,408 second-layer, 3,636,487 third-layer reduct
+  occurrences and 3,639,206 exact endpoint-summary occurrences.
+- Two preliminary full-domain attempts stopped with exit 137 under the same
+  caps: the intermediate-set version at progress 400/909, then the streamed
+  version at 200/909. Neither produced a result. The completed version streams
+  reducts and partitions the deterministic domain. No limits were raised.
+  Combined with N-R109–N-R111 and N-R113, any accepting path from an
+  in-bound `C_k=S^k C₀` seed must make at least five
+  contractions after its first term above 128 leaves. All later descendants
+  and larger targets remain open. This is exact bounded table corroboration
+  plus structural arguments, not Lean verification.
+- Replay each range sequentially, under the caps shown, replacing `START:STOP`
+  with the ten intervals above:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=START:STOP
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

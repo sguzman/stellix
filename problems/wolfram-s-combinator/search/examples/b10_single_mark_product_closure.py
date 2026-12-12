@@ -2191,6 +2191,270 @@ if "--verify-root-edge" in sys.argv:
                                 "g_only_context_wrapper_boundary_three_after_crossing_"
                                 f"target={render(wrapped)}"
                             )
+                    if "--g-only-context-wrapper-boundary-four-after-crossing" in sys.argv:
+                        @lru_cache(maxsize=2048)
+                        def g_four_boundary_one_step_summary(term):
+                            """Exact G summaries of all one-step reducts of term."""
+                            if term == "S":
+                                return (g_descriptor(term)[0], (0,), frozenset())
+                            if term == "h":
+                                return (g_descriptor(term)[0], (4,), frozenset())
+                            left_state, left_head, left_outcomes = \
+                                g_four_boundary_one_step_summary(term[0])
+                            right_state, _right_head, right_outcomes = \
+                                g_four_boundary_one_step_summary(term[1])
+                            state = g_app(left_state, right_state)
+                            outcomes = {
+                                g_app(outcome, right_state)
+                                for outcome in left_outcomes
+                            }
+                            outcomes.update(
+                                g_app(left_state, outcome)
+                                for outcome in right_outcomes
+                            )
+                            if left_head[0] == 0:
+                                head = (1, right_state)
+                            elif left_head[0] == 1:
+                                head = (2, left_head[1], right_state)
+                            elif left_head[0] == 2:
+                                x_state, y_state = left_head[1], left_head[2]
+                                root_target = g_app(
+                                    g_app(x_state, right_state),
+                                    g_app(y_state, right_state),
+                                )
+                                outcomes.add(root_target)
+                                head = (3, root_target)
+                            elif left_head[0] == 3:
+                                root_target = g_app(left_head[1], right_state)
+                                outcomes.add(root_target)
+                                head = (3, root_target)
+                            else:
+                                head = (4,)
+                            return (state, head, frozenset(outcomes))
+
+                        g_s_summary = g_descriptor("S")[0]
+                        max_wrapper = max(
+                            leaf_cap - g_term_leaf_count(term)
+                            for term in seen_terms
+                        )
+                        wrapper_acceptance_masks = {}
+
+                        def accepting_wrapper_mask(summary):
+                            if summary not in wrapper_acceptance_masks:
+                                current = summary
+                                accepted_counts = 0
+                                for wrapper_count in range(max_wrapper + 1):
+                                    if all_g_accepting(current):
+                                        accepted_counts |= 1 << wrapper_count
+                                    current = g_app(g_s_summary, current)
+                                wrapper_acceptance_masks[summary] = accepted_counts
+                            return wrapper_acceptance_masks[summary]
+
+                        boundary_cases = {}
+                        boundary_wrapper_masks = {}
+                        for source_term in seen_terms:
+                            source_max_wrapper = leaf_cap - g_term_leaf_count(source_term)
+                            reducts = {}
+                            for outside, address in g_all_direct_reducts(source_term):
+                                reducts.setdefault(outside, address)
+                            for outside, address in reducts.items():
+                                first_crossing_wrapper = max(
+                                    0, leaf_cap + 1 - g_term_leaf_count(outside)
+                                )
+                                for wrapper_count in range(
+                                    first_crossing_wrapper, source_max_wrapper + 1
+                                ):
+                                    boundary_cases.setdefault(
+                                        (outside, wrapper_count),
+                                        (source_term, address),
+                                    )
+                                    boundary_wrapper_masks[outside] = (
+                                        boundary_wrapper_masks.get(outside, 0)
+                                        | (1 << wrapper_count)
+                                    )
+                        all_boundary_terms = sorted(boundary_wrapper_masks, key=repr)
+                        range_prefix = (
+                            "--g-only-context-wrapper-boundary-four-after-crossing-range="
+                        )
+                        range_arg = next(
+                            (arg for arg in sys.argv if arg.startswith(range_prefix)),
+                            None,
+                        )
+                        if range_arg is None:
+                            range_start, range_stop = 0, len(all_boundary_terms)
+                        else:
+                            try:
+                                range_start, range_stop = map(
+                                    int, range_arg[len(range_prefix):].split(":", 1)
+                                )
+                            except (TypeError, ValueError):
+                                raise SystemExit(
+                                    "boundary range must have form START:STOP"
+                                )
+                            if not (
+                                0 <= range_start <= range_stop <= len(all_boundary_terms)
+                            ):
+                                raise SystemExit("boundary range is outside the exact domain")
+                        boundary_terms = all_boundary_terms[range_start:range_stop]
+                        full_boundary_range = (
+                            range_start == 0 and range_stop == len(all_boundary_terms)
+                        )
+                        four_after_middle_terms = 0
+                        four_after_third_terms = 0
+                        four_after_fourth_terms = 0
+                        four_after_outcome_summaries = 0
+                        boundary_four_hit = None
+                        boundary_four_witness = None
+                        for outside_index, outside in enumerate(boundary_terms):
+                            if outside_index % 100 == 0:
+                                print(
+                                    "g_only_context_wrapper_boundary_four_after_crossing_"
+                                    f"progress={outside_index}/{len(boundary_terms)}"
+                                )
+                            accepted_here = False
+                            for middle, second_address in g_all_direct_reducts(outside):
+                                four_after_middle_terms += 1
+                                for third, third_address in g_all_direct_reducts(middle):
+                                    four_after_third_terms += 1
+                                    for fourth, fourth_address in g_all_direct_reducts(third):
+                                        four_after_fourth_terms += 1
+                                        outcomes = g_four_boundary_one_step_summary(fourth)[2]
+                                        four_after_outcome_summaries += len(outcomes)
+                                        for outcome in outcomes:
+                                            candidate_wrappers = (
+                                                accepting_wrapper_mask(outcome)
+                                                & boundary_wrapper_masks[outside]
+                                            )
+                                            while candidate_wrappers:
+                                                wrapper_count = (
+                                                    candidate_wrappers & -candidate_wrappers
+                                                ).bit_length() - 1
+                                                candidate_wrappers &= candidate_wrappers - 1
+                                                for endpoint, fifth_address in \
+                                                    g_all_direct_reducts(fourth):
+                                                    state = g_descriptor(endpoint)[0]
+                                                    for _ in range(wrapper_count):
+                                                        state = g_app(g_s_summary, state)
+                                                    if all_g_accepting(state):
+                                                        boundary_four_hit = (
+                                                            outside, wrapper_count
+                                                        )
+                                                        boundary_four_witness = (
+                                                            second_address, third_address,
+                                                            fourth_address, fifth_address,
+                                                            endpoint,
+                                                        )
+                                                        accepted_here = True
+                                                        break
+                                                if accepted_here:
+                                                    break
+                                            if accepted_here:
+                                                break
+                                        if accepted_here:
+                                            break
+                                    if accepted_here:
+                                        break
+                                if accepted_here:
+                                    break
+                            if accepted_here:
+                                break
+
+                        print(
+                            "g_only_context_wrapper_boundary_four_after_crossing_"
+                            f"domain_boundary_terms={len(all_boundary_terms)} "
+                            f"range={range_start}:{range_stop} "
+                            f"range_terms={len(boundary_terms)} "
+                            f"middle_occurrences={four_after_middle_terms} "
+                            f"third_occurrences={four_after_third_terms} "
+                            f"fourth_occurrences={four_after_fourth_terms} "
+                            f"outcome_summaries={four_after_outcome_summaries} "
+                            f"hit={boundary_four_hit is not None} "
+                            f"memo={g_four_boundary_one_step_summary.cache_info()}"
+                        )
+                        if complete_size_slice and full_boundary_range and \
+                           boundary_four_hit is None:
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_complete="
+                                "no accepted target in four contractions after any first crossing"
+                            )
+                        elif complete_size_slice and boundary_four_hit is None:
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_chunk_complete="
+                                "no accepted target among selected boundary terms"
+                            )
+                        if boundary_four_hit is not None:
+                            outside, wrapper_count = boundary_four_hit
+                            source_term, first_address = boundary_cases[
+                                (outside, wrapper_count)
+                            ]
+                            if boundary_four_witness is None:
+                                raise SystemExit(
+                                    "boundary four-after-crossing summary hit did not reconstruct"
+                                )
+                            second_address, third_address, fourth_address, fifth_address, endpoint = \
+                                boundary_four_witness
+                            base_path = term_paths[source_term]
+                            path = tuple(
+                                "R" * wrapper_count + address
+                                for address in base_path + (
+                                    first_address, second_address, third_address,
+                                    fourth_address, fifth_address,
+                                )
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit(
+                                            "boundary four-after-crossing witness is not a redex"
+                                        )
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit(
+                                        "four-step boundary witness address enters a leaf"
+                                    )
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid four-step boundary address")
+
+                            replay = matching_context
+                            for address in base_path:
+                                replay = contract_at(replay, address)
+                            if replay != source_term:
+                                raise SystemExit("four-step boundary source path failed")
+                            wrapped = matching_context
+                            for _ in range(wrapper_count):
+                                wrapped = ("S", wrapped)
+                            for address in path:
+                                wrapped = contract_at(wrapped, address)
+                            expected = endpoint
+                            for _ in range(wrapper_count):
+                                expected = ("S", expected)
+                            if wrapped != expected or not all_g_accepting(
+                                g_descriptor(wrapped)[0]
+                            ):
+                                raise SystemExit("four-step boundary witness replay failed")
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_"
+                                f"k={wrapper_count}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_"
+                                f"path={path}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_"
+                                f"target_leaves={g_term_leaf_count(wrapped)}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_"
+                                f"target={render(wrapped)}"
+                            )
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []
