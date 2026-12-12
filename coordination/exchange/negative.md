@@ -2284,7 +2284,8 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R099 — Leaf residue 3 separates the parity witness
 
-- **Date/source:** 2026-12-12 UTC; replay extension of N-R098 in
+- **Date/source:** 2026-12-12 UTC; commit
+  `263c3e38e3a2eef3040c641763854b419540b800`, replay extension of N-R098 in
   `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`.
 - **Result:** The exact N-R098 source/context/target leaf counts are 41/39/44.
   Thus source and seed-context residues are 2/0 modulo 3, while the displayed
