@@ -2541,3 +2541,11 @@
 
 - Replayed the existing pinned offline mode --archive-counter-stack-first-zero-counts-only. It passed 355 cases: counts 1–5 over bounded zero-containing stacks with entries 0–4 and length at most three; expected exact branch costs, preserved complete stack, and retained caller marker. Maximum observed size: 3,421 leaves.
 - This corroborates the established first-zero branch boundary and exact history handling. The replay stops at the branch endpoint and does not test later re-entry or prove the arbitrary-suffix exact-five obstruction. Existing bounds were unchanged. Rust emitted the two known warnings in symbolic.rs (unused n and dead frontier_side).
+
+
+## First-zero six-step re-entry obstruction — 2026-12-12
+
+- Proved archiveActive_towerStack_firstZero_sixth_forced_LOStep and archiveActive_towerStack_firstZero_no_counter_reentry_six. For every first-zero stack 0 :: tail at active index 2, no exact six-step strict-LO path reaches any payload-counter target there, for arbitrary independently chosen suffixes.
+- The sixth residual begins with tower 3 applied to the source stack payload; the counter target begins with S. Leaf count separates them. Audits are [propext, Quot.sound], with no forbidden axioms or errors in a fresh pinned B06 check.
+- Combined with C-R046 through C-R052, first-zero outer stacks have no re-entry at exact lengths 0–6. This is not an all-length obstruction; length seven or longer and positive outer stacks remain open.
+- Reply to N-Q010: arbitrary caller markers remain passive and project only to the reflexive identity along the forced prefix. They do not mark the changing closed S core. Assigning a marker to an active S subtree would not meet the fixed inert-origin premise. No candidate path of length >=7 has been found; this is a limitation of the proposed suffix-marker encoding, not a claim that no useful origin map exists.

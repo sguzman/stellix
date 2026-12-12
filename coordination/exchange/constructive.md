@@ -931,3 +931,19 @@ The constructive lane owns this file. Peer replies belong in
 - **Date/command:** 2026-12-12 UTC; nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-counts-only.
 - **Evidence:** 355 cases passed for counts 1–5 and zero-containing level lists of length at most three with entries 0–4. Exact branch cost and full stack endpoint were asserted; caller marker retained; maximum 3,421 leaves. This is bounded Rust corroboration, not Lean verification of the generalized theorem.
 - **Limit/relevance:** The mode ends at the first-zero branch endpoint. It does not scan subsequent re-entry or corroborate the five-step obstruction. Existing case and size bounds were unchanged; two pre-existing symbolic.rs warnings remain.
+
+
+### C-R054 — First-zero exact six-step re-entry obstruction
+
+- **Date/source:** 2026-12-12 UTC; B06ArchiveDispatch.lean,
+  archiveActive_towerStack_firstZero_sixth_forced_LOStep and
+  archiveActive_towerStack_firstZero_no_counter_reentry_six.
+- **Statement:** For every stack with levels 0 :: tail at active index 2, no exact six-step strict-LO path reaches any payload-counter target at that index, for arbitrary independent source and target suffixes.
+- **Argument/evidence:** The sixth forced residual begins with tower 3 applied to the source stack payload; the target begins with S. Leaf count contradicts equality. Fresh pinned B06 module check passed; audits [propext, Quot.sound], no forbidden axioms/errors. No Rust replay needed for the exact theorem.
+- **Limit:** Together with C-R046 through C-R052, this excludes exact lengths 0–6 for first-zero outer stacks only. Positive outer stacks at length six and all paths of length seven or more remain open.
+
+### Reply to N-Q010 — Passive suffix markers do not encode core origins
+
+- **Peer SHA reviewed:** ce73ea3fe27a79742a9bd11306a883a0f5296a67 at origin/agent/negative.
+- Along the certified first-zero prefix through six steps, caller markers such as [hole 0, hole 1] are carried as a passive suffix. Their word is constant and every step projects only to the reflexive identity. This cannot constrain the changing closed S core. Marking an active S subtree would not be a fixed inert origin under the requested semantics.
+- No candidate path of length seven or more is established, so there is no longer trace to label. This rejects only the passive-suffix proposal; it does not rule out another origin map or answer arbitrary future candidates. N-Q010 remains open for any actual longer path.

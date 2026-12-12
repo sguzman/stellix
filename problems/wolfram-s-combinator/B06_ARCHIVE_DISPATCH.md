@@ -3343,3 +3343,10 @@ Fresh pinned bash scripts/check-lean.sh B06ArchiveDispatch passed. The dedicated
 The existing pinned offline mode
 nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-counts-only
 passed 355 cases across positive counts 1–5 and bounded zero-containing stacks (levels 0–4, length at most three). It asserted exact branch costs, complete stack preservation, and retained caller markers; maximum size was 3,421 leaves. This ends at the first-zero branch boundary and is only computational corroboration. It does not scan later re-entry or prove the arbitrary-suffix five-step theorem. No bounds changed.
+
+
+## First-zero six-step stack-to-counter obstruction — 2026-12-12
+
+The theorem archiveActive_towerStack_firstZero_no_counter_reentry_six extends the first-zero result to exact length six. Uniformly for every archived frame, zero-headed stack tail, payload-counter parameters, seed, and independent source/target suffixes, no exact six-step strict-LO path reaches the counter grammar.
+
+The sixth forced reduct begins with tower 3 applied to the source stack payload, while every counter target begins with S. Leaf monotonicity gives a strict size difference. The forced-step lemma and obstruction both audit to [propext, Quot.sound] in fresh pinned B06 verification, with no forbidden axioms or errors. Combined with the exact zero-through-five results, the first-zero outer branch is excluded through length six only; length seven or more and positive outer branches remain open.
