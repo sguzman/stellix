@@ -2247,7 +2247,8 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R097 — Leaf residue 3 separates the pumped pair
 
-- **Date/source:** 2026-12-12 UTC; replay extension of N-R096 in
+- **Date/source:** 2026-12-12 UTC; commit
+  `110b3288a88e377e69c8c03bf7f0648abceeee2b`, replay extension of N-R096 in
   `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`.
 - **Result:** The exact base leaf counts are `|R₀|=30`, `|T₀|=33`,
   `|C₀|=28`; all grow by one under each S wrapper. Hence `Rₖ` and `Cₖ`
