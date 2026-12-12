@@ -3059,6 +3059,256 @@ if "--verify-root-edge" in sys.argv:
                                                         "collision_persists=True"
                                                     )
 
+                                        if (
+                                            "--g-only-context-four-step-profile-stream"
+                                            in sys.argv
+                                        ):
+                                            @lru_cache(maxsize=256)
+                                            def stream_direct_reducts(term):
+                                                return tuple(g_all_direct_reducts(term))
+
+                                            @lru_cache(maxsize=512)
+                                            def stream_profile(term, radius):
+                                                if radius == 0:
+                                                    return g_four_boundary_one_step_summary(term)
+                                                return (
+                                                    stream_profile(term, radius - 1),
+                                                    frozenset(
+                                                        stream_profile(reduct, radius - 1)
+                                                        for reduct, _address
+                                                        in stream_direct_reducts(term)
+                                                    ),
+                                                )
+
+                                            radius_three_groups = {}
+                                            stream_terms_checked = 0
+                                            for term in sorted(summary_domain, key=repr):
+                                                stream_terms_checked += 1
+                                                radius_three_groups.setdefault(
+                                                    stream_profile(term, 3), []
+                                                ).append(term)
+
+                                            radius_four_groups = {}
+                                            duplicate_radius_three_groups = 0
+                                            for terms in radius_three_groups.values():
+                                                if len(terms) < 2:
+                                                    continue
+                                                duplicate_radius_three_groups += 1
+                                                for term in terms:
+                                                    radius_four_groups.setdefault(
+                                                        stream_profile(term, 4), []
+                                                    ).append(term)
+
+                                            stream_collision = None
+                                            stream_edges = 0
+                                            for terms in radius_four_groups.values():
+                                                if len(terms) < 2:
+                                                    continue
+                                                representatives = {}
+                                                for term in terms:
+                                                    successor_profiles = frozenset(
+                                                        stream_profile(reduct, 4)
+                                                        for reduct, _address
+                                                        in stream_direct_reducts(term)
+                                                    )
+                                                    stream_edges += len(
+                                                        stream_direct_reducts(term)
+                                                    )
+                                                    previous = representatives.get(
+                                                        stream_profile(term, 4)
+                                                    )
+                                                    if (
+                                                        previous is not None
+                                                        and previous[1] != successor_profiles
+                                                    ):
+                                                        stream_collision = (
+                                                            previous[0],
+                                                            term,
+                                                            previous[1],
+                                                            successor_profiles,
+                                                        )
+                                                        break
+                                                    representatives.setdefault(
+                                                        stream_profile(term, 4),
+                                                        (term, successor_profiles),
+                                                    )
+                                                if stream_collision is not None:
+                                                    break
+
+                                            print(
+                                                "g_only_context_four_step_profile_stream_"
+                                                f"domain_terms={len(summary_domain)} "
+                                                f"terms_checked={stream_terms_checked} "
+                                                f"radius_three_profiles="
+                                                f"{len(radius_three_groups)} "
+                                                f"duplicate_radius_three_groups="
+                                                f"{duplicate_radius_three_groups} "
+                                                f"radius_four_profiles="
+                                                f"{len(radius_four_groups)} "
+                                                f"successor_edges={stream_edges} "
+                                                f"found={stream_collision is not None}"
+                                            )
+                                            if stream_collision is not None:
+                                                (
+                                                    left_term,
+                                                    right_term,
+                                                    left_next,
+                                                    right_next,
+                                                ) = stream_collision
+                                                print(
+                                                    "g_only_context_four_step_profile_stream_"
+                                                    f"left_leaves={g_term_leaf_count(left_term)} "
+                                                    f"left_path={summary_domain_paths[left_term]}"
+                                                )
+                                                print(
+                                                    "g_only_context_four_step_profile_stream_"
+                                                    f"right_leaves={g_term_leaf_count(right_term)} "
+                                                    f"right_path={summary_domain_paths[right_term]}"
+                                                )
+                                                print(
+                                                    "g_only_context_four_step_profile_stream_"
+                                                    f"profile_equal=True "
+                                                    f"successor_sets_equal="
+                                                    f"{left_next == right_next}"
+                                                )
+                                                if (
+                                                    "--g-only-context-four-step-profile-stream-wrapper-pump"
+                                                    in sys.argv
+                                                ):
+                                                    s_state = g_descriptor("S")[0]
+
+                                                    def stream_lift_profile(profile, radius):
+                                                        if radius == 0:
+                                                            state, _head, outcomes = profile
+                                                            return (
+                                                                g_app(s_state, state),
+                                                                (1, state),
+                                                                frozenset(
+                                                                    g_app(s_state, outcome)
+                                                                    for outcome in outcomes
+                                                                ),
+                                                            )
+                                                        base, successors = profile
+                                                        return (
+                                                            stream_lift_profile(base, radius - 1),
+                                                            frozenset(
+                                                                stream_lift_profile(item, radius - 1)
+                                                                for item in successors
+                                                            ),
+                                                        )
+
+                                                    def stream_wrap_term(term, count):
+                                                        for _ in range(count):
+                                                            term = ("S", term)
+                                                        return term
+
+                                                    if left_next - right_next:
+                                                        unique_profiles = left_next - right_next
+                                                        unique_source, other_term = (
+                                                            left_term, right_term
+                                                        )
+                                                    else:
+                                                        unique_profiles = right_next - left_next
+                                                        unique_source, other_term = (
+                                                            right_term, left_term
+                                                        )
+                                                    unique_profile = next(
+                                                        iter(unique_profiles)
+                                                    )
+                                                    unique_reduct, unique_address = next(
+                                                        (reduct, address)
+                                                        for reduct, address
+                                                        in stream_direct_reducts(unique_source)
+                                                        if stream_profile(reduct, 4)
+                                                        == unique_profile
+                                                    )
+                                                    if any(
+                                                        stream_profile(reduct, 4)
+                                                        == unique_profile
+                                                        for reduct, _address
+                                                        in stream_direct_reducts(other_term)
+                                                    ):
+                                                        raise SystemExit(
+                                                            "streamed fourth-radius witness "
+                                                            "appears on both terms"
+                                                        )
+                                                    for depth in range(3):
+                                                        for base in (left_term, right_term):
+                                                            lifted = stream_wrap_term(base, depth)
+                                                            if stream_profile(lifted, 4) != \
+                                                                    stream_lift_profile(
+                                                                        stream_profile(base, 4),
+                                                                        4,
+                                                                    ):
+                                                                raise SystemExit(
+                                                                    "streamed fourth-radius "
+                                                                    "wrapper map failed"
+                                                                )
+                                                            lifted_reducts = {
+                                                                reduct for reduct, _address
+                                                                in stream_direct_reducts(lifted)
+                                                            }
+                                                            expected_reducts = {
+                                                                stream_wrap_term(reduct, depth)
+                                                                for reduct, _address
+                                                                in stream_direct_reducts(base)
+                                                            }
+                                                            if lifted_reducts != expected_reducts:
+                                                                raise SystemExit(
+                                                                    "streamed wrapper redex "
+                                                                    "family changed"
+                                                                )
+
+                                                    orbit_state = (
+                                                        stream_profile(left_term, 4),
+                                                        frozenset(left_next),
+                                                        frozenset(right_next),
+                                                    )
+                                                    orbit_seen = {}
+                                                    orbit_length = 0
+                                                    while orbit_state not in orbit_seen:
+                                                        if orbit_state[1] == orbit_state[2]:
+                                                            raise SystemExit(
+                                                                "streamed fourth-radius pump "
+                                                                "lost its collision"
+                                                            )
+                                                        orbit_seen[orbit_state] = orbit_length
+                                                        orbit_length += 1
+                                                        orbit_state = (
+                                                            stream_lift_profile(orbit_state[0], 4),
+                                                            frozenset(
+                                                                stream_lift_profile(item, 4)
+                                                                for item in orbit_state[1]
+                                                            ),
+                                                            frozenset(
+                                                                stream_lift_profile(item, 4)
+                                                                for item in orbit_state[2]
+                                                            ),
+                                                        )
+                                                    preperiod = orbit_seen[orbit_state]
+                                                    period = orbit_length - preperiod
+                                                    if orbit_state[1] == orbit_state[2]:
+                                                        raise SystemExit(
+                                                            "streamed fourth-radius cycle "
+                                                            "does not separate"
+                                                        )
+                                                    print(
+                                                        "g_only_context_four_step_profile_stream_"
+                                                        f"unique_source_path="
+                                                        f"{summary_domain_paths[unique_source]} "
+                                                        f"redex_address={unique_address} "
+                                                        f"reduct_leaves="
+                                                        f"{g_term_leaf_count(unique_reduct)} "
+                                                        "other_term_has_profile=False"
+                                                    )
+                                                    print(
+                                                        "g_only_context_four_step_profile_stream_"
+                                                        f"wrapper_pump_preperiod={preperiod} "
+                                                        f"period={period} "
+                                                        f"profile_states={orbit_length} "
+                                                        "collision_persists=True"
+                                                    )
+
                         g_s_summary = g_descriptor("S")[0]
                         max_wrapper = max(
                             leaf_cap - g_term_leaf_count(term)

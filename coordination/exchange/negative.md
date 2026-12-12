@@ -2760,15 +2760,16 @@ path from a matching seed context or a `Pre*(G)` result.
   a deterministic wrapper orbit. It does not assert collisions at every
   radius; only radii represented by N-R117–N-R120 were witnessed.
 
-### N-R122 — Fourth-radius profile attempt stopped at the existing cap
+### N-R122 — Fourth-radius profile attempts stopped at the existing cap
 
 - **Date/command:** 2026-12-12 UTC; mode
   `--g-only-context-four-step-profile-transition-collision` in
   `b10_single_mark_product_closure.py`, on the same 910-term domain.
-- **Outcome:** The process reproduced the radius-three result, then exited
-  137 after about five seconds during fourth-radius profile computation,
-  before printing any fourth-radius result. No mathematical conclusion for
-  that radius follows. The command retained `ulimit -v 131072` and
-  `ulimit -t 5`; no limit was raised and the attempt was not restarted.
-- **Next:** Treat this implementation as incomplete. A later retry requires a
-  redesigned lower-cost formulation; do not rerun the same all-domain mode.
+- **Outcome:** Two formulations reproduced radius three, then exited 137
+  before printing any fourth-radius result. The all-domain scan stopped after
+  about five seconds; the grouped-radius-three scan stopped after 4.97
+  seconds. Both retained `ulimit -v 131072` and `ulimit -t 5`. No conclusion
+  for radius four follows; no limit was raised and neither run was restarted.
+- **Next:** Treat both implementations as incomplete. Any future attempt needs
+  a materially lower-cost formulation; do not rerun either recorded command
+  unchanged.

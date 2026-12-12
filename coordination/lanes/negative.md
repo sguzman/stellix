@@ -1400,10 +1400,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   map `Φ_(r+1)(p,A)=(Φ_r(p),{Φ_r(a):a∈A})`. This follows by induction from
   exact under-applied-context redex lifting. Recorded N-R121; not Lean
   formalized and does not assert collisions at every radius.
-- 2026-12-12 UTC — Attempted the next (fourth-radius) transition-collision
-  scan on the 910-term domain under the same 128 MiB virtual-memory / five
-  CPU-second caps. It reproduced the radius-three result, then exited 137
-  after about five seconds while computing the new profile, before any
-  fourth-radius output. No result at that radius; no limit increase or retry.
-  Recorded N-R122 as an incomplete attempt. A continuation needs a redesigned
-  lower-cost formulation, not the same all-domain run.
+- 2026-12-12 UTC — Attempted fourth-radius transition-collision scans on the
+  910-term domain in two formulations, both at 128 MiB virtual memory / five
+  CPU seconds. The all-domain pass exited 137 after about five seconds; the
+  grouped-radius-three pass exited 137 after 4.97 seconds. Both reproduced
+  radius three but stopped before any fourth-radius output. No conclusion at
+  radius four, no raised limits, and no retries. Recorded N-R122 as incomplete;
+  future work requires a materially lower-cost formulation.

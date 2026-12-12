@@ -3319,23 +3319,34 @@ This argument is paper-level in the present checkpoint; the finite table
 orbits and shallow syntax instances for radii 1–3 are separately recorded in
 N-R117–N-R120. A Lean formalization remains open.
 
-### N-R122 — Fourth-radius transition scan stopped at the existing cap
+### N-R122 — Fourth-radius transition scans stopped at the existing cap
 
 The next recursively nested finite profile was attempted over the same
-910-term domain. The run had already reproduced the completed radius-three
-collision, then exited 137 after about five seconds while entering the
-fourth-radius calculation. No fourth-radius profile/collision output was
-produced, so this is incomplete and gives no positive or negative result for
-that radius. The virtual-memory and CPU caps remained 128 MiB and five CPU
-seconds; neither was raised and the run was not restarted. Preserve the mode
-`--g-only-context-four-step-profile-transition-collision` with its exact
-bounded replay command for a future redesigned formulation; do not rerun this
-all-domain mode unchanged:
+910-term domain in two formulations. The all-domain pass reproduced the
+radius-three collision, then exited 137 after about five seconds while
+entering the fourth-radius calculation. A redesigned pass first grouped
+terms by radius-three profile and deferred deeper work to repeated groups;
+it also exited 137 after 4.97 seconds before producing any fourth-radius
+output. Neither attempt gives a positive or negative result for that radius.
+The virtual-memory and CPU caps remained 128 MiB and five CPU seconds; neither
+was raised, and neither run was restarted.
+
+The first attempt used:
 
 ```sh
 ulimit -v 131072; ulimit -t 5
 python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-three-step-profile-wrapper-pump --g-only-context-four-step-profile-transition-collision --g-only-context-four-step-profile-wrapper-pump
 ```
+
+The grouped attempt used:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-three-step-profile-wrapper-pump --g-only-context-four-step-profile-stream --g-only-context-four-step-profile-stream-wrapper-pump
+```
+
+Do not repeat either all-domain command unchanged. Any later higher-radius
+work needs a materially lower-cost formulation.
 
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
