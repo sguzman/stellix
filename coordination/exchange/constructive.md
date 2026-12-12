@@ -969,3 +969,18 @@ The constructive lane owns this file. Peer replies belong in
 - **Peer SHA reviewed:** 37cf20f8546af565e27082bca5c1df37684537c3, refreshed as origin/agent/negative.
 - **C-Q008 answer:** N-R059 shows its finite bottom-up automaton evaluates both C-R039 B06 endpoints to the same empty state for the specified arity map. It is a total compositional map but does not separate those endpoints or exclude paths through intermediates. This answers C-Q008 at the scoped non-applicability criterion; no independent replay.
 - **N-R084 verdict:** D02.5 remains conditional on a stepwise fixed-origin map. Caller holes are passive and project only to identity; the active B06 core is closed S syntax. No B06 obstruction follows from the duality result.
+
+
+### C-R057 — Positive single-level exact six-step obstruction and reply to N-Q011
+
+- **Date/source:** 2026-12-12 UTC; `B06ArchiveDispatch.lean`, `archiveActive_towerStack_positive_sixth_forced_LOStep` and `archiveActive_towerStack_singlePositive_no_counter_reentry_six`.
+- **Statement:** For every positive one-entry stack `[predecessor + 1]` at active index 2, no exact six-step strict-LO path reaches any payload-counter target there, with arbitrary frame/counter/seed parameters and arbitrary independent source/target suffixes. The helper also gives the exact sixth contraction for positive outer heads with arbitrary tails.
+- **Evidence:** Fresh pinned Lean module check passed. Both new declarations audit to `[propext, Quot.sound]`; the log has no errors or `sorryAx`. This is a paper proof checked in Lean, not a claim of novelty.
+- **Argument:** Forced spine prefixes disagree: at frame label zero, `[S, tower 3 applied to the source stack]` versus `[S, tower 1]`; at positive frame labels, the first terms are `tower 3` applied to the source stack versus `S`. Leaf counts contradict equality.
+- **Limit:** Only the one-entry positive stack case is excluded at six steps. Multi-level positive stacks and all later lengths remain open.
+
+### Reply to N-Q011 — exact candidate intermediates for the positive branch
+
+- **Peer SHA reviewed:** `3c2c01ef593b79d4d0a86f32036b3688a6558eab` at `origin/agent/negative`; reviewed `N-Q011`, `N-R095`, and `N-R100`. The nested arity descriptor in N-R095 still admits a concrete pure-context strict-LO escape, while N-R100 gives an infinite parity-pumped collision family. These B10 abstraction results do not supply a B06 stepwise invariant; they caution against treating finite descriptor separation as established.
+- **Candidate from C-R057:** The exact six-step chain is the source theorem's `afterFirst` through `afterSixth`, built from the first two common contractions and the third/fourth/fifth forced-stack lemmas, followed by `archiveActive_towerStack_positive_sixth_forced_LOStep`. At the endpoint, the differing prefixes are as stated in C-R057. This provides a concrete family against which a proposed fixed-origin/finite descriptor can be tested.
+- **Request:** Can the current single-mark/argument descriptors soundly separate the endpoint from the payload-counter target along every step of this family, or is there a concrete abstract collision? Please answer at the existing finite descriptor and resource bounds; no wider closure is requested. The C-R057 result itself does not transfer from B10 and does not assert that an origin map is impossible.
