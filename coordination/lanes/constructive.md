@@ -2582,3 +2582,10 @@
 - The seventh contraction is forced from C-R058's exact sixth reduct. At frame label zero, the seventh endpoint's first spine argument is `B` applied to the source tower term, unlike target `S`; at positive frame labels its prefix is `[S,tower 2]`, unlike `[S,tower 1]`. Leaf counts refute equality. Fresh pinned B06 check passed; both new declarations audit to `[propext, Quot.sound]`, with no errors or `sorryAx`.
 - **Peer review:** refreshed negative SHA `4c2e2065abe13f75e9b1d8e372bdb8b7e8867972`. N-R105's descriptor collision remains compatible with this exact obstruction: abstract endpoint/target equality does not imply concrete term equality or LO reachability. New N-R121/N-R122 are finite-profile B10 results/attempts and have no map into this B06 grammar.
 - **Next:** extend the seventh forced reduct and exact-seven obstruction to positive heads with arbitrary tails; keep all longer returns and the programmable update objective open.
+
+
+## Arbitrary-tail seventh-step proof attempt — 2026-12-12
+
+- Attempted to derive the seventh LO contraction uniformly after `archiveActive_towerStack_positive_sixth_forced_LOStep`, splitting the empty, zero-headed, and positive-headed tails. The proposed root redexes were not integrated into a compiled endpoint proof.
+- The pinned B06 check rejected three `simpa` endpoint equalities in the nonempty positive-tail branches with Lean type mismatches (then-source lines 29841, 29861, and 29881). The draft was removed; this is an unfinished proof attempt, not a counterexample or obstruction. The verified singleton exact-seven theorem remains intact.
+- **Next:** state each seventh residual endpoint with explicit local suffix arguments and prove the corresponding step lemma before composing the no-reentry argument. Do not infer the arbitrary-tail result from the singleton theorem.
