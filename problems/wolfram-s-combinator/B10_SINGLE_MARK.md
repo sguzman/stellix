@@ -2955,6 +2955,35 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-mod2-context-check
 ```
 
+### N-R100 — The parity collision pumps through an accepted period-two orbit
+
+Take the N-R098 edge and matching `f3Seed` context `(R₀,T₀,C₀)`, and set
+`Rₖ₊₁=S Rₖ`, `Tₖ₊₁=S Tₖ`, `Cₖ₊₁=S Cₖ`. The descriptor
+`(single-mark state, first-argument single-mark state, leaf residue mod 2)`
+has `δ(R₀)=δ(C₀)`. Its update under application by S is deterministic and
+compositional, so source/context equality persists for every k.
+
+The full target descriptor has a prefix at k=0,1 and enters a period-two
+cycle from k=2. Its marked G-state is G1 at k=0 and G4 for every k≥1, both
+accepted. The replay checks source/context descriptor equality through k=4
+and strict-LO syntax steps at k=0,1,2. Under an additional left-S wrapper,
+the root is under-applied and LO descends into the right child, so the redex
+address is `R^k LRRRroot`. This extends the step to all k by structural
+induction; the argument is not Lean-formalized.
+
+The replay used 23,308 KiB max RSS / 0.58 seconds elapsed / 0.59 seconds user
+under 128 MiB / five CPU seconds. This refutes the parity-enriched descriptor
+as a rejection certificate for this infinite family. Leaf residue modulo 3
+separates the base source and context (41 versus 39 leaves), but the combined
+single-mark + first-argument + mod-3 pure closure exceeds the fixed cap at
+513/512. No `Cₖ` is shown to reach G; this is not a `Pre*(G)` classification.
+Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-mod2-pump-check
+```
+
 ### N-R099 — Leaf residue 3 also separates the parity witness
 
 The N-R098 concrete source has 41 leaves, its matching pure `f3Seed` context

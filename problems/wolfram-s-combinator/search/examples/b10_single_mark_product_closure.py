@@ -649,7 +649,8 @@ if "--verify-root-edge" in sys.argv:
        "--arg1-arity4-context-check" in sys.argv or \
        "--arg1-nested-arity4-context-check" in sys.argv or \
        "--nested-arity-pump-check" in sys.argv or \
-       "--arg1-mod2-context-check" in sys.argv:
+       "--arg1-mod2-context-check" in sys.argv or \
+       "--arg1-mod2-pump-check" in sys.argv:
         descriptor_cap = 512
         arg1_arity_cap = 4 if (
             "--arg1-arity4-context-check" in sys.argv or
@@ -663,7 +664,10 @@ if "--verify-root-edge" in sys.argv:
             ) else None
         )
         arg1_residue_modulus = (
-            2 if "--arg1-mod2-context-check" in sys.argv else None
+            2 if (
+                "--arg1-mod2-context-check" in sys.argv or
+                "--arg1-mod2-pump-check" in sys.argv
+            ) else None
         )
 
         def arg1_leaf_count(term):
@@ -882,7 +886,8 @@ if "--verify-root-edge" in sys.argv:
                     print(f"arg1_LO_source={render(edge_source)}")
                     print(f"arg1_LO_target={render(edge_target)}")
 
-                if "--nested-arity-pump-check" in sys.argv:
+                if "--nested-arity-pump-check" in sys.argv or \
+                   "--arg1-mod2-pump-check" in sys.argv:
                     _edge, pump_source, pump_target, base_address = concrete_lo
                     pump_context = context_representative
 
@@ -915,10 +920,10 @@ if "--verify-root-edge" in sys.argv:
                             )
                         source_descriptor_orbit.append((k, source_sig))
                         target_state = target_sig[0]
-                        if target_state in seen:
-                            cycle_start = seen[target_state]
+                        if target_sig in seen:
+                            cycle_start = seen[target_sig]
                             break
-                        seen[target_state] = k
+                        seen[target_sig] = k
                         marks = list(marked_states(target_state))
                         is_accepted = bool(marks) and all(
                             accepted_g(q) for q in marks
@@ -928,6 +933,7 @@ if "--verify-root-edge" in sys.argv:
                             target_state,
                             [(q, g_projection[q], accepted_g(q)) for q in marks],
                             is_accepted,
+                            target_sig,
                         ))
                         if k < 3:
                             next_term, address = strict_lo_step(pump_source)

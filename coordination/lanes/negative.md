@@ -1080,6 +1080,25 @@ at 17/23 and inequality at 18/24 are unchanged.
   seconds. Continue seeking a compact relation-aware quotient; do not infer
   general sufficiency of mod 3.
 
+## 2026-12-12 — The parity collision pumps through an accepting target cycle (N-R100)
+
+- From the N-R098 source, target, and matching context `(R₀,T₀,C₀)`, set
+  `(Rₖ₊₁,Tₖ₊₁,Cₖ₊₁)=(S Rₖ,S Tₖ,S Cₖ)`. For descriptor
+  `(single-mark state, first-argument single-mark state, leaf mod 2)`, base
+  equality `δ(R₀)=δ(C₀)` is preserved by the same compositional S update for
+  every k.
+- The full target descriptor orbit has prefix k=0,1, then a period-two cycle
+  from k=2. Marked G-state is G1 at k=0 and G4 for every k≥1; both are
+  accepting. The source/context equality is checked through k=4. Each new
+  under-applied wrapper preserves strict LO and moves the redex address from
+  `LRRRroot` to `R^k LRRRroot`; syntax steps were checked at k=0,1,2.
+- Replay completed at 23,308 KiB max RSS / 0.58 s elapsed / 0.59 s user under
+  128 MiB / five CPU seconds. The all-k lift is a compositional and LO
+  structural argument, not a Lean proof. This refutes parity-enriched
+  rejection certificates for this infinite family, but mod 3 separates the
+  base source/context pair and the combined mod-3 carrier remains over cap.
+  No path from any `Cₖ` or `Pre*(G)` classification follows.
+
 ## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
 
 - Added capped descriptor-growth ablations. Single-mark state + first-argument

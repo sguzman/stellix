@@ -2296,6 +2296,24 @@ path from a matching seed context or a `Pre*(G)` result.
   elapsed / 0.58 s user under 128 MiB / five CPU seconds. No global size
   certificate, Lean proof, or `Pre*(G)` result.
 
+### N-R100 — The parity collision pumps through an accepted cycle
+
+- **Date/source:** 2026-12-12 UTC; current negative-lane script
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
+  mode `--arg1-mod2-pump-check` (source commit recorded at push).
+- **Statement:** Pump the N-R098 source/target/context triple by common left
+  S wrappers. The first-argument + single-mark + leaf-mod-2 descriptor has
+  equal source/context states at depth zero and a compositional S update,
+  hence equal states at every depth. Target descriptor prefix is k=0,1, then
+  period two from k=2; marked G-state is G1 at k=0 and G4 for k≥1, both
+  accepted. Strict LO lifts under under-applied S wrappers at `R^k LRRRroot`.
+- **Evidence/limits:** Replay checks equality through k=4, LO steps at k=0,1,2,
+  and the exact target orbit. The all-k lift is a structural argument, not
+  Lean formalization. Replay: 23,308 KiB max RSS / 0.58 s elapsed / 0.59 s user
+  under 128 MiB / five CPU seconds. Mod 3 separates the base pair; no combined
+  mod-3 context/edge closure is known. No actual path from `Cₖ` or `Pre*(G)`
+  classification is claimed.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`
