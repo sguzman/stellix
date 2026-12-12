@@ -3025,6 +3025,35 @@ ulimit -v 131072; ulimit -t 5
   python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-slice --g-only-context-wrapper-frontier
   ```
 
+### N-R110 — Two-step boundary exclusion for the wrapped family
+
+- For every reachable base term `t` in the 128-leaf closure and each `k`
+  with `k + |t| ≤ 128`, computed all summaries of reducts after two native
+  steps from `S^k t`. The scan covered 6,083 wrapped sources and 25,268
+  distinct wrapped first-reduct cases; no second-step target was
+  all-marked-G-accepted.
+- The first-reduct terms are either in the exact 353-term bounded closure or
+  among its 557 first-boundary terms. The recursive one-step summary from
+  N-R108 gives the exact possible G-product summaries of every next reduct.
+  For each summary state, its entire repeated-S wrapper orbit was computed in
+  the finite table, then joined with each source's exact first-reduct set.
+  Deduplicating equal first-reduct terms is sound because the second-step
+  outcome depends only on that resulting term, not on which address produced
+  it.
+- Together N-R104/N-R109/N-R110 show that for each seed `C_k=S^k C_0` with
+  `|C_k|≤128`, no accepted target occurs while the path remains within the
+  bound, on the first crossing step, or one contraction after crossing.
+  Therefore any accepting path must make at least two further contractions
+  after its first over-bound term. Larger seeds/targets and later paths remain
+  open. This is exact finite table evidence plus wrapper lifting, not Lean
+  verification.
+- Replay under 128 MiB / five CPU seconds:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step --g-only-context-wrapper-slice --g-only-context-wrapper-frontier --g-only-context-wrapper-two-step
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

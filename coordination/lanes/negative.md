@@ -1270,3 +1270,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   `R^k`. For k≤107, any accepting path must take at least one more step after
   its first over-bound term. Larger targets and seeds already above 128 leaves
   remain open. Recorded N-R109; exact table/lifting evidence, not Lean proof.
+- 2026-12-12 UTC — Composed the exact one-step marked-G outcome summary with
+  wrapper orbits to audit two contractions from every in-slice state in the
+  family `S^k t`. All 6,083 source-wrapper pairs and 25,268 distinct first
+  reducts were covered; no two-step target was all-marked-G-accepted. Equal
+  first-reduct terms were safely deduplicated before applying the second-step
+  summary. With N-R104/N-R109, this shows any accepted path from a seed
+  `C_k=S^k C_0` of at most 128 leaves must take at least two further steps
+  after its first over-bound term. Recorded N-R110; exact summary/table plus
+  wrapper-lifting argument, not Lean verification. Replay completed under the
+  unchanged 128 MiB / five CPU-second caps.

@@ -2452,3 +2452,15 @@ path from a matching seed context or a `Pre*(G)` result.
   at most 128 source leaves, no path can hit G while remaining inside the
   bound or on its first crossing step. Later over-bound descendants remain
   open. Finite table evidence plus wrapper argument; not Lean-verified.
+
+### N-R110 — Wrapped-family two-step first-crossing audit
+
+- The exact 128-leaf closure was crossed with all feasible wrapper counts:
+  6,083 source terms and 25,268 distinct first-reduct cases. Using the
+  N-R108 one-step summary for each first reduct and the finite repeated-S
+  wrapper orbit, no target after a second contraction was all-marked-G-
+  accepted.
+- In combination with N-R104/N-R109, for any `C_k=S^k C_0` whose source is
+  within 128 leaves, an accepting path must continue at least two steps past
+  its first over-bound term. This is bounded table evidence with the
+  structural wrapper lift; no Lean verification or all-length exclusion.

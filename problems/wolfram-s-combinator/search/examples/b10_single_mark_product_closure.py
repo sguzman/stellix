@@ -1755,6 +1755,138 @@ if "--verify-root-edge" in sys.argv:
                             print(f"g_only_context_boundary_summary_first_exit_leaves={g_term_leaf_count(outside)}")
                             print(f"g_only_context_boundary_summary_target_leaves={g_term_leaf_count(endpoint)}")
                             print(f"g_only_context_boundary_summary_target={render(endpoint)}")
+                    if "--g-only-context-wrapper-two-step" in sys.argv:
+                        if "--g-only-context-boundary-summary-three-step" not in sys.argv:
+                            raise SystemExit(
+                                "wrapper two-step mode requires the marked-G summary mode"
+                            )
+                        g_s_summary = g_descriptor("S")[0]
+                        max_wrapper = max(
+                            leaf_cap - g_term_leaf_count(term)
+                            for term in seen_terms
+                        )
+                        reducts_by_source = {}
+                        one_step_terms = set()
+                        for source_term in seen_terms:
+                            reducts = {}
+                            for reduct, address in g_all_direct_reducts(source_term):
+                                reducts.setdefault(reduct, address)
+                                one_step_terms.add(reduct)
+                            reducts_by_source[source_term] = reducts
+
+                        second_step_wrapper_masks = {}
+                        for first_reduct in one_step_terms:
+                            accepted_wrapper_mask = 0
+                            for outcome in g_one_step_summary(first_reduct)[2]:
+                                wrapped_outcome = outcome
+                                for wrapper_count in range(max_wrapper + 1):
+                                    if all_g_accepting(wrapped_outcome):
+                                        accepted_wrapper_mask |= 1 << wrapper_count
+                                    wrapped_outcome = g_app(
+                                        g_s_summary, wrapped_outcome
+                                    )
+                            second_step_wrapper_masks[first_reduct] = (
+                                accepted_wrapper_mask
+                            )
+
+                        wrapped_sources = 0
+                        wrapped_first_edges = 0
+                        wrapper_two_step_hit = None
+                        for source_term, first_reducts in reducts_by_source.items():
+                            source_max_wrapper = leaf_cap - g_term_leaf_count(source_term)
+                            possible_wrapper_mask = 0
+                            for first_reduct in first_reducts:
+                                possible_wrapper_mask |= second_step_wrapper_masks[
+                                    first_reduct
+                                ]
+                                wrapped_first_edges += source_max_wrapper + 1
+                            for wrapper_count in range(source_max_wrapper + 1):
+                                wrapped_sources += 1
+                                if possible_wrapper_mask & (1 << wrapper_count):
+                                    wrapper_two_step_hit = (
+                                        source_term, wrapper_count, first_reducts
+                                    )
+                                    break
+                            if wrapper_two_step_hit is not None:
+                                break
+                        print(
+                            f"g_only_context_wrapper_two_step_sources={wrapped_sources} "
+                            f"first_edge_cases={wrapped_first_edges} "
+                            f"unique_first_reducts={len(one_step_terms)} "
+                            f"hit={wrapper_two_step_hit is not None}"
+                        )
+                        if complete_size_slice and wrapper_two_step_hit is None:
+                            print(
+                                "g_only_context_wrapper_two_step_complete="
+                                "no accepted target in two contractions from any wrapped in-slice state"
+                            )
+                        if wrapper_two_step_hit is not None:
+                            source_term, wrapper_count, first_reducts = wrapper_two_step_hit
+                            wrapper_bit = 1 << wrapper_count
+                            chosen = None
+                            for first_reduct, first_address in first_reducts.items():
+                                if not (
+                                    second_step_wrapper_masks[first_reduct]
+                                    & wrapper_bit
+                                ):
+                                    continue
+                                for second_reduct, second_address in g_all_direct_reducts(first_reduct):
+                                    state = g_descriptor(second_reduct)[0]
+                                    for _ in range(wrapper_count):
+                                        state = g_app(g_s_summary, state)
+                                    if all_g_accepting(state):
+                                        chosen = (
+                                            first_reduct, first_address,
+                                            second_reduct, second_address,
+                                        )
+                                        break
+                                if chosen is not None:
+                                    break
+                            if chosen is None:
+                                raise SystemExit("wrapper summary hit did not reconstruct")
+                            first_reduct, first_address, endpoint, second_address = chosen
+                            base_path = term_paths[source_term]
+                            path = tuple("R" * wrapper_count + address for address in base_path) + (
+                                "R" * wrapper_count + first_address,
+                                "R" * wrapper_count + second_address,
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("wrapper two-step witness is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("wrapper two-step witness enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid wrapper two-step address")
+
+                            replay = matching_context
+                            for base_address in base_path:
+                                replay = contract_at(replay, base_address)
+                            if replay != source_term:
+                                raise SystemExit("wrapper two-step base path failed")
+                            wrapped = matching_context
+                            for _ in range(wrapper_count):
+                                wrapped = ("S", wrapped)
+                            for address in path:
+                                wrapped = contract_at(wrapped, address)
+                            expected = endpoint
+                            for _ in range(wrapper_count):
+                                expected = ("S", expected)
+                            if wrapped != expected:
+                                raise SystemExit("wrapper two-step endpoint replay failed")
+                            if not all_g_accepting(g_descriptor(wrapped)[0]):
+                                raise SystemExit("wrapper two-step target is not accepted")
+                            print(f"g_only_context_wrapper_two_step_k={wrapper_count}")
+                            print(f"g_only_context_wrapper_two_step_path={path}")
+                            print(f"g_only_context_wrapper_two_step_target={render(wrapped)}")
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []
