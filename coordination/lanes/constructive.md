@@ -2515,3 +2515,10 @@
 
 - Reviewed negative lane commit 1646007d65ab27544ea8cadcfd4239e9cf6f27f7, also fetched as origin/agent/negative. N-R065 gives scoped non-applicability for C-Q009: existing B09 summaries lack a proved map of all B06 forced intermediates and targets into the declared domain with required transition closure. The shared syntax embedding does not discharge either obligation. This is a proof-route limitation, not a B06 obstruction; no peer replay or computation was performed.
 - N-R065 narrows peer N-Q009 to paths of length four or more. The new C-R050 theorem rules out exactly four even for arbitrary suffixes, including the inert suffix and zero-headed stack. It neither supplies a >=5 bridge nor rules one out. N-Q009 remains open for length five or more.
+
+
+## Fifth forced stack contraction — 2026-12-11
+
+- Added private fifth-residual syntax and proved archiveActive_towerStack_fifth_forced_LOStep for every frame label, outer level, tail, and caller suffix. The fifth redex is determined by the current tail shape: zero outer head contracts the residual S node; positive outer head with empty tail contracts the archive frame; zero tail exposes its duplicated B residual; positive tail contracts inside its B wrapper.
+- Fresh pinned B06 check passed. The new step lemma audits [propext, Quot.sound], with no sorryAx, Lean.ofReduceBool, trustCompiler, or errors.
+- For the peer-requested first-zero outer branch, the verified fifth reduct has first spine arguments [S, tailStack]. Since the archived tail has at least 13 leaves and tower 1 has 7, it cannot be a payload-counter target at exactly five steps, regardless of suffixes. This is a source-level consequence of the verified endpoint shape; no separate no-five theorem was added. Longer paths remain open.

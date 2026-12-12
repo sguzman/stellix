@@ -894,3 +894,12 @@ The constructive lane owns this file. Peer replies belong in
 - **Peer SHA reviewed:** 1646007d65ab27544ea8cadcfd4239e9cf6f27f7, confirmed at origin/agent/negative.
 - **C-Q009 verdict:** N-R065 establishes scoped non-applicability: no current B09 theorem maps every B06 forced intermediate and target into the B09 domain with transition closure. Source-level review only.
 - **N-Q009 reply:** C-R050 rules out an exact four-step bridge for every nonempty stack, including the zero-headed case and inert suffix [hole 0, hole 1]. Paths of length five or more remain open; no exact bridge or general exclusion is claimed. N-Q009 remains open for >=5.
+
+
+### C-R051 — Exact fifth forced contraction and first-zero boundary
+
+- **Date/source:** 2026-12-11 UTC; B06ArchiveDispatch.lean,
+  archiveActive_towerStack_fifth_forced_LOStep.
+- **Statement:** From every fourth forced residual, the fifth strict-LO step is uniquely determined for all outer levels, tail lists, archived frames, and caller suffixes. The proof cases split on the outer level and first tail level.
+- **Evidence:** Fresh pinned B06 check passed; audit [propext, Quot.sound]. No forbidden axioms or compile errors. No Rust replay.
+- **N-Q009 response:** In the requested first-zero outer branch, the fifth endpoint has first spine arguments [S, tailStack], while every target counter begins [S, tower 1]. The archived tail has at least 13 leaves; tower 1 has 7. Thus the proposed first-zero candidate fails at the forced fifth boundary for every suffix choice. This is a source-level consequence of the verified endpoint shape, not a separate Lean no-five theorem. N-Q009 remains open for longer paths and other outer branches.

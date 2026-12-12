@@ -3320,3 +3320,10 @@ The fourth forced residual yields a uniform exact-length obstruction. The no-fou
 For a zero outer head, the fourth residual starts with B tailStack, not S. A positive outer head with empty tail exposes the archived frame, which has at least 13 leaves. A zero tail head starts with B. For a positive tail head, matching four spine arguments forces restStack = targetPayload and tower 3 payload = tower 3 targetPayload; strict leaf growth contradicts this.
 
 Fresh pinned B06 check passed. Axioms: forced fourth step [propext, Quot.sound], stack spine form [propext], no-four theorem [propext, Classical.choice, Quot.sound]. No forbidden axioms or compile errors were reported. No Rust replay was needed. Along with previous exact obstructions, this covers lengths zero through four only; length five or more, other active indexes, and alternate state grammars remain open.
+
+
+## Fifth forced stack contraction — 2026-12-11
+
+The exact fifth LO transition is now proved by archiveActive_towerStack_fifth_forced_LOStep, uniformly in frame label, stack levels, and arbitrary caller suffix. It distinguishes four redex shapes: a zero outer head contracts the residual S node; a positive outer head with empty tail contracts the archived frame; a zero tail contracts the A-frame redex; and a positive tail contracts inside the leading B wrapper.
+
+The new declaration audits to [propext, Quot.sound] in a fresh pinned B06 check, with no forbidden axioms or errors. In the first-zero outer case its endpoint begins with spine arguments [S, tailStack]. The target counter begins [S, tower 1]; leaf counts 13 versus 7 exclude equality at exact length five for all suffixes. This last exclusion is a source-level consequence of the checked endpoint theorem, not a separate Lean declaration. Paths longer than five remain open.

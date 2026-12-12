@@ -28450,4 +28450,139 @@ theorem archiveActive_towerStack_no_counter_reentry_four
 
 #print axioms archiveActive_towerStack_no_counter_reentry_four
 
+
+private def archiveCounterStackPopAfterFifth (head : Nat)
+    (tail : List Nat) (frameLabel : Nat) (payload : Tpl)
+    (sourceSuffix : List Tpl) : Tpl :=
+  let tailStack := archiveTowerStack tail (archiveFrame frameLabel)
+  let x := app (tower 3) payload
+  let y := app (app (tower 1) payload) x
+  applyLOArguments
+    (match head, tail with
+    | 0, _ =>
+        let bTail := app B tailStack
+        app (app (app bTail x) (app (app tailStack bTail) x)) y
+    | n + 1, [] =>
+        let z := app (app (tower n) tailStack) x
+        app (app (app (app (tower frameLabel) x)
+          (app (tower (frameLabel + 1)) x)) z) y
+    | n + 1, 0 :: rest =>
+        let restStack := archiveTowerStack rest (archiveFrame frameLabel)
+        let z := app (app (tower n) tailStack) x
+        app (app (app (app (app B restStack) (app B restStack)) x) z) y
+    | n + 1, (m + 1) :: rest =>
+        let restStack := archiveTowerStack rest (archiveFrame frameLabel)
+        let z := app (app (tower n) tailStack) x
+        app (app (app (app (app s restStack)
+          (app (tower m) restStack)) x) z) y)
+    sourceSuffix
+
+theorem archiveActive_towerStack_fifth_forced_LOStep
+    (frameLabel head : Nat) (tail : List Nat)
+    (sourceSuffix : List Tpl) :
+    LOStep
+      (archiveCounterStackPopAfterFourth head
+        (archiveTowerStack tail (archiveFrame frameLabel))
+        (archiveTowerStack (head :: tail) (archiveFrame frameLabel))
+        sourceSuffix)
+      (archiveCounterStackPopAfterFifth head tail frameLabel
+        (archiveTowerStack (head :: tail) (archiveFrame frameLabel))
+        sourceSuffix) := by
+  cases head with
+  | zero =>
+      let tailStack := archiveTowerStack tail (archiveFrame frameLabel)
+      let payload := archiveTowerStack (0 :: tail) (archiveFrame frameLabel)
+      let bTail := app B tailStack
+      let x := app (tower 3) payload
+      let y := app (app (tower 1) payload) x
+      have hroot : LOStep
+          (app (app (app s bTail) (app tailStack bTail)) x)
+          (app (app bTail x) (app (app tailStack bTail) x)) :=
+        LOStep.root bTail (app tailStack bTail) x
+      have hargs :
+          3 ≤ (spineArgs
+            (app (app (app s bTail) (app tailStack bTail)) x)).length := by
+        simp [spineArgs]
+      have hlift := loStep_lift_over_argument_suffix hroot hargs
+        (y :: sourceSuffix)
+      simpa [archiveCounterStackPopAfterFourth,
+        archiveCounterStackPopAfterFifth, payload, tailStack, bTail, x, y,
+        archiveTowerStack, archiveFrame, tower, A, B, applyLOArguments,
+        List.append_assoc] using hlift
+  | succ n =>
+      cases tail with
+      | nil =>
+          let tailStack := archiveFrame frameLabel
+          let payload := archiveTowerStack [n + 1] tailStack
+          let x := app (tower 3) payload
+          let z := app (app (tower n) tailStack) x
+          let y := app (app (tower 1) payload) x
+          have hroot : LOStep
+              (app (app (app s (tower frameLabel))
+                (tower (frameLabel + 1))) x)
+              (app (app (tower frameLabel) x)
+                (app (tower (frameLabel + 1)) x)) :=
+            LOStep.root (tower frameLabel) (tower (frameLabel + 1)) x
+          have hargs :
+              3 ≤ (spineArgs
+                (app (app (app s (tower frameLabel))
+                  (tower (frameLabel + 1))) x)).length := by
+            simp [spineArgs]
+          have hlift := loStep_lift_over_argument_suffix hroot hargs
+            (z :: y :: sourceSuffix)
+          simpa [archiveCounterStackPopAfterFourth,
+            archiveCounterStackPopAfterFifth, payload, tailStack, x, z, y,
+            archiveTowerStack, archiveFrame, tower, A, B, applyLOArguments,
+            List.append_assoc] using hlift
+      | cons tailHead rest =>
+          cases tailHead with
+          | zero =>
+              let restStack := archiveTowerStack rest (archiveFrame frameLabel)
+              let tailStack := archiveTowerStack (0 :: rest) (archiveFrame frameLabel)
+              let payload := archiveTowerStack ((n + 1) :: 0 :: rest)
+                (archiveFrame frameLabel)
+              let x := app (tower 3) payload
+              let z := app (app (tower n) tailStack) x
+              let y := app (app (tower 1) payload) x
+              have hroot : LOStep
+                  (app (app (app s B) B) restStack)
+                  (app (app B restStack) (app B restStack)) :=
+                LOStep.root B B restStack
+              have hargs :
+                  3 ≤ (spineArgs
+                    (app (app (app s B) B) restStack)).length := by
+                simp [spineArgs]
+              have hlift := loStep_lift_over_argument_suffix hroot hargs
+                (x :: z :: y :: sourceSuffix)
+              simpa [archiveCounterStackPopAfterFourth,
+                archiveCounterStackPopAfterFifth, payload, tailStack,
+                restStack, x, z, y, archiveTowerStack, archiveFrame,
+                tower, A, B, applyLOArguments, Nat.succ_sub_one,
+                List.append_assoc] using hlift
+          | succ m =>
+              let restStack := archiveTowerStack rest (archiveFrame frameLabel)
+              let tailStack := archiveTowerStack ((m + 1) :: rest)
+                (archiveFrame frameLabel)
+              let payload := archiveTowerStack
+                ((n + 1) :: (m + 1) :: rest) (archiveFrame frameLabel)
+              let x := app (tower 3) payload
+              let z := app (app (tower n) tailStack) x
+              let y := app (app (tower 1) payload) x
+              have hroot : LOStep
+                  (app (app (app s s) (tower m)) restStack)
+                  (app (app s restStack) (app (tower m) restStack)) :=
+                LOStep.root s (tower m) restStack
+              have hargs :
+                  3 ≤ (spineArgs
+                    (app (app (app s s) (tower m)) restStack)).length := by
+                simp [spineArgs]
+              have hlift := loStep_lift_over_argument_suffix hroot hargs
+                (x :: z :: y :: sourceSuffix)
+              simpa [archiveCounterStackPopAfterFourth,
+                archiveCounterStackPopAfterFifth, payload, tailStack,
+                restStack, x, z, y, archiveTowerStack, archiveFrame,
+                tower, A, B, applyLOArguments, List.append_assoc] using hlift
+
+#print axioms archiveActive_towerStack_fifth_forced_LOStep
+
 end Lemora.PureS.B06ArchiveDispatch
