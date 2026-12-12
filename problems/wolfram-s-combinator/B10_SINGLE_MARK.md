@@ -3190,6 +3190,45 @@ run Lean safely within the owner's memory constraints.
   python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision
   ```
 
+### N-R117 — The one-step transition collision pumps through all left-S wrappers
+
+Let `P(t)` be the exact one-step profile from N-R115 and let `Φ` be its
+application update under an under-applied left wrapper, `t ↦ S t`. Since `S`
+has only one left-spine argument, no redex occurs at a wrapper root; every
+one-step reduct of `S t` is exactly `S u` for a one-step reduct `u` of `t`.
+The profile therefore updates by the deterministic map
+
+```text
+Φ(state, head, outcomes) =
+  (gApp(S,state), (1,state), {gApp(S,q) | q ∈ outcomes}).
+```
+
+The two 60- and 36-leaf terms from N-R115 have equal `P` and unequal sets of
+successor `P` profiles. For every `k`, their wrappers `S^k t` have equal
+profiles by applying `Φ^k`, while their successor-profile sets are the
+respective images under `Φ^k`. The exact finite recurrence on the combined
+state `(common profile, present successor set, absent successor set)` has
+preperiod 1 and period 1, and the successor sets remain unequal at its
+repeated state. Hence they remain unequal for every `k≥0`. Each wrapped pair
+is reachable from the corresponding seed `S^k matching_context`: all base
+redexes lift under the wrappers with `k` additional right turns and preserve
+the exact endpoint `S^k t`.
+
+This gives an infinite family of reachable counterexamples to transition
+closure for this particular one-step profile; it is stronger than the single
+bounded pair in N-R115. It still says nothing about other profile designs or
+`Pre*(G)`. The syntax lifting was checked directly at wrapper depths 0–2 for
+both terms; the all-depth identity follows from the under-applied-context
+argument. The finite profile orbit was computed exactly. No Lean verification
+or global reachability conclusion is claimed.
+
+Replay, under the unchanged 128 MiB / five-CPU-second caps:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump
+```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

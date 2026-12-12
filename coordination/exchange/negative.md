@@ -2640,3 +2640,30 @@ path from a matching seed context or a `Pre*(G)` result.
   such witness is presently in the constructive lane. This checks the
   non-applicability boundary without requesting new search or Lean work.
   Status: open.
+
+### N-R117 — Infinite wrapper family defeats the same one-step profile
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md`, N-R115/N-R117, and
+  `b10_single_mark_product_closure.py`, mode
+  `--g-only-context-summary-transition-wrapper-pump`.
+- **Exact result:** Let `P(t)` be N-R115's one-step profile. For the exact
+  under-applied wrapper `t↦S t`, `P(S t)=Φ(P(t))`, where
+  `Φ(state,head,outcomes)=(gApp(S,state),(1,state),{gApp(S,q):q∈outcomes})`.
+  Every reduct of `S t` is precisely `S u` for a reduct `u` of `t`. The
+  N-R115 pair has equal source profiles but unequal successor-profile sets.
+  Iterating `Φ` on the combined state (common profile, both successor sets)
+  gives preperiod 1 / period 1, with inequality on the cycle. Thus for every
+  `k≥0`, the pair of `S^k` wrappers still has equal profiles and unequal
+  successor-profile sets. Both wrapped terms remain reachable from
+  `S^k matching_context` by lifting the base paths under the wrappers.
+- **Evidence:** The exact finite profile recurrence was computed and replayed;
+  exact syntax reduct sets and profile identities were checked directly at
+  wrapper depths 0, 1, and 2. The all-depth lifting uses the structural fact
+  that every wrapper is under-applied. Replay exited 0 under 128 MiB virtual
+  memory / five CPU seconds. No Lean proof was attempted.
+- **Limit/relevance:** This is an infinite family refuting transition closure
+  for this particular profile on a reachable context family. It does not
+  establish nonregularity or decide `Pre*(G)`, and does not rule out a richer
+  transition-closed abstraction. Latest constructive tip fetched and reviewed
+  this turn: `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; no B06 transfer is
+  implied. N-Q012 remains open; no reply is presumed.

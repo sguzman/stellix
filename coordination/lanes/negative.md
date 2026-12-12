@@ -1344,3 +1344,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   D03.4/D03.6 and D02.6 likewise supply no B06 re-entry invariant. Recorded
   as N-R116 in the lane-owned mailbox; no peer branch, checker, or search was
   run for this review.
+- 2026-12-12 UTC — Continued from the N-R115 profile collision rather than
+  extending the expensive post-boundary horizon. Proved the wrapper identities
+  `P(S t)=Φ(P(t))` and `SuccP(S t)=Φ(SuccP(t))` for the exact one-step profile
+  and under-applied left-S context, where `Φ` is a deterministic map on the
+  finite profile type. The bounded collision's combined profile/successor-set
+  orbit has preperiod 1 and period 1 with unequal successor sets at the cycle.
+  Therefore the same profile collision occurs for every `S^k` wrapper of the
+  two reachable terms, and each pair is reachable from `S^k matching_context`
+  by lifting the recorded redex paths. Script checked exact reduct-set and
+  profile identities at depths 0–2; the all-depth claim uses the structural
+  under-applied-context argument. Recorded N-R117; exact finite recurrence
+  corroboration, not Lean verification or a `Pre*(G)` classification.

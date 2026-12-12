@@ -2375,6 +2375,121 @@ if "--verify-root-edge" in sys.argv:
                                     f"absent_has_successor=False"
                                 )
 
+                                if (
+                                    "--g-only-context-summary-transition-wrapper-pump"
+                                    in sys.argv
+                                ):
+                                    s_state = g_descriptor("S")[0]
+
+                                    def wrap_profile(profile):
+                                        state, _head, outcomes = profile
+                                        return (
+                                            g_app(s_state, state),
+                                            (1, state),
+                                            frozenset(
+                                                g_app(s_state, outcome)
+                                                for outcome in outcomes
+                                            ),
+                                        )
+
+                                    def wrap_term(term, count):
+                                        for _ in range(count):
+                                            term = ("S", term)
+                                        return term
+
+                                    def wrapped_profile_orbit(profile, count):
+                                        for _ in range(count):
+                                            profile = wrap_profile(profile)
+                                        return profile
+
+                                    common_profile = g_four_boundary_one_step_summary(
+                                        present_term
+                                    )
+                                    present_successors = {
+                                        g_four_boundary_one_step_summary(reduct)
+                                        for reduct, _address in
+                                        g_all_direct_reducts(present_term)
+                                    }
+                                    absent_successors = {
+                                        g_four_boundary_one_step_summary(reduct)
+                                        for reduct, _address in
+                                        g_all_direct_reducts(absent_term)
+                                    }
+                                    if present_successors == absent_successors:
+                                        raise SystemExit(
+                                            "base transition-profile sets unexpectedly agree"
+                                        )
+
+                                    # Each S wrapper is under-applied, so every
+                                    # reduct stays inside its body. Verify the
+                                    # exact syntax and summary identities at small
+                                    # depths before using their structural form.
+                                    for depth in range(3):
+                                        for base in (present_term, absent_term):
+                                            lifted = wrap_term(base, depth)
+                                            lifted_reducts = {
+                                                reduct for reduct, _address
+                                                in g_all_direct_reducts(lifted)
+                                            }
+                                            expected_reducts = {
+                                                wrap_term(reduct, depth)
+                                                for reduct, _address
+                                                in g_all_direct_reducts(base)
+                                            }
+                                            if lifted_reducts != expected_reducts:
+                                                raise SystemExit(
+                                                    "left-S wrapper changed the exact "
+                                                    "one-step reduct family"
+                                                )
+                                            if (
+                                                g_four_boundary_one_step_summary(lifted)
+                                                != wrapped_profile_orbit(
+                                                    g_four_boundary_one_step_summary(base),
+                                                    depth,
+                                                )
+                                            ):
+                                                raise SystemExit(
+                                                    "left-S profile recurrence failed"
+                                                )
+
+                                    orbit_state = (
+                                        common_profile,
+                                        frozenset(present_successors),
+                                        frozenset(absent_successors),
+                                    )
+                                    orbit_seen = {}
+                                    orbit_length = 0
+                                    while orbit_state not in orbit_seen:
+                                        if orbit_state[1] == orbit_state[2]:
+                                            raise SystemExit(
+                                                "wrapper pump lost the transition collision"
+                                            )
+                                        orbit_seen[orbit_state] = orbit_length
+                                        orbit_length += 1
+                                        orbit_state = (
+                                            wrap_profile(orbit_state[0]),
+                                            frozenset(
+                                                wrap_profile(profile)
+                                                for profile in orbit_state[1]
+                                            ),
+                                            frozenset(
+                                                wrap_profile(profile)
+                                                for profile in orbit_state[2]
+                                            ),
+                                        )
+                                    preperiod = orbit_seen[orbit_state]
+                                    period = orbit_length - preperiod
+                                    if orbit_state[1] == orbit_state[2]:
+                                        raise SystemExit(
+                                            "repeated wrapper-orbit state is not separating"
+                                        )
+                                    print(
+                                        "g_only_context_summary_transition_wrapper_pump_"
+                                        f"preperiod={preperiod} period={period} "
+                                        f"profile_states={orbit_length} "
+                                        "collision_persists=True shallow_checks=3"
+                                    )
+
                         g_s_summary = g_descriptor("S")[0]
                         max_wrapper = max(
                             leaf_cap - g_term_leaf_count(term)
