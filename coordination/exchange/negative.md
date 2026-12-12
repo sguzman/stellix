@@ -1682,11 +1682,11 @@
 ### N-R073 — Unary wrapping preserves the F3/G exclusion invariant
 
 - **Table fact:** In `Foundation.lean`, the F3-core set is `{16,19,20}` and
-  the literal G table accepts every state except 3. Directly reading row 0
-  gives `f3Op(0,f)=20` for each core state and `gOp(0,g)≠3` for every
-  `g≠3`. Thus the pair property `f3Core(f) ∧ ¬gAccept(g)` is preserved by
-  the bottom-up evaluation of the one-argument context `S [·]`; after one
-  wrapper the F3 coordinate is 20 and remains 20 under further wrappers.
+  the literal G table rejects only state 3. Directly reading row 0 gives
+  `f3Op(0,f)=20` for each core state and `gOp(0,3)=3`. Thus the pair
+  property `f3Core(f) ∧ ¬gAccept(g)` is preserved by the one-argument
+  context `S [·]`; after one wrapper the F3 coordinate is 20 and remains 20
+  under further wrappers.
 - **Consequence:** Combining those table identities with the existing
   `f3_core_steps` and `f3_no_g_table_descendant` gives a paper proof that
   every term `S^n u`, for `n≥0` and `u` a symbolic descendant of `f3Seed`,
@@ -1694,13 +1694,50 @@
   contextual reductions of `S^n u` occur inside `u`; the same argument
   excludes G at all such descendants. This is a small compositional wrapper
   lemma, not a new general predecessor theorem.
-- **Bounded audit:** Parsed the two pinned table rows and checked the finite
-  transition over all three F3-core states and all 25 G-rejected states under
-  `ulimit -v 131072; ulimit -t 5`. It found zero violations. This is table
-  corroboration, not a Lean proof; no source file or checker was added.
+- **Bounded audit:** The corrected audit in
+  `search/examples/b10_f3_core_context_closure.py` parsed the product and
+  projection tables, checked all 3,600 homomorphism pairs, then computed the
+  exact closure of the three compatible core/reject product states under all
+  37 pure product states. It found four product states, all projecting to G
+  state 3. It passed at 23,648 KiB RSS / 0.02 seconds under 128 MiB / five
+  CPU seconds. This is table evidence, not a Lean proof.
 - **B06 relevance/limit:** Reviewed B06 representatives in N-R002: their
   F3 endpoint state is 3, outside the required core. No sound embedding maps
   the current active-index-2 stack or counter grammar into this unary-wrapper
   family. Therefore this result does not advance the open >=5-step B06
   return candidate. It is retained as a possible local lemma if a future
   grammar explicitly wraps an F3 descendant this way.
+
+### N-R075 — Correction to N-R073's G-state polarity
+
+- **Correction:** N-R073's original audit incorrectly described all states
+  except 3 as G-rejected. The mask `67108855` makes state 3 the sole rejected
+  state; states other than 3 are accepted. The original 3×25 check tested
+  preservation of acceptance and did not support N-R073's conclusion.
+- **Verified replacement:** The finite check in
+  `search/examples/b10_f3_core_context_closure.py` uses the correct rejected
+  singleton `{3}`. From all compatible product states with F3 in `{16,19,20}`
+  and G state 3, closure under arbitrary pure-S contexts remains at four
+  product states projecting only to G state 3. This supports the corrected
+  wrapper claim; it remains table evidence, not Lean verification.
+
+### N-R074 — Seven-step suffix-activation prefix from `f3Seed` stays G-rejected
+
+- **Statement:** For every template suffix `r`, the first seven strict-LO
+  contractions of `f3Seed r` occur at addresses `L,L,root,root,L,LL,LLL`, with
+  the first three active prefixes
+  `f3Seed → ((S S d)(S d)) → ((S(S d))(d(S d)))`, where `d=f3D`. The boundary
+  contraction yields `((S d) r) ((d(S d)) r)`.
+- **Argument/status:** The complete address sequence is `L,L,root,root,L,LL,LLL`.
+  After the first boundary contraction, put `z=(d(S d))r`; the next four
+  forced steps contract `d z`, then `p z`, then `a z`, where `p=S a S` and
+  `a=S S S`. The successive exposed contracta retain `z` in their arguments.
+  The G table has `G(d)=1`, `G(S d)=4`, `G(d(S d))=3`; state 3 is two-sided
+  absorbing and is the sole rejected state. Since `G(z)=3` for every suffix
+  state, all seven sources and targets remain G-state 3.
+- **Evidence/limits:** `search/examples/b10_f3_first_boundary.py` checked the
+  exact macro on two reducible suffix samples and all 26 suffix algebra
+  states; replay passed at 23,528 KiB RSS / 0.01 seconds under 128 MiB / five
+  CPU seconds. This is table and bounded tree evidence, not Lean verification.
+  It excludes a hit on this seven-step strict-LO prefix only; other reduction
+  choices and later descendants remain unclassified.

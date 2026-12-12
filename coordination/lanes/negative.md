@@ -693,11 +693,29 @@
   only at the previously scoped B09-domain gap, and N-Q009's >=5-step path is
   still open.
 - As a bounded B10 continuation check, read the pinned F3/G row-0 transitions:
-  every F3 core state `{16,19,20}` maps to 20 under `S [·]`, and every G
-  rejected state (all except 3) maps to another rejected state. Thus unary
-  wrappers preserve the pair invariant for symbolic descendants of `f3Seed`.
-  The finite audit covered 3×25 pairs under 128 MiB / five CPU seconds with no
-  violation. This is a table lemma, not Lean verification or a B06 result:
-  the reviewed B06 representatives have F3 state 3, not in the core, and no
-  encoding bridge was found. Recorded N-R073; retain only for a future
-  grammar that explicitly uses unary-wrapped F3 descendants.
+  every F3 core state `{16,19,20}` maps to 20 under `S [·]`, while the sole
+  G-rejected state 3 maps to 3. A polarity error in the first draft treated
+  all states except 3 as rejected; that 3×25 check was irrelevant and has been
+  withdrawn. The corrected context-closure audit covers the three compatible
+  F3/G product states and finds only G-state-3 projections after all pure
+  contexts; it passed under 128 MiB / five CPU seconds. This is table evidence,
+  not Lean verification or a B06 result. The reviewed B06 representatives
+  have F3 state 3, not in the core, and no encoding bridge was found. The
+  correction and audit are recorded as N-R075.
+
+## 2026-12-11 — Parametric first suffix-activation macro from `f3Seed`
+
+- For every template suffix `r`, the first seven strict-LO steps of
+  `f3Seed r` have addresses `L,L,root,root,L,LL,LLL`. After the first
+  boundary contraction, put `z=(d(S d))r`; the next four forced steps
+  contract `d z`, `p z`, and `a z`, where `p=S a S` and `a=S S S`.
+- The pinned G table gives `G(d)=1`, `G(S d)=4`, and `G(d(S d))=3`; state 3
+  is two-sided absorbing and is the sole rejecting state. Thus `G(z)=3` for
+  all 26 possible suffix states, and every one of the seven source and target
+  terms remains G-state 3.
+- Added `search/examples/b10_f3_first_boundary.py`; under 128 MiB / five CPU
+  seconds it checked the exact tree macro for two reducible suffix samples and
+  all 26 possible suffix algebra states (23,528 KiB RSS / 0.01 s). The
+  symbolic LO prefix is independent of suffix reducibility. This excludes a
+  hit on this seven-step strict-LO prefix only; other reduction choices and
+  later descendants remain open. Recorded as N-R074. No Lean run was attempted.

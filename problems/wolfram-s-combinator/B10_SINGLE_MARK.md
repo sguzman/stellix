@@ -2367,3 +2367,51 @@ ulimit -v 131072; ulimit -t 5
 The exact table/tree audit passed at 61,312 KiB maximum RSS and 1.40 seconds.
 This is a bounded negative for a finite context grammar, not a Lean theorem,
 an unbounded `Pre*(G)` exclusion, or a result for arbitrary pure contexts.
+
+### Parametric seven-step prefix through first suffix activation (N-R074)
+
+Let `d=f3D`, `p=f3P`, `a=f3A`, and let `r` be any template, including a
+reducible one. The first seven strict-LO steps of `f3Seed r` are
+
+```text
+f3Seed r
+  → ((S S d) (S d)) r
+  → ((S (S d)) (d (S d))) r
+  → ((S d) r) ((d (S d)) r).
+```
+
+Put `z=(d (S d)) r`. The remaining four steps are
+
+```text
+((S d) r) z
+  → (d z) (r z)
+  → ((p z) ((S h) z)) (r z)
+  → (((a z) (S z)) ((S h) z)) (r z)
+  → ((((S z) (S z)) (S z)) ((S h) z)) (r z).
+```
+
+The complete redex-address sequence is `L,L,root,root,L,LL,LLL`. The first
+two contractions are the saturated active prefixes inside `f3Seed`; the third
+consumes the appended `r`. The remaining steps contract `d z`, `p z`, and
+`a z` along the left spine. LO head-prefix priority makes the trace
+independent of reductions inside `r`.
+
+The literal G table gives `G(d)=1`, `G(S d)=4`, and `G(d(S d))=3`. State 3 is
+the sole rejecting state and is absorbing on either side. Hence `G(z)=3` for
+all 26 suffix states, and every source and target in this seven-step prefix
+has G state 3. In particular, the first suffix activation does not hit G.
+This is a scoped strict-LO prefix result; other reduction choices and later
+descendants are not classified.
+
+The checker `search/examples/b10_f3_first_boundary.py` checks the exact tree
+trace on two reducible suffix examples and audits the seven-step guard formula
+for all 26 suffix states. Reproduction:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b10_f3_first_boundary.py
+```
+
+It passed at 23,528 KiB RSS / 0.01 seconds. This is bounded table/tree
+corroboration, not a Lean-checked theorem. See N-R074 in the mailbox.
