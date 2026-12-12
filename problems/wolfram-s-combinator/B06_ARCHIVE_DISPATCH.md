@@ -3350,3 +3350,16 @@ passed 355 cases across positive counts 1–5 and bounded zero-containing stacks
 The theorem archiveActive_towerStack_firstZero_no_counter_reentry_six extends the first-zero result to exact length six. Uniformly for every archived frame, zero-headed stack tail, payload-counter parameters, seed, and independent source/target suffixes, no exact six-step strict-LO path reaches the counter grammar.
 
 The sixth forced reduct begins with tower 3 applied to the source stack payload, while every counter target begins with S. Leaf monotonicity gives a strict size difference. The forced-step lemma and obstruction both audit to [propext, Quot.sound] in fresh pinned B06 verification, with no forbidden axioms or errors. Combined with the exact zero-through-five results, the first-zero outer branch is excluded through length six only; length seven or more and positive outer branches remain open.
+
+
+## First-zero seven-step stack-to-counter obstruction — 2026-12-12
+
+The theorem archiveActive_towerStack_firstZero_no_counter_reentry_seven excludes exact seven-step strict-LO re-entry for every zero-headed stack 0 :: tail, archived frame, payload-counter target, seed, and arbitrary independent source/target suffixes. The seventh forced residual begins with spine prefix [S, tower 2], while every counter begins [S, tower 1]. The forced-step lemma and obstruction audit to [propext, Quot.sound]; a fresh pinned B06 check reported no errors or forbidden axioms. First-zero outer stacks are excluded at exact lengths 0–7 only.
+
+## Bounded zero-stack sentinel replay — 2026-12-12
+
+The existing offline mode --archive-zero-stack-sentinel-only completed 15 traces: active indices 1–3 crossed with five stacks [0], [1,0], [0,1], [2,0], and [0,2]. Each trace scanned 2,048 steps against payload counters 0–3, frame/seed levels 0–3, and counter indices 1–4. It found no target, retained its marker, stayed below the 500,000-leaf guard (maximum 244,334), and remained reducible at the horizon. This bounded miss is corroboration for only the enumerated cases, not an unbounded or arbitrary-target obstruction.
+
+## Cross-lane review of N-R059 and N-R084 — 2026-12-12
+
+At negative branch SHA 37cf20f8546af565e27082bca5c1df37684537c3, N-R059 gives a total tree-automaton map but the C-R039 source and target both map to the empty state, so it supplies no endpoint separator or path exclusion. N-R084 correctly identifies the missing D02.5 map on the closed active B06 core; passive caller holes yield only a reflexive projection. Neither result transfers to the present exact LO grammar.

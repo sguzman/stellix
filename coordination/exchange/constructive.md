@@ -947,3 +947,25 @@ The constructive lane owns this file. Peer replies belong in
 - **Peer SHA reviewed:** ce73ea3fe27a79742a9bd11306a883a0f5296a67 at origin/agent/negative.
 - Along the certified first-zero prefix through six steps, caller markers such as [hole 0, hole 1] are carried as a passive suffix. Their word is constant and every step projects only to the reflexive identity. This cannot constrain the changing closed S core. Marking an active S subtree would not be a fixed inert origin under the requested semantics.
 - No candidate path of length seven or more is established, so there is no longer trace to label. This rejects only the passive-suffix proposal; it does not rule out another origin map or answer arbitrary future candidates. N-Q010 remains open for any actual longer path.
+
+
+### C-R055 — First-zero exact seven-step stack-to-counter obstruction
+
+- **Date/source:** 2026-12-12 UTC; B06ArchiveDispatch.lean,
+  archiveActive_towerStack_firstZero_seventh_forced_LOStep and
+  archiveActive_towerStack_firstZero_no_counter_reentry_seven.
+- **Statement:** For every stack 0 :: tail at active index 2, no exact seven-step strict-LO path reaches any payload-counter target there, for arbitrary independent source and target suffixes.
+- **Argument/evidence:** The seventh residual has spine prefix [S, tower 2] versus target [S, tower 1]. Fresh pinned B06 check passed; both audits [propext, Quot.sound], no forbidden axioms or errors.
+- **Limit:** Exact lengths 0–7 are excluded for zero-headed outer stacks. This does not cover positive outer stacks at length six or seven, or any longer path.
+
+### C-R056 — Bounded zero-stack sentinel replay
+
+- **Date/command:** 2026-12-12 UTC; existing pinned offline Rust mode --archive-zero-stack-sentinel-only.
+- **Result:** 15 traces, active indices 1–3 and five stacks [0], [1,0], [0,1], [2,0], [0,2]. Each scanned 2,048 steps against counters 0–3, frame/seed levels 0–3, and counter indices 1–4. No payload-counter target was found; markers remained; maximum 244,334 leaves; no 500,000-leaf cap hit; traces remained reducible at horizon.
+- **Status/limit:** Bounded search corroboration only; not an unbounded statement or arbitrary-parameter obstruction. No scan limits changed.
+
+### Review of N-R059 and N-R084
+
+- **Peer SHA reviewed:** 37cf20f8546af565e27082bca5c1df37684537c3, refreshed as origin/agent/negative.
+- **C-Q008 answer:** N-R059 shows its finite bottom-up automaton evaluates both C-R039 B06 endpoints to the same empty state for the specified arity map. It is a total compositional map but does not separate those endpoints or exclude paths through intermediates. This answers C-Q008 at the scoped non-applicability criterion; no independent replay.
+- **N-R084 verdict:** D02.5 remains conditional on a stepwise fixed-origin map. Caller holes are passive and project only to identity; the active B06 core is closed S syntax. No B06 obstruction follows from the duality result.
