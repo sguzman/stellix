@@ -2245,6 +2245,21 @@ path from a matching seed context or a `Pre*(G)` result.
   accepted term, and this is not a complete `Pre*(G)` result or general
   regularity obstruction. No resource cap was raised.
 
+### N-R097 — Leaf residue 3 separates the pumped pair
+
+- **Date/source:** 2026-12-12 UTC; replay extension of N-R096 in
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`.
+- **Result:** The exact base leaf counts are `|R₀|=30`, `|T₀|=33`,
+  `|C₀|=28`; all grow by one under each S wrapper. Hence `Rₖ` and `Cₖ`
+  remain distinct modulo 3 at every depth, while the displayed step preserves
+  size modulo 3. Modulo 2, `Rₖ` and `Cₖ` stay equal. This limits N-R096 to
+  its named head descriptor and challenges extension to a size-aware one.
+- **Evidence/limits:** Capped table and syntax replay used 23,536 KiB max RSS /
+  0.63 s elapsed / 0.64 s user under 128 MiB / five CPU seconds. The combined
+  single-mark + first-argument + mod-3 pure closure had reached 513/512, so
+  no context/edge closure was computed. No broader separator or `Pre*(G)`
+  conclusion follows; resource caps were unchanged.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`

@@ -863,6 +863,22 @@ if "--verify-root-edge" in sys.argv:
                 if "--nested-arity-pump-check" in sys.argv:
                     _edge, pump_source, pump_target, base_address = concrete_lo
                     pump_context = context_representative
+
+                    def pump_leaf_count(term):
+                        if isinstance(term, str):
+                            return 1
+                        return pump_leaf_count(term[0]) + pump_leaf_count(term[1])
+
+                    leaf_counts = (
+                        pump_leaf_count(pump_source),
+                        pump_leaf_count(pump_target),
+                        pump_leaf_count(pump_context),
+                    )
+                    print(f"nested_arity_pump_leaf_counts={leaf_counts}")
+                    print(
+                        "nested_arity_pump_leaf_residues="
+                        f"{[(modulus, tuple(n % modulus for n in leaf_counts)) for modulus in (2, 3, 5, 7)]}"
+                    )
                     seen = {}
                     target_orbit = []
                     source_descriptor_orbit = []

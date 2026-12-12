@@ -2929,3 +2929,25 @@ classification, and no general regularity obstruction. Reproduce with:
 ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
+
+### N-R097 — Leaf residue 3 separates the pumped pair
+
+The N-R096 pump witness has exact leaf counts `|R₀|=30`, `|T₀|=33`, and
+`|C₀|=28`; each left-S wrapper adds one leaf to all three. Thus `Rₖ` and `Cₖ`
+remain distinct modulo 3 at every depth, so the infinite collision does not
+survive adding leaf count modulo 3. The displayed step adds three leaves, so
+`Rₖ` and `Tₖ` keep the same residue. Modulo 2, `R₀` and `C₀` both have residue
+0 and remain equal under the wrappers. This narrows N-R096 to the named head
+descriptor.
+
+The pure closure for single-mark state + first-argument state + leaf residue
+modulo 3 had already exceeded the unchanged 512 cap at 513. Its seed-context
+and edge closures were not run; no result about that combined descriptor or
+`Pre*(G)` follows. The capped orbit/count replay used 23,536 KiB max RSS /
+0.63 seconds elapsed / 0.64 seconds user under 128 MiB / five CPU seconds.
+The extended command now prints these counts:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
+```

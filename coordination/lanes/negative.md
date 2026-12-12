@@ -1031,6 +1031,24 @@ at 17/23 and inequality at 18/24 are unchanged.
   `Pre*(G)` classification, or Lean-verified theorem. Next seek an invariant
   based on actual predecessor closure instead of bounded head features.
 
+## 2026-12-12 — Leaf residue challenges the pumped descriptor family (N-R097)
+
+- Rechecked the N-R096 representatives with exact tree leaf counts:
+  `|R₀|=30`, `|T₀|=33`, `|C₀|=28`. Under every added `S` wrapper each count
+  increases by one. Modulo 3, source and context residues are 0 and 1 at k=0
+  and remain distinct for all k; therefore the N-R096 collision does not
+  survive adding this leaf-residue feature. The displayed step adds three
+  leaves, so source and target residues agree. Modulo 2, source and context
+  both start at residue 0 and remain equal under wrappers.
+- This corrects the scope of N-R096: it refutes the named nested head
+  descriptor, not size-enriched variants. The pure closure for
+  single-mark + first-argument + leaf-mod-3 already exceeded the unchanged
+  512 cap at 513; no combined context or edge result is available. Replay of
+  the counts and orbit passed at 23,536 KiB max RSS / 0.63 s elapsed / 0.64 s
+  user under 128 MiB / five CPU seconds. No cap was raised.
+- Next seek a compact size-aware, transition-closed abstraction; do not infer
+  that residue modulo 3 solves the broader `Pre*(G)` question.
+
 ## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
 
 - Added capped descriptor-growth ablations. Single-mark state + first-argument
