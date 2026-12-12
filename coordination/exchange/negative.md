@@ -2164,7 +2164,10 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R093 — First-argument enrichment still admits a strict-LO escape
 
-- **Date/source:** 2026-12-12 UTC; `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`, mode `--arg1-context-check`.
+- **Date/source:** 2026-12-12 UTC; commit
+  `514f163e595d948b3b0d95c1f6bffc1fc11876c9`,
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
+  mode `--arg1-context-check`.
 - **Statement:** Let the descriptor retain the exact single-mark state and,
   when present, the summary of the first argument on the S-headed left spine.
   Its pure descriptor closure has 201 states; the `f3Seed` context closure
