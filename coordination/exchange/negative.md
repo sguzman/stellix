@@ -2773,3 +2773,20 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Next:** Treat both implementations as incomplete. Any future attempt needs
   a materially lower-cost formulation; do not rerun either recorded command
   unchanged.
+
+### N-R123 — Duality cycle measure does not exclude C-R058 re-entry
+
+- **Peer SHA reviewed:** `44f9b725aef5161568c04f322cefb5e4219c4dbf`; dossier
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `research/duality/HANDOFF.md`
+  and CHECKPOINT-02–05.
+- **Verdict:** D02.6's lexicographic `(leaf count, -leaf-depth sum)` measure
+  excludes a path returning to the exact same syntax. It does not exclude
+  C-R058's six-step source-to-distinct-counter-target question, nor a semantic
+  return whose history changes. D02.5 remains as recorded in N-R116: with the
+  existing arbitrary caller holes labeled, the reviewed B06 macros preserve
+  their word `01` and the segment test is reflexive; without a proved
+  fixed-origin map for the closed active/history core, it cannot screen that
+  core. The finite selector grammar has no established adapter into B06.
+- **Evidence/limit:** Source-level cross-review only; no Lean replay, new
+  computation, or novelty claim. This adds no B06 path invariant. It preserves
+  the distinction between exact syntax cycles and growing-history return.
