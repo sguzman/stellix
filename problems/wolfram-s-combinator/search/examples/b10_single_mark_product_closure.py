@@ -2937,6 +2937,159 @@ if "--verify-root-edge" in sys.argv:
                                                 )
 
                                         if (
+                                            "--g-only-context-fourth-profile-interned-pair-scan"
+                                            in sys.argv
+                                        ):
+                                            profile0_terms = {}
+                                            profile0_intern = {}
+                                            profile1_terms = {}
+                                            profile1_intern = {}
+                                            profile2_terms = {}
+                                            profile2_intern = {}
+                                            profile3_terms = {}
+                                            profile3_intern = {}
+
+                                            def intern_id(intern, key):
+                                                if key not in intern:
+                                                    intern[key] = len(intern)
+                                                return intern[key]
+
+                                            def profile0_id(term):
+                                                if term not in profile0_terms:
+                                                    profile0_terms[term] = intern_id(
+                                                        profile0_intern,
+                                                        g_four_boundary_one_step_summary(term),
+                                                    )
+                                                return profile0_terms[term]
+
+                                            def profile1_id(term):
+                                                if term not in profile1_terms:
+                                                    profile1_terms[term] = intern_id(
+                                                        profile1_intern,
+                                                        (
+                                                            profile0_id(term),
+                                                            frozenset(
+                                                                profile0_id(reduct)
+                                                                for reduct, _address
+                                                                in cached_direct_reducts(term)
+                                                            ),
+                                                        ),
+                                                    )
+                                                return profile1_terms[term]
+
+                                            def profile2_id(term):
+                                                if term not in profile2_terms:
+                                                    profile2_terms[term] = intern_id(
+                                                        profile2_intern,
+                                                        (
+                                                            profile1_id(term),
+                                                            frozenset(
+                                                                profile1_id(reduct)
+                                                                for reduct, _address
+                                                                in cached_direct_reducts(term)
+                                                            ),
+                                                        ),
+                                                    )
+                                                return profile2_terms[term]
+
+                                            def profile3_id(term):
+                                                if term not in profile3_terms:
+                                                    profile3_terms[term] = intern_id(
+                                                        profile3_intern,
+                                                        (
+                                                            profile2_id(term),
+                                                            frozenset(
+                                                                profile2_id(reduct)
+                                                                for reduct, _address
+                                                                in cached_direct_reducts(term)
+                                                            ),
+                                                        ),
+                                                    )
+                                                return profile3_terms[term]
+
+                                            radius3_groups = {}
+                                            for term in summary_domain:
+                                                radius3_groups.setdefault(
+                                                    profile2_id(term), []
+                                                ).append(term)
+                                            known_left, known_right = three_step_collision[:2]
+                                            print(
+                                                "g_only_context_fourth_profile_interned_pair_scan_"
+                                                f"crosscheck_radius3_objects_equal="
+                                                f"{three_step_profile(known_left) == three_step_profile(known_right)} "
+                                                f"radius3_ids_equal="
+                                                f"{profile2_id(known_left) == profile2_id(known_right)} "
+                                                f"radius4_ids_equal="
+                                                f"{profile3_id(known_left) == profile3_id(known_right)}"
+                                            )
+                                            duplicate_groups = [
+                                                group for group in radius3_groups.values()
+                                                if len(group) > 1
+                                            ]
+                                            candidate_terms = sum(
+                                                len(group) for group in duplicate_groups
+                                            )
+                                            interned_collision = None
+                                            interned_candidates_checked = 0
+                                            interned_edges = 0
+                                            for group in duplicate_groups:
+                                                representatives = {}
+                                                for term in group:
+                                                    interned_candidates_checked += 1
+                                                    profile = profile3_id(term)
+                                                    next_profiles = frozenset(
+                                                        profile3_id(reduct)
+                                                        for reduct, _address
+                                                        in cached_direct_reducts(term)
+                                                    )
+                                                    interned_edges += len(
+                                                        cached_direct_reducts(term)
+                                                    )
+                                                    previous = representatives.get(profile)
+                                                    if (
+                                                        previous is not None
+                                                        and previous[1] != next_profiles
+                                                    ):
+                                                        interned_collision = (
+                                                            previous[0], term,
+                                                            previous[1], next_profiles,
+                                                        )
+                                                        break
+                                                    representatives.setdefault(
+                                                        profile, (term, next_profiles)
+                                                    )
+                                                if interned_collision is not None:
+                                                    break
+                                            print(
+                                                "g_only_context_fourth_profile_interned_pair_scan "
+                                                f"domain_terms={len(summary_domain)} "
+                                                f"radius3_groups={len(radius3_groups)} "
+                                                f"duplicate_groups={len(duplicate_groups)} "
+                                                f"candidate_terms={candidate_terms} "
+                                                f"candidates_checked={interned_candidates_checked} "
+                                                f"expanded_edges={interned_edges} "
+                                                f"found={interned_collision is not None} "
+                                                f"intern_sizes={len(profile0_intern)},"
+                                                f"{len(profile1_intern)},{len(profile2_intern)},"
+                                                f"{len(profile3_intern)}"
+                                            )
+                                            if interned_collision is not None:
+                                                (
+                                                    left_term, right_term,
+                                                    left_next, right_next,
+                                                ) = interned_collision
+                                                print(
+                                                    "g_only_context_fourth_profile_interned_pair_"
+                                                    f"left_leaves={g_term_leaf_count(left_term)} "
+                                                    f"left_path={summary_domain_paths[left_term]}"
+                                                )
+                                                print(
+                                                    "g_only_context_fourth_profile_interned_pair_"
+                                                    f"right_leaves={g_term_leaf_count(right_term)} "
+                                                    f"right_path={summary_domain_paths[right_term]}"
+                                                )
+
+                                        if (
                                             "--g-only-context-four-step-profile-transition-collision"
                                             in sys.argv
                                         ):

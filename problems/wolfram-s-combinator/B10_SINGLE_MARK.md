@@ -2956,6 +2956,31 @@ The result is finite table/profile evidence, not Lean verification or an
 all-domain rejection. The recursively defined profile function was reused;
 no dependencies or resource limits changed.
 
+### N-R125 — Interned profiles find no radius-four transition collision in the bounded domain
+
+Added the mode --g-only-context-fourth-profile-interned-pair-scan. It assigns
+exact integer IDs to recursively defined profiles using structural dictionary
+keys. It first groups the 910 domain terms by radius-three profile. A
+radius-four profile contains its radius-three profile, so only repeated
+radius-three groups can contain a radius-four collision. It then checks all
+908 terms in the four repeated groups and compares each repeated radius-four
+profile's complete set of immediate successor-radius-four profiles.
+
+The replay found six radius-three groups, four repeated groups, and no pair
+with equal radius-four profiles but unequal successor sets. It expanded 13,024
+direct-reduct edges. The N-R120 pair cross-check had equal nested and interned
+radius-three profiles and unequal radius-four IDs, agreeing with N-R124.
+This rules out the named transition-collision pattern only within this exact
+910-term source domain; it does not rule out such collisions elsewhere or
+classify unrestricted Pre*(G).
+
+The complete mode output reported 114,308 KiB max RSS and 4.94 seconds user
+under the unchanged 128 MiB / five-CPU-second caps. It is exact finite profile
+enumeration, not Lean verification. Reproduce with:
+
+    ulimit -v 131072; ulimit -t 5
+    /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-two-step-profile-transition-collision --g-only-context-three-step-profile-transition-collision --g-only-context-fourth-profile-interned-pair-scan
+
 ### N-R106 — One-step frontier from the exact bounded context closure
 
 - Continued the N-R103 exact unrestricted closure of its matched `f3Seed`

@@ -1415,3 +1415,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   conclusion follows for other pairs or the 910-term domain. Replay passed in
   0.78 seconds / 28,884 KiB max RSS under the unchanged 128 MiB / five-second
   caps. Recorded N-R124; finite profile evidence, not Lean-verified.
+- 2026-12-12 UTC — Added an exact-integer interned profile scan, filtered by
+  duplicate radius-three classes (a necessary condition for equal
+  radius-four profiles). Across all 910 domain terms, 6 radius-three classes
+  included 4 duplicate groups and 908 candidate terms; all 908 were checked
+  with 13,024 reduct edges. No pair had equal radius-four profiles and
+  unequal successor-radius-four sets. The known N-R120 pair's interned IDs
+  agree with its nested-profile equality/separation. Complete output reported
+  114,308 KiB max RSS / 4.94 CPU seconds under the unchanged caps. This is an
+  exact finite-domain result, not a global obstruction or Lean proof. Recorded
+  N-R125.

@@ -2805,3 +2805,21 @@ path from a matching seed context or a `Pre*(G)` result.
   RSS / 0.78 seconds under 128 MiB / five CPU seconds. This is a counterresult
   for one pair only, not a negative result over the full 910-term domain and
   not Lean verification. The two incomplete N-R122 scans were not rerun.
+
+### N-R125 — Interned bounded-domain radius-four transition scan
+
+- **Date/source:** 2026-12-12 UTC; mode
+  --g-only-context-fourth-profile-interned-pair-scan in
+  b10_single_mark_product_closure.py.
+- **Result:** On the exact 910-term domain, six radius-three profile groups
+  were found, four with duplicates (908 candidate terms). Since a radius-four
+  profile includes its radius-three profile, all possible equal-radius-four
+  pairs lie in these groups. Interned exact structural IDs checked all 908
+  terms and 13,024 direct-reduct edges; no pair had equal radius-four profiles
+  and unequal successor-radius-four sets. The N-R120 pair independently
+  cross-checks as same radius three, different radius four.
+- **Evidence/limit:** Complete bounded profile enumeration output reported
+  114,308 KiB max RSS / 4.94 CPU seconds under 128 MiB / five CPU seconds.
+  This excludes that transition-collision pattern only on this finite domain;
+  it is not Lean verification or a statement about all reachable terms or
+  Pre*(G).
