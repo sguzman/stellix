@@ -847,3 +847,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   rewrite closure. It gives a finite carrier for the next compositional
   refinement but no `Pre*(G)` or B06 conclusion. Recorded as N-R085; next
   derive and saturate the sound symbolic one-step relation on this carrier.
+
+## 2026-12-12 — Root-redex summary scan hit the CPU cap
+
+- A temporary follow-up enumerated single-mark summary triples to search for
+  a root-redex edge from a seed-context summary to an all-marked-G-accepted
+  summary. The existing five-CPU-second cap terminated it (signal 9; 23,752
+  KiB RSS / 5.04 s); output was buffered and no result was produced.
+- The incomplete scan gives no evidence for or against forward closure. Its
+  temporary code was removed; the successful N-R085 syntax-closure script is
+  unchanged. Do not repeat the same triple scan. Next derive an indexed or
+  bitset reduction test from the finite application table before attempting
+  broader relation closure. Recorded as N-R086.

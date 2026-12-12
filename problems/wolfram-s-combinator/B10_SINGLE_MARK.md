@@ -2588,3 +2588,16 @@ edge was computed here, so the result proves no transition closure,
 these summaries, close it under arbitrary template contexts, and test whether
 the 11-state seed-context set has a rejecting forward-closed over-approximation
 without splicing incompatible term representatives.
+
+#### Root-redex escape scan stopped at the existing CPU cap
+
+A follow-up extension enumerated summary triples to test whether any root
+redex has a source signature in the 11-state seed-context set and a target
+whose marked projections are all G-accepted. The run was stopped by the
+existing five-CPU-second limit (signal 9; GNU time reported 23,752 KiB RSS and
+5.04 seconds). Output was buffered, so no candidate or complete-scan result
+was obtained. This is not evidence for or against forward closure. The
+temporary scan code was removed; the committed syntax-closure replay remains
+the reproducible N-R085 artifact. Do not rerun this triple scan unchanged.
+Next derive an indexed/bitset test from the compositional table maps before
+attempting any broader relation closure.

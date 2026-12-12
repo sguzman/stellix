@@ -2012,3 +2012,19 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
   finite carrier for testing a more origin-sensitive rewrite abstraction;
   the next check is whether the seed-context rejecting states survive a sound
   root-step relation closed under arbitrary template contexts.
+
+### N-R086 — Root-redex summary scan stopped without a result
+
+- **Attempt:** A temporary extension enumerated triples of reachable
+  single-mark summary states and tested for a root-redex edge from one of the
+  11 seed-context summaries to a state with all marked G projections
+  accepted.
+- **Outcome/limits:** The existing five-CPU-second cap terminated the scan
+  with signal 9 at 23,752 KiB RSS / 5.04 seconds. Buffered output contained
+  no progress or result. This supplies no evidence for or against
+  forward-closure of the seed summaries. The temporary code was removed and
+  N-R085's successful syntax-state replay remains unchanged. Do not rerun this
+  triple scan unchanged.
+- **Next:** derive an indexed or bitset query using the application table,
+  then decide whether a full context-closed abstract relation is tractable
+  within the unchanged resource envelope.
