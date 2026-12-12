@@ -951,3 +951,40 @@ at 17/23 and inequality at 18/24 are unchanged.
   verification, full B10 predecessor classification, or `Pre*(G)` witness is
   claimed. Next inspect which combined features cause growth and try a
   smaller context-action descriptor, retaining the same resource limits.
+
+## 2026-12-12 — Review constructive first-zero seven-step obstruction (N-R092)
+
+- Reviewed the shared local/remote constructive tip
+  `c538b2d67341164b07be9c4286b1edd72f184e74`, C-R054/C-R055, and the exact
+  declarations `archiveActive_towerStack_firstZero_seventh_forced_LOStep`
+  and `archiveActive_towerStack_firstZero_no_counter_reentry_seven`.
+- C-R054 is scoped to exact seven-step strict-LO paths from first-zero
+  active-index-2 stacks to the peer's payload-counter grammar, with arbitrary
+  independent suffixes; the forced spine prefix `[S,tower 2]` differs from
+  `[S,tower 1]`. The peer reports a fresh pinned Lean check and axiom audit.
+  This is relevant peer evidence, but no B09/B10 map of all these B06 terms
+  with application and step closure is given. The existing B10/F3 summaries
+  therefore do not transfer. Review was source-only, not independent replay.
+- Added N-Q011 requesting exact source/target/intermediate constructors for
+  any longer or positive-head candidate, so a fixed-origin map can be
+  challenged on a concrete step. Continue B10 independently while open.
+
+## 2026-12-12 — First-argument state also fails to certify rejection (N-R093)
+
+- Added a bounded ablation of the combined descriptor. Pure-state closure
+  sizes are: summary 37; summary+mod-3 93; summary+arity 49; summary+first
+  argument 201; summary+first two arguments exceeded the unchanged 512 cap
+  at 513. The first three argument variant also exceeded the cap.
+- Closed the exact first-argument descriptor over pure contexts: 201 pure
+  states, 138 `f3Seed` context states, 267 lifted edge states, and 105
+  accepted-target matches. A representative survives direct syntax replay:
+  source signature `((30,{3}),(15,{3}))` matches a pure seed context; the
+  strict-LO step at `RRroot` reaches signature `((30,{29}),(15,{13}))`, with
+  marked Q-state 29 projecting to accepted G-state 4. The script verifies
+  both representatives and deterministic LO target equality.
+- Replay completed at 23,812 KiB max RSS / 0.22 s elapsed / 0.23 s user under
+  128 MiB and five CPU seconds. This is finite-table and syntax evidence, not
+  Lean verification, a concrete seed descendant, a complete LO relation, or
+  a `Pre*(G)` classification. No state cap was raised. Next seek a compact
+  compositional descriptor that does not retain growing argument tuples, or
+  derive a smaller exact LO predecessor subproblem; avoid broad triple scans.

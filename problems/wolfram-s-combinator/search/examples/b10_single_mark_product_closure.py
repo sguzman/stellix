@@ -558,6 +558,264 @@ if "--verify-root-edge" in sys.argv:
         if matches:
             print(f"first_combined_match={matches[0]}")
 
+    if "--descriptor-growth-audit" in sys.argv:
+        # Isolate which retained feature causes the combined pure carrier to
+        # exceed its fixed cap. This is only a carrier-size audit, not a
+        # rewrite-closure or Pre*(G) computation.
+        descriptor_cap = 512
+        feature_sets = (
+            ("summary", 0, False, False),
+            ("summary+mod3", 0, True, False),
+            ("summary+arity", 0, False, True),
+            ("summary+arg1", 1, False, False),
+            ("summary+arg2", 2, False, False),
+            ("summary+arg3", 3, False, False),
+        )
+
+        def growth_leaf_count(term):
+            if isinstance(term, str):
+                return 1
+            return growth_leaf_count(term[0]) + growth_leaf_count(term[1])
+
+        def make_pure_descriptor(term, arg_depth, with_mod3, with_arity):
+            head, args = spine(term)
+            return (
+                evaluate_term(term),
+                growth_leaf_count(term) % 3 if with_mod3 else None,
+                min(4, len(args)) if with_arity else None,
+                tuple(evaluate_term(arg) for arg in args[:arg_depth]),
+            )
+
+        for label, arg_depth, with_mod3, with_arity in feature_sets:
+            start = make_pure_descriptor("S", arg_depth, with_mod3, with_arity)
+
+            def combine_descriptor(left, right):
+                lsummary, lresidue, larity, largs = left
+                rsummary, rresidue, _rarity, _rargs = right
+                args = largs
+                if len(args) < arg_depth:
+                    args = args + (rsummary,)
+                return (
+                    app(lsummary, rsummary),
+                    ((lresidue + rresidue) % 3)
+                    if with_mod3 else None,
+                    min(4, larity + 1) if with_arity else None,
+                    args,
+                )
+
+            reached = {start}
+            work = deque([start])
+            complete = True
+            while work:
+                current = work.popleft()
+                for other in tuple(reached):
+                    for result in (
+                        combine_descriptor(current, other),
+                        combine_descriptor(other, current),
+                    ):
+                        if result not in reached:
+                            reached.add(result)
+                            work.append(result)
+                            if len(reached) > descriptor_cap:
+                                complete = False
+                                work.clear()
+                                break
+                    if not complete:
+                        break
+            print(
+                f"descriptor_growth_{label}={len(reached)} "
+                f"complete={complete} cap={descriptor_cap}"
+            )
+
+    if "--arg1-context-check" in sys.argv:
+        descriptor_cap = 512
+
+        def arg1_descriptor(term):
+            _head, args = spine(term)
+            return (
+                evaluate_term(term),
+                evaluate_term(args[0]) if args else None,
+            )
+
+        def arg1_app(left, right):
+            left_summary, left_arg1 = left
+            right_summary, _right_arg1 = right
+            return (
+                app(left_summary, right_summary),
+                left_arg1 if left_arg1 is not None else right_summary,
+            )
+
+        pure_arg1 = {arg1_descriptor("S")}
+        pure_arg1_terms = {arg1_descriptor("S"): "S"}
+        work = deque(pure_arg1)
+        pure_complete = True
+        while work:
+            current = work.popleft()
+            for other in tuple(pure_arg1):
+                for result in (
+                    arg1_app(current, other),
+                    arg1_app(other, current),
+                ):
+                    if result not in pure_arg1:
+                        pure_arg1.add(result)
+                        left_term = pure_arg1_terms[current]
+                        right_term = pure_arg1_terms[other]
+                        if result == arg1_app(current, other):
+                            pure_arg1_terms[result] = (left_term, right_term)
+                        else:
+                            pure_arg1_terms[result] = (right_term, left_term)
+                        work.append(result)
+                        if len(pure_arg1) > descriptor_cap:
+                            pure_complete = False
+                            work.clear()
+                            break
+                if not pure_complete:
+                    break
+        print(
+            f"arg1_pure_descriptors={len(pure_arg1)} "
+            f"complete={pure_complete} cap={descriptor_cap}"
+        )
+
+        if pure_complete:
+            seed_arg1 = arg1_descriptor(context_term)
+            seed_context_arg1 = {seed_arg1}
+            seed_context_terms = {seed_arg1: context_term}
+            work = deque([seed_arg1])
+            seed_complete = True
+            while work:
+                current = work.popleft()
+                for sibling in pure_arg1:
+                    for result in (
+                        arg1_app(current, sibling),
+                        arg1_app(sibling, current),
+                    ):
+                        if result not in seed_context_arg1:
+                            seed_context_arg1.add(result)
+                            if result == arg1_app(current, sibling):
+                                seed_context_terms[result] = (
+                                    seed_context_terms[current],
+                                    pure_arg1_terms[sibling],
+                                )
+                            else:
+                                seed_context_terms[result] = (
+                                    pure_arg1_terms[sibling],
+                                    seed_context_terms[current],
+                                )
+                            work.append(result)
+                            if len(seed_context_arg1) > descriptor_cap:
+                                seed_complete = False
+                                work.clear()
+                                break
+                    if not seed_complete:
+                        break
+            print(
+                f"arg1_seed_context_descriptors={len(seed_context_arg1)} "
+                f"complete={seed_complete} cap={descriptor_cap}"
+            )
+
+            edge0 = (arg1_descriptor(source_term), arg1_descriptor(target_term))
+            lifted_arg1_edges = {edge0}
+            lifted_arg1_terms = {edge0: (source_term, target_term)}
+            work = deque([edge0])
+            edge_complete = True
+            while work:
+                src, dst = work.popleft()
+                for sibling in pure_arg1:
+                    for result in (
+                        (arg1_app(src, sibling), arg1_app(dst, sibling)),
+                        (arg1_app(sibling, src), arg1_app(sibling, dst)),
+                    ):
+                        if result not in lifted_arg1_edges:
+                            lifted_arg1_edges.add(result)
+                            src_term, dst_term = lifted_arg1_terms[(src, dst)]
+                            if result == (
+                                arg1_app(src, sibling), arg1_app(dst, sibling)
+                            ):
+                                lifted_arg1_terms[result] = (
+                                    (src_term, pure_arg1_terms[sibling]),
+                                    (dst_term, pure_arg1_terms[sibling]),
+                                )
+                            else:
+                                lifted_arg1_terms[result] = (
+                                    (pure_arg1_terms[sibling], src_term),
+                                    (pure_arg1_terms[sibling], dst_term),
+                                )
+                            work.append(result)
+                            if len(lifted_arg1_edges) > descriptor_cap:
+                                edge_complete = False
+                                work.clear()
+                                break
+                    if not edge_complete:
+                        break
+            matches = [
+                (src, dst) for src, dst in lifted_arg1_edges
+                if src in seed_context_arg1
+                and all(accepted_g(q) for q in marked_states(dst[0]))
+            ]
+            print(
+                f"arg1_lifted_edge_descriptors={len(lifted_arg1_edges)} "
+                f"complete={edge_complete} cap={descriptor_cap}"
+            )
+            print(f"arg1_accepted_seed_context_matches={len(matches)}")
+            if matches:
+                print(f"first_arg1_match={matches[0]}")
+
+                def root_contract(term):
+                    head, args = spine(term)
+                    if head != "S" or len(args) < 3:
+                        return None
+                    result = ((args[0], args[2]), (args[1], args[2]))
+                    for extra in args[3:]:
+                        result = (result, extra)
+                    return result
+
+                def strict_lo_step(term):
+                    contracted = root_contract(term)
+                    if contracted is not None:
+                        return contracted, "root"
+                    if isinstance(term, str):
+                        return None, None
+                    next_left, address = strict_lo_step(term[0])
+                    if address is not None:
+                        return (next_left, term[1]), "L" + address
+                    next_right, address = strict_lo_step(term[1])
+                    if address is not None:
+                        return (term[0], next_right), "R" + address
+                    return None, None
+
+                concrete_lo = None
+                for edge in matches:
+                    edge_source, edge_target = lifted_arg1_terms[edge]
+                    next_term, address = strict_lo_step(edge_source)
+                    if next_term == edge_target:
+                        concrete_lo = (edge, edge_source, edge_target, address)
+                        break
+                if concrete_lo is None:
+                    print("arg1_concrete_strict_LO_witness=none_in_retained_representatives")
+                else:
+                    edge, edge_source, edge_target, address = concrete_lo
+                    context_representative = seed_context_terms[edge[0][0], edge[0][1]]
+                    if arg1_descriptor(context_representative) != edge[0]:
+                        raise SystemExit("arg1 seed-context representative mismatch")
+                    if arg1_descriptor(edge_source) != edge[0] or \
+                       arg1_descriptor(edge_target) != edge[1]:
+                        raise SystemExit("arg1 edge representative mismatch")
+                    target_marks = [
+                        (q, g_projection[q], accepted_g(q))
+                        for q in marked_states(edge[1][0])
+                    ]
+                    if not target_marks or not all(row[2] for row in target_marks):
+                        raise SystemExit("arg1 target is not all-marked G-accepted")
+                    print(
+                        "arg1_concrete_strict_LO_witness="
+                        f"address:{address} source_descriptor:{edge[0]} "
+                        f"target_descriptor:{edge[1]}"
+                    )
+                    print(f"arg1_target_marked_G={target_marks}")
+                    print(f"arg1_matching_seed_context={render(context_representative)}")
+                    print(f"arg1_LO_source={render(edge_source)}")
+                    print(f"arg1_LO_target={render(edge_target)}")
+
     if "--arity-context-check" in sys.argv:
         arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.
         pure_shapes = {(0, 0)}

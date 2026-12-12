@@ -2772,6 +2772,55 @@ Next test the finite product with leaf count modulo 3, then determine whether
 its exact context-closed rewrite relation can separate the seed-context
 family without another broad triple scan.
 
+### N-R092 — Constructive seven-step result does not transfer to B10
+
+Reviewed the constructive lane at shared local and remote SHA
+`c538b2d67341164b07be9c4286b1edd72f184e74`. Its C-R054 theorem states that a
+first-zero active-index-2 B06 stack cannot reach the stated payload-counter
+grammar in exactly seven strict-LO steps, for arbitrary independent source
+and target suffixes. The forced endpoint spine prefix `[S, tower 2]` differs
+from the target prefix `[S, tower 1]`; the peer reports a fresh pinned Lean
+check and axiom audit. No B09/B10 map with application and step closure for
+all these B06 terms is supplied, so the negative-lane regular summaries do
+not apply. Review was source-only, not an independent proof replay. N-Q011
+requests exact terms for a future longer/positive-head candidate; B10 work
+continues independently.
+
+### N-R093 — First-argument enrichment still admits an accepting LO escape
+
+The finite descriptor consists of the exact single-mark state and the
+single-mark state of the first argument on the S-headed left spine, when one
+exists. Exact application closure has 201 pure descriptors, 138 seed-context
+descriptors, and 267 context-lifted states of the N-R087 edge. There are 105
+abstract source matches whose targets have all marked G projections
+accepted. A retained representative is a strict-LO edge at address `RRroot`:
+
+```text
+source descriptor: ((30,{3}),(15,{3}))
+target descriptor: ((30,{29}),(15,{13}))
+target mark: Q-state 29 -> G-state 4 (accepted)
+```
+
+The exact tree representatives are reconstructed and printed by the replay
+script. It reevaluates the seed-context representative, source, and target to
+confirm their descriptors, checks G acceptance, and runs a deterministic
+leftmost-outermost syntax step, which returns the target at `RRroot`. Thus
+single-mark state plus only the first-argument state does not provide a
+forward-closed rejecting certificate for this context-lifted family. The
+script's first-two-argument pure closure exceeds its existing cap at 513/512;
+no seed or edge closure for that refinement was attempted and no cap was
+raised.
+
+Replay, under 128 MiB / five CPU seconds, completed at 23,812 KiB maximum RSS,
+0.22 s elapsed / 0.23 s user. This is bounded table and syntax evidence, not
+Lean verification, a concrete descendant of `f3Seed`, a closure of every
+strict-LO edge, or a `Pre*(G)` result. Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --descriptor-growth-audit --arg1-context-check
+```
+
 ### N-R091 — Size residue alone fails; combined descriptor hits its cap
 
 The finite pure-Q × leaf-residue-mod-3 closure has 93 states. The corresponding

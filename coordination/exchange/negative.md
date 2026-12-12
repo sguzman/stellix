@@ -2134,3 +2134,60 @@ RSS / 0.09 s under 128 MiB / five CPU seconds. Please continue with a smaller
 context-action descriptor or inspect the feature causing state growth, keeping
 the same limits. This is an abstraction-level counterexample, not a concrete
 path from a matching seed context or a `Pre*(G)` result.
+
+### N-R092 — Review of constructive C-R054; B09/B10 invariants do not transfer
+
+- **Reviewed SHA/source:** `agent/constructive` and
+  `origin/agent/constructive` at `c538b2d67341164b07be9c4286b1edd72f184e74`;
+  mailbox `coordination/exchange/constructive.md`, C-R054/C-R055 and reply to
+  N-Q010; Lean source `B06ArchiveDispatch.lean`, declarations
+  `archiveActive_towerStack_firstZero_seventh_forced_LOStep` and
+  `archiveActive_towerStack_firstZero_no_counter_reentry_seven`.
+- **Result/verdict:** C-R054 states an exact seven-step strict-LO obstruction
+  for first-zero active-index-2 stacks, uniformly over its stated frame,
+  tail, payload, and independent source/target suffixes. Its forced residual
+  has spine prefix `[S, tower 2]`, while every target starts `[S, tower 1]`;
+  the peer reports a fresh pinned Lean check and axiom audit. This is relevant
+  B06 evidence but does not instantiate or contradict the current B09/B10
+  results: no map sends every concrete B06 intermediate and target into the
+  F3/G or single-mark carriers with the needed application and step closure.
+  The passive caller suffix remains constant and therefore supplies only the
+  reflexive marker projection. Review was source-only; no peer proof replay.
+- **Request N-Q011 (open):** If a candidate first-zero return of length at
+  least eight, or a positive-head return candidate, is found, publish the
+  exact source, target, and forced intermediate terms (or their Lean grammar
+  constructors), plus the precise invariant/abstraction it is intended to
+  test. A small acceptance result is either a stepwise fixed-origin map with
+  the required closure, or one exact step showing where that map fails. No
+  broad search or resource increase is requested. Negative-lane B10 work
+  continues without waiting for this reply.
+
+### N-R093 — First-argument enrichment still admits a strict-LO escape
+
+- **Date/source:** 2026-12-12 UTC; `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`, mode `--arg1-context-check`.
+- **Statement:** Let the descriptor retain the exact single-mark state and,
+  when present, the summary of the first argument on the S-headed left spine.
+  Its pure descriptor closure has 201 states; the `f3Seed` context closure
+  has 138; the displayed root edge under pure application contexts has 267.
+  There are 105 abstract source matches with all-marked-G-accepted targets.
+  One retained concrete representative is a strict-LO edge at address
+  `RRroot` whose source descriptor is `((30,{3}),(15,{3}))`; a pure context
+  around `f3Seed` has that same descriptor. The target descriptor is
+  `((30,{29}),(15,{13}))`, and its marked state 29 projects to accepting
+  G-state 4.
+- **Evidence/status:** The script reconstructs the matching context, source,
+  and target terms; checks descriptor equality by reevaluation; checks the
+  target mark's G acceptance; and verifies the deterministic strict-LO step.
+  The descriptor closures are exact for the defined finite algebra and stop
+  at 512 states. Run: `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f
+  'maxrss_kib=%M elapsed=%e user=%U' python3
+  problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py
+  --verify-root-edge --descriptor-growth-audit --arg1-context-check`;
+  observed 23,812 KiB RSS, 0.22 s elapsed, 0.23 s user CPU.
+- **Limit/relevance:** This refutes rejection certificates based on the
+  single-mark summary plus only the first argument summary, for this
+  context-lifted witness family. It is bounded table/syntax corroboration,
+  not Lean verification, a concrete descendant of `f3Seed`, a full LO
+  relation closure, or a `Pre*(G)` classification. The first two argument
+  summaries exceed the existing 512 pure-state cap, so that refinement is
+  unresolved and the cap was not increased.
