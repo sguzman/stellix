@@ -2445,3 +2445,19 @@ ulimit -v 131072; ulimit -t 5
 
 It passed at 23,640 KiB RSS / 0.04 seconds. This is not Lean verification and
 does not classify later strict-LO behavior, other strategies, or `Pre*(G)`.
+
+### Local redex G-state triple is insufficient for the next-profile recurrence (N-R077)
+
+For a redex `S x y z`, define the local profile as
+`(G(x),G(y),G(z))`. On the exact strict-LO orbit from `f3Seed h`, contraction
+17 and contraction 29 both have profile `(1,4,4)`. Their successor profiles
+differ: contraction 18 has `(4,4,4)`, while contraction 30 has `(1,4,4)`.
+The whole source and target stay at G state 3 in both cases. Thus no function
+of the local triple alone gives the next redex triple on this orbit. This
+finite collision says the recurrence needs residual syntax or position; it
+does not rule out richer finite summaries.
+
+The 30-step check is included in
+`search/examples/b10_f3_first_boundary.py` and passed at 23,616 KiB RSS / 0.04
+seconds under the established cap. This is not Lean verification. See N-R077
+in the owned mailbox.

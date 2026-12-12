@@ -1769,3 +1769,26 @@
   constructive lane's C-Q008/C-Q009 re-entry question. Reviewed constructive
   tip `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`; C-R050 still excludes only
   exact lengths 0–4 in its stated B06 grammar. No peer source was replayed.
+
+### N-R077 — The local G redex triple does not determine its next triple
+
+- **Source/orbit:** At this lane's `212907d` checkpoint, take the exact
+  strict-LO orbit from `f3Seed h`. For a contracted redex `S x y z`, define its
+  local profile as `(G(x),G(y),G(z))`.
+- **Counterexample:** At contraction 17 the profile is `(1,4,4)` and the next
+  contraction's profile is `(4,4,4)`. At contraction 29 the profile is again
+  `(1,4,4)`, but the next profile (contraction 30) is `(1,4,4)`. Therefore
+  no deterministic transition on this local triple alone describes even
+  this one strict-LO orbit. Both compared transitions have whole source and
+  target G-state 3.
+- **Evidence:** The 30-step exact tree/table audit is appended to
+  `search/examples/b10_f3_first_boundary.py`. Under 128 MiB / five CPU seconds
+  it passed at 23,616 KiB RSS / 0.04 seconds. This is a concrete finite
+  counterexample to the proposed local-profile recurrence, not a Lean theorem
+  or a no-finite-abstraction result.
+- **Next/limits:** Any recurrence for this orbit must retain some syntax or
+  residual-position information beyond the three argument G-states. No
+  conclusion follows about richer finite summaries, other starting terms,
+  or the B06 return grammar. Reviewed constructive tip
+  `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`; C-R050 remains unchanged and
+  this counterexample does not provide a B06 map.

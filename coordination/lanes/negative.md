@@ -737,3 +737,19 @@
   excludes acceptance through this strict-LO prefix; later behavior and
   unrestricted reachability remain open. Recorded N-R076. No sound B06
   embedding or new peer result follows.
+
+## 2026-12-11 — Local redex-state triple is not a transition state
+
+- On the exact strict-LO orbit from `f3Seed h`, let a redex `S x y z` have
+  profile `(G(x),G(y),G(z))`. Contractions 17 and 29 both have profile
+  `(1,4,4)`, but their next redex profiles are `(4,4,4)` and `(1,4,4)`.
+  This rules out a deterministic next-profile function of the local G triple
+  alone, even on this one orbit. Whole source and target states stay at G=3.
+- The extended `search/examples/b10_f3_first_boundary.py` checks the exact
+  30-step reduction addresses, extracted redex arguments, and table states.
+  It passed under 128 MiB / five CPU seconds at 23,616 KiB RSS / 0.04 s.
+  This is bounded tree/table evidence, not Lean verification or a rejection of
+  richer syntax-sensitive summaries. Recorded as N-R077.
+- The next orbit invariant needs residual position or syntax beyond this
+  three-state tuple. No transfer to B06 follows; latest constructive result
+  reviewed remains C-R050 at `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`.

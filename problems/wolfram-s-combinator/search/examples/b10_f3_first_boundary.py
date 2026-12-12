@@ -231,3 +231,42 @@ for suffix in (H, seed):
 print(f"lo_addresses_through_step18={long_addresses}")
 print("parametric_suffix_states=26; targets_through_step18=all_G_state_3")
 print("reducible_suffix_samples=[h,f3Seed]; steps=18; addresses_and_states_match")
+
+# Test whether the local G-state triple of a contracted redex determines the
+# next such triple along one fixed LO orbit.
+def term_at(term, address):
+    for side in address:
+        term = term[0] if side == "L" else term[1]
+    return term
+
+
+current = app(seed, H)
+orbit_profiles = []
+for step_index in range(30):
+    found = lo_step(current)
+    if found is None:
+        raise SystemExit(f"profile orbit normalized at step {step_index}")
+    address, target = found
+    redex_args = root_args(term_at(current, address))
+    if redex_args is None:
+        raise SystemExit(f"LO target {step_index + 1} is not a root redex")
+    profile = tuple(g_eval(arg) for arg in redex_args)
+    if g_eval(current) != 3 or g_eval(target) != 3:
+        raise SystemExit(f"orbit G state escaped 3 at step {step_index + 1}")
+    orbit_profiles.append(("".join(address) or "root", profile))
+    current = target
+
+same_profile_early = orbit_profiles[16][1]
+same_profile_late = orbit_profiles[28][1]
+next_profile_early = orbit_profiles[17][1]
+next_profile_late = orbit_profiles[29][1]
+if not (same_profile_early == same_profile_late == (1, 4, 4)):
+    raise SystemExit("expected repeated local profile was not found")
+if next_profile_early != (4, 4, 4) or next_profile_late != (1, 4, 4):
+    raise SystemExit("the repeated profile's distinct successors changed")
+
+print(
+    "same_redex_profile=(1,4,4); step17_next=(4,4,4); "
+    "step29_next=(1,4,4)"
+)
+print("conclusion=local_G_triple_does_not_determine_next_LO_redex_triple")
