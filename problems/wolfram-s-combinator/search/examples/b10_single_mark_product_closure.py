@@ -2836,6 +2836,138 @@ if "--verify-root-edge" in sys.argv:
                                                     f"{len(left_four_next)},{len(right_four_next)} "
                                                     f"profile_cache={targeted_four_step_profile.cache_info()}"
                                                 )
+                                                if (
+                                                    "--g-only-context-fourth-profile-targeted-r120-wrapper-orbit"
+                                                    in sys.argv
+                                                ):
+                                                    s_state = g_descriptor("S")[0]
+
+                                                    def lift_p0(profile):
+                                                        state, _head, outcomes = profile
+                                                        return (
+                                                            g_app(s_state, state),
+                                                            (1, state),
+                                                            frozenset(
+                                                                g_app(s_state, outcome)
+                                                                for outcome in outcomes
+                                                            ),
+                                                        )
+
+                                                    def lift_p1(profile):
+                                                        base, successors = profile
+                                                        return (
+                                                            lift_p0(base),
+                                                            frozenset(
+                                                                lift_p0(item)
+                                                                for item in successors
+                                                            ),
+                                                        )
+
+                                                    def lift_p2(profile):
+                                                        base, successors = profile
+                                                        return (
+                                                            lift_p1(base),
+                                                            frozenset(
+                                                                lift_p1(item)
+                                                                for item in successors
+                                                            ),
+                                                        )
+
+                                                    def lift_p3(profile):
+                                                        base, successors = profile
+                                                        return (
+                                                            lift_p2(base),
+                                                            frozenset(
+                                                                lift_p2(item)
+                                                                for item in successors
+                                                            ),
+                                                        )
+
+                                                    def wrap_left(term, count):
+                                                        for _ in range(count):
+                                                            term = ("S", term)
+                                                        return term
+
+                                                    def lift_p3_n(profile, count):
+                                                        for _ in range(count):
+                                                            profile = lift_p3(profile)
+                                                        return profile
+
+                                                    for depth in range(3):
+                                                        for base, expected in (
+                                                            (left_term, left_four),
+                                                            (right_term, right_four),
+                                                        ):
+                                                            if targeted_four_step_profile(
+                                                                wrap_left(base, depth)
+                                                            ) != lift_p3_n(expected, depth):
+                                                                raise SystemExit(
+                                                                    "targeted radius-four "
+                                                                    "wrapper profile mismatch"
+                                                                )
+                                                            actual = {
+                                                                reduct for reduct, _address
+                                                                in cached_direct_reducts(
+                                                                    wrap_left(base, depth)
+                                                                )
+                                                            }
+                                                            lifted = {
+                                                                wrap_left(reduct, depth)
+                                                                for reduct, _address
+                                                                in cached_direct_reducts(base)
+                                                            }
+                                                            if actual != lifted:
+                                                                raise SystemExit(
+                                                                    "targeted wrapper "
+                                                                    "reduct family mismatch"
+                                                                )
+
+                                                    orbit = (
+                                                        left_four, right_four,
+                                                        left_four_next, right_four_next,
+                                                    )
+                                                    seen_orbits = {}
+                                                    collision_depths = []
+                                                    for depth in range(256):
+                                                        if orbit[0] == orbit[1] and orbit[2] != orbit[3]:
+                                                            collision_depths.append(depth)
+                                                        if orbit in seen_orbits:
+                                                            preperiod = seen_orbits[orbit]
+                                                            period = depth - preperiod
+                                                            cycle_collisions = [
+                                                                k for k in collision_depths
+                                                                if k >= preperiod
+                                                            ]
+                                                            print(
+                                                                "g_only_context_fourth_profile_"
+                                                                "targeted_r120_wrapper_orbit "
+                                                                f"preperiod={preperiod} "
+                                                                f"period={period} "
+                                                                f"states={depth} "
+                                                                f"collision_depths={collision_depths} "
+                                                                f"cycle_collision={bool(cycle_collisions)} "
+                                                                "shallow_checks=3"
+                                                            )
+                                                            break
+                                                        seen_orbits[orbit] = depth
+                                                        orbit = (
+                                                            lift_p3(orbit[0]),
+                                                            lift_p3(orbit[1]),
+                                                            frozenset(
+                                                                lift_p3(item)
+                                                                for item in orbit[2]
+                                                            ),
+                                                            frozenset(
+                                                                lift_p3(item)
+                                                                for item in orbit[3]
+                                                            ),
+                                                        )
+                                                    else:
+                                                        print(
+                                                            "g_only_context_fourth_profile_"
+                                                            "targeted_r120_wrapper_orbit "
+                                                            "status=stopped_at_256"
+                                                        )
                                             if (
                                                 "--g-only-context-three-step-profile-wrapper-pump"
                                                 in sys.argv

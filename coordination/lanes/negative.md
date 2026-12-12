@@ -1425,3 +1425,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   114,308 KiB max RSS / 4.94 CPU seconds under the unchanged caps. This is an
   exact finite-domain result, not a global obstruction or Lean proof. Recorded
   N-R125.
+- 2026-12-12 UTC — Tested whether the N-R120 pair's radius-four transition
+  collision returns under left-S wrapping. The combined source-profile and
+  successor-profile orbit has preperiod 1 and period 1, with no orbit state
+  showing equal source profiles and unequal successor sets. Wrapper recurrence
+  and lifted reduct families passed at depths 0–2; N-R121's under-applied
+  context proof extends this result to every wrapper depth for this pair.
+  Replay used 29,192 KiB max RSS / 0.73 CPU seconds under unchanged limits.
+  This excludes the wrapped N-R120 pair only, not other radius-four pairs.
+  Recorded N-R126; no Lean verification.

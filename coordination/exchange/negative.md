@@ -2823,3 +2823,19 @@ path from a matching seed context or a `Pre*(G)` result.
   This excludes that transition-collision pattern only on this finite domain;
   it is not Lean verification or a statement about all reachable terms or
   Pre*(G).
+
+### N-R126 — N-R120 does not return as a radius-four collision under wrappers
+
+- **Date/source:** 2026-12-12 UTC; mode
+  --g-only-context-fourth-profile-targeted-r120-wrapper-orbit in
+  b10_single_mark_product_closure.py.
+- **Result:** The combined radius-four source profiles and successor-profile
+  sets of the 21-leaf / 28-leaf N-R120 pair have wrapper orbit preperiod 1,
+  period 1. No state in the preperiod or cycle has equal source profiles and
+  unequal successor sets. Therefore this pair does not induce a transition
+  collision at any left-S wrapper depth.
+- **Evidence/limit:** Exact profile recurrence and lifted reduct families
+  checked for wrapper depths 0–2; all-depth extension uses the under-applied
+  context redex identity from N-R121. Replay reported 29,192 KiB max RSS /
+  0.73 CPU seconds under the unchanged caps. This is pair-specific and not
+  Lean-verified; other radius-four pairs remain outside the statement.

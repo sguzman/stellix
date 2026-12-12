@@ -2981,6 +2981,28 @@ enumeration, not Lean verification. Reproduce with:
     ulimit -v 131072; ulimit -t 5
     /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-two-step-profile-transition-collision --g-only-context-three-step-profile-transition-collision --g-only-context-fourth-profile-interned-pair-scan
 
+### N-R126 — The N-R120 pair stays separated under every left-S wrapper at radius four
+
+Added the mode --g-only-context-fourth-profile-targeted-r120-wrapper-orbit.
+For the same 21- and 28-leaf terms, the combined orbit of their radius-four
+profiles and successor-profile sets under the exact left-S wrapper map has
+preperiod 1 and period 1. No visited state, including the eventual cycle,
+gives equal source profiles with unequal successor sets. Thus this specific
+pair does not yield a radius-four transition collision at any wrapper depth.
+
+The replay checked the profile recurrence and exact lifted reduct families
+for wrapper depths 0, 1, and 2. All-depth lifting uses the under-applied
+left-S redex identity from N-R121; the finite orbit then covers every wrapper
+count for this pair. The capped replay reported 29,192 KiB max RSS and 0.73
+seconds user under 128 MiB / five CPU seconds. This is not a fourth-radius
+result for other term pairs or a global classification. It is finite profile
+evidence plus the cited structural wrapper argument, not Lean verification.
+
+Reproduce with:
+
+    ulimit -v 131072; ulimit -t 5
+    /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-fourth-profile-targeted-r120 --g-only-context-fourth-profile-targeted-r120-wrapper-orbit
+
 ### N-R106 — One-step frontier from the exact bounded context closure
 
 - Continued the N-R103 exact unrestricted closure of its matched `f3Seed`
