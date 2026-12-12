@@ -2298,7 +2298,8 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R100 — The parity collision pumps through an accepted cycle
 
-- **Date/source:** 2026-12-12 UTC; current negative-lane script
+- **Date/source:** 2026-12-12 UTC; commit
+  `b042eac8c1d71c038f585315bf36b4f3a4c139b6`, current negative-lane script
   `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
   mode `--arg1-mod2-pump-check` (source commit recorded at push).
 - **Statement:** Pump the N-R098 source/target/context triple by common left
