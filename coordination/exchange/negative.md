@@ -2282,6 +2282,19 @@ path from a matching seed context or a `Pre*(G)` result.
   compression or formalize the exact witness when pinned Lean can run within
   the same limit.
 
+### N-R099 — Leaf residue 3 separates the parity witness
+
+- **Date/source:** 2026-12-12 UTC; replay extension of N-R098 in
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`.
+- **Result:** The exact N-R098 source/context/target leaf counts are 41/39/44.
+  Thus source and seed-context residues are 2/0 modulo 3, while the displayed
+  step preserves residue 2. Leaf residue 3 separates this one pair.
+- **Limits:** Single-pair evidence only. The pure single-mark + first-argument
+  + mod-3 descriptor had exceeded the fixed 512-state cap at 513, so no
+  combined context/edge closure is known. Replay: 23,736 KiB max RSS / 0.59 s
+  elapsed / 0.58 s user under 128 MiB / five CPU seconds. No global size
+  certificate, Lean proof, or `Pre*(G)` result.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`

@@ -869,6 +869,10 @@ if "--verify-root-edge" in sys.argv:
                     if not target_marks or not all(row[2] for row in target_marks):
                         raise SystemExit("arg1 target is not all-marked G-accepted")
                     print(
+                        "arg1_witness_leaf_counts="
+                        f"{(arg1_leaf_count(edge_source), arg1_leaf_count(edge_target), arg1_leaf_count(context_representative))}"
+                    )
+                    print(
                         "arg1_concrete_strict_LO_witness="
                         f"address:{address} source_descriptor:{edge[0]} "
                         f"target_descriptor:{edge[1]}"

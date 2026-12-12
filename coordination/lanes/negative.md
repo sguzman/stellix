@@ -1066,6 +1066,20 @@ at 17/23 and inequality at 18/24 are unchanged.
   relation-aware compression of the mod-2 carrier or give a formal version of
   this exact witness when the pinned compiler can run within current limits.
 
+## 2026-12-12 — Leaf residue 3 separates the parity witness as well (N-R099)
+
+- Counted the exact N-R098 syntax representatives: source 41 leaves, target
+  44, matching seed context 39. Modulo 3, source residue 2 differs from
+  context residue 0, while target residue stays 2. Thus leaf residue 3
+  separates this specific parity collision and preserves the displayed step.
+- The combined single-mark + first-argument + mod-3 pure descriptor closure
+  had already exceeded the unchanged 512-state cap at 513; no seed-context or
+  lifted-edge closure is known for it. This pairwise separation is not a
+  complete size-aware certificate or `Pre*(G)` result. The replay used
+  23,736 KiB max RSS / 0.59 s elapsed / 0.58 s user under 128 MiB / five CPU
+  seconds. Continue seeking a compact relation-aware quotient; do not infer
+  general sufficiency of mod 3.
+
 ## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
 
 - Added capped descriptor-growth ablations. Single-mark state + first-argument

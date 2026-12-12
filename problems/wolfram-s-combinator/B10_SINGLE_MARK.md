@@ -2955,6 +2955,21 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-mod2-context-check
 ```
 
+### N-R099 — Leaf residue 3 also separates the parity witness
+
+The N-R098 concrete source has 41 leaves, its matching pure `f3Seed` context
+has 39, and the accepted target has 44. Thus source/context residues are 2/0
+modulo 3, while the displayed source-to-target step preserves residue 2.
+Leaf residue 3 separates this specific parity collision.
+
+This does not close the combined descriptor: the pure single-mark +
+first-argument + mod-3 carrier already exceeded the fixed 512-state cap at
+513, so no seed or lifted-edge closure is known. The result is one-pair
+separation, not a size-aware rejection certificate or `Pre*(G)` classification.
+Replay used 23,736 KiB max RSS / 0.59 seconds elapsed / 0.58 seconds user
+under 128 MiB / five CPU seconds. The `--arg1-mod2-context-check` command
+above now prints the exact leaf counts.
+
 ### N-R097 — Leaf residue 3 separates the pumped pair
 
 The N-R096 pump witness has exact leaf counts `|R₀|=30`, `|T₀|=33`, and
