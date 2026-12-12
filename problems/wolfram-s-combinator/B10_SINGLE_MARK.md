@@ -2479,3 +2479,27 @@ CPU seconds. This is exact bounded table/tree evidence plus a paper argument,
 not Lean verification. It rules out a deterministic transition on the local
 G triple alone for this family; richer summaries and later behavior remain
 open. See N-R078 in the owned mailbox.
+
+### Two-layer orbit-profile collision (N-R080)
+
+On the exact strict-LO orbit from `f3Seed h`, define a finite syntax summary
+`H1(t)` as the triple of its G state, its S-headed left-spine arity plus the
+G states of its first three spine arguments, and the set of G states of all
+one-step reducts. Define `H2(t) = (H1(t), {H1(u) : t -> u in one step})`.
+For a redex `S x y z`, its profile is `(H2(x), H2(y), H2(z))`.
+
+Contractions 17 and 23 have identical H2 redex profiles, but the H2 profiles
+at contractions 18 and 24 differ. Their simpler G argument triples are both
+`(1,4,4)`; the following triples are `(4,4,4)` and `(1,4,4)`. Thus this
+particular two-layer one-step summary still does not determine the next
+profile on this orbit. This is an orbit-specific counterexample only; it does
+not rule out other finite summaries, prove non-regularity, or classify later
+LO behavior.
+
+Replay, under the existing envelope:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b10_f3_profile_depth2.py
+```

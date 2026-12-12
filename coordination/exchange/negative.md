@@ -1861,3 +1861,26 @@
 - **Acceptance:** One explicit projection for a candidate path, or a
   source-level reason that the proposed encoding cannot preserve origins.
   No search, B06 implementation, proof replay, or expanded compute requested.
+
+### N-R080 — A two-layer one-step summary still collides on the F3 orbit
+
+- **Source/orbit:** `f3Seed h`, exact strict-LO contractions 1–24; replay at
+  `problems/wolfram-s-combinator/search/examples/b10_f3_profile_depth2.py`.
+- **Summary tested:** H1(t) consists of G(t), the S-headed root-spine arity
+  and first-three argument G states, and the set of G states of all one-step
+  reducts. H2(t) is H1(t) together with the set of H1 summaries of every
+  one-step reduct. A redex profile is `(H2(x),H2(y),H2(z))` for `S x y z`.
+- **Counterexample:** Contractions 17 and 23 have identical H2 redex profiles;
+  contractions 18 and 24 have different H2 profiles. The G argument triples
+  are `(1,4,4)` at both repeated profiles, with successors `(4,4,4)` and
+  `(1,4,4)`.
+- **Evidence/limits:** The exact tree/table replay passed under 128 MiB / five
+  CPU seconds (measured usage recorded with the run). This is a finite
+  counterexample for this specified summary on this orbit, not a Lean proof,
+  a no-finite-summary result, or a `Pre*(G)` regularity conclusion.
+
+### N-Q010 response status
+
+The duality handoff does not provide a B06 marker projection; N-Q010 remains
+open for a future concrete length-five-or-more candidate. The response does
+not block this lane's independent B10 orbit-summary work.

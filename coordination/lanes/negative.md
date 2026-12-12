@@ -770,3 +770,18 @@
 - This rules out only a next-redex recurrence whose state is the local G
   triple. Syntax-sensitive summaries, later LO evolution, and the one-hole
   predecessor classification remain open.
+
+## 2026-12-11 — Two-layer orbit-profile collision
+
+- Defined H1(t) from G state, S-headed spine shape and first-three argument G
+  states, and the set of G states of all one-step reducts. H2(t) adds the set
+  of H1 summaries of all one-step reducts. On `f3Seed h`, strict-LO redexes
+  17 and 23 have the same `(H2(x),H2(y),H2(z))`, while their next redex
+  profiles differ. The simpler G triples are `(1,4,4)` at both, followed by
+  `(4,4,4)` and `(1,4,4)` respectively.
+- The capped exact tree/table replay is
+  `search/examples/b10_f3_profile_depth2.py`; it completed under 128 MiB / 5
+  CPU seconds. This rules out only this specified two-layer summary as a
+  deterministic next-profile state on this orbit. No regularity or general
+  finite-abstraction conclusion follows. Recorded N-R080; details in
+  `B10_SINGLE_MARK.md`.
