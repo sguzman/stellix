@@ -3054,6 +3054,45 @@ ulimit -v 131072; ulimit -t 5
   python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step --g-only-context-wrapper-slice --g-only-context-wrapper-frontier --g-only-context-wrapper-two-step
   ```
 
+### N-R111 — Three-step summary collapse for the wrapped family
+
+- Extended the exact wrapped-state audit to three contractions from every
+  in-slice base term. The scan covers 6,083 wrapped sources, 25,268 distinct
+  first-reduct/wrapper cases, 13,027 second-reduct occurrences, and 13,133
+  one-step outcome summaries.
+- The exact set of ordinary/marked G summaries at these third-step endpoints
+  is only `{(16,{3}), (16,{3,4})}`. Under every wrapper count feasible for an
+  in-bound source (0 through 107), both states remain nonaccepting; their
+  wrapper-orbit acceptance masks are zero. No third-step endpoint was
+  all-marked-G-accepted.
+- The one-step summary recurrence was cross-checked on 910 in-slice and
+  first-boundary terms against 13,029 explicitly enumerated reduct edges.
+  Its structural induction, combined with the exact base-term closure and
+  under-applied wrapper lifting, covers arbitrary contextual redex choices.
+  Thus any accepting path from a seed `C_k=S^k C_0` with at most 128 leaves
+  must take at least three further contractions after first exceeding 128
+  leaves. Later descendants, larger targets and seeds already above the
+  bound remain open. This is table corroboration plus a paper proof, not Lean
+  verification.
+- Replay under 128 MiB / five CPU seconds:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step --g-only-context-wrapper-two-step --g-only-context-wrapper-three-step
+  ```
+
+### Lean verification probe under the existing cap
+
+The pinned Lean version is present in the local elan store, but it cannot
+start within the existing 128 MiB / five-CPU-second envelope. Direct
+`elan run leanprover/lean4:v4.33.1 lean --version` failed to map
+`libleanshared.so`. The same-cap `nix develop --offline .#search -c lean
+--version` probe emitted GC heap/thread warnings and crashed in Lix with
+`Resource temporarily unavailable`; it produced no Lean version or theorem
+output. No module compilation or axiom audit was claimed, and no resource
+limit was increased. Revisit only if the approved execution environment can
+run Lean safely within the owner's memory constraints.
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

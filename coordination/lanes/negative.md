@@ -1280,3 +1280,19 @@ at 17/23 and inequality at 18/24 are unchanged.
   after its first over-bound term. Recorded N-R110; exact summary/table plus
   wrapper-lifting argument, not Lean verification. Replay completed under the
   unchanged 128 MiB / five CPU-second caps.
+- 2026-12-12 UTC — Extended the wrapper outcome audit to three contractions
+  from every in-slice term. Across 6,083 source-wrapper states, 25,268
+  first-reduct/wrapper cases, 13,027 second-reduct occurrences, and 13,133
+  one-step outcome summaries, the only third-step summaries were
+  `(G16,{G3})` and `(G16,{G3,G4})`; both have zero accepting wrapper counts
+  through k=107. Thus any accepted path from an in-bound `C_k` seed must take
+  at least three additional contractions after first crossing 128 leaves.
+  The recurrence matched explicit successor summaries for 910 terms and
+  13,029 edges. Recorded N-R111; paper induction plus bounded table replay,
+  not Lean verification.
+- Lean audit gate rechecked without raising resources: direct pinned elan
+  startup under `ulimit -v 131072; ulimit -t 5` failed to map
+  `libleanshared.so`. The same-cap offline Nix/Lean version probe crashed in
+  Lix with `Resource temporarily unavailable` after GC heap/thread warnings.
+  No module check or axiom output was produced; no larger limit or download
+  was attempted. Avoid retrying until the safe local runtime condition changes.

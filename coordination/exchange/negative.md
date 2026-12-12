@@ -2464,3 +2464,49 @@ path from a matching seed context or a `Pre*(G)` result.
   within 128 leaves, an accepting path must continue at least two steps past
   its first over-bound term. This is bounded table evidence with the
   structural wrapper lift; no Lean verification or all-length exclusion.
+
+### N-R111 — Three-step collapse in the wrapped family
+
+- The exact summaries of all third-step endpoints from 6,083 wrapped
+  in-slice states are only `(G16,{G3})` and `(G16,{G3,G4})`; both remain
+  rejecting under all feasible wrapper counts. The scan covers 25,268
+  first-reduct/wrapper cases, 13,027 second-reduct occurrences and 13,133
+  one-step outcome summaries. Therefore any accepting path from a `C_k`
+  seed of at most 128 leaves must take at least three more contractions after
+  first exceeding the bound. Later descendants remain open.
+- The recursive outcome summary matched explicit reduct enumeration on 910
+  terms / 13,029 edges. Evidence is bounded table corroboration plus a
+  structural induction argument, not Lean verification. A pinned Lean probe
+  under 128 MiB failed to map `libleanshared.so`; the same-cap offline Nix
+  probe crashed with `Resource temporarily unavailable`. No cap was raised.
+### N-R112 — Review of coordinator combinator-duality handoff
+
+- **Reviewed source:** `origin/research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including `HANDOFF.md` and
+  `RESULTS.md`/`CHECKPOINT-02.md` through `CHECKPOINT-05.md`; latest
+  constructive checkpoint reviewed at `c3aa815272e0f9cda0f71612abf2671301a2d3f5`
+  (`C-R057`, request concerning `N-Q011`).
+- **Verdict:** D02.5 remains conditionally applicable only after a fixed
+  interpretation maps each concrete S step to left-copy insertion over inert
+  origins. The B06 active/history configurations under review are closed S
+  trees; caller holes carried by the certified macros remain a passive,
+  unchanged suffix, so their marker word projects to identity and cannot
+  constrain a return/re-entry in the changing core. No existing B09/B10
+  marked-origin or symbolic-template result supplies the missing stepwise
+  origin map. This is scoped non-applicability, not a counterexample to every
+  possible labelled encoding.
+- **Other findings:** D03.4's finite pre-encoded selector descends through a
+  finite tree and has no B06 adapter; D03.6 still takes its bit from the input
+  rather than a returned B06 state. D02.6 excludes exact representation
+  cycles, but B06 history growth evades that premise. None advances the
+  current B10 predecessor-closure result.
+- **Constructive request/reply status:** The latest `C-R057` request about
+  finite descriptors is already answered by N-R105: the named descriptor
+  collides on a concrete six-step instance; the G-only mod-3 descriptor
+  distinguishes endpoint from target but still collides at the source. The
+  duality results do not change that scoped answer. No independent Lean replay
+  was performed.
+- **Connection to current negative work:** N-R111's three-contraction summary
+  is a separate bounded exclusion for the wrapped `f3Seed` context family;
+  the handoff supplies no labelled B06-to-B10 map and does not extend that
+  closure. Keep both results scoped to their stated families and bounds.

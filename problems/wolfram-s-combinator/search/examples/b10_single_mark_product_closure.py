@@ -1887,6 +1887,151 @@ if "--verify-root-edge" in sys.argv:
                             print(f"g_only_context_wrapper_two_step_k={wrapper_count}")
                             print(f"g_only_context_wrapper_two_step_path={path}")
                             print(f"g_only_context_wrapper_two_step_target={render(wrapped)}")
+                    if "--g-only-context-wrapper-three-step" in sys.argv:
+                        if "--g-only-context-wrapper-two-step" not in sys.argv:
+                            raise SystemExit(
+                                "wrapper three-step mode requires wrapper two-step mode"
+                            )
+                        g_s_summary = g_descriptor("S")[0]
+                        max_wrapper = max(
+                            leaf_cap - g_term_leaf_count(term)
+                            for term in seen_terms
+                        )
+                        wrapper_acceptance_masks = {}
+
+                        def accepting_wrapper_mask(summary):
+                            if summary not in wrapper_acceptance_masks:
+                                current = summary
+                                accepted_counts = 0
+                                for wrapper_count in range(max_wrapper + 1):
+                                    if all_g_accepting(current):
+                                        accepted_counts |= 1 << wrapper_count
+                                    current = g_app(g_s_summary, current)
+                                wrapper_acceptance_masks[summary] = accepted_counts
+                            return wrapper_acceptance_masks[summary]
+
+                        three_step_masks = {}
+                        third_step_middle_occurrences = 0
+                        third_step_outcome_summaries = 0
+                        for first_reduct in one_step_terms:
+                            accepted_counts = 0
+                            for middle, _second_address in g_all_direct_reducts(first_reduct):
+                                third_step_middle_occurrences += 1
+                                outcomes = g_one_step_summary(middle)[2]
+                                third_step_outcome_summaries += len(outcomes)
+                                for outcome in outcomes:
+                                    accepted_counts |= accepting_wrapper_mask(outcome)
+                            three_step_masks[first_reduct] = accepted_counts
+
+                        wrapped_three_step_sources = 0
+                        wrapped_two_edge_cases = 0
+                        wrapper_three_step_hit = None
+                        for source_term, first_reducts in reducts_by_source.items():
+                            source_max_wrapper = leaf_cap - g_term_leaf_count(source_term)
+                            accepted_counts = 0
+                            for first_reduct in first_reducts:
+                                accepted_counts |= three_step_masks[first_reduct]
+                                wrapped_two_edge_cases += source_max_wrapper + 1
+                            for wrapper_count in range(source_max_wrapper + 1):
+                                wrapped_three_step_sources += 1
+                                if accepted_counts & (1 << wrapper_count):
+                                    wrapper_three_step_hit = (
+                                        source_term, wrapper_count, first_reducts
+                                    )
+                                    break
+                            if wrapper_three_step_hit is not None:
+                                break
+                        print(
+                            f"g_only_context_wrapper_three_step_sources={wrapped_three_step_sources} "
+                            f"two_edge_cases={wrapped_two_edge_cases} "
+                            f"unique_first_reducts={len(one_step_terms)} "
+                            f"middle_occurrences={third_step_middle_occurrences} "
+                            f"outcome_summaries={third_step_outcome_summaries} "
+                            f"wrapper_orbits={len(wrapper_acceptance_masks)} "
+                            f"hit={wrapper_three_step_hit is not None} "
+                            f"memo={g_one_step_summary.cache_info()}"
+                        )
+                        print(
+                            "g_only_context_wrapper_three_step_outcome_orbits="
+                            f"{sorted(wrapper_acceptance_masks.items())}"
+                        )
+                        if complete_size_slice and wrapper_three_step_hit is None:
+                            print(
+                                "g_only_context_wrapper_three_step_complete="
+                                "no accepted target in three contractions from any wrapped in-slice state"
+                            )
+                        if wrapper_three_step_hit is not None:
+                            source_term, wrapper_count, first_reducts = wrapper_three_step_hit
+                            wrapper_bit = 1 << wrapper_count
+                            witness = None
+                            for first_reduct, first_address in first_reducts.items():
+                                if not (three_step_masks[first_reduct] & wrapper_bit):
+                                    continue
+                                for middle, second_address in g_all_direct_reducts(first_reduct):
+                                    for outcome in g_one_step_summary(middle)[2]:
+                                        if not (accepting_wrapper_mask(outcome) & wrapper_bit):
+                                            continue
+                                        for endpoint, third_address in g_all_direct_reducts(middle):
+                                            state = g_descriptor(endpoint)[0]
+                                            for _ in range(wrapper_count):
+                                                state = g_app(g_s_summary, state)
+                                            if all_g_accepting(state):
+                                                witness = (
+                                                    first_address, second_address,
+                                                    third_address, endpoint,
+                                                )
+                                                break
+                                        if witness is not None:
+                                            break
+                                    if witness is not None:
+                                        break
+                                if witness is not None:
+                                    break
+                            if witness is None:
+                                raise SystemExit("wrapper three-step hit did not reconstruct")
+                            first_address, second_address, third_address, endpoint = witness
+                            base_path = term_paths[source_term]
+                            path = tuple("R" * wrapper_count + address for address in base_path) + tuple(
+                                "R" * wrapper_count + address
+                                for address in (first_address, second_address, third_address)
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("wrapper three-step witness is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("wrapper three-step witness enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid wrapper three-step address")
+
+                            replay = matching_context
+                            for base_address in base_path:
+                                replay = contract_at(replay, base_address)
+                            if replay != source_term:
+                                raise SystemExit("wrapper three-step base path failed")
+                            wrapped = matching_context
+                            for _ in range(wrapper_count):
+                                wrapped = ("S", wrapped)
+                            for address in path:
+                                wrapped = contract_at(wrapped, address)
+                            expected = endpoint
+                            for _ in range(wrapper_count):
+                                expected = ("S", expected)
+                            if wrapped != expected or not all_g_accepting(
+                                g_descriptor(wrapped)[0]
+                            ):
+                                raise SystemExit("wrapper three-step target failed replay")
+                            print(f"g_only_context_wrapper_three_step_k={wrapper_count}")
+                            print(f"g_only_context_wrapper_three_step_path={path}")
+                            print(f"g_only_context_wrapper_three_step_target={render(wrapped)}")
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []
