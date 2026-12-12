@@ -3035,6 +3035,12 @@ induction, not Lean verification. This is an infinite family of descriptor
 escapes, not a `Pre*(G)` classification or a path from any matched context to
 an accepted term.
 
+The matching context's own marked G state remains the rejecting state 3 under
+every common left-S wrapper: its G-summary orbit is fixed at `((16,{3}))`,
+while the first-argument component and leaf residue cycle with period three.
+This is a separate infinite raw-rejection family and does not establish that
+the wrapped contexts have no G descendants.
+
 The same mode with the unprojected single-mark Q carrier exceeded 512 pure
 states at 513 before context or edge closure. Reproduce the completed G-only
 audit under the existing 128 MiB / five CPU-second envelope with:
@@ -3045,6 +3051,24 @@ python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_cl
 ```
 
 The run completed in about 0.5 seconds. Peak RSS was not separately sampled.
+
+### N-R103 — Exact size-bounded predecessor closure for the matched context
+
+The concrete `f3Seed` context representative above has two direct redexes;
+neither reduct has an all-accepted marked G summary. An exact breadth-first
+enumeration of all contextual redex contractions then reached a fixed point
+after 353 distinct terms and 353 expansions, under limits of 1,024 terms and
+128 leaves per term, with no depth limit. The term cap was not hit; some
+children above the leaf cap were skipped. No visited term had an all-accepted
+marked G state.
+
+Since native S contraction never decreases leaf count, a path to a target of
+at most 128 leaves cannot pass through a term exceeding 128 leaves. Therefore
+the fixed point exactly excludes an accepting target of at most 128 leaves
+for this context at every path length. It says nothing about larger targets
+and is not an unbounded `Pre*(G)` result. Reproduce with the N-R102 command
+plus `--g-only-context-closure`; the run completed in about 0.7 seconds, with
+peak RSS unsampled.
 
 ### N-R099 — Leaf residue 3 also separates the parity witness
 

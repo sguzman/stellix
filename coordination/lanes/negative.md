@@ -1142,6 +1142,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   descriptor orbit has a one-state prefix then period three, and every target
   remains G-accepting. Exact LO syntax was checked at wrapper depths 0–2;
   extension to all depths is a compositional paper argument, not Lean proof.
+- In the same orbit, the matched context's marked G state remains the
+  rejecting state 3 under every left-S wrapper; the finite descriptor then
+  cycles in its first-argument/residue coordinates. This is raw rejection at
+  the endpoint only, not a no-descendant theorem.
 - The unprojected Q carrier with the same first-argument, mod-3 and capped
   arity features crossed the 512-state pure cap at 513, so no further
   closures were computed for it. The G-only run completed under the existing
@@ -1152,3 +1156,24 @@ at 17/23 and inequality at 18/24 are unchanged.
   adding more unary head features; the 153 collisions are a finite
   counterexample to this certificate, not an accepted path from the seed
   context.
+
+## 2026-12-12 — Exact size-bounded predecessor closure for the matched context (N-R103)
+
+- The matched `f3Seed` context from N-R102 has two direct reducts; neither has
+  an all-accepted marked G summary. An exact BFS over every contextual
+  contraction reached a fixed point at 353 distinct terms / 353 expansions,
+  with a 1,024-term cap, 128-leaf cap, and no depth limit. The term cap was not
+  hit; children above 128 leaves were skipped.
+- No visited term is G-accepted at every marked origin. Because leaf count
+  never decreases in an S contraction, no path that crosses 128 leaves can
+  return to a target of at most 128 leaves. Thus the fixed point exactly
+  excludes accepted targets of at most 128 leaves for this candidate at every
+  path length. Larger targets remain open.
+- The arbitrary-redex enumeration is exact on the leaf-bounded reachable
+  slice and matches B10's unrestricted reachability relation; it is not a
+  strict-LO-only search. Replay used unchanged 128 MiB / five CPU-second
+  limits, completed in about 0.7 seconds, and did not sample peak RSS. No Lean
+  result or global `Pre*(G)` classification.
+- Reproduce using the N-R102 command with additional flag
+  `--g-only-context-closure`. Do not extend the term or leaf caps without a
+  compact proof route.

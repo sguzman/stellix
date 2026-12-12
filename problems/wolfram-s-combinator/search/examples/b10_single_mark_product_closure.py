@@ -1328,6 +1328,92 @@ if "--verify-root-edge" in sys.argv:
                         return (term[0], next_right), "R" + address
                     return None, None
 
+                def g_all_direct_reducts(term, address=""):
+                    contracted = g_root_contract(term)
+                    if contracted is not None:
+                        yield contracted, address or "root"
+                    if isinstance(term, str):
+                        return
+                    for reduct, child_address in g_all_direct_reducts(term[0], address + "L"):
+                        yield (reduct, term[1]), child_address
+                    for reduct, child_address in g_all_direct_reducts(term[1], address + "R"):
+                        yield (term[0], reduct), child_address
+
+                context_reducts = [
+                    (reduct, reduct_address)
+                    for reduct, reduct_address in g_all_direct_reducts(matching_context)
+                ]
+                context_accepting_reducts = [
+                    (reduct, reduct_address)
+                    for reduct, reduct_address in context_reducts
+                    if all_g_accepting(g_descriptor(reduct)[0])
+                ]
+                print(f"g_only_matching_context_direct_redexes={len(context_reducts)}")
+                print(
+                    "g_only_matching_context_direct_accepting_reducts="
+                    f"{len(context_accepting_reducts)}"
+                )
+                if context_accepting_reducts:
+                    reduct, reduct_address = context_accepting_reducts[0]
+                    print(f"g_only_context_accepting_reduct_address={reduct_address}")
+                    print(f"g_only_context_accepting_reduct={render(reduct)}")
+
+                if "--g-only-context-bfs" in sys.argv or \
+                   "--g-only-context-closure" in sys.argv:
+                    state_cap = 1024
+                    leaf_cap = 128
+                    depth_cap = 8 if "--g-only-context-bfs" in sys.argv else None
+                    queue = deque([(matching_context, ())])
+                    seen_terms = {matching_context}
+                    found_path = None
+                    expanded = 0
+                    state_cap_hit = False
+                    leaf_cap_hit = False
+                    depth_cap_hit = False
+                    while queue:
+                        current, path = queue.popleft()
+                        if all_g_accepting(g_descriptor(current)[0]):
+                            found_path = (current, path)
+                            break
+                        if depth_cap is not None and len(path) >= depth_cap:
+                            depth_cap_hit = True
+                            continue
+                        expanded += 1
+                        for reduct, reduct_address in g_all_direct_reducts(current):
+                            if g_term_leaf_count(reduct) > leaf_cap:
+                                leaf_cap_hit = True
+                                continue
+                            if reduct in seen_terms:
+                                continue
+                            if len(seen_terms) >= state_cap:
+                                state_cap_hit = True
+                                queue.clear()
+                                break
+                            seen_terms.add(reduct)
+                            queue.append((reduct, path + (reduct_address,)))
+                        if state_cap_hit:
+                            break
+                    print(
+                        f"g_only_context_search_seen={len(seen_terms)} "
+                        f"expanded={expanded} caps=({state_cap},{leaf_cap},{depth_cap})"
+                    )
+                    print(
+                        "g_only_context_search_cap_hits="
+                        f"state:{state_cap_hit} leaf:{leaf_cap_hit} depth:{depth_cap_hit}"
+                    )
+                    if found_path is None:
+                        print("g_only_context_search_accepting_path=none_within_completed_prefix")
+                    else:
+                        found_term, path = found_path
+                        print(f"g_only_context_search_accepting_path={path}")
+                        print(f"g_only_context_search_target={render(found_term)}")
+                    if "--g-only-context-closure" in sys.argv:
+                        complete_size_slice = not state_cap_hit and not queue
+                        print(
+                            "g_only_context_size_slice_complete="
+                            f"{complete_size_slice} leaf_bound={leaf_cap}"
+                        )
+
                 reduct, address = g_strict_lo_step(src_term)
                 target_mask = pair[1][0][1]
                 if target_mask == 0 or (target_mask & ~g_accept_mask) != 0:
@@ -1348,10 +1434,16 @@ if "--verify-root-edge" in sys.argv:
                 )
                 seen_targets = {}
                 target_orbit = []
+                context_orbit = []
                 pump_complete = False
                 for k in range(260):
                     if g_descriptor(pump_source) != g_descriptor(pump_context):
                         raise SystemExit(f"G-only pumped collision failed at {k}")
+                    context_signature = g_descriptor(pump_context)
+                    context_orbit.append((
+                        k, context_signature,
+                        all_g_accepting(context_signature[0]),
+                    ))
                     target_signature = g_descriptor(pump_target)
                     target_accepted = all_g_accepting(target_signature[0])
                     if target_signature in seen_targets:
@@ -1375,6 +1467,7 @@ if "--verify-root-edge" in sys.argv:
                     row[2] for row in target_orbit
                 )
                 print(f"g_only_pump_target_orbit_prefix={target_orbit[:8]}")
+                print(f"g_only_pump_context_orbit_prefix={context_orbit[:8]}")
                 print(
                     f"g_only_pump_cycle_start={cycle_start} "
                     f"period={len(cycle)} complete={pump_complete}"
