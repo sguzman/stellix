@@ -2072,3 +2072,24 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
   complete context relation was attempted.
 - **Next:** preserve the outer context action along with the root descriptor;
   do not generalize the one-pair separation to all descendants.
+
+### N-R089 — Root arity alone fails after lifting the edge under S
+
+- **Exact context check:** The witness root step `R → T` from N-R087 was
+  lifted under all pure left/right application contexts, carrying summary
+  and root arity capped at four. The exact finite closure has 49 pure
+  `(Q,arity)` shapes, 17 seed-context shapes, and 23 lifted witness edges;
+  12 have both an all-marked-G-accepted target and a source shape attained
+  by a pure context around `f3Seed`.
+- **Witness:** Right application by S gives `R S → T S`. The source summary
+  remains `(31,{3})`, root arity is 4, and the target summary remains
+  `(31,{48})` with accepted marked G-state 25. Its left-child redex is the
+  strict-LO step. The matching seed-context representative has first three
+  argument summaries `[(2,∅),(0,∅),(26,{50})]`; the lifted redex source has
+  `[(38,∅),(23,{29}),(8,∅)]`.
+- **Conclusion/limit:** Adding root arity capped at four does not make the
+  single-mark rejection certificate forward-closed under context action.
+  The first three full argument summaries distinguish this particular pair,
+  but no closure result follows. Replay passed at 23,120 KiB / 0.07 s under
+  128 MiB / five seconds. No Lean proof or full rewrite relation was run.
+  Next test a bounded context-closed relation with argument-enriched states.

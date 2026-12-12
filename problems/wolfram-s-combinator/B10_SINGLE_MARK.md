@@ -2682,3 +2682,41 @@ redexes can lie below the root, and no full relation was constructed. The
 targeted replay passed at 23,496 KiB RSS / 0.07 seconds under 128 MiB / five
 CPU seconds. Next preserve the outer context action as well as the root
 descriptor, and test whether it distinguishes all abstract escapes.
+
+### Arity alone fails after context lifting; argument summaries split this pair (N-R089)
+
+The arity-context mode exhaustively closes the displayed edge and the seed
+under all pure left/right application contexts, with root arity capped at 4
+(categories 0,1,2,3,4+). It finds 49 pure `(Q-state, arity)` shapes, 17
+seed-context `(single-mark summary, arity)` states, and 23 context-lifted
+edges of the displayed witness. Twelve lifted edges have an all-marked-G
+accepted target and a source descriptor also attained by a pure context of
+`f3Seed`.
+
+The simplest matched edge applies a pure S suffix to the original redex step:
+
+```text
+R S → T S
+```
+
+where `R = (((S x) y) z)` and `T = ((x z) (y z))` are as above. The source
+`R S` has signature `(31,{3})`, S-headed arity 4, and first three argument
+summaries `[(38,∅),(23,{29}),(8,∅)]`. The matching pure-context representative
+of `f3Seed` has the same signature and arity but first three argument
+summaries `[(2,∅),(0,∅),(26,{50})]`. The target `T S` retains the marked
+G-accepted state 25. The redex at the left child is also the strict LO step
+for this displayed source.
+
+Thus summary plus capped root arity still cannot certify rejection after
+context action. The first-three full single-mark argument summaries separate
+this particular pair, but this does not show they form a transition-closed
+finite invariant. The check completed at 23,120 KiB RSS / 0.07 seconds under
+128 MiB / five CPU seconds. Next test context-closed transitions with this
+argument-enriched descriptor, using an explicit small state cap.
+
+Reproduce the seed/context arity closure and this lifted edge check with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arity-context-check
+```

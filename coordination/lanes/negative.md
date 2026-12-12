@@ -894,3 +894,22 @@ at 17/23 and inequality at 18/24 are unchanged.
   This is one-pair evidence only; an arity-enriched state is not shown
   forward-closed because reductions can occur under outer contexts. Recorded
   N-R088. Next retain context action as well as root arity.
+
+## 2026-12-12 — The arity-refined collision lifts through a pure suffix
+
+- Exhaustively closed the N-R087 witness edge and seed under pure left/right
+  application contexts while recording single-mark summary and root arity
+  capped at 4. The finite replay found 49 pure `(Q,arity)` shapes, 17 seed
+  context shapes, and 23 context-lifted witness edges; 12 have all-marked-G
+  accepted targets and source shapes attained by seed contexts.
+- The specific right-S lift `R S → T S` has source summary `(31,{3})`, arity
+  4, and target summary `(31,{48})`, whose marked projection is G-accepted.
+  The source is an exact context lift of the root redex and its left-child
+  redex is selected by strict LO. A seed-context representative with the same
+  summary and arity has first three argument summaries `[(2,∅),(0,∅),(26,{50})]`;
+  the lifted redex source has `[(38,∅),(23,{29}),(8,∅)]`.
+- This refutes the summary-plus-arity certificate after context action, but
+  not an argument-enriched refinement. The first-three full summaries split
+  this pair only; transition closure is unproved. Replay passed at 23,120 KiB
+  RSS / 0.07 s under 128 MiB / five CPU seconds. Recorded as N-R089. Next
+  test an explicit context-closed abstraction with full argument summaries.

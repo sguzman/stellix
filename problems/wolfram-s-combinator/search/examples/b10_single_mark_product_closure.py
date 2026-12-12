@@ -276,6 +276,104 @@ if "--verify-root-edge" in sys.argv:
         f"first3:{context_arg_states}"
     )
 
+    if "--arity-context-check" in sys.argv:
+        arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.
+        pure_shapes = {(0, 0)}
+        changed = True
+        while changed:
+            changed = False
+            snapshot = tuple(pure_shapes)
+            for ql, al in snapshot:
+                for qr, _ar in snapshot:
+                    result = (op(ql, qr), min(arity_cap, al + 1))
+                    if result not in pure_shapes:
+                        pure_shapes.add(result)
+                        changed = True
+
+        pure_shape_states = tuple(((q, 0), arity) for q, arity in pure_shapes)
+
+        def context_shapes(start, start_arity):
+            reached = {(start, start_arity)}
+            work = deque(reached)
+            while work:
+                current, arity = work.popleft()
+                for sibling, sibling_arity in pure_shape_states:
+                    candidates = (
+                        (app(current, sibling), min(arity_cap, arity + 1)),
+                        (app(sibling, current), min(arity_cap, sibling_arity + 1)),
+                    )
+                    for candidate in candidates:
+                        if candidate not in reached:
+                            reached.add(candidate)
+                            work.append(candidate)
+            return reached
+
+        _, seed_args = spine(seed_term)
+        seed_shapes = context_shapes(seed, min(arity_cap, len(seed_args)))
+        _, target_args = spine(target_term)
+        lifted_edges = {
+            (source_state, target_state, len(root_args), len(target_args))
+        }
+        edge_frontier = deque(lifted_edges)
+        while edge_frontier:
+            src, dst, src_arity, dst_arity = edge_frontier.popleft()
+            for sibling, sibling_arity in pure_shape_states:
+                candidates = (
+                    (
+                        app(src, sibling), app(dst, sibling),
+                        min(arity_cap, src_arity + 1),
+                        min(arity_cap, dst_arity + 1),
+                    ),
+                    (
+                        app(sibling, src), app(sibling, dst),
+                        min(arity_cap, sibling_arity + 1),
+                        min(arity_cap, sibling_arity + 1),
+                    ),
+                )
+                for candidate in candidates:
+                    if candidate not in lifted_edges:
+                        lifted_edges.add(candidate)
+                        edge_frontier.append(candidate)
+
+        matching_edges = [
+            edge for edge in lifted_edges
+            if (edge[0], edge[2]) in seed_shapes
+            and all(accepted_g(q) for q in marked_states(edge[1]))
+        ]
+        print(f"pure_state_arity_shapes={len(pure_shapes)}")
+        print(f"seed_context_summary_arity_states={len(seed_shapes)}")
+        print(f"lifted_witness_edges={len(lifted_edges)}")
+        print(f"arity_context_accepted_matches={len(matching_edges)}")
+        if matching_edges:
+            print(f"first_arity_context_match={matching_edges[0]}")
+
+        right_s_source = app(source_state, S)
+        right_s_target = app(target_state, S)
+        right_s_source_arity = min(arity_cap, len(root_args) + 1)
+        right_s_target_arity = min(arity_cap, len(target_args) + 1)
+        right_s_edge = (
+            right_s_source, right_s_target,
+            right_s_source_arity, right_s_target_arity,
+        )
+        if right_s_edge not in lifted_edges or \
+           (right_s_source, right_s_source_arity) not in seed_shapes or \
+           not all(accepted_g(q) for q in marked_states(right_s_target)):
+            raise SystemExit("right-S contextual collision check failed")
+        wrapped_source = (source_term, "S")
+        wrapped_target = (target_term, "S")
+        if evaluate_term(wrapped_source) != right_s_source or \
+           evaluate_term(wrapped_target) != right_s_target:
+            raise SystemExit("right-S term evaluation disagrees with its edge")
+        _, wrapped_args = spine(wrapped_source)
+        print(
+            "right_S_context_edge="
+            f"{right_s_source}->{right_s_target} "
+            f"arities={right_s_source_arity}/{right_s_target_arity}"
+        )
+        print(f"right_S_source_first3={[evaluate_term(a) for a in wrapped_args[:3]]}")
+        print(f"right_S_context_source={render(wrapped_source)}")
+        print(f"right_S_context_target={render(wrapped_target)}")
+
 if "--root-accepted-escape" in sys.argv:
     # Precompute the application map and G-acceptance conditions as bitsets.
     # For target ((x z)(y z)), each marked projection must satisfy the
