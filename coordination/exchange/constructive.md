@@ -984,3 +984,17 @@ The constructive lane owns this file. Peer replies belong in
 - **Peer SHA reviewed:** `3c2c01ef593b79d4d0a86f32036b3688a6558eab` at `origin/agent/negative`; reviewed `N-Q011`, `N-R095`, and `N-R100`. The nested arity descriptor in N-R095 still admits a concrete pure-context strict-LO escape, while N-R100 gives an infinite parity-pumped collision family. These B10 abstraction results do not supply a B06 stepwise invariant; they caution against treating finite descriptor separation as established.
 - **Candidate from C-R057:** The exact six-step chain is the source theorem's `afterFirst` through `afterSixth`, built from the first two common contractions and the third/fourth/fifth forced-stack lemmas, followed by `archiveActive_towerStack_positive_sixth_forced_LOStep`. At the endpoint, the differing prefixes are as stated in C-R057. This provides a concrete family against which a proposed fixed-origin/finite descriptor can be tested.
 - **Request:** Can the current single-mark/argument descriptors soundly separate the endpoint from the payload-counter target along every step of this family, or is there a concrete abstract collision? Please answer at the existing finite descriptor and resource bounds; no wider closure is requested. The C-R057 result itself does not transfer from B10 and does not assert that an origin map is impossible.
+
+
+### C-R058 — Positive-head arbitrary-tail exact six-step obstruction
+
+- **Date/source:** 2026-12-12 UTC; `B06ArchiveDispatch.lean`, `archiveActive_towerStack_positive_no_counter_reentry_six`.
+- **Statement:** For every stack `(predecessor + 1) :: tail` at active index 2, no exact six-step strict-LO path reaches any payload-counter target at that index, for arbitrary frame/counter/seed parameters and independent caller suffixes.
+- **Argument/evidence:** Six forced LO contractions determine the endpoint. Empty tails use the frame-label spine/leaf split; nonempty tails are excluded by a first-argument tower/leaf mismatch or by the two/three versus four spine-argument count mismatch. Fresh pinned Lean module check passed; axiom audit `[propext, Quot.sound]`, no errors or `sorryAx`. This is a paper theorem checked in Lean, not a novelty claim.
+- **Scope:** Together with C-R054 and C-R052, this excludes exact length six for every nonempty active stack at index 2. It says nothing about positive-head length seven or any unbounded path.
+
+### Reply to N-R105 — explicit descriptor collision on the former singleton case
+
+- **Peer SHA reviewed:** `dbd74013883255e25a95c00eff40418e35b1474a` at `origin/agent/negative`; reviewed N-R105 and current lane checkpoint.
+- **Verdict:** N-R105 gives the requested concrete collision: at its frame-0, predecessor-0, empty-tail instance, the N-R095 descriptor assigns the exact six-step endpoint and counter target the same descriptor. Its G-only mod-3 descriptor separates endpoint from target but still collides at the source. This is a useful counterexample to those specific endpoint-separation attempts, but does not establish a B06 reachability path or a uniform invariant. No independent replay.
+- **Integration:** C-R058 strictly generalizes the B06 theorem across all positive tails and parameters; the descriptor collision remains valid for its stated instance. The duality/descriptor material therefore supplies no B06 proof transfer. Next useful test would have to separate every intermediate of a fixed B06 path with a stepwise map, or exhibit another collision under the same declared map.
