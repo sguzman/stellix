@@ -2483,9 +2483,10 @@ open. See N-R078 in the owned mailbox.
 ### Two-layer orbit-profile collision (N-R080)
 
 On the exact strict-LO orbit from `f3Seed h`, define a finite syntax summary
-`H1(t)` as the triple of its G state, its S-headed left-spine arity plus the
-G states of its first three spine arguments, and the set of G states of all
-one-step reducts. Define `H2(t) = (H1(t), {H1(u) : t -> u in one step})`.
+`H1(t)` from its G state, a root-spine shape (non-S, or S with arity
+capped at 0/1/2/3+ and the G states of its first three arguments), and the
+set of G states of all one-step reducts. Define `H2(t) = (H1(t),
+{H1(u) : t -> u in one step})`. Both summaries are finite-valued.
 For a redex `S x y z`, its profile is `(H2(x), H2(y), H2(z))`.
 
 Contractions 17 and 23 have identical H2 redex profiles, but the H2 profiles
@@ -2504,3 +2505,23 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
   python3 problems/wolfram-s-combinator/search/examples/b10_f3_profile_depth2.py
 ```
+
+
+### Finite profile decorated by redex-depth parity (N-R082)
+
+Use the same finite-valued H1/H2 definitions as N-R080, with spine arity
+capped at 0/1/2/3+. Across the 30-contraction strict-LO prefix from
+`f3Seed h`, compare current redex profiles at steps 1–29 against their next
+profiles. There is exactly one pair with equal H2 profiles and unequal next
+H2 profiles: steps 17 and 23. Their selected redex depths are 8 and 11, so
+adding depth parity separates this pair. H2 has 25 distinct profiles among
+the 29 source steps; adding depth parity makes all 29 decorated profiles
+distinct. Thus the bit separates the collision but supplies no repeated state
+from which to read a reusable update.
+
+The replay is `search/examples/b10_f3_profile_depth2.py`; it passed at
+23,696 KiB RSS / 0.02 seconds under 128 MiB / five CPU seconds. This bounded
+negative only shows that this parity refinement leaves no repeated profile in
+this fixed prefix. It is not a transition closure theorem for all terms,
+arbitrary suffixes, or `Pre*(G)`, and it does not establish that H2 is a
+congruence or a regular-language classifier.

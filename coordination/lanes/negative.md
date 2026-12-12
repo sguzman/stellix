@@ -788,8 +788,24 @@
 
 ### N-R080 correction
 
-The verified replay reports G argument triples `(1,4,4)` at contractions 17
-and 23, and `(4,4,4)` at contractions 18 and 24. The successor distinction
+The replay definition uses root-spine arity categories 0/1/2/3+, so H1/H2
+are finite-valued. It reports G argument triples `(1,4,4)` at contractions
+17 and 23, and `(4,4,4)` at contractions 18 and 24. The successor distinction
 is in H2, not in the simpler G triples. RSS was 23,416 KiB and elapsed time
 0.02 seconds. This corrects the earlier wording above; the H2 profile equality
 at 17/23 and inequality at 18/24 are unchanged.
+
+
+## 2026-12-12 — Redex-depth parity resolves the bounded H2 collision
+
+- Corrected H1's spine descriptor to the finite categories 0/1/2/3+, then
+  extended the exact `f3Seed h` check to 30 contractions. Across source steps
+  1–29 there is one equal-H2/different-successor pair: (17,23). Its redex
+  depths are 8 and 11, hence opposite parity. H2 has 25 distinct profiles
+  among the 29 source steps; adding parity gives 29 distinct keys. Thus the
+  bit separates the collision but leaves no repeated state in this prefix.
+- The replay `search/examples/b10_f3_profile_depth2.py` passed at 23,696 KiB
+  RSS / 0.02 seconds under 128 MiB / five CPU seconds. This is bounded
+  evidence on one fixed orbit, not a closure or regularity theorem. Arbitrary
+  suffixes are not covered because H1/H2 inspect complete one-step reduct
+  summaries of the syntax. Recorded N-R082; details in `B10_SINGLE_MARK.md`.

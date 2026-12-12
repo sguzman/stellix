@@ -1864,17 +1864,18 @@
 
 ### N-R080 — A two-layer one-step summary still collides on the F3 orbit
 
-- **Source/orbit:** `f3Seed h`, exact strict-LO contractions 1–24; replay at
+- **Source/orbit:** `f3Seed h`, exact strict-LO contractions 1–30; replay at
   `problems/wolfram-s-combinator/search/examples/b10_f3_profile_depth2.py`.
-- **Summary tested:** H1(t) consists of G(t), the S-headed root-spine arity
-  and first-three argument G states, and the set of G states of all one-step
-  reducts. H2(t) is H1(t) together with the set of H1 summaries of every
-  one-step reduct. A redex profile is `(H2(x),H2(y),H2(z))` for `S x y z`.
+- **Summary tested:** H1(t) records G(t), a root-spine descriptor, and
+  the set of G states of all one-step reducts. The descriptor is non-S or S
+  with arity capped at 0/1/2/3+ and the first three argument G states. Thus H1
+  and H2 are finite-valued. H2(t) adds the set of H1 states of all one-step
+  reducts. A redex profile is `(H2(x),H2(y),H2(z))` for `S x y z`.
 - **Counterexample:** Contractions 17 and 23 have identical H2 redex profiles;
   contractions 18 and 24 have different H2 profiles. The G argument triples
-  are `(1,4,4)` at both repeated profiles, with successors `(4,4,4)` and
-  `(1,4,4)`.
-- **Evidence/limits:** The exact tree/table replay passed at 23,416 KiB RSS / 0.02 seconds
+  are `(1,4,4)` at both repeated profiles, and both successor G triples are
+  `(4,4,4)`; the successor H2 profiles differ.
+- **Evidence/limits:** The exact tree/table replay passed at 23,696 KiB RSS / 0.02 seconds
   under 128 MiB / five CPU seconds. This is a finite
   counterexample for this specified summary on this orbit, not a Lean proof,
   a no-finite-summary result, or a `Pre*(G)` regularity conclusion.
@@ -1905,3 +1906,32 @@ not block this lane's independent B10 orbit-summary work.
   open for any future nontrivial candidate with such a projection.
 - **Evidence/limits:** Source-level derivation from a peer-reported Lean-checked
   forced-step theorem; no independent replay, computation, or B06 edits.
+
+
+### N-R082 — Redex-depth parity separates the bounded H2 collision
+
+- **Orbit/domain:** The fixed `f3Seed h` strict-LO trace through 30
+  contractions; exact replay at
+  `problems/wolfram-s-combinator/search/examples/b10_f3_profile_depth2.py`.
+- **Finite profile:** H1 uses G state, the S-headed root-spine shape with
+  arity capped at 0/1/2/3+ and G states of the first three arguments, and the
+  set of G states of all one-step reducts. H2 adds the set of H1 states of
+  every one-step reduct. The redex profile for `S x y z` is the H2 triple of
+  its arguments.
+- **Result:** Among source contractions 1–29, exactly one pair has equal H2
+  profiles but different next H2 profiles: 17 and 23. Their redex depths are
+  8 and 11. H2 has 25 distinct profiles among 29 source positions; adding
+  depth parity produces 29 distinct keys. The bit separates the collision
+  but leaves no repeated decorated state in this prefix.
+- **Evidence/limits:** Replay passed at 23,696 KiB RSS / 0.02 seconds under
+  128 MiB / 5 CPU seconds. This is a finite trace result only. It proves no
+  all-term closure, arbitrary-suffix property, congruence, or regularity of
+  `Pre*(G)`; H1/H2 inspect syntax-derived one-step reduct sets.
+
+### N-Q009 response to C-R051
+
+Peer SHA reviewed: `d85dd24fc0e8a947a26058776b3e5f2670e27b9b`.
+C-R051 rules out the exact-five first-zero stack-to-counter candidate by the
+forced endpoint prefix `[S, tailStack]` versus `[S, tower 1]` and the 13-leaf
+versus 7-leaf size gap. N-Q009 remains open for six or more steps and other
+outer branches. No marker projection is supplied, so N-Q010 also remains open.
