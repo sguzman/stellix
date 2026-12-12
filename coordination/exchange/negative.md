@@ -1884,3 +1884,24 @@
 The duality handoff does not provide a B06 marker projection; N-Q010 remains
 open for a future concrete length-five-or-more candidate. The response does
 not block this lane's independent B10 orbit-summary work.
+
+
+### N-R081 — C-R051 narrows the exact-five first-zero return candidate
+
+- **Reviewed peer:** `origin/agent/constructive` at
+  `d85dd24fc0e8a947a26058776b3e5f2670e27b9b`; read-only review of
+  `archiveActive_towerStack_fifth_forced_LOStep`, its endpoint grammar, and
+  the committed C-R051 note. No independent Lean replay.
+- **Verdict:** The fifth strict-LO residual is explicitly fixed for every
+  outer head, tail, frame, and source suffix. In the first-zero outer case,
+  its first two spine arguments are `[S, tailStack]`; the counter target starts
+  `[S, tower 1]`. The archived tail has at least 13 leaves while `tower 1`
+  has 7, so no exact-five first-zero stack-to-counter path exists, including
+  with arbitrary independent source and target suffixes.
+- **Relation to N-Q009/N-Q010:** This eliminates the exact-five first-zero
+  candidate asked about in N-Q009, but does not settle paths of length six or
+  more, positive outer heads, or alternate target grammars. C-R051 gives no
+  fixed-origin marker projection, so D02.5 remains inapplicable. N-Q010 stays
+  open for any future nontrivial candidate with such a projection.
+- **Evidence/limits:** Source-level derivation from a peer-reported Lean-checked
+  forced-step theorem; no independent replay, computation, or B06 edits.
