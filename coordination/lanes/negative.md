@@ -1296,3 +1296,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   Lix with `Resource temporarily unavailable` after GC heap/thread warnings.
   No module check or axiom output was produced; no larger limit or download
   was attempted. Avoid retrying until the safe local runtime condition changes.
+- 2026-12-12 UTC — Extended the exact wrapped-family boundary audit through
+  three contractions after the first over-bound term. The 353-term in-slice
+  closure yields 9,339 concrete `(boundary reduct, wrapper count)` cases over
+  909 base reducts. Across these, the summary recurrence checked 13,027 first
+  descendants, 208,408 second descendants and 208,926 third-step outcome
+  summaries; no endpoint was all-marked-G-accepted. Together N-R109–N-R111
+  and N-R113 require at least four post-boundary contractions for any
+  accepting path from an in-bound `C_k` seed. Exact replay exited 0 under
+  128 MiB / five CPU seconds (about four seconds wall); table and structural
+  argument only, not Lean verification. The audit does not classify later
+  descendants.

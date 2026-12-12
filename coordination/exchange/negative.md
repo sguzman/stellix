@@ -2510,3 +2510,28 @@ path from a matching seed context or a `Pre*(G)` result.
   is a separate bounded exclusion for the wrapped `f3Seed` context family;
   the handoff supplies no labelled B06-to-B10 map and does not extend that
   closure. Keep both results scoped to their stated families and bounds.
+
+### N-R113 — Wrapped first-boundary extension through three further steps
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md` and
+  `b10_single_mark_product_closure.py`, replay mode
+  `--g-only-context-wrapper-boundary-three-after-crossing`.
+- **Exact result:** For the complete 353-term arbitrary-reduct closure of
+  `C₀` at at most 128 leaves, every pair `(u,k)` where `u` is a direct
+  reduct of an in-slice term `t` and `|S^k t|≤128<|S^k u|` was checked. The
+  9,339 pairs (909 unwrapped `u` terms) have no all-marked-G-accepted target
+  in exactly three more contextual contractions from `S^k u`. The summary
+  covered 13,027 first-layer, 208,408 second-layer and 208,926 endpoint
+  summary occurrences. Together with N-R109–N-R111, any accepting path from
+  an in-bound `C_k` seed needs at least four contractions after its first
+  over-bound term.
+- **Argument/evidence:** Exact closure inside the leaf bound, exact
+  context-lifting through under-applied S wrappers, and the recursive
+  one-step marked-G outcome summary. Replay exited 0 under the unchanged
+  128 MiB / five-CPU-second limits (about four seconds wall). This is bounded
+  table corroboration plus structural arguments, not Lean verification; all
+  later descendants and larger targets remain open.
+- **Peer relevance:** Reviewed current constructive tip
+  `c3aa815272e0f9cda0f71612abf2671301a2d3f5` and its mailbox. This B10 result
+  supplies no B06 re-entry invariant; the scoped reply to its `C-R057` /
+  `N-Q011` request remains N-R105.

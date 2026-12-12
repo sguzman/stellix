@@ -2032,6 +2032,165 @@ if "--verify-root-edge" in sys.argv:
                             print(f"g_only_context_wrapper_three_step_k={wrapper_count}")
                             print(f"g_only_context_wrapper_three_step_path={path}")
                             print(f"g_only_context_wrapper_three_step_target={render(wrapped)}")
+                    if "--g-only-context-wrapper-boundary-three-after-crossing" in sys.argv:
+                        if "--g-only-context-wrapper-three-step" not in sys.argv:
+                            raise SystemExit(
+                                "boundary-after-crossing mode requires wrapper three-step mode"
+                            )
+                        boundary_cases = {}
+                        for source_term, first_reducts in reducts_by_source.items():
+                            source_max_wrapper = leaf_cap - g_term_leaf_count(source_term)
+                            for outside, first_address in first_reducts.items():
+                                first_crossing_wrapper = max(
+                                    0, leaf_cap + 1 - g_term_leaf_count(outside)
+                                )
+                                for wrapper_count in range(
+                                    first_crossing_wrapper, source_max_wrapper + 1
+                                ):
+                                    boundary_cases.setdefault(
+                                        (outside, wrapper_count),
+                                        (source_term, first_address),
+                                    )
+
+                        print(
+                            "g_only_context_wrapper_boundary_three_after_crossing_"
+                            f"cases={len(boundary_cases)} "
+                            f"unique_boundary_terms={len({term for term, _ in boundary_cases})}"
+                        )
+                        boundary_acceptance_masks = {}
+                        three_after_middle_occurrences = 0
+                        three_after_third_occurrences = 0
+                        three_after_outcome_summaries = 0
+                        boundary_three_after_hit = None
+                        for outside in {term for term, _ in boundary_cases}:
+                            accepted_counts = 0
+                            for middle, _second_address in g_all_direct_reducts(outside):
+                                three_after_middle_occurrences += 1
+                                for third, _third_address in g_all_direct_reducts(middle):
+                                    three_after_third_occurrences += 1
+                                    outcomes = g_one_step_summary(third)[2]
+                                    three_after_outcome_summaries += len(outcomes)
+                                    for outcome in outcomes:
+                                        accepted_counts |= accepting_wrapper_mask(outcome)
+                            boundary_acceptance_masks[outside] = accepted_counts
+                        for (outside, wrapper_count), _origin in boundary_cases.items():
+                            if boundary_acceptance_masks[outside] & (1 << wrapper_count):
+                                boundary_three_after_hit = (outside, wrapper_count)
+                                break
+
+                        print(
+                            "g_only_context_wrapper_boundary_three_after_crossing_"
+                            f"unique_boundary_summaries={len(boundary_acceptance_masks)} "
+                            f"middle_occurrences={three_after_middle_occurrences} "
+                            f"third_occurrences={three_after_third_occurrences} "
+                            f"outcome_summaries={three_after_outcome_summaries} "
+                            f"hit={boundary_three_after_hit is not None} "
+                            f"memo={g_one_step_summary.cache_info()}"
+                        )
+                        if complete_size_slice and boundary_three_after_hit is None:
+                            print(
+                                "g_only_context_wrapper_boundary_three_after_crossing_complete="
+                            "no accepted target in three contractions after any first crossing"
+                            )
+                        if boundary_three_after_hit is not None:
+                            outside, wrapper_count = boundary_three_after_hit
+                            source_term, first_address = boundary_cases[
+                                (outside, wrapper_count)
+                            ]
+                            witness = None
+                            for middle, second_address in g_all_direct_reducts(outside):
+                                for third, third_address in g_all_direct_reducts(middle):
+                                    for outcome in g_one_step_summary(third)[2]:
+                                        wrapped_outcome = outcome
+                                        for _ in range(wrapper_count):
+                                            wrapped_outcome = g_app(
+                                                g_s_summary, wrapped_outcome
+                                            )
+                                        if not all_g_accepting(wrapped_outcome):
+                                            continue
+                                        for endpoint, fourth_address in g_all_direct_reducts(third):
+                                            state = g_descriptor(endpoint)[0]
+                                            for _ in range(wrapper_count):
+                                                state = g_app(g_s_summary, state)
+                                            if all_g_accepting(state):
+                                                witness = (
+                                                    second_address, third_address,
+                                                    fourth_address, endpoint,
+                                                )
+                                                break
+                                        if witness is not None:
+                                            break
+                                    if witness is not None:
+                                        break
+                                if witness is not None:
+                                    break
+                            if witness is None:
+                                raise SystemExit(
+                                    "boundary three-after-crossing summary hit did not reconstruct"
+                                )
+                            second_address, third_address, fourth_address, endpoint = witness
+                            base_path = term_paths[source_term]
+                            path = tuple(
+                                "R" * wrapper_count + address
+                                for address in base_path + (
+                                    first_address, second_address,
+                                    third_address, fourth_address,
+                                )
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit(
+                                            "boundary three-after-crossing witness is not a redex"
+                                        )
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit(
+                                        "boundary witness address enters a leaf"
+                                    )
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid boundary witness address")
+
+                            replay = matching_context
+                            for address in base_path:
+                                replay = contract_at(replay, address)
+                            if replay != source_term:
+                                raise SystemExit("boundary witness source path failed")
+                            wrapped = matching_context
+                            for _ in range(wrapper_count):
+                                wrapped = ("S", wrapped)
+                            for address in path:
+                                wrapped = contract_at(wrapped, address)
+                            expected = endpoint
+                            for _ in range(wrapper_count):
+                                expected = ("S", expected)
+                            if wrapped != expected or not all_g_accepting(
+                                g_descriptor(wrapped)[0]
+                            ):
+                                raise SystemExit("boundary witness replay failed")
+                            print(
+                                "g_only_context_wrapper_boundary_three_after_crossing_"
+                                f"k={wrapper_count}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_three_after_crossing_"
+                                f"path={path}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_three_after_crossing_"
+                                f"target_leaves={g_term_leaf_count(wrapped)}"
+                            )
+                            print(
+                                "g_only_context_wrapper_boundary_three_after_crossing_"
+                                f"target={render(wrapped)}"
+                            )
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []

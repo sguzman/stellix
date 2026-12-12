@@ -3093,6 +3093,41 @@ output. No module compilation or axiom audit was claimed, and no resource
 limit was increased. Revisit only if the approved execution environment can
 run Lean safely within the owner's memory constraints.
 
+### N-R113 — Three contractions after every wrapped first-boundary crossing
+
+- Start with the exact 353-term arbitrary-redex closure of `C₀` inside 128
+  leaves. For each in-slice source `t`, each direct reduct `u`, and each
+  wrapper count `k` with `|S^k t| ≤ 128 < |S^k u|`, retain the exact boundary
+  pair `(u,k)`. Deduplication is by the concrete pair, so equal terms reached
+  from different redex addresses need only be checked once. This produced
+  9,339 pairs over 909 distinct unwrapped reduct terms.
+- From each distinct `u`, enumerate every contextual path of exactly three
+  further contractions by materializing the first two reduct layers and
+  applying the exact recursive one-step marked-G summary to the third. The
+  scan covered 13,027 first-layer occurrences, 208,408 second-layer
+  occurrences and 208,926 summary states. For each endpoint summary, compose
+  the repeated-`S` product transition and test every `k` retained for that
+  boundary term. No endpoint was all-marked-G-accepted.
+- The wrapper correspondence is exact: each outer `S` is under-applied, so a
+  reduct remains `S^k` applied to the base reduct. The summary recurrence
+  covers root, left-context and right-context contractions; this is an
+  unrestricted contextual-reachability exclusion, hence also covers strict
+  LO. Combined with N-R109 through N-R111, any accepting path from an in-bound
+  seed `C_k=S^k C₀` must make at least four contractions after its first term
+  above 128 leaves. This does not classify later descendants or larger
+  targets.
+- Exact bounded replay exited 0 under the unchanged 128 MiB virtual-memory
+  and five-CPU-second caps (about four seconds wall time). The run also
+  revalidated the 910-term / 13,029-edge one-step-summary comparison. This is
+  table corroboration plus structural wrapper and summary arguments, not Lean
+  verification.
+- Replay:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step --g-only-context-wrapper-two-step --g-only-context-wrapper-three-step --g-only-context-wrapper-boundary-three-after-crossing
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf
