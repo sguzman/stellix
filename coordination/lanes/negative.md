@@ -988,3 +988,21 @@ at 17/23 and inequality at 18/24 are unchanged.
   a `Pre*(G)` classification. No state cap was raised. Next seek a compact
   compositional descriptor that does not retain growing argument tuples, or
   derive a smaller exact LO predecessor subproblem; avoid broad triple scans.
+
+## 2026-12-12 — Lean witness draft retained; cap blocked compilation (N-R094)
+
+- Added `B10Arg1Collision.lean`, which states the source/target/seed-context
+  descriptor equalities, the contextual symbolic step, the erased strict-LO
+  step, and the accepting G projection, with explicit axiom audits. It is a
+  draft and has not compiled.
+- Ran the pinned checker under unchanged 128 MiB / five CPU-second limits.
+  `nix develop` failed in Lix before Lean start (GC heap expansion and marker
+  thread creation failed). The direct Lean inner checker under the same cap
+  and cache lock could not map `libleanshared.so`. No `.olean` or module log
+  was produced. During lock wait, a read-only process snapshot showed the
+  constructive lane's B06 Lean compiler at about 7.7 GiB RSS; this lane did
+  not touch it and stopped waiting. No process from this attempt remains.
+- The N-R093 mathematical evidence remains the bounded Python table/syntax
+  replay, not a Lean result. Do not increase the resource cap. Revisit
+  verification only when this exact check can run within the approved limits
+  and without shared-cache overlap.

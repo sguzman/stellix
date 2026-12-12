@@ -2821,6 +2821,20 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --descriptor-growth-audit --arg1-context-check
 ```
 
+### N-R094 — Lean replay draft is pending the memory-capped environment
+
+`B10Arg1Collision.lean` encodes the exact source, target, and seed-context
+terms and states descriptor equalities, a contextual symbolic step, an erased
+strict-LO step, and acceptance of the target mark, with explicit axiom audit
+commands. This is an uncompiled proof candidate. The pinned checker was tried
+under the unchanged 128 MiB / five CPU-second cap: Lix failed before Lean
+started while expanding its GC heap and creating a marker thread. Running the
+direct pinned checker under the shared cache lock and same cap failed to map
+`libleanshared.so`. No `.olean`, module log, or theorem audit resulted. The
+N-R093 result remains bounded Python table/syntax evidence and must not be
+described as Lean-verified. Do not lift the resource cap; retry only when
+verification can run within it without overlapping shared-cache use.
+
 ### N-R091 — Size residue alone fails; combined descriptor hits its cap
 
 The finite pure-Q × leaf-residue-mod-3 closure has 93 states. The corresponding

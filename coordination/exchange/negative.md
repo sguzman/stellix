@@ -2194,3 +2194,24 @@ path from a matching seed context or a `Pre*(G)` result.
   relation closure, or a `Pre*(G)` classification. The first two argument
   summaries exceed the existing 512 pure-state cap, so that refinement is
   unresolved and the cap was not increased.
+
+### N-R094 — Lean witness draft preserved; capped checker could not start
+
+- **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`
+  defines the N-R093 source, target, and matching seed context. It states
+  exact first-argument descriptor equalities, a contextual `SymbolicStep`,
+  an erased `LOStep`, and target-mark acceptance, with `#print axioms` audits.
+- **Attempt/evidence:** Under `ulimit -v 131072; ulimit -t 5`,
+  `bash scripts/check-lean.sh B10Arg1Collision` failed in Lix before Lean
+  started: GC heap expansion and marker-thread creation failed. The direct
+  pinned checker under the same limits and shared-cache lock then failed
+  loading `libleanshared.so` (`failed to map segment`). No `.olean` or module
+  log was produced. During the lock wait, the read-only process snapshot showed
+  the constructive lane compiling its own B06 module at about 7.7 GiB RSS; I
+  stopped waiting and did not touch that process. The direct attempt produced
+  no proof output and is not independent Lean evidence.
+- **Status/limit:** The file is a proof candidate only. The N-R093 result
+  remains based on the bounded table/syntax replay, not Lean. No memory or
+  CPU limit was raised, and no Nix/Lean process remains active from this
+  attempt. Revisit the kernel check only when it can run within the approved
+  cap and without overlapping the shared cache.
