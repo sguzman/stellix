@@ -1356,3 +1356,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   profile identities at depths 0–2; the all-depth claim uses the structural
   under-applied-context argument. Recorded N-R117; exact finite recurrence
   corroboration, not Lean verification or a `Pre*(G)` classification.
+- 2026-12-12 UTC — Tested the natural one-neighborhood refinement
+  `Q(t)=(P(t),{P(u):t→u})` of N-R115's profile. Two reachable terms of 36 and
+  28 leaves (paths `RR,RR` and `RR`) share Q, but have different sets of
+  successor Q profiles. Under `t↦S t`, Q updates by the deterministic map
+  `Ψ((p,A))=(Φ(p),{Φ(a):a∈A})`; the combined state orbit for the collision has
+  preperiod 1 and period 1 while preserving the successor-set inequality.
+  Thus this second-order collision also lifts to every left-S wrapper. Exact
+  syntax/Q recurrences checked at depths 0–2; collision found after 19 terms
+  and 81 edges; all-depth pumping is structural.
+  Recorded N-R118. This refutes transition closure for this particular
+  one-neighborhood refinement only, not all finite abstractions or `Pre*(G)`.

@@ -2667,3 +2667,27 @@ path from a matching seed context or a `Pre*(G)` result.
   transition-closed abstraction. Latest constructive tip fetched and reviewed
   this turn: `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; no B06 transfer is
   implied. N-Q012 remains open; no reply is presumed.
+
+### N-R118 — One-neighborhood profile also has an infinite transition collision
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md`, N-R118, and the
+  `--g-only-context-two-step-profile-transition-collision` plus
+  `--g-only-context-two-step-profile-wrapper-pump` modes in
+  `b10_single_mark_product_closure.py`.
+- **Exact result:** For `Q(t)=(P(t),{P(u):t→u})`, with P from N-R115, two
+  reachable terms (36 and 28 leaves; paths `RR,RR` and `RR`) have equal Q
+  profiles but unequal sets of successor Q profiles. The common Q value is
+  `(((16,8),(1,(14,8)),{(16,8)}),{((16,8),(1,(14,8)),{(16,8)})})`. Under an
+  under-applied left-S wrapper, Q updates by
+  `Ψ((p,A))=(Φ(p),{Φ(a):a∈A})`. The combined finite orbit of the common Q and
+  both successor sets has preperiod 1 / period 1 and retains the inequality;
+  therefore the collision persists for all `S^k` wrappers. The lifted terms
+  remain reachable from `S^k matching_context`.
+- **Evidence/limits:** Exact reduct families and Q recurrence checked for
+  wrapper depths 0–2; the all-depth extension is the under-applied-context
+  argument. The collision appeared after 19 terms and 81 expanded edges in
+  the 910-term domain. Exact finite recurrence replay exited 0 under the
+  unchanged 128 MiB / five-CPU-second caps. No Lean verification. This refutes
+  transition closure only for this explicit one-neighborhood refinement; it
+  does not classify `Pre*(G)` or rule out other abstractions. Constructive
+  tip remains `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; N-Q012 remains open.

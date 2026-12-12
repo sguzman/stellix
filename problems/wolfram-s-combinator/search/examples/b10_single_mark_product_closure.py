@@ -2490,6 +2490,198 @@ if "--verify-root-edge" in sys.argv:
                                         "collision_persists=True shallow_checks=3"
                                     )
 
+                                if (
+                                    "--g-only-context-two-step-profile-transition-collision"
+                                    in sys.argv
+                                ):
+                                    @lru_cache(maxsize=4096)
+                                    def cached_direct_reducts(term):
+                                        return tuple(g_all_direct_reducts(term))
+
+                                    @lru_cache(maxsize=4096)
+                                    def two_step_profile(term):
+                                        return (
+                                            g_four_boundary_one_step_summary(term),
+                                            frozenset(
+                                                g_four_boundary_one_step_summary(reduct)
+                                                for reduct, _address
+                                                in cached_direct_reducts(term)
+                                            ),
+                                        )
+
+                                    two_step_representatives = {}
+                                    two_step_collision = None
+                                    two_step_edges = 0
+                                    two_step_terms_checked = 0
+                                    for term in sorted(summary_domain, key=repr):
+                                        two_step_terms_checked += 1
+                                        successor_profiles = frozenset(
+                                            two_step_profile(reduct)
+                                            for reduct, _address
+                                            in cached_direct_reducts(term)
+                                        )
+                                        two_step_edges += len(cached_direct_reducts(term))
+                                        profile = two_step_profile(term)
+                                        previous = two_step_representatives.get(profile)
+                                        if (
+                                            previous is not None
+                                            and previous[1] != successor_profiles
+                                        ):
+                                            two_step_collision = (
+                                                previous[0],
+                                                term,
+                                                previous[1],
+                                                successor_profiles,
+                                            )
+                                            break
+                                        two_step_representatives.setdefault(
+                                            profile, (term, successor_profiles)
+                                        )
+                                    print(
+                                        "g_only_context_two_step_profile_transition_"
+                                        f"domain_terms={len(summary_domain)} "
+                                        f"terms_checked={two_step_terms_checked} "
+                                        f"profiles={len(two_step_representatives)} "
+                                        f"expanded_edges={two_step_edges} "
+                                        f"found={two_step_collision is not None}"
+                                    )
+                                    if two_step_collision is not None:
+                                        (
+                                            left_term,
+                                            right_term,
+                                            left_next,
+                                            right_next,
+                                        ) = two_step_collision
+                                        print(
+                                            "g_only_context_two_step_profile_transition_"
+                                            f"left_leaves={g_term_leaf_count(left_term)} "
+                                            f"left_path={summary_domain_paths[left_term]}"
+                                        )
+                                        print(
+                                            "g_only_context_two_step_profile_transition_"
+                                            f"right_leaves={g_term_leaf_count(right_term)} "
+                                            f"right_path={summary_domain_paths[right_term]}"
+                                        )
+                                        print(
+                                            "g_only_context_two_step_profile_transition_"
+                                            f"common_profile={two_step_profile(left_term)}"
+                                        )
+                                        print(
+                                            "g_only_context_two_step_profile_transition_"
+                                            f"successor_sets_equal={left_next == right_next}"
+                                        )
+                                        if (
+                                            "--g-only-context-two-step-profile-wrapper-pump"
+                                            in sys.argv
+                                        ):
+                                            s_state = g_descriptor("S")[0]
+
+                                            def lift_p1(profile):
+                                                state, _head, outcomes = profile
+                                                return (
+                                                    g_app(s_state, state),
+                                                    (1, state),
+                                                    frozenset(
+                                                        g_app(s_state, outcome)
+                                                        for outcome in outcomes
+                                                    ),
+                                                )
+
+                                            def lift_p2(profile):
+                                                one_step, successor_set = profile
+                                                return (
+                                                    lift_p1(one_step),
+                                                    frozenset(
+                                                        lift_p1(successor)
+                                                        for successor in successor_set
+                                                    ),
+                                                )
+
+                                            def lift_p2_orbit(profile, count):
+                                                for _ in range(count):
+                                                    profile = lift_p2(profile)
+                                                return profile
+
+                                            def wrap_term(term, count):
+                                                for _ in range(count):
+                                                    term = ("S", term)
+                                                return term
+
+                                            if left_next == right_next:
+                                                raise SystemExit(
+                                                    "two-step transition collision disappeared"
+                                                )
+                                            for depth in range(3):
+                                                for base in (left_term, right_term):
+                                                    lifted = wrap_term(base, depth)
+                                                    if (
+                                                        two_step_profile(lifted)
+                                                        != lift_p2_orbit(
+                                                            two_step_profile(base),
+                                                            depth,
+                                                        )
+                                                    ):
+                                                        raise SystemExit(
+                                                            "two-step wrapper profile "
+                                                            "recurrence failed"
+                                                        )
+                                                    lifted_reducts = {
+                                                        reduct for reduct, _address
+                                                        in cached_direct_reducts(lifted)
+                                                    }
+                                                    expected_reducts = {
+                                                        wrap_term(reduct, depth)
+                                                        for reduct, _address
+                                                        in cached_direct_reducts(base)
+                                                    }
+                                                    if lifted_reducts != expected_reducts:
+                                                        raise SystemExit(
+                                                            "two-step wrapper reduct "
+                                                            "family changed"
+                                                        )
+
+                                            common_q = two_step_profile(left_term)
+                                            orbit_state = (
+                                                common_q,
+                                                frozenset(left_next),
+                                                frozenset(right_next),
+                                            )
+                                            orbit_seen = {}
+                                            orbit_length = 0
+                                            while orbit_state not in orbit_seen:
+                                                if orbit_state[1] == orbit_state[2]:
+                                                    raise SystemExit(
+                                                        "two-step wrapper pump lost "
+                                                        "the transition collision"
+                                                    )
+                                                orbit_seen[orbit_state] = orbit_length
+                                                orbit_length += 1
+                                                orbit_state = (
+                                                    lift_p2(orbit_state[0]),
+                                                    frozenset(
+                                                        lift_p2(profile)
+                                                        for profile in orbit_state[1]
+                                                    ),
+                                                    frozenset(
+                                                        lift_p2(profile)
+                                                        for profile in orbit_state[2]
+                                                    ),
+                                                )
+                                            preperiod = orbit_seen[orbit_state]
+                                            period = orbit_length - preperiod
+                                            if orbit_state[1] == orbit_state[2]:
+                                                raise SystemExit(
+                                                    "repeated two-step wrapper state "
+                                                    "does not separate"
+                                                )
+                                            print(
+                                                "g_only_context_two_step_profile_"
+                                                f"wrapper_pump_preperiod={preperiod} "
+                                                f"period={period} "
+                                                f"profile_states={orbit_length} "
+                                                "collision_persists=True shallow_checks=3"
+                                            )
+
                         g_s_summary = g_descriptor("S")[0]
                         max_wrapper = max(
                             leaf_cap - g_term_leaf_count(term)

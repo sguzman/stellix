@@ -3229,6 +3229,48 @@ ulimit -v 131072; ulimit -t 5
 python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump
 ```
 
+### N-R118 — One-step-neighborhood refinement also fails transition closure
+
+Define `Q(t) = (P(t), {P(u) | t → u})`, where `P` is N-R115's exact
+one-step profile. In the same finite domain of 910 reachable terms, terms of
+36 and 28 leaves, reached from `matching_context` by paths `RR,RR` and `RR`,
+have the same `Q` profile
+
+```text
+(((16,8),(1,(14,8)),{(16,8)}),
+ {((16,8),(1,(14,8)),{(16,8)})}).
+```
+
+Their sets of successor `Q` profiles differ. Thus adding the complete
+one-step profile neighborhood does not make this descriptor transition
+closed. For an under-applied wrapper, the exact recurrence is
+
+```text
+Q(S t) = Ψ(Q(t)),
+Ψ((p, A)) = (Φ(p), {Φ(a) | a ∈ A}),
+```
+
+where `Φ` is the N-R117 update on `P`. The combined orbit of the common `Q`
+profile and the two successor-`Q` sets has preperiod 1 and period 1, with the
+sets unequal on the cycle. Therefore this second-order profile collision also
+persists for every `S^k` wrapper, producing an infinite reachable family from
+`S^k matching_context`. The all-depth lifting again follows because the
+wrappers have one argument and all redexes remain inside their bodies.
+
+The script checked exact reduct sets and the `Q(S t)=Ψ(Q(t))` recurrence for
+both terms at wrapper depths 0–2; the finite abstract orbit was computed
+exactly. The collision was found after checking 19 terms and expanding 81
+edges in the 910-term domain. Replay exited 0 under the existing 128 MiB /
+five-CPU-second caps.
+This refutes transition closure for this explicit one-neighborhood
+refinement, not for every finite abstraction and not for `Pre*(G)` as a whole.
+No Lean verification is claimed.
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump
+```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf
