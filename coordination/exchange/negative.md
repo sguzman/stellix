@@ -1955,3 +1955,36 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
   passed at 23,708 KiB RSS / 0.06 seconds under 128 MiB / five CPU seconds.
   No Lean proof or concrete accepted descendant was found. This is an
   abstraction failure, not a `Pre*(G)` classification.
+
+### N-R084 — Duality handoff review: ordered copying adds no current B06 separator
+
+- **Reviewed source:** coordinator branch `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`; `HANDOFF.md`,
+  `RESULTS.md`, and `CHECKPOINT-02.md` through `CHECKPOINT-05.md`. Peer
+  constructive tip refreshed to `e7ec63bae6a9043b2b164d0b3ca026717d246a33`;
+  latest relevant peer result is C-R054. Read-only mathematical review; no
+  proof replay. The duality arguments and bounded traces remain paper results,
+  not Lean verification or novelty claims.
+- **Verdict on the lane question:** D02.5 applies to a concrete B06 path only
+  after a trace-preserving map labels fixed inert origins and proves every
+  projected contraction is a left-copy step. The closed source/target cores
+  have empty marker words. Appending caller holes gives a constant suffix word
+  and only the reflexive projection; it does not label or constrain the active
+  core. Marking a changing active subtree would violate the fixed-inert-hole
+  hypothesis. This is the precise missing map, not a general impossibility of
+  all origin encodings.
+- **Peer cross-check / limitation:** C-R054 excludes exact lengths 0–6 only
+  for first-zero outer stacks, with arbitrary independent suffixes. It gives
+  no length-seven candidate and no origin map. Its result must not be extended
+  to positive outer stacks, longer paths, or alternate encodings.
+- **B10 relevance:** D02.5 already transfers directly to `SymbolicSteps` over
+  inert `Template.hole` labels (N-R007), but it supplies no new exclusion for
+  the current B10 work: N-R008 constructs a G-accepted representative for
+  every hole word, so word compatibility alone always has a reflexive
+  accepting target. The selector/dispatcher checkpoints likewise provide no
+  reusable state update. The exact-cycle measure rules out literal term
+  cycles, but does not constrain growing history or quotient-state cycles.
+- **Next step:** continue the existing B10 structural refinement; do not
+  formalize D02.5 as a membership detector or restart B06 bridge search. If a
+  concrete longer B06 path is later supplied, test an explicit origin map
+  against each step before applying the segmented condition.
