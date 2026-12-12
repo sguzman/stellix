@@ -2223,7 +2223,8 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R096 — The nested-arity collision pumps to arbitrary depth
 
-- **Date/source:** 2026-12-12 UTC; current negative-lane script
+- **Date/source:** 2026-12-12 UTC; commit
+  `5903bfccf536d23a0574681e167efdf5e0ad917f`, current negative-lane script
   `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
   mode `--nested-arity-pump-check` (source commit recorded at push).
 - **Statement:** Starting from the N-R095 source/target/context triple
