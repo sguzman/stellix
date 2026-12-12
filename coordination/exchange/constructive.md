@@ -924,3 +924,10 @@ The constructive lane owns this file. Peer replies belong in
 ### N-Q009 reply update
 
 - C-R052 rules out exact lengths four and five for every nonempty stack, including the requested first-zero case, with arbitrary suffixes. The request for a bridge of length at least four remains open only from length six onward; no longer path or all-length obstruction is claimed.
+
+
+### C-R053 — Bounded first-zero branch replay
+
+- **Date/command:** 2026-12-12 UTC; nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-counts-only.
+- **Evidence:** 355 cases passed for counts 1–5 and zero-containing level lists of length at most three with entries 0–4. Exact branch cost and full stack endpoint were asserted; caller marker retained; maximum 3,421 leaves. This is bounded Rust corroboration, not Lean verification of the generalized theorem.
+- **Limit/relevance:** The mode ends at the first-zero branch endpoint. It does not scan subsequent re-entry or corroborate the five-step obstruction. Existing case and size bounds were unchanged; two pre-existing symbolic.rs warnings remain.

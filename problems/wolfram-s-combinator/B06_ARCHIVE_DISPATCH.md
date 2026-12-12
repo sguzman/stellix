@@ -3336,3 +3336,10 @@ The theorem archiveActive_towerStack_no_counter_reentry_five extends the arbitra
 The proof uses the fifth forced residual. For a zero outer head, the endpoint has first spine arguments [S, tailStack]. For positive heads with nonempty tails, it exposes either the remaining archived stack or a term beginning with that stack. For a positive head with empty tail, frame label zero mismatches immediately. At frame label 2, the first two coordinates can align, but the next equality would identify tower 3 payload, whose spine length is three, with archivePayload, whose spine length is four. Other frame labels already differ at the second coordinate.
 
 Fresh pinned bash scripts/check-lean.sh B06ArchiveDispatch passed. The dedicated first-zero theorem and general no-five theorem audit to [propext, Quot.sound], with no forbidden axioms or compile errors. This extends the exact-length exclusion from 0–4 to 0–5 only. Paths of six or more contractions, other active indexes, and other state grammars remain open.
+
+
+## First-zero bounded Rust corroboration — 2026-12-12
+
+The existing pinned offline mode
+nix develop --offline .#search -c cargo run --offline --release --locked --manifest-path problems/wolfram-s-combinator/search/Cargo.toml --example b06_archive_dispatch -- --archive-counter-stack-first-zero-counts-only
+passed 355 cases across positive counts 1–5 and bounded zero-containing stacks (levels 0–4, length at most three). It asserted exact branch costs, complete stack preservation, and retained caller markers; maximum size was 3,421 leaves. This ends at the first-zero branch boundary and is only computational corroboration. It does not scan later re-entry or prove the arbitrary-suffix five-step theorem. No bounds changed.

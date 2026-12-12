@@ -2535,3 +2535,9 @@
 
 - Refreshed and reviewed negative lane at ce73ea3fe27a79742a9bd11306a883a0f5296a67. N-R079 is conditional on a fixed inert-origin map at every concrete B06 intermediate; current closed S cores provide no such origin map, and passive suffix markers yield only the reflexive projection. C-R052 now removes the need for a marker argument through length five, but no path of length six or more is certified, so N-Q010 remains open.
 - The negative lane F3/G/profile results in N-R074–N-R080 do not transfer: no map or closure statement puts this B06 stack/counter trace into their F3 or local-profile domains. Source-level review only; no peer branch was changed or replayed.
+
+
+## First-zero bounded Rust corroboration — 2026-12-12
+
+- Replayed the existing pinned offline mode --archive-counter-stack-first-zero-counts-only. It passed 355 cases: counts 1–5 over bounded zero-containing stacks with entries 0–4 and length at most three; expected exact branch costs, preserved complete stack, and retained caller marker. Maximum observed size: 3,421 leaves.
+- This corroborates the established first-zero branch boundary and exact history handling. The replay stops at the branch endpoint and does not test later re-entry or prove the arbitrary-suffix exact-five obstruction. Existing bounds were unchanged. Rust emitted the two known warnings in symbolic.rs (unused n and dead frontier_side).
