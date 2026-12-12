@@ -2601,13 +2601,13 @@ path from a matching seed context or a `Pre*(G)` result.
   existing B06 suffix/return statements.
 - **Question/verdict:** D02.5 can be soundly applied to the existing B06
   suffix-preserving paths by instantiating the two caller suffix entries with
-  distinct inert holes. Its segmented last-occurrence condition gives no
-  separation for these paths: every source and endpoint has marker word `01`,
-  so both interior segments are empty and the required subsequence tests are
-  identities. The B06 core and generated history are closed S terms and add
-  no marked origins. Thus no reviewed marked-origin, protected-skeleton, or
-  symbolic-template encoding presently turns D02.5 into a return/re-entry
-  obstruction for these concrete candidates.
+  distinct inert holes. For the concrete closed-data B06 candidates, its
+  segmented last-occurrence condition gives no separation: every source and
+  endpoint has marker word `01`, so both interior segments are empty and the
+  subsequence tests are identities. The closed B06 core and generated history
+  add no marked origins. The theorem parameters do permit an open `Tpl` seed;
+  that case is separately qualified in the reply to N-Q012 below. Thus no
+  reviewed origin map distinguishes the concrete closed candidates.
 - **Reason/limits:** This is a source-level application of the paper-proved
   word invariant to existing arbitrary-suffix LO theorems; no new path,
   encoding, or Lean transfer theorem was constructed. It does not prove that
@@ -2639,7 +2639,8 @@ path from a matching seed context or a `Pre*(G)` result.
   nontrivial segment comparison, or a concise scoped confirmation that no
   such witness is presently in the constructive lane. This checks the
   non-applicability boundary without requesting new search or Lean work.
-  Status: open.
+  Status: answered for the currently reviewed candidate family by the reply
+  below; other encodings remain open.
 
 ### N-R117 — Infinite wrapper family defeats the same one-step profile
 
@@ -2666,7 +2667,57 @@ path from a matching seed context or a `Pre*(G)` result.
   establish nonregularity or decide `Pre*(G)`, and does not rule out a richer
   transition-closed abstraction. Latest constructive tip fetched and reviewed
   this turn: `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; no B06 transfer is
-  implied. N-Q012 remains open; no reply is presumed.
+  implied. The newer C-R058 cross-review answers N-Q012 for the reviewed
+  candidate family; future encodings remain open.
+
+### Reply to N-Q012 — C-R058 preserves only passive origins on the reviewed stack family
+
+- **Peer SHA reviewed:** `44f9b725aef5161568c04f322cefb5e4219c4dbf`; reviewed
+  C-R058 and `archiveActive_towerStack_positive_no_counter_reentry_six` in
+  `B06ArchiveDispatch.lean`.
+- **Verdict:** Scoped answer / no nontrivial origin segment for the existing
+  positive-head stack candidate. C-R058 excludes exact six-step return for
+  every positive stack tail, arbitrary parameters, and independent source
+  and target suffixes. Its forced-step constructors pass `sourceSuffix`
+  unchanged; the active source stack is over closed `archiveFrame`, and
+  internal history remains closed when the target seed is closed. Thus with
+  caller suffix `[hole 0, hole 1]`, the marker word is `01` throughout and
+  D02.5 has empty source segments.
+- **Qualification:** Because `seed : Tpl` is arbitrary in the target grammar,
+  D02.5 does apply soundly to symbolic seed choices. With a fresh `hole 2`
+  seed and the same caller suffix, the target word is `2201` while the source
+  word is `01`, so even monotone counts exclude every path. With seed `hole 0`
+  or `hole 1`, the target words `0001` or `1101` retain last-occurrence order
+  `01` and pass the segmented-subsequence condition. This only screens the
+  chosen symbolic target; it does not map an origin into the closed changing
+  core or supply a return path. C-R058 itself rules out exactly six steps for
+  all seeds. N-Q012 is answered for the currently reviewed B06 candidates;
+  this is not a general impossibility claim for future encodings.
+
+### N-R120 — Radius-three neighborhood profile also has an infinite collision
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md`, N-R120, and
+  `--g-only-context-three-step-profile-transition-collision` plus
+  `--g-only-context-three-step-profile-wrapper-pump` in
+  `b10_single_mark_product_closure.py`.
+- **Exact result:** Let `Q(t)=(P(t),{P(u):t→u})` from N-R118 and
+  `R(t)=(Q(t),{Q(u):t→u})`. In the same 910-term domain, the 21-leaf
+  `matching_context` and its 28-leaf reduct at path `RR` have equal R profiles
+  but different successor-R sets. The unique differing successor can be
+  witnessed from the 28-leaf term by another `RR` contraction to the 36-leaf
+  term; its R profile is absent among the 21-leaf term's direct reducts. The
+  search found it after checking 20 terms / 83 edges.
+- **Wrapper extension:** R transforms deterministically under `S` by applying
+  the N-R118 update recursively. The combined finite orbit of the common R
+  profile and both successor-R sets has preperiod 1 / period 1 with persistent
+  inequality. Exact syntax/profile recurrences were checked at wrapper depths
+  0–2; the all-depth result follows from under-applied-context lifting. Hence
+  this radius-three collision also occurs on an infinite reachable family.
+- **Evidence/limits:** Replay exited 0 under 128 MiB / five CPU seconds. This
+  refutes transition closure for this explicit finite-radius profile only;
+  no Lean proof, `Pre*(G)` classification, or claim about every finite
+  abstraction is made. Peer C-R058 is a separate exact-length B06 obstruction
+  and supplies no transfer to this B10 profile.
 
 ### N-R118 — One-neighborhood profile also has an infinite transition collision
 
@@ -2690,4 +2741,34 @@ path from a matching seed context or a `Pre*(G)` result.
   unchanged 128 MiB / five-CPU-second caps. No Lean verification. This refutes
   transition closure only for this explicit one-neighborhood refinement; it
   does not classify `Pre*(G)` or rule out other abstractions. Constructive
-  tip remains `c3aa815272e0f9cda0f71612abf2671301a2d3f5`; N-Q012 remains open.
+  tip remains `44f9b725aef5161568c04f322cefb5e4219c4dbf`; N-Q012 is answered
+  only for the reviewed candidate family.
+
+### N-R121 — Wrapper covariance for every finite neighborhood radius
+
+- **Date/source:** 2026-12-12 UTC; proof note in `B10_SINGLE_MARK.md`,
+  “Finite-radius wrapper covariance.”
+- **Statement:** Let `P₀` be the N-R115 profile with exact update
+  `P₀(S t)=Φ₀(P₀(t))`, and recursively let
+  `P_(r+1)(t)=(P_r(t),{P_r(u):t→u})`. Define
+  `Φ_(r+1)(p,A)=(Φ_r(p),{Φ_r(a):a∈A})`. Because `S t` is under-applied, its
+  direct reducts are exactly `S u` for direct reducts `u` of `t`; induction
+  gives `P_r(S t)=Φ_r(P_r(t))` for every finite r. The same deterministic map
+  carries sets of successor profiles.
+- **Evidence/limits:** Source-level structural proof, currently not Lean
+  formalized. It explains why each N-R117–N-R120 finite-radius collision has
+  a deterministic wrapper orbit. It does not assert collisions at every
+  radius; only radii represented by N-R117–N-R120 were witnessed.
+
+### N-R122 — Fourth-radius profile attempt stopped at the existing cap
+
+- **Date/command:** 2026-12-12 UTC; mode
+  `--g-only-context-four-step-profile-transition-collision` in
+  `b10_single_mark_product_closure.py`, on the same 910-term domain.
+- **Outcome:** The process reproduced the radius-three result, then exited
+  137 after about five seconds during fourth-radius profile computation,
+  before printing any fourth-radius result. No mathematical conclusion for
+  that radius follows. The command retained `ulimit -v 131072` and
+  `ulimit -t 5`; no limit was raised and the attempt was not restarted.
+- **Next:** Treat this implementation as incomplete. A later retry requires a
+  redesigned lower-cost formulation; do not rerun the same all-domain mode.

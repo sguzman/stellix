@@ -2682,6 +2682,383 @@ if "--verify-root-edge" in sys.argv:
                                                 "collision_persists=True shallow_checks=3"
                                             )
 
+                                    if (
+                                        "--g-only-context-three-step-profile-transition-collision"
+                                        in sys.argv
+                                    ):
+                                        @lru_cache(maxsize=512)
+                                        def three_step_profile(term):
+                                            return (
+                                                two_step_profile(term),
+                                                frozenset(
+                                                    two_step_profile(reduct)
+                                                    for reduct, _address
+                                                    in cached_direct_reducts(term)
+                                                ),
+                                            )
+
+                                        three_step_representatives = {}
+                                        three_step_collision = None
+                                        three_step_terms_checked = 0
+                                        three_step_edges = 0
+                                        for term in sorted(summary_domain, key=repr):
+                                            three_step_terms_checked += 1
+                                            profile = three_step_profile(term)
+                                            next_profiles = frozenset(
+                                                three_step_profile(reduct)
+                                                for reduct, _address
+                                                in cached_direct_reducts(term)
+                                            )
+                                            three_step_edges += len(
+                                                cached_direct_reducts(term)
+                                            )
+                                            previous = three_step_representatives.get(
+                                                profile
+                                            )
+                                            if (
+                                                previous is not None
+                                                and previous[1] != next_profiles
+                                            ):
+                                                three_step_collision = (
+                                                    previous[0],
+                                                    term,
+                                                    previous[1],
+                                                    next_profiles,
+                                                )
+                                                break
+                                            three_step_representatives.setdefault(
+                                                profile, (term, next_profiles)
+                                            )
+                                        print(
+                                            "g_only_context_three_step_profile_"
+                                            f"domain_terms={len(summary_domain)} "
+                                            f"terms_checked={three_step_terms_checked} "
+                                            f"profiles={len(three_step_representatives)} "
+                                            f"expanded_edges={three_step_edges} "
+                                            f"found={three_step_collision is not None}"
+                                        )
+                                        if three_step_collision is not None:
+                                            (
+                                                left_term,
+                                                right_term,
+                                                left_next,
+                                                right_next,
+                                            ) = three_step_collision
+                                            if left_next - right_next:
+                                                unique_source = left_term
+                                                unique_target = right_term
+                                                unique_profiles = left_next - right_next
+                                            else:
+                                                unique_source = right_term
+                                                unique_target = left_term
+                                                unique_profiles = right_next - left_next
+                                            unique_profile = next(iter(unique_profiles))
+                                            unique_reduct, unique_address = next(
+                                                (reduct, address)
+                                                for reduct, address
+                                                in cached_direct_reducts(unique_source)
+                                                if three_step_profile(reduct)
+                                                == unique_profile
+                                            )
+                                            if any(
+                                                three_step_profile(reduct)
+                                                == unique_profile
+                                                for reduct, _address
+                                                in cached_direct_reducts(unique_target)
+                                            ):
+                                                raise SystemExit(
+                                                    "three-step profile witness "
+                                                    "appears on both terms"
+                                                )
+                                            print(
+                                                "g_only_context_three_step_profile_"
+                                                f"left_leaves={g_term_leaf_count(left_term)} "
+                                                f"left_path={summary_domain_paths[left_term]}"
+                                            )
+                                            print(
+                                                "g_only_context_three_step_profile_"
+                                                f"right_leaves={g_term_leaf_count(right_term)} "
+                                                f"right_path={summary_domain_paths[right_term]}"
+                                            )
+                                            print(
+                                                "g_only_context_three_step_profile_"
+                                                f"profile_equal=True "
+                                                f"successor_sets_equal="
+                                                f"{left_next == right_next}"
+                                            )
+                                            print(
+                                                "g_only_context_three_step_profile_"
+                                                f"unique_source_leaves="
+                                                f"{g_term_leaf_count(unique_source)} "
+                                                f"unique_source_path="
+                                                f"{summary_domain_paths[unique_source]} "
+                                                f"redex_address={unique_address} "
+                                                f"reduct_leaves="
+                                                f"{g_term_leaf_count(unique_reduct)} "
+                                                "other_term_has_profile=False"
+                                            )
+                                            if (
+                                                "--g-only-context-three-step-profile-wrapper-pump"
+                                                in sys.argv
+                                            ):
+                                                s_state = g_descriptor("S")[0]
+
+                                                def lift_p1(profile):
+                                                    state, _head, outcomes = profile
+                                                    return (
+                                                        g_app(s_state, state),
+                                                        (1, state),
+                                                        frozenset(
+                                                            g_app(s_state, outcome)
+                                                            for outcome in outcomes
+                                                        ),
+                                                    )
+
+                                                def lift_p2(profile):
+                                                    one_step, successor_set = profile
+                                                    return (
+                                                        lift_p1(one_step),
+                                                        frozenset(
+                                                            lift_p1(successor)
+                                                            for successor in successor_set
+                                                        ),
+                                                    )
+
+                                                def lift_p3(profile):
+                                                    two_step, successor_set = profile
+                                                    return (
+                                                        lift_p2(two_step),
+                                                        frozenset(
+                                                            lift_p2(successor)
+                                                            for successor in successor_set
+                                                        ),
+                                                    )
+
+                                                def wrap_term(term, count):
+                                                    for _ in range(count):
+                                                        term = ("S", term)
+                                                    return term
+
+                                                def lift_p3_orbit(profile, count):
+                                                    for _ in range(count):
+                                                        profile = lift_p3(profile)
+                                                    return profile
+
+                                                for depth in range(3):
+                                                    for base in (left_term, right_term):
+                                                        if three_step_profile(
+                                                            wrap_term(base, depth)
+                                                        ) != lift_p3_orbit(
+                                                            three_step_profile(base),
+                                                            depth,
+                                                        ):
+                                                            raise SystemExit(
+                                                                "three-step wrapper "
+                                                                "profile recurrence failed"
+                                                            )
+                                                orbit_state = (
+                                                    three_step_profile(left_term),
+                                                    frozenset(left_next),
+                                                    frozenset(right_next),
+                                                )
+                                                orbit_seen = {}
+                                                orbit_length = 0
+                                                while orbit_state not in orbit_seen:
+                                                    if orbit_state[1] == orbit_state[2]:
+                                                        raise SystemExit(
+                                                            "three-step wrapper pump "
+                                                            "lost the collision"
+                                                        )
+                                                    orbit_seen[orbit_state] = orbit_length
+                                                    orbit_length += 1
+                                                    orbit_state = (
+                                                        lift_p3(orbit_state[0]),
+                                                        frozenset(
+                                                            lift_p3(profile)
+                                                            for profile in orbit_state[1]
+                                                        ),
+                                                        frozenset(
+                                                            lift_p3(profile)
+                                                            for profile in orbit_state[2]
+                                                        ),
+                                                    )
+                                                preperiod = orbit_seen[orbit_state]
+                                                period = orbit_length - preperiod
+                                                if orbit_state[1] == orbit_state[2]:
+                                                    raise SystemExit(
+                                                        "three-step repeated state "
+                                                        "does not separate"
+                                                    )
+                                                print(
+                                                    "g_only_context_three_step_profile_"
+                                                    f"wrapper_pump_preperiod={preperiod} "
+                                                    f"period={period} "
+                                                    f"profile_states={orbit_length} "
+                                                    "collision_persists=True"
+                                                )
+
+                                        if (
+                                            "--g-only-context-four-step-profile-transition-collision"
+                                            in sys.argv
+                                        ):
+                                            @lru_cache(maxsize=256)
+                                            def four_step_profile(term):
+                                                return (
+                                                    three_step_profile(term),
+                                                    frozenset(
+                                                        three_step_profile(reduct)
+                                                        for reduct, _address
+                                                        in cached_direct_reducts(term)
+                                                    ),
+                                                )
+
+                                            four_representatives = {}
+                                            four_collision = None
+                                            four_terms_checked = 0
+                                            four_edges = 0
+                                            for term in sorted(summary_domain, key=repr):
+                                                four_terms_checked += 1
+                                                profile = four_step_profile(term)
+                                                next_profiles = frozenset(
+                                                    four_step_profile(reduct)
+                                                    for reduct, _address
+                                                    in cached_direct_reducts(term)
+                                                )
+                                                four_edges += len(
+                                                    cached_direct_reducts(term)
+                                                )
+                                                previous = four_representatives.get(profile)
+                                                if (
+                                                    previous is not None
+                                                    and previous[1] != next_profiles
+                                                ):
+                                                    four_collision = (
+                                                        previous[0],
+                                                        term,
+                                                        previous[1],
+                                                        next_profiles,
+                                                    )
+                                                    break
+                                                four_representatives.setdefault(
+                                                    profile, (term, next_profiles)
+                                                )
+                                            print(
+                                                "g_only_context_four_step_profile_"
+                                                f"domain_terms={len(summary_domain)} "
+                                                f"terms_checked={four_terms_checked} "
+                                                f"profiles={len(four_representatives)} "
+                                                f"expanded_edges={four_edges} "
+                                                f"found={four_collision is not None}"
+                                            )
+                                            if four_collision is not None:
+                                                (
+                                                    left_term,
+                                                    right_term,
+                                                    left_next,
+                                                    right_next,
+                                                ) = four_collision
+                                                print(
+                                                    "g_only_context_four_step_profile_"
+                                                    f"left_leaves={g_term_leaf_count(left_term)} "
+                                                    f"left_path={summary_domain_paths[left_term]}"
+                                                )
+                                                print(
+                                                    "g_only_context_four_step_profile_"
+                                                    f"right_leaves={g_term_leaf_count(right_term)} "
+                                                    f"right_path={summary_domain_paths[right_term]}"
+                                                )
+                                                print(
+                                                    "g_only_context_four_step_profile_"
+                                                    f"profile_equal=True "
+                                                    f"successor_sets_equal="
+                                                    f"{left_next == right_next}"
+                                                )
+                                                if (
+                                                    "--g-only-context-four-step-profile-wrapper-pump"
+                                                    in sys.argv
+                                                ):
+                                                    def lift_p4(profile):
+                                                        three_profile, successors = profile
+                                                        return (
+                                                            lift_p3(three_profile),
+                                                            frozenset(
+                                                                lift_p3(successor)
+                                                                for successor in successors
+                                                            ),
+                                                        )
+
+                                                    def lift_p4_orbit(profile, count):
+                                                        for _ in range(count):
+                                                            profile = lift_p4(profile)
+                                                        return profile
+
+                                                    def wrap_term(term, count):
+                                                        for _ in range(count):
+                                                            term = ("S", term)
+                                                        return term
+
+                                                    for depth in range(3):
+                                                        for base in (left_term, right_term):
+                                                            if four_step_profile(
+                                                                wrap_term(base, depth)
+                                                            ) != lift_p4_orbit(
+                                                                four_step_profile(base),
+                                                                depth,
+                                                            ):
+                                                                raise SystemExit(
+                                                                    "four-step wrapper "
+                                                                    "profile recurrence failed"
+                                                                )
+                                                    if left_next - right_next:
+                                                        left_unique = left_next - right_next
+                                                    else:
+                                                        left_unique = right_next - left_next
+                                                    if not left_unique:
+                                                        raise SystemExit(
+                                                            "four-step collision has no "
+                                                            "distinguishing successor"
+                                                        )
+                                                    orbit_state = (
+                                                        four_step_profile(left_term),
+                                                        frozenset(left_next),
+                                                        frozenset(right_next),
+                                                    )
+                                                    orbit_seen = {}
+                                                    orbit_length = 0
+                                                    while orbit_state not in orbit_seen:
+                                                        if orbit_state[1] == orbit_state[2]:
+                                                            raise SystemExit(
+                                                                "four-step wrapper pump "
+                                                                "lost the collision"
+                                                            )
+                                                        orbit_seen[orbit_state] = orbit_length
+                                                        orbit_length += 1
+                                                        orbit_state = (
+                                                            lift_p4(orbit_state[0]),
+                                                            frozenset(
+                                                                lift_p4(profile)
+                                                                for profile in orbit_state[1]
+                                                            ),
+                                                            frozenset(
+                                                                lift_p4(profile)
+                                                                for profile in orbit_state[2]
+                                                            ),
+                                                        )
+                                                    preperiod = orbit_seen[orbit_state]
+                                                    period = orbit_length - preperiod
+                                                    if orbit_state[1] == orbit_state[2]:
+                                                        raise SystemExit(
+                                                            "four-step repeated state "
+                                                            "does not separate"
+                                                        )
+                                                    print(
+                                                        "g_only_context_four_step_profile_"
+                                                        f"wrapper_pump_preperiod={preperiod} "
+                                                        f"period={period} "
+                                                        f"profile_states={orbit_length} "
+                                                        "collision_persists=True"
+                                                    )
+
                         g_s_summary = g_descriptor("S")[0]
                         max_wrapper = max(
                             leaf_cap - g_term_leaf_count(term)

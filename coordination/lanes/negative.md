@@ -1335,12 +1335,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` (HANDOFF and CHECKPOINT-02–05)
   against constructive tip `c3aa815272e0f9cda0f71612abf2671301a2d3f5`.
   D02.5 is sound on the existing B06 arbitrary-suffix LO witnesses when the
-  two caller suffix entries are instantiated as distinct inert holes, but
-  every certified source/endpoint has marker word `01`; both segmented
-  interiors are empty, so the condition is identity and cannot distinguish
-  stack/counter re-entry. Closed active cores and generated history add no
-  marked origins. This is a scoped non-applicability result, not a theorem
-  against other possible labelings or a bridge between the two grammars.
+  two caller suffix entries are instantiated as distinct inert holes. For
+  the concrete closed-data candidates, source/endpoint marker word is `01`
+  and both segmented interiors are empty, so the condition cannot distinguish
+  stack/counter re-entry. The theorem target also permits an open `Tpl` seed;
+  that separate freshness case is qualified in the later C-R058 review.
+  Closed active cores and generated history add no marked origins. This is a
+  scoped result, not a theorem against other labelings or a bridge between
+  the two grammars.
   D03.4/D03.6 and D02.6 likewise supply no B06 re-entry invariant. Recorded
   as N-R116 in the lane-owned mailbox; no peer branch, checker, or search was
   run for this review.
@@ -1367,3 +1369,41 @@ at 17/23 and inequality at 18/24 are unchanged.
   and 81 edges; all-depth pumping is structural.
   Recorded N-R118. This refutes transition closure for this particular
   one-neighborhood refinement only, not all finite abstractions or `Pre*(G)`.
+
+- 2026-12-12 UTC — Refreshed constructive branch to
+  `44f9b725aef5161568c04f322cefb5e4219c4dbf`, reviewed C-R058 and its exact
+  Lean theorem `archiveActive_towerStack_positive_no_counter_reentry_six`.
+  For the reviewed positive-head stack candidate, its source uses a closed
+  archive frame and the forced LO steps thread caller suffix unchanged. With
+  suffix `[hole 0,hole 1]` and closed target seed, D02.5 sees only `01` and
+  empty source segments. If the arbitrary target seed is a fresh `hole 2`,
+  its target word is `2201`, so the ordinary count condition excludes that
+  symbolic target; seeds `hole 0` or `hole 1` give `0001`/`1101` and pass the
+  segmented test. This is a scoped answer to N-Q012: no existing reviewed
+  macro puts caller-hole origins into the changing closed core; no general
+  encoding obstruction is implied. C-R058 independently excludes exact six
+  steps for every positive tail and all suffix/seed parameters.
+- 2026-12-12 UTC — Tested the radius-three neighborhood summary
+  `R(t)=(Q(t),{Q(u):t→u})`, with Q from N-R118. The 21-leaf
+  `matching_context` and its 28-leaf `RR` reduct have equal R profiles but
+  unequal successor-R sets; a further `RR` edge to the 36-leaf term witnesses
+  the difference. Search found the collision after 20 terms and 83 edges in
+  the same 910-term domain. The recursively induced wrapper map has a fixed
+  combined state after one step while preserving the inequality, so the
+  collision lifts to every left-S wrapper. Exact syntax/profile recurrence
+  checked at depths 0–2; all-depth extension is structural. Recorded N-R120;
+  this refutes the specific radius-three abstraction only, not `Pre*(G)` or
+  every finite quotient.
+- 2026-12-12 UTC — Generalized the wrapper calculation on paper: for each
+  finite neighborhood radius `r`, profiles `P_(r+1)(t)=(P_r(t),
+  {P_r(u):t→u})` transform under `t↦S t` by the recursively induced finite
+  map `Φ_(r+1)(p,A)=(Φ_r(p),{Φ_r(a):a∈A})`. This follows by induction from
+  exact under-applied-context redex lifting. Recorded N-R121; not Lean
+  formalized and does not assert collisions at every radius.
+- 2026-12-12 UTC — Attempted the next (fourth-radius) transition-collision
+  scan on the 910-term domain under the same 128 MiB virtual-memory / five
+  CPU-second caps. It reproduced the radius-three result, then exited 137
+  after about five seconds while computing the new profile, before any
+  fourth-radius output. No result at that radius; no limit increase or retry.
+  Recorded N-R122 as an incomplete attempt. A continuation needs a redesigned
+  lower-cost formulation, not the same all-domain run.

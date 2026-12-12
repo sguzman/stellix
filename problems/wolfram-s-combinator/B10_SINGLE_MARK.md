@@ -3271,6 +3271,72 @@ ulimit -v 131072; ulimit -t 5
 python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump
 ```
 
+### N-R120 — Radius-three neighborhood profile collision
+
+Continue the finite neighborhood hierarchy by
+`R(t)=(Q(t),{Q(u):t→u})`, where Q is N-R118's one-neighborhood profile. In
+the same 910-term domain, the 21-leaf `matching_context` and its 28-leaf
+reduct at path `RR` have equal R profiles but different sets of successor R
+profiles. From the latter, another redex at `RR` reaches the 36-leaf term;
+the resulting R profile is absent among the former's immediate reducts. The
+search found this collision after 20 terms and 83 expanded edges.
+
+For an under-applied wrapper, the three-step profile again updates by a
+deterministic map obtained recursively from N-R118's `Ψ`. The combined state
+of the common R value and its two successor sets has preperiod 1 and period 1,
+with the inequality preserved. Thus this third neighborhood radius also
+fails transition closure on every `S^k` wrapper of the pair. The all-depth
+claim follows from the exact wrapper redex identity; script checks validate
+the syntax and profile recurrence at depths 0–2. This is a concrete failure
+of one specific finite-radius summary, not a result for all finite summaries
+or a classification of `Pre*(G)`.
+
+Replay (includes the preceding profile levels), under the unchanged limits:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-three-step-profile-wrapper-pump
+```
+
+### Finite-radius wrapper covariance
+
+The wrapper-pumping argument extends to every finite neighborhood radius.
+Let `P₀` be N-R115's base profile and suppose `P₀(S t)=Φ₀(P₀(t))`.
+Recursively define
+
+```text
+P_(r+1)(t) = (P_r(t), {P_r(u) | t → u})
+Φ_(r+1)(p,A) = (Φ_r(p), {Φ_r(a) | a ∈ A}).
+```
+
+Every redex of `S t` is exactly a redex inside `t`, lifted under its right
+child, because `S t` is under-applied. Induction on `r` therefore gives
+`P_r(S t)=Φ_r(P_r(t))` for every finite `r`. The same map transports sets of
+successor `P_r` profiles. Thus if a pair at any fixed radius has equal source
+profiles and unequal successor-profile sets whose combined `Φ_r` orbit keeps
+them unequal, it gives an infinite wrapper family of transition collisions.
+This argument is paper-level in the present checkpoint; the finite table
+orbits and shallow syntax instances for radii 1–3 are separately recorded in
+N-R117–N-R120. A Lean formalization remains open.
+
+### N-R122 — Fourth-radius transition scan stopped at the existing cap
+
+The next recursively nested finite profile was attempted over the same
+910-term domain. The run had already reproduced the completed radius-three
+collision, then exited 137 after about five seconds while entering the
+fourth-radius calculation. No fourth-radius profile/collision output was
+produced, so this is incomplete and gives no positive or negative result for
+that radius. The virtual-memory and CPU caps remained 128 MiB and five CPU
+seconds; neither was raised and the run was not restarted. Preserve the mode
+`--g-only-context-four-step-profile-transition-collision` with its exact
+bounded replay command for a future redesigned formulation; do not rerun this
+all-domain mode unchanged:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-three-step-profile-wrapper-pump --g-only-context-four-step-profile-transition-collision --g-only-context-four-step-profile-wrapper-pump
+```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf
