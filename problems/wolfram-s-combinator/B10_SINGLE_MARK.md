@@ -2461,3 +2461,21 @@ The 30-step check is included in
 `search/examples/b10_f3_first_boundary.py` and passed at 23,616 KiB RSS / 0.04
 seconds under the established cap. This is not Lean verification. See N-R077
 in the owned mailbox.
+
+### Uniform 30-step profile collision for arbitrary suffixes (N-R078)
+
+The opaque-marker audit extends the strict-LO prefix to 30 contractions. For
+every suffix state in the 26-state G algebra, the same address sequence is
+selected, every source and target remains at G state 3, and the local G-state
+triples at contractions 17 and 29 are both `(1,4,4)`. The next redex triples
+are `(4,4,4)` and `(1,4,4)`, respectively. At each stage the selected redex
+is before every suffix occurrence in leftmost-outermost order, or contracts
+an ancestor of the suffix, so the argument covers reducible suffixes as well
+as inert ones.
+
+The updated checker verifies all 26 suffix states and the reducible samples
+`h` and `f3Seed`. It passed at 23,324 KiB RSS / 0.10 seconds under 128 MiB / 5
+CPU seconds. This is exact bounded table/tree evidence plus a paper argument,
+not Lean verification. It rules out a deterministic transition on the local
+G triple alone for this family; richer summaries and later behavior remain
+open. See N-R078 in the owned mailbox.

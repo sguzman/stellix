@@ -753,3 +753,20 @@
 - The next orbit invariant needs residual position or syntax beyond this
   three-state tuple. No transfer to B06 follows; latest constructive result
   reviewed remains C-R050 at `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`.
+
+## 2026-12-11 — Uniform 30-step profile collision over arbitrary suffixes
+
+- Extended the opaque-suffix check through contraction 30. For every one of
+  the 26 G-states of the suffix, the same strict-LO address path is selected,
+  each source and target has G state 3, and the local redex triples at steps
+  17 and 29 are both `(1,4,4)`. The following triples differ: `(4,4,4)` at
+  step 18 versus `(1,4,4)` at step 30.
+- The checker also replayed the 30 addresses for reducible suffixes `h` and
+  `f3Seed`. It passed under 128 MiB / five CPU seconds at 23,324 KiB RSS /
+  0.10 s. This strengthens N-R077 from one suffix instance to the complete
+  suffix-state range, with the paper address argument covering arbitrary
+  suffix syntax. No Lean theorem or unbounded result is claimed. Recorded as
+  N-R078.
+- This rules out only a next-redex recurrence whose state is the local G
+  triple. Syntax-sensitive summaries, later LO evolution, and the one-hole
+  predecessor classification remain open.

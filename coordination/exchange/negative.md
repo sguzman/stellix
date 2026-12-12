@@ -1792,3 +1792,26 @@
   or the B06 return grammar. Reviewed constructive tip
   `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`; C-R050 remains unchanged and
   this counterexample does not provide a B06 map.
+
+### N-R078 — The profile collision persists for every suffix at 30 steps
+
+- **Statement:** For every template suffix `r`, the first 30 strict-LO
+  contractions of `f3Seed r` exist and keep all sources and targets at G
+  state 3. Their addresses are independent of `r`. At contractions 17 and
+  29 the local redex G-triple is `(1,4,4)` in both cases, but the next redex
+  triples are respectively `(4,4,4)` and `(1,4,4)`.
+- **Argument/evidence:** The opaque-marker replay checks that each chosen
+  redex precedes every marker occurrence (or contracts an ancestor), so
+  substitution by any reducible template leaves the strict-LO path intact.
+  The exact G expressions were evaluated for all 26 possible suffix states.
+  The updated `search/examples/b10_f3_first_boundary.py` passed under 128 MiB
+  / five CPU seconds at 23,324 KiB RSS / 0.10 seconds; it also checked the
+  same 30 addresses on reducible suffixes `h` and `f3Seed`. This is paper-level
+  parametric reasoning with exact finite-table/tree corroboration, not a Lean
+  theorem.
+- **Conclusion/limit:** No deterministic next-profile function of the local
+  G-triple alone can represent this 30-step family. This does not rule out
+  profiles retaining syntax or residual position, decide later behavior, or
+  establish non-regularity of `Pre*(G)`. It does not map to B06; constructive
+  C-R050 at peer SHA `3c5bffb1e188db77c32d710306b0ac2b0dffebd4` remains limited
+  to its exact-length 0–4 statement.

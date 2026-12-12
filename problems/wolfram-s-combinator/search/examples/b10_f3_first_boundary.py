@@ -189,13 +189,20 @@ def q_eval(term, q_state):
     return g[q_eval(term[0], q_state)][q_eval(term[1], q_state)]
 
 
+def term_at(term, address):
+    for side in address:
+        term = term[0] if side == "L" else term[1]
+    return term
+
+
 long_addresses = None
 for suffix_state in range(26):
     current = app(seed, Q)
     if q_eval(current, suffix_state) != 3:
         raise SystemExit(f"source G guard failed for suffix state {suffix_state}")
     addresses = []
-    for step_index in range(18):
+    profiles = []
+    for step_index in range(30):
         found = lo_step(current)
         if found is None:
             raise SystemExit(f"parametric orbit normalized at step {step_index}")
@@ -209,7 +216,20 @@ for suffix_state in range(26):
                 f"G guard failed for suffix state {suffix_state} at step {step_index + 1}"
             )
         addresses.append("".join(address) or "root")
+        redex_args = root_args(term_at(current, address))
+        if redex_args is None:
+            raise SystemExit(f"step {step_index + 1} is not a root redex")
+        profiles.append(tuple(q_eval(arg, suffix_state) for arg in redex_args))
         current = target
+    profile_quadruple = tuple(profiles[i] for i in (16, 17, 28, 29))
+    expected_quadruple = (
+        (1, 4, 4), (4, 4, 4), (1, 4, 4), (1, 4, 4)
+    )
+    if profile_quadruple != expected_quadruple:
+        raise SystemExit(
+            f"profile collision changed for suffix state {suffix_state}: "
+            f"{profile_quadruple}"
+        )
     if long_addresses is None:
         long_addresses = addresses
     elif addresses != long_addresses:
@@ -228,45 +248,13 @@ for suffix in (H, seed):
         if g_eval(current) != 3:
             raise SystemExit(f"sample suffix G guard failed at step {step_index + 1}")
 
-print(f"lo_addresses_through_step18={long_addresses}")
-print("parametric_suffix_states=26; targets_through_step18=all_G_state_3")
-print("reducible_suffix_samples=[h,f3Seed]; steps=18; addresses_and_states_match")
+print(f"lo_addresses_through_step30={long_addresses}")
+print("parametric_suffix_states=26; targets_through_step30=all_G_state_3")
+print("reducible_suffix_samples=[h,f3Seed]; steps=30; addresses_and_states_match")
 
-# Test whether the local G-state triple of a contracted redex determines the
-# next such triple along one fixed LO orbit.
-def term_at(term, address):
-    for side in address:
-        term = term[0] if side == "L" else term[1]
-    return term
-
-
-current = app(seed, H)
-orbit_profiles = []
-for step_index in range(30):
-    found = lo_step(current)
-    if found is None:
-        raise SystemExit(f"profile orbit normalized at step {step_index}")
-    address, target = found
-    redex_args = root_args(term_at(current, address))
-    if redex_args is None:
-        raise SystemExit(f"LO target {step_index + 1} is not a root redex")
-    profile = tuple(g_eval(arg) for arg in redex_args)
-    if g_eval(current) != 3 or g_eval(target) != 3:
-        raise SystemExit(f"orbit G state escaped 3 at step {step_index + 1}")
-    orbit_profiles.append(("".join(address) or "root", profile))
-    current = target
-
-same_profile_early = orbit_profiles[16][1]
-same_profile_late = orbit_profiles[28][1]
-next_profile_early = orbit_profiles[17][1]
-next_profile_late = orbit_profiles[29][1]
-if not (same_profile_early == same_profile_late == (1, 4, 4)):
-    raise SystemExit("expected repeated local profile was not found")
-if next_profile_early != (4, 4, 4) or next_profile_late != (1, 4, 4):
-    raise SystemExit("the repeated profile's distinct successors changed")
-
+# The same profile collision now holds uniformly for all opaque suffix states.
 print(
-    "same_redex_profile=(1,4,4); step17_next=(4,4,4); "
-    "step29_next=(1,4,4)"
+    "all_suffixes: step17=(1,4,4)->(4,4,4); "
+    "step29=(1,4,4)->(1,4,4)"
 )
 print("conclusion=local_G_triple_does_not_determine_next_LO_redex_triple")
