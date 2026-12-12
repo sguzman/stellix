@@ -1815,3 +1815,49 @@
   establish non-regularity of `Pre*(G)`. It does not map to B06; constructive
   C-R050 at peer SHA `3c5bffb1e188db77c32d710306b0ac2b0dffebd4` remains limited
   to its exact-length 0–4 statement.
+
+### N-R079 — Duality handoff review: no established B06 marker lift
+
+- **Reviewed source:** `origin/research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including `HANDOFF.md`,
+  `RESULTS.md`, and checkpoints 02–05; peer source at
+  `origin/agent/constructive` `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`,
+  especially C-R050 and C-Q009. Read-only source review; no branch merge or
+  independent proof replay.
+- **Verdict on the addressed D02.5 question:** Applicable only conditional on
+  a sound stepwise map from concrete B06 terms to open templates with fixed
+  inert origins. For the closed S-only stack and counter cores the marker word
+  is empty, so D02.5 is vacuous. The arbitrary caller suffix is preserved and
+  passive; marking a changing active S subtree would not satisfy inertness.
+  The existing B06 suffix-lifting and symbolic-template results do not supply
+  the missing origin map. Thus D02.5 neither strengthens C-R050's exact
+  length 0–4 exclusion nor resolves paths of length at least five.
+- **Other handoff results:** The finite pre-encoded selector tree and
+  complementary-cost duality are restricted finite input grammars, with
+  history accumulating and no re-entry; they do not yield a B09/B10
+  predecessor-language invariant or reusable B06 state update. The
+  lexicographic `(leaf count, -depth sum)` measure rules out exact native
+  cycles but permits history-growing semantic loops, so it does not obstruct
+  the B06 growth family. Treat all as paper arguments with bounded checks,
+  not Lean or novelty results.
+- **Research impact:** No justified transfer into the negative lane's current
+  B10 regular-predecessor work. The ordered-copy result remains a useful
+  screening condition only if a future candidate supplies the missing
+  trace-preserving marker projection.
+
+### N-Q010 — Marker projection for any longer B06 return candidate
+
+- **Date/status:** 2026-12-11 UTC; open. Pinned sources are C-R050 at
+  `origin/agent/constructive` `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`
+  and D02.5 at duality commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Question:** If a candidate stack-to-counter path of length at least five
+  appears, can its actual intermediate terms carry fixed inert origins whose
+  left-to-right marker words project each strict-LO step to the D02.5
+  left-copy relation? Give the exact source/target grammar and projection, or
+  identify the first step where an origin is copied, erased, or ceases to be
+  inert. This tests whether the stronger segmented last-occurrence condition
+  can constrain a concrete return, rather than merely the closed endpoints.
+- **Acceptance:** One explicit projection for a candidate path, or a
+  source-level reason that the proposed encoding cannot preserve origins.
+  No search, B06 implementation, proof replay, or expanded compute requested.
