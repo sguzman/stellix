@@ -2232,6 +2232,149 @@ if "--verify-root-edge" in sys.argv:
                                 head = (4,)
                             return (state, head, frozenset(outcomes))
 
+                        if "--g-only-context-summary-transition-collision" in sys.argv:
+                            summary_domain_paths = {
+                                term: term_paths[term] for term in seen_terms
+                            }
+                            for source_term in tuple(seen_terms):
+                                for reduct, address in g_all_direct_reducts(source_term):
+                                    summary_domain_paths.setdefault(
+                                        reduct, term_paths[source_term] + (address,)
+                                    )
+                            summary_domain = set(summary_domain_paths)
+                            summary_representatives = {}
+                            summary_edges = 0
+                            summary_terms_checked = 0
+                            summary_collision = None
+                            for term in sorted(summary_domain, key=repr):
+                                summary_terms_checked += 1
+                                one_step_profile = g_four_boundary_one_step_summary(term)
+                                successor_profiles = set()
+                                for reduct, _address in g_all_direct_reducts(term):
+                                    successor_profiles.add(
+                                        g_four_boundary_one_step_summary(reduct)
+                                    )
+                                    summary_edges += 1
+                                previous = summary_representatives.get(one_step_profile)
+                                if previous is not None and previous[1] != successor_profiles:
+                                    summary_collision = (
+                                        previous[0], term, previous[1], successor_profiles
+                                    )
+                                    break
+                                summary_representatives.setdefault(
+                                    one_step_profile, (term, successor_profiles)
+                                )
+                            print(
+                                "g_only_context_summary_transition_collision_"
+                                f"domain_terms={len(summary_domain)} "
+                                f"terms_checked={summary_terms_checked} "
+                                f"profiles_before_collision={len(summary_representatives)} "
+                                f"expanded_edges={summary_edges} "
+                                f"found={summary_collision is not None}"
+                            )
+                            if summary_collision is not None:
+                                left_term, right_term, left_next, right_next = summary_collision
+                                if left_next - right_next:
+                                    present_term, absent_term = left_term, right_term
+                                    present_profiles = left_next
+                                    absent_profiles = right_next
+                                else:
+                                    present_term, absent_term = right_term, left_term
+                                    present_profiles = right_next
+                                    absent_profiles = left_next
+                                distinguishing_profile = next(
+                                    iter(present_profiles - absent_profiles)
+                                )
+                                present_witness, present_address = next(
+                                    (reduct, address)
+                                    for reduct, address in g_all_direct_reducts(present_term)
+                                    if g_four_boundary_one_step_summary(reduct) ==
+                                    distinguishing_profile
+                                )
+                                if any(
+                                    g_four_boundary_one_step_summary(reduct)
+                                    == distinguishing_profile
+                                    for reduct, _address in g_all_direct_reducts(absent_term)
+                                ):
+                                    raise SystemExit(
+                                        "summary transition collision failed its exact reduct check"
+                                    )
+
+                                def replay_summary_collision_path(term, path):
+                                    for address in path:
+                                        if address in ("", "root"):
+                                            term = g_root_contract(term)
+                                            if term is None:
+                                                raise SystemExit(
+                                                    "summary collision path has a non-redex root"
+                                                )
+                                            continue
+                                        if isinstance(term, str):
+                                            raise SystemExit(
+                                                "summary collision path enters a leaf"
+                                            )
+                                        direction, rest = address[0], address[1:]
+                                        rest = rest or "root"
+                                        if direction == "L":
+                                            term = (replay_summary_collision_path(
+                                                term[0], (rest,)
+                                            ), term[1])
+                                        elif direction == "R":
+                                            term = (term[0], replay_summary_collision_path(
+                                                term[1], (rest,)
+                                            ))
+                                        else:
+                                            raise SystemExit(
+                                                "invalid summary collision redex address"
+                                            )
+                                    return term
+
+                                if replay_summary_collision_path(
+                                    matching_context, summary_domain_paths[present_term]
+                                ) != present_term or replay_summary_collision_path(
+                                    matching_context, summary_domain_paths[absent_term]
+                                ) != absent_term or replay_summary_collision_path(
+                                    present_term, (present_address,)
+                                ) != present_witness:
+                                    raise SystemExit(
+                                        "summary transition collision witness replay failed"
+                                    )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"common_profile={g_four_boundary_one_step_summary(present_term)}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"present_leaves={g_term_leaf_count(present_term)} "
+                                    f"present={render(present_term)}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"absent_leaves={g_term_leaf_count(absent_term)} "
+                                    f"absent={render(absent_term)}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"present_seed_path={summary_domain_paths[present_term]}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"absent_seed_path={summary_domain_paths[absent_term]}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"left_only_successor_profile={distinguishing_profile}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"present_successor={render(present_witness)}"
+                                )
+                                print(
+                                    "g_only_context_summary_transition_collision_"
+                                    f"present_redex_address={present_address} "
+                                    f"absent_has_successor=False"
+                                )
+
                         g_s_summary = g_descriptor("S")[0]
                         max_wrapper = max(
                             leaf_cap - g_term_leaf_count(term)
@@ -2371,7 +2514,13 @@ if "--verify-root-edge" in sys.argv:
                             f"hit={boundary_four_hit is not None} "
                             f"memo={g_four_boundary_one_step_summary.cache_info()}"
                         )
-                        if complete_size_slice and full_boundary_range and \
+                        if not boundary_terms and \
+                           "--g-only-context-summary-transition-collision" in sys.argv:
+                            print(
+                                "g_only_context_wrapper_boundary_four_after_crossing_"
+                                "boundary_scan=skipped_for_collision_mode"
+                            )
+                        elif complete_size_slice and full_boundary_range and \
                            boundary_four_hit is None:
                             print(
                                 "g_only_context_wrapper_boundary_four_after_crossing_complete="

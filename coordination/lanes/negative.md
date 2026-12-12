@@ -1319,3 +1319,28 @@ at 17/23 and inequality at 18/24 are unchanged.
   limits; the final streamed chunks all exited 0. No cap was raised. This
   remains bounded table/structural evidence, not Lean verification; later
   descendants remain open.
+- 2026-12-12 UTC — Tested whether the exact recursive one-step marked-G
+  profile can itself serve as a transition state. In the finite domain of 910
+  closure/first-boundary terms, two reachable terms (60 and 36 leaves; paths
+  `RR,RR,RRLR,RRLR,RRLR` and `RR,RR`) share profile
+  `((16,8),(1,(14,8)),{(16,8)})`, but their sets of successor profiles differ.
+  The first term has a redex at `RR` leading to
+  `((16,8),(1,(14,8)),{(16,8),(16,24)})`; the second has no direct reduct with
+  that profile. The exact paths and edge were replayed under 128 MiB / five
+  seconds. This refutes iterating that one-step signature alone, not the
+  summary's exactness for a fixed term or any global reachability claim.
+  Recorded N-R115; bounded abstraction evidence, not Lean-verified.
+
+- 2026-12-12 UTC — Reviewed coordinator duality handoff at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` (HANDOFF and CHECKPOINT-02–05)
+  against constructive tip `c3aa815272e0f9cda0f71612abf2671301a2d3f5`.
+  D02.5 is sound on the existing B06 arbitrary-suffix LO witnesses when the
+  two caller suffix entries are instantiated as distinct inert holes, but
+  every certified source/endpoint has marker word `01`; both segmented
+  interiors are empty, so the condition is identity and cannot distinguish
+  stack/counter re-entry. Closed active cores and generated history add no
+  marked origins. This is a scoped non-applicability result, not a theorem
+  against other possible labelings or a bridge between the two grammars.
+  D03.4/D03.6 and D02.6 likewise supply no B06 re-entry invariant. Recorded
+  as N-R116 in the lane-owned mailbox; no peer branch, checker, or search was
+  run for this review.

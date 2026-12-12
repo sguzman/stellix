@@ -3159,6 +3159,37 @@ run Lean safely within the owner's memory constraints.
   python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=START:STOP
   ```
 
+### N-R115 — The exact one-step summary is not transition-closed
+
+- Define the one-step profile of a concrete template term `t` as the tuple
+  returned by `g_four_boundary_one_step_summary`: its ordinary/marked G
+  product state, its bounded left-head summary, and the exact set of G-product
+  states of all immediate contextual reducts. This is an exact summary for
+  one-step target evaluation, not yet a quotient for iterating reachability.
+- In the finite domain of 910 terms (the complete 353-term `C₀` closure at
+  most 128 leaves plus its distinct direct reducts), two reachable terms have
+  the same profile
+  `((16,8), (1,(14,8)), {(16,8)})` in the script's product encoding, but
+  different sets of successor profiles. Their paths from `matching_context` are
+  `RR, RR, RRLR, RRLR, RRLR` (60 leaves) and `RR, RR` (36 leaves). A direct
+  redex at `RR` from the first term has profile
+  `((16,8), (1,(14,8)), {(16,8),(16,24)})`; exhaustive direct-reduct
+  enumeration finds no reduct of the second term with that profile. The
+  checker replayed both source paths and the distinguishing edge.
+- Therefore this exact one-step profile alone cannot determine the next
+  abstract profile relation, even on the finite in-slice/first-boundary
+  domain. This does not invalidate its use to summarize one concrete term's
+  immediate reducts in N-R108–N-R114; it rules out treating the profile as a
+  transition-closed state without more residual structure. It is a bounded
+  abstraction counterexample, not a classification of `Pre*(G)` or a Lean
+  theorem.
+- Replay under the unchanged 128 MiB / five-CPU-second caps:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf
