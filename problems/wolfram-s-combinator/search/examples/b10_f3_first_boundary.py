@@ -151,3 +151,83 @@ print(f"seed_guard_states=(G(D),G(S D),G(D (S D)))={(g_eval(d), sd_state, guard_
 print("suffix_state_count=26")
 print(f"boundary_target_states={sorted(set(boundary_targets))}")
 print(f"steps6_7_target_states={sorted({q for pair in sixth_states for q in pair})}")
+
+# Continue the same strict-LO orbit through contraction 18.  The marker Q
+# stands for an arbitrary suffix.  At each step the selected redex is
+# leftmost-outermost before every Q occurrence in preorder, so replacing Q
+# by a reducible term cannot change these addresses.
+Q = "Q"
+
+
+def q_paths(term, path=()):
+    if term == Q:
+        yield path
+    elif isinstance(term, tuple):
+        yield from q_paths(term[0], path + ("L",))
+        yield from q_paths(term[1], path + ("R",))
+
+
+def precedes_holes(redex_path, holes):
+    for hole_path in holes:
+        for redex_side, hole_side in zip(redex_path, hole_path):
+            if redex_side != hole_side:
+                if redex_side != "L" or hole_side != "R":
+                    return False
+                break
+        else:
+            return len(redex_path) < len(hole_path)
+    return True
+
+
+def q_eval(term, q_state):
+    if term == Q:
+        return q_state
+    if term == S:
+        return 0
+    if term == H:
+        return 1
+    return g[q_eval(term[0], q_state)][q_eval(term[1], q_state)]
+
+
+long_addresses = None
+for suffix_state in range(26):
+    current = app(seed, Q)
+    if q_eval(current, suffix_state) != 3:
+        raise SystemExit(f"source G guard failed for suffix state {suffix_state}")
+    addresses = []
+    for step_index in range(18):
+        found = lo_step(current)
+        if found is None:
+            raise SystemExit(f"parametric orbit normalized at step {step_index}")
+        address, target = found
+        if not precedes_holes(address, list(q_paths(current))):
+            raise SystemExit(
+                f"step {step_index + 1} may enter a reducible suffix at {address}"
+            )
+        if q_eval(target, suffix_state) != 3:
+            raise SystemExit(
+                f"G guard failed for suffix state {suffix_state} at step {step_index + 1}"
+            )
+        addresses.append("".join(address) or "root")
+        current = target
+    if long_addresses is None:
+        long_addresses = addresses
+    elif addresses != long_addresses:
+        raise SystemExit(f"LO address sequence depends on suffix state {suffix_state}")
+
+for suffix in (H, seed):
+    current = app(seed, suffix)
+    for step_index, expected in enumerate(long_addresses):
+        found = lo_step(current)
+        if found is None or ("".join(found[0]) or "root") != expected:
+            actual = None if found is None else "".join(found[0]) or "root"
+            raise SystemExit(
+                f"sample suffix LO mismatch at step {step_index + 1}: {actual} != {expected}"
+            )
+        current = found[1]
+        if g_eval(current) != 3:
+            raise SystemExit(f"sample suffix G guard failed at step {step_index + 1}")
+
+print(f"lo_addresses_through_step18={long_addresses}")
+print("parametric_suffix_states=26; targets_through_step18=all_G_state_3")
+print("reducible_suffix_samples=[h,f3Seed]; steps=18; addresses_and_states_match")

@@ -2415,3 +2415,33 @@ ulimit -v 131072; ulimit -t 5
 
 It passed at 23,528 KiB RSS / 0.01 seconds. This is bounded table/tree
 corroboration, not a Lean-checked theorem. See N-R074 in the mailbox.
+
+### Eighteen-step strict-LO prefix from `f3Seed r` (N-R076)
+
+The seven-step argument extends to contraction 18. The exact addresses are
+
+```text
+L, L, root, root, L, LL, LLL, LL, LLLLL, LLLLLL, LLLLLLL,
+LLLLLL, LLLLLL, LLLLLLL, LLLLLLLL, LLLLLLLLL, LLLLLLLL, LLLLLLLLL.
+```
+
+At each stage the selected redex is earlier in leftmost-outermost preorder
+than every occurrence of the suffix marker, or is an ancestor of one. Hence
+replacing the marker by any template `r`, even a reducible term, does not
+change the selected contraction. Evaluating the resulting target expressions
+in the exact G table for all 26 possible values of `G(r)` gives state 3 at
+every one of the 18 targets. The sources also have state 3, so this strict-LO
+prefix never reaches the accepting set.
+
+The updated `search/examples/b10_f3_first_boundary.py` verifies the symbolic
+marker path and all 26 table cases, then checks the same addresses and states
+for reducible suffixes `h` and `f3Seed`. Reproduction:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'max_rss_kib=%M elapsed_sec=%e' \
+  python3 problems/wolfram-s-combinator/search/examples/b10_f3_first_boundary.py
+```
+
+It passed at 23,640 KiB RSS / 0.04 seconds. This is not Lean verification and
+does not classify later strict-LO behavior, other strategies, or `Pre*(G)`.

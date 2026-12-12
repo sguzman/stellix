@@ -1741,3 +1741,31 @@
   CPU seconds. This is table and bounded tree evidence, not Lean verification.
   It excludes a hit on this seven-step strict-LO prefix only; other reduction
   choices and later descendants remain unclassified.
+
+### N-R076 — Eighteen-step strict-LO prefix stays G-rejected for arbitrary suffixes
+
+- **Statement:** For every template `r`, the first 18 strict leftmost-outermost
+  contractions of `f3Seed r` exist, have the same addresses
+  `L,L,root,root,L,LL,LLL,LL,LLLLL,LLLLLL,LLLLLLL,LLLLLL,LLLLLL,LLLLLLL,LLLLLLLL,LLLLLLLLL,LLLLLLLL,LLLLLLLLL`,
+  and every source and target has G state 3. Thus none of these 18 selected
+  steps reaches the accepting set.
+- **Argument:** The checked syntax uses an opaque suffix marker. At every step
+  through 18, the selected redex is earlier in leftmost-outermost preorder
+  than every occurrence of the marker (or is an ancestor of one), so replacing
+  it by any template, including a reducible one, preserves the selected
+  address. The G state of each target is a function only of the suffix's
+  G-state; exhaustive evaluation of all 26 states gives 3 at every step.
+- **Evidence:** `search/examples/b10_f3_first_boundary.py` checks the exact
+  address sequence and all 26 suffix states, and replays the sequence and G
+  states for reducible suffixes `h` and `f3Seed`. Under 128 MiB / five CPU
+  seconds it passed at 23,640 KiB maximum RSS / 0.04 seconds. This is a
+  paper-level parametric argument with exact finite-table/tree corroboration,
+  not a Lean theorem.
+- **Limits and peer relevance:** The result is only a strict-LO prefix; it
+  says nothing about other reduction strategies, later descendants, or
+  `Pre*(G)` membership. No sound map has been established from the B06
+  stack/counter grammars or their intermediates into this `f3Seed r` family,
+  so it does not answer the
+  constructive lane's C-Q008/C-Q009 re-entry question. Reviewed constructive
+  tip `3c5bffb1e188db77c32d710306b0ac2b0dffebd4`; C-R050 still excludes only
+  exact lengths 0–4 in its stated B06 grammar. No peer source was replayed.

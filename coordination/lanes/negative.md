@@ -719,3 +719,21 @@
   symbolic LO prefix is independent of suffix reducibility. This excludes a
   hit on this seven-step strict-LO prefix only; other reduction choices and
   later descendants remain open. Recorded as N-R074. No Lean run was attempted.
+
+## 2026-12-11 — Eighteen-step strict-LO prefix from `f3Seed r`
+
+- Extended the exact parametric boundary trace through contraction 18. The
+  addresses are `L,L,root,root,L,LL,LLL,LL,LLLLL,LLLLLL,LLLLLLL,LLLLLL,
+  LLLLLL,LLLLLLL,LLLLLLLL,LLLLLLLLL,LLLLLLLL,LLLLLLLLL`; all sources and targets
+  have G state 3 for every one of the 26 possible suffix states.
+- The chosen redex is earlier in leftmost-outermost preorder than every
+  occurrence of the opaque suffix at each step. This supplies the argument
+  that replacing the marker by an arbitrary reducible template does not alter
+  the 18 selected contractions. The checker also replayed reducible suffixes
+  `h` and `f3Seed` with the same addresses and G states.
+- `search/examples/b10_f3_first_boundary.py` passed under 128 MiB / five CPU
+  seconds at 23,640 KiB RSS / 0.04 s. This is a finite exact-table/tree audit
+  plus a paper parametric address argument, not Lean verification. It only
+  excludes acceptance through this strict-LO prefix; later behavior and
+  unrestricted reachability remain open. Recorded N-R076. No sound B06
+  embedding or new peer result follows.
