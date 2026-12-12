@@ -809,3 +809,23 @@ at 17/23 and inequality at 18/24 are unchanged.
   evidence on one fixed orbit, not a closure or regularity theorem. Arbitrary
   suffixes are not covered because H1/H2 inspect complete one-step reduct
   summaries of the syntax. Recorded N-R082; details in `B10_SINGLE_MARK.md`.
+
+## 2026-12-12 — F3×G product relation admits a spurious accepted escape
+
+- The checker `search/examples/b10_f3_product_rewrite_closure.py` confirms the
+  closed pure product has 37 states, while templates built from S and the
+  hole generate all 60. The seed-context state closure is `{3,53,57}`, with
+  projections `(3,3),(16,3),(20,3)`.
+- Projecting every root S step for all template argument states and closing
+  under arbitrary template contexts gives 55 abstract one-step pairs. Their
+  transitive product-state closure from the seed-context set has 18 states,
+  including 14 G-accepted states. The shortest abstract escape is `3→13`,
+  projecting `(F3,G)=(3,3)→(3,1)`.
+- The edge relation is a sound one-step over-approximation, but the path can
+  compose different concrete terms sharing a product state. It is not a
+  concrete accepted descendant and does not refute the F3 exclusion result.
+  It shows that F3×G state alone is too coarse for a reduction-invariant
+  certificate. Exact replay passed at 23,708 KiB RSS / 0.06 s under 128 MiB /
+  five CPU seconds; no Lean proof was attempted. See N-R083 and its dossier.
+- Next: seek a compositional refinement retaining the seed origin or residual
+  context across steps; do not broaden the term frontier.

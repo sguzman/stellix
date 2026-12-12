@@ -2525,3 +2525,32 @@ negative only shows that this parity refinement leaves no repeated profile in
 this fixed prefix. It is not a transition closure theorem for all terms,
 arbitrary suffixes, or `Pre*(G)`, and it does not establish that H2 is a
 congruence or a regular-language classifier.
+
+### Product rewrite-relation over-approximation from F3 seed contexts (N-R083)
+
+The finite checker `search/examples/b10_f3_product_rewrite_closure.py` uses the
+checked-in 60-state F3×G product table. Closed pure terms generate 37 product
+states; arbitrary templates generated from S and the hole generate all 60.
+The product state of `f3Seed` is 53, projecting to `(F3,G)=(16,3)`. Its
+one-hole pure-context closure is `{3,53,57}`, projecting to
+`{(3,3),(16,3),(20,3)}`.
+
+For all template product states x,y,z, the checker projects a root contraction
+from `(((S x) y) z)` to `((x z)(y z))`, then closes source/target pairs under
+left and right application by any template state. This gives 55 abstract
+one-step pairs and is a sound over-approximation of `SymbolicStep` on the
+product algebra. Its transitive state closure from `{3,53,57}` has 18 states,
+14 of which have G-accepted projections. The shortest abstract escape is
+product state `3 -> 13`, with projections `(3,3) -> (3,1)`.
+
+This shows the unrefined F3×G product relation cannot certify that all
+reductions of pure contexts around `f3Seed` remain G-rejected. The edge
+relation forgets term identity, so its one-edge escape is not itself a
+concrete descendant of a seed context. No concrete accepted path is claimed;
+this is a finite abstraction failure, not a counterexample to exclusion or a
+`Pre*(G)` classification. The run passed at 23,708 KiB RSS / 0.06 seconds
+under 128 MiB / five CPU seconds. No Lean proof was attempted.
+
+Next, any stronger certificate must retain enough origin/context information
+to compose successive projected steps without identifying unrelated terms
+solely by their F3×G state.

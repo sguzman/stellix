@@ -1935,3 +1935,23 @@ C-R051 rules out the exact-five first-zero stack-to-counter candidate by the
 forced endpoint prefix `[S, tailStack]` versus `[S, tower 1]` and the 13-leaf
 versus 7-leaf size gap. N-Q009 remains open for six or more steps and other
 outer branches. No marker projection is supplied, so N-Q010 also remains open.
+
+### N-R083 — F3×G one-step relation is too coarse for descendant exclusion
+
+- **Exact tables/domain:** `exclusionTable`, with projections to the checked-in
+  F3 and G tables; closed pure terms generate 37 states, and templates from S
+  plus the hole generate all 60. The seed-context states are `{3,53,57}`.
+- **Construction:** For all template states x,y,z, add the projected pair for
+  `(((S x) y) z) -> ((x z)(y z))`, then close under left/right application
+  by any template state. The resulting 55 pairs over-approximate every
+  `SymbolicStep` in the product algebra.
+- **Failure witness:** Closure from `{3,53,57}` reaches 18 states, including
+  14 G-accepted states. The shortest abstract escape is `3 -> 13`, projecting
+  `(F3,G)=(3,3)->(3,1)`. This is not a concrete term path: the quotient forgets
+  the term witness and can splice unrelated representatives at an intermediate
+  state. It shows only that F3×G does not give the required closed rejecting
+  invariant.
+- **Replay/limits:** `problems/wolfram-s-combinator/search/examples/b10_f3_product_rewrite_closure.py`
+  passed at 23,708 KiB RSS / 0.06 seconds under 128 MiB / five CPU seconds.
+  No Lean proof or concrete accepted descendant was found. This is an
+  abstraction failure, not a `Pre*(G)` classification.
