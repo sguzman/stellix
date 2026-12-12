@@ -2221,6 +2221,29 @@ path from a matching seed context or a `Pre*(G)` result.
   was raised. Continue with abstractions tied to the actual predecessor
   relation rather than extending a finite list of head features.
 
+### N-R096 — The nested-arity collision pumps to arbitrary depth
+
+- **Date/source:** 2026-12-12 UTC; current negative-lane script
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
+  mode `--nested-arity-pump-check` (source commit recorded at push).
+- **Statement:** Starting from the N-R095 source/target/context triple
+  `(R₀,T₀,C₀)`, define `(Rₖ₊₁,Tₖ₊₁,Cₖ₊₁)=(S Rₖ,S Tₖ,S Cₖ)`. The exact
+  descriptor from N-R095 has `δ(R₀)=δ(C₀)` and a deterministic compositional
+  application update, hence `δ(Rₖ)=δ(Cₖ)` for all k. The target orbit is
+  `(15,{13})` with accepting marked G1 at k=0, then fixed `(30,{29})` with
+  accepting marked G4 for k≥1. The LO step lifts under every under-applied
+  `S` wrapper at address `R^k LRRRroot`.
+- **Evidence/status:** The bounded table replay checked descriptor equality
+  through k=2, exact source LO steps at k=0,1,2, and the target period-one
+  orbit from k=1. The all-k descriptor, target, and LO extensions are short
+  structural paper arguments, not Lean formalization. Replay command and
+  resource accounting are in `B10_SINGLE_MARK.md`; 23,712 KiB RSS / 0.63 s
+  elapsed / 0.64 s user under 128 MiB / five CPU seconds.
+- **Limit/relevance:** An infinite family defeats this specific finite
+  descriptor as a rejection certificate, but no `Cₖ` is shown to reach an
+  accepted term, and this is not a complete `Pre*(G)` result or general
+  regularity obstruction. No resource cap was raised.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`

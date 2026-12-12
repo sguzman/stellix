@@ -1007,6 +1007,30 @@ at 17/23 and inequality at 18/24 are unchanged.
   verification only when this exact check can run within the approved limits
   and without shared-cache overlap.
 
+## 2026-12-12 — Nested arity collision pumps to an infinite family (N-R096)
+
+- Let `R₀ → T₀` and its matching pure context `C₀` be the concrete N-R095
+  witness. Set `Rₖ₊₁ = S Rₖ`, `Tₖ₊₁ = S Tₖ`, and `Cₖ₊₁ = S Cₖ`. The descriptor
+  `(single-mark state, first-argument state, root arity capped at four,
+  first-argument arity capped at four)` gives `δ(R₀)=δ(C₀)`; its application
+  update is compositional, so the equality persists for every k.
+- The exact product-table target orbit is `T₀=(15,{13})`, whose marked
+  projection is G1, followed by `Tₖ=(30,{29})` for all k≥1, whose marked
+  projection is G4. The latter state is fixed by left application of S, and
+  both G states are accepted. Thus every `Rₖ` has a one-step target accepted
+  by the fixed detector while sharing the descriptor of a pure context `Cₖ`
+  around `f3Seed`.
+- The script checks source/context equality through k=2, detects the target
+  period-one orbit, and checks strict-LO syntax steps at k=0,1,2. For every k,
+  the added wrapper `S t` is under-applied and LO descends into its right
+  child, so the redex address is `R^k LRRRroot`. The all-k lift is a structural
+  paper argument, not a Lean proof.
+- Replay completed at 23,712 KiB max RSS / 0.63 s elapsed / 0.64 s user under
+  128 MiB / five CPU seconds. This is an infinite family defeating this
+  specific finite descriptor, not an actual path from any `Cₖ`, complete
+  `Pre*(G)` classification, or Lean-verified theorem. Next seek an invariant
+  based on actual predecessor closure instead of bounded head features.
+
 ## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
 
 - Added capped descriptor-growth ablations. Single-mark state + first-argument

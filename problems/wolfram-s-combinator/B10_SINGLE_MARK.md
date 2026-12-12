@@ -2890,3 +2890,42 @@ verification, a descendant of `f3Seed`, a full relation closure, or a
 ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-nested-arity4-context-check
 ```
+
+### N-R096 — The nested-arity collision pumps to arbitrary depth
+
+Take the strict-LO edge `R₀ → T₀` and matching pure `f3Seed` context `C₀`
+from N-R095. Define `Rₖ₊₁ = S Rₖ`, `Tₖ₊₁ = S Tₖ`, and `Cₖ₊₁ = S Cₖ`. The
+N-R095 descriptor
+
+```text
+δ(t) = (single-mark state of t,
+        single-mark state of its first left-spine argument,
+        root arity capped at 4,
+        first-argument arity capped at 4)
+```
+
+has `δ(R₀)=δ(C₀)`. Its application update is deterministic and compositional,
+so applying the same `S` context preserves equality: `δ(Rₖ)=δ(Cₖ)` for all k.
+Every `Cₖ` remains a pure application context around literal `f3Seed`.
+
+The exact finite-product target orbit begins `T₀=(15,{13})` with marked G-state
+1 accepted, then enters the fixed state `Tₖ=(30,{29})` for k≥1 with marked
+G-state 4 accepted. Therefore each `Rₖ` has an accepted one-step target while
+sharing its descriptor with the corresponding seed context. Each wrapper
+`S t` has one spine argument, so strict LO descends into its right child; the
+redex address is `R^k LRRRroot`. The replay checks descriptor equality through
+k=2, verifies strict-LO steps at k=0,1,2, and finds target period one from
+k=1. The extension to all k uses the descriptor's compositional update, the
+fixed target state, and the under-applied-wrapper LO argument; this is a paper
+proof and has not been formalized in Lean.
+
+The capped replay completed at 23,712 KiB max RSS / 0.63 seconds elapsed /
+0.64 seconds user under 128 MiB / five CPU seconds. This infinite collision
+family refutes this particular finite head descriptor as a rejecting
+certificate. It gives no path from any `Cₖ` to `G`, no complete `Pre*(G)`
+classification, and no general regularity obstruction. Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
+```

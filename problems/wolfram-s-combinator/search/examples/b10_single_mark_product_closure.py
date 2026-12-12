@@ -647,14 +647,19 @@ if "--verify-root-edge" in sys.argv:
 
     if "--arg1-context-check" in sys.argv or \
        "--arg1-arity4-context-check" in sys.argv or \
-       "--arg1-nested-arity4-context-check" in sys.argv:
+       "--arg1-nested-arity4-context-check" in sys.argv or \
+       "--nested-arity-pump-check" in sys.argv:
         descriptor_cap = 512
         arg1_arity_cap = 4 if (
             "--arg1-arity4-context-check" in sys.argv or
-            "--arg1-nested-arity4-context-check" in sys.argv
+            "--arg1-nested-arity4-context-check" in sys.argv or
+            "--nested-arity-pump-check" in sys.argv
         ) else None
         arg1_first_arity_cap = (
-            4 if "--arg1-nested-arity4-context-check" in sys.argv else None
+            4 if (
+                "--arg1-nested-arity4-context-check" in sys.argv or
+                "--nested-arity-pump-check" in sys.argv
+            ) else None
         )
 
         def arg1_descriptor(term):
@@ -854,6 +859,69 @@ if "--verify-root-edge" in sys.argv:
                     print(f"arg1_matching_seed_context={render(context_representative)}")
                     print(f"arg1_LO_source={render(edge_source)}")
                     print(f"arg1_LO_target={render(edge_target)}")
+
+                if "--nested-arity-pump-check" in sys.argv:
+                    _edge, pump_source, pump_target, base_address = concrete_lo
+                    pump_context = context_representative
+                    seen = {}
+                    target_orbit = []
+                    source_descriptor_orbit = []
+                    pump_complete = True
+                    for k in range(260):
+                        source_sig = arg1_descriptor(pump_source)
+                        context_sig = arg1_descriptor(pump_context)
+                        target_sig = arg1_descriptor(pump_target)
+                        if source_sig != context_sig:
+                            raise SystemExit(
+                                f"pumped source/context descriptor mismatch at {k}"
+                            )
+                        source_descriptor_orbit.append((k, source_sig))
+                        target_state = target_sig[0]
+                        if target_state in seen:
+                            cycle_start = seen[target_state]
+                            break
+                        seen[target_state] = k
+                        marks = list(marked_states(target_state))
+                        is_accepted = bool(marks) and all(
+                            accepted_g(q) for q in marks
+                        )
+                        target_orbit.append((
+                            k,
+                            target_state,
+                            [(q, g_projection[q], accepted_g(q)) for q in marks],
+                            is_accepted,
+                        ))
+                        if k < 3:
+                            next_term, address = strict_lo_step(pump_source)
+                            if next_term != pump_target or \
+                               address != ("R" * k + base_address):
+                                raise SystemExit(
+                                    f"left-S LO lift check failed at depth {k}"
+                                )
+                        pump_source = ("S", pump_source)
+                        pump_target = ("S", pump_target)
+                        pump_context = ("S", pump_context)
+                    else:
+                        pump_complete = False
+                        cycle_start = 0
+                    cycle = target_orbit[cycle_start:]
+                    accepted_cycle = [entry for entry in cycle if entry[3]]
+                    print(
+                        "nested_arity_pump_target_orbit="
+                        f"{target_orbit[:min(12, len(target_orbit))]}"
+                    )
+                    print(
+                        "nested_arity_pump_source_descriptor_orbit="
+                        f"{source_descriptor_orbit[:min(4, len(source_descriptor_orbit))]}"
+                    )
+                    print(
+                        f"nested_arity_pump_cycle_start={cycle_start} "
+                        f"period={len(cycle)} complete={pump_complete}"
+                    )
+                    print(
+                        "nested_arity_pump_has_infinite_accepted_targets="
+                        f"{bool(accepted_cycle)}"
+                    )
 
     if "--arity-context-check" in sys.argv:
         arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.
