@@ -2862,3 +2862,31 @@ Reproduce the bounded attempts with:
 ulimit -v 131072; ulimit -t 5
 python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --size-mod3-context-check --combined-context-check
 ```
+
+### N-R095 — Nested first-argument arity still admits a concrete LO escape
+
+Adding root arity capped at four to the single-mark state and first-argument
+state gives 320 pure descriptors. Adding first-argument arity capped at four
+gives 408 pure descriptors. For the latter descriptor, the seed-context
+closure is complete at 374, while the lifted-edge closure hits its existing
+512-state limit at 513 and is incomplete.
+
+Before that cutoff, the replay retained a concrete matching pair with source
+descriptor `((Q15,{3}),(Q14,{3}),2,2)`: the summary, first-argument summary,
+root arity, and first-argument arity all agree with a pure context around
+`f3Seed`. A deterministic strict-LO step at address `LRRRroot` reaches
+`((Q15,{13}),(Q14,{46}),2,2)`. The target's marked Q-state 13 projects to
+accepting G-state 1. The script reconstructs and reevaluates both terms,
+checks acceptance, and verifies the exact reduct.
+
+Replay completed at 23,716 KiB max RSS / 0.65 seconds elapsed and user CPU,
+under 128 MiB / five CPU seconds. The concrete witness refutes this nested
+descriptor as a rejecting certificate; the incomplete edge closure gives no
+exhaustive count. This remains bounded table/syntax evidence, not Lean
+verification, a descendant of `f3Seed`, a full relation closure, or a
+`Pre*(G)` classification. Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-nested-arity4-context-check
+```

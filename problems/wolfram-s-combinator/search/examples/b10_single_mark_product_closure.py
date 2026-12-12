@@ -564,12 +564,16 @@ if "--verify-root-edge" in sys.argv:
         # rewrite-closure or Pre*(G) computation.
         descriptor_cap = 512
         feature_sets = (
-            ("summary", 0, False, False),
-            ("summary+mod3", 0, True, False),
-            ("summary+arity", 0, False, True),
-            ("summary+arg1", 1, False, False),
-            ("summary+arg2", 2, False, False),
-            ("summary+arg3", 3, False, False),
+            ("summary", 0, False, None, False),
+            ("summary+mod3", 0, True, None, False),
+            ("summary+arity4", 0, False, 4, False),
+            ("summary+arg1", 1, False, None, False),
+            ("summary+arg2", 2, False, None, False),
+            ("summary+arg3", 3, False, None, False),
+            ("summary+arg1+arity4", 1, False, 4, False),
+            ("summary+arg1+arity2plus", 1, False, 2, False),
+            ("summary+arg1+mod3", 1, True, None, False),
+            ("summary+arg1+arg1arity4", 1, False, 4, True),
         )
 
         def growth_leaf_count(term):
@@ -577,29 +581,43 @@ if "--verify-root-edge" in sys.argv:
                 return 1
             return growth_leaf_count(term[0]) + growth_leaf_count(term[1])
 
-        def make_pure_descriptor(term, arg_depth, with_mod3, with_arity):
+        def make_pure_descriptor(
+            term, arg_depth, with_mod3, arity_cap, nested_arg_arity
+        ):
             head, args = spine(term)
+            arg_features = tuple(
+                (
+                    evaluate_term(arg),
+                    min(4, len(spine(arg)[1])) if nested_arg_arity else None,
+                )
+                for arg in args[:arg_depth]
+            )
             return (
                 evaluate_term(term),
                 growth_leaf_count(term) % 3 if with_mod3 else None,
-                min(4, len(args)) if with_arity else None,
-                tuple(evaluate_term(arg) for arg in args[:arg_depth]),
+                min(arity_cap, len(args)) if arity_cap is not None else None,
+                arg_features,
             )
 
-        for label, arg_depth, with_mod3, with_arity in feature_sets:
-            start = make_pure_descriptor("S", arg_depth, with_mod3, with_arity)
+        for label, arg_depth, with_mod3, arity_cap, nested_arg_arity in feature_sets:
+            start = make_pure_descriptor(
+                "S", arg_depth, with_mod3, arity_cap, nested_arg_arity
+            )
 
             def combine_descriptor(left, right):
                 lsummary, lresidue, larity, largs = left
-                rsummary, rresidue, _rarity, _rargs = right
+                rsummary, rresidue, rarity, _rargs = right
                 args = largs
                 if len(args) < arg_depth:
-                    args = args + (rsummary,)
+                    args = args + (
+                        (rsummary, rarity) if nested_arg_arity else rsummary,
+                    )
                 return (
                     app(lsummary, rsummary),
                     ((lresidue + rresidue) % 3)
                     if with_mod3 else None,
-                    min(4, larity + 1) if with_arity else None,
+                    min(arity_cap, larity + 1)
+                    if arity_cap is not None else None,
                     args,
                 )
 
@@ -627,23 +645,44 @@ if "--verify-root-edge" in sys.argv:
                 f"complete={complete} cap={descriptor_cap}"
             )
 
-    if "--arg1-context-check" in sys.argv:
+    if "--arg1-context-check" in sys.argv or \
+       "--arg1-arity4-context-check" in sys.argv or \
+       "--arg1-nested-arity4-context-check" in sys.argv:
         descriptor_cap = 512
+        arg1_arity_cap = 4 if (
+            "--arg1-arity4-context-check" in sys.argv or
+            "--arg1-nested-arity4-context-check" in sys.argv
+        ) else None
+        arg1_first_arity_cap = (
+            4 if "--arg1-nested-arity4-context-check" in sys.argv else None
+        )
 
         def arg1_descriptor(term):
             _head, args = spine(term)
             return (
                 evaluate_term(term),
                 evaluate_term(args[0]) if args else None,
+                min(arg1_arity_cap, len(args))
+                if arg1_arity_cap is not None else None,
+                min(arg1_first_arity_cap, len(spine(args[0])[1]))
+                if arg1_first_arity_cap is not None and args else None,
             )
 
         def arg1_app(left, right):
-            left_summary, left_arg1 = left
-            right_summary, _right_arg1 = right
-            return (
+            left_summary, left_arg1, left_arity, left_arg1_arity = left
+            right_summary, _right_arg1, right_arity, _right_arg1_arity = right
+            result = (
                 app(left_summary, right_summary),
                 left_arg1 if left_arg1 is not None else right_summary,
+                min(arg1_arity_cap, left_arity + 1)
+                if arg1_arity_cap is not None else None,
             )
+            if arg1_first_arity_cap is None:
+                return result + (None,)
+            first_arity = (
+                left_arg1_arity if left_arg1 is not None else right_arity
+            )
+            return result + (first_arity,)
 
         pure_arg1 = {arg1_descriptor("S")}
         pure_arg1_terms = {arg1_descriptor("S"): "S"}
@@ -794,7 +833,7 @@ if "--verify-root-edge" in sys.argv:
                     print("arg1_concrete_strict_LO_witness=none_in_retained_representatives")
                 else:
                     edge, edge_source, edge_target, address = concrete_lo
-                    context_representative = seed_context_terms[edge[0][0], edge[0][1]]
+                    context_representative = seed_context_terms[edge[0]]
                     if arg1_descriptor(context_representative) != edge[0]:
                         raise SystemExit("arg1 seed-context representative mismatch")
                     if arg1_descriptor(edge_source) != edge[0] or \

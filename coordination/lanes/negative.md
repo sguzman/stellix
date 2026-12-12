@@ -1006,3 +1006,26 @@ at 17/23 and inequality at 18/24 are unchanged.
   replay, not a Lean result. Do not increase the resource cap. Revisit
   verification only when this exact check can run within the approved limits
   and without shared-cache overlap.
+
+## 2026-12-12 — Root and first-argument arities still admit an LO escape (N-R095)
+
+- Added capped descriptor-growth ablations. Single-mark state + first-argument
+  state + root arity capped at 4 closes over 320 pure descriptors. Adding
+  first-argument arity capped at 4 closes over 408. The nested descriptor's
+  seed-context closure is complete at 374, but its lifted-edge closure crossed
+  the unchanged 512 cap at 513; that edge closure is incomplete.
+- Despite that cap, a retained concrete edge and seed-context representative
+  agree on the full nested descriptor:
+  source `((Q15,{3}),(Q14,{3}),arity=2,arg1Arity=2)`. The deterministic
+  strict-LO step at `LRRRroot` yields target
+  `((Q15,{13}),(Q14,{46}),arity=2,arg1Arity=2)`; Q-state 13 maps to accepted
+  G-state 1. The script reconstructs the matching pure context around
+  `f3Seed`, re-evaluates both representatives, checks target acceptance, and
+  verifies the exact LO reduct.
+- Run completed at 23,716 KiB max RSS / 0.65 s elapsed / 0.65 s user under
+  128 MiB / five CPU seconds. This witness refutes rejection based on this
+  nested descriptor, but the edge closure was incomplete at its cap. It is
+  bounded table/syntax evidence, not Lean verification, a descendant of
+  `f3Seed`, or a `Pre*(G)` classification. No cap was raised. Next preserve
+  this witness, then seek an abstraction tied to the actual predecessor
+  relation rather than a finite list of head features.

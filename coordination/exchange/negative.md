@@ -2195,6 +2195,31 @@ path from a matching seed context or a `Pre*(G)` result.
   summaries exceed the existing 512 pure-state cap, so that refinement is
   unresolved and the cap was not increased.
 
+### N-R095 — Nested first-argument arity also admits an LO escape
+
+- **Date/source:** 2026-12-12 UTC; current negative-lane script
+  `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
+  mode `--arg1-nested-arity4-context-check` (source commit recorded at push).
+- **Statement/evidence:** The descriptor is `(single-mark state, first
+  argument single-mark state, root arity capped at 4, first-argument arity
+  capped at 4)`. Pure closure is 408 states; seed-context closure is complete
+  at 374. The lifted-edge closure is incomplete at 513/512, but a retained
+  syntax representative has the same descriptor as a pure `f3Seed` context:
+  `((Q15,{3}),(Q14,{3}),2,2)`. Its strict-LO step at `LRRRroot` reaches
+  `((Q15,{13}),(Q14,{46}),2,2)`; marked Q-state 13 projects to accepting
+  G-state 1. The script reconstructs and reevaluates both terms and checks
+  deterministic LO target equality. This concrete witness refutes the
+  descriptor; the truncated edge closure is not exhaustive.
+- **Replay/limits:** `ulimit -v 131072; ulimit -t 5; /usr/bin/time -f
+  'maxrss_kib=%M elapsed=%e user=%U' python3
+  problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py
+  --verify-root-edge --arg1-nested-arity4-context-check`; 23,716 KiB RSS,
+  0.65 s elapsed / user.
+- **Limit/next:** Bounded table/syntax evidence only; no Lean check, concrete
+  path from `f3Seed`, complete relation closure, or `Pre*(G)` result. No cap
+  was raised. Continue with abstractions tied to the actual predecessor
+  relation rather than extending a finite list of head features.
+
 ### N-R094 — Lean witness draft preserved; capped checker could not start
 
 - **Draft/source:** `problems/wolfram-s-combinator/B10Arg1Collision.lean`
