@@ -1121,3 +1121,34 @@ at 17/23 and inequality at 18/24 are unchanged.
   `f3Seed`, or a `Pre*(G)` classification. No cap was raised. Next preserve
   this witness, then seek an abstraction tied to the actual predecessor
   relation rather than a finite list of head features.
+
+## 2026-12-12 — G-only size-aware descriptor still admits an LO escape (N-R102)
+
+- Tested `δ(t)=(G-summary(t), G-state(first spine argument), root arity capped
+  at 4, leaf count mod 3)`. `G-summary` retains the ordinary G evaluation and
+  the set of G evaluations at the marked origin. Its application rule is
+  exact by the Q-to-G table homomorphism, checked on all 60×60 table pairs.
+- The pure descriptor closure is complete at 474 states; closure of the
+  selected `f3Seed` context is complete at 387. The lifted-edge closure hit
+  513/512 and remains incomplete. Before stopping, it retained 153
+  source/context matches with accepting target marks.
+- A concrete retained pair has source and matching `f3Seed` context descriptor
+  `((16,{3}),14,1,0)`, and target `((16,{4}),14,1,0)`. The source has a strict
+  LO step at `RRroot` to the target; target marked G-state 4 is accepting.
+  Source/context/target leaf counts are 21/21/24. This refutes this specific
+  finite descriptor as a forward-closed rejection certificate; it does not
+  show the matching context reaches G.
+- Common outer `S` wrappers preserve descriptor equality. The target
+  descriptor orbit has a one-state prefix then period three, and every target
+  remains G-accepting. Exact LO syntax was checked at wrapper depths 0–2;
+  extension to all depths is a compositional paper argument, not Lean proof.
+- The unprojected Q carrier with the same first-argument, mod-3 and capped
+  arity features crossed the 512-state pure cap at 513, so no further
+  closures were computed for it. The G-only run completed under the existing
+  128 MiB and five CPU-second limits (about 0.5 seconds observed; peak RSS
+  unsampled). No cap was raised. No `Pre*(G)` classification or Lean result.
+- Replay: `python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check` under `ulimit -v 131072; ulimit -t 5`.
+- Next: retain the exact relation on the actual context family, rather than
+  adding more unary head features; the 153 collisions are a finite
+  counterexample to this certificate, not an accepted path from the seed
+  context.

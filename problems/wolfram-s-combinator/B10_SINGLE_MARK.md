@@ -2984,6 +2984,68 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arg1-mod2-pump-check
 ```
 
+### N-R102 — G-only first-argument descriptor still has an accepting LO escape
+
+To reduce irrelevant Q-state detail, project the single-mark product summary
+through the existing Q-to-G table homomorphism and use the descriptor
+
+```text
+δ(t) = (G-summary(t), G-state(first left-spine argument),
+        min(4, root arity(t)), leaf_count(t) mod 3)
+```
+
+Here `G-summary` records the ordinary G state and the set of G states at the
+single marked origin. Application updates this tuple compositionally. The
+script first checks the Q-to-G table homomorphism on all 60×60 input pairs.
+
+The complete pure descriptor closure has 474 states and the complete closure
+of the selected one-hole `f3Seed` context has 387 states (both below the
+unchanged 512-state cap). The lifted closure of the known one-step edge reached
+513 states and stopped at the cap, so it is incomplete. Even within that
+partial edge closure, 153 source/context matches have an all-accepted target
+mark. A retained exact pair is
+
+```text
+δ(source) = δ(context) = ((16,{3}), 14, 1, 0)
+δ(target)                 = ((16,{4}), 14, 1, 0)
+```
+
+The retained syntax representatives are
+
+```text
+source  = ((S (S S)) (((S ((S ((S S) (S S))) S)) (S (((S S) (S h)) S))) ((S S) (S S)))
+context = (S ((S (S (S (S S)))) ((((S (S S)) S) ((S ((S ((S S) S)) S)) (S h))) ((S S) S)))
+target  = ((S (S S)) ((((S ((S S) (S S))) S) ((S S) (S S))) ((S (((S S) (S h)) S)) ((S S) (S S))))
+```
+
+The context representative is a pure application context around `f3Seed`.
+The other representative has a strict leftmost-outermost step at `RRroot` to
+the target, whose marked G state 4 is accepting. The three representatives
+have 21, 21, and 24 S leaves (source, context, target). Thus this richer
+finite descriptor also fails as a forward-closed rejecting certificate; it
+does not show that the displayed `f3Seed` context reaches G.
+
+The collision lifts to every common outer wrapper `S t`: descriptor equality
+is preserved by the compositional update, and strict LO descends through each
+under-applied wrapper. Exact syntax checks passed at wrapper depths 0, 1, and
+2, at addresses `RRroot`, `RRRroot`, and `RRRRroot`. The target descriptor
+orbit has prefix at depth 0 and a period-three cycle from depth 1; every
+member has an accepting marked G state. The all-depth extension is a paper
+induction, not Lean verification. This is an infinite family of descriptor
+escapes, not a `Pre*(G)` classification or a path from any matched context to
+an accepted term.
+
+The same mode with the unprojected single-mark Q carrier exceeded 512 pure
+states at 513 before context or edge closure. Reproduce the completed G-only
+audit under the existing 128 MiB / five CPU-second envelope with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check
+```
+
+The run completed in about 0.5 seconds. Peak RSS was not separately sampled.
+
 ### N-R099 — Leaf residue 3 also separates the parity witness
 
 The N-R098 concrete source has 41 leaves, its matching pure `f3Seed` context

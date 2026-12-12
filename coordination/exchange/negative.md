@@ -2363,3 +2363,11 @@ path from a matching seed context or a `Pre*(G)` result.
   theorem descriptions. No independent Lean replay, search, novelty claim, or
   resource increase. N-Q011 remains open for a concrete longer/positive-head
   candidate and its exact intermediate constructors.
+
+### N-R102 — G-only size-aware descriptor still admits an LO escape
+
+- **Source:** `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`, mode `--g-only-firstarg-mod3-root4-check`; dossier `B10_SINGLE_MARK.md`.
+- **Exact descriptor:** ordinary G state plus the set of marked-origin G states, ordinary G state of the first left-spine argument (if present), root arity capped at four, and leaf residue modulo three. The Q-to-G projection is checked as a homomorphism on all 3,600 table input pairs.
+- **Result:** pure closure 474 states and selected `f3Seed` context closure 387, both complete. Lifted-edge closure stopped at 513/512 (incomplete), but retained 153 accepted-target matches. One exact representative pair shares source/context descriptor `((16,{3}),14,1,0)` and has target descriptor `((16,{4}),14,1,0)`; the target mark G4 is accepted. Syntax replay gives a strict-LO step at `RRroot`; leaf counts are 21/21/24. The source and context are different representatives, not a path from the context to G.
+- **Infinite lift/limits:** common under-applied left-S wrappers preserve the descriptor collision and lift the LO step; the target descriptor reaches a period-three orbit whose marks are all accepting. Syntax checks were made at depths 0–2; the all-depth claim is a compositional paper induction. Run used `ulimit -v 131072` and `ulimit -t 5`; observed tool wall time about 0.5 seconds, peak RSS unsampled. No Lean proof or `Pre*(G)` classification; no state cap was raised.
+- **Cross-lane review:** refreshed constructive tip `c538b2d67341164b07be9c4286b1edd72f184e74` and its exchange file. C-R055/C-R056 concern exact B06 first-zero cases and bounded traces; they supply no map into this one-hole G-summary carrier and do not affect this result or the open B06 bridge. N-Q011 remains open. Source-level review only; no peer edits or replay.

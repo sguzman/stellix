@@ -967,6 +967,420 @@ if "--verify-root-edge" in sys.argv:
                         f"{bool(accepted_cycle)}"
                     )
 
+    if "--arg1-q-mod3-check" in sys.argv or \
+       "--arg1-q-mod3-root4-check" in sys.argv:
+        # A smaller, size-aware interface than retaining the first argument's
+        # entire marked state: retain only its ordinary Q value, optional root
+        # arity capped at four, and leaf residue modulo three.
+        cap = 512
+        root_arity_cap = 4 if "--arg1-q-mod3-root4-check" in sys.argv else None
+
+        def qmod3_descriptor(term):
+            _head, args = spine(term)
+
+            def leaves(node):
+                return 1 if isinstance(node, str) else leaves(node[0]) + leaves(node[1])
+
+            summary = evaluate_term(term)
+            arg1_q = evaluate_term(args[0])[0] if args else None
+            root_arity = min(root_arity_cap, len(args)) \
+                if root_arity_cap is not None else None
+            return summary, arg1_q, root_arity, leaves(term) % 3
+
+        def qmod3_app(left, right):
+            ls, la, arity, residue = left
+            rs, _ra, _right_arity, right_residue = right
+            arity = min(root_arity_cap, left[2] + 1) \
+                if root_arity_cap is not None else None
+            return (
+                app(ls, rs),
+                la if la is not None else rs[0],
+                arity,
+                (residue + right_residue) % 3,
+            )
+
+        pure0 = qmod3_descriptor("S")
+        pure_descriptors = {pure0}
+        pure_terms = {pure0: "S"}
+        work = deque([pure0])
+        pure_complete = True
+        while work:
+            current = work.popleft()
+            for other in tuple(pure_descriptors):
+                candidates = (
+                    (qmod3_app(current, other), current, other),
+                    (qmod3_app(other, current), other, current),
+                )
+                for result, left, right in candidates:
+                    if result not in pure_descriptors:
+                        pure_descriptors.add(result)
+                        pure_terms[result] = (pure_terms[left], pure_terms[right])
+                        work.append(result)
+                        if len(pure_descriptors) > cap:
+                            pure_complete = False
+                            work.clear()
+                            break
+                if not pure_complete:
+                    break
+        print(
+            f"qmod3_pure_descriptors={len(pure_descriptors)} "
+            f"complete={pure_complete} cap={cap}"
+        )
+
+        if pure_complete:
+            seed0 = qmod3_descriptor(context_term)
+            seed_context = {seed0}
+            seed_terms = {seed0: context_term}
+            work = deque([seed0])
+            seed_complete = True
+            while work:
+                current = work.popleft()
+                for sibling in pure_descriptors:
+                    candidates = (
+                        (qmod3_app(current, sibling), True),
+                        (qmod3_app(sibling, current), False),
+                    )
+                    for result, context_on_left in candidates:
+                        if result not in seed_context:
+                            seed_context.add(result)
+                            if context_on_left:
+                                seed_terms[result] = (
+                                    seed_terms[current], pure_terms[sibling]
+                                )
+                            else:
+                                seed_terms[result] = (
+                                    pure_terms[sibling], seed_terms[current]
+                                )
+                            work.append(result)
+                            if len(seed_context) > cap:
+                                seed_complete = False
+                                work.clear()
+                                break
+                    if not seed_complete:
+                        break
+            print(
+                f"qmod3_seed_context_descriptors={len(seed_context)} "
+                f"complete={seed_complete} cap={cap}"
+            )
+
+            edge0 = (qmod3_descriptor(source_term), qmod3_descriptor(target_term))
+            lifted = {edge0}
+            lifted_terms = {edge0: (source_term, target_term)}
+            work = deque([edge0])
+            edge_complete = True
+            while work:
+                src, dst = work.popleft()
+                for sibling in pure_descriptors:
+                    candidates = (
+                        (qmod3_app(src, sibling), qmod3_app(dst, sibling),
+                         False, sibling),
+                        (qmod3_app(sibling, src), qmod3_app(sibling, dst),
+                         True, sibling),
+                    )
+                    for new_src, new_dst, on_left, sibling in candidates:
+                        result = (new_src, new_dst)
+                        if result not in lifted:
+                            lifted.add(result)
+                            old_source, old_target = lifted_terms[(src, dst)]
+                            sibling_term = pure_terms[sibling]
+                            if on_left:
+                                lifted_terms[result] = (
+                                    (sibling_term, old_source),
+                                    (sibling_term, old_target),
+                                )
+                            else:
+                                lifted_terms[result] = (
+                                    (old_source, sibling_term),
+                                    (old_target, sibling_term),
+                                )
+                            work.append(result)
+                            if len(lifted) > cap:
+                                edge_complete = False
+                                work.clear()
+                                break
+                    if not edge_complete:
+                        break
+            matches = [
+                pair for pair in lifted
+                if pair[0] in seed_context
+                and bool(list(marked_states(pair[1][0])))
+                and all(accepted_g(q) for q in marked_states(pair[1][0]))
+            ]
+            print(
+                f"qmod3_lifted_edge_descriptors={len(lifted)} "
+                f"complete={edge_complete} cap={cap}"
+            )
+            print(f"qmod3_accepted_seed_context_matches={len(matches)}")
+            print(f"qmod3_base_source_equals_context={edge0[0] == seed0}")
+            if matches:
+                pair = matches[0]
+                src_term, dst_term = lifted_terms[pair]
+                if qmod3_descriptor(src_term) != pair[0] or \
+                   qmod3_descriptor(dst_term) != pair[1]:
+                    raise SystemExit("qmod3 retained term representative mismatch")
+                reduct, address = strict_lo_step(src_term)
+                print(f"qmod3_first_match={pair}")
+                print(f"qmod3_retained_LO_address={address}")
+                print(f"qmod3_retained_LO_target_matches={reduct == dst_term}")
+                print(f"qmod3_retained_source={render(src_term)}")
+                print(f"qmod3_retained_target={render(dst_term)}")
+
+    if "--g-only-firstarg-mod3-root4-check" in sys.argv:
+        # Push the single-mark carrier through the checked Q -> G table
+        # homomorphism before taking context closure. This retains exactly the
+        # target G observation while avoiding irrelevant Q distinctions.
+        cap = 512
+
+        def project_summary(summary):
+            q, mask = summary
+            projected = 0
+            while mask:
+                bit = mask & -mask
+                projected |= 1 << g_projection[bit.bit_length() - 1]
+                mask ^= bit
+            return g_projection[q], projected
+
+        def g_image(mask, sibling, left):
+            result = 0
+            while mask:
+                bit = mask & -mask
+                state = bit.bit_length() - 1
+                out = g_table[state][sibling] if left else g_table[sibling][state]
+                result |= 1 << out
+                mask ^= bit
+            return result
+
+        def g_app(left, right):
+            ql, ml = left
+            qr, mr = right
+            return (
+                g_table[ql][qr],
+                g_image(ml, qr, True) | g_image(mr, ql, False),
+            )
+
+        def g_descriptor(term):
+            _head, args = spine(term)
+
+            def leaves(node):
+                return 1 if isinstance(node, str) else leaves(node[0]) + leaves(node[1])
+
+            summary = project_summary(evaluate_term(term))
+            arg1_g = g_projection[evaluate_term(args[0])[0]] if args else None
+            return summary, arg1_g, min(4, len(args)), leaves(term) % 3
+
+        def g_descriptor_app(left, right):
+            ls, la, arity, residue = left
+            rs, _ra, _right_arity, right_residue = right
+            return (
+                g_app(ls, rs),
+                la if la is not None else rs[0],
+                min(4, arity + 1),
+                (residue + right_residue) % 3,
+            )
+
+        pure0 = g_descriptor("S")
+        pure_states_g = {pure0}
+        pure_terms_g = {pure0: "S"}
+        work = deque([pure0])
+        pure_complete = True
+        while work:
+            current = work.popleft()
+            for other in tuple(pure_states_g):
+                for result, left, right in (
+                    (g_descriptor_app(current, other), current, other),
+                    (g_descriptor_app(other, current), other, current),
+                ):
+                    if result not in pure_states_g:
+                        pure_states_g.add(result)
+                        pure_terms_g[result] = (pure_terms_g[left], pure_terms_g[right])
+                        work.append(result)
+                        if len(pure_states_g) > cap:
+                            pure_complete = False
+                            work.clear()
+                            break
+                if not pure_complete:
+                    break
+        print(
+            f"g_only_pure_descriptors={len(pure_states_g)} "
+            f"complete={pure_complete} cap={cap}"
+        )
+
+        if pure_complete:
+            seed0_g = g_descriptor(context_term)
+            seed_context_g = {seed0_g}
+            seed_terms_g = {seed0_g: context_term}
+            work = deque([seed0_g])
+            seed_complete_g = True
+            while work:
+                current = work.popleft()
+                for sibling in pure_states_g:
+                    for result, context_on_left in (
+                        (g_descriptor_app(current, sibling), True),
+                        (g_descriptor_app(sibling, current), False),
+                    ):
+                        if result not in seed_context_g:
+                            seed_context_g.add(result)
+                            if context_on_left:
+                                seed_terms_g[result] = (
+                                    seed_terms_g[current], pure_terms_g[sibling]
+                                )
+                            else:
+                                seed_terms_g[result] = (
+                                    pure_terms_g[sibling], seed_terms_g[current]
+                                )
+                            work.append(result)
+                            if len(seed_context_g) > cap:
+                                seed_complete_g = False
+                                work.clear()
+                                break
+                    if not seed_complete_g:
+                        break
+            print(
+                f"g_only_seed_context_descriptors={len(seed_context_g)} "
+                f"complete={seed_complete_g} cap={cap}"
+            )
+
+            edge0_g = (g_descriptor(source_term), g_descriptor(target_term))
+            lifted_g = {edge0_g}
+            lifted_terms_g = {edge0_g: (source_term, target_term)}
+            work = deque([edge0_g])
+            edge_complete_g = True
+            while work:
+                src, dst = work.popleft()
+                for sibling in pure_states_g:
+                    for new_src, new_dst, on_left in (
+                        (g_descriptor_app(src, sibling), g_descriptor_app(dst, sibling), False),
+                        (g_descriptor_app(sibling, src), g_descriptor_app(sibling, dst), True),
+                    ):
+                        result = (new_src, new_dst)
+                        if result not in lifted_g:
+                            lifted_g.add(result)
+                            old_source, old_target = lifted_terms_g[(src, dst)]
+                            sibling_term = pure_terms_g[sibling]
+                            lifted_terms_g[result] = (
+                                (sibling_term, old_source) if on_left else (old_source, sibling_term),
+                                (sibling_term, old_target) if on_left else (old_target, sibling_term),
+                            )
+                            work.append(result)
+                            if len(lifted_g) > cap:
+                                edge_complete_g = False
+                                work.clear()
+                                break
+                    if not edge_complete_g:
+                        break
+
+            def all_g_accepting(summary):
+                mask = summary[1]
+                return mask != 0 and (mask & ~g_accept_mask) == 0
+
+            matches_g = [
+                pair for pair in lifted_g
+                if pair[0] in seed_context_g and all_g_accepting(pair[1][0])
+            ]
+
+            def g_term_leaf_count(term):
+                return 1 if isinstance(term, str) else (
+                    g_term_leaf_count(term[0]) + g_term_leaf_count(term[1])
+                )
+
+            matches_g.sort(key=lambda pair: sum(
+                g_term_leaf_count(term)
+                for term in (
+                    lifted_terms_g[pair][0], seed_terms_g[pair[0]],
+                    lifted_terms_g[pair][1],
+                )
+            ))
+            print(
+                f"g_only_lifted_edge_descriptors={len(lifted_g)} "
+                f"complete={edge_complete_g} cap={cap}"
+            )
+            print(f"g_only_accepted_seed_context_matches={len(matches_g)}")
+            print(f"g_only_base_source_equals_context={edge0_g[0] == seed0_g}")
+            if matches_g:
+                pair = matches_g[0]
+                src_term, dst_term = lifted_terms_g[pair]
+                matching_context = seed_terms_g[pair[0]]
+                if g_descriptor(src_term) != pair[0] or g_descriptor(dst_term) != pair[1]:
+                    raise SystemExit("G-only retained representative mismatch")
+                if g_descriptor(matching_context) != pair[0]:
+                    raise SystemExit("G-only seed-context representative mismatch")
+
+                def g_root_contract(term):
+                    head, args = spine(term)
+                    if head != "S" or len(args) < 3:
+                        return None
+                    result = ((args[0], args[2]), (args[1], args[2]))
+                    for extra in args[3:]:
+                        result = (result, extra)
+                    return result
+
+                def g_strict_lo_step(term):
+                    contracted = g_root_contract(term)
+                    if contracted is not None:
+                        return contracted, "root"
+                    if isinstance(term, str):
+                        return None, None
+                    next_left, address = g_strict_lo_step(term[0])
+                    if address is not None:
+                        return (next_left, term[1]), "L" + address
+                    next_right, address = g_strict_lo_step(term[1])
+                    if address is not None:
+                        return (term[0], next_right), "R" + address
+                    return None, None
+
+                reduct, address = g_strict_lo_step(src_term)
+                target_mask = pair[1][0][1]
+                if target_mask == 0 or (target_mask & ~g_accept_mask) != 0:
+                    raise SystemExit("G-only target marks are not all accepting")
+                print(f"g_only_first_match={pair}")
+                print(f"g_only_matching_seed_context={render(matching_context)}")
+                print(f"g_only_LO_address={address}")
+                print(f"g_only_LO_target_matches={reduct == dst_term}")
+                print(
+                    "g_only_leaf_counts_source_context_target="
+                    f"{(g_term_leaf_count(src_term), g_term_leaf_count(matching_context), g_term_leaf_count(dst_term))}"
+                )
+                print(f"g_only_retained_source={render(src_term)}")
+                print(f"g_only_retained_target={render(dst_term)}")
+
+                pump_source, pump_context, pump_target = (
+                    src_term, matching_context, dst_term
+                )
+                seen_targets = {}
+                target_orbit = []
+                pump_complete = False
+                for k in range(260):
+                    if g_descriptor(pump_source) != g_descriptor(pump_context):
+                        raise SystemExit(f"G-only pumped collision failed at {k}")
+                    target_signature = g_descriptor(pump_target)
+                    target_accepted = all_g_accepting(target_signature[0])
+                    if target_signature in seen_targets:
+                        cycle_start = seen_targets[target_signature]
+                        pump_complete = True
+                        break
+                    seen_targets[target_signature] = k
+                    target_orbit.append((k, target_signature, target_accepted))
+                    if k < 3:
+                        lifted_reduct, lifted_address = g_strict_lo_step(pump_source)
+                        if lifted_reduct != pump_target or \
+                           lifted_address != ("R" * k + address):
+                            raise SystemExit(f"G-only strict-LO pump failed at {k}")
+                    pump_source = ("S", pump_source)
+                    pump_context = ("S", pump_context)
+                    pump_target = ("S", pump_target)
+                else:
+                    cycle_start = 0
+                cycle = target_orbit[cycle_start:]
+                all_accepted = bool(target_orbit) and all(
+                    row[2] for row in target_orbit
+                )
+                print(f"g_only_pump_target_orbit_prefix={target_orbit[:8]}")
+                print(
+                    f"g_only_pump_cycle_start={cycle_start} "
+                    f"period={len(cycle)} complete={pump_complete}"
+                )
+                print(f"g_only_pump_all_targets_G_accepting={all_accepted}")
+
     if "--arity-context-check" in sys.argv:
         arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.
         pure_shapes = {(0, 0)}
