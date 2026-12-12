@@ -1416,6 +1416,50 @@ if "--verify-root-edge" in sys.argv:
                             "g_only_context_size_slice_complete="
                             f"{complete_size_slice} leaf_bound={leaf_cap}"
                         )
+                    if "--g-only-context-one-step-frontier" in sys.argv:
+                        frontier_edges = 0
+                        frontier_hits = []
+                        for parent in seen_terms:
+                            for reduct, reduct_address in g_all_direct_reducts(parent):
+                                frontier_edges += 1
+                                if all_g_accepting(g_descriptor(reduct)[0]):
+                                    frontier_hits.append(
+                                        (parent, reduct, reduct_address)
+                                    )
+                        print(
+                            f"g_only_context_one_step_frontier_edges={frontier_edges} "
+                            f"hits={len(frontier_hits)}"
+                        )
+                        if frontier_hits:
+                            parent, reduct, reduct_address = frontier_hits[0]
+                            base_path = term_paths[parent] + (reduct_address,)
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("frontier path root is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("frontier path enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid frontier redex address")
+
+                            replay = matching_context
+                            for path_address in base_path:
+                                replay = contract_at(replay, path_address)
+                            if replay != reduct or not all_g_accepting(
+                                g_descriptor(replay)[0]
+                            ):
+                                raise SystemExit("frontier witness replay failed")
+                            print(f"g_only_context_frontier_path={base_path}")
+                            print(f"g_only_context_frontier_target_leaves={g_term_leaf_count(reduct)}")
+                            print(f"g_only_context_frontier_target={render(reduct)}")
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []

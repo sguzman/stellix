@@ -1221,3 +1221,21 @@ at 17/23 and inequality at 18/24 are unchanged.
   term construction plus bounded syntax/table replay, not Lean verification;
   run stayed under 128 MiB / five CPU seconds. Reproduce using the N-R102
   command plus `--audit-positive-b06-six-step-descriptors`.
+
+## 2026-12-12 — Duality review and bounded-context frontier (N-R106)
+
+- Reviewed coordinator handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
+  and the mathematical checkpoints. D02.5 still has no sound lift to the
+  closed B06 active/history core; passive suffix markers give only identity
+  projection. The finite selector has no B06 grammar adapter, and the
+  exact-cycle obstruction does not apply to growing-history return. This
+  refines the screening boundary but gives no new B06 separation.
+- Extended the exact unrestricted closure around the N-R102 matched `f3Seed`
+  context by checking all 4,347 one-step reducts from its 353 terms in the
+  128-leaf slice, including over-bound endpoints. No endpoint had an
+  all-accepted marked G summary. Paths crossing the leaf boundary earlier
+  and larger targets remain open.
+- Added replay mode `--g-only-context-one-step-frontier` to the lane script;
+  the N-R103 closure and existing state/leaf/time/memory caps are unchanged.
+  Exact table/term replay, not Lean verification. N-R106 is recorded in the
+  existing negative mailbox for the constructive lane.

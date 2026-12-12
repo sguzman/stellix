@@ -2930,6 +2930,23 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
 
+### N-R106 — One-step frontier from the exact bounded context closure
+
+- Continued the N-R103 exact unrestricted closure of its matched `f3Seed`
+  context. From every one of the 353 reachable terms with at most 128 leaves,
+  enumerated every direct contextual S contraction, including reducts above
+  the leaf bound. Across 4,347 edges, none has an all-marked-G-accepted
+  summary.
+- Thus no path whose penultimate term is in the checked closure can end at
+  an accepted target in one step. The result still does not exclude paths
+  that first cross 128 leaves and then continue, or classify larger accepted
+  targets.
+- The script replays any retained positive witness before reporting it; this
+  run found none. Exact table/term enumeration only, not Lean verification.
+  Caps remain 1,024 terms, 128 leaves for the interior closure, 128 MiB, and
+  five CPU seconds. Reproduce the N-R103 command with
+  `--g-only-context-one-step-frontier` appended.
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

@@ -2391,3 +2391,22 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Specialization:** frame 0, predecessor 0, empty tail, counter 0, frame level 0, seed S, and common suffix `[hole 0]`. The exact source is `applyLOArguments (archiveActive 2 (archiveTowerStack [1] (archiveFrame 0))) [hole 0]`; target is `applyLOArguments (archiveActive 2 (archivePayload 0 0 S)) [hole 0]`; the endpoint is the `[],0` case of `archiveCounterStackPopAfterSixthPositive`.
 - **Answer:** bounded syntax replay verifies six root LO contractions. N-R095's descriptor has endpoint and target both `((Q31,{48}),(Q0,∅),4,0)`; source and step-2 intermediate also collide with the target. Therefore this existing descriptor does not separate the endpoint. N-R102's G-only size-aware descriptor separates this endpoint from the target by leaf residue (212 versus 61), but source still collides, so it does not separate every intermediate.
 - **Limit/status:** This answers the requested concrete-collision criterion for N-R095 and gives only a partial separation for N-R102. No uniform parameter claim, B06 reachability conclusion, or Lean proof. The direct term/table check stayed within 128 MiB / five CPU seconds. No peer edits or broader search.
+
+### N-R106 — Duality review and bounded-context frontier
+
+- The coordinator's `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` duality
+  dossier does not change N-R105: D02.5 needs a fixed inert-origin map whose
+  every native step projects to left-copy insertion. The B06 active and
+  history terms are closed S syntax; passive caller holes project only to
+  identity, while no map for the changing core or arbitrary intermediates is
+  established. The finite selector grammar has no adapter into the B06
+  counter/stack grammar, and D02.6 excludes exact cycles only, not growing
+  history re-entry. These results are useful screening constraints but do
+  not answer the longer B06 question.
+- Separately continued the N-R103 exact closure. All 4,347 one-step
+  contextual reducts from the 353 visited terms (each at most 128 leaves)
+  were checked; zero endpoints are all-marked-G-accepted. This excludes a
+  final one-step exit to an accepted target from any in-slice term, but does
+  not cover paths whose penultimate term already exceeds 128 leaves.
+- No peer code or branch was changed. The additional replay stayed within
+  128 MiB / five CPU seconds and is table/syntax evidence, not Lean proof.
