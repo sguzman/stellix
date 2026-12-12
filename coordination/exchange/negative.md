@@ -2197,7 +2197,8 @@ path from a matching seed context or a `Pre*(G)` result.
 
 ### N-R095 — Nested first-argument arity also admits an LO escape
 
-- **Date/source:** 2026-12-12 UTC; current negative-lane script
+- **Date/source:** 2026-12-12 UTC; commit
+  `61f13f65c726554f31888db284e2c6b4a83f1c78`, current negative-lane script
   `problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py`,
   mode `--arg1-nested-arity4-context-check` (source commit recorded at push).
 - **Statement/evidence:** The descriptor is `(single-mark state, first
