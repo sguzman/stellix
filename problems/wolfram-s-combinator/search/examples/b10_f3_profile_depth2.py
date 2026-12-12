@@ -132,7 +132,7 @@ def g_profile(step):
     for _ in range(step - 1):
         path, args = sorted(redexes(t), key=lambda item: item[0])[0]
         t = replace(t, path, contract(args))
-    return tuple(g_eval(x) for _, x in sorted(redexes(t), key=lambda item: item[0])[0][1])
+    return tuple(g_eval(x) for x in sorted(redexes(t), key=lambda item: item[0])[0][1])
 
 print("strict_LO_steps=24")
 print("H2_collision_contractions=(17,23)")

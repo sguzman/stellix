@@ -2490,7 +2490,8 @@ For a redex `S x y z`, its profile is `(H2(x), H2(y), H2(z))`.
 
 Contractions 17 and 23 have identical H2 redex profiles, but the H2 profiles
 at contractions 18 and 24 differ. Their simpler G argument triples are both
-`(1,4,4)`; the following triples are `(4,4,4)` and `(1,4,4)`. Thus this
+`(1,4,4)`; the following G triples are both `(4,4,4)`, although the H2 profiles
+differ. Thus this
 particular two-layer one-step summary still does not determine the next
 profile on this orbit. This is an orbit-specific counterexample only; it does
 not rule out other finite summaries, prove non-regularity, or classify later

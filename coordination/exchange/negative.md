@@ -1874,8 +1874,8 @@
   contractions 18 and 24 have different H2 profiles. The G argument triples
   are `(1,4,4)` at both repeated profiles, with successors `(4,4,4)` and
   `(1,4,4)`.
-- **Evidence/limits:** The exact tree/table replay passed under 128 MiB / five
-  CPU seconds (measured usage recorded with the run). This is a finite
+- **Evidence/limits:** The exact tree/table replay passed at 23,416 KiB RSS / 0.02 seconds
+  under 128 MiB / five CPU seconds. This is a finite
   counterexample for this specified summary on this orbit, not a Lean proof,
   a no-finite-summary result, or a `Pre*(G)` regularity conclusion.
 
