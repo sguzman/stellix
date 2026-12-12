@@ -2554,3 +2554,37 @@ under 128 MiB / five CPU seconds. No Lean proof was attempted.
 Next, any stronger certificate must retain enough origin/context information
 to compose successive projected steps without identifying unrelated terms
 solely by their F3×G state.
+
+### Reachable single-mark product syntax states (N-R085)
+
+The existing exact evaluator `b10SingleMarkEval` has state type
+`Q × Finset Q`: the ordinary component evaluates the term with holes erased
+to S, and the set records the evaluations obtained by marking each hole
+occurrence separately. I added the bounded table replay
+`search/examples/b10_single_mark_product_closure.py`, using the checked-in
+60-state F3×G product algebra. The replay verifies both product projections
+on all 3,600 ordered state pairs before computing closures.
+
+The bottom-up closure of all S-and-hole templates has exactly 258 reachable
+summary states. Of these, 221 have at least one marked projection; those
+states use 21 distinct marked Q-values, and 73 have every marked projection
+G-accepted. Forty marker-bearing states contain a marked projection whose F3
+component is in `{16,19,20}`. The pure closed-term component still has its
+known 37 states.
+
+For `f3Seed` with one hole, the exact single-mark summary is ordinary erased
+state 15 and marked projection `{53}`. Closing this summary under all pure
+left and right application contexts gives 11 reachable summaries. Their
+marked projection values are exactly `{3,53,57}`, and none has all marked
+projections G-accepted. This agrees with the earlier pure-context projection
+calculation but also retains the ordinary erased state and the set-valued
+mark data.
+
+The checker completed under 128 MiB virtual memory and five CPU seconds at
+23,468 KiB RSS / 0.07 seconds. This is exact finite evaluation of the
+reachable syntax-state closure, not Lean verification. No symbolic rewrite
+edge was computed here, so the result proves no transition closure,
+`Pre*(G)` exclusion, or B06 transfer. Next derive the root-rewrite action on
+these summaries, close it under arbitrary template contexts, and test whether
+the 11-state seed-context set has a rejecting forward-closed over-approximation
+without splicing incompatible term representatives.

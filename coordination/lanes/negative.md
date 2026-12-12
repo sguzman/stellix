@@ -829,3 +829,21 @@ at 17/23 and inequality at 18/24 are unchanged.
   five CPU seconds; no Lean proof was attempted. See N-R083 and its dossier.
 - Next: seek a compositional refinement retaining the seed origin or residual
   context across steps; do not broaden the term frontier.
+
+## 2026-12-12 — Single-mark product syntax closure
+
+- Added `search/examples/b10_single_mark_product_closure.py` to measure the
+  reachable syntax-state carrier of the existing exact
+  `b10SingleMarkEval : Template → Q × Finset Q`, without changing the Lean
+  module or the shared search library. The script checks the F3 and G
+  projections of the 60-state product table on all 3,600 operand pairs.
+- Exact bottom-up table closure gives 258 states for all S-and-hole templates
+  (221 with marks, using 21 distinct marked Q-values; 73 have all marked
+  projections G-accepted). The pure-term carrier has 37 states. For `f3Seed`
+  the single-mark state is `(15,{53})`; pure application contexts generate 11
+  states with marked projections `{3,53,57}`, none all-marked-G-accepting.
+- Replay passed at 23,468 KiB RSS / 0.07 seconds under 128 MiB / five CPU
+  seconds. This is exact finite syntax evaluation, not Lean verification or
+  rewrite closure. It gives a finite carrier for the next compositional
+  refinement but no `Pre*(G)` or B06 conclusion. Recorded as N-R085; next
+  derive and saturate the sound symbolic one-step relation on this carrier.
