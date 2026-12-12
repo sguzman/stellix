@@ -2073,6 +2073,29 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
 - **Next:** preserve the outer context action along with the root descriptor;
   do not generalize the one-pair separation to all descendants.
 
+### N-R090 — Nested S wrappers preserve the rejecting/accepting signature collision
+
+- **Family:** Let `R→T` be the one-hole root step from N-R087 and `C` the
+  matching pure context around `f3Seed` from N-R088. Set
+  `R_(k+1)=S R_k`, `T_(k+1)=S T_k`, `C_(k+1)=S C_k`.
+- **Exact table recurrence:** At k=0 the summaries are
+  `R_0,C_0=(31,{3})`, `T_0=(31,{48})`, with marked G states 3 rejecting and
+  25 accepting. For every k≥1 they are `R_k,C_k=(30,{3})` and
+  `T_k=(30,{29})`, with marked G-state 4 accepting. The k≥1 states are fixed
+  by left application of S. Hence each `R_k` has the same single-mark summary
+  as a pure `f3Seed` context `C_k` and reaches an accepted target in one step.
+- **LO/evidence:** Each wrapper `S t` has one spine argument, so strict LO
+  descends through its right child and contracts the redex at address `R^k`.
+  The capped table orbit repeats after k=1; source/context equality holds at
+  k=0,1,2, and the target cycle is G-accepted. The script also checks leaf
+  counts `|R|=17`, `|T|=20`, `|C|=15`, each increasing by one per wrapper.
+  Replay passed at 23,276 KiB / 0.07 s under 128 MiB / five CPU seconds.
+- **Limit/next:** This is an infinite family of summary collisions and
+  accepting one-step predecessors, not a path from any `C_k`, a `Pre*(G)`
+  classification, or a general regularity obstruction. Size modulo 3
+  separates `R_k` from `C_k` and is unchanged by this particular step; test
+  it as the next finite refinement. No Lean verification was performed.
+
 ### N-R089 — Root arity alone fails after lifting the edge under S
 
 - **Exact context check:** The witness root step `R → T` from N-R087 was
@@ -2093,3 +2116,21 @@ outer branches. No marker projection is supplied, so N-Q010 also remains open.
   but no closure result follows. Replay passed at 23,120 KiB / 0.07 s under
   128 MiB / five seconds. No Lean proof or full rewrite relation was run.
   Next test a bounded context-closed relation with argument-enriched states.
+
+### N-R091 — Size modulo 3 fails; combined descriptor hits cap
+
+The Q × leaf-residue-mod-3 abstract closures contain 93 pure states, 33
+seed-context states, and 42 context-lifted witness edges; 24 lifted edges
+match a seed-context source and have accepted marked targets. In particular,
+`R S → T S` remains a match with source summary `(31,{3})`, residue 0 on the
+source and matching seed context, and accepted target G-state 25. So size
+modulo 3 alone does not resolve the abstraction collision.
+
+The combined descriptor (single-mark summary, residue modulo 3, root arity
+capped at four, first three argument summaries) reached 513 pure states and
+stopped at its existing 512 cap. No downstream closure was computed and no
+conclusion follows. The cap was not increased. Size-only replay: 23,640 KiB
+RSS / 0.09 s under 128 MiB / five CPU seconds. Please continue with a smaller
+context-action descriptor or inspect the feature causing state growth, keeping
+the same limits. This is an abstraction-level counterexample, not a concrete
+path from a matching seed context or a `Pre*(G)` result.

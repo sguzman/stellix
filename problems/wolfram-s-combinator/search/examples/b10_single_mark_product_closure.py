@@ -276,6 +276,288 @@ if "--verify-root-edge" in sys.argv:
         f"first3:{context_arg_states}"
     )
 
+    if "--left-s-context-check" in sys.argv:
+        left_source = app(S, source_state)
+        left_target = app(S, target_state)
+        if left_source not in context:
+            raise SystemExit("left-S source summary is not in seed-context closure")
+        accepted = bool(list(marked_states(left_target))) and all(
+            accepted_g(q) for q in marked_states(left_target)
+        )
+        left_source_term = ("S", source_term)
+        left_target_term = ("S", target_term)
+        if evaluate_term(left_source_term) != left_source or \
+           evaluate_term(left_target_term) != left_target:
+            raise SystemExit("left-S term evaluation disagrees with its summaries")
+        left_seed_term = ("S", context_term)
+        source_descriptor = (
+            left_source,
+            min(4, len(spine(left_source_term)[1])),
+            tuple(evaluate_term(arg) for arg in spine(left_source_term)[1][:3]),
+        )
+        seed_descriptor = (
+            evaluate_term(left_seed_term),
+            min(4, len(spine(left_seed_term)[1])),
+            tuple(evaluate_term(arg) for arg in spine(left_seed_term)[1][:3]),
+        )
+        if source_descriptor != seed_descriptor or \
+           evaluate_term(left_seed_term) != left_source:
+            raise SystemExit("left-S head descriptor collision check failed")
+        print(f"left_S_context_edge={left_source}->{left_target}")
+        print(f"left_S_target_all_marked_G_accepting={accepted}")
+        print(f"left_S_marked_G={[(q, g_projection[q], accepted_g(q)) for q in marked_states(left_target)]}")
+        print(f"left_S_shared_head_descriptor={source_descriptor}")
+        print(f"left_S_source_term={render(left_source_term)}")
+        print(f"left_S_matching_seed_context_term={render(left_seed_term)}")
+        print(f"left_S_target_term={render(left_target_term)}")
+
+    if "--nested-left-s-chain" in sys.argv:
+        source_k, target_k, context_k = source_term, target_term, context_term
+
+        def leaf_count(term):
+            if isinstance(term, str):
+                return 1
+            return leaf_count(term[0]) + leaf_count(term[1])
+
+        print(
+            "nested_family_leaf_counts_at_zero="
+            f"source:{leaf_count(source_k)} target:{leaf_count(target_k)} "
+            f"context:{leaf_count(context_k)}"
+        )
+        if leaf_count(source_k) - leaf_count(context_k) != 2 or \
+           leaf_count(target_k) - leaf_count(source_k) != 3:
+            raise SystemExit("nested family leaf-count identity failed")
+        seen_targets = {}
+        orbit = []
+        source_orbit = []
+        repeated_at = None
+        for k in range(260):
+            source_sig = evaluate_term(source_k)
+            target_sig = evaluate_term(target_k)
+            context_sig = evaluate_term(context_k)
+            if source_sig != context_sig:
+                raise SystemExit(f"nested context signature mismatch at depth {k}")
+            source_orbit.append((k, source_sig))
+            if target_sig in seen_targets:
+                repeated_at = (seen_targets[target_sig], k)
+                break
+            seen_targets[target_sig] = k
+            marked = list(marked_states(target_sig))
+            orbit.append((k, marked, [g_projection[q] for q in marked],
+                          bool(marked) and all(accepted_g(q) for q in marked)))
+            source_k = ("S", source_k)
+            target_k = ("S", target_k)
+            context_k = ("S", context_k)
+        if repeated_at is None:
+            raise SystemExit("target summary did not repeat within 260 states")
+        cycle_start, cycle_end = repeated_at
+        cycle = orbit[cycle_start:cycle_end]
+        accepted_cycle = [entry for entry in cycle if entry[3]]
+        print(f"nested_left_S_orbit_prefix={orbit[:min(8, len(orbit))]}")
+        print(f"nested_left_S_source_prefix={source_orbit[:min(8, len(source_orbit))]}")
+        print(f"nested_LO_redex_addresses={['root' if k == 0 else 'R'*k for k, *_ in source_orbit[:min(8, len(source_orbit))]]}")
+        print(f"nested_left_S_cycle_start={cycle_start} period={cycle_end-cycle_start}")
+        print(f"nested_left_S_cycle_G={[(e[2], e[3]) for e in cycle]}")
+        print(f"nested_left_S_cycle_has_accepted_target={bool(accepted_cycle)}")
+
+    if "--size-mod3-context-check" in sys.argv:
+        def count_leaves(term):
+            if isinstance(term, str):
+                return 1
+            return count_leaves(term[0]) + count_leaves(term[1])
+
+        # Exact finite algebra of pure Q-state and leaf-count residues.
+        pure_mod3 = {(0, 1)}
+        pure_frontier = deque(pure_mod3)
+        while pure_frontier:
+            current = pure_frontier.popleft()
+            for other in tuple(pure_mod3):
+                for result in (
+                    (op(current[0], other[0]), (current[1] + other[1]) % 3),
+                    (op(other[0], current[0]), (other[1] + current[1]) % 3),
+                ):
+                    if result not in pure_mod3:
+                        pure_mod3.add(result)
+                        pure_frontier.append(result)
+
+        def context_mod3_closure(start):
+            reached = {start}
+            work = deque([start])
+            while work:
+                summary, residue = work.popleft()
+                for q, sibling_residue in pure_mod3:
+                    for result in (
+                        (app(summary, (q, 0)), (residue + sibling_residue) % 3),
+                        (app((q, 0), summary), (residue + sibling_residue) % 3),
+                    ):
+                        if result not in reached:
+                            reached.add(result)
+                            work.append(result)
+                if len(reached) > 1000:
+                    return reached, False
+            return reached, True
+
+        seed_labeled, seed_complete = context_mod3_closure(
+            (seed, count_leaves(seed_term) % 3)
+        )
+        edge_start = (
+            source_state, target_state,
+            count_leaves(source_term) % 3,
+            count_leaves(target_term) % 3,
+        )
+        lifted_labeled = {edge_start}
+        work = deque([edge_start])
+        lift_complete = True
+        while work:
+            src, dst, src_residue, dst_residue = work.popleft()
+            for q, sibling_residue in pure_mod3:
+                candidates = (
+                    (
+                        app(src, (q, 0)), app(dst, (q, 0)),
+                        (src_residue + sibling_residue) % 3,
+                        (dst_residue + sibling_residue) % 3,
+                    ),
+                    (
+                        app((q, 0), src), app((q, 0), dst),
+                        (src_residue + sibling_residue) % 3,
+                        (dst_residue + sibling_residue) % 3,
+                    ),
+                )
+                for candidate in candidates:
+                    if candidate not in lifted_labeled:
+                        lifted_labeled.add(candidate)
+                        work.append(candidate)
+                        if len(lifted_labeled) > 1000:
+                            lift_complete = False
+                            work.clear()
+                            break
+                if not lift_complete:
+                    break
+
+        matches = [
+            edge for edge in lifted_labeled
+            if (edge[0], edge[2]) in seed_labeled
+            and all(accepted_g(q) for q in marked_states(edge[1]))
+        ]
+        print(f"pure_Q_leaf_mod3_states={len(pure_mod3)}")
+        print(f"seed_context_Q_leaf_mod3_states={len(seed_labeled)} complete={seed_complete}")
+        print(f"witness_context_lifted_edges={len(lifted_labeled)} complete={lift_complete}")
+        print(f"size_mod3_accepted_matches={len(matches)}")
+        if matches:
+            print(f"first_size_mod3_match={matches[0]}")
+
+    if "--combined-context-check" in sys.argv:
+        descriptor_cap = 512
+        arity_cap = 4
+
+        def descriptor(term):
+            head, args = spine(term)
+            if head != "S":
+                raise SystemExit("combined descriptor expects an S-headed term")
+            return (
+                evaluate_term(term),
+                count_leaves(term) % 3,
+                min(arity_cap, len(args)),
+                tuple(evaluate_term(arg) for arg in args[:3]),
+            )
+
+        def app_descriptor(left, right):
+            lsummary, lresidue, larity, largs = left
+            rsummary, rresidue, _rarity, _rargs = right
+            args = largs if len(largs) == 3 else largs + (rsummary,)
+            return (
+                app(lsummary, rsummary),
+                (lresidue + rresidue) % 3,
+                min(arity_cap, larity + 1),
+                args,
+            )
+
+        pure_descriptors = {descriptor("S")}
+        work = deque(pure_descriptors)
+        pure_complete = True
+        while work:
+            current = work.popleft()
+            for other in tuple(pure_descriptors):
+                for result in (
+                    app_descriptor(current, other),
+                    app_descriptor(other, current),
+                ):
+                    if result not in pure_descriptors:
+                        pure_descriptors.add(result)
+                        work.append(result)
+                        if len(pure_descriptors) > descriptor_cap:
+                            pure_complete = False
+                            work.clear()
+                            break
+                if not pure_complete:
+                    break
+        print(
+            "combined_pure_descriptor_closure="
+            f"{len(pure_descriptors)} complete={pure_complete} cap={descriptor_cap}"
+        )
+        if not pure_complete:
+            raise SystemExit(0)
+
+        seed_descriptor = descriptor(seed_term)
+        seed_descriptors = {seed_descriptor}
+        work = deque([seed_descriptor])
+        seed_complete = True
+        while work:
+            current = work.popleft()
+            for sibling in pure_descriptors:
+                for result in (
+                    app_descriptor(current, sibling),
+                    app_descriptor(sibling, current),
+                ):
+                    if result not in seed_descriptors:
+                        seed_descriptors.add(result)
+                        work.append(result)
+                        if len(seed_descriptors) > descriptor_cap:
+                            seed_complete = False
+                            work.clear()
+                            break
+                if not seed_complete:
+                    break
+        print(
+            "combined_seed_context_closure="
+            f"{len(seed_descriptors)} complete={seed_complete}"
+        )
+        if not seed_complete:
+            raise SystemExit(0)
+
+        edge_descriptor = (descriptor(source_term), descriptor(target_term))
+        lifted_descriptors = {edge_descriptor}
+        work = deque([edge_descriptor])
+        edge_complete = True
+        while work:
+            src, dst = work.popleft()
+            for sibling in pure_descriptors:
+                for result in (
+                    (app_descriptor(src, sibling), app_descriptor(dst, sibling)),
+                    (app_descriptor(sibling, src), app_descriptor(sibling, dst)),
+                ):
+                    if result not in lifted_descriptors:
+                        lifted_descriptors.add(result)
+                        work.append(result)
+                        if len(lifted_descriptors) > descriptor_cap:
+                            edge_complete = False
+                            work.clear()
+                            break
+                if not edge_complete:
+                    break
+        matches = [
+            (src, dst) for src, dst in lifted_descriptors
+            if src in seed_descriptors
+            and all(accepted_g(q) for q in marked_states(dst[0]))
+        ]
+        print(
+            "combined_lifted_edge_closure="
+            f"{len(lifted_descriptors)} complete={edge_complete}"
+        )
+        print(f"combined_accepted_matches={len(matches)}")
+        if matches:
+            print(f"first_combined_match={matches[0]}")
+
     if "--arity-context-check" in sys.argv:
         arity_cap = 4  # Distinguish 3 from 4; collapse larger arities.
         pure_shapes = {(0, 0)}

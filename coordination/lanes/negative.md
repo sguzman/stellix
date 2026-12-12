@@ -913,3 +913,41 @@ at 17/23 and inequality at 18/24 are unchanged.
   this pair only; transition closure is unproved. Replay passed at 23,120 KiB
   RSS / 0.07 s under 128 MiB / five CPU seconds. Recorded as N-R089. Next
   test an explicit context-closed abstraction with full argument summaries.
+
+## 2026-12-12 — Nested S wrappers preserve accepting predecessor collisions
+
+- Let `R→T` be the one-hole root step from N-R087 and `C` its matching pure
+  context around `f3Seed`. Under repeated left application by S, the table
+  summary orbit is `R_0,C_0=(31,{3})`, `T_0=(31,{48})`; for every `k≥1`,
+  `R_k,C_k=(30,{3})` and `T_k=(30,{29})`. Their marked G states are 3
+  (rejecting), 25 (accepting), and 4 (accepting), respectively.
+- Each `R_k` contracts to `T_k` in one strict-LO step at address `R^k`:
+  every added `S t` wrapper has only one spine argument and LO descends through
+  its right child. Each `C_k` remains a pure context around `f3Seed`. Thus the
+  single-mark summary and root arity/immediate child summary features still
+  collide for arbitrarily many wrappers. This does not establish a path from
+  `C_k` or classify `Pre*(G)`.
+- Exact tree leaf counts at k=0 are `|R|=17`, `|T|=20`, `|C|=15`; each wrapper
+  adds one. Modulo 3 separates `R_k` from `C_k` while the displayed step keeps
+  the same size residue. This is a candidate finite refinement, not a
+  transition-closed certificate. The capped table orbit and leaf checks passed
+  at 23,276 KiB RSS / 0.07 s under 128 MiB / five CPU seconds. Recorded
+  N-R090. Next add size residue and test its abstract rewrite closure.
+
+## 2026-12-12 — Size modulo 3 fails; combined descriptor remains capped (N-R091)
+
+- Closing pure Q × leaf-residue-mod-3 states gives 93 states; the seed-context
+  closure has 33 states and the lifted witness-edge closure has 42. There are
+  24 abstract matches with seed-context source signatures and G-accepted
+  marked targets. In particular, `R S → T S` has source summary `(31,{3})`,
+  residue 0, matching a seed context at residue 0; its target retains accepted
+  marked G-state 25. Thus size residue alone does not remove the collision.
+- A descriptor combining single-mark summary, residue, root arity capped at
+  four, and the first three argument summaries exceeded its existing
+  512-descriptor pure-closure cap at 513. No closure or separation conclusion
+  follows from this interrupted finite abstraction; the cap was not raised.
+- The size-only run completed in 23,640 KiB / 0.09 s under 128 MiB and five
+  CPU seconds. The combined run exited at the explicit 512-state cap. No Lean
+  verification, full B10 predecessor classification, or `Pre*(G)` witness is
+  claimed. Next inspect which combined features cause growth and try a
+  smaller context-action descriptor, retaining the same resource limits.

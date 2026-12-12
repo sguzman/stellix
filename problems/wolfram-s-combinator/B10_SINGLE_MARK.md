@@ -2720,3 +2720,82 @@ Reproduce the seed/context arity closure and this lifted edge check with:
 ulimit -v 131072; ulimit -t 5
 python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --arity-context-check
 ```
+
+### Nested partial-S wrappers preserve the abstraction collision (N-R090)
+
+Let `R` be the one-hole root redex from N-R087, `T` its one-step successor,
+and `C` the pure application context around `f3Seed` with the same
+single-mark summary. Define `R_0=R`, `T_0=T`, `C_0=C`, and recursively
+`R_(k+1)=S R_k`, `T_(k+1)=S T_k`, `C_(k+1)=S C_k`.
+
+The finite table replay finds the exact summary orbit
+
+```text
+R_0,C_0 : (31,{3})       T_0 : (31,{48}), marked G-state 25
+R_k,C_k : (30,{3})       T_k : (30,{29}), marked G-state 4, for k >= 1
+```
+
+The second line is fixed by left application of S in the product table.
+Consequently, every `R_k` has the same single-mark summary as a pure context
+`C_k` around `f3Seed`, while `R_k` reaches the G-accepted `T_k` in one native
+step. For k=0 the redex is at the root; for k>0 the wrappers `S t` each have
+only one spine argument, so strict LO descends through their right children
+and contracts at address `R^k`.
+
+This family defeats any forward-closed rejection certificate based only on
+the 258-state single-mark summary, even after arbitrarily many left-S
+contexts. It also defeats descriptors that add only root arity and the
+immediate first-argument summary: for k≥1, the wrappers have arity one and
+their child summaries match at each layer. It is not a descendant of `C_k`
+and does not prove `C_k` is outside `Pre*(G)`.
+
+Leaf counts expose a possible finite refinement: `|R_0|=17`, `|C_0|=15`,
+and `|T_0|=20`; each wrapper adds one leaf. Thus `R_k` and `C_k` differ by 2
+leaves at every k, while `T_k` and `R_k` differ by 3. Leaf count modulo 3
+separates the accepting-predecessor terms `R_k` from the seed contexts `C_k`
+and is unchanged by this particular step. This does not show modulo-3 size is a
+forward-closed certificate for the full B10 relation.
+
+The bounded table orbit repeated after k=1 with the accepted marked G-state
+4 fixed; the script checked source/context summary equality through the
+repeat and the exact leaf-count identities. The replay passed at 23,276 KiB
+RSS / 0.07 seconds under 128 MiB / five CPU seconds. Structural address
+reasoning is a paper argument; no Lean proof or B10 predecessor
+classification is claimed. Reproduce with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-left-s-chain
+```
+
+Next test the finite product with leaf count modulo 3, then determine whether
+its exact context-closed rewrite relation can separate the seed-context
+family without another broad triple scan.
+
+### N-R091 — Size residue alone fails; combined descriptor hits its cap
+
+The finite pure-Q × leaf-residue-mod-3 closure has 93 states. The corresponding
+seed-context closure has 33 states, and lifting the displayed witness edge
+through pure application contexts gives 42 edge states. Twenty-four lifted
+edges have source signatures shared with a pure context around `f3Seed` and
+targets whose marked G projections are all accepted. The explicit right-S
+lift `R S → T S` is such a match: source summary `(31,{3})`, residue 0 on both
+the redex source and matching seed context, with target marked G-state 25
+accepted. Size modulo 3 therefore does not eliminate this abstraction-level
+collision.
+
+The next descriptor combined the single-mark summary, leaf residue modulo 3,
+root arity capped at four, and first three argument summaries. Its pure
+descriptor closure reached 513 states and stopped at the existing cap of 512;
+seed and edge closures were not attempted. This is inconclusive, and the cap
+was not raised. The size-only replay used 23,640 KiB RSS / 0.09 seconds under
+128 MiB / five CPU seconds. The combined attempt exited at the explicit state
+cap. These are bounded paper-check computations, not Lean proofs or a
+classification of `Pre*(G)`.
+
+Reproduce the bounded attempts with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --size-mod3-context-check --combined-context-check
+```
