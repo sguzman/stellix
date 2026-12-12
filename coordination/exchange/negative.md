@@ -2424,3 +2424,19 @@ path from a matching seed context or a `Pre*(G)` result.
   those two layers remain open; this is not a `Pre*(G)` exclusion.
 - Replay stayed within the existing 128 MiB / five CPU-second caps and did
   not hit its 1,024-term boundary cap. Table/syntax evidence, not Lean proof.
+
+### N-R108 — Exact summary for the next boundary layer
+
+- The next direct-term scan hit its 1,024 intermediate-term cap after 17,204
+  outgoing edges, so it was incomplete. A recursive one-step summary over
+  ordinary G state plus all marked-origin G states replaced the tree
+  materialization. Its child lifting and saturated-root cases have a
+  structural induction proof; cross-checks on 910 terms and 13,029 explicit
+  redex edges matched exactly.
+- Applying the summary to all 8,682 direct reduct occurrences from the 557
+  first-boundary terms found no accepted one-step endpoint. Consequently any
+  accepted descendant, if it exists, must take at least three contractions
+  after first crossing 128 leaves. Later descendants remain open.
+- The summary cache stayed capped at 2,048 entries; execution completed in
+  about 2.1 seconds under 128 MiB / five CPU seconds. Bounded corroboration,
+  not Lean verification or an all-length result.

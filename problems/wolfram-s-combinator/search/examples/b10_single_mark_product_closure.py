@@ -1,6 +1,7 @@
 """Bounded closure probe for the exact single-hole product summary."""
 
 from collections import deque
+from functools import lru_cache
 from pathlib import Path
 import re
 import sys
@@ -1534,6 +1535,226 @@ if "--verify-root-edge" in sys.argv:
                                 "g_only_context_boundary_two_step_complete="
                                 "no accepted target after first over-bound step"
                             )
+                    if "--g-only-context-boundary-three-step" in sys.argv:
+                        first_boundary_cap = 1024
+                        next_layer_cap = 1024
+                        first_boundary = {}
+                        next_layer = {}
+                        next_edges = 0
+                        next_hits = []
+                        first_boundary_cap_hit = False
+                        next_layer_cap_hit = False
+                        for parent in seen_terms:
+                            for outside, first_address in g_all_direct_reducts(parent):
+                                if g_term_leaf_count(outside) <= leaf_cap:
+                                    continue
+                                if outside not in first_boundary:
+                                    if len(first_boundary) >= first_boundary_cap:
+                                        first_boundary_cap_hit = True
+                                        break
+                                    first_boundary[outside] = (parent, first_address)
+                            if first_boundary_cap_hit:
+                                break
+                        if not first_boundary_cap_hit:
+                            for outside, (parent, first_address) in first_boundary.items():
+                                for middle, second_address in g_all_direct_reducts(outside):
+                                    if middle not in next_layer:
+                                        if len(next_layer) >= next_layer_cap:
+                                            next_layer_cap_hit = True
+                                            break
+                                        next_layer[middle] = (
+                                            outside, parent, first_address,
+                                            second_address,
+                                        )
+                                    else:
+                                        continue
+                                    for endpoint, third_address in g_all_direct_reducts(middle):
+                                        next_edges += 1
+                                        if all_g_accepting(g_descriptor(endpoint)[0]):
+                                            next_hits.append(
+                                                (middle, endpoint, third_address)
+                                            )
+                                            break
+                                    if next_hits or next_layer_cap_hit:
+                                        break
+                                if next_hits or next_layer_cap_hit:
+                                    break
+                        print(
+                            f"g_only_context_boundary_first_terms={len(first_boundary)} "
+                            f"first_cap_hit={first_boundary_cap_hit} "
+                            f"next_terms={len(next_layer)} "
+                            f"next_edges={next_edges} "
+                            f"next_cap_hit={next_layer_cap_hit}"
+                        )
+                        if next_hits:
+                            middle, endpoint, third_address = next_hits[0]
+                            outside, parent, first_address, second_address = next_layer[middle]
+                            path = term_paths[parent] + (
+                                first_address, second_address, third_address
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("three-step witness root is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("three-step witness address enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid three-step witness address")
+
+                            replay = matching_context
+                            for path_address in path:
+                                replay = contract_at(replay, path_address)
+                            if replay != endpoint or not all_g_accepting(
+                                g_descriptor(replay)[0]
+                            ):
+                                raise SystemExit("three-step witness replay failed")
+                            print(f"g_only_context_boundary_path={path}")
+                            print(f"g_only_context_boundary_leaves={g_term_leaf_count(outside)}")
+                            print(f"g_only_context_boundary_target_leaves={g_term_leaf_count(endpoint)}")
+                            print(f"g_only_context_boundary_target={render(endpoint)}")
+                        elif complete_size_slice and not first_boundary_cap_hit and \
+                             not next_layer_cap_hit:
+                            print(
+                                "g_only_context_boundary_three_step_complete="
+                                "no accepted target within two steps after first over-bound term"
+                            )
+                    if "--g-only-context-boundary-summary-three-step" in sys.argv:
+                        @lru_cache(maxsize=2048)
+                        def g_one_step_summary(term):
+                            """Exact set of G single-origin summaries after one contraction."""
+                            if term == "S":
+                                return (g_descriptor(term)[0], (0,), frozenset())
+                            if term == "h":
+                                return (g_descriptor(term)[0], (4,), frozenset())
+                            left_state, left_head, left_outcomes = g_one_step_summary(term[0])
+                            right_state, _right_head, right_outcomes = g_one_step_summary(term[1])
+                            state = g_app(left_state, right_state)
+                            outcomes = {
+                                g_app(outcome, right_state)
+                                for outcome in left_outcomes
+                            }
+                            outcomes.update(
+                                g_app(left_state, outcome)
+                                for outcome in right_outcomes
+                            )
+                            if left_head[0] == 0:
+                                head = (1, right_state)
+                            elif left_head[0] == 1:
+                                head = (2, left_head[1], right_state)
+                            elif left_head[0] == 2:
+                                x_state, y_state = left_head[1], left_head[2]
+                                root_target = g_app(
+                                    g_app(x_state, right_state),
+                                    g_app(y_state, right_state),
+                                )
+                                outcomes.add(root_target)
+                                head = (3, root_target)
+                            elif left_head[0] == 3:
+                                root_target = g_app(left_head[1], right_state)
+                                outcomes.add(root_target)
+                                head = (3, root_target)
+                            else:
+                                head = (4,)
+                            return (state, head, frozenset(outcomes))
+
+                        first_boundary = {}
+                        for parent in seen_terms:
+                            for outside, first_address in g_all_direct_reducts(parent):
+                                if g_term_leaf_count(outside) > leaf_cap:
+                                    first_boundary.setdefault(
+                                        outside, (parent, first_address)
+                                    )
+                        validation_terms = 0
+                        validation_edges = 0
+                        for term in tuple(seen_terms) + tuple(first_boundary):
+                            explicit = set()
+                            for reduct, _address in g_all_direct_reducts(term):
+                                explicit.add(g_descriptor(reduct)[0])
+                                validation_edges += 1
+                            if explicit != set(g_one_step_summary(term)[2]):
+                                raise SystemExit(
+                                    "single-origin one-step summary disagrees with exact reducts"
+                                )
+                            validation_terms += 1
+
+                        middle_occurrences = 0
+                        summarized_terms = 0
+                        summary_hit = None
+                        for outside, (parent, first_address) in first_boundary.items():
+                            for middle, second_address in g_all_direct_reducts(outside):
+                                middle_occurrences += 1
+                                outcomes = g_one_step_summary(middle)[2]
+                                summarized_terms += 1
+                                if any(all_g_accepting(outcome) for outcome in outcomes):
+                                    for endpoint, third_address in g_all_direct_reducts(middle):
+                                        if all_g_accepting(g_descriptor(endpoint)[0]):
+                                            summary_hit = (
+                                                parent, first_address, second_address,
+                                                third_address, outside, endpoint,
+                                            )
+                                            break
+                                    if summary_hit is None:
+                                        raise SystemExit(
+                                            "summary predicted an accepted reduct but none replayed"
+                                        )
+                                    break
+                            if summary_hit is not None:
+                                break
+                        print(
+                            f"g_only_context_boundary_summary_validation_terms={validation_terms} "
+                            f"edges={validation_edges} exact=True"
+                        )
+                        print(
+                            f"g_only_context_boundary_summary_middle_occurrences={middle_occurrences} "
+                            f"summarized_terms={summarized_terms} "
+                            f"memo={g_one_step_summary.cache_info()}"
+                        )
+                        if summary_hit is None and complete_size_slice:
+                            print(
+                                "g_only_context_boundary_summary_three_step_complete="
+                                "no accepted target within two contractions after first over-bound term"
+                            )
+                        else:
+                            parent, first_address, second_address, third_address, outside, endpoint = summary_hit
+                            path = term_paths[parent] + (
+                                first_address, second_address, third_address
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("summary witness root is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("summary witness address enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid summary witness address")
+
+                            replay = matching_context
+                            for path_address in path:
+                                replay = contract_at(replay, path_address)
+                            if replay != endpoint or not all_g_accepting(
+                                g_descriptor(replay)[0]
+                            ):
+                                raise SystemExit("summary witness replay failed")
+                            print(f"g_only_context_boundary_summary_path={path}")
+                            print(f"g_only_context_boundary_summary_first_exit_leaves={g_term_leaf_count(outside)}")
+                            print(f"g_only_context_boundary_summary_target_leaves={g_term_leaf_count(endpoint)}")
+                            print(f"g_only_context_boundary_summary_target={render(endpoint)}")
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []

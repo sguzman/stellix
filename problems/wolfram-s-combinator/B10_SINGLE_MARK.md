@@ -2969,6 +2969,38 @@ ulimit -v 131072; ulimit -t 5
   python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-one-step-frontier --g-only-context-boundary-two-step
   ```
 
+### N-R108 — Recursive marked-G summary closes the next boundary layer
+
+- A direct exact-term attempt for the next layer reached its 1,024 distinct
+  intermediate-term cap after checking 17,204 outgoing reduct edges; it found
+  no accepting endpoint but was incomplete. Replaced the materialization
+  step with a recursive one-step summary returning the exact set of
+  `(ordinary G state, marked-origin G-state set)` pairs of all reducts.
+- The recurrence lifts every left-child outcome through the right sibling
+  and every right-child outcome through the left sibling. A finite spine tag
+  records non-S, bare S, `S x`, `S x y`, or a saturated S head together with
+  its contracted-prefix summary. The `S x y` case adds the root successor
+  `(x z)(y z)`; a saturated head extends its stored root-successor summary
+  through the new suffix argument. Structural induction on terms shows these
+  cases enumerate exactly all contextual one-step contractions.
+- Cross-checking the recurrence against explicit reduct enumeration on all
+  910 in-slice and first-boundary terms (353 + 557) gave exact target-summary
+  sets across 13,029 redex edges. Then all 8,682 direct reduct occurrences
+  from the 557 first-boundary terms were summarized; none had any
+  all-marked-G-accepted one-step target. Together N-R103/N-R106/N-R107/N-R108
+  imply that any accepting path from this context must make at least three
+  contractions after its first term above 128 leaves.
+- The one-step outcome cache was capped at 2,048 entries (9,973 misses,
+  19,557 hits); replay completed in about 2.1 seconds under 128 MiB and five
+  CPU seconds. This is an informal structural recurrence plus exact bounded
+  table corroboration, not Lean verification or an all-length exclusion.
+  Reproduce with:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-boundary-summary-three-step
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

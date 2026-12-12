@@ -1249,3 +1249,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   open. Recorded N-R107 in the dossier/mailbox; added
   `--g-only-context-boundary-two-step` under the unchanged 128 MiB / five
   CPU-second limits. Exact table/term evidence, not Lean-verified.
+- 2026-12-12 UTC — The next direct-term layer hit its unchanged 1,024 distinct
+  term cap after 17,204 outgoing edges, with no accepting endpoint; this was
+  incomplete. Added an exact recursive one-step marked-G outcome summary to
+  avoid storing those target trees. Its left/right context lifting and
+  saturated root cases give a structural induction proof. Cross-checked its
+  target-summary sets on 910 in-slice/first-boundary terms and all 13,029
+  explicit reduct edges, then summarized all 8,682 reduct occurrences from
+  the first-boundary terms; no accepted endpoint. Therefore an accepting path
+  must make at least three contractions after first exceeding 128 leaves.
+  Cache cap 2,048; run completed in about 2.1 s under the unchanged 128 MiB / 5
+  CPU-second limits. Recorded N-R108 in the dossier/mailbox; this is not Lean
+  verification and does not classify later descendants.
