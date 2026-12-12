@@ -1407,3 +1407,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   radius three but stopped before any fourth-radius output. No conclusion at
   radius four, no raised limits, and no retries. Recorded N-R122 as incomplete;
   future work requires a materially lower-cost formulation.
+- 2026-12-12 UTC — Added a focused profile check for the existing N-R120 pair
+  instead of retrying either all-domain fourth-radius scan. The 21-leaf
+  `matching_context` and 28-leaf `RR` reduct have equal radius-three profiles
+  but unequal radius-four profiles and unequal successor-radius-four sets.
+  Thus this pair does not witness a radius-four transition collision; no
+  conclusion follows for other pairs or the 910-term domain. Replay passed in
+  0.78 seconds / 28,884 KiB max RSS under the unchanged 128 MiB / five-second
+  caps. Recorded N-R124; finite profile evidence, not Lean-verified.

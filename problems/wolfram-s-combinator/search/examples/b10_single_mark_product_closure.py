@@ -2798,6 +2798,45 @@ if "--verify-root-edge" in sys.argv:
                                                 "other_term_has_profile=False"
                                             )
                                             if (
+                                                "--g-only-context-fourth-profile-targeted-r120"
+                                                in sys.argv
+                                            ):
+                                                @lru_cache(maxsize=128)
+                                                def targeted_four_step_profile(term):
+                                                    return (
+                                                        three_step_profile(term),
+                                                        frozenset(
+                                                            three_step_profile(reduct)
+                                                            for reduct, _address
+                                                            in cached_direct_reducts(term)
+                                                        ),
+                                                    )
+
+                                                left_four = targeted_four_step_profile(left_term)
+                                                right_four = targeted_four_step_profile(right_term)
+                                                left_four_next = frozenset(
+                                                    targeted_four_step_profile(reduct)
+                                                    for reduct, _address
+                                                    in cached_direct_reducts(left_term)
+                                                )
+                                                right_four_next = frozenset(
+                                                    targeted_four_step_profile(reduct)
+                                                    for reduct, _address
+                                                    in cached_direct_reducts(right_term)
+                                                )
+                                                print(
+                                                    "g_only_context_fourth_profile_targeted_r120 "
+                                                    f"left_path={summary_domain_paths[left_term]} "
+                                                    f"right_path={summary_domain_paths[right_term]} "
+                                                    f"radius3_equal=True radius3_successors_equal=False "
+                                                    f"radius4_equal={left_four == right_four} "
+                                                    f"radius4_successors_equal="
+                                                    f"{left_four_next == right_four_next} "
+                                                    f"successor_counts="
+                                                    f"{len(left_four_next)},{len(right_four_next)} "
+                                                    f"profile_cache={targeted_four_step_profile.cache_info()}"
+                                                )
+                                            if (
                                                 "--g-only-context-three-step-profile-wrapper-pump"
                                                 in sys.argv
                                             ):

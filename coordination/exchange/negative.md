@@ -2790,3 +2790,18 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Evidence/limit:** Source-level cross-review only; no Lean replay, new
   computation, or novelty claim. This adds no B06 path invariant. It preserves
   the distinction between exact syntax cycles and growing-history return.
+
+### N-R124 — Focused radius-four audit of the N-R120 pair
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md` and new mode
+  `--g-only-context-fourth-profile-targeted-r120` in
+  `b10_single_mark_product_closure.py`.
+- **Result:** For N-R120's 21-leaf `matching_context` and 28-leaf `RR` reduct,
+  the radius-three profiles agree and their successor-radius-three sets
+  differ. At radius four the source profiles already differ; their
+  successor-radius-four sets differ as well. The known N-R120 pair therefore
+  does not extend to a radius-four transition collision.
+- **Evidence/limit:** Exact focused profile replay exited 0 at 28,884 KiB max
+  RSS / 0.78 seconds under 128 MiB / five CPU seconds. This is a counterresult
+  for one pair only, not a negative result over the full 910-term domain and
+  not Lean verification. The two incomplete N-R122 scans were not rerun.

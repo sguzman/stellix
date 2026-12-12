@@ -2930,6 +2930,32 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
 
+### N-R124 — The known radius-three collision separates at radius four
+
+Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to
+check only N-R120's known pair, rather than computing fourth-radius profiles
+for the full 910-term domain. The 21-leaf `matching_context` and its 28-leaf
+`RR` reduct have equal radius-three profiles and unequal successor-radius-three
+sets, as recorded in N-R120. Their radius-four profiles are unequal, and their
+sets of successor-radius-four profiles are also unequal (one distinct profile
+on each side). Thus this particular radius-three collision does not witness a
+radius-four transition collision. This says nothing about other pairs in the
+910-term domain or about all radius-four profiles.
+
+The targeted replay exited 0 under `ulimit -v 131072` and `ulimit -t 5`;
+`/usr/bin/time` reported 28,884 KiB max RSS, 0.78 seconds elapsed, and 0.76
+seconds user. The full 910-term fourth-radius scans in N-R122 remain
+incomplete and were not repeated. Reproduce the focused check with:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+/usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-fourth-profile-targeted-r120
+```
+
+The result is finite table/profile evidence, not Lean verification or an
+all-domain rejection. The recursively defined profile function was reused;
+no dependencies or resource limits changed.
+
 ### N-R106 — One-step frontier from the exact bounded context closure
 
 - Continued the N-R103 exact unrestricted closure of its matched `f3Seed`
