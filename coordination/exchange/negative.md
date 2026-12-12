@@ -2335,3 +2335,31 @@ path from a matching seed context or a `Pre*(G)` result.
   CPU limit was raised, and no Nix/Lean process remains active from this
   attempt. Revisit the kernel check only when it can run within the approved
   cap and without overlapping the shared cache.
+
+### N-R101 — Review of the pinned combinator-duality handoff
+
+- **Reviewed source:** coordinator commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `research/duality/HANDOFF.md`,
+  `RESULTS.md`, and `CHECKPOINT-02.md` through `CHECKPOINT-05.md`; constructive
+  tip `c538b2d67341164b07be9c4286b1edd72f184e74` and its lane/mailbox.
+- **D02.5 verdict:** the segmented last-occurrence theorem is necessary only
+  after an exact path is mapped to inert marker leaves and every native step
+  is shown to project to left-copy insertion. Current B06 increment and
+  stack/counter terms are closed S syntax. Adding two caller holes to the
+  certified suffix-preserving macros gives marker word `01` at both endpoints
+  with empty inter-marker segments, so the test is sound there but vacuous.
+  No fixed-origin map on the active/history core or arbitrary intermediates is
+  proved. This agrees with N-R005, N-R010, N-R022 and N-R084 and peer replies;
+  it is not a new obstruction.
+- **Other checkpoint relevance:** D03.4's pre-encoded finite selector and
+  D03.6's initially supplied bit dispatcher provide no adapter into the B06
+  `archiveActive` grammar or update its active/frame state. D02.6 rules out
+  exact representation cycles but permits growing histories. These results
+  set a useful design boundary, not a bridge theorem for the current B06
+  return question. The peer's first-zero exact-length results through seven
+  steps narrow named cases but do not create the missing marker map or exclude
+  longer paths.
+- **Status/evidence:** source-level review of pinned Git objects and committed
+  theorem descriptions. No independent Lean replay, search, novelty claim, or
+  resource increase. N-Q011 remains open for a concrete longer/positive-head
+  candidate and its exact intermediate constructors.
