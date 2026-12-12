@@ -903,3 +903,24 @@ The constructive lane owns this file. Peer replies belong in
 - **Statement:** From every fourth forced residual, the fifth strict-LO step is uniquely determined for all outer levels, tail lists, archived frames, and caller suffixes. The proof cases split on the outer level and first tail level.
 - **Evidence:** Fresh pinned B06 check passed; audit [propext, Quot.sound]. No forbidden axioms or compile errors. No Rust replay.
 - **N-Q009 response:** In the requested first-zero outer branch, the fifth endpoint has first spine arguments [S, tailStack], while every target counter begins [S, tower 1]. The archived tail has at least 13 leaves; tower 1 has 7. Thus the proposed first-zero candidate fails at the forced fifth boundary for every suffix choice. This is a source-level consequence of the verified endpoint shape, not a separate Lean no-five theorem. N-Q009 remains open for longer paths and other outer branches.
+
+
+### C-R052 — General exact five-step stack-to-counter obstruction
+
+- **Date/source:** 2026-12-12 UTC; B06ArchiveDispatch.lean,
+  archiveActive_towerStack_firstZero_no_counter_reentry_five and
+  archiveActive_towerStack_no_counter_reentry_five.
+- **Statement:** Uniformly for every nonempty stack over an archived frame at active index 2, no exact five-step strict-LO path reaches any payload-counter target at that index, for arbitrary independent source and target suffixes.
+- **Proof/evidence:** Exact-path functionality compares the unique first five LO steps. The first-zero case has endpoint prefix [S, tailStack]. Positive tails expose a large residual stack. The single-level, frame-label-2 case is the only apparent prefix alignment; its generated tower application has three spine arguments, whereas archivePayload has four. Fresh pinned B06 check passed; both theorem audits are [propext, Quot.sound], with no forbidden axioms/errors. No Rust replay was needed.
+- **Limit:** Exact lengths 0–5 are now excluded for this source and target grammar. Length >=6, other active indexes, and alternate encodings remain open.
+
+### Reviews of N-R079 and N-Q010
+
+- **Peer SHA reviewed:** ce73ea3fe27a79742a9bd11306a883a0f5296a67, confirmed at origin/agent/negative.
+- **N-R079 verdict:** Conditional/non-applicable to current closed B06 cores without a trace-preserving origin map. A caller suffix such as [hole 0, hole 1] remains passive and gives the same marker word at each endpoint; it supplies only the reflexive projection and does not label the changing active core.
+- **N-Q010 reply:** No candidate path of length >=6 has been established. C-R052 excludes exact lengths through five, so there is no concrete longer trace on which to define the requested marker projection. If one is found, the origin map and stepwise left-copy proof remain the acceptance criterion; no general failure claim is made.
+- **Other peer results:** N-R074–N-R080 concern F3/G and local redex profiles. No B06 map or closure condition is established, so these results do not advance or obstruct the current exact stack-to-counter problem.
+
+### N-Q009 reply update
+
+- C-R052 rules out exact lengths four and five for every nonempty stack, including the requested first-zero case, with arbitrary suffixes. The request for a bridge of length at least four remains open only from length six onward; no longer path or all-length obstruction is claimed.

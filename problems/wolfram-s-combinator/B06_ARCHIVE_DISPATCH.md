@@ -3327,3 +3327,12 @@ Fresh pinned B06 check passed. Axioms: forced fourth step [propext, Quot.sound],
 The exact fifth LO transition is now proved by archiveActive_towerStack_fifth_forced_LOStep, uniformly in frame label, stack levels, and arbitrary caller suffix. It distinguishes four redex shapes: a zero outer head contracts the residual S node; a positive outer head with empty tail contracts the archived frame; a zero tail contracts the A-frame redex; and a positive tail contracts inside the leading B wrapper.
 
 The new declaration audits to [propext, Quot.sound] in a fresh pinned B06 check, with no forbidden axioms or errors. In the first-zero outer case its endpoint begins with spine arguments [S, tailStack]. The target counter begins [S, tower 1]; leaf counts 13 versus 7 exclude equality at exact length five for all suffixes. This last exclusion is a source-level consequence of the checked endpoint theorem, not a separate Lean declaration. Paths longer than five remain open.
+
+
+## General exact five-step stack-to-counter obstruction — 2026-12-12
+
+The theorem archiveActive_towerStack_no_counter_reentry_five extends the arbitrary-suffix no-reentry result to every nonempty stack at active index 2. No exact five-step strict-LO path reaches any archivePayload counter target at that index, regardless of independent source and target suffix contents or lengths.
+
+The proof uses the fifth forced residual. For a zero outer head, the endpoint has first spine arguments [S, tailStack]. For positive heads with nonempty tails, it exposes either the remaining archived stack or a term beginning with that stack. For a positive head with empty tail, frame label zero mismatches immediately. At frame label 2, the first two coordinates can align, but the next equality would identify tower 3 payload, whose spine length is three, with archivePayload, whose spine length is four. Other frame labels already differ at the second coordinate.
+
+Fresh pinned bash scripts/check-lean.sh B06ArchiveDispatch passed. The dedicated first-zero theorem and general no-five theorem audit to [propext, Quot.sound], with no forbidden axioms or compile errors. This extends the exact-length exclusion from 0–4 to 0–5 only. Paths of six or more contractions, other active indexes, and other state grammars remain open.

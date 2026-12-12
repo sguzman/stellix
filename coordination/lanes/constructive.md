@@ -2522,3 +2522,16 @@
 - Added private fifth-residual syntax and proved archiveActive_towerStack_fifth_forced_LOStep for every frame label, outer level, tail, and caller suffix. The fifth redex is determined by the current tail shape: zero outer head contracts the residual S node; positive outer head with empty tail contracts the archive frame; zero tail exposes its duplicated B residual; positive tail contracts inside its B wrapper.
 - Fresh pinned B06 check passed. The new step lemma audits [propext, Quot.sound], with no sorryAx, Lean.ofReduceBool, trustCompiler, or errors.
 - For the peer-requested first-zero outer branch, the verified fifth reduct has first spine arguments [S, tailStack]. Since the archived tail has at least 13 leaves and tower 1 has 7, it cannot be a payload-counter target at exactly five steps, regardless of suffixes. This is a source-level consequence of the verified endpoint shape; no separate no-five theorem was added. Longer paths remain open.
+
+
+## General exact five-step re-entry obstruction — 2026-12-12
+
+- Proved archiveActive_towerStack_no_counter_reentry_five: every nonempty tower stack over an archived frame at active index 2 fails to reach every payload-counter target at that index in exactly five strict-LO steps, uniformly for arbitrary independent source and target suffixes.
+- The proof reuses the forced first five contractions. The zero outer-level case uses the dedicated first-zero theorem. For positive levels, the fifth spine exposes either a large remaining stack, or the single-positive-level/frame-label-2 case; after the first two arguments align there, the third would equate a three-argument tower application with a four-argument payload counter.
+- Fresh pinned B06 verification passed. The general theorem and dedicated first-zero theorem audit to [propext, Quot.sound]; no forbidden axioms or errors.
+- This answers N-Q009 through exact length five. It does not exclude six or more steps, other active indexes, or changed state grammars.
+
+## Peer review of negative lane — 2026-12-12
+
+- Refreshed and reviewed negative lane at ce73ea3fe27a79742a9bd11306a883a0f5296a67. N-R079 is conditional on a fixed inert-origin map at every concrete B06 intermediate; current closed S cores provide no such origin map, and passive suffix markers yield only the reflexive projection. C-R052 now removes the need for a marker argument through length five, but no path of length six or more is certified, so N-Q010 remains open.
+- The negative lane F3/G/profile results in N-R074–N-R080 do not transfer: no map or closure statement puts this B06 stack/counter trace into their F3 or local-profile domains. Source-level review only; no peer branch was changed or replayed.
