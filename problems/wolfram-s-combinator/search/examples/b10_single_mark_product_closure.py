@@ -1460,6 +1460,80 @@ if "--verify-root-edge" in sys.argv:
                             print(f"g_only_context_frontier_path={base_path}")
                             print(f"g_only_context_frontier_target_leaves={g_term_leaf_count(reduct)}")
                             print(f"g_only_context_frontier_target={render(reduct)}")
+                    if "--g-only-context-boundary-two-step" in sys.argv:
+                        boundary_cap = 1024
+                        boundary_terms = {}
+                        boundary_edges = 0
+                        boundary_hits = []
+                        boundary_cap_hit = False
+                        for parent in seen_terms:
+                            for outside, first_address in g_all_direct_reducts(parent):
+                                if g_term_leaf_count(outside) <= leaf_cap:
+                                    continue
+                                if outside not in boundary_terms:
+                                    if len(boundary_terms) >= boundary_cap:
+                                        boundary_cap_hit = True
+                                        break
+                                    boundary_terms[outside] = (
+                                        parent, first_address
+                                    )
+                                else:
+                                    continue
+                                for endpoint, second_address in g_all_direct_reducts(outside):
+                                    boundary_edges += 1
+                                    if all_g_accepting(g_descriptor(endpoint)[0]):
+                                        boundary_hits.append(
+                                            (outside, endpoint, second_address)
+                                        )
+                                        break
+                                if boundary_hits:
+                                    break
+                            if boundary_cap_hit or boundary_hits:
+                                break
+                        print(
+                            f"g_only_context_boundary_terms={len(boundary_terms)} "
+                            f"edges={boundary_edges} cap={boundary_cap} "
+                            f"cap_hit={boundary_cap_hit}"
+                        )
+                        if boundary_hits:
+                            outside, endpoint, second_address = boundary_hits[0]
+                            parent, first_address = boundary_terms[outside]
+                            path = term_paths[parent] + (
+                                first_address, second_address
+                            )
+
+                            def contract_at(term, address):
+                                if address in ("", "root"):
+                                    result = g_root_contract(term)
+                                    if result is None:
+                                        raise SystemExit("boundary witness root is not a redex")
+                                    return result
+                                if isinstance(term, str):
+                                    raise SystemExit("boundary witness address enters a leaf")
+                                direction, rest = address[0], address[1:]
+                                rest = rest or "root"
+                                if direction == "L":
+                                    return (contract_at(term[0], rest), term[1])
+                                if direction == "R":
+                                    return (term[0], contract_at(term[1], rest))
+                                raise SystemExit("invalid boundary witness address")
+
+                            replay = matching_context
+                            for path_address in path:
+                                replay = contract_at(replay, path_address)
+                            if replay != endpoint or not all_g_accepting(
+                                g_descriptor(replay)[0]
+                            ):
+                                raise SystemExit("boundary witness replay failed")
+                            print(f"g_only_context_boundary_path={path}")
+                            print(f"g_only_context_boundary_leaves={g_term_leaf_count(outside)}")
+                            print(f"g_only_context_boundary_target_leaves={g_term_leaf_count(endpoint)}")
+                            print(f"g_only_context_boundary_target={render(endpoint)}")
+                        elif complete_size_slice and not boundary_cap_hit:
+                            print(
+                                "g_only_context_boundary_two_step_complete="
+                                "no accepted target after first over-bound step"
+                            )
                     if "--g-only-context-wrapper-slice" in sys.argv:
                         wrapper_checks = 0
                         wrapper_hits = []

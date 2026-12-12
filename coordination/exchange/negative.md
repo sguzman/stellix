@@ -2410,3 +2410,17 @@ path from a matching seed context or a `Pre*(G)` result.
   not cover paths whose penultimate term already exceeds 128 leaves.
 - No peer code or branch was changed. The additional replay stayed within
   128 MiB / five CPU seconds and is table/syntax evidence, not Lean proof.
+
+### N-R107 — First-boundary continuation for the matched B10 context
+
+- For the N-R102 matched `f3Seed` context, the complete at-most-128-leaf
+  closure has 353 terms. Its exact first successors above the bound form 557
+  distinct terms; all 8,682 direct reducts from those terms were checked and
+  none is all-marked-G-accepted. N-R106 had already checked that the 557
+  first-boundary terms themselves are not accepted.
+- Thus an accepted descendant, if one exists, must take at least two more
+  native contractions after first exceeding 128 leaves. This follows with
+  arbitrary reduction order and nondecreasing S leaf count. Descendants after
+  those two layers remain open; this is not a `Pre*(G)` exclusion.
+- Replay stayed within the existing 128 MiB / five CPU-second caps and did
+  not hit its 1,024-term boundary cap. Table/syntax evidence, not Lean proof.

@@ -2947,6 +2947,28 @@ ulimit -v 131072; ulimit -t 5
   five CPU seconds. Reproduce the N-R103 command with
   `--g-only-context-one-step-frontier` appended.
 
+### N-R107 — Two-step audit at the first 128-leaf boundary
+
+- From all 353 terms in the complete at-most-128-leaf closure, deduplicated
+  every direct successor above 128 leaves. There are 557 such exact terms.
+  Enumerated all of their direct contextual reducts: 8,682 edges, with no
+  all-marked-G-accepted endpoint. The first over-bound terms themselves were
+  already included in N-R106's 4,347-edge check and were also nonaccepting.
+- Since leaf count cannot decrease, a path cannot return to an at-most-128
+  target after crossing the boundary. Together N-R103, N-R106 and this result
+  show that any accepting path from this context, if one exists, must make at
+  least two further contractions after its first step above 128 leaves.
+  This is not an all-length exclusion; later descendants of those 557 terms
+  remain open.
+- Exact term/table enumeration completed without hitting the 1,024 distinct
+  boundary-term cap, under 128 MiB and five CPU seconds (about two seconds
+  observed for the full replay). No Lean verification. Reproduce with:
+
+  ```sh
+  ulimit -v 131072; ulimit -t 5
+  python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-one-step-frontier --g-only-context-boundary-two-step
+  ```
+
 ### N-R098 — First-argument state plus leaf parity still admits an LO escape
 
 For descriptor `(single-mark state, first-argument single-mark state, leaf

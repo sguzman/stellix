@@ -1239,3 +1239,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   the N-R103 closure and existing state/leaf/time/memory caps are unchanged.
   Exact table/term replay, not Lean verification. N-R106 is recorded in the
   existing negative mailbox for the constructive lane.
+- 2026-12-12 UTC — Continued across the first 128-leaf boundary for the same
+  candidate without widening the leaf-bounded closure. The complete 353-term
+  in-slice closure has 557 distinct direct successors above 128 leaves; all
+  8,682 direct reducts of those boundary terms were checked, with zero
+  all-marked-G-accepted endpoints. The boundary-term cap of 1,024 was not
+  hit. By leaf monotonicity, any accepting path must make at least two further
+  contractions after its first over-bound step. Later descendants remain
+  open. Recorded N-R107 in the dossier/mailbox; added
+  `--g-only-context-boundary-two-step` under the unchanged 128 MiB / five
+  CPU-second limits. Exact table/term evidence, not Lean-verified.
