@@ -1,9 +1,11 @@
 """Exact small table audit of a state-(3,3) one-hole suffix activation.
 
-The family is ``S a b S -> (a S) (b S)``.  The script computes the
-reachable joint (F3,G) state sets for closed and exactly-one-hole trees, then
-finds the shortest source in this family whose source state is (3,3) and
-whose one-step target is G-accepted.  Run under the negative-lane cap:
+The family is ``S a b S -> (a S) (b S)``.  The script computes reachable
+joint (F3,G) state sets for closed, exactly-one-hole, and nonempty-hole trees,
+then finds the shortest exactly-one-hole source in this family whose source
+state is (3,3) and whose one-step target is G-accepted.  It also compares
+profiles for arbitrary positive hole counts against the bounded seed frontier.
+Run under the negative-lane cap:
 
     ulimit -v 131072; ulimit -t 5
     python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py
@@ -43,6 +45,32 @@ accept_match = re.search(
 if accept_match is None or int(accept_match.group(1)) != 67108855:
     raise SystemExit("gAccept mask differs from the audited literal")
 G_ACCEPT_MASK = int(accept_match.group(1))
+# Exact output sets from f3_context_closure.py at the 128 MiB / 5 second cap.
+# The BFS set covers complete layers 0--10 plus 108 discovered layer-11
+# terms; the next sets cover the full streamed distance-11 and distance-12
+# source families (11,370 terms at d=12 with path multiplicity).  The d=12
+# set is recorded in N-R016.
+F3_SEED_BFS_CAPPED_PROFILES = {
+    (0, 0, 51), (0, 0, 56), (0, 0, 59), (0, 50, 51), (2, 0, 50),
+    (5, 0, 51), (5, 0, 56), (5, 0, 59), (24, 4, 51), (24, 4, 56),
+    (24, 4, 59), (50, 0, 56), (50, 54, 59), (51, 54, 54),
+    (51, 56, 0), (56, 57, 57),
+}
+F3_SEED_DISTANCE11_PROFILES = {
+    (0, 0, 1), (0, 0, 3), (0, 0, 4), (1, 0, 3), (1, 4, 1),
+    (1, 4, 4), (3, 3, 3), (4, 3, 0), (4, 4, 4), (5, 0, 1),
+    (5, 0, 3), (5, 0, 4), (15, 4, 1), (15, 4, 3), (15, 4, 4),
+}
+F3_SEED_DISTANCE12_PROFILES = {
+    (0, 0, 1), (0, 0, 3), (0, 0, 4), (1, 0, 3), (1, 4, 1),
+    (1, 4, 4), (3, 3, 3), (4, 3, 0), (4, 4, 4), (5, 0, 1),
+    (5, 0, 3), (5, 0, 4), (15, 4, 1), (15, 4, 3), (15, 4, 4),
+}
+F3_SEED_CHECKED_PROFILES = (
+    F3_SEED_BFS_CAPPED_PROFILES
+    | F3_SEED_DISTANCE11_PROFILES
+    | F3_SEED_DISTANCE12_PROFILES
+)
 S = "S"
 HOLE = "h"
 State = tuple[int, int]
@@ -114,6 +142,25 @@ while True:
     if not changed:
         break
 
+# Reachable joint states for every finite term with one or more holes.  This
+# wider grammar covers the descendants of a one-hole seed after copying:
+# ``H+ ::= h | H+ C | C H+ | H+ H+``.
+nonempty_hole_states: set[State] = {(1, 1)}
+while True:
+    next_states = (
+        {app_state(left, right) for left in closed for right in nonempty_hole_states}
+        | {app_state(left, right) for left in nonempty_hole_states for right in closed}
+        | {
+            app_state(left, right)
+            for left in nonempty_hole_states
+            for right in nonempty_hole_states
+        }
+    )
+    updated_states = nonempty_hole_states | next_states
+    if updated_states == nonempty_hole_states:
+        break
+    nonempty_hole_states = updated_states
+
 
 def boundary_source(a: Term, b: Term) -> Term:
     return (((S, a), b), S)
@@ -157,19 +204,60 @@ if not candidates:
 minimum = min(item[0] for item in candidates)
 minima = [item for item in candidates if item[0] == minimum]
 _, a, b, source, target, target_state = minima[0]
+root_profile = (evaluate(a)[1], evaluate(b)[1], 0)
+accepting_profiles = sorted(
+    {(evaluate(item[1])[1], evaluate(item[2])[1], 0) for item in candidates}
+)
+frontier_profile_overlap = sorted(
+    set(accepting_profiles) & F3_SEED_CHECKED_PROFILES
+)
+all_marked_states = set(closed) | nonempty_hole_states
+all_marked_accepting_profiles: set[tuple[int, int, int]] = set()
+all_marked_accepting_state_pairs = 0
+for a_state in all_marked_states:
+    for b_state in all_marked_states:
+        if a_state not in nonempty_hole_states and b_state not in nonempty_hole_states:
+            continue
+        source_state = app_state(app_state(app_state((0, 0), a_state), b_state), (0, 0))
+        profile_target_state = app_state(
+            app_state(a_state, (0, 0)), app_state(b_state, (0, 0))
+        )
+        if source_state == (3, 3) and (G_ACCEPT_MASK >> profile_target_state[1]) & 1:
+            all_marked_accepting_state_pairs += 1
+            all_marked_accepting_profiles.add(
+                (a_state[1], b_state[1], 0)
+            )
+all_marked_profile_overlap = sorted(
+    all_marked_accepting_profiles & F3_SEED_CHECKED_PROFILES
+)
 assert len(closed) == 37
 assert len(one_hole) == 21
+assert set(one_hole) <= nonempty_hole_states
 assert len(candidates) == 53
+assert len(F3_SEED_BFS_CAPPED_PROFILES) == 16
+assert len(F3_SEED_DISTANCE11_PROFILES) == 15
+assert len(F3_SEED_DISTANCE12_PROFILES) == 15
+assert not frontier_profile_overlap
+assert all_marked_accepting_state_pairs == 64
+assert len(all_marked_accepting_profiles) == 31
+assert not all_marked_profile_overlap
 assert minimum == 12
 assert size(source) == size(target) == 12
 assert holes(source) == holes(target) == 1
 assert evaluate(source) == (3, 3)
 assert target_state[1] == 1
 assert (G_ACCEPT_MASK >> target_state[1]) & 1
+assert root_profile == (0, 25, 0)
 
 print(f"reachable_closed_joint_states={len(closed)}")
 print(f"reachable_exact_one_hole_joint_states={len(one_hole)}")
 print(f"state3_to_G_accepting_boundary_state_pairs={len(candidates)}")
+print(f"state3_to_G_accepting_boundary_profiles={accepting_profiles}")
+print(f"frontier_profile_overlap={frontier_profile_overlap}")
+print(f"reachable_nonempty_hole_joint_states={len(nonempty_hole_states)}")
+print(f"state3_to_G_accepting_boundary_pairs_any_hole_count={all_marked_accepting_state_pairs}")
+print(f"state3_to_G_accepting_boundary_profiles_any_hole_count={len(all_marked_accepting_profiles)}")
+print(f"frontier_profile_overlap_any_hole_count={all_marked_profile_overlap}")
 print(f"shortest_source_leaves={minimum}")
 print(f"a={format_term(a)}")
 print(f"b={format_term(b)}")
@@ -177,4 +265,5 @@ print(f"source={format_term(source)}")
 print(f"source_joint_state={evaluate(source)}")
 print(f"target={format_term(target)}")
 print(f"target_joint_state={target_state}")
+print(f"accepted_root_G_profile={root_profile}")
 print(f"minimum_witnesses={len(minima)}")

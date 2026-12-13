@@ -1592,3 +1592,22 @@ at 17/23 and inequality at 18/24 are unchanged.
   still an unproved inference and has no established B10 transfer. Next seek
   a syntax-sensitive invariant specific to the `f3Seed S` reachable set;
   no larger search or cap increase.
+- 2026-12-13 UTC — Compared the accepted root profiles from N-R146 with the
+  exact profile sets in a capped replay of `f3_context_closure.py`. Extending
+  operand closure to any positive hole count gives 31 joint-state-admissible
+  G profiles for a state-(3,3) `S a b S` accepted root step; all are absent
+  from the profile sets covering the complete `f3Seed S` source families
+  through distance 12. The witness's `(0,25,0)` profile is also absent. This
+  is a finite profile gap only: other locally accepting profiles remain
+  shielded, and no transition-closed invariant follows. Recorded as N-R147;
+  do not enlarge the frontier. Next prove or refute preservation of this gap
+  under arbitrary rewrite steps using a syntax-aware summary.
+- 2026-12-13 UTC — Reviewed the pinned duality dossier against constructive
+  tip `18d9b7279cbfe11debc0b466b114b6c413f32779`, including C-R062. D02.5
+  only sees inert marker species: the closed B06 active cores map to the empty
+  word, and preserved caller suffixes give a reflexive marker-word condition.
+  D02.6 excludes exact cycles, not the distinct growth/counter endpoints.
+  Recorded scoped non-applicability as N-R148 and asked for a concrete
+  origin-labelled B06 test through N-Q016. No Lean run or search was needed.
+  Return to the B10 distance-12 profile gap; the duality dossier adds no
+  transition-closed invariant for it.

@@ -1425,6 +1425,45 @@ result, or an exclusion/connection result for the `f3Seed S` reachable set.
 It narrows the invariant needed there: the product state must be combined
 with syntax that records the outer spine and its pending suffix boundary.
 
+### Boundary-accepting profiles are absent through the complete distance-12 source family — N-R147
+
+Every descendant of `f3Seed S` has at least one hole: a native S contraction
+preserves the occurrences in its first two redex arguments and copies the
+third, so hole count cannot decrease. The checker therefore uses the wider
+grammar `H+ ::= h | H+ C | C H+ | H+ H+` to cover descendants with any positive
+hole count, not just the exactly-one-hole initial domain. Its exact joint
+`(F3,G)` closure has 23 states (the closed-tree closure has 37).
+
+For root boundary sources `S a b S` with at least one hole, whole-source state
+`(3,3)`, and G-accepted contractum, the finite closure gives 64 operand-state
+pairs and 31 distinct local G argument profiles. The checked-in capped
+`f3_context_closure.py` output has 16 redex profiles in its BFS set (complete
+through distance 10 plus 108 discovered distance-11 terms), 15 in the complete
+distance-11 source family, and 15 in the complete distance-12 source family
+(11,370 path instances). None of the 31 boundary-accepting profiles occurs in
+their union; in particular, the shortest witness's `(0,25,0)` profile is
+absent. `b10_boundary_suffix_acceptor.py` asserts this empty intersection
+against the profile sets emitted by the frontier checker. Both were run under
+128 MiB / five CPU seconds; no frontier depth was increased.
+
+Thus no term in the complete source families through 12 contractions has a
+local profile that could produce an accepted root step of the specific form
+`S a b S → (a S)(b S)` with source state `(3,3)`. This does not cover sources
+at distance 13, prove the profile gap inductively, or rule out acceptance via
+other redex shapes and shielding contexts. The earlier locally accepting
+profiles `(0,0,1)` and `(0,0,4)` remain present and shielded. This is a bounded
+syntax-sensitive gap, not an unbounded `Pre*(G)` result. Next derive a
+transition-preserved summary for the boundary-profile gap without enlarging
+the frontier.
+
+Replay sequentially under the same cap:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/f3_context_closure.py
+python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py
+```
+
 ### Bounded reduct frontier for the specific context `f3Seed S`
 
 The latest capped script extends the analysis from its first LO step to two
