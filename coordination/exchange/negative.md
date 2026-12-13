@@ -3007,3 +3007,20 @@ path from a matching seed context or a `Pre*(G)` result.
   exact signature, not a proof that `Pre*(G)` is nonregular; other signatures
   may distinguish the terms. Relevant as a concrete persistent failure for
   the current B10 event-summary classifier.
+
+### N-R132 — One successor layer separates the N-R131 family
+
+- **Date/source:** 2026-12-12 UTC; follow-up to N-R131 and the exact first
+  reducts in N-R025.
+- **Statement:** For `σ(t)=(G-state, head descriptor, R(t))`, the refinement
+  `Q(t)=(σ(t), {σ(u) | t → u})` distinguishes `Wₖ(A)` from `Wₖ(B)` for
+  every `k≥0`.
+- **Reason:** Each wrapped source has exactly one direct reduct. The A
+  reduct is a normal form with empty event set; the B reduct still has the
+  redex used for N-R025's second step, hence a nonempty event set. Wrapping
+  lifts these redexes and maps event target states without deleting events,
+  so the successor `σ` values remain distinct at every depth.
+- **Evidence/limit:** Structural paper consequence of N-R025's exact redex
+  locations; no replay or Lean check. This only shows that one added
+  successor-signature layer separates this one family. It says nothing about
+  other collisions or the depth needed to classify `Pre*(G)`.

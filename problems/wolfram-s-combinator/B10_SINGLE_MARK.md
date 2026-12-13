@@ -1656,6 +1656,20 @@ run. It strengthens the finite N-R025 counterexample to an infinite family
 for this exact signature. It does not show that `Pre*(G)` is nonregular, and
 other finite or syntax-sensitive signatures may separate the family.
 
+#### The immediate successor refinement separates this family
+
+Let `σ(t)=(G-state, head descriptor, R(t))` be N-R025's signature and define
+`Q(t)=(σ(t), {σ(u) | t → u})`. The family above is not a collision for Q.
+Each wrapped A has exactly one direct reduct, a wrapped normal form with empty
+event set. Each wrapped B has exactly one direct reduct, whose event set is
+nonempty because the second contraction in N-R025 is available. Under further
+left-S wrapping, the event target map changes values but never removes an
+event. Therefore the singleton sets of successor-`σ` values differ at every
+wrapper depth. This is a structural consequence of the exact N-R025
+redexes, not a new replay; it only shows that this particular family is
+separated by this one refinement. It gives no bound on the profile depth
+needed for other pairs.
+
 ### Product-state collision and full-context-map refinement
 
 The two templates above also both evaluate to F3 state 3, G state 3, and

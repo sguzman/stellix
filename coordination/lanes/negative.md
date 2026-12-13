@@ -1463,3 +1463,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   counterexample family for that exact signature, not a B nonregularity
   proof. Paper proof from N-R025 and `Foundation.lean`; no new search or
   checker run. Recorded N-R131 in the exchange mailbox.
+- 2026-12-12 UTC — Checked the next profile layer for that family: the
+  successor-set refinement `Q(t)=(σ(t),{σ(u):t→u})`, with `σ` the N-R025
+  event signature, separates all `Wₖ(A),Wₖ(B)`. Their unique direct
+  successors differ because A's is normal and B's still has the second-step
+  redex. This is a structural limitation on N-R131, not a new replay or a
+  general bound on finite profile depth. Recorded N-R132.
