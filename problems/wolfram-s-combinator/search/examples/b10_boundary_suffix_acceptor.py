@@ -88,6 +88,55 @@ def size(term: Term) -> int:
     return size(term[0]) + size(term[1])
 
 
+def leaf_copy_preimage_sites(term: Term, path: tuple[str, ...] = ()) -> list[tuple[str, ...]]:
+    """Find subtrees of RHS shape ``(x S) (y S)`` for a size-preserving step."""
+    if isinstance(term, str):
+        return []
+    sites = []
+    left, right = term
+    if (
+        isinstance(left, tuple) and left[1] == S
+        and isinstance(right, tuple) and right[1] == S
+    ):
+        sites.append(path)
+    sites.extend(leaf_copy_preimage_sites(left, path + ("L",)))
+    sites.extend(leaf_copy_preimage_sites(right, path + ("R",)))
+    return sites
+
+
+def leaf_copy_preimage_at(term: Term, path: tuple[str, ...]) -> Term:
+    """Invert one contextual contraction whose third argument is literal S."""
+    if not path:
+        left, right = term
+        if not (
+            isinstance(left, tuple) and left[1] == S
+            and isinstance(right, tuple) and right[1] == S
+        ):
+            raise ValueError("subtree is not of RHS form (x S) (y S)")
+        return (((S, left[0]), right[0]), S)
+    side, *rest = path
+    if side == "L":
+        return (leaf_copy_preimage_at(term[0], tuple(rest)), term[1])
+    return (term[0], leaf_copy_preimage_at(term[1], tuple(rest)))
+
+
+def leaf_copy_step_at(term: Term, path: tuple[str, ...]) -> Term:
+    """Apply the native redex with third argument S at the selected site."""
+    if not path:
+        if not (
+            isinstance(term, tuple) and isinstance(term[0], tuple)
+            and isinstance(term[0][0], tuple) and term[0][0][0] == S
+            and term[1] == S
+        ):
+            raise ValueError("subtree is not a redex with third argument S")
+        x, y = term[0][0][1], term[0][1]
+        return ((x, S), (y, S))
+    side, *rest = path
+    if side == "L":
+        return (leaf_copy_step_at(term[0], tuple(rest)), term[1])
+    return (term[0], leaf_copy_step_at(term[1], tuple(rest)))
+
+
 def holes(term: Term) -> int:
     if term == HOLE:
         return 1
@@ -315,6 +364,38 @@ f3_seed = (((S, (S, S)), S), f3_d)
 f3_seed_right_s = (f3_seed, S)
 assert holes(f3_seed_right_s) == 1
 f3_seed_right_s_leaves = size(f3_seed_right_s)
+one_hole_root_target_leaf_copy_preimages = leaf_copy_preimage_sites(
+    one_hole_root_target
+)
+one_hole_root_target_predecessors = [
+    (path, leaf_copy_preimage_at(one_hole_root_target, path))
+    for path in one_hole_root_target_leaf_copy_preimages
+]
+leaf_preserving_reverse_trace = []
+reverse_cursor = one_hole_root_target
+for _ in range(32):
+    sites = leaf_copy_preimage_sites(reverse_cursor)
+    if len(sites) != 1:
+        leaf_preserving_reverse_trace.append(("stop", len(sites)))
+        break
+    reverse_path = sites[0]
+    reverse_cursor = leaf_copy_preimage_at(reverse_cursor, reverse_path)
+    leaf_preserving_reverse_trace.append(
+        (reverse_path, reverse_cursor, evaluate(reverse_cursor),
+         holes(reverse_cursor), size(reverse_cursor),
+         reverse_cursor == f3_seed_right_s)
+    )
+    if reverse_cursor == f3_seed_right_s:
+        break
+assert one_hole_root_target_leaf_copy_preimages == [("L",)]
+assert len(one_hole_root_target_predecessors) == 1
+target_leaf_preserving_predecessor = one_hole_root_target_predecessors[0][1]
+assert target_leaf_preserving_predecessor != f3_seed_right_s
+assert leaf_copy_preimage_sites(target_leaf_preserving_predecessor) == []
+assert leaf_copy_step_at(
+    target_leaf_preserving_predecessor, ("L",)
+) == one_hole_root_target
+assert leaf_preserving_reverse_trace[-1] == ("stop", 0)
 assert len(closed) == 37
 assert len(one_hole) == 21
 assert set(one_hole) <= nonempty_hole_states
@@ -330,6 +411,7 @@ assert all_marked_root_redex_state_triples == 4543
 assert len(all_marked_root_redex_profiles) == 787
 assert not all_marked_root_redex_profile_overlap
 assert one_hole_root_source_state == (3, 3)
+assert one_hole_root_target_state == (3, 25)
 assert holes(one_hole_root_source) == holes(one_hole_root_target) == 1
 assert (G_ACCEPT_MASK >> one_hole_root_target_state[1]) & 1
 assert size(one_hole_root_source) == one_hole_root_minimum
@@ -338,6 +420,9 @@ assert len(one_hole_root_minima) == 3
 assert len(one_hole_root_candidates) == 3432
 assert size(one_hole_root_target) == 13
 assert f3_seed_right_s_leaves == 13
+assert size(target_leaf_preserving_predecessor) == 13
+assert holes(target_leaf_preserving_predecessor) == 1
+assert evaluate(target_leaf_preserving_predecessor) == (3, 3)
 assert minimum == 12
 assert size(source) == size(target) == 12
 assert holes(source) == holes(target) == 1
@@ -367,6 +452,9 @@ print(f"one_hole_root_source_joint_state={one_hole_root_source_state}")
 print(f"one_hole_root_target={format_term(one_hole_root_target)}")
 print(f"one_hole_root_target_joint_state={one_hole_root_target_state}")
 print(f"f3_seed_right_s_leaves={f3_seed_right_s_leaves}")
+print(f"one_hole_root_target_leaf_copy_preimage_sites={one_hole_root_target_leaf_copy_preimages}")
+print(f"one_hole_root_target_predecessors={[(path, format_term(term), evaluate(term), term == f3_seed_right_s) for path, term in one_hole_root_target_predecessors]}")
+print(f"leaf_preserving_reverse_trace={[(item[0], format_term(item[1]) if len(item) > 1 and isinstance(item[1], tuple) else item[1], *item[2:]) for item in leaf_preserving_reverse_trace]}")
 print(f"shortest_source_leaves={minimum}")
 print(f"a={format_term(a)}")
 print(f"b={format_term(b)}")

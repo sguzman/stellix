@@ -1631,3 +1631,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   occur in a larger context and the target size is not excluded. Recorded
   N-R150 as a concrete over-approximation witness, not a reachability claim.
   The 128 MiB / five-second audit passed; Lean verification remains absent.
+- 2026-12-13 UTC — Used the minimum witness's 13-leaf accepted target for a
+  targeted exact inverse check. Since both `f3Seed S` and the target have one
+  hole and 13 leaves, any path must use only third argument `S`. The target
+  has one `(x S)(y S)` site at `L`, whose unique size-preserving predecessor
+  `P` has no such inverse site and is not the seed. Therefore this specific
+  accepted target is not reachable from `f3Seed S` by any native reduction
+  order. Recorded N-R151. The structural claim has exact tree/table replay
+  under 128 MiB / five CPU seconds, but no Lean proof; it does not exclude
+  other accepted targets.

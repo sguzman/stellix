@@ -1509,6 +1509,38 @@ minimum is exact for the retained table-state representatives, not a census
 of all syntactic minimizers. The low-cap checker asserts the displayed source
 and target states, hole counts, and sizes; no Lean verification is claimed.
 
+### The 13-leaf accepted witness is not reachable from `f3Seed S` — N-R151
+
+Write `T` for the 13-leaf accepted target above and `I = f3Seed S`, also with
+13 leaves and one hole. Leaf count is nondecreasing under every native S step,
+with increment `leaves(c)-1` when the redex's third argument is `c`. Hole
+count is also nondecreasing, with increment `holes(c)`. Thus any path from
+`I` to `T` must preserve both counts at every step; every redex on such a path
+must have third argument the single leaf `S` (the other one-leaf possibility,
+the hole, would increase hole count).
+
+A final size-preserving step can only contract a subterm of RHS form
+`(x S)(y S)`, whose unique size-preserving predecessor is `S x y S`. An exact
+recursive scan of `T` finds one such site, at address `L`; its predecessor is
+
+```text
+P = ((((S (S ((S S) S))) (S S)) S) ((S h) ((S S) S))).
+```
+
+The native step at `L` maps `P` to `T`. A recursive scan of `P` finds no
+subterm of RHS form `(x S)(y S)`, so `P` has no predecessor that could be the
+previous state of a path from `I` preserving leaf and hole counts. Also
+`P ≠ I`. Therefore no unrestricted native-S path from `f3Seed S` reaches this
+specific accepted `T`: a zero-step path fails by inequality, a one-step path
+would require predecessor `I`, and a longer path would require an admissible
+predecessor of `P`.
+
+This is an exact structural exclusion for one accepted 13-leaf term, not a
+classification of `Pre*(G)` or all state-(3,3) root events. The checker
+verifies the unique site, exact inverse and forward terms, the absence of a
+second inverse site in `P`, and both endpoint counts under 128 MiB / five CPU
+seconds. It is not Lean-verified.
+
 Replay sequentially under the same cap:
 
 ```sh
