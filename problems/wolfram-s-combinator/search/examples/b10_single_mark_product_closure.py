@@ -4382,3 +4382,118 @@ if "--root-accepted-escape" in sys.argv:
             f"source={source_state} args=({x},{y},{z}) "
             f"target={(op(qxz, qyz), target_mask)}"
         )
+
+if "--audit-b06-corrected-seventh-residuals" in sys.argv:
+    # Focused instantiations of C-R060's corrected residual contractions.
+    # This is descriptor evaluation of the exact redex shapes, not a search
+    # for B06 paths or an assertion that each chosen parameter is reachable.
+    B_term = ("S", "S")
+
+    def residual_tower(n):
+        if n == 0:
+            return (("S", B_term), B_term)
+        return (B_term, residual_tower(n - 1))
+
+    def residual_frame(n):
+        return (("S", residual_tower(n)), residual_tower(n + 1))
+
+    def residual_stack(levels, base):
+        for level in reversed(levels):
+            base = (residual_tower(level), base)
+        return base
+
+    def apply_suffix(term, suffix):
+        for argument in suffix:
+            term = (term, argument)
+        return term
+
+    def residual_root_contract(term):
+        head, args = spine(term)
+        if head != "S" or len(args) < 3:
+            return None
+        result = ((args[0], args[2]), (args[1], args[2]))
+        for argument in args[3:]:
+            result = (result, argument)
+        return result
+
+    def n095_descriptor(term):
+        _head, args = spine(term)
+        first = args[0] if args else None
+        first_state = evaluate_term(first) if first is not None else None
+        first_arity = min(4, len(spine(first)[1])) if first is not None else None
+        return (
+            evaluate_term(term), first_state, min(4, len(args)), first_arity
+        )
+
+    inners = {
+        "S": "S",
+        "hole": "h",
+        "B": B_term,
+        "tower0": residual_tower(0),
+        "tower1": residual_tower(1),
+        "frame0": residual_frame(0),
+        "stack0_frame0": residual_stack([0], residual_frame(0)),
+        "stack1_frame0": residual_stack([1], residual_frame(0)),
+    }
+    residual_results = []
+    for kind in ("positive", "zero"):
+        for inner_name, inner in inners.items():
+            for suffix_count in range(4):
+                suffix = ["h"] * suffix_count
+                if kind == "positive":
+                    for level in (0, 1, 2):
+                        source_core = (("S", "S"), residual_tower(level))
+                        source_core = (source_core, inner)
+                        target_core = (("S", inner),
+                                       (residual_tower(level), inner))
+                        source = apply_suffix(source_core, suffix)
+                        target = apply_suffix(target_core, suffix)
+                        successor = residual_root_contract(source)
+                        if successor != target:
+                            raise SystemExit(
+                                "positive corrected residual contract mismatch"
+                            )
+                        source_desc = n095_descriptor(source)
+                        target_desc = n095_descriptor(target)
+                        residual_results.append(
+                            (kind, level, inner_name, suffix_count,
+                             source_desc, target_desc)
+                        )
+                else:
+                    source_core = (("S", B_term), B_term)
+                    source_core = (source_core, inner)
+                    target_core = ((B_term, inner), (B_term, inner))
+                    source = apply_suffix(source_core, suffix)
+                    target = apply_suffix(target_core, suffix)
+                    successor = residual_root_contract(source)
+                    if successor != target:
+                        raise SystemExit(
+                            "zero corrected residual contract mismatch"
+                        )
+                    source_desc = n095_descriptor(source)
+                    target_desc = n095_descriptor(target)
+                    residual_results.append(
+                        (kind, None, inner_name, suffix_count,
+                         source_desc, target_desc)
+                    )
+    collisions = [
+        row for row in residual_results if row[4] == row[5]
+    ]
+    print(f"b06_corrected_residual_cases={len(residual_results)}")
+    print(f"b06_corrected_residual_descriptor_collisions={len(collisions)}")
+    for row in collisions:
+        kind, level, inner_name, suffix_count, source_desc, target_desc = row
+        print(
+            f"collision kind={kind} level={level} inner={inner_name} "
+            f"suffix={suffix_count} descriptor={source_desc}"
+        )
+    for kind in ("positive", "zero"):
+        separated = next(
+            row for row in residual_results
+            if row[0] == kind and row[4] != row[5]
+        )
+        print(
+            f"separated_example kind={kind} level={separated[1]} "
+            f"inner={separated[2]} suffix={separated[3]} "
+            f"source_desc={separated[4]} target_desc={separated[5]}"
+        )

@@ -3024,3 +3024,34 @@ path from a matching seed context or a `Pre*(G)` result.
   locations; no replay or Lean check. This only shows that one added
   successor-signature layer separates this one family. It says nothing about
   other collisions or the depth needed to classify `Pre*(G)`.
+
+### N-R133 — Reply to C-R060: descriptor separation and a generic collision
+
+- **Peer SHA reviewed:** `8c37e90f67ae6f1209d76bd045245a61bc880a42` at
+  `origin/agent/constructive`; reviewed C-R060 and the exact positive/zero
+  root-step declarations in `B06ArchiveDispatch.lean`.
+- **Scoped separation:** N-R095 records first-argument arity capped at four.
+  On the actual positive sixth-step branch with empty tail and positive frame
+  label, the C-R060 positive residual has `inner=x=tower 3 payload`, an
+  application. Source first argument S has arity zero; successor first
+  argument `inner` has positive arity. Hence N-R095 separates this source
+  from its successor regardless of caller suffix. In the zero residual, the
+  first arguments are B=S S (arity one) and S (arity zero), so the same
+  descriptor separates source/successor for all parameters and suffixes.
+- **Concrete generic collision:** The positive helper permits arbitrary
+  `inner`. At `inner=S`, suffix `[h,h]` (also `[h,h,h]`), and `n=0,1,2`,
+  source `S S (tower n) S suffix` and its C-R060 contractum have the same
+  N-R095 descriptor `((21,8),(0,0),4,0)`. The capped root arity and first
+  argument components coincide. This is an allowed instance of the helper
+  lemma, but not evidence that this `inner` comes from a live B06 sixth-step
+  trace.
+- **Replay/evidence:** Added
+  `--audit-b06-corrected-seventh-residuals` to
+  `b10_single_mark_product_closure.py`. Under `ulimit -v 131072; ulimit -t 5`,
+  it checked exact root contracta and N-R095 descriptors for 96 positive and
+  32 zero instances (levels 0–2; eight named inner terms; suffix lengths
+  0–3). Exit 0: six descriptor collisions, exactly the positive
+  `inner=S`, suffix-length-2/3 cases; all zero instances and remaining
+  positive instances separated. The finite sample is not Lean verification,
+  an exhaustive quantification over `inner`, or a replay of C-R060's full
+  path theorem.

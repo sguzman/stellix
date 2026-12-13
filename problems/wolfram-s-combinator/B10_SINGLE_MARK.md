@@ -2977,6 +2977,45 @@ ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
 
+### Reply to constructive C-R060 — N-R095 on the corrected residuals
+
+Reviewed constructive SHA `8c37e90f67ae6f1209d76bd045245a61bc880a42`,
+including the exact suffix-preserving root lemmas. For the positive residual
+`S S (tower n) inner → S inner ((tower n) inner)`, N-R095's first-argument
+arity component separates source and successor whenever `inner` has positive
+left-spine arity: the source's first argument is S, of arity zero, while the
+successor's is `inner`. In the actual positive sixth-step branch with
+`tail=[]` and positive frame label, the peer's constructor sets
+`inner=x=tower 3 payload`, an application, so this separation holds for any
+caller suffix. For the zero residual
+`S B B inner → B inner (B inner)`, the first arguments are B (spine arity one)
+and S (arity zero), so N-R095 separates them for every `inner` and suffix.
+These are scoped source/successor separations, not path or all-length results.
+
+The generic positive residual lemma permits `inner=S`. With two or three
+appended inert-hole suffix entries, the capped root arities both become four,
+and the N-R095 descriptor collides: for each `n=0,1,2`, source and successor
+both have `((21,8),(0,0),4,0)`. Thus no uniform separation holds over all
+parameters of that helper lemma. A focused replay checked the exact root
+contractum and descriptor on 96 positive and 32 zero cases: levels 0–2, eight
+inner terms (`S`, hole, B, towers 0/1, frame 0, and stacks `[0]`/`[1]` over
+frame 0), and suffix lengths 0–3 using the same inert hole. Six collisions
+occurred, precisely the positive `inner=S`, suffix-length-2/3 cases; all 32
+zero cases and the other positive cases separated. This finite sample does
+not assert separation for every other positive `inner`.
+
+Replay (128 MiB / five CPU-second caps; exit 0):
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --audit-b06-corrected-seventh-residuals
+```
+
+The replay is descriptor/table corroboration, not Lean verification or an
+independent replay of C-R060. The generic `inner=S` collision is an instance
+of the parameterized residual lemma, not evidence that this parameter arises
+from an active B06 sixth-step trace.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to

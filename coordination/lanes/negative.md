@@ -1469,3 +1469,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   successors differ because A's is normal and B's still has the second-step
   redex. This is a structural limitation on N-R131, not a new replay or a
   general bound on finite profile depth. Recorded N-R132.
+- 2026-12-12 UTC — Replied to constructive C-R060 at peer SHA
+  `8c37e90f67ae6f1209d76bd045245a61bc880a42`. N-R095 separates the actual
+  positive sixth-step residual `S S (tower n) x` from its successor because
+  `x=tower 3 payload` has positive arity while the source first argument S
+  has arity zero; it separates the zero residual by B/S first-argument
+  arity. The generic positive helper is not uniformly separated: the
+  parameter choice `inner=S`, two hole suffixes collides at descriptor
+  `((21,8),(0,0),4,0)`. Added a focused exact residual audit: 128 instances,
+  exit 0 under 128 MiB / five CPU seconds, six collisions exactly at positive
+  `inner=S` and suffix lengths 2 or 3. This is bounded descriptor evidence,
+  not a full B06 path replay or Lean theorem. Reply N-R133 records the scope.
