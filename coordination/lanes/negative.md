@@ -1621,3 +1621,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   accepted root events; contextual events, later distances, and inductive
   closure remain open. Next lift to event/context action without repeating
   fixed-radius summary scans.
+- 2026-12-13 UTC — Minimized concrete one-hole representatives for the
+  generalized root-event profiles. Of 3,432 representative argument
+  combinations satisfying the `(3,3)` source / accepted-contractum condition,
+  allowing the hole in any of the three slots, the minimum source has 11
+  leaves; a representative with profile `(15,4,5)` contracts to an accepted
+  13-leaf target, the same size as `f3Seed S`. The 11-leaf source itself is
+  ruled out as a descendant by leaf monotonicity, but the same redex could
+  occur in a larger context and the target size is not excluded. Recorded
+  N-R150 as a concrete over-approximation witness, not a reachability claim.
+  The 128 MiB / five-second audit passed; Lean verification remains absent.

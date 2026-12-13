@@ -261,6 +261,60 @@ for a_state in all_marked_states:
 all_marked_root_redex_profile_overlap = sorted(
     all_marked_root_redex_profiles & F3_SEED_CHECKED_PROFILES
 )
+# Retain a minimum-leaf concrete exactly-one-hole witness for the generalized
+# root-event class. The table state test is sufficient for membership in that
+# class, while the minimum representatives make the witness reproducible.
+one_hole_root_candidates: list[tuple[int, Term, Term, Term, Term, tuple[int, int, int]]] = []
+
+def record_one_hole_root_candidate(
+    a_state: State, a_term: Term, b_state: State, b_term: Term,
+    c_state: State, c_term: Term,
+) -> None:
+    source_state = app_state(app_state(app_state((0, 0), a_state), b_state), c_state)
+    target_state = app_state(app_state(a_state, c_state), app_state(b_state, c_state))
+    if source_state == (3, 3) and (G_ACCEPT_MASK >> target_state[1]) & 1:
+        source = (((S, a_term), b_term), c_term)
+        target = ((a_term, c_term), (b_term, c_term))
+        profile = (a_state[1], b_state[1], c_state[1])
+        one_hole_root_candidates.append(
+            (size(source), a_term, b_term, c_term, target, profile)
+        )
+
+for a_state, a_term in one_hole.items():
+    for b_state, b_term in closed.items():
+        for c_state, c_term in closed.items():
+            record_one_hole_root_candidate(
+                a_state, a_term, b_state, b_term, c_state, c_term
+            )
+for a_state, a_term in closed.items():
+    for b_state, b_term in one_hole.items():
+        for c_state, c_term in closed.items():
+            record_one_hole_root_candidate(
+                a_state, a_term, b_state, b_term, c_state, c_term
+            )
+for a_state, a_term in closed.items():
+    for b_state, b_term in closed.items():
+        for c_state, c_term in one_hole.items():
+            record_one_hole_root_candidate(
+                a_state, a_term, b_state, b_term, c_state, c_term
+            )
+if not one_hole_root_candidates:
+    raise SystemExit("no exactly-one-hole root-event witness found")
+one_hole_root_minimum = min(item[0] for item in one_hole_root_candidates)
+one_hole_root_minima = [
+    item for item in one_hole_root_candidates if item[0] == one_hole_root_minimum
+]
+_, one_hole_root_a, one_hole_root_b, one_hole_root_c, one_hole_root_target, one_hole_root_profile = one_hole_root_minima[0]
+one_hole_root_source = (((S, one_hole_root_a), one_hole_root_b), one_hole_root_c)
+one_hole_root_source_state = evaluate(one_hole_root_source)
+one_hole_root_target_state = evaluate(one_hole_root_target)
+f3_a = ((S, S), S)
+f3_p = ((S, f3_a), S)
+f3_d = ((S, f3_p), (S, HOLE))
+f3_seed = (((S, (S, S)), S), f3_d)
+f3_seed_right_s = (f3_seed, S)
+assert holes(f3_seed_right_s) == 1
+f3_seed_right_s_leaves = size(f3_seed_right_s)
 assert len(closed) == 37
 assert len(one_hole) == 21
 assert set(one_hole) <= nonempty_hole_states
@@ -275,6 +329,15 @@ assert not all_marked_profile_overlap
 assert all_marked_root_redex_state_triples == 4543
 assert len(all_marked_root_redex_profiles) == 787
 assert not all_marked_root_redex_profile_overlap
+assert one_hole_root_source_state == (3, 3)
+assert holes(one_hole_root_source) == holes(one_hole_root_target) == 1
+assert (G_ACCEPT_MASK >> one_hole_root_target_state[1]) & 1
+assert size(one_hole_root_source) == one_hole_root_minimum
+assert one_hole_root_minimum == 11
+assert len(one_hole_root_minima) == 3
+assert len(one_hole_root_candidates) == 3432
+assert size(one_hole_root_target) == 13
+assert f3_seed_right_s_leaves == 13
 assert minimum == 12
 assert size(source) == size(target) == 12
 assert holes(source) == holes(target) == 1
@@ -295,6 +358,15 @@ print(f"frontier_profile_overlap_any_hole_count={all_marked_profile_overlap}")
 print(f"state3_to_G_accepting_root_redex_state_triples_any_hole_count={all_marked_root_redex_state_triples}")
 print(f"state3_to_G_accepting_root_redex_profiles_any_hole_count={len(all_marked_root_redex_profiles)}")
 print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_profile_overlap}")
+print(f"one_hole_root_candidate_combinations={len(one_hole_root_candidates)}")
+print(f"one_hole_root_minimum_leaves={one_hole_root_minimum}")
+print(f"one_hole_root_minimizers={len(one_hole_root_minima)}")
+print(f"one_hole_root_profile={one_hole_root_profile}")
+print(f"one_hole_root_source={format_term(one_hole_root_source)}")
+print(f"one_hole_root_source_joint_state={one_hole_root_source_state}")
+print(f"one_hole_root_target={format_term(one_hole_root_target)}")
+print(f"one_hole_root_target_joint_state={one_hole_root_target_state}")
+print(f"f3_seed_right_s_leaves={f3_seed_right_s_leaves}")
 print(f"shortest_source_leaves={minimum}")
 print(f"a={format_term(a)}")
 print(f"b={format_term(b)}")

@@ -1483,6 +1483,32 @@ inductive invariant. Continue by lifting these root-profile constraints to
 the exact event/context action, without repeating the failed fixed-radius
 summary scans.
 
+### Minimum one-hole witness for the generalized root-event abstraction — N-R150
+
+The joint-state closure also retains one minimum-leaf representative per
+exactly-one-hole state and per closed state. Across 3,432 representative
+argument combinations, placing the one-hole term in each possible slot,
+whose root redex `S a b c` has source state `(3,3)` and G-accepted contractum,
+the minimum source has 11 leaves; three retained combinations attain that
+minimum. One witness is
+
+```text
+(((S ((S ((S S) S)) S)) (S h)) ((S S) S))
+  -> ((((S ((S S) S)) S) ((S S) S)) ((S h) ((S S) S)))
+```
+
+Its argument G-profile is `(15,4,5)`, its source has one hole and joint state
+`(3,3)`, and its target has one hole, 13 leaves, and joint state `(3,25)`;
+G-state 25 is accepted. The seed context `f3Seed S` also has 13 leaves. The
+source itself cannot be a descendant of that seed because it is smaller and
+leaf count never decreases. But the target size gives no leaf-count exclusion,
+and this source could occur as a subterm of a larger context. It therefore
+does not supply a reachability witness or a useful size invariant; it is an
+exact concrete witness to the over-approximation gap behind N-R149. The
+minimum is exact for the retained table-state representatives, not a census
+of all syntactic minimizers. The low-cap checker asserts the displayed source
+and target states, hole counts, and sizes; no Lean verification is claimed.
+
 Replay sequentially under the same cap:
 
 ```sh
