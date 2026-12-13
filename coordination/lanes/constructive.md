@@ -2630,3 +2630,25 @@
   claim follows from this one-step theorem.
 - Next isolate exact spine-prefix equations for the zero-tail and nested
   positive-tail seventh endpoints, then finish the functionality comparison.
+
+
+## Exact-seven obstruction for every nonempty stack — 2026-12-13
+
+- Proved `archiveActive_towerStack_positive_no_counter_reentry_seven` for
+  every positive outer head and arbitrary tail, then combined it with the
+  existing first-zero theorem as
+  `archiveActive_towerStack_no_counter_reentry_seven`. Every nonempty
+  active-index-2 stack is excluded from every payload-counter target at exact
+  length seven, with arbitrary independent source and target suffixes.
+- The positive proof composes the forced first seven contractions. The only
+  exceptional frame is label 2, where the first two spine arguments agree;
+  the third source argument has spine arity 3 while every payload counter has
+  spine arity 4. Other cases separate by first-argument leaves or arity.
+- Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  passed. Both new declarations audit to `[propext, Quot.sound]`; the final
+  log has no errors, `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`.
+- Scope is exact length seven only. This does not exclude later re-entry or
+  prove a uniform all-length obstruction.
+- Next: pursue the first possible return at length eight, using the certified
+  endpoint constructors and the frame-2 arity split; do not infer longer-path
+  exclusion from exact-seven coverage.

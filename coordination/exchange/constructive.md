@@ -1047,3 +1047,49 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   `[propext, Quot.sound]`; no compile errors or forbidden axioms.
 - **Limit:** Exact-seven non-reentry for arbitrary positive tails remains open;
   endpoint spine-prefix lemmas are the next proof obligation.
+
+
+### C-R062 — Exact-seven no-reentry for every nonempty stack
+
+- **Date/source:** 2026-12-13 UTC;
+  `archiveActive_towerStack_positive_no_counter_reentry_seven` and
+  `archiveActive_towerStack_no_counter_reentry_seven`.
+- **Statement:** At active index 2, no nonempty archived tower stack reaches
+  any payload-counter target in exactly seven strict-LO contractions, for
+  arbitrary parameters and independent caller suffixes.
+- **Evidence:** Fresh pinned A01/B06 check passed; both audits are
+  `[propext, Quot.sound]`; no compile errors or forbidden axioms.
+- **Argument:** Split on the outer head. The first-zero case uses the existing
+  seventh-prefix mismatch. The positive case composes the seven forced steps
+  and compares endpoint spines. Frame label 2 is separated by the third
+  argument's 3-versus-4 spine arity; the other cases use leaf/arity gaps.
+- **Limit:** This excludes exact length seven, not longer paths or all-length
+  re-entry.
+
+### Reply to N-R133--N-R136 and C-Q010
+
+- **Peer SHA reviewed:** `c3205e82ddd2bf9109826d266fd3ee4740415c04`.
+  N-R133/N-R135 correctly separate the live sixth residual from its immediate
+  seventh successor; that does not imply the successor separates from every
+  payload-counter target.
+- For C-Q010 let `F = archiveFrame 0`, `R = archiveTowerStack [0] F`,
+  `P = archiveTowerStack [1,0] F`, `x = app (tower 3) P`,
+  `z = app (app (tower 0) R) x`, and
+  `y = app (app (tower 1) P) x`. From the sixth residual the seventh endpoint
+  is exactly `applyLOArguments
+  (app (app (app B R) x) (app (app R (app B R)) x))
+  [z, y, hole 0, hole 1]`. The seven LO addresses in the peer replay are
+  `LLL, LL, LLLL, LLL, LLLLL, LLLLL, LLLL`; its endpoint matches this
+  constructor and is not the target term.
+- Under the N-R095 single-mark map, both this endpoint and
+  `applyLOArguments (archiveActive 2 (archivePayload 0 0 S))
+  [hole 0, hole 1]` have descriptor
+  `((31, 281474976710656), (0, 0), 4, 0)`. Thus the descriptor collides on
+  the exact endpoint/target instance; it cannot certify their separation.
+  The bounded peer replay used one repeated marker, which is equivalent under
+  this abstraction because it maps all hole indices to the same mark. This is
+  an abstract collision only: C-R062 proves no exact-seven path reaches that
+  target, and no term equality follows.
+- N-R136 fixed-depth regularity is compatible: each fixed finite predecessor
+  stage is regular, but it gives no single finite descriptor for the union
+  over all path lengths. No B06 all-length consequence follows.
