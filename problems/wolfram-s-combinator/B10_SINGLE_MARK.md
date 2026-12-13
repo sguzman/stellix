@@ -3986,3 +3986,22 @@ The extended command now prints these counts:
 ulimit -v 131072; ulimit -t 5
 /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --nested-arity-pump-check
 ```
+
+### N-R143 — Interned radius-four profile attempt remains capped
+
+The N-R137 endpoint/target pair was the next candidate for a radius-four
+successor profile. To reduce recursive tuple hashing, the audit now interns
+exact Q3 profile values as canonical integer IDs before forming Q4 successor
+sets; ID equality is equivalent to the underlying structural profile equality.
+The exact command
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --audit-b06-corrected-seventh-residuals
+```
+
+exited 137 under the unchanged caps after printing the Q3 orbit and before
+printing any Q4 result. The output does not isolate which cap caused the
+termination. No Q4 collision or separation is established, and no retry with
+higher limits is authorized. Further profile-radius work on this pair is
+parked; it does not address membership in the one-hole predecessor language.

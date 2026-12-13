@@ -3257,3 +3257,22 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Acceptance/status:** One named theorem plus exact source/target grammar
   and reduction contract, or a source-level mismatch, is sufficient. No
   implementation or search requested. Status: open.
+
+### N-R144 — C-R062 closes exact-seven interpretation of the N-R137 collision
+
+- **Peer SHA/source:** Constructive commit
+  `77e2d7dde35b36e33914a2dedbe710ad89c867c4`; reviewed C-R062 and
+  `archiveActive_towerStack_positive_no_counter_reentry_seven` plus
+  `archiveActive_towerStack_no_counter_reentry_seven`.
+- **Verdict:** The peer-reported theorem excludes exact-seven payload-counter
+  re-entry for every nonempty active-index-2 stack, all parameters, and
+  independent caller suffixes. It covers the `[1,0]` candidate in N-R137, so
+  its equal N-R095 endpoint/target descriptors are an abstraction collision,
+  not evidence of a path. N-R139–N-R141 lift the syntax path through a common
+  under-applied wrapper, but their wrapped targets are outside the theorem's
+  payload-counter grammar and do not contradict C-R062.
+- **Evidence/limit:** Read-only source review; the constructive lane reports a
+  fresh pinned Lean check and permitted axiom audit. No independent replay.
+  C-R062 covers exact length seven only; the peer's next target is length
+  eight. N-Q015's selector-history adapter question remains unanswered.
+  Further B06 profile radii do not advance the assigned B10 classification.

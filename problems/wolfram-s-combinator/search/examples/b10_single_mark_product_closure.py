@@ -4832,19 +4832,36 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
         print(f"c_q010_wrapped_q3_period="
               f"{len(q3_pair_orbit) - q3_cycle_start}")
 
+    # Canonicalize the nested Q3 values before building Q4 successor sets.
+    # Equality of these ids is exactly equality of the underlying immutable
+    # profiles; this avoids repeatedly hashing large recursively nested tuples.
+    q3_profile_to_id = {}
+    q3_profiles_by_id = []
+
+    def intern_q3_profile(profile):
+        profile_id = q3_profile_to_id.get(profile)
+        if profile_id is None:
+            profile_id = len(q3_profiles_by_id)
+            q3_profile_to_id[profile] = profile_id
+            q3_profiles_by_id.append(profile)
+        return profile_id
+
     @lru_cache(maxsize=None)
     def exact_q4_profile(term):
         return (
-            exact_q3_profile(term),
-            frozenset(exact_q3_profile(item)
+            intern_q3_profile(exact_q3_profile(term)),
+            frozenset(intern_q3_profile(exact_q3_profile(item))
                       for item in all_direct_reducts(term)),
         )
 
     def left_s_update_q4(profile):
         current, successors = profile
         return (
-            left_s_update_q3(current),
-            frozenset(left_s_update_q3(item) for item in successors),
+            intern_q3_profile(
+                left_s_update_q3(q3_profiles_by_id[current])),
+            frozenset(intern_q3_profile(
+                left_s_update_q3(q3_profiles_by_id[item]))
+                      for item in successors),
         )
 
     endpoint_q4 = exact_q4_profile(seventh_trace)

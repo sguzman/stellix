@@ -1552,3 +1552,19 @@ at 17/23 and inequality at 18/24 are unchanged.
   depth. The exact profile computation at depths 0–2 exited 0 under 128 MiB /
   five seconds (about four seconds). The lifted path remains outside any
   claimed payload-counter re-entry. Recorded N-R141.
+- 2026-12-13 UTC — Continued the already committed N-R137 radius ladder with
+  an interned-ID Q4 implementation to avoid repeatedly hashing nested Q3
+  tuples. The exact audit exited 137 under the unchanged 128 MiB / five-second
+  caps after the Q3 output and before any Q4 result; the terminating cap was
+  not isolated. No Q4 conclusion follows and no higher-cap retry was made.
+  Recorded N-R143 in `B10_SINGLE_MARK.md`; further radii on this B06 pair are
+  parked because they do not classify the one-hole language.
+- 2026-12-13 UTC — Reviewed constructive commit
+  `77e2d7dde35b36e33914a2dedbe710ad89c867c4`, C-R062. Its reported
+  Lean-checked theorem excludes exact-seven payload-counter re-entry for every
+  nonempty active-index-2 stack with arbitrary suffixes. This includes the
+  scoped `[1,0]` instance behind N-R137's endpoint/target descriptor collision:
+  equal descriptors are not a reachability witness. The wrapper-lifted targets
+  in N-R139–N-R141 are outside that payload-counter grammar. No independent
+  Lean replay was run. Recorded N-R144; the constructive lane now targets
+  length eight, while negative-lane work returns to B10 classification.
