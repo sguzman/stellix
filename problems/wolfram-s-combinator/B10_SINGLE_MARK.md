@@ -719,9 +719,49 @@ from one of those three constructors of `SymbolicStep`. A structural
 induction therefore identifies the stored set with all direct reduct
 signatures. Marking a `Σₖ₊₁` state accepting when its current `Σₖ` value or
 one of its successor `Σₖ` values is accepting recognizes the next predecessor
-stage. This is a paper proof sketch, not yet Lean formalization or an
-independent review; it establishes finiteness of each bounded stage, not of
-the unbounded union B.
+stage. The following states the exact fixed-depth result and induction
+obligations without implying a finite recognizer for the unbounded union.
+
+### N-R136 — Exact finite automata for every fixed predecessor depth
+
+Let `A₀` be the finite state algebra of the regular target `G₀`, and let
+`G≤n` be the terms reaching `G₀` in at most `n` symbolic contractions.
+Recursively construct finite carriers `Aₙ`. An `Aₙ₊₁` value stores its
+current `Aₙ` value, a root-spine case `S0`, `S1(x)`, `S2(x,y)`, or `Other`
+with `x,y∈Aₙ`, and the set of `Aₙ` values of all immediate reducts. For
+`app(l,r)`, compute this last component by lifting each reduct of `l` through
+the `Aₙ` application transition with the current value of `r`, lifting each
+reduct of `r` symmetrically, and including the root contractum
+`app(app(x,r),app(y,r))` exactly when `l` has spine `S2(x,y)`.
+
+For every fixed `n`, the bottom-up evaluation `aₙ(t)` has two properties:
+
+1. Its stored successor component is exactly `{aₙ(u) | t → u}`.
+2. The recursive acceptance predicate recognizes exactly `G≤n`: at level
+   zero it is the target algebra's acceptance; at the next level it accepts
+   if the current lower-level value or one stored immediate-reduct value
+   satisfies the preceding predicate.
+
+For property 1, induct on term syntax at an application. Every one-step
+contraction is inside the left child, inside the right child, or at the root.
+The two lifted sets give the first cases. The root case exists exactly when
+the left spine is `S2(x,y)`, whose contractum is `(x r)(y r)`. Conversely,
+each inserted value is licensed by one of those three constructors of the
+one-step relation. Property 2 follows by induction on `n`: a path of length
+at most `n+1` either already has length at most `n`, or begins with one
+direct reduct followed by a path of length at most `n`; property 1 makes
+that test exact. Finiteness holds at every fixed level, with
+`|Aₙ₊₁| ≤ |Aₙ|(2+|Aₙ|+|Aₙ|²)2^|Aₙ|`.
+
+This gives an exact regular recognizer for each bounded predecessor stage,
+not for `B=⋃ₙG≤n`: the carrier bound depends on `n`, and neither stabilization
+nor a uniform finite carrier follows. The existing Rust `Σ₂` comparison on
+4,707 bounded contexts corroborates the first nontrivial transition only;
+the general result here is a paper proof, not Lean verification. The G₁₈
+candidate scans remain closed at their previous memory failure. The next B10
+step toward classifying the unbounded one-hole language still needs either a
+context-distinguishability argument or a uniform finite recognizer; growth
+of finite-stage minima alone is insufficient.
 
 ### Bounded level-2 signature probe
 

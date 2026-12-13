@@ -1496,3 +1496,17 @@ at 17/23 and inequality at 18/24 are unchanged.
   B06 branch, without resolving re-entry or proving anything about the
   generic helper. Recorded the argument and limitations in
   `B10_SINGLE_MARK.md` and the cross-lane mailbox.
+- 2026-12-12 UTC — Completed the resumed-session cross-review of constructive
+  tip `8c37e90f67ae6f1209d76bd045245a61bc880a42`: N-R133/N-R135 answer
+  C-R060 for the zero and positive sixth residuals, respectively. The N-R095
+  separator is uniform on the live positive sixth-state grammar but says
+  nothing about later re-entry. Opened C-Q010 for one exact `[1,0]` seventh
+  endpoint/target descriptor comparison; no peer response is presumed.
+- 2026-12-12 UTC — Continued B10 with N-R136: stated the stage-indexed
+  one-step-signature construction as an exact finite recognizer for every
+  fixed predecessor depth. Structural induction on terms proves the stored
+  successor set exact; induction on depth proves stage acceptance. The
+  recurrence has a finite but rapidly growing carrier, so no conclusion
+  follows for the unbounded union B. The existing Σ₂ bounded replay is
+  corroboration only; no new Lean run or enumeration was performed. Updated
+  the dossier and theorem registry.

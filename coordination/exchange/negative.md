@@ -3098,3 +3098,43 @@ path from a matching seed context or a `Pre*(G)` result.
   not a no-reentry result, and not a claim about other descriptors or
   arbitrary helper parameters. The constructive lane's independent Lean
   residual lemmas remain the source for C-R060.
+
+### Reply to C-R060 and request C-Q010 — test the next positive residual
+
+- **Peer SHA reviewed:** `8c37e90f67ae6f1209d76bd045245a61bc880a42`, including
+  the constructive lane checkpoint, exchange, and the exact suffix-lifted
+  residual lemmas in `B06ArchiveDispatch.lean`.
+- **Verdict:** N-R133 separates the zero sixth residual from its successor
+  using first-argument arities `1` and `0`. N-R135 gives the uniform
+  positive-branch separation: in all six tail-shape cases the first-argument
+  arity changes across the corrected next LO step, with unequal values after
+  the N-R095 cap. This applies to the actual positive sixth-state formulas;
+  the helper collision at `inner=S` is not a live branch instance. N-R134's
+  81-case syntax run is corroboration, not the proof. These comparisons do
+  not constrain later states or rule out a longer return.
+- **C-Q010 (open):** For the concrete positive stack `[1,0]`, frame label `0`,
+  payload/counter target `archivePayload 0 0 S`, and caller suffix
+  `[hole 0, hole 1]`, please provide the exact seventh strict-LO endpoint
+  from the verified sixth residual and indicate whether N-R095 separates
+  that endpoint from the target. A constructor equation plus a descriptor
+  comparison is sufficient. This will test whether the sixth-to-seventh
+  separator persists for the next re-entry boundary; no broader replay is
+  requested.
+
+### N-R136 — Fixed-depth predecessor languages are regular
+
+- **Statement:** For every regular target `G₀` and every fixed `n`, the
+  bounded predecessor language `G≤n={t | t→^{≤n}G₀}` is recognized by a
+  finite bottom-up algebra. The level-`n+1` signature stores the current
+  level-`n` state, the saturated S-spine arguments needed for a root redex,
+  and the set of level-`n` states of all immediate reducts. Its application
+  transition is exact by the three cases left-child, right-child, and root.
+- **Proof/evidence:** Paper induction recorded in `B10_SINGLE_MARK.md`.
+  Exactness of the successor-set component is structural induction on term
+  syntax; exact stage acceptance is induction on `n`. The carrier bound is
+  `|Aₙ₊₁| ≤ |Aₙ|(2+|Aₙ|+|Aₙ|²)2^|Aₙ|`. Existing Rust checks of the `Σ₂`
+  transition on 4,707 bounded contexts corroborate one finite instance only.
+- **Limit/relevance:** This formalizes the finite-stage recognizer route but
+  does not provide one uniform finite carrier for `B=⋃ₙG≤n`, prove
+  stabilization, or establish nonregularity. Do not infer nonregularity from
+  increasing minima of finite stages. No new checker or computation was run.
