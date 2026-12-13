@@ -1521,3 +1521,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   not re-entry. Replay exited 0 under the unchanged 128 MiB / five-second
   caps; recorded the counterexample to descriptor separation in the dossier
   and mailbox. No Lean run.
+- 2026-12-13 UTC — Continued the same exact pair test with the radius-one
+  profile `Q(t)=(σ(t),{σ(u):t→u})`, where σ is N-R095. Exact all-position
+  successor enumeration gives 19 reducts for the seventh endpoint and four
+  for the target; the symmetric difference contains descriptors
+  `((31,2^48),(15,0),4,3)` and `((31,2^48),(21,0),4,4)`. Thus Q separates
+  this pair although σ does not. The audit asserts both set differences and
+  exits 0 under 128 MiB / five seconds. This is not a general closure or
+  reachability result. Recorded as N-R138.

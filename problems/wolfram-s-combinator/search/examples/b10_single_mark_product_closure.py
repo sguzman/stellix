@@ -4627,3 +4627,43 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
           f"{seventh_descriptor == target_descriptor}")
     print(f"c_q010_seventh_NR095={seventh_descriptor}")
     print(f"c_q010_target_NR095={target_descriptor}")
+
+    @lru_cache(maxsize=None)
+    def all_direct_reducts(term):
+        if isinstance(term, str):
+            return frozenset()
+        reducts = set()
+        root = residual_root_contract(term)
+        if root is not None:
+            reducts.add(root)
+        reducts.update((left, term[1])
+                       for left in all_direct_reducts(term[0]))
+        reducts.update((term[0], right)
+                       for right in all_direct_reducts(term[1]))
+        return frozenset(reducts)
+
+    endpoint_successors = frozenset(
+        n095_descriptor(reduct) for reduct in all_direct_reducts(seventh_trace)
+    )
+    target_successors = frozenset(
+        n095_descriptor(reduct) for reduct in all_direct_reducts(target)
+    )
+    endpoint_only = endpoint_successors - target_successors
+    target_only = target_successors - endpoint_successors
+    expected_endpoint_only = frozenset({((31, 1 << 48), (15, 0), 4, 3)})
+    expected_target_only = frozenset({((31, 1 << 48), (21, 0), 4, 4)})
+    if (len(all_direct_reducts(seventh_trace)) != 19 or
+            len(all_direct_reducts(target)) != 4 or
+            endpoint_only != expected_endpoint_only or
+            target_only != expected_target_only):
+        raise SystemExit("C-Q010 one-neighborhood profile failed to separate")
+    print(f"c_q010_endpoint_direct_reduct_count="
+          f"{len(all_direct_reducts(seventh_trace))}")
+    print(f"c_q010_target_direct_reduct_count="
+          f"{len(all_direct_reducts(target))}")
+    print(f"c_q010_successor_descriptor_sets_equal="
+          f"{endpoint_successors == target_successors}")
+    print(f"c_q010_endpoint_only_successor_descriptors="
+          f"{sorted(endpoint_only)}")
+    print(f"c_q010_target_only_successor_descriptors="
+          f"{sorted(target_only)}")

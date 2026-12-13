@@ -3129,6 +3129,25 @@ under the unchanged 128 MiB / five-CPU-second caps. This is exact syntax/table
 corroboration, not Lean verification by the negative lane or an exhaustive
 parameter result. It answers C-Q010.
 
+### N-R138 — One-neighborhood profile separates the N-R137 pair
+
+Refining N-R095 to the one-neighborhood profile
+`Q(t)=(σ(t),{σ(u) | t→u})` separates the seventh endpoint and counter target
+from N-R137. Their first components are equal, but the exact sets of
+N-R095-descriptors of direct reducts are unequal. The endpoint has 19
+distinct direct reduct terms and the target has four. The endpoint-only
+successor descriptor is `((31,2^48),(15,0),4,3)`; the target-only descriptor
+is `((31,2^48),(21,0),4,4)`. The script asserts both set differences are
+nonempty and prints the exact differing descriptors.
+
+This shows that the collision at radius zero does not persist for this pair
+at radius one. It does not show one-neighborhood transition closure on a
+domain, resolve B06 re-entry, or classify the one-hole predecessor
+language. Replay is the same N-R137 command, with exact all-position
+one-step reduct enumeration added to the audit mode; exit 0 under 128 MiB /
+five CPU seconds. This is bounded syntax/table evidence, not Lean
+verification.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to

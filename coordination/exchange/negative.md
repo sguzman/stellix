@@ -3158,3 +3158,19 @@ path from a matching seed context or a `Pre*(G)` result.
   or a uniform collision for all parameters. The descriptor separates the
   sixth term from its seventh successor uniformly on the positive branch
   (N-R135), yet cannot distinguish this seventh endpoint from the target.
+
+### N-R138 — One-neighborhood refinement separates the N-R137 pair
+
+- **Statement:** For the same `[1,0]` seventh endpoint/target pair, the
+  refinement `Q(t)=(σ(t),{σ(u):t→u})`, with σ the N-R095 descriptor, separates
+  them. The base descriptors agree, but their direct-successor descriptor
+  sets do not.
+- **Witness/evidence:** The endpoint has 19 distinct direct reduct terms;
+  the target has four. An endpoint-only successor descriptor is
+  `((31,2^48),(15,0),4,3)` and a target-only one is
+  `((31,2^48),(21,0),4,4)`. The capped syntax replay asserts both symmetric
+  differences are nonempty and exited 0 under 128 MiB / five seconds.
+- **Limit/relevance:** This is one exact pair, not transition closure for Q,
+  a general B06 invariant, or a B06 re-entry theorem. It shows N-R137's
+  descriptor collision disappears after one successor-set refinement for
+  that instance only. No Lean run was made.
