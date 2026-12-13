@@ -2652,3 +2652,15 @@
 - Next: pursue the first possible return at length eight, using the certified
   endpoint constructors and the frame-2 arity split; do not infer longer-path
   exclusion from exact-seven coverage.
+
+
+## Eighth-step continuation map after exact-seven — 2026-12-13
+
+The exact-seven endpoints admit a further syntactically forced LO step in each positive-tail constructor case, though the singleton branch contracts inside its leftmost argument rather than at the outer root. Writing `x = app (tower 3) payload`, `z = app (app (tower predecessor) tailStack) x`, and `y = app (app (tower 1) payload) x`:
+
+- Tail begins with zero: `B restStack x (restStack (B restStack) x)` contracts to `restStack (x (restStack (B restStack) x))`; passive suffix starts `z,y`.
+- Tail begins positive and ends there: for frame label 0, the outer `S` consumes `tower 1 x`, yielding `(B x) (tower 1 x) ((x (B x)) (tower 1 x))`, followed by `z,y`. For frame label `k+1`, the redex lies in `x = B (tower 2) payload`: with `a = tower (k+2) x` and `b = (tower k x) a`, the eighth endpoint starts `(tower 2 (payload a)) b`, followed by `z,y`.
+- Tail begins positive then zero: `B innerStack (B innerStack) x` contracts to `innerStack ((B innerStack) x)`; passive suffix starts `z,y`.
+- Tail begins with two positives: `S innerStack (tower n innerStack) x` contracts to `innerStack x (tower n innerStack x)`; passive suffix starts `q,z,y`.
+
+This is an endpoint map inferred directly from the existing constructors and root B/S rules, not yet a new Lean theorem. It does not establish exact-eight non-reentry. Formalizing the singleton positive branch and comparing all eighth endpoints with target spines remain open; in particular, do not infer exact-eight exclusion from C-R062. Next formalization: define after-eighth endpoints per case, prove the forced step with arbitrary suffixes, then test the target-spine equalities, especially frame label 2.
