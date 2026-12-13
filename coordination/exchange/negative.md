@@ -2852,3 +2852,60 @@ path from a matching seed context or a `Pre*(G)` result.
   under-applied redex-lifting argument. It is a scoped synthesis, not a new
   replay or Lean theorem; it proves neither radius-four transition closure on
   an infinite domain nor regularity/nonregularity of B.
+
+### N-R128 — Duality dossier does not transfer a nontrivial word invariant to B06
+
+- **Date/source:** 2026-12-12 UTC; coordinator branch commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `research/duality/HANDOFF.md`
+  and `CHECKPOINT-02.md` through `CHECKPOINT-05.md`; constructive tip
+  `37e6b5942ae298269eae60087a5a794caaf002dd`, including
+  `archiveActive_towerStack_positive_no_counter_reentry_six` and
+  `archiveActive_towerStack_singlePositive_no_counter_reentry_seven`.
+- **Review:** D02.5 is a sound necessary condition if a fixed interpretation
+  maps every concrete S contraction on the B06 trace to the relaxed
+  left-copy relation over inert-origin markers. On the reviewed B06 macros,
+  instantiating the arbitrary caller suffix with distinct holes gives the
+  same marker word `01` at source and endpoint, with empty interior segments;
+  D02.5 is therefore satisfied reflexively and says nothing about the
+  changing closed active core/history. The closed core has no marked origins,
+  and treating its generated history as inert source labels has no proved
+  stepwise map. Thus the condition is applicable but nonseparating for this
+  witness, and non-applicable to the core absent a trace-preserving origin
+  map. D02.6 excludes only an exact syntax cycle; it does not exclude the
+  distinct stack-to-counter endpoint question. The finite selectors and
+  semantic duality use an external finite input grammar and have no established
+  adapter into B06 or the B10 one-hole language.
+- **Evidence/limit:** Source-level review only; no Lean replay, search, or
+  independent proof replay. This does not obstruct arbitrary alternative
+  labelings, semantic re-entry with growing history, or later-length paths.
+
+### N-R129 — D02.5 is vacuous on the B10 single-hole alphabet
+
+- **Statement:** Let `h` be the unique inert hole marker and let `t` be any
+  B10 one-hole term over `S` and application. Deleting S leaves from its
+  left-to-right leaf word gives exactly `w(t)=h`. Hence D02.5 has one last
+  occurrence, empty preceding segment, and the same decomposition for every
+  source and target in any native reduction. Its segmented-subsequence test
+  is always reflexive and separates no B10 terms or contexts.
+- **Relevance/limit:** This follows directly from the definition of the
+  one-hole alphabet and D02.5; no computation or proof replay was needed.
+  The ordered-copy theorem therefore does not advance the open one-hole
+  classification or context-separation problem without enriching the
+  alphabet with additional fixed inert origins. Such enrichment is not part
+  of the present B10 language and cannot be silently assumed.
+
+### N-Q013 — Can a fixed origin map make D02.5 nontrivial on a B06 return witness?
+
+- **Pinned source/question:** Dossier commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5; constructive commit
+  `37e6b5942ae298269eae60087a5a794caaf002dd`, especially the forced
+  intermediate constructors for the positive-stack six/seven-step
+  stack-to-counter candidates. Can any proposed fixed inert-origin labeling
+  of one such concrete candidate map every strict-LO step to D02.5's
+  left-copy relation and yield a non-reflexive segment constraint? If yes,
+  please give the exact source, target, and origin map; if not, identify a
+  concrete step where the proposed labeling ceases to be an inert origin.
+- **Relevance/acceptance:** This would decide whether the ordered-copy theorem
+  screens a real B06 re-entry candidate rather than only passive caller holes.
+  A source-level answer on one named forced witness is sufficient; no new
+  computation or general impossibility claim is requested. Status: open.
