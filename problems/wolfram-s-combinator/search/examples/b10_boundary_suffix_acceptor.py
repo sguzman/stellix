@@ -353,6 +353,68 @@ one_hole_root_minimum = min(item[0] for item in one_hole_root_candidates)
 one_hole_root_minima = [
     item for item in one_hole_root_candidates if item[0] == one_hole_root_minimum
 ]
+# Enumerate every syntax tree up to the candidate minimum, stratified by
+# exact leaf count and hole count. This checks all syntactic minima, rather
+# than only the minimum representative retained for each finite table state.
+closed_terms_by_size: dict[int, set[Term]] = {1: {S}}
+one_hole_terms_by_size: dict[int, set[Term]] = {1: {HOLE}}
+for leaf_count in range(2, one_hole_root_minimum):
+    closed_terms_by_size[leaf_count] = set()
+    one_hole_terms_by_size[leaf_count] = set()
+    for left_count in range(1, leaf_count):
+        right_count = leaf_count - left_count
+        closed_terms_by_size[leaf_count].update(
+            (left, right)
+            for left in closed_terms_by_size[left_count]
+            for right in closed_terms_by_size[right_count]
+        )
+        one_hole_terms_by_size[leaf_count].update(
+            (left, right)
+            for left in one_hole_terms_by_size[left_count]
+            for right in closed_terms_by_size[right_count]
+        )
+        one_hole_terms_by_size[leaf_count].update(
+            (left, right)
+            for left in closed_terms_by_size[left_count]
+            for right in one_hole_terms_by_size[right_count]
+        )
+exact_root_candidates_by_argument_leaves: dict[int, list[tuple[Term, Term]]] = {}
+for argument_leaves in range(3, one_hole_root_minimum):
+    exact_candidates: list[tuple[Term, Term]] = []
+    for a_leaves in range(1, argument_leaves - 1):
+        for b_leaves in range(1, argument_leaves - a_leaves):
+            c_leaves = argument_leaves - a_leaves - b_leaves
+            term_families = (
+                (one_hole_terms_by_size[a_leaves],
+                 closed_terms_by_size[b_leaves],
+                 closed_terms_by_size[c_leaves]),
+                (closed_terms_by_size[a_leaves],
+                 one_hole_terms_by_size[b_leaves],
+                 closed_terms_by_size[c_leaves]),
+                (closed_terms_by_size[a_leaves],
+                 closed_terms_by_size[b_leaves],
+                 one_hole_terms_by_size[c_leaves]),
+            )
+            for a_terms, b_terms, c_terms in term_families:
+                for a_term in a_terms:
+                    for b_term in b_terms:
+                        for c_term in c_terms:
+                            exact_source = (((S, a_term), b_term), c_term)
+                            exact_target = ((a_term, c_term), (b_term, c_term))
+                            if (
+                                evaluate(exact_source) == (3, 3)
+                                and (G_ACCEPT_MASK >> evaluate(exact_target)[1]) & 1
+                            ):
+                                assert holes(exact_source) == 1
+                                exact_candidates.append((exact_source, exact_target))
+    exact_root_candidates_by_argument_leaves[argument_leaves] = exact_candidates
+exact_minimum_argument_leaves = min(
+    n for n, candidates in exact_root_candidates_by_argument_leaves.items()
+    if candidates
+)
+exact_minimum_root_candidates = exact_root_candidates_by_argument_leaves[
+    exact_minimum_argument_leaves
+]
 _, one_hole_root_a, one_hole_root_b, one_hole_root_c, one_hole_root_target, one_hole_root_profile = one_hole_root_minima[0]
 one_hole_root_source = (((S, one_hole_root_a), one_hole_root_b), one_hole_root_c)
 one_hole_root_source_state = evaluate(one_hole_root_source)
@@ -418,6 +480,19 @@ assert size(one_hole_root_source) == one_hole_root_minimum
 assert one_hole_root_minimum == 11
 assert len(one_hole_root_minima) == 3
 assert len(one_hole_root_candidates) == 3432
+assert exact_minimum_argument_leaves == one_hole_root_minimum - 1
+assert all(
+    not candidates
+    for n, candidates in exact_root_candidates_by_argument_leaves.items()
+    if n < exact_minimum_argument_leaves
+)
+assert len(exact_minimum_root_candidates) == 3
+assert {source for source, _ in exact_minimum_root_candidates} == {
+    (((S, item[1]), item[2]), item[3]) for item in one_hole_root_minima
+}
+assert {target for _, target in exact_minimum_root_candidates} == {
+    item[4] for item in one_hole_root_minima
+}
 # Audit all three retained minimum representatives against the one-hole seed.
 minimum_target_exclusion_audits = []
 for candidate in one_hole_root_minima:
@@ -469,6 +544,16 @@ print(f"state3_to_G_accepting_root_redex_profiles_any_hole_count={len(all_marked
 print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_profile_overlap}")
 print(f"one_hole_root_candidate_combinations={len(one_hole_root_candidates)}")
 print(f"one_hole_root_minimum_leaves={one_hole_root_minimum}")
+print(f"exact_syntax_minimum_root_sources={len(exact_minimum_root_candidates)}")
+print(f"exact_syntax_minimum_source_leaves={exact_minimum_argument_leaves + 1}")
+for exact_source, exact_target in sorted(
+    exact_minimum_root_candidates, key=lambda pair: format_term(pair[0])
+):
+    print(
+        f"exact_minimum_target={format_term(exact_target)} "
+        f"holes={holes(exact_target)} leaves={size(exact_target)} "
+        f"joint_state={evaluate(exact_target)}"
+    )
 print(f"one_hole_root_minimizers={len(one_hole_root_minima)}")
 print(f"minimum_target_exclusion_kinds={[kind for kind, _ in minimum_target_exclusion_audits]}")
 print(f"one_hole_root_profile={one_hole_root_profile}")

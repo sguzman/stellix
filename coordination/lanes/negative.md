@@ -1651,3 +1651,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   N-R152; this covers only three retained representatives, not every syntactic
   minimum or the full predecessor language. Continue toward a transition-
   closed invariant for the full B10 question.
+
+- 2026-12-13 UTC — Strengthened N-R152 by enumerating every closed and
+  exactly-one-hole syntax tree at exact leaf counts through the 11-leaf source
+  minimum. No accepted root event with source joint state `(3,3)` exists below
+  11 leaves; exactly three source trees occur at 11 leaves, matching the three
+  prior state representatives. Two targets have two holes; the third is the
+  13-leaf one-hole term excluded by the unique terminal size-preserving inverse
+  chain. The replay remains within 128 MiB / five CPU seconds. Recorded N-R153;
+  larger sources, contextual events, and full `Pre*(G)` remain open; this is not
+  Lean-verified. Read-only review of constructive SHA
+  `18d9b7279cbfe11debc0b466b114b6c413f32779` found C-R062 unrelated to this
+  B10 grammar; no B06 bridge is established.
