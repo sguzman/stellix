@@ -1488,3 +1488,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   mode, exit 0 under 128 MiB / five CPU seconds. This finite sample is not an
   all-stack theorem; the generic helper's `inner=S` collision remains. Added
   N-R134 to the mailbox.
+- 2026-12-12 UTC — Derived N-R135 by splitting the exact six positive
+  sixth-state branches by tail shape. Their next strict-LO root contractions
+  change the first-argument spine arity in six disjoint ways, all distinct
+  after the N-R095 cap, uniformly in parameters and caller suffix. This
+  upgrades the 81 sampled traces to a paper proof for the actual positive
+  B06 branch, without resolving re-entry or proving anything about the
+  generic helper. Recorded the argument and limitations in
+  `B10_SINGLE_MARK.md` and the cross-lane mailbox.

@@ -3029,6 +3029,35 @@ successor in all 81 cases. This gives bounded support for the structural
 separation on the actual positive branch and tests mixed zero/positive tails;
 it is not a uniform theorem over stack lists, frame labels, or suffixes.
 
+#### Paper arity proof for every positive-head stack
+
+The same separation extends to every positive outer stack head, every
+`predecessor`, `tail`, `frameLabel`, and caller suffix, using the exact four
+branches of `archiveCounterStackPopAfterSixthPositive` in the pinned
+constructive source. The next strict-LO redex is the first saturated prefix
+on its left spine. Compare only the first argument of the whole term before
+and after that contraction; its spine arity is recorded (capped at four) by
+N-R095:
+
+| Sixth-state branch | First-argument arity before → after the next contraction |
+| --- | ---: |
+| `tail=[]`, `frameLabel=0` | `S` (0) → `B x` (2) |
+| `tail=[]`, `frameLabel>0` | `x=tower 3 payload` (3) → `S` (0) |
+| `tail=0::rest` | `B restStack` (2) → `S` (0) |
+| `tail=(m+1)::rest`, `rest=[]` | `tower frameLabel` (2) → `B` (1) if frame 0, else `S` (0) |
+| `tail=(m+1)::0::rest` | `B` (1) → `S` (0) |
+| `tail=(m+1)::(r+1)::rest` | `S` (0) → `archiveTowerStack rest frame` (at least 1) |
+
+Here `tower 0 = S B B`, `tower(n+1)=B (tower n)`, and every archived frame/
+stack is an application. Each row gives unequal capped arities, independent
+of arbitrary terms in the caller suffix. Therefore the N-R095 descriptor
+separates the actual positive-stack sixth state from its seventh strict-LO
+successor uniformly over all its parameters. This is a paper proof by cases
+on the exact sixth-state constructor, not a Lean theorem or a no-reentry
+result. It does not conflict with the generic helper collision at `inner=S`:
+that parameter does not occur as the positive branch's actual
+`inner=tower 3 payload`.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to

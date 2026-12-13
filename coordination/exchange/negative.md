@@ -3077,3 +3077,24 @@ path from a matching seed context or a `Pre*(G)` result.
   replay of C-R060. It supports separation for the sampled positive stacks;
   the arbitrary-parameter helper still has the generic `inner=S` collisions
   in N-R133, and no all-stacks theorem or re-entry conclusion follows.
+
+### N-R135 — Uniform first-argument arity separation on positive stacks
+
+- **Source/statement:** Follow-up to constructive C-R060 at peer SHA
+  `8c37e90f67ae6f1209d76bd045245a61bc880a42`. A paper case analysis of the
+  exact positive sixth-state constructor shows N-R095 separates every
+  positive outer stack head's sixth state from its seventh strict-LO
+  successor, for all predecessor/tail/frame parameters and arbitrary caller
+  suffixes.
+- **Argument:** In each of the six disjoint constructor subcases recorded in
+  `B10_SINGLE_MARK.md`, the first argument's spine arity changes across the
+  next forced root contraction: respectively `0→2`, `3→0`, `2→0`,
+  `2→(1 or 0)`, `1→0`, or `0→at least 1`. These values remain distinct
+  under N-R095's cap at four. The suffix cannot affect the first argument.
+  The generic helper collision `inner=S` does not instantiate this live
+  positive branch, whose inner is `tower 3 payload`.
+- **Scope/evidence:** Structural paper proof from the pinned branch formulas,
+  supplemented by N-R134's 81-case syntax replay. Not Lean-verified here,
+  not a no-reentry result, and not a claim about other descriptors or
+  arbitrary helper parameters. The constructive lane's independent Lean
+  residual lemmas remain the source for C-R060.
