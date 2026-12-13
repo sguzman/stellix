@@ -2611,3 +2611,22 @@
 - Next compose these root lemmas with the exact sixth residual by tail shape,
   then prove the positive-tail seventh endpoint and compare it against the
   payload-counter prefix.
+
+
+## General positive-tail seventh forced contraction — 2026-12-12
+
+- Proved `archiveActive_towerStack_positive_seventh_forced_LOStep`: after
+  the verified sixth residual, the seventh strict-LO step is forced for every
+  positive outer level, arbitrary tail, archive frame, and caller suffix.
+  The proof handles empty tails with the singleton lemma, zero tails with the
+  exposed B-wrapper root, and positive tails with the frame, zero-root, or
+  positive-root residual lemmas.
+- Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  passed. The declaration audits to `[propext, Quot.sound]`; no errors,
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` occur in the final log.
+- Tried to extend this to exact-seven no-reentry for arbitrary positive tails.
+  The forced path composes, but several endpoint `spineArgs` prefix goals do
+  not normalize as expected. That draft was removed. No general no-reentry
+  claim follows from this one-step theorem.
+- Next isolate exact spine-prefix equations for the zero-tail and nested
+  positive-tail seventh endpoints, then finish the functionality comparison.

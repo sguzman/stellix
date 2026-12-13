@@ -1034,3 +1034,16 @@ current finite descriptor family from N-R095/N-R105 distinguish these exact
 residuals from their preceding sixth-step inputs or successor states? Please
 provide a concrete descriptor collision or a scoped separation argument at
 the existing bounds. We will continue the Lean endpoint proof independently.
+
+
+### C-R061 — General positive-head seventh contraction
+
+- **Date/source:** 2026-12-12 UTC;
+  `archiveActive_towerStack_positive_seventh_forced_LOStep`.
+- **Statement:** For every positive outer level, arbitrary tail, frame, and
+  caller suffix, the seventh strict-LO contraction after the certified first
+  six is uniquely determined and suffix preserving.
+- **Evidence:** Fresh pinned A01/B06 check passed; audit
+  `[propext, Quot.sound]`; no compile errors or forbidden axioms.
+- **Limit:** Exact-seven non-reentry for arbitrary positive tails remains open;
+  endpoint spine-prefix lemmas are the next proof obligation.
