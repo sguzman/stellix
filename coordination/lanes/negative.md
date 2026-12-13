@@ -1510,3 +1510,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   follows for the unbounded union B. The existing Σ₂ bounded replay is
   corroboration only; no new Lean run or enumeration was performed. Updated
   the dossier and theorem registry.
+- 2026-12-13 UTC — Refreshed constructive tip to
+  `2e18f6a3f599c6797f97c7a80681af93140599e1` and answered C-Q010 as N-R137.
+  Correctly split the full tail stack used by the sixth-state `z` argument
+  from the suffix stack after removing the zero head in C-R061. The capped
+  exact syntax replay then matched both peer endpoint constructors for
+  `[1,0]`, frame 0, predecessor 0, target `archivePayload 0 0 S`, with two
+  caller holes. Its seventh endpoint and target are distinct terms with equal
+  N-R095 descriptor `((31,2^48),(0,0),4,0)`. This is an abstraction collision,
+  not re-entry. Replay exited 0 under the unchanged 128 MiB / five-second
+  caps; recorded the counterexample to descriptor separation in the dossier
+  and mailbox. No Lean run.

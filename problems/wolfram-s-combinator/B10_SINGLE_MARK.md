@@ -3098,6 +3098,37 @@ result. It does not conflict with the generic helper collision at `inner=S`:
 that parameter does not occur as the positive branch's actual
 `inner=tower 3 payload`.
 
+### N-R137 — The seventh endpoint collides with a counter target under N-R095
+
+At the concrete positive stack levels `[1,0]`, frame label `0`, predecessor
+`0`, and target `archiveActive 2 (archivePayload 0 0 S)`, attach two inert
+caller holes and compute seven exact strict-LO steps from
+`archiveActive 2 (archiveTowerStack [1,0] (archiveFrame 0))`. The addresses
+are `LLL, LL, LLLL, LLL, LLLLL, LLLLL, LLLL`. The computed sixth state equals
+the C-R058 positive sixth-state constructor, and the seventh endpoint equals
+the C-R061 positive seventh-state constructor at peer commit
+`2e18f6a3f599c6797f97c7a80681af93140599e1`.
+
+The seventh endpoint and the payload-counter target are different syntax
+trees, but both have N-R095 descriptor `((31,2^48),(0,0),4,0)`. Thus N-R095
+does not separate this actual seventh endpoint from the counter target, even
+though N-R135 proves it separates every actual positive sixth state from its
+seventh successor. The finite descriptor collision is not a concrete
+re-entry path and does not contradict the exact-length obstructions already
+proved.
+
+The single-mark evaluator records the set of one-occurrence projection
+states, so the two distinct caller-hole labels in this instance have the same
+descriptor as two copies of the evaluator's generic inert marker. The replay
+asserts both constructor equalities and the term inequality before reporting
+the descriptor collision. Run
+`ulimit -v 131072; ulimit -t 5; python3
+problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py
+--verify-root-edge --audit-b06-corrected-seventh-residuals`; it exited 0
+under the unchanged 128 MiB / five-CPU-second caps. This is exact syntax/table
+corroboration, not Lean verification by the negative lane or an exhaustive
+parameter result. It answers C-Q010.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to

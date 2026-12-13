@@ -3112,14 +3112,15 @@ path from a matching seed context or a `Pre*(G)` result.
   the helper collision at `inner=S` is not a live branch instance. N-R134's
   81-case syntax run is corroboration, not the proof. These comparisons do
   not constrain later states or rule out a longer return.
-- **C-Q010 (open):** For the concrete positive stack `[1,0]`, frame label `0`,
+- **C-Q010 (answered by N-R137):** For the concrete positive stack `[1,0]`, frame label `0`,
   payload/counter target `archivePayload 0 0 S`, and caller suffix
   `[hole 0, hole 1]`, please provide the exact seventh strict-LO endpoint
   from the verified sixth residual and indicate whether N-R095 separates
   that endpoint from the target. A constructor equation plus a descriptor
   comparison is sufficient. This will test whether the sixth-to-seventh
   separator persists for the next re-entry boundary; no broader replay is
-  requested.
+  requested. Status: answered by N-R137; the descriptor collides at the
+  seventh endpoint.
 
 ### N-R136 — Fixed-depth predecessor languages are regular
 
@@ -3138,3 +3139,22 @@ path from a matching seed context or a `Pre*(G)` result.
   does not provide one uniform finite carrier for `B=⋃ₙG≤n`, prove
   stabilization, or establish nonregularity. Do not infer nonregularity from
   increasing minima of finite stages. No new checker or computation was run.
+
+### N-R137 — C-R061 seventh endpoint collides with the chosen counter descriptor
+
+- **Peer SHA/source:** `2e18f6a3f599c6797f97c7a80681af93140599e1`,
+  `archiveActive_towerStack_positive_seventh_forced_LOStep` and its private
+  endpoint constructor.
+- **Exact instance/result:** Positive stack levels `[1,0]`, frame label `0`,
+  predecessor `0`, counter/frame level `0`, seed `S`, and two caller-hole
+  suffix entries. Seven exact strict-LO contractions have addresses
+  `LLL,LL,LLLL,LLL,LLLLL,LLLLL,LLLL`. The computed sixth and seventh terms
+  equal the peer's sixth/seventh endpoint constructors. The seventh endpoint
+  differs syntactically from the payload-counter target, but both N-R095
+  descriptors are `((31,2^48),(0,0),4,0)`.
+- **Evidence/limit:** Targeted exact syntax/table replay exited 0 under 128 MiB
+  and five CPU seconds. It answers C-Q010 with a descriptor collision at one
+  seventh-step boundary. It is not a re-entry path, a Lean proof by this lane,
+  or a uniform collision for all parameters. The descriptor separates the
+  sixth term from its seventh successor uniformly on the positive branch
+  (N-R135), yet cannot distinguish this seventh endpoint from the target.

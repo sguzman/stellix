@@ -4571,3 +4571,59 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
         f"addresses={separated_actual[3]} "
         f"sixth={separated_actual[4]} seventh={separated_actual[5]}"
     )
+
+    # Resolve cross-lane request C-Q010 at one exact arbitrary-tail point.
+    # The N-R095 carrier intentionally identifies all hole labels as `h`.
+    def actual_payload_counter(counter, frame_level, seed):
+        return ((residual_tower(counter),
+                 ("S", actual_frame(frame_level))), seed)
+
+    levels = [1, 0]
+    frame_label = 0
+    predecessor = 0
+    suffix = ["h", "h"]
+    frame = actual_frame(frame_label)
+    payload = residual_stack(levels, frame)
+    source = apply_suffix(actual_active(payload), suffix)
+    seventh_trace = source
+    sixth_trace = None
+    trace_addresses = []
+    for step_index in range(7):
+        seventh_trace, address = exact_lo_step(seventh_trace)
+        if address is None:
+            raise SystemExit("C-Q010 trace stopped before seventh step")
+        trace_addresses.append(address)
+        if step_index == 5:
+            sixth_trace = seventh_trace
+
+    x = (residual_tower(3), payload)
+    tail_stack = residual_stack([0], frame)
+    rest_stack = frame
+    z = ((residual_tower(predecessor), tail_stack), x)
+    y = ((residual_tower(1), payload), x)
+    expected_sixth = apply_suffix(
+        ((((("S", (B_term, rest_stack)),
+            (rest_stack, (B_term, rest_stack))), x), z), y),
+        suffix,
+    )
+    expected_seventh = apply_suffix(
+        (((B_term, rest_stack), x),
+         ((rest_stack, (B_term, rest_stack)), x)),
+        [z, y] + suffix,
+    )
+    target = apply_suffix(
+        actual_active(actual_payload_counter(0, 0, "S")), suffix
+    )
+    if sixth_trace != expected_sixth:
+        raise SystemExit("C-Q010 sixth trace disagrees with the C-R058 formula")
+    if seventh_trace != expected_seventh:
+        raise SystemExit("C-Q010 seventh trace disagrees with the C-R061 formula")
+    seventh_descriptor = n095_descriptor(seventh_trace)
+    target_descriptor = n095_descriptor(target)
+    print(f"c_q010_seventh_addresses={trace_addresses}")
+    print("c_q010_endpoint_matches_c_r061_constructor=True")
+    print(f"c_q010_seventh_term_equals_target={seventh_trace == target}")
+    print(f"c_q010_seventh_NR095_equals_target="
+          f"{seventh_descriptor == target_descriptor}")
+    print(f"c_q010_seventh_NR095={seventh_descriptor}")
+    print(f"c_q010_target_NR095={target_descriptor}")
