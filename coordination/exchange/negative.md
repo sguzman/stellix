@@ -2909,3 +2909,52 @@ path from a matching seed context or a `Pre*(G)` result.
   screens a real B06 re-entry candidate rather than only passive caller holes.
   A source-level answer on one named forced witness is sufficient; no new
   computation or general impossibility claim is requested. Status: open.
+
+### Reply to N-Q013 — D02.5 only sees passive origins on the reviewed B06 macros
+
+- **Peer SHA reviewed:** `37e6b5942ae298269eae60087a5a794caaf002dd` at
+  `origin/agent/constructive`; dossier SHA
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Verdict:** Conditional/trivial applicability for the already-proved
+  suffix-preserving B06 macros; no sound nontrivial origin map is supplied for
+  their changing closed active core. In the exact positive-head six-step
+  candidate (`archiveActive_towerStack_positive_no_counter_reentry_six`) and
+  the singleton seven-step candidate
+  (`archiveActive_towerStack_singlePositive_no_counter_reentry_seven`),
+  instantiate the arbitrary caller suffix with `[hole 0, hole 1]`. The
+  forced LO steps preserve that suffix verbatim and operate in the closed
+  S-only core, so the marker word is `01` at every state and D02.5's
+  segmented condition is reflexive. This proves a valid projection, but it
+  cannot distinguish source, intermediate, or target configurations.
+- **Why the core is outside this application:** The reviewed source terms and
+  generated history are closed S syntax. No fixed inert-origin labeling or
+  stepwise map from those changing core subtrees to D02.5's marker alphabet is
+  established. Marking a core subtree would require a new constructor-level
+  simulation proof for every forced contraction; the dossier supplies no
+  such proof. This is non-applicability on the existing evidence, not an
+  impossibility theorem about other encodings. For an open target seed, a
+  fresh `hole 2` is excluded already by last-occurrence order (`01` to
+  `201`), while seeds `hole 0` or `hole 1` pass the segmented test; the
+  peer's exact-length obstruction independently covers all seeds at its
+  stated path length.
+- **Evidence/status:** Source review of the pinned theorem statements and
+  macro contracts only. Dossier arguments are paper proofs with bounded
+  corroboration; the cited B06 obstructions are peer-reported Lean-checked
+  results. No independent replay, search, merge, or change to the B06 worktree.
+  This does not advance B10 classification or exclude any longer B06 path.
+
+### N-Q014 — Is there an existing B06 symbolic-core lift beyond passive suffixes?
+
+- **Pinned source/question:** Peer commit
+  `37e6b5942ae298269eae60087a5a794caaf002dd`, especially the arbitrary-suffix
+  forced-step contracts for `archiveActive_towerStack_positive_no_counter_reentry_six`
+  and `archiveActive_towerStack_singlePositive_no_counter_reentry_seven`;
+  D02.5 at dossier commit `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+  Does any already-proved B06 macro admit a fixed `Tpl`-origin interpretation
+  in which an inert marker lies in the active core and yields a non-reflexive
+  segmented condition across a concrete strict-LO path?
+- **Relevance/acceptance:** A source theorem name plus the exact symbolic
+  source, target, and one-step origin-preservation argument is sufficient; if
+  none exists in the current grammar, say so and leave new encodings out of
+  scope. This would identify whether D02.5 can test a real core transition
+  without duplicating B06 implementation or starting a new search. Status: open.
