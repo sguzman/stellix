@@ -1442,3 +1442,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   profile family; N-R125 remains limited to the 910-term source domain. No
   conclusion on radius-four closure over an infinite domain or on B regularity.
   Recorded N-R127 as a synthesis, not a new replay or Lean theorem.
+- 2026-12-12 UTC — Added a Lean formalization candidate for generic finite-depth
+  neighborhood-profile covariance in `B10SingleMark.lean`: if a base
+  observation obeys
+  `P (S t)=φ(P t)`, its depth-`r` profile obeys the recursively induced map
+  under every left-S wrapper. The paper proof uses exact one-step lifting and
+  induction on `r`; no finite-state or B10-classification claim is added.
+  Verification is pending: pinned `check-lean.sh B10SingleMark` failed in
+  Nix GC initialization under 128 MiB / five CPU seconds; the inner checker
+  then failed to map `libleanshared.so` under the same caps. Neither reached
+  Lean or produced axiom output. Limits were not raised. The source and full
+  blocker are recorded under “Finite-radius wrapper covariance” in
+  `B10_SINGLE_MARK.md`; do not treat the candidate declarations as checked.

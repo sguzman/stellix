@@ -3410,6 +3410,28 @@ This argument is paper-level in the present checkpoint; the finite table
 orbits and shallow syntax instances for radii 1–3 are separately recorded in
 N-R117–N-R120. A Lean formalization remains open.
 
+#### Lean formalization attempt — verification pending
+
+Added `b10StepImage`, the recursive depth-`r` state `b10NeighborhoodEval`,
+its induced map `b10NeighborhoodLift`, and candidate lemmas
+`b10_leftS_step_inv`, `b10_leftS_step`, `b10_step_image_leftS`, and
+`b10_neighborhood_wrapper` to `B10SingleMark.lean`. The intended theorem is
+the same wrapper covariance above, generalized to any base observation `P`
+with map `φ` satisfying `P (S t) = φ (P t)`. Its induction step uses the
+exact identity that direct reducts of `S t` are precisely `S u` for direct
+reducts `u` of `t`.
+
+The source change is **not Lean-verified**. The pinned project checker
+`ulimit -v 131072; ulimit -t 5; bash scripts/check-lean.sh B10SingleMark`
+failed in Nix initialization: GC marker-thread creation and heap expansion
+failed, ending in out-of-memory before Lean ran. A second attempt through the
+repository's inner checker, with the same limits and cached pinned Elan
+toolchain, failed loading `libleanshared.so` because the capped process could
+not map a shared-library segment. Neither attempt produced a Lean diagnostic
+or an axiom audit. No limit was raised and no download or proof replay was
+performed. Keep this formalization provisional until the existing pinned
+checker can run within the authorized cap.
+
 ### N-R122 — Fourth-radius transition scans stopped at the existing cap
 
 The next recursively nested finite profile was attempted over the same

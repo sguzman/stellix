@@ -4,6 +4,79 @@ namespace Lemora.PureS
 
 open Term
 
+/-! ## Finite-neighborhood profiles under left-S wrappers
+
+For any base observation with a deterministic update under `t ↦ S t`, every
+finite direct-reduct neighborhood profile inherits such an update. The
+definitions below package the paper-level wrapper covariance used in the
+bounded profile-collision reviews; they do not assert that collisions occur
+at every radius or classify the B10 language.
+-/
+
+def b10StepImage {α : Type} (f : Template → α) (t : Template) : Set α :=
+  {q | ∃ u, SymbolicStep t u ∧ f u = q}
+
+def b10NeighborhoodState (α : Type) : ℕ → Type
+  | 0 => α
+  | n + 1 => b10NeighborhoodState α n × Set (b10NeighborhoodState α n)
+
+def b10NeighborhoodEval {α : Type} (P : Template → α) :
+    (depth : ℕ) → Template → b10NeighborhoodState α depth
+  | 0, t => P t
+  | n + 1, t =>
+      (b10NeighborhoodEval P n t,
+        b10StepImage (b10NeighborhoodEval P n) t)
+
+def b10NeighborhoodLift {α : Type} (φ : α → α) :
+    (depth : ℕ) → b10NeighborhoodState α depth → b10NeighborhoodState α depth
+  | 0, q => φ q
+  | n + 1, (q, successors) =>
+      (b10NeighborhoodLift φ n q,
+        Set.image (b10NeighborhoodLift φ n) successors)
+
+theorem b10_leftS_step_inv {t v : Template}
+    (h : SymbolicStep (.app .s t) v) :
+    ∃ u, v = .app .s u ∧ SymbolicStep t u := by
+  cases h with
+  | right l hs => exact ⟨_, rfl, hs⟩
+
+theorem b10_leftS_step {t u : Template} (h : SymbolicStep t u) :
+    SymbolicStep (.app .s t) (.app .s u) :=
+  SymbolicStep.right .s h
+
+theorem b10_step_image_leftS {α : Type} (f : Template → α) (φ : α → α)
+    (hwrap : ∀ t, f (.app .s t) = φ (f t)) (t : Template) :
+    b10StepImage f (.app .s t) = φ '' b10StepImage f t := by
+  ext q
+  constructor
+  · rintro ⟨v, hstep, rfl⟩
+    obtain ⟨u, rfl, hstep'⟩ := b10_leftS_step_inv hstep
+    exact ⟨f u, ⟨u, hstep', rfl⟩, hwrap u⟩
+  · rintro ⟨p, ⟨u, hstep, rfl⟩, rfl⟩
+    exact ⟨.app .s u, b10_leftS_step hstep, hwrap u⟩
+
+theorem b10_neighborhood_wrapper {α : Type} (P : Template → α)
+    (φ : α → α) (hbase : ∀ t, P (.app .s t) = φ (P t)) :
+    ∀ depth t,
+      b10NeighborhoodEval P depth (.app .s t) =
+        b10NeighborhoodLift φ depth (b10NeighborhoodEval P depth t) := by
+  intro depth
+  induction depth with
+  | zero =>
+      intro t
+      exact hbase t
+  | succ depth ih =>
+      intro t
+      change (b10NeighborhoodEval P depth (.app .s t),
+          b10StepImage (b10NeighborhoodEval P depth) (.app .s t)) =
+        (b10NeighborhoodLift φ depth (b10NeighborhoodEval P depth t),
+          Set.image (b10NeighborhoodLift φ depth)
+            (b10StepImage (b10NeighborhoodEval P depth) t))
+      constructor
+      · exact ih t
+      · exact b10_step_image_leftS (b10NeighborhoodEval P depth)
+          (b10NeighborhoodLift φ depth) ih t
+
 /-! # B10: finite automata for single-hole projections
 
 Given a regular tree language over inert holes, this module constructs the

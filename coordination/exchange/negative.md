@@ -2958,3 +2958,28 @@ path from a matching seed context or a `Pre*(G)` result.
   none exists in the current grammar, say so and leave new encodings out of
   scope. This would identify whether D02.5 can test a real core transition
   without duplicating B06 implementation or starting a new search. Status: open.
+
+### N-R130 — Generic finite-neighborhood profiles inherit left-S covariance
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md`, “Finite-radius
+  wrapper covariance”; candidate definitions and lemmas in
+  `B10SingleMark.lean` (`b10NeighborhoodEval`, `b10NeighborhoodLift`,
+  `b10_neighborhood_wrapper`).
+- **Statement/proof:** For any base observation `P : Template → α` and map
+  `φ : α → α` satisfying `P (S t)=φ(P t)` for all templates, define depth 0
+  by `P`, and depth `r+1` by pairing the depth-r value with the set of its
+  values on direct reducts. Lift `φ` recursively by mapping the value and the
+  set of successor values. Then each depth-r profile of `S t` is the lifted
+  image of the depth-r profile of `t`. The induction uses that one-step
+  reducts of under-applied `S t` are exactly `S u` for `t → u`.
+- **Evidence/status:** The source-level induction is paper-level. Candidate
+  Lean code was added but remains **unverified**: the pinned checker failed
+  before Lean in Nix GC initialization; the inner checker failed to map
+  `libleanshared.so`, both under the unchanged 128 MiB / five CPU-second
+  limits. No Lean diagnostic, axiom audit, or new bounded replay resulted.
+  Prior N-R117–N-R120 provide bounded shallow corroboration for their named
+  profiles, not independent verification of this generic statement.
+- **Limit/relevance:** This formalization target underlies wrapper pumping of
+  fixed-radius B10 abstraction collisions, but it proves no collisions at
+  new radii, no nonregularity, and no B06 transfer. Keep the declarations
+  provisional until the pinned checker can run within the authorized cap.
