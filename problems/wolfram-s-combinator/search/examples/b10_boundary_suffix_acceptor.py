@@ -1,10 +1,11 @@
-"""Exact small table audit of a state-(3,3) one-hole suffix activation.
+"""Exact table audit of state-(3,3) one-hole root-event profiles.
 
-The family is ``S a b S -> (a S) (b S)``.  The script computes reachable
-joint (F3,G) state sets for closed, exactly-one-hole, and nonempty-hole trees,
-then finds the shortest exactly-one-hole source in this family whose source
-state is (3,3) and whose one-step target is G-accepted.  It also compares
-profiles for arbitrary positive hole counts against the bounded seed frontier.
+The script computes reachable joint (F3,G) state sets for closed,
+exactly-one-hole, and nonempty-hole trees. It finds the shortest exactly-one-
+hole source for ``S a b S -> (a S) (b S)``, then enumerates all possible root
+redexes ``S a b c -> (a c) (b c)`` in the positive-hole grammar whose source
+state is (3,3) and whose contractum G-state is accepted. It compares those
+local profiles with the bounded seed frontier.
 Run under the negative-lane cap:
 
     ulimit -v 131072; ulimit -t 5
@@ -230,6 +231,36 @@ for a_state in all_marked_states:
 all_marked_profile_overlap = sorted(
     all_marked_accepting_profiles & F3_SEED_CHECKED_PROFILES
 )
+# Broaden from the special trailing-S redex to every root redex S a b c.
+# Each argument may be closed or contain holes, but at least one of the three
+# arguments must contain a hole so the whole source lies in the descendant
+# domain. The profile is (G(a), G(b), G(c)); this is exactly the local event
+# triple already extracted for every frontier redex by f3_context_closure.py.
+all_marked_root_redex_profiles: set[tuple[int, int, int]] = set()
+all_marked_root_redex_state_triples = 0
+for a_state in all_marked_states:
+    for b_state in all_marked_states:
+        for c_state in all_marked_states:
+            if not (
+                a_state in nonempty_hole_states
+                or b_state in nonempty_hole_states
+                or c_state in nonempty_hole_states
+            ):
+                continue
+            source_state = app_state(
+                app_state(app_state((0, 0), a_state), b_state), c_state
+            )
+            candidate_target_state = app_state(
+                app_state(a_state, c_state), app_state(b_state, c_state)
+            )
+            if source_state == (3, 3) and (G_ACCEPT_MASK >> candidate_target_state[1]) & 1:
+                all_marked_root_redex_state_triples += 1
+                all_marked_root_redex_profiles.add(
+                    (a_state[1], b_state[1], c_state[1])
+                )
+all_marked_root_redex_profile_overlap = sorted(
+    all_marked_root_redex_profiles & F3_SEED_CHECKED_PROFILES
+)
 assert len(closed) == 37
 assert len(one_hole) == 21
 assert set(one_hole) <= nonempty_hole_states
@@ -241,6 +272,9 @@ assert not frontier_profile_overlap
 assert all_marked_accepting_state_pairs == 64
 assert len(all_marked_accepting_profiles) == 31
 assert not all_marked_profile_overlap
+assert all_marked_root_redex_state_triples == 4543
+assert len(all_marked_root_redex_profiles) == 787
+assert not all_marked_root_redex_profile_overlap
 assert minimum == 12
 assert size(source) == size(target) == 12
 assert holes(source) == holes(target) == 1
@@ -258,6 +292,9 @@ print(f"reachable_nonempty_hole_joint_states={len(nonempty_hole_states)}")
 print(f"state3_to_G_accepting_boundary_pairs_any_hole_count={all_marked_accepting_state_pairs}")
 print(f"state3_to_G_accepting_boundary_profiles_any_hole_count={len(all_marked_accepting_profiles)}")
 print(f"frontier_profile_overlap_any_hole_count={all_marked_profile_overlap}")
+print(f"state3_to_G_accepting_root_redex_state_triples_any_hole_count={all_marked_root_redex_state_triples}")
+print(f"state3_to_G_accepting_root_redex_profiles_any_hole_count={len(all_marked_root_redex_profiles)}")
+print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_profile_overlap}")
 print(f"shortest_source_leaves={minimum}")
 print(f"a={format_term(a)}")
 print(f"b={format_term(b)}")

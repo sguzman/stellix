@@ -1611,3 +1611,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   origin-labelled B06 test through N-Q016. No Lean run or search was needed.
   Return to the B10 distance-12 profile gap; the duality dossier adds no
   transition-closed invariant for it.
+- 2026-12-13 UTC — Generalized the exact finite root-event table from a
+  trailing literal `S` to arbitrary root redexes `S a b c`. In the full
+  positive-hole grammar, 4,543 joint-state triples yield state `(3,3)` and an
+  accepted G contractum, with 787 distinct argument profiles. Their profiles
+  are absent from the union of capped BFS and complete distance-11/12 source
+  profiles. Replayed both checkers sequentially under 128 MiB / five CPU
+  seconds; no frontier expansion. Recorded N-R149. This excludes only bounded
+  accepted root events; contextual events, later distances, and inductive
+  closure remain open. Next lift to event/context action without repeating
+  fixed-radius summary scans.

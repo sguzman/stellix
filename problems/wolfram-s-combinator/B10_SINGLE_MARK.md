@@ -1449,12 +1449,39 @@ against the profile sets emitted by the frontier checker. Both were run under
 Thus no term in the complete source families through 12 contractions has a
 local profile that could produce an accepted root step of the specific form
 `S a b S → (a S)(b S)` with source state `(3,3)`. This does not cover sources
-at distance 13, prove the profile gap inductively, or rule out acceptance via
-other redex shapes and shielding contexts. The earlier locally accepting
+at distance 13 or prove the profile gap inductively. N-R149 below generalizes
+the root shape; contextual events remain open. The earlier locally accepting
 profiles `(0,0,1)` and `(0,0,4)` remain present and shielded. This is a bounded
-syntax-sensitive gap, not an unbounded `Pre*(G)` result. Next derive a
-transition-preserved summary for the boundary-profile gap without enlarging
-the frontier.
+syntax-sensitive gap, not an unbounded `Pre*(G)` result. Next lift the root
+profile constraints to the exact event/context action without enlarging the
+frontier.
+
+### General root-event profiles are also absent through distance 12 — N-R149
+
+The preceding root-boundary calculation fixed the third argument to literal
+`S`. The same joint-table closure now ranges over every root redex
+`S a b c → (a c)(b c)`, with `a,b,c` drawn independently from closed terms or
+terms containing at least one hole, and with at least one hole among the three
+arguments. This covers every root-redex source in the descendant domain; the
+third argument may be an arbitrary term.
+
+Among 4,543 joint-state triples `(state(a), state(b), state(c))`, 787 distinct
+G-state argument profiles give whole-source state `(F3,G)=(3,3)` and a
+G-accepted contractum. None overlaps the union of the capped BFS profiles and
+the complete source-profile sets at distances 11 and 12. Because those sets
+record the argument profile of every redex, no term in the complete source
+families through 12 contractions has an accepted **root** redex from state
+`(3,3)`, for any third argument. The exact audit asserts the counts and empty
+intersection and runs under 128 MiB / five CPU seconds. This remains exact
+finite-table evidence, not Lean verification.
+
+This strengthens N-R147's bounded root-event result and supersedes its
+literal-third-argument restriction. It does not exclude an accepted redex
+strictly inside a surrounding context, where the outer G-context map changes
+the observed target state. Nor does it cover distance 13 onward or give an
+inductive invariant. Continue by lifting these root-profile constraints to
+the exact event/context action, without repeating the failed fixed-radius
+summary scans.
 
 Replay sequentially under the same cap:
 
