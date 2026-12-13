@@ -3174,3 +3174,20 @@ path from a matching seed context or a `Pre*(G)` result.
   a general B06 invariant, or a B06 re-entry theorem. It shows N-R137's
   descriptor collision disappears after one successor-set refinement for
   that instance only. No Lean run was made.
+
+### N-R139 — One-neighborhood collision persists on every positive wrapper
+
+- **Statement:** For N-R137's endpoint `E` and target `T`, the radius-one
+  profile Q separates `E,T` at depth zero but collides on `S E,S T`. The
+  common Q profile then remains equal under every further common left-S
+  wrapper, since Q transforms by a deterministic map under the under-applied
+  context `S [·]`. The wrapped seven-step strict-LO trace lifts at every depth.
+- **Evidence:** Exact syntax profiles agree with the recursively induced
+  wrapper update at depths 0–2. The finite pair orbit is
+  `[(0,false),(1,true),(2,true)]`, with a fixed pair state from depth 2;
+  replay exited 0 under 128 MiB / five seconds. All-depth lifting is a paper
+  induction using the fact that the wrapper has no root redex.
+- **Limit/relevance:** This gives an infinite wrapped family defeating this
+  specific one-neighborhood separator. The wrapped target is not in the
+  unwrapped payload-counter grammar, so it is not a B06 re-entry result or a
+  classification of B.

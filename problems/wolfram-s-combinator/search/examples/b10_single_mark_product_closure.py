@@ -4667,3 +4667,57 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
           f"{sorted(endpoint_only)}")
     print(f"c_q010_target_only_successor_descriptors="
           f"{sorted(target_only)}")
+
+    def left_s_update(signature):
+        state, _first_state, root_arity, _first_arity = signature
+        return (app((0, 0), state), state, 1, root_arity)
+
+    def left_s_update_q(profile):
+        state, successors = profile
+        return (left_s_update(state),
+                frozenset(left_s_update(item) for item in successors))
+
+    endpoint_q = (seventh_descriptor, endpoint_successors)
+    target_q = (target_descriptor, target_successors)
+    endpoint_wrapped, target_wrapped = seventh_trace, target
+    for depth in range(3):
+        actual_endpoint_q = (
+            n095_descriptor(endpoint_wrapped),
+            frozenset(n095_descriptor(item)
+                      for item in all_direct_reducts(endpoint_wrapped)),
+        )
+        actual_target_q = (
+            n095_descriptor(target_wrapped),
+            frozenset(n095_descriptor(item)
+                      for item in all_direct_reducts(target_wrapped)),
+        )
+        if actual_endpoint_q != endpoint_q or actual_target_q != target_q:
+            raise SystemExit("left-S Q-profile covariance check failed")
+        endpoint_wrapped = ("S", endpoint_wrapped)
+        target_wrapped = ("S", target_wrapped)
+        endpoint_q = left_s_update_q(endpoint_q)
+        target_q = left_s_update_q(target_q)
+
+    endpoint_q = (seventh_descriptor, endpoint_successors)
+    target_q = (target_descriptor, target_successors)
+    pair_orbit = []
+    pair_seen = {}
+    for depth in range(64):
+        pair = (endpoint_q, target_q)
+        if pair in pair_seen:
+            cycle_start = pair_seen[pair]
+            break
+        pair_seen[pair] = depth
+        pair_orbit.append((depth, endpoint_q == target_q))
+        endpoint_q = left_s_update_q(endpoint_q)
+        target_q = left_s_update_q(target_q)
+    else:
+        cycle_start = None
+    if (len(pair_orbit) < 3 or pair_orbit[0][1] or
+            not pair_orbit[1][1] or not pair_orbit[2][1]):
+        raise SystemExit("C-Q010 wrapped Q-profile orbit changed")
+    print(f"c_q010_wrapped_q_pair_orbit={pair_orbit}")
+    print("c_q010_wrapped_q_collision_from_depth1=True")
+    print(f"c_q010_wrapped_q_cycle_start={cycle_start}")
+    if cycle_start is not None:
+        print(f"c_q010_wrapped_q_period={len(pair_orbit) - cycle_start}")

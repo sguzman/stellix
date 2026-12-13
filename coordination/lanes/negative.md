@@ -1529,3 +1529,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   this pair although σ does not. The audit asserts both set differences and
   exits 0 under 128 MiB / five seconds. This is not a general closure or
   reachability result. Recorded as N-R138.
+- 2026-12-13 UTC — Applied the exact left-S wrapper recurrence to N-R138's
+  one-neighborhood profile. Although Q separates the unwrapped N-R137 pair,
+  after one common wrapper the profiles agree and remain equal under every
+  additional wrapper by deterministic covariance. Direct syntax agrees with
+  the recurrence at depths 0–2; the pair orbit has its fixed state from depth
+  2. Since the seven-step LO trace lifts through each under-applied wrapper,
+  this is an infinite family of wrapped path/profile collisions. Wrapped
+  targets are not in the unwrapped payload-counter grammar, so this is not
+  re-entry. Recorded N-R139.

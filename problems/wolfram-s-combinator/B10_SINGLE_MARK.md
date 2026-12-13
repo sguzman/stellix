@@ -3148,6 +3148,32 @@ one-step reduct enumeration added to the audit mode; exit 0 under 128 MiB /
 five CPU seconds. This is bounded syntax/table evidence, not Lean
 verification.
 
+### N-R139 — The one-neighborhood collision returns under left-S wrappers
+
+Let `E` be the seventh endpoint and `T` the counter target of N-R137, and let
+`Q(t)=(σ(t),{σ(u) | t→u})` be the profile from N-R138. At depth zero,
+`Q(E)≠Q(T)`. But `Q(S E)=Q(S T)`, so the profile collision returns after a
+single common left-S wrapper.
+
+For every descriptor σ, one-step redex lifting through the under-applied
+wrapper gives a deterministic update
+`Φ(σ(t))=σ(S t)`. Therefore
+`Ψ((p,A))=(Φ(p),{Φ(a) | a∈A})` updates Q under `t↦S t`. Since Q(E) and Q(T)
+map to the same profile after one wrapper, determinism gives
+`Q(S^k E)=Q(S^k T)` for every `k≥1`. The terms remain distinct because
+wrapping by the application constructor is injective. Each exact seven-step
+strict-LO path from the N-R137 source to E also lifts to the corresponding
+path from its common left-S wrapper to `S^k E`.
+
+The audit checks the direct Q computation against this recurrence at wrapper
+depths 0, 1, and 2, then iterates the finite profile-pair map. It reports
+`[(0,false),(1,true),(2,true)]`; the pair state reaches a fixed point at
+depth two. Replay exited 0 under the same 128 MiB / five-second caps. The
+all-depth claim is the wrapper-lifting induction, not an unbounded syntax
+enumeration or Lean theorem. This refutes Q as a separator on this infinite
+wrapped pair family. It does not imply B06 counter re-entry: `S^k T` is a
+wrapped target term, not the unwrapped payload-counter grammar.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to
