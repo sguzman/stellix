@@ -30116,4 +30116,217 @@ theorem archiveActive_towerStack_no_counter_reentry_seven
 #print axioms archiveActive_towerStack_positive_no_counter_reentry_seven
 #print axioms archiveActive_towerStack_no_counter_reentry_seven
 
+/-- Exact eighth residual after the positive-stack seventh endpoint. Since
+B = S S, the B-headed cases contract their leading S redex rather than a
+composition redex. -/
+private def archiveCounterStackPopAfterEighthPositive
+    (predecessor : Nat) (tail : List Nat) (frameLabel : Nat)
+    (payload : Tpl) (sourceSuffix : List Tpl) : Tpl :=
+  let frame := archiveFrame frameLabel
+  let tailStack := archiveTowerStack tail frame
+  let x := app (tower 3) payload
+  let z := app (app (tower predecessor) tailStack) x
+  let y := app (app (tower 1) payload) x
+  match tail with
+  | [] =>
+      match frameLabel with
+      | 0 =>
+          let a := app (tower 1) x
+          let b := app x (app B x)
+          applyLOArguments
+            (app (app (app B x) a) (app b a))
+            (z :: y :: sourceSuffix)
+      | k + 1 =>
+          let a := app (tower (k + 2)) x
+          let b := app (app (tower k) x) a
+          applyLOArguments
+            (app (app s payload) (app (tower 2) payload))
+            (a :: b :: z :: y :: sourceSuffix)
+  | 0 :: rest =>
+      let restStack := archiveTowerStack rest frame
+      let t := app (app restStack (app B restStack)) x
+      applyLOArguments
+        (app (app (app s x) (app restStack x)) t)
+        (z :: y :: sourceSuffix)
+  | (m + 1) :: rest =>
+      let restStack := archiveTowerStack rest frame
+      let q := app (app (tower m) restStack) x
+      match rest with
+      | [] =>
+          match frameLabel with
+          | 0 =>
+              applyLOArguments (app (app B x) (app B x))
+                (app (tower 1) x :: q :: z :: y :: sourceSuffix)
+          | k + 1 =>
+              applyLOArguments
+                (app (app s x) (app (tower k) x))
+                (app (tower (k + 2)) x :: q :: z :: y :: sourceSuffix)
+      | 0 :: innerRest =>
+          let innerStack := archiveTowerStack innerRest frame
+          applyLOArguments
+            (app (app (app s (app B innerStack))
+              (app innerStack (app B innerStack))) x)
+            (q :: z :: y :: sourceSuffix)
+      | (n + 1) :: innerRest =>
+          let innerStack := archiveTowerStack innerRest frame
+          applyLOArguments
+            (app (app innerStack x)
+              (app (app (tower n) innerStack) x))
+            (q :: z :: y :: sourceSuffix)
+
+/-- Every positive-stack seventh endpoint has a further forced strict-LO step.
+The result is recorded by constructor case and retains all passive arguments. -/
+theorem archiveActive_towerStack_positive_eighth_forced_LOStep
+    (frameLabel predecessor : Nat) (tail : List Nat)
+    (sourceSuffix : List Tpl) :
+    LOStep
+      (archiveCounterStackPopAfterSeventhPositive predecessor tail frameLabel
+        (archiveTowerStack ((predecessor + 1) :: tail)
+          (archiveFrame frameLabel)) sourceSuffix)
+      (archiveCounterStackPopAfterEighthPositive predecessor tail frameLabel
+        (archiveTowerStack ((predecessor + 1) :: tail)
+          (archiveFrame frameLabel)) sourceSuffix) := by
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack ((predecessor + 1) :: tail) frame
+  let tailStack := archiveTowerStack tail frame
+  let x := app (tower 3) payload
+  let z := app (app (tower predecessor) tailStack) x
+  let y := app (app (tower 1) payload) x
+  cases tail with
+  | nil =>
+      cases frameLabel with
+      | zero =>
+          let a := app (tower 1) x
+          let b := app x (app B x)
+          have hroot : LOStep
+              (app (app (app s (app B x)) b) a)
+              (app (app (app B x) a) (app b a)) :=
+            LOStep.root (app B x) b a
+          have hargs : 3 ≤
+              (spineArgs (app (app (app s (app B x)) b) a)).length := by
+            simp [spineArgs]
+          have hlift := loStep_lift_over_argument_suffix hroot hargs
+            (z :: y :: sourceSuffix)
+          simpa [archiveCounterStackPopAfterSeventhPositive,
+            archiveCounterStackPopAfterSeventhPositiveSingle,
+            archiveCounterStackPopAfterEighthPositive, payload, frame,
+            tailStack, x, z, y, a, b, archiveTowerStack, archiveFrame,
+            tower, A, B, applyLOArguments, List.append_assoc] using hlift
+      | succ k =>
+          let a := app (tower (k + 2)) x
+          let b := app (app (tower k) x) a
+          have hroot : LOStep
+              (app (app (app s s) (tower 2)) payload)
+              (app (app s payload) (app (tower 2) payload)) :=
+            LOStep.root s (tower 2) payload
+          have hargs : 3 ≤
+              (spineArgs (app (app (app s s) (tower 2)) payload)).length := by
+            simp [spineArgs]
+          have hlift := loStep_lift_over_argument_suffix hroot hargs
+            (a :: b :: z :: y :: sourceSuffix)
+          simpa [archiveCounterStackPopAfterSeventhPositive,
+            archiveCounterStackPopAfterSeventhPositiveSingle,
+            archiveCounterStackPopAfterEighthPositive, payload, frame,
+            tailStack, x, z, y, a, b, archiveTowerStack, archiveFrame,
+            tower, A, B, applyLOArguments, List.append_assoc] using hlift
+  | cons tailHead rest =>
+      cases tailHead with
+      | zero =>
+          let restStack := archiveTowerStack rest frame
+          let t := app (app restStack (app B restStack)) x
+          have hroot : LOStep
+              (app (app (app s s) restStack) x)
+              (app (app s x) (app restStack x)) :=
+            LOStep.root s restStack x
+          have hargs : 3 ≤
+              (spineArgs (app (app (app s s) restStack) x)).length := by
+            simp [spineArgs]
+          have hlift := loStep_lift_over_argument_suffix hroot hargs
+            (t :: z :: y :: sourceSuffix)
+          simpa [archiveCounterStackPopAfterSeventhPositive,
+            archiveCounterStackPopAfterEighthPositive, payload, tailStack,
+            restStack, frame, x, z, y, t, archiveTowerStack, archiveFrame,
+            tower, A, B, applyLOArguments, List.append_assoc] using hlift
+      | succ m =>
+          let restStack := archiveTowerStack rest frame
+          let q := app (app (tower m) restStack) x
+          cases rest with
+          | nil =>
+              cases frameLabel with
+              | zero =>
+                  have hroot : LOStep
+                      (app (app (app s B) B) x)
+                      (app (app B x) (app B x)) :=
+                    LOStep.root B B x
+                  have hargs : 3 ≤
+                      (spineArgs (app (app (app s B) B) x)).length := by
+                    simp [spineArgs]
+                  have hlift := loStep_lift_over_argument_suffix hroot hargs
+                    (app (tower 1) x :: q :: z :: y :: sourceSuffix)
+                  simpa [archiveCounterStackPopAfterSeventhPositive,
+                    archiveCounterStackPopAfterEighthPositive, payload,
+                    tailStack, restStack, frame, x, q, z, y,
+                    archiveTowerStack, archiveFrame, tower, A, B,
+                    applyLOArguments, List.append_assoc] using hlift
+              | succ k =>
+                  have hroot : LOStep
+                      (app (app (app s s) (tower k)) x)
+                      (app (app s x) (app (tower k) x)) :=
+                    LOStep.root s (tower k) x
+                  have hargs : 3 ≤
+                      (spineArgs
+                        (app (app (app s s) (tower k)) x)).length := by
+                    simp [spineArgs]
+                  have hlift := loStep_lift_over_argument_suffix hroot hargs
+                    (app (tower (k + 2)) x :: q :: z :: y :: sourceSuffix)
+                  simpa [archiveCounterStackPopAfterSeventhPositive,
+                    archiveCounterStackPopAfterEighthPositive, payload,
+                    tailStack, restStack, frame, x, q, z, y,
+                    archiveTowerStack, archiveFrame, tower, A, B,
+                    applyLOArguments, List.append_assoc] using hlift
+          | cons innerHead innerRest =>
+              cases innerHead with
+              | zero =>
+                  let innerStack := archiveTowerStack innerRest frame
+                  have hroot : LOStep
+                      (app (app (app s s) innerStack) (app B innerStack))
+                      (app (app s (app B innerStack))
+                        (app innerStack (app B innerStack))) :=
+                    LOStep.root s innerStack (app B innerStack)
+                  have hargs : 3 ≤
+                      (spineArgs
+                        (app (app (app s s) innerStack)
+                          (app B innerStack))).length := by
+                    simp [spineArgs]
+                  have hlift := loStep_lift_over_argument_suffix hroot hargs
+                    (x :: q :: z :: y :: sourceSuffix)
+                  simpa [archiveCounterStackPopAfterSeventhPositive,
+                    archiveCounterStackPopAfterEighthPositive, payload,
+                    tailStack, restStack, innerStack, frame, x, q, z, y,
+                    archiveTowerStack, archiveFrame, tower, A, B,
+                    applyLOArguments, List.append_assoc] using hlift
+              | succ n =>
+                  let innerStack := archiveTowerStack innerRest frame
+                  have hroot : LOStep
+                      (app (app (app s innerStack)
+                        (app (tower n) innerStack)) x)
+                      (app (app innerStack x)
+                        (app (app (tower n) innerStack) x)) :=
+                    LOStep.root innerStack (app (tower n) innerStack) x
+                  have hargs : 3 ≤
+                      (spineArgs
+                        (app (app (app s innerStack)
+                          (app (tower n) innerStack)) x)).length := by
+                    simp [spineArgs]
+                  have hlift := loStep_lift_over_argument_suffix hroot hargs
+                    (q :: z :: y :: sourceSuffix)
+                  simpa [archiveCounterStackPopAfterSeventhPositive,
+                    archiveCounterStackPopAfterEighthPositive, payload,
+                    tailStack, restStack, innerStack, frame, x, q, z, y,
+                    archiveTowerStack, archiveFrame, tower, A, B,
+                    applyLOArguments, List.append_assoc] using hlift
+
+#print axioms archiveActive_towerStack_positive_eighth_forced_LOStep
+
+
 end Lemora.PureS.B06ArchiveDispatch

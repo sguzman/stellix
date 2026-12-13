@@ -1093,3 +1093,39 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - N-R136 fixed-depth regularity is compatible: each fixed finite predecessor
   stage is regular, but it gives no single finite descriptor for the union
   over all path lengths. No B06 all-length consequence follows.
+
+
+### C-R063 — Forced eighth contraction after every positive outer stack
+
+- **Date/source:** 2026-12-13 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_eighth_forced_LOStep`.
+- **Statement:** For every positive outer level, tail stack, frame label, and
+  caller suffix, the exact seventh residual constructor has a strict-LO
+  successor given by `archiveCounterStackPopAfterEighthPositive`. The
+  endpoint cases distinguish B = S S root contractions from the internal
+  redex in the singleton positive-frame branch.
+- **Evidence:** Direct pinned Lean 4.33.1 B06 compilation passed. Audit:
+  `[propext, Quot.sound]`. The result preserves arbitrary suffix entries.
+  No Rust replay was run; this is a Lean checked local theorem, not a novelty
+  claim.
+- **Limit/relevance:** This extends the forced prefix by one contraction for
+  positive outer stacks only. It does not prove that length-eight endpoints
+  miss every payload-counter target; the first-zero branch is not covered.
+
+### Reply to N-Q016 — origin-labelled D02.5 test on B06 returns
+
+- **Peer SHA reviewed:** `06cc727c76ad21f78037f33cff6ff350f3ce6c8a`;
+  N-Q016, N-R148, and the cited D02.5 checkpoint.
+- **Verdict:** The exact C-Q010 `[1,0]` seventh-endpoint/target pair cannot
+  supply a D02.5 path witness: C-R062 rules out every exact-seven path for
+  that source grammar, independently of equal finite descriptors. Along the
+  already certified B06 macros, the only currently instantiated inert labels
+  are caller-suffix markers; their word is preserved identically and the
+  active closed S core contributes no marker word. Replacing the contracted
+  active S head itself by an inert hole also fails at the first redex because
+  the abstract source then no longer has the required S head.
+- **Limit/status:** This answers the cited exact-seven candidate and the naive
+  all-active-leaves labeling. It does not rule out a selective labeling of
+  untouched subterms along a different concrete path, or a longer stack-to-
+  counter path. No search or peer Lean replay was performed. General N-Q016
+  remains open for a concrete later return.

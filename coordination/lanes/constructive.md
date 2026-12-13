@@ -2656,11 +2656,36 @@
 
 ## Eighth-step continuation map after exact-seven — 2026-12-13
 
-The exact-seven endpoints admit a further syntactically forced LO step in each positive-tail constructor case, though the singleton branch contracts inside its leftmost argument rather than at the outer root. Writing `x = app (tower 3) payload`, `z = app (app (tower predecessor) tailStack) x`, and `y = app (app (tower 1) payload) x`:
+Correction: in this file `B = S S`; it is not ordinary composition. The earlier draft formulas below this heading misread a `B`-headed spine and are superseded by these actual strict-LO contractions. Writing `x = app (tower 3) payload`, `z = app (app (tower predecessor) tailStack) x`, and `y = app (app (tower 1) payload) x`:
 
-- Tail begins with zero: `B restStack x (restStack (B restStack) x)` contracts to `restStack (x (restStack (B restStack) x))`; passive suffix starts `z,y`.
-- Tail begins positive and ends there: for frame label 0, the outer `S` consumes `tower 1 x`, yielding `(B x) (tower 1 x) ((x (B x)) (tower 1 x))`, followed by `z,y`. For frame label `k+1`, the redex lies in `x = B (tower 2) payload`: with `a = tower (k+2) x` and `b = (tower k x) a`, the eighth endpoint starts `(tower 2 (payload a)) b`, followed by `z,y`.
-- Tail begins positive then zero: `B innerStack (B innerStack) x` contracts to `innerStack ((B innerStack) x)`; passive suffix starts `z,y`.
-- Tail begins with two positives: `S innerStack (tower n innerStack) x` contracts to `innerStack x (tower n innerStack x)`; passive suffix starts `q,z,y`.
+- Tail begins with zero: the endpoint has core `B restStack x t`, with `t = restStack (B restStack) x`; one root `S` contraction gives `(S x) (restStack x) t`, followed by `z,y` and the caller suffix.
+- Tail begins positive and ends there: for frame label 0, the outer `S` consumes `tower 1 x`, yielding `(B x) (tower 1 x) ((x (B x)) (tower 1 x))`, followed by `z,y`. For frame label `k+1`, the redex is inside `x = (B (tower 2)) payload`: `S S (tower 2) payload` contracts to `(S payload) ((tower 2) payload)`, followed by the existing two tail arguments and then `z,y`.
+- Tail begins positive then zero: the core `B innerStack (B innerStack) x` contracts to `(S (B innerStack)) (innerStack (B innerStack)) x`; the remaining suffix starts `q,z,y`.
+- Tail begins with two positives: `S innerStack (tower n innerStack) x` contracts to `innerStack x (tower n innerStack x)`; the remaining suffix starts `q,z,y`.
 
-This is an endpoint map inferred directly from the existing constructors and root B/S rules, not yet a new Lean theorem. It does not establish exact-eight non-reentry. Formalizing the singleton positive branch and comparing all eighth endpoints with target spines remain open; in particular, do not infer exact-eight exclusion from C-R062. Next formalization: define after-eighth endpoints per case, prove the forced step with arbitrary suffixes, then test the target-spine equalities, especially frame label 2.
+These reductions are formalized by archiveActive_towerStack_positive_eighth_forced_LOStep for every positive outer stack, with arbitrary tails and suffixes. The singleton positive branch includes an internal redex lifted over its tail arguments. First-zero eighth endpoints are not covered. Exact-eight target comparison remains open; do not infer exact-eight exclusion from C-R062. Next compare the positive endpoints with payload-counter targets, then handle the zero-headed branch independently.
+
+
+## Positive-stack eighth forced contraction — 2026-12-13
+
+- Added `archiveActive_towerStack_positive_eighth_forced_LOStep` and its
+  explicit endpoint constructor. For every positive outer stack level,
+  arbitrary tail, frame label, and caller suffix, the seventh residual has a
+  further forced strict-LO contraction. The proof splits on the tail and
+  frame and lifts the local S-root step over the complete passive suffix;
+  the singleton positive-frame case contracts inside its leftmost argument.
+- Fresh direct pinned check
+  `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed under Lean
+  4.33.1. The declaration audits to `[propext, Quot.sound]`; no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors appear
+  in the captured log. No Rust replay was run for this symbolic theorem.
+- The usual `check-lean.sh` wrapper stopped before Lean because Nix rejects
+  this shallow worktree as a flake input. The inner check used the existing
+  pinned toolchain and shared cache, with no dependency or cache changes.
+- Correction to the prior paper-level endpoint note: `B = S S`, not
+  ordinary composition. The B-headed eighth residuals therefore contract
+  their leading S redex as recorded in the corrected case map below.
+- Scope: only the forced eighth step after positive outer stacks is proved.
+  No exact-eight target exclusion or first-zero eighth endpoint theorem is
+  claimed. Next compare the positive endpoints with the payload-counter
+  grammar, then handle the zero-headed branch independently.
