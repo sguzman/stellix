@@ -3191,3 +3191,18 @@ path from a matching seed context or a `Pre*(G)` result.
   specific one-neighborhood separator. The wrapped target is not in the
   unwrapped payload-counter grammar, so it is not a B06 re-entry result or a
   classification of B.
+
+### N-R140 — Radius-two profiles also collide under left-S wrapping
+
+- **Definition/result:** Let `Q₂(t)=(Q(t),{Q(u):t→u})` for Q from N-R138.
+  The N-R137 endpoint/target pair has unequal Q₂ profiles at wrapper depth
+  zero, but equal profiles after one common `S [·]` wrapper.
+- **Argument/evidence:** Q₂ transforms by a deterministic map on profiles
+  under the under-applied wrapper. Exact syntax evaluation at depths 0–2
+  agrees with this recurrence; the pair orbit is
+  `[(0,false),(1,true),(2,true)]`, fixed from depth two. The seven-step path
+  lifts with each wrapper. Targeted replay exited 0 under 128 MiB / five
+  seconds and asserts the reported orbit.
+- **Limit:** This is an infinite wrapped collision for one pair, not a
+  general profile failure theorem, transition closure, B06 re-entry, or
+  classification of B. No Lean verification was run.

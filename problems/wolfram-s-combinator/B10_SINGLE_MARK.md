@@ -3174,6 +3174,26 @@ enumeration or Lean theorem. This refutes Q as a separator on this infinite
 wrapped pair family. It does not imply B06 counter re-entry: `S^k T` is a
 wrapped target term, not the unwrapped payload-counter grammar.
 
+### N-R140 — Radius-two refinement also collides on the wrapped pair
+
+Define the radius-two profile
+`Q₂(t)=(Q(t),{Q(u) | t→u})`, where Q is the one-neighborhood profile from
+N-R138. For the same endpoint `E` and target `T`, the profiles differ at
+depth zero but coincide for `S E` and `S T`. The recursively induced update
+on Q₂ profiles is deterministic under `t↦S t`; hence this collision persists
+for every common wrapper depth `k≥1`, even though both profiles may continue
+changing together.
+
+The replay computes the direct radius-two profiles at wrapper depths 0, 1,
+and 2 and checks them against the recursive wrapper update. Its exact pair
+orbit is `[(0,false),(1,true),(2,true)]`, with a fixed pair state from depth
+two. The script asserts this pattern. The all-depth conclusion again follows
+from deterministic wrapper covariance, with the seven-step trace lifted
+through every wrapper. This refutes radius-two profiles as a separator for
+this infinite wrapped pair family; it is not a transition-closure theorem,
+re-entry result, or classification of B. Replay exited 0 under the same
+128 MiB / five-second limits; no Lean verification was run.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to

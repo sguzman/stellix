@@ -1538,3 +1538,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   this is an infinite family of wrapped path/profile collisions. Wrapped
   targets are not in the unwrapped payload-counter grammar, so this is not
   re-entry. Recorded N-R139.
+- 2026-12-13 UTC — Extended the same pair to the radius-two profile
+  `Q₂(t)=(Q(t),{Q(u):t→u})`. It too separates the unwrapped pair but its
+  profile pair coalesces after one common left-S wrapper and remains equal at
+  all later depths by deterministic covariance. The capped exact syntax
+  audit checks depths 0–2, asserts pair orbit `[(0,false),(1,true),(2,true)]`,
+  and exits 0 under 128 MiB / five seconds. The lifted path is still not a
+  payload-counter re-entry. Recorded N-R140.

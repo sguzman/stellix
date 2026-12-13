@@ -4721,3 +4721,60 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
     print(f"c_q010_wrapped_q_cycle_start={cycle_start}")
     if cycle_start is not None:
         print(f"c_q010_wrapped_q_period={len(pair_orbit) - cycle_start}")
+
+    def exact_q_profile(term):
+        return (
+            n095_descriptor(term),
+            frozenset(n095_descriptor(item)
+                      for item in all_direct_reducts(term)),
+        )
+
+    def exact_q2_profile(term):
+        return (
+            exact_q_profile(term),
+            frozenset(exact_q_profile(item)
+                      for item in all_direct_reducts(term)),
+        )
+
+    def left_s_update_q2(profile):
+        current, successors = profile
+        return (
+            left_s_update_q(current),
+            frozenset(left_s_update_q(item) for item in successors),
+        )
+
+    endpoint_q2 = exact_q2_profile(seventh_trace)
+    target_q2 = exact_q2_profile(target)
+    endpoint_wrapped, target_wrapped = seventh_trace, target
+    for depth in range(3):
+        if (exact_q2_profile(endpoint_wrapped) != endpoint_q2 or
+                exact_q2_profile(target_wrapped) != target_q2):
+            raise SystemExit("left-S Q2-profile covariance check failed")
+        endpoint_wrapped = ("S", endpoint_wrapped)
+        target_wrapped = ("S", target_wrapped)
+        endpoint_q2 = left_s_update_q2(endpoint_q2)
+        target_q2 = left_s_update_q2(target_q2)
+
+    endpoint_q2 = exact_q2_profile(seventh_trace)
+    target_q2 = exact_q2_profile(target)
+    q2_pair_orbit = []
+    q2_pair_seen = {}
+    for depth in range(64):
+        pair = (endpoint_q2, target_q2)
+        if pair in q2_pair_seen:
+            q2_cycle_start = q2_pair_seen[pair]
+            break
+        q2_pair_seen[pair] = depth
+        q2_pair_orbit.append((depth, endpoint_q2 == target_q2))
+        endpoint_q2 = left_s_update_q2(endpoint_q2)
+        target_q2 = left_s_update_q2(target_q2)
+    else:
+        q2_cycle_start = None
+    if (len(q2_pair_orbit) < 3 or q2_pair_orbit[0][1] or
+            not q2_pair_orbit[1][1] or not q2_pair_orbit[2][1]):
+        raise SystemExit("C-Q010 wrapped Q2-profile orbit changed")
+    print(f"c_q010_wrapped_q2_pair_orbit={q2_pair_orbit}")
+    print(f"c_q010_wrapped_q2_cycle_start={q2_cycle_start}")
+    if q2_cycle_start is not None:
+        print(f"c_q010_wrapped_q2_period="
+              f"{len(q2_pair_orbit) - q2_cycle_start}")
