@@ -4722,6 +4722,7 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
     if cycle_start is not None:
         print(f"c_q010_wrapped_q_period={len(pair_orbit) - cycle_start}")
 
+    @lru_cache(maxsize=None)
     def exact_q_profile(term):
         return (
             n095_descriptor(term),
@@ -4729,6 +4730,7 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
                       for item in all_direct_reducts(term)),
         )
 
+    @lru_cache(maxsize=None)
     def exact_q2_profile(term):
         return (
             exact_q_profile(term),
@@ -4779,6 +4781,7 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
         print(f"c_q010_wrapped_q2_period="
               f"{len(q2_pair_orbit) - q2_cycle_start}")
 
+    @lru_cache(maxsize=None)
     def exact_q3_profile(term):
         return (
             exact_q2_profile(term),
@@ -4828,3 +4831,51 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
     if q3_cycle_start is not None:
         print(f"c_q010_wrapped_q3_period="
               f"{len(q3_pair_orbit) - q3_cycle_start}")
+
+    @lru_cache(maxsize=None)
+    def exact_q4_profile(term):
+        return (
+            exact_q3_profile(term),
+            frozenset(exact_q3_profile(item)
+                      for item in all_direct_reducts(term)),
+        )
+
+    def left_s_update_q4(profile):
+        current, successors = profile
+        return (
+            left_s_update_q3(current),
+            frozenset(left_s_update_q3(item) for item in successors),
+        )
+
+    endpoint_q4 = exact_q4_profile(seventh_trace)
+    target_q4 = exact_q4_profile(target)
+    endpoint_wrapped, target_wrapped = seventh_trace, target
+    for depth in range(3):
+        if (exact_q4_profile(endpoint_wrapped) != endpoint_q4 or
+                exact_q4_profile(target_wrapped) != target_q4):
+            raise SystemExit("left-S Q4-profile covariance check failed")
+        endpoint_wrapped = ("S", endpoint_wrapped)
+        target_wrapped = ("S", target_wrapped)
+        endpoint_q4 = left_s_update_q4(endpoint_q4)
+        target_q4 = left_s_update_q4(target_q4)
+
+    endpoint_q4 = exact_q4_profile(seventh_trace)
+    target_q4 = exact_q4_profile(target)
+    q4_pair_orbit = []
+    q4_pair_seen = {}
+    for depth in range(64):
+        pair = (endpoint_q4, target_q4)
+        if pair in q4_pair_seen:
+            q4_cycle_start = q4_pair_seen[pair]
+            break
+        q4_pair_seen[pair] = depth
+        q4_pair_orbit.append((depth, endpoint_q4 == target_q4))
+        endpoint_q4 = left_s_update_q4(endpoint_q4)
+        target_q4 = left_s_update_q4(target_q4)
+    else:
+        q4_cycle_start = None
+    print(f"c_q010_wrapped_q4_pair_orbit={q4_pair_orbit}")
+    print(f"c_q010_wrapped_q4_cycle_start={q4_cycle_start}")
+    if q4_cycle_start is not None:
+        print(f"c_q010_wrapped_q4_period="
+              f"{len(q4_pair_orbit) - q4_cycle_start}")
