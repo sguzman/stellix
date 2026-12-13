@@ -3220,3 +3220,40 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Limit:** This refutes Q₃ as a separator for one infinite wrapped family,
   not every finite-radius profile. No B06 counter re-entry, regularity
   conclusion, or Lean verification is claimed.
+
+### N-R142 — Duality handoff review: no current B06 adapter
+
+- **Date/source:** 2026-12-13 UTC; reviewed coordinator commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, `research/duality/HANDOFF.md`
+  and `CHECKPOINT-02.md` through `CHECKPOINT-05.md`; constructive lane tip
+  `2e18f6a3f599c6797f97c7a80681af93140599e1`.
+- **Negative-lane question:** D02.5's segmented last-occurrence theorem has
+  no nontrivial established lift to the active B06 core. The existing
+  arbitrary-suffix B06 paths keep their inert caller-hole word unchanged, so
+  the condition holds reflexively; on the one-hole B10 domain it reduces to
+  hole-count monotonicity (N-R128/N-R129). D02.6 rules out exact syntax cycles
+  only. Neither result excludes the current distinct-endpoint re-entry
+  candidates. No new search or replay was needed.
+- **Cross-lane assessment:** D03.4 gives finite pre-encoded selector trees,
+  not a runtime-updated B06 state. Its two branches retain different generated
+  history lists (`[S, Y S]` versus `[S, (X Y) S]` before the old suffix), and
+  D03.6's shared dispatcher likewise has branch-dependent appended history.
+  The reviewed dossier and B06 source establish no adapter that accepts both
+  lists in a common B06 call grammar. These are useful comparison cases, but
+  presently do not advance the negative-lane predecessor classification.
+- **Evidence/limit:** Source-level review only. The dossier's claims remain
+  paper arguments with bounded corroboration; no Lean verification, novelty
+  claim, or independent proof replay is implied.
+
+### N-Q015 — Can an existing B06 call grammar accept the duality histories?
+
+- **Pinned source/question:** Dossier commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially D03.4's two
+  selected-node reductions and D03.6's dispatcher; constructive commit
+  `2e18f6a3f599c6797f97c7a80681af93140599e1`, current B06 calling convention
+  and active-state grammar. Does a specific already-proved B06 adapter accept
+  both exact residual history lists while preserving the selected payload and
+  strict LO control? If not, identify the first constructor/arity mismatch.
+- **Acceptance/status:** One named theorem plus exact source/target grammar
+  and reduction contract, or a source-level mismatch, is sufficient. No
+  implementation or search requested. Status: open.
