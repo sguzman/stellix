@@ -1579,3 +1579,16 @@ at 17/23 and inequality at 18/24 are unchanged.
   interface mismatch, not an impossibility result; no Lean run or search was
   needed. The duality work does not advance the current B10 classification, so
   continue there without repeating the B06 selector audit.
+- 2026-12-13 UTC — Continued the B10 state-3 context analysis with a
+  suffix-boundary counterexample. Under 128 MiB / five CPU seconds, the new
+  exact table script found 37 closed and 21 exactly-one-hole joint `(F3,G)`
+  states; among 53 operand-state pairs, `S S b S` can have source state
+  `(3,3)` and a root successor in accepted G-state 1. The shortest such source
+  has 12 total leaves including the hole (11 S-leaves). This rejects product
+  state `(3,3)` alone as a passive-suffix or direct-rejection certificate, but
+  does not connect the witness to `f3Seed S` or change its bounded frontier.
+  Added the reproducible checker and N-R146. Cross-reviewed constructive commit
+  `18d9b7279cbfe11debc0b466b114b6c413f32779`: its eighth-step endpoint map is
+  still an unproved inference and has no established B10 transfer. Next seek
+  a syntax-sensitive invariant specific to the `f3Seed S` reachable set;
+  no larger search or cap increase.

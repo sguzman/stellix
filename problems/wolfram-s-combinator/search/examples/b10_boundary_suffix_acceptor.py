@@ -1,0 +1,180 @@
+"""Exact small table audit of a state-(3,3) one-hole suffix activation.
+
+The family is ``S a b S -> (a S) (b S)``.  The script computes the
+reachable joint (F3,G) state sets for closed and exactly-one-hole trees, then
+finds the shortest source in this family whose source state is (3,3) and
+whose one-step target is G-accepted.  Run under the negative-lane cap:
+
+    ulimit -v 131072; ulimit -t 5
+    python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py
+
+This is finite table corroboration, not a Lean theorem or a result about
+reachability from ``f3Seed S``.
+"""
+
+from pathlib import Path
+import re
+
+
+FOUNDATION = Path(__file__).resolve().parents[2] / "Foundation.lean"
+SOURCE = FOUNDATION.read_text()
+
+
+def read_table(name: str, size: int) -> list[list[int]]:
+    match = re.search(
+        "def " + name + r"\b.*?:=\s*#\[(.*?)\n\]", SOURCE, re.S
+    )
+    if match is None:
+        raise SystemExit(f"could not locate checked-in {name}")
+    rows = [
+        [int(value) for value in re.findall(r"\d+", row)]
+        for row in re.findall(r"#\[([^\]]*)\]", match.group(1))
+    ]
+    if len(rows) != size or any(len(row) != size for row in rows):
+        raise SystemExit(f"unexpected {name} dimensions")
+    return rows
+
+
+F3 = read_table("f3Table", 23)
+G = read_table("gTable", 26)
+accept_match = re.search(
+    r"^abbrev gAccept\b.*?\((\d+)\s*:\s*Nat\)\.testBit", SOURCE, re.M
+)
+if accept_match is None or int(accept_match.group(1)) != 67108855:
+    raise SystemExit("gAccept mask differs from the audited literal")
+G_ACCEPT_MASK = int(accept_match.group(1))
+S = "S"
+HOLE = "h"
+State = tuple[int, int]
+Term = str | tuple["Term", "Term"]
+
+
+def app_state(left: State, right: State) -> State:
+    return F3[left[0]][right[0]], G[left[1]][right[1]]
+
+
+def size(term: Term) -> int:
+    if isinstance(term, str):
+        return 1
+    return size(term[0]) + size(term[1])
+
+
+def holes(term: Term) -> int:
+    if term == HOLE:
+        return 1
+    if isinstance(term, str):
+        return 0
+    return holes(term[0]) + holes(term[1])
+
+
+def format_term(term: Term) -> str:
+    if isinstance(term, str):
+        return term
+    return f"({format_term(term[0])} {format_term(term[1])})"
+
+
+def offer(table: dict[State, Term], state: State, term: Term) -> bool:
+    old = table.get(state)
+    if old is None or size(term) < size(old):
+        table[state] = term
+        return True
+    return False
+
+
+# Each dictionary retains a minimum-leaf representative for its joint table
+# state.  ``one_hole`` uses exactly one h: compositions combine it with a
+# closed tree, never with another one-hole tree.
+closed: dict[State, Term] = {(0, 0): S}
+one_hole: dict[State, Term] = {(1, 1): HOLE}
+
+while True:
+    changed = False
+    closed_items = list(closed.items())
+    hole_items = list(one_hole.items())
+    for left_state, left_term in closed_items:
+        for right_state, right_term in closed_items:
+            changed |= offer(
+                closed,
+                app_state(left_state, right_state),
+                (left_term, right_term),
+            )
+        for right_state, right_term in hole_items:
+            changed |= offer(
+                one_hole,
+                app_state(left_state, right_state),
+                (left_term, right_term),
+            )
+    for left_state, left_term in hole_items:
+        for right_state, right_term in closed_items:
+            changed |= offer(
+                one_hole,
+                app_state(left_state, right_state),
+                (left_term, right_term),
+            )
+    if not changed:
+        break
+
+
+def boundary_source(a: Term, b: Term) -> Term:
+    return (((S, a), b), S)
+
+
+def boundary_target(a: Term, b: Term) -> Term:
+    return ((a, S), (b, S))
+
+
+def evaluate(term: Term) -> State:
+    if term == S:
+        return (0, 0)
+    if term == HOLE:
+        return (1, 1)
+    return app_state(evaluate(term[0]), evaluate(term[1]))
+
+
+candidates: list[tuple[int, Term, Term, Term, Term, State]] = []
+for a_state, a_term in closed.items():
+    for b_state, b_term in one_hole.items():
+        source = boundary_source(a_term, b_term)
+        target = boundary_target(a_term, b_term)
+        target_state = evaluate(target)
+        if evaluate(source) == (3, 3) and (G_ACCEPT_MASK >> target_state[1]) & 1:
+            candidates.append(
+                (size(source), a_term, b_term, source, target, target_state)
+            )
+for a_state, a_term in one_hole.items():
+    for b_state, b_term in closed.items():
+        source = boundary_source(a_term, b_term)
+        target = boundary_target(a_term, b_term)
+        target_state = evaluate(target)
+        if evaluate(source) == (3, 3) and (G_ACCEPT_MASK >> target_state[1]) & 1:
+            candidates.append(
+                (size(source), a_term, b_term, source, target, target_state)
+            )
+
+if not candidates:
+    raise SystemExit("no state-(3,3) accepted boundary witness found")
+
+minimum = min(item[0] for item in candidates)
+minima = [item for item in candidates if item[0] == minimum]
+_, a, b, source, target, target_state = minima[0]
+assert len(closed) == 37
+assert len(one_hole) == 21
+assert len(candidates) == 53
+assert minimum == 12
+assert size(source) == size(target) == 12
+assert holes(source) == holes(target) == 1
+assert evaluate(source) == (3, 3)
+assert target_state[1] == 1
+assert (G_ACCEPT_MASK >> target_state[1]) & 1
+
+print(f"reachable_closed_joint_states={len(closed)}")
+print(f"reachable_exact_one_hole_joint_states={len(one_hole)}")
+print(f"state3_to_G_accepting_boundary_state_pairs={len(candidates)}")
+print(f"shortest_source_leaves={minimum}")
+print(f"a={format_term(a)}")
+print(f"b={format_term(b)}")
+print(f"source={format_term(source)}")
+print(f"source_joint_state={evaluate(source)}")
+print(f"target={format_term(target)}")
+print(f"target_joint_state={target_state}")
+print(f"minimum_witnesses={len(minima)}")

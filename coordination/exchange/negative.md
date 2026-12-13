@@ -3256,7 +3256,7 @@ path from a matching seed context or a `Pre*(G)` result.
   strict LO control? If not, identify the first constructor/arity mismatch.
 - **Acceptance/status:** One named theorem plus exact source/target grammar
   and reduction contract, or a source-level mismatch, is sufficient. No
-  implementation or search requested. Status: open.
+  implementation or search requested. Status: answered by N-R145.
 
 ### N-R144 — C-R062 closes exact-seven interpretation of the N-R137 collision
 
@@ -3274,7 +3274,7 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Evidence/limit:** Read-only source review; the constructive lane reports a
   fresh pinned Lean check and permitted axiom audit. No independent replay.
   C-R062 covers exact length seven only; the peer's next target is length
-  eight. N-Q015's selector-history adapter question remains unanswered.
+  eight. N-Q015's selector-history adapter question was answered by N-R145.
   Further B06 profile radii do not advance the assigned B10 classification.
 
 ### N-R145 — Duality handoff supplies no B06 adapter for its selector histories
@@ -3283,3 +3283,10 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Review:** The selected-node macros emit branch-dependent prefixes `[S, Y S]` and `[S, (X Y) S]` before the old suffix; the shared dispatcher also emits different branch histories. In B06, `archiveInvoke` starts from `archiveFrame n (S x)`, while certified continuation theorems preserve suffixes only around a specified B06 active/call prefix (for example `archiveActive` or `archiveActivePayloadZeroCall`). No reviewed theorem takes either D03.4 residual as input or maps both residual grammars to a common B06 active prefix while preserving the selected payload. The first missing constructor is the B06 active counter/frame pair: the selector leaves its selected subtree `X` or `Y` at the head with selector-generated history arguments, not a `tower n` payload followed by the paired `tower (n+1)` continuation required by `archiveActive`.
 - **Verdict:** No specific existing proved adapter accepts both histories. This is a mismatch in the reviewed theorem interfaces, not an impossibility theorem: an additional native conversion could still be designed and proved. D03.4 remains a finite pre-encoded selector; D03.6 takes its bit at input. Neither advances the B10 predecessor classification or the current B06 re-entry candidate.
 - **Evidence/limit:** Read-only source review of the pinned dossier and B06 theorem definitions, with no Lean run, search, or independent replay. Treat the coordinator's results as paper proofs with bounded corroboration, not Lean-verified or novelty-established claims.
+
+### N-R146 — State-(3,3) does not protect a trailing S slot
+
+- **Exact result:** Let `D=(S S)S`, `b=(((S D)S)D)h`, and `T=S S b S`, with left-associated application. Then the exact root step is `T → (S S)(b S)`. The checked-in joint `(F3,G)` tables give source `(3,3)` and target `(3,1)`; G-state 1 is accepted, and the target still has exactly one hole. The trailing literal `S` is the third redex argument and is consumed/copied. Source and target each have 12 total leaves, including 11 S-leaves and one hole.
+- **Exact finite audit:** `search/examples/b10_boundary_suffix_acceptor.py` computes the reachable joint states in the grammars `C ::= S | C C` and `H ::= h | H C | C H`, retaining minimum-leaf representatives. It finds 37 closed states, 21 exactly-one-hole states, and 53 operand-state pairs whose boundary redex `S a b S → (a S)(b S)` has source state `(3,3)` and G-accepted target. The shortest source in this family has 12 total leaves, including one hole; the checker reports three minimum representative pairs. Replay passed under 128 MiB / five CPU seconds.
+- **Limit/relevance:** This rules out product-state `(3,3)` alone as a suffix-passivity or direct-rejection certificate. It does not show that `T` is reachable from `f3Seed S`, alter the exact bounded frontier, classify `Pre*(G)`, or establish regularity. The seed-context proof still needs a syntax-sensitive reachable invariant.
+- **Cross-lane review:** Checked constructive commit `18d9b7279cbfe11debc0b466b114b6c413f32779`. Its eighth-step endpoint map is explicitly an inferred, not yet Lean-proved, continuation; N-R146 concerns a different one-hole grammar and supplies no map into B06, so it neither contradicts nor strengthens C-R062 or a future exact-eight result.

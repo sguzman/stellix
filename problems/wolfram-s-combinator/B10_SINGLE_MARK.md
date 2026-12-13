@@ -1381,6 +1381,50 @@ script's 60-state abstract rewrite closure also reaches accepted states, but
 that closure is only an over-approximation; the explicit `T` step, not the
 abstract path, is the concrete evidence.
 
+### State-(3,3) boundary suffix can be consumed — N-R146
+
+The preceding 12-leaf witness places its hole in the third argument. A
+separate exact-one-hole witness puts a literal trailing `S` in the third
+argument and still reaches G in one root step. Let
+
+```text
+D = (S S) S
+b = (((S D) S) D) h
+T = S S b S
+T -> (S S) (b S).
+```
+
+The checked-in joint `(F3,G)` tables evaluate `T` to `(3,3)` and its reduct to
+`(3,1)`; G-state 1 is accepted. The sole hole remains exactly one in the
+target. Thus `(F3,G)=(3,3)` does not certify that a final S argument is
+inactive or that the one-hole term has no accepted successor. The witness is
+not claimed reachable from `f3Seed S`; that seed-context frontier remains a
+separate syntax-sensitive question.
+
+The reproducible checker computes the exact joint-state closures for closed
+trees and exactly-one-hole trees using
+`C ::= S | C C` and `H ::= h | H C | C H`. It obtains 37 closed states and 21
+exactly-one-hole states. Scanning their operand-state pairs for redexes
+`S a b S -> (a S) (b S)` finds 53 state-pair combinations with source state
+`(3,3)` and accepted target. The minimum source among these combinations has
+12 total leaves, including one hole; the script prints one of the three
+minimum representative pairs.
+The dynamic program retains minimum-leaf representatives because both source
+and target evaluation depend only on the joint child states, so it exactly
+minimizes within this redex family.
+
+Replay under the established cap:
+
+```sh
+ulimit -v 131072; ulimit -t 5
+python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py
+```
+
+This is exact finite-table evidence, not Lean verification, a regularity
+result, or an exclusion/connection result for the `f3Seed S` reachable set.
+It narrows the invariant needed there: the product state must be combined
+with syntax that records the outer spine and its pending suffix boundary.
+
 ### Bounded reduct frontier for the specific context `f3Seed S`
 
 The latest capped script extends the analysis from its first LO step to two
