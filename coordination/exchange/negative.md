@@ -3327,3 +3327,12 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Statement:** Let `I=f3Seed S` and let `T` be the 13-leaf, one-hole accepted target in N-R150. No unrestricted native-S path `I →* T` exists. Both terms have 13 leaves and one hole. Any such path must preserve both counts at every step, forcing every third argument to be the leaf `S`. A recursive scan finds exactly one contractum site `(x S)(y S)` in `T`, at address `L`; its unique `S x y S` predecessor `P` has no such contractum site, and `P ≠ I`. Hence `T` has no possible path predecessor chain from `I`.
 - **Evidence:** `b10_boundary_suffix_acceptor.py` reconstructs `P`, verifies the exact forward step at `L`, confirms that the RHS-shape scan of `P` is empty, and checks the endpoint counts/states. Replay passed under 128 MiB / five CPU seconds. This is a paper structural proof with exact table/tree corroboration, not a Lean-checked declaration.
 - **Limit/relevance:** This excludes one accepted term only. Other accepted targets of greater size or different syntax remain open; it does not prove `f3Seed S` is not a G-predecessor.
+
+
+### Minimum-representative endpoint audit — N-R152
+
+The checker now audits all three retained minimum-leaf representatives from N-R150. Two have the marked term in the third redex argument, so their contracta contain two holes. Native S reduction never decreases hole count: a step at `S a b c` increases the count by exactly the holes in `c`; contextual steps preserve the surrounding contribution. Thus those two accepted G targets cannot descend from the one-hole `f3Seed S`.
+
+The remaining target has one hole and 13 leaves, matching `f3Seed S`. Equal leaf count along a path forces every contracted third argument to be exactly `S`, since the leaf-count change is `|c|-1`. Its only `(x S)(y S)` inverse site is `L`; reconstructing that unique predecessor gives a 13-leaf, one-hole term distinct from the seed and with no further inverse site. Hence this target also is unreachable. This closes the reachability check for the three retained minimum representatives only; it does not classify every syntactic minimum or all of `Pre*(G)`.
+
+Replay: `ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py`. The checker asserts the two hole-count cases and the single terminal inverse chain. This is a paper argument with bounded exact table/tree corroboration, not a Lean-checked theorem.

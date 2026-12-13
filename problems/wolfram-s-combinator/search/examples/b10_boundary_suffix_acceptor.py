@@ -418,6 +418,30 @@ assert size(one_hole_root_source) == one_hole_root_minimum
 assert one_hole_root_minimum == 11
 assert len(one_hole_root_minima) == 3
 assert len(one_hole_root_candidates) == 3432
+# Audit all three retained minimum representatives against the one-hole seed.
+minimum_target_exclusion_audits = []
+for candidate in one_hole_root_minima:
+    candidate_target = candidate[4]
+    candidate_holes = holes(candidate_target)
+    candidate_sites = leaf_copy_preimage_sites(candidate_target)
+    candidate_predecessors = [
+        leaf_copy_preimage_at(candidate_target, path) for path in candidate_sites
+    ]
+    if candidate_holes > holes(f3_seed_right_s):
+        assert candidate_holes == 2
+        minimum_target_exclusion_audits.append(("hole-count", candidate_target))
+    else:
+        assert candidate_holes == holes(f3_seed_right_s) == 1
+        assert size(candidate_target) == size(f3_seed_right_s) == 13
+        assert len(candidate_sites) == 1
+        predecessor = candidate_predecessors[0]
+        assert predecessor != f3_seed_right_s
+        assert leaf_copy_preimage_sites(predecessor) == []
+        assert leaf_copy_step_at(predecessor, candidate_sites[0]) == candidate_target
+        minimum_target_exclusion_audits.append(("inverse-terminal", candidate_target))
+assert len(minimum_target_exclusion_audits) == 3
+assert [kind for kind, _ in minimum_target_exclusion_audits].count("hole-count") == 2
+assert [kind for kind, _ in minimum_target_exclusion_audits].count("inverse-terminal") == 1
 assert size(one_hole_root_target) == 13
 assert f3_seed_right_s_leaves == 13
 assert size(target_leaf_preserving_predecessor) == 13
@@ -446,6 +470,7 @@ print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_pro
 print(f"one_hole_root_candidate_combinations={len(one_hole_root_candidates)}")
 print(f"one_hole_root_minimum_leaves={one_hole_root_minimum}")
 print(f"one_hole_root_minimizers={len(one_hole_root_minima)}")
+print(f"minimum_target_exclusion_kinds={[kind for kind, _ in minimum_target_exclusion_audits]}")
 print(f"one_hole_root_profile={one_hole_root_profile}")
 print(f"one_hole_root_source={format_term(one_hole_root_source)}")
 print(f"one_hole_root_source_joint_state={one_hole_root_source_state}")

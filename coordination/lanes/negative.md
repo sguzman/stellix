@@ -1640,3 +1640,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   order. Recorded N-R151. The structural claim has exact tree/table replay
   under 128 MiB / five CPU seconds, but no Lean proof; it does not exclude
   other accepted targets.
+
+- 2026-12-13 UTC — Extended N-R151 to all three retained minimum-leaf
+  representatives in N-R150. Two targets have two holes and are excluded by
+  the exact monotonicity law `holes((a c)(b c)) = holes(a)+holes(b)+2 holes(c)`
+  versus `holes(S a b c) = holes(a)+holes(b)+holes(c)`. The remaining one-hole,
+  13-leaf target has exactly one leaf-copy inverse site; its unique predecessor
+  is not the seed and has no such inverse site. The bounded checker now asserts
+  all three cases under the existing 128 MiB / five-second cap. Recorded
+  N-R152; this covers only three retained representatives, not every syntactic
+  minimum or the full predecessor language. Continue toward a transition-
+  closed invariant for the full B10 question.

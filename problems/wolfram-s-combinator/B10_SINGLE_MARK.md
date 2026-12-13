@@ -4173,3 +4173,12 @@ printing any Q4 result. The output does not isolate which cap caused the
 termination. No Q4 collision or separation is established, and no retry with
 higher limits is authorized. Further profile-radius work on this pair is
 parked; it does not address membership in the one-hole predecessor language.
+
+
+### Minimum-representative endpoint audit — N-R152
+
+The checker now audits all three retained minimum-leaf representatives from N-R150. Two have the marked term in the third redex argument, so their contracta contain two holes. Native S reduction never decreases hole count: a step at `S a b c` increases the count by exactly the holes in `c`; contextual steps preserve the surrounding contribution. Thus those two accepted G targets cannot descend from the one-hole `f3Seed S`.
+
+The remaining target has one hole and 13 leaves, matching `f3Seed S`. Equal leaf count along a path forces every contracted third argument to be exactly `S`, since the leaf-count change is `|c|-1`. Its only `(x S)(y S)` inverse site is `L`; reconstructing that unique predecessor gives a 13-leaf, one-hole term distinct from the seed and with no further inverse site. Hence this target also is unreachable. This closes the reachability check for the three retained minimum representatives only; it does not classify every syntactic minimum or all of `Pre*(G)`.
+
+Replay: `ulimit -v 131072; ulimit -t 5; python3 problems/wolfram-s-combinator/search/examples/b10_boundary_suffix_acceptor.py`. The checker asserts the two hole-count cases and the single terminal inverse chain. This is a paper argument with bounded exact table/tree corroboration, not a Lean-checked theorem.
