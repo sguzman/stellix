@@ -2983,3 +2983,27 @@ path from a matching seed context or a `Pre*(G)` result.
   fixed-radius B10 abstraction collisions, but it proves no collisions at
   new radii, no nonregularity, and no B06 transfer. Keep the declarations
   provisional until the pinned checker can run within the authorized cap.
+
+### N-R131 — N-R025 membership/signature split pumps to every wrapper depth
+
+- **Date/source:** 2026-12-12 UTC; `B10_SINGLE_MARK.md`, “Infinite wrapper
+  family preserves the membership/signature split”; base pair N-R025 and
+  literal G table/acceptance mask in `Foundation.lean`.
+- **Statement:** Let `W₀(t)=t`, `Wₖ₊₁(t)=S Wₖ(t)`, with N-R025's
+  `A=h Q`, `B=(Q S)h`. For every `k≥0`, the exact tuple `(G-state, head
+  descriptor, one-step event set R)` agrees on `Wₖ(A)` and `Wₖ(B)`, but
+  `Wₖ(A) ∉ Pre*(G)` and `Wₖ(B) ∈ Pre*(G)`.
+- **Argument:** Each wrapper is under-applied, so it adds no redex; it lifts
+  the inner redexes and maps event target `q` to `f(q)=gOp(0,q)`, preserving
+  the local profile. The base event set is the common singleton
+  `{((0,0,7),3)}` and `f(3)=3`; the G-state remains 3 and both head
+  descriptors are `(3,)` at depth 0 and `(1,3)` thereafter. A has only its
+  rejected state-3 normal form, still rejected under every wrapper. B's
+  two-step path reaches accepted state 25; `f(25)=4`, `f(4)=4`, and both 25
+  and 4 pass `gAccept`.
+- **Evidence/status:** Structural paper proof using N-R025's bounded exact
+  base witness and literal checked-in table entries. No new search, Lean
+  replay, or independent recomputation. This is an infinite family for one
+  exact signature, not a proof that `Pre*(G)` is nonregular; other signatures
+  may distinguish the terms. Relevant as a concrete persistent failure for
+  the current B10 event-summary classifier.

@@ -1623,6 +1623,39 @@ endpoint evaluates to 25. The run stayed within 128 MiB and five CPU seconds.
 See N-R025. This is exact bounded table evidence plus a direct finite argument,
 not a Lean proof or a global statement about all possible refined signatures.
 
+### Infinite wrapper family preserves the membership/signature split
+
+The N-R025 counterexample pumps to every depth of right-nested left-S
+wrapping. Let `W₀(t)=t`, `Wₖ₊₁(t)=S Wₖ(t)`, and keep its terms
+`A=h Q`, `B=(Q S)h`. For every `k≥0`,
+
+```text
+(G-state, head descriptor, R)(Wₖ(A))
+  = (G-state, head descriptor, R)(Wₖ(B)),
+Wₖ(A) ∉ Pre*(G),   Wₖ(B) ∈ Pre*(G).
+```
+
+For the signature equality, wrapping has no new root redex and lifts every
+inner redex. It keeps the local redex profile and maps its whole-term target
+state `q` to `f(q)=gOp(0,q)`. The base pair has the same singleton event
+`{((0,0,7),3)}`, and `f(3)=3`; both wrapped terms also have G-state 3. Their
+head descriptors are equal: `(3,)` at depth zero, then `(1,3)` at every
+positive depth because the wrapper's left child is the leaf S. Thus the exact
+event signature remains equal at all depths.
+
+For membership, every reduction from A is forced to its G-rejected normal
+form of state 3; left-S wrappers are under-applied and cannot add redexes, and
+`f(3)=3`, so every wrapped normal form remains rejected. B's known two-step
+path reaches a G-accepted state 25. Its lifted path reaches the corresponding
+wrapped endpoint, whose state is `f(25)=4` at depth one and remains 4 because
+`f(4)=4`; both states 25 and 4 satisfy the checked-in `gAccept` bit mask.
+
+This is a paper proof from N-R025's exact base paths and the literal `gTable`
+row / `gAccept` mask in `Foundation.lean`; no new search or proof replay was
+run. It strengthens the finite N-R025 counterexample to an infinite family
+for this exact signature. It does not show that `Pre*(G)` is nonregular, and
+other finite or syntax-sensitive signatures may separate the family.
+
 ### Product-state collision and full-context-map refinement
 
 The two templates above also both evaluate to F3 state 3, G state 3, and

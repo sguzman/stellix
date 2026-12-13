@@ -1454,3 +1454,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   Lean or produced axiom output. Limits were not raised. The source and full
   blocker are recorded under “Finite-radius wrapper covariance” in
   `B10_SINGLE_MARK.md`; do not treat the candidate declarations as checked.
+- 2026-12-12 UTC — Lifted the exact N-R025 same-signature/opposite-membership
+  pair through every right-nested left-S wrapper `Wₖ₊₁(t)=S Wₖ(t)`. At every
+  k, the `(G-state, head descriptor, exact one-step event set)` signatures
+  agree, while `Wₖ(A)` reduces only to a rejected normal form and `Wₖ(B)` has
+  an accepted descendant. The wrapper map is `f(q)=gOp(0,q)`: it fixes state
+  3 and maps accepted state 25 to accepted fixed state 4. This is an infinite
+  counterexample family for that exact signature, not a B nonregularity
+  proof. Paper proof from N-R025 and `Foundation.lean`; no new search or
+  checker run. Recorded N-R131 in the exchange mailbox.
