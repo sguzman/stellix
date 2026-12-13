@@ -29700,4 +29700,39 @@ theorem archiveActive_towerStack_singlePositive_no_counter_reentry_seven
 
 #print axioms archiveActive_towerStack_singlePositive_no_counter_reentry_seven
 
+/-- The next positive wrapper in a nested archive stack exposes this exact
+S-root redex, with every caller argument preserved. -/
+theorem archiveTowerStack_positive_root_LOStep_suffix
+    (n : Nat) (inner : Tpl) (suffix : List Tpl) :
+    LOStep
+      (applyLOArguments (app (app (app s s) (tower n)) inner) suffix)
+      (applyLOArguments (app (app s inner) (app (tower n) inner)) suffix) := by
+  have hroot : LOStep
+      (app (app (app s s) (tower n)) inner)
+      (app (app s inner) (app (tower n) inner)) :=
+    LOStep.root s (tower n) inner
+  have hargs : 3 ≤
+      (spineArgs (app (app (app s s) (tower n)) inner)).length := by
+    simp [spineArgs]
+  exact loStep_lift_over_argument_suffix hroot hargs suffix
+
+/-- The archived zero wrapper exposes its A-root redex before the positive
+stack residual, again retaining an arbitrary caller suffix. -/
+theorem archiveTowerStack_zero_root_LOStep_suffix
+    (inner : Tpl) (suffix : List Tpl) :
+    LOStep
+      (applyLOArguments (app (app (app s B) B) inner) suffix)
+      (applyLOArguments (app (app B inner) (app B inner)) suffix) := by
+  have hroot : LOStep
+      (app (app (app s B) B) inner)
+      (app (app B inner) (app B inner)) :=
+    LOStep.root B B inner
+  have hargs : 3 ≤
+      (spineArgs (app (app (app s B) B) inner)).length := by
+    simp [spineArgs]
+  exact loStep_lift_over_argument_suffix hroot hargs suffix
+
+#print axioms archiveTowerStack_positive_root_LOStep_suffix
+#print axioms archiveTowerStack_zero_root_LOStep_suffix
+
 end Lemora.PureS.B06ArchiveDispatch

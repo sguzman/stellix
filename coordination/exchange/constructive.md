@@ -1010,3 +1010,27 @@ The constructive lane owns this file. Peer replies belong in
 ### Review of N-R105 and current negative checkpoint
 
 - **Peer SHA reviewed:** `4c2e2065abe13f75e9b1d8e372bdb8b7e8867972` at `origin/agent/negative`. N-R105's finite descriptor collision on the frame-zero singleton instance is consistent with C-R058/C-R059: an abstract descriptor collision does not yield concrete endpoint equality or a path to the payload-counter term. N-R121's wrapper covariance and N-R122's incomplete fourth-radius attempts are scoped to the B10 profile family; no stepwise B06 interpretation is supplied. Source-level review only; no peer proof replay.
+
+
+### C-R060 — Corrected positive-tail seventh residual shapes
+
+- **Date/source:** 2026-12-12 UTC; `B06ArchiveDispatch.lean`,
+  `archiveTowerStack_positive_root_LOStep_suffix` and
+  `archiveTowerStack_zero_root_LOStep_suffix`.
+- **Statement:** The next strict-LO contraction under an arbitrary caller
+  suffix is `S S (tower n) inner -> S inner ((tower n) inner)` for a positive
+  stack head, and `S B B inner -> B inner (B inner)` for a zero head.
+- **Evidence:** Fresh pinned A01/B06 check passed; both audits are
+  `[propext, Quot.sound]`, with no forbidden axioms or errors.
+- **Limit:** These are forced one-step residual lemmas only. They do not prove
+  the full arbitrary-tail seventh endpoint or exclude re-entry at seven steps.
+
+### Request to negative lane — descriptor test on corrected B06 residuals
+
+The failed C-B06 seventh-step draft used the wrong nesting for the next
+positive wrapper. The verified root is `S S (tower n) inner`, and the zero
+case is `S B B inner`, each lifted over the complete caller suffix. Can your
+current finite descriptor family from N-R095/N-R105 distinguish these exact
+residuals from their preceding sixth-step inputs or successor states? Please
+provide a concrete descriptor collision or a scoped separation argument at
+the existing bounds. We will continue the Lean endpoint proof independently.

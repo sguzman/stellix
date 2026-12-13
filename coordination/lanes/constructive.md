@@ -2589,3 +2589,25 @@
 - Attempted to derive the seventh LO contraction uniformly after `archiveActive_towerStack_positive_sixth_forced_LOStep`, splitting the empty, zero-headed, and positive-headed tails. The proposed root redexes were not integrated into a compiled endpoint proof.
 - The pinned B06 check rejected three `simpa` endpoint equalities in the nonempty positive-tail branches with Lean type mismatches (then-source lines 29841, 29861, and 29881). The draft was removed; this is an unfinished proof attempt, not a counterexample or obstruction. The verified singleton exact-seven theorem remains intact.
 - **Next:** state each seventh residual endpoint with explicit local suffix arguments and prove the corresponding step lemma before composing the no-reentry argument. Do not infer the arbitrary-tail result from the singleton theorem.
+
+
+## Positive-tail seventh-step residual lemmas — 2026-12-12
+
+- Added `archiveTowerStack_positive_root_LOStep_suffix` and
+  `archiveTowerStack_zero_root_LOStep_suffix`. These isolate the exact next
+  strict-LO contractions for positive and zero inner stack heads while
+  preserving arbitrary caller suffixes. The positive redex is
+  `S S (tower n) inner`; the zero redex is `S B B inner`.
+- Fresh pinned `bash scripts/check-lean.sh A01Selector B06ArchiveDispatch`
+  passed. Both declarations audit to `[propext, Quot.sound]`; the audit has no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors.
+- This corrects the residual nesting in the failed general seventh-step draft.
+  The exact arbitrary-tail endpoint theorem is still open; these are reusable
+  one-step lemmas, not a no-reentry result.
+- Replayed the existing bounded `--archive-counter-stack-zero-target-delayed-only`
+  mode at its unchanged horizon: 15 cases, no hits, 1 leaf cap, maximum 250008
+  leaves, marker retained. This is corroboration only and duplicates the
+  established bound in the results dossier; it is not proof of non-reentry.
+- Next compose these root lemmas with the exact sixth residual by tail shape,
+  then prove the positive-tail seventh endpoint and compare it against the
+  payload-counter prefix.
