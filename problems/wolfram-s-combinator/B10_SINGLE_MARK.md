@@ -3466,7 +3466,9 @@ its induced map `b10NeighborhoodLift`, and candidate lemmas
 the same wrapper covariance above, generalized to any base observation `P`
 with map `φ` satisfying `P (S t) = φ (P t)`. Its induction step uses the
 exact identity that direct reducts of `S t` are precisely `S u` for direct
-reducts `u` of `t`.
+reducts `u` of `t`. Static review caught and corrected an equality-direction
+mistake in the first draft of the forward image inclusion; the corrected
+source is still awaiting the kernel check.
 
 The source change is **not Lean-verified**. The pinned project checker
 `ulimit -v 131072; ulimit -t 5; bash scripts/check-lean.sh B10SingleMark`

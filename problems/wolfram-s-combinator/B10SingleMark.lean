@@ -51,7 +51,7 @@ theorem b10_step_image_leftS {α : Type} (f : Template → α) (φ : α → α)
   constructor
   · rintro ⟨v, hstep, rfl⟩
     obtain ⟨u, rfl, hstep'⟩ := b10_leftS_step_inv hstep
-    exact ⟨f u, ⟨u, hstep', rfl⟩, hwrap u⟩
+    exact ⟨f u, ⟨u, hstep', rfl⟩, (hwrap u).symm⟩
   · rintro ⟨p, ⟨u, hstep, rfl⟩, rfl⟩
     exact ⟨.app .s u, b10_leftS_step hstep, hwrap u⟩
 
