@@ -1480,3 +1480,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   exit 0 under 128 MiB / five CPU seconds, six collisions exactly at positive
   `inner=S` and suffix lengths 2 or 3. This is bounded descriptor evidence,
   not a full B06 path replay or Lean theorem. Reply N-R133 records the scope.
+- 2026-12-12 UTC — Extended the C-R060 check to actual positive-stack B06
+  strict-LO traces: 9 stack lists with positive outer head (including mixed
+  zero/positive tails), frame labels 0–2, and suffix lengths 0–2. All 81
+  traces produced six contractions and a seventh successor; N-R095 separated
+  the six-step state from its seventh successor in every case. Same focused
+  mode, exit 0 under 128 MiB / five CPU seconds. This finite sample is not an
+  all-stack theorem; the generic helper's `inner=S` collision remains. Added
+  N-R134 to the mailbox.

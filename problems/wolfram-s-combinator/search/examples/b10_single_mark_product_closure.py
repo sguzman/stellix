@@ -4384,9 +4384,9 @@ if "--root-accepted-escape" in sys.argv:
         )
 
 if "--audit-b06-corrected-seventh-residuals" in sys.argv:
-    # Focused instantiations of C-R060's corrected residual contractions.
-    # This is descriptor evaluation of the exact redex shapes, not a search
-    # for B06 paths or an assertion that each chosen parameter is reachable.
+    # The first pass instantiates C-R060's generic redex shapes and checks
+    # their exact root contracta. The second pass separately samples actual
+    # strict-LO prefixes from the B06 active-stack grammar.
     B_term = ("S", "S")
 
     def residual_tower(n):
@@ -4497,3 +4497,77 @@ if "--audit-b06-corrected-seventh-residuals" in sys.argv:
             f"inner={separated[2]} suffix={separated[3]} "
             f"source_desc={separated[4]} target_desc={separated[5]}"
         )
+
+    def exact_lo_step(term):
+        if isinstance(term, str):
+            return None, None
+        head, args = spine(term)
+        if head == "S" and len(args) >= 3:
+            result = ((args[0], args[2]), (args[1], args[2]))
+            for argument in args[3:]:
+                result = (result, argument)
+            return result, "L" * (len(args) - 3)
+        next_left, address = exact_lo_step(term[0])
+        if address is not None:
+            return (next_left, term[1]), "L" + address
+        next_right, address = exact_lo_step(term[1])
+        if address is not None:
+            return (term[0], next_right), "R" + address
+        return None, None
+
+    def actual_frame(label):
+        return (("S", residual_tower(label)), residual_tower(label + 1))
+
+    def actual_active(payload):
+        return ((residual_tower(2), payload),
+                (residual_tower(3), payload))
+
+    actual_stacks = (
+        [1], [2], [1, 0], [1, 1], [2, 0], [2, 1],
+        [1, 0, 1], [1, 1, 0], [2, 2],
+    )
+    actual_results = []
+    for levels in actual_stacks:
+        for frame_label in range(3):
+            payload = residual_stack(levels, actual_frame(frame_label))
+            for suffix_count in range(3):
+                state = apply_suffix(
+                    actual_active(payload), ["h"] * suffix_count
+                )
+                addresses = []
+                for _ in range(6):
+                    state, address = exact_lo_step(state)
+                    if address is None:
+                        raise SystemExit(
+                            "sampled positive B06 trace stopped before step 6"
+                        )
+                    addresses.append(address)
+                before_seventh = state
+                successor, seventh_address = exact_lo_step(before_seventh)
+                if seventh_address is None:
+                    raise SystemExit(
+                        "sampled positive B06 trace has no seventh step"
+                    )
+                actual_results.append((
+                    levels, frame_label, suffix_count, addresses,
+                    n095_descriptor(before_seventh),
+                    n095_descriptor(successor),
+                ))
+    actual_collisions = [row for row in actual_results if row[4] == row[5]]
+    print(f"actual_positive_b06_traces={len(actual_results)}")
+    print(f"actual_positive_b06_sixth_to_seventh_collisions="
+          f"{len(actual_collisions)}")
+    for row in actual_collisions:
+        print(
+            f"actual_collision levels={row[0]} frame={row[1]} "
+            f"suffix={row[2]} addresses={row[3]} descriptor={row[4]}"
+        )
+    separated_actual = next(
+        row for row in actual_results if row[4] != row[5]
+    )
+    print(
+        f"actual_separated_example levels={separated_actual[0]} "
+        f"frame={separated_actual[1]} suffix={separated_actual[2]} "
+        f"addresses={separated_actual[3]} "
+        f"sixth={separated_actual[4]} seventh={separated_actual[5]}"
+    )

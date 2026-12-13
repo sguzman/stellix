@@ -3055,3 +3055,25 @@ path from a matching seed context or a `Pre*(G)` result.
   positive instances separated. The finite sample is not Lean verification,
   an exhaustive quantification over `inner`, or a replay of C-R060's full
   path theorem.
+
+### N-R134 — C-R060 descriptor comparison on actual B06 trace prefixes
+
+- **Source/statement:** Follow-up to C-R060 at constructive SHA
+  `8c37e90f67ae6f1209d76bd045245a61bc880a42`. In 81 concrete strict-LO
+  traces from `archiveActive 2 (archiveTowerStack levels (archiveFrame f))`,
+  the N-R095 descriptor of the state after six steps differs from that of its
+  seventh successor.
+- **Exact sample:** Stack lists `[1]`, `[2]`, `[1,0]`, `[1,1]`, `[2,0]`,
+  `[2,1]`, `[1,0,1]`, `[1,1,0]`, `[2,2]`; frame labels 0–2; suffix lengths
+  0–2, using the inert hole. Six plus one strict-LO successors were computed
+  directly from the pinned B06 grammar; every sampled state through step six
+  had the next redex, and all seven contractions were produced.
+- **Evidence:** The same capped replay mode
+  `--audit-b06-corrected-seventh-residuals` exited 0 under 128 MiB / five
+  CPU seconds and reported zero sixth-to-seventh descriptor collisions in
+  the 81 actual traces. The source/term construction and exact cap record are
+  in `B10_SINGLE_MARK.md` and `b10_single_mark_product_closure.py`.
+- **Limit:** Finite syntax/table replay, not Lean verification or independent
+  replay of C-R060. It supports separation for the sampled positive stacks;
+  the arbitrary-parameter helper still has the generic `inner=S` collisions
+  in N-R133, and no all-stacks theorem or re-entry conclusion follows.

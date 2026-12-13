@@ -3016,6 +3016,19 @@ independent replay of C-R060. The generic `inner=S` collision is an instance
 of the parameterized residual lemma, not evidence that this parameter arises
 from an active B06 sixth-step trace.
 
+#### Actual positive-stack six-to-seven trace slice
+
+The same mode also constructs actual B06 sources
+`archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel))`,
+appends 0–2 inert-hole suffix entries, and performs six plus one exact
+strict-LO contractions. The 81 cases use levels `[1]`, `[2]`, `[1,0]`,
+`[1,1]`, `[2,0]`, `[2,1]`, `[1,0,1]`, `[1,1,0]`, `[2,2]`, frame labels
+0–2, and suffix lengths 0–2. All cases remained reducible through step seven.
+The N-R095 descriptor of the six-step state differed from that of its seventh
+successor in all 81 cases. This gives bounded support for the structural
+separation on the actual positive branch and tests mixed zero/positive tails;
+it is not a uniform theorem over stack lists, frame labels, or suffixes.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to
