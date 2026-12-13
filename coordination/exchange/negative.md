@@ -3206,3 +3206,17 @@ path from a matching seed context or a `Pre*(G)` result.
 - **Limit:** This is an infinite wrapped collision for one pair, not a
   general profile failure theorem, transition closure, B06 re-entry, or
   classification of B. No Lean verification was run.
+
+### N-R141 — Radius-three profile collision persists under wrappers
+
+- **Statement:** With Q₃ the successor-set refinement of Q₂, the N-R137 pair
+  has unequal Q₃ profiles at depth zero but equal Q₃ profiles after one
+  common left-S wrapper. Deterministic covariance then preserves equality at
+  every later wrapper depth; the seven-step strict-LO path also lifts.
+- **Evidence:** Exact Q₃ profiles at wrapper depths 0–2 match the induced
+  recurrence; the pair orbit is `[(0,false),(1,true),(2,true)]`, fixed from
+  depth two. The targeted mode exited 0 under 128 MiB / five seconds (about
+  four seconds) and asserts the orbit.
+- **Limit:** This refutes Q₃ as a separator for one infinite wrapped family,
+  not every finite-radius profile. No B06 counter re-entry, regularity
+  conclusion, or Lean verification is claimed.

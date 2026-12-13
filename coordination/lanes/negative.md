@@ -1545,3 +1545,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   audit checks depths 0–2, asserts pair orbit `[(0,false),(1,true),(2,true)]`,
   and exits 0 under 128 MiB / five seconds. The lifted path is still not a
   payload-counter re-entry. Recorded N-R140.
+- 2026-12-13 UTC — Tested the radius-three profile
+  `Q₃(t)=(Q₂(t),{Q₂(u):t→u})` on the same endpoint/target pair. It too
+  separates at depth zero but collides after one left-S wrapper; the
+  deterministic wrapper recurrence preserves the collision for every later
+  depth. The exact profile computation at depths 0–2 exited 0 under 128 MiB /
+  five seconds (about four seconds). The lifted path remains outside any
+  claimed payload-counter re-entry. Recorded N-R141.

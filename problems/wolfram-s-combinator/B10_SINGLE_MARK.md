@@ -3194,6 +3194,22 @@ this infinite wrapped pair family; it is not a transition-closure theorem,
 re-entry result, or classification of B. Replay exited 0 under the same
 128 MiB / five-second limits; no Lean verification was run.
 
+### N-R141 — Radius-three profiles also collide on the wrapped pair
+
+Define `Q₃(t)=(Q₂(t),{Q₂(u) | t→u})`, with Q₂ from N-R140. For the N-R137
+endpoint and target, Q₃ differs at depth zero but the exact profiles of their
+left-S wrappers agree. The recursively induced wrapper update on Q₃ is
+deterministic, so equality persists for every further common wrapper.
+
+The targeted audit computes Q₃ directly at wrapper depths 0, 1, and 2 and
+checks the update recurrence. The profile-pair orbit is
+`[(0,false),(1,true),(2,true)]`, with a fixed pair state at depth two. Thus
+the seven-step path and endpoint/target profile collision lift to every
+wrapper depth `k≥1`. Replay exited 0 under the existing 128 MiB / five-second
+caps (about four seconds); no Lean check was run. This is a finite-radius
+counterexample family, not a result for arbitrary radii, B06 re-entry, or
+regularity of B.
+
 ### N-R124 — The known radius-three collision separates at radius four
 
 Added the targeted mode `--g-only-context-fourth-profile-targeted-r120` to
