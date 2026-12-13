@@ -2839,3 +2839,16 @@ path from a matching seed context or a `Pre*(G)` result.
   context redex identity from N-R121. Replay reported 29,192 KiB max RSS /
   0.73 CPU seconds under the unchanged caps. This is pair-specific and not
   Lean-verified; other radius-four pairs remain outside the statement.
+
+### N-R127 — Cross-radius synthesis for the N-R120 wrapper family
+
+- **Sources:** N-R120 and N-R126 on this branch.
+- **Statement:** For the concrete 21-/28-leaf pair, radius-three profiles
+  agree with unequal successor sets at every left-S wrapper depth; radius-four
+  source profiles remain distinct at every such depth. The pair therefore
+  gives a persistent collision at radius three that one additional profile
+  layer resolves.
+- **Limit/evidence:** This combines the finite wrapper orbits with N-R121's
+  under-applied redex-lifting argument. It is a scoped synthesis, not a new
+  replay or Lean theorem; it proves neither radius-four transition closure on
+  an infinite domain nor regularity/nonregularity of B.

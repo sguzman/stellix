@@ -1434,3 +1434,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   Replay used 29,192 KiB max RSS / 0.73 CPU seconds under unchanged limits.
   This excludes the wrapped N-R120 pair only, not other radius-four pairs.
   Recorded N-R126; no Lean verification.
+- 2026-12-12 UTC — Combined N-R120 and N-R126: the 21-/28-leaf pair has an
+  infinite left-S-wrapped radius-three transition collision, but its radius-
+  four profiles remain distinct at every wrapper depth. This follows from
+  the two finite preperiod-1 / period-1 orbits plus the structural
+  under-applied redex-lifting identity. It resolves only that one persistent
+  profile family; N-R125 remains limited to the 910-term source domain. No
+  conclusion on radius-four closure over an infinite domain or on B regularity.
+  Recorded N-R127 as a synthesis, not a new replay or Lean theorem.

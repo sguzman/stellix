@@ -3003,6 +3003,24 @@ Reproduce with:
     ulimit -v 131072; ulimit -t 5
     /usr/bin/time -f 'maxrss_kib=%M elapsed=%e user=%U' python3 -u problems/wolfram-s-combinator/search/examples/b10_single_mark_product_closure.py --verify-root-edge --g-only-firstarg-mod3-root4-check --g-only-context-closure --g-only-context-wrapper-boundary-four-after-crossing --g-only-context-wrapper-boundary-four-after-crossing-range=0:0 --g-only-context-summary-transition-collision --g-only-context-summary-transition-wrapper-pump --g-only-context-two-step-profile-transition-collision --g-only-context-two-step-profile-wrapper-pump --g-only-context-three-step-profile-transition-collision --g-only-context-fourth-profile-targeted-r120 --g-only-context-fourth-profile-targeted-r120-wrapper-orbit
 
+### N-R127 — Radius four resolves the known persistent radius-three collision
+
+Combine N-R120 and N-R126 for the concrete 21-leaf and 28-leaf terms. At
+radius three, their profiles agree and their successor-profile sets differ;
+the preperiod-1, period-1 wrapper orbit preserves this collision for every
+left-S depth. At radius four, the source profiles are already distinct, and
+the corresponding combined wrapper orbit never has equal source profiles
+with unequal successor sets. Thus one additional neighborhood layer resolves
+this particular infinite collision family. This does not establish
+transition-closure for radius four on any infinite domain: N-R125 only checks
+its exact 910-term source slice, and N-R126 concerns one pair and its wrappers.
+
+The all-depth statements use the under-applied left-S redex-lifting identity
+in N-R121 together with the finite orbits checked in N-R120/N-R126. Those
+profile calculations are bounded table evidence, not Lean verification. The
+main B10 goal remains classifying the one-hole predecessor language; no
+regularity conclusion follows from this profile-family result.
+
 ### N-R106 — One-step frontier from the exact bounded context closure
 
 - Continued the N-R103 exact unrestricted closure of its matched `f3Seed`
