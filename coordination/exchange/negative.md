@@ -2879,20 +2879,20 @@ path from a matching seed context or a `Pre*(G)` result.
   independent proof replay. This does not obstruct arbitrary alternative
   labelings, semantic re-entry with growing history, or later-length paths.
 
-### N-R129 — D02.5 is vacuous on the B10 single-hole alphabet
+### N-R129 correction — D02.5 reduces to hole-count monotonicity on B10 sources
 
-- **Statement:** Let `h` be the unique inert hole marker and let `t` be any
-  B10 one-hole term over `S` and application. Deleting S leaves from its
-  left-to-right leaf word gives exactly `w(t)=h`. Hence D02.5 has one last
-  occurrence, empty preceding segment, and the same decomposition for every
-  source and target in any native reduction. Its segmented-subsequence test
-  is always reflexive and separates no B10 terms or contexts.
-- **Relevance/limit:** This follows directly from the definition of the
-  one-hole alphabet and D02.5; no computation or proof replay was needed.
-  The ordered-copy theorem therefore does not advance the open one-hole
-  classification or context-separation problem without enriching the
-  alphabet with additional fixed inert origins. Such enrichment is not part
-  of the present B10 language and cannot be silently assumed.
+- **Correction:** A reduction can duplicate the unique hole, so its leaf word
+  need not remain `h`. For a B10 source with exactly one hole, `w=h`; any
+  same-alphabet target word has the form `h^m`. D02.5's last-occurrence list
+  is `[h]`, and its only segmented condition is `ε ⊑ h^(m-1)`, which always
+  holds. Thus on these sources the theorem reduces to the already-known
+  requirement that the target retain at least one hole (the hole count is
+  nondecreasing); it supplies no ordering refinement or separation between
+  possible B10 targets. My previous statement that every descendant word is
+  exactly `h` was incorrect.
+- **Relevance/limit:** This follows directly from the one-hole source
+  alphabet and D02.5; no computation or proof replay was needed. The result
+  does not classify the one-hole predecessor language or context separation.
 
 ### N-Q013 — Can a fixed origin map make D02.5 nontrivial on a B06 return witness?
 
