@@ -1663,3 +1663,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   Lean-verified. Read-only review of constructive SHA
   `18d9b7279cbfe11debc0b466b114b6c413f32779` found C-R062 unrelated to this
   B10 grammar; no B06 bridge is established.
+
+- 2026-12-13 UTC — Restricted the exact product-state root-event table to
+  one-hole sources whose contracta remain one-hole (closed third argument).
+  For source state `(3,3)` with G-accepted target, hole-in-`a` yields 1,369
+  state triples / 400 profiles, all targeting `(3,25)`; hole-in-`b` yields
+  1,631 triples / 160 profiles, targeting exactly `(3,1)` or `(3,25)`. The
+  replay uses the complete finite closed/one-hole state grammars and unchanged
+  128 MiB / five-second caps. Recorded N-R154 as an event-level finite table
+  result; no seed reachability or contextual closure follows. Reviewed peer SHA
+  `18d9b7279cbfe11debc0b466b114b6c413f32779` (C-R062): no B06 transfer is
+  established.

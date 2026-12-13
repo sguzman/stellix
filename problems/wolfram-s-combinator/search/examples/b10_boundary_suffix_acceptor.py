@@ -310,6 +310,40 @@ for a_state in all_marked_states:
 all_marked_root_redex_profile_overlap = sorted(
     all_marked_root_redex_profiles & F3_SEED_CHECKED_PROFILES
 )
+# Restrict to exactly one hole in the source and a closed third argument,
+# which is exactly the case where the root contraction preserves one hole.
+one_hole_root_event_triples_by_slot: dict[str, set[tuple[State, State, State]]] = {
+    "a": set(),
+    "b": set(),
+}
+one_hole_root_event_profiles_by_slot: dict[str, set[tuple[int, int, int]]] = {
+    "a": set(),
+    "b": set(),
+}
+one_hole_root_event_targets_by_slot: dict[str, set[State]] = {"a": set(), "b": set()}
+for slot in ("a", "b"):
+    for a_state in one_hole if slot == "a" else closed:
+        for b_state in closed if slot == "a" else one_hole:
+            for c_state in closed:
+                one_hole_event_source_state = app_state(
+                    app_state(app_state((0, 0), a_state), b_state), c_state
+                )
+                one_hole_event_target_state = app_state(
+                    app_state(a_state, c_state), app_state(b_state, c_state)
+                )
+                if (
+                    one_hole_event_source_state == (3, 3)
+                    and (G_ACCEPT_MASK >> one_hole_event_target_state[1]) & 1
+                ):
+                    one_hole_root_event_triples_by_slot[slot].add(
+                        (a_state, b_state, c_state)
+                    )
+                    one_hole_root_event_profiles_by_slot[slot].add(
+                        (a_state[1], b_state[1], c_state[1])
+                    )
+                    one_hole_root_event_targets_by_slot[slot].add(
+                        one_hole_event_target_state
+                    )
 # Retain a minimum-leaf concrete exactly-one-hole witness for the generalized
 # root-event class. The table state test is sufficient for membership in that
 # class, while the minimum representatives make the witness reproducible.
@@ -472,6 +506,12 @@ assert not all_marked_profile_overlap
 assert all_marked_root_redex_state_triples == 4543
 assert len(all_marked_root_redex_profiles) == 787
 assert not all_marked_root_redex_profile_overlap
+assert len(one_hole_root_event_triples_by_slot["a"]) == 1369
+assert len(one_hole_root_event_profiles_by_slot["a"]) == 400
+assert one_hole_root_event_targets_by_slot["a"] == {(3, 25)}
+assert len(one_hole_root_event_triples_by_slot["b"]) == 1631
+assert len(one_hole_root_event_profiles_by_slot["b"]) == 160
+assert one_hole_root_event_targets_by_slot["b"] == {(3, 1), (3, 25)}
 assert one_hole_root_source_state == (3, 3)
 assert one_hole_root_target_state == (3, 25)
 assert holes(one_hole_root_source) == holes(one_hole_root_target) == 1
@@ -541,6 +581,9 @@ print(f"state3_to_G_accepting_boundary_profiles_any_hole_count={len(all_marked_a
 print(f"frontier_profile_overlap_any_hole_count={all_marked_profile_overlap}")
 print(f"state3_to_G_accepting_root_redex_state_triples_any_hole_count={all_marked_root_redex_state_triples}")
 print(f"state3_to_G_accepting_root_redex_profiles_any_hole_count={len(all_marked_root_redex_profiles)}")
+print("one_hole_root_event_triples_by_slot=", {k: len(v) for k, v in one_hole_root_event_triples_by_slot.items()})
+print("one_hole_root_event_profiles_by_slot=", {k: len(v) for k, v in one_hole_root_event_profiles_by_slot.items()})
+print(f"one_hole_root_event_targets_by_slot={one_hole_root_event_targets_by_slot}")
 print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_profile_overlap}")
 print(f"one_hole_root_candidate_combinations={len(one_hole_root_candidates)}")
 print(f"one_hole_root_minimum_leaves={one_hole_root_minimum}")
