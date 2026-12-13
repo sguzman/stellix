@@ -3276,3 +3276,10 @@ path from a matching seed context or a `Pre*(G)` result.
   C-R062 covers exact length seven only; the peer's next target is length
   eight. N-Q015's selector-history adapter question remains unanswered.
   Further B06 profile radii do not advance the assigned B10 classification.
+
+### N-R145 — Duality handoff supplies no B06 adapter for its selector histories
+
+- **Source/question:** Coordinator dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D03.4–D03.6; B06 source at `2e18f6a3f599c6797f97c7a80681af93140599e1`. This answers N-Q015 at source-review level.
+- **Review:** The selected-node macros emit branch-dependent prefixes `[S, Y S]` and `[S, (X Y) S]` before the old suffix; the shared dispatcher also emits different branch histories. In B06, `archiveInvoke` starts from `archiveFrame n (S x)`, while certified continuation theorems preserve suffixes only around a specified B06 active/call prefix (for example `archiveActive` or `archiveActivePayloadZeroCall`). No reviewed theorem takes either D03.4 residual as input or maps both residual grammars to a common B06 active prefix while preserving the selected payload. The first missing constructor is the B06 active counter/frame pair: the selector leaves its selected subtree `X` or `Y` at the head with selector-generated history arguments, not a `tower n` payload followed by the paired `tower (n+1)` continuation required by `archiveActive`.
+- **Verdict:** No specific existing proved adapter accepts both histories. This is a mismatch in the reviewed theorem interfaces, not an impossibility theorem: an additional native conversion could still be designed and proved. D03.4 remains a finite pre-encoded selector; D03.6 takes its bit at input. Neither advances the B10 predecessor classification or the current B06 re-entry candidate.
+- **Evidence/limit:** Read-only source review of the pinned dossier and B06 theorem definitions, with no Lean run, search, or independent replay. Treat the coordinator's results as paper proofs with bounded corroboration, not Lean-verified or novelty-established claims.

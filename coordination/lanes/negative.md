@@ -1568,3 +1568,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   in N-R139–N-R141 are outside that payload-counter grammar. No independent
   Lean replay was run. Recorded N-R144; the constructive lane now targets
   length eight, while negative-lane work returns to B10 classification.
+- 2026-12-13 UTC — Re-read the coordinator's full duality handoff at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including RESULTS and
+  CHECKPOINT-02–05, and compared N-Q015's exact selector histories with the
+  pinned B06 call constructors at `2e18f6a3f599c6797f97c7a80681af93140599e1`.
+  No existing B06 theorem accepts both residual lists: the first missing shape
+  is the active tower-counter/frame pair, since the selector's selected
+  subtree and generated history do not instantiate `archiveActive` or a named
+  B06 call prefix. Recorded the source-level answer as N-R145. This is an
+  interface mismatch, not an impossibility result; no Lean run or search was
+  needed. The duality work does not advance the current B10 classification, so
+  continue there without repeating the B06 selector audit.
