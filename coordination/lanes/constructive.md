@@ -2776,3 +2776,21 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   arity. Pinned B06 compilation passed; all new audits are
   `[propext, Quot.sound]`. Three-or-more-level positive stacks at length nine
   remain open.
+
+
+## Generic ninth-step obstruction — 2026-12-14
+
+- An attempted induction for a forced ninth contraction on arbitrary positive
+  tails was rejected by the pinned Lean check and removed. In the zero-headed
+  tail case, the proposed local root step `S x (tailStack x) t` contracts to
+  `x t ((tailStack x) t)`, not `x t (tailStack t)`. Therefore the proposed
+  endpoint constructor is invalid for a general tail; no generic ninth-step
+  theorem or deeper-stack ninth-step claim follows.
+- Verification evidence: `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  reached the attempted declarations and reported two type mismatches; the
+  attempted theorem audit also showed `sorryAx`, so it was not accepted as a
+  proof. The bad addition was removed, leaving the prior verified exact-nine
+  singleton and two-level results untouched.
+- Next: derive a valid ninth-step endpoint from the actual strict-LO residual,
+  or isolate deeper positive cases with an independently checked constructor.
+  Exact-nine for three-or-more-level stacks and all later lengths remain open.
