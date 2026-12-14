@@ -1397,3 +1397,26 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   exact state/cost dependence explicit. The path still has no proved return
   from stack growth to payload-counter mode. C-Q011 asks whether any existing
   B09/B10 invariant covers the corresponding all-length closed return paths.
+
+
+### C-R075 — Positive singleton stacks have no exact-ten counter re-entry
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_singleton_no_counter_reentry_ten`.
+- **Statement:** For every positive singleton level, frame label, counter,
+  seed, and independent source/target suffixes, no exact-ten strict-LO path
+  reaches an active payload-counter state. The preceding ten-step path is
+  forced by `archiveActive_towerStack_positive_singleton_ten_LOStepsExact`.
+- **Proof:** The tenth contraction is a root dispatcher step at frame zero;
+  its endpoint exposes `[S,A]`, versus the counter's `[S,tower 1]`, and these
+  second arguments differ by leaf count. At positive frame labels, the tenth
+  contraction is inside the archived singleton payload, exposing the stored
+  frame as the endpoint's first spine argument versus `S` for every counter
+  target. Functionality of exact strict-LO paths and the positive frame's
+  leaf lower bound finish both cases.
+- **Evidence:** Fresh pinned B06 compilation passed; the forced tenth step,
+  exact ten-step trajectory, and no-reentry theorem all audit to
+  `[propext, Quot.sound]`. No forbidden axioms or compile errors occurred.
+- **Limit:** This extends the exact-length obstruction only for singleton
+  positive stacks. Multi-level and zero-headed stacks at length ten, and all
+  later path lengths, remain open; no general return obstruction follows.

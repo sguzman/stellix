@@ -2922,3 +2922,27 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Next: continue on the separate all-length return/re-entry problem; use any
   peer reply to C-Q011 as scoped evidence, and do not infer impossibility from
   these one-way macro endpoints.
+
+## Exact-ten positive-singleton return boundary — 2026-12-14
+
+- Extended the exact return analysis by one contraction for every positive
+  singleton stack at active index two. The ninth residual's next selected
+  redex is forced: at frame zero it is the exposed `S` dispatcher; for a
+  positive frame it is the root redex inside the archived stack payload.
+- Added `archiveActive_towerStack_positive_singleton_tenth_forced_LOStep`
+  and the exact ten-step trajectory. `archiveActive_towerStack_positive_singleton_no_counter_reentry_ten`
+  then rules out every counter target at that exact length. At frame zero,
+  the endpoint's first two spine arguments are `[S,A]`, while the target has
+  `[S,tower 1]`; the two closed terms differ in leaves. At positive frame
+  labels, the endpoint's first argument is the stored frame, with at least 13
+  leaves, while the target's first argument is `S`. The argument works for
+  arbitrary independent source and target suffixes.
+- Fresh `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed. The
+  forced step, exact path, and no-reentry theorem each audit to
+  `[propext, Quot.sound]`; no errors or forbidden axioms occur in the log.
+  This is an exact-ten result for positive singleton stacks only. Deeper
+  positive tails, zero-headed stacks at length ten, and all later lengths
+  remain open.
+- Next derive the tenth residual for positive multi-level stacks and the
+  first-zero family; combine their exact endpoint spines only after each
+  strict-LO step is proved. Do not infer general no-return from this case.
