@@ -4324,3 +4324,38 @@ Replay passed under the existing 128 MiB / five CPU-second cap using
 syntax audit; the general structural argument is paper-level, not Lean
 verified. The adjacent Lean draft remains unverified for the loader and
 shallow-flake reasons already recorded.
+
+
+### Hole-address turn-count monotonicity — N-R163
+
+For a one-hole template, count the `L` and `R` edges on the unique path from
+the root to its hole. In every native step whose source and target each have
+exactly one hole, the number of `L` edges is unchanged, and the number of
+`R` edges either stays fixed or decreases by one. Hence along any finite
+one-hole path the left-turn count is invariant and the right-turn count is
+nonincreasing.
+
+Proof by redex position. Hole count satisfies
+`holes((a c)(b c)) = holes(a)+holes(b)+2 holes(c)`, while the source
+`S a b c` has `holes(a)+holes(b)+holes(c)`. If both endpoints have one hole,
+`c` is closed and exactly one of `a,b` contains it. If it lies in `a`, its
+local address changes from `LLR u` to `LL u`: the left-turn count is unchanged
+and the right-turn count drops by one. If it lies in `b`, its address changes
+from `LR u` to `RL u`, preserving both counts. A redex outside the hole path
+does not change the address. The contextual cases follow by lifting these
+local changes through the unchanged context. This also explains why N-R153's
+source address `LRRR` and target address `RLR` are compatible with this
+invariant: both have one left turn, and the right-turn count drops from three
+to two. N-R162's protected-shell argument, not this weaker address measure,
+excludes that exact candidate.
+
+The bounded checker now enumerates every exactly-one-hole syntax tree through
+eight leaves and every contextual contraction. It checked 4,707 sources,
+2,942 contractions, and 2,214 one-hole-preserving contractions; all preserved
+the left-turn count and changed the right-turn count only by zero or one
+downward. The count decreased in 728 transitions. This is corroboration of
+the structural argument, not Lean verification. For each fixed left-turn
+count, the corresponding one-hole slice is a regular tree language and is
+forward invariant for one-hole reachability; these slices refine the
+all-right-hole slice of N-R161. They do not classify reachability within a
+slice or decide `Pre*(G)`.

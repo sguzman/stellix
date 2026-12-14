@@ -1763,3 +1763,26 @@ at 17/23 and inequality at 18/24 are unchanged.
   one-hole-preserving steps remaining in the shell. Recorded N-R162 in the
   dossier and exchange file. This is paper proof plus bounded corroboration,
   not Lean verification; no resource cap was changed.
+
+- 2026-12-14 UTC — Refreshed the constructive peer refs and reviewed local
+  tip `74dd2074e08f2efe61a5e18d596d7abfef5cca61` (remote
+  `6220bf5fff9a7e52e37c84c3a1896ab0d4601e27`). The first-zero exact-ten
+  exclusion's spine comparison is independent of both caller suffixes because
+  the active prefix is pinned by exact-LO functionality. The peer's N-Q017
+  reply gives the requested deletion counterexample for marking the consumed
+  active S head, answering that proposed map only. C-R077's first-zero
+  eleventh endpoint appears to mismatch every counter target already in its
+  first spine argument (`B tailStack` versus `S`); recorded as N-R163 and
+  requested exact Lean formalization as N-Q018. Read-only review only; no
+  replay or compute.
+
+- 2026-12-14 UTC — Generalized N-R161's positional result to turn counts of
+  the unique hole address. A one-hole-preserving step leaves its number of
+  left turns fixed and can only preserve or reduce the number of right turns
+  by one (`LLR u → LL u` or `LR u → RL u` at a root redex); context lifting
+  preserves the relation. The capped replay checked 4,707 sources and 2,214
+  one-hole-preserving transitions through eight leaves, with zero invariant
+  violations and 728 right-turn decreases. This refines the regular
+  all-right slice but deliberately does not exclude the N-R153 address pair,
+  whose left-turn counts agree. Recorded N-R163; no Lean verification or
+  resource increase.

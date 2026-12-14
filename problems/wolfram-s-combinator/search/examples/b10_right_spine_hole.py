@@ -82,6 +82,35 @@ def one_steps(term, address=()):
 def render_path(path):
     return "".join("R" if side else "L" for side in path) or "root"
 
+
+def hole_turn_counts(term):
+    paths = hole_paths(term)
+    assert len(paths) == 1
+    path = paths[0]
+    return path.count(0), path.count(1)
+
+
+all_one_hole_sources = 0
+all_one_hole_steps = 0
+all_one_hole_preserving_steps = 0
+right_turn_decreases = 0
+for leaf_count in range(1, 9):
+    for term in terms(leaf_count, 1):
+        all_one_hole_sources += 1
+        source_left_turns, source_right_turns = hole_turn_counts(term)
+        for _, target_term in one_steps(term):
+            all_one_hole_steps += 1
+            if hole_count(target_term) != 1:
+                continue
+            all_one_hole_preserving_steps += 1
+            target_left_turns, target_right_turns = hole_turn_counts(target_term)
+            assert target_left_turns == source_left_turns, (term, target_term)
+            assert source_right_turns - target_right_turns in (0, 1), (
+                term, target_term
+            )
+            if target_right_turns < source_right_turns:
+                right_turn_decreases += 1
+
 right_spine_sources = 0
 right_spine_steps = 0
 right_spine_preserving_steps = 0
@@ -147,7 +176,13 @@ assert target_slots is not None and len(target_slots) == 4
 assert tuple(hole_count(arg) for arg in target_slots) == (0, 0, 0, 1)
 assert protected_shell_slots(target) is None
 assert target != f3_seed_right_s
+assert hole_turn_counts(f3_seed_right_s) == (1, 3)
+assert hole_turn_counts(target) == (1, 2)
 
+print(f"all_one_hole_sources_leaves_1_to_8={all_one_hole_sources}")
+print(f"all_one_hole_one_step_contractions={all_one_hole_steps}")
+print(f"all_one_hole_preserving_contractions={all_one_hole_preserving_steps}")
+print(f"one_hole_steps_decreasing_right_turn_count={right_turn_decreases}")
 print(f"right_spine_sources_leaves_1_to_8={right_spine_sources}")
 print(f"right_spine_one_step_contractions={right_spine_steps}")
 print(f"right_spine_one_hole_preserving={right_spine_preserving_steps}")

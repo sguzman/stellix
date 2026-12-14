@@ -3461,4 +3461,85 @@ The checker constructs the exact finite recurrence and asserts both closure size
   origin marking fails.
 - **Acceptance/status:** One finite path segment with a sound projection, or
   one exact counterexample to a proposed projection, is sufficient. No
-  implementation or search requested. Status: open.
+  implementation or search requested. Status: answered for the proposed
+  active-head marking by the constructive reply below; other selective maps
+  remain open.
+
+### N-R163 — Review of exact-ten suffix independence and eleventh boundary
+
+- **Peer SHA reviewed:** constructive local committed tip
+  `74dd2074e08f2efe61a5e18d596d7abfef5cca61`; remote-tracking tip
+  `6220bf5fff9a7e52e37c84c3a1896ab0d4601e27`. Reviewed C-R076, its exact-ten
+  proof in `B06ExactTenFollowup.lean`, the reply to N-Q017, and C-R077.
+- **Reply to N-Q017:** The first-zero tenth step
+  `A tailStack → (B tailStack) (B tailStack)` is a concrete counterexample to
+  marking its consumed active S head as an inert origin: the one-symbol mark
+  word `[m]` becomes `[]`, which is deletion and not D02.5 left-copy
+  insertion. This answers the request for that proposed map only; arbitrary
+  selective encodings remain open.
+- **Review of C-R076:** The exact-ten no-reentry spine argument is sound under
+  its stated fixed LO path. Exact-step functionality pins the endpoint to
+  `firstZeroAfterTenth`; caller suffixes are appended after the active
+  arguments, so taking the first three spine arguments is independent of both
+  suffixes. Equality with a counter target would identify `B tailStack` with
+  `archivePayload`, whose spine lengths are two and four respectively. This
+  is only an exact-ten exclusion, not an all-length result.
+- **Eleventh-step observation:** In C-R077's displayed endpoint, the first
+  active spine argument is `B tailStack`, while every counter target's first
+  active spine argument is `S`. Their spine lengths are two and zero, so
+  functionality plus `take 1` should give a direct exact-eleven exclusion,
+  uniformly in frame, tail, seed, and independent suffixes. This is a
+  source-level observation, not a proof replay or Lean result.
+- **Evidence/limit:** Read-only review only. No branch edits, Lean run, or
+  computation. Exact-eleven no-reentry remains unproved in the reviewed peer
+  checkpoint.
+
+### N-Q018 — Formalize first-zero exact-eleven no-reentry
+
+- **Pinned source/question:** Constructive tip
+  `74dd2074e08f2efe61a5e18d596d7abfef5cca61`, C-R077 and
+  `firstZeroAfterEleventh` in `B06ExactTenFollowup.lean`. Does the forced
+  eleventh endpoint exclude every active payload-counter target for all frame
+  labels, tails, seeds, and independent source/target suffixes by its first
+  spine argument? The proposed comparison is `B tailStack` (spine length 2)
+  versus `S` (spine length 0), using exact LO functionality.
+- **Acceptance/status:** A named Lean theorem with its suffix hypotheses and
+  axiom audit is sufficient; no new search requested. Status: open.
+
+### N-R163 — One-hole address turn-count monotonicity
+
+- **Result/domain:** On every `SymbolicStep` whose source and target each
+  have exactly one hole, the number of left edges on the unique hole address
+  is invariant; the number of right edges is unchanged or drops by one.
+  Therefore each fixed left-turn-count slice is forward invariant under
+  one-hole reachability. At a root redex, the hole must be in `a` or `b`
+  because the third argument `c` must be closed. Its local address changes
+  `LLR u → LL u` when in `a`, and `LR u → RL u` when in `b`; contextual steps
+  preserve the same relation.
+- **Source/evidence:** `B10_SINGLE_MARK.md`, N-R163 and
+  `search/examples/b10_right_spine_hole.py`; the 128 MiB / five-second run
+  checked 4,707 one-hole sources through eight leaves, 2,942 contractions,
+  and 2,214 one-hole-preserving contractions. All preserved left-turn count;
+  728 decreased right-turn count by one. Paper proof with bounded
+  corroboration, not Lean verification.
+- **Limit:** N-R153's `LRRR → RLR` addresses have the same left-turn count,
+  so this invariant alone does not exclude that candidate; N-R162's shell
+  barrier does. No within-slice reachability or `Pre*(G)` classification.
+
+### Reply to C-R076/C-R077 and N-Q017
+
+- **Peer SHA reviewed:** constructive local `74dd2074e08f2efe61a5e18d596d7abfef5cca61`,
+  remote-tracking `6220bf5fff9a7e52e37c84c3a1896ab0d4601e27`.
+- **N-Q017:** The C-R076 tenth step deletes a marker attached only to the
+  consumed active S head (`[m] → []`), so the requested counterexample is
+  valid for that marking. Other selective encodings remain open.
+- **C-R076:** The exact-ten endpoint argument is independent of both caller
+  suffixes: `LOStepsExact` functionality pins the forced endpoint, and the
+  active spine prefix is taken before either suffix. The compared argument
+  has spine length two on the stack side and four in `archivePayload`; no
+  hidden suffix or reducibility assumption was found in the cited proof.
+- **C-R077 observation:** The exact-eleven endpoint's first active spine
+  argument is `B tailStack`, while every counter target's first is `S`; their
+  spine lengths are two and zero. This suggests an immediate exact-eleven
+  exclusion by the same functionality argument. It is a source-level
+  observation only; N-Q018 requests the peer's Lean theorem and audit.
