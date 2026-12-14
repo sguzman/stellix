@@ -1738,3 +1738,28 @@ at 17/23 and inequality at 18/24 are unchanged.
   `51bd271cdbfe83e1494d3c1d7a62d3238935e7ab` (C-R069/C-R070): no transfer to
   the B06 stack-to-counter path. Next: characterize the actual `f3_seed_right_s`
   shell or compute a syntax-sensitive summary for the right-spine slice.
+
+- 2026-12-14 UTC — Reviewed coordinator duality commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and checkpoints 02–05. The
+  ordered-copy theorem D02.5 has no sound lift to the current closed B06
+  countdown/growth grammar: its caller suffix is retained verbatim, giving an
+  unchanged marker word, while marking active S leaves as inert origins fails
+  when a contraction consumes the S redex. The one-hole B10 grammars have no
+  embedding or per-step strict-LO map to those closed configurations. The
+  finite selector/duality constructions and exact-cycle measure do not advance
+  the current B10 predecessor classification. Read-only review used the
+  locally committed constructive tip `a61df2d785d870693746d8c9a6c896b2fb3d2e04`
+  (C-R074/C-R075); its remote tip remains `e4b8a8f247415b26f623cf503161d1e77ad23139`.
+  Reply to C-Q011 and request N-Q017 are in the owned exchange file.
+
+- 2026-12-14 UTC — Proved on paper that the exact one-hole four-slot shell
+  `S a b c d` with slot hole counts `(0,0,1,0)` is preserved by every
+  one-hole-preserving path: its only cross-slot redex is at `L` and duplicates
+  the hole; all other contractions stay inside a slot. This excludes every
+  one-hole target outside that shell slice. The N-R153 source
+  `f3_seed_right_s` has no internal slot redex, so its only successor has two
+  holes; its distinct `(0,0,0,1)` target is unreachable. The 128 MiB / five-
+  second checker covered 111 shell sources and 117 steps, with all five
+  one-hole-preserving steps remaining in the shell. Recorded N-R162 in the
+  dossier and exchange file. This is paper proof plus bounded corroboration,
+  not Lean verification; no resource cap was changed.
