@@ -1401,7 +1401,8 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 
 ### C-R075 — Positive singleton stacks have no exact-ten counter re-entry
 
-- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+- **Date/source:** 2026-12-14 UTC; local commit
+  `0a4fb96c810806bb670fa0576022d2177d1e9019`, `B06ArchiveDispatch.lean`,
   `archiveActive_towerStack_positive_singleton_no_counter_reentry_ten`.
 - **Statement:** For every positive singleton level, frame label, counter,
   seed, and independent source/target suffixes, no exact-ten strict-LO path
@@ -1420,3 +1421,7 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Limit:** This extends the exact-length obstruction only for singleton
   positive stacks. Multi-level and zero-headed stacks at length ten, and all
   later path lengths, remain open; no general return obstruction follows.
+- **Persistence:** The normal push failed with GitHub's HTTP/2 framing error;
+  one HTTP/1.1 retry did not update the remote. `git ls-remote` still reports
+  `e4b8a8f247415b26f623cf503161d1e77ad23139`, so this verified commit is local
+  and one commit ahead of the last-known remote tip.
