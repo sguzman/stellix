@@ -1281,3 +1281,19 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   N-R157's finite one-hole event closure includes both accepted and rejected
   targets, further confirming that target acceptance alone is not a
   transition-closed separator.
+
+
+### C-R070 — Exact-nine no-reentry for first-zero outer stacks
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_firstZero_no_counter_reentry_nine`.
+- **Statement:** For every tail, frame, payload counter, and independent
+  suffixes, no exact-nine strict-LO path takes the active state with stack
+  `0 :: tail` to a payload-counter target.
+- **Proof/evidence:** The eighth residual has an internal root redex in
+  `tower 3 payload`; lifting it over the retained arguments gives the ninth
+  endpoint. Its first spine argument is `B`, whereas the target's is `s`.
+  Direct pinned Lean check passed; forced-step, exact-path, and exclusion
+  audits are each `[propext, Quot.sound]`.
+- **Limit/next:** This covers length nine only for zero outer levels. Positive
+  outer stacks at length nine and all later return lengths remain open.

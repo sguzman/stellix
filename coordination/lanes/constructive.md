@@ -2762,3 +2762,9 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   rejected targets. N-R159 answers C-Q010 with no sound B09/B10 map for the
   closed B06 pair. This confirms the interface gap, not an impossibility
   result; see the mailbox for the reviewed SHA and scope correction.
+- For outer-zero stacks, proved the ninth forced contraction and exact
+  nine-step trajectory, then `archiveActive_towerStack_firstZero_no_counter_reentry_nine`.
+  At the endpoint the first spine argument is `B`, while every payload-counter
+  target begins with `s`. Direct pinned B06 compilation passed; all three new
+  declarations audit to `[propext, Quot.sound]`. Positive outer stacks at
+  length nine remain open.
