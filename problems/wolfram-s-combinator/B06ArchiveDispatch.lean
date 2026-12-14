@@ -15877,6 +15877,53 @@ theorem archiveActive_positive_tower_stack_reentry_lo (n : Nat)
     archiveTowerStack, applyLOArguments, List.append_assoc] using
     loSteps_trans hiterate' hunroll
 
+/-- Exact cost of one positive stack-growth macro. The iterator exposure takes
+two contractions and each positive tower layer takes two more before the
+archived frame is activated. -/
+theorem archiveActive_positive_tower_stack_reentry_lo_exact (n : Nat)
+    (hn : 0 < n) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (suffix : List Tpl) :
+    let frame := archiveFrame n
+    let payload := archiveTowerStack levels frame
+    let nextPayload := app (tower (n + 1)) payload
+    let generated := app (app (tower (n - 1)) payload) nextPayload
+    LOStepsExact (2 * levels.length + 3)
+      (applyLOArguments (archiveActive n payload) suffix)
+      (applyLOArguments (archiveActive n nextPayload)
+        (archiveTowerStackHistory levels frame nextPayload ++
+          generated :: suffix)) := by
+  dsimp only
+  let frame := archiveFrame n
+  let payload := archiveTowerStack levels frame
+  let nextPayload := app (tower (n + 1)) payload
+  let generated := app (app (tower (n - 1)) payload) nextPayload
+  have hpred : n - 1 + 1 = n := by omega
+  have hnext : n - 1 + 2 = n + 1 := by omega
+  have hiterate := archiveActive_positive_iterator_suffix_lo_exact
+    (n - 1) payload suffix
+  have hactivate := archiveTowerStack_frame_activate_suffix_lo_exact n
+    levels hpositive nextPayload generated suffix
+  have hactivate' :
+      LOStepsExact (2 * levels.length + 1)
+        (applyLOArguments
+          (archiveActivePositiveIteratorNext (n - 1) payload) suffix)
+        (applyLOArguments (archiveActive n nextPayload)
+          (archiveTowerStackHistory levels frame nextPayload ++
+            generated :: suffix)) := by
+    simpa [archiveActivePositiveIteratorNext, archiveTowerStack, frame,
+      payload, nextPayload, generated, hpred, hnext, applyLOArguments,
+      List.append_assoc] using hactivate
+  have h := loStepsExact_trans hiterate hactivate'
+  have hcount : 2 + (2 * levels.length + 1) =
+      2 * levels.length + 3 := by omega
+  rw [hcount] at h
+  simpa [archiveActivePositiveIteratorNext, archiveActive, archiveTowerStack,
+    archiveFrame, frame, payload, nextPayload, generated, hpred, hnext,
+    applyLOArguments, List.append_assoc] using h
+
+#print axioms archiveActive_positive_tower_stack_reentry_lo_exact
+
 /-- Repeat the positive stack macro any finite number of times. The level
 stack grows by prepending `n+1` each round, and the exact generated history is
 the concatenation of the round prefixes in reverse chronological order. -/
@@ -15917,6 +15964,105 @@ theorem archiveActive_positive_tower_stack_iterated_lo (n : Nat)
         archiveTowerStackRoundHistory, currentLevels, archiveActive,
         archiveTowerStack, applyLOArguments, List.append_assoc] using
         loSteps_trans hprev hstep
+
+theorem archiveTowerStackIterLevels_length (n : Nat) (levels : List Nat)
+    (rounds : Nat) :
+    (archiveTowerStackIterLevels n levels rounds).length =
+      levels.length + rounds := by
+  induction rounds with
+  | zero => simp [archiveTowerStackIterLevels]
+  | succ rounds ih =>
+      simp [archiveTowerStackIterLevels, ih]
+      omega
+
+#print axioms archiveTowerStackIterLevels_length
+
+theorem archiveTowerStackIterLevels_positive (n : Nat)
+    (levels : List Nat) (hpositive : ∀ level, level ∈ levels → 0 < level) :
+    ∀ rounds level,
+      level ∈ archiveTowerStackIterLevels n levels rounds → 0 < level := by
+  intro rounds
+  induction rounds with
+  | zero =>
+      intro level hmem
+      exact hpositive level hmem
+  | succ rounds ih =>
+      intro level hmem
+      simp only [archiveTowerStackIterLevels, List.mem_cons] at hmem
+      rcases hmem with heq | htail
+      · omega
+      · exact ih level htail
+
+#print axioms archiveTowerStackIterLevels_positive
+
+/-- Exact cost for every finite stack-growth run. Starting with `levels`,
+each round costs two iterator contractions plus one frame activation and two
+contractions for every current stack level. Thus `rounds` rounds cost
+`rounds^2 + (2*levels.length + 2)*rounds`; all generated history is retained. -/
+theorem archiveActive_positive_tower_stack_iterated_lo_exact (n : Nat)
+    (hn : 0 < n) (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds : Nat) (suffix : List Tpl) :
+    LOStepsExact
+      (rounds ^ 2 + (2 * levels.length + 2) * rounds)
+      (applyLOArguments
+        (archiveActive n (archiveTowerStack levels (archiveFrame n))) suffix)
+      (applyLOArguments
+        (archiveActive n
+          (archiveTowerStack
+            (archiveTowerStackIterLevels n levels rounds) (archiveFrame n)))
+        (archiveTowerStackRunHistory n (archiveFrame n) levels rounds ++
+          suffix)) := by
+  induction rounds generalizing suffix with
+  | zero =>
+      exact LOStepsExact.refl _
+  | succ rounds ih =>
+      let frame := archiveFrame n
+      let currentLevels := archiveTowerStackIterLevels n levels rounds
+      let priorHistory := archiveTowerStackRunHistory n frame levels rounds
+      have hprior := ih (suffix := suffix)
+      have hstep := archiveActive_positive_tower_stack_reentry_lo_exact n
+        hn currentLevels (archiveTowerStackIterLevels_positive n levels
+          hpositive rounds) (priorHistory ++ suffix)
+      have hprior' :
+          LOStepsExact
+            (rounds ^ 2 + (2 * levels.length + 2) * rounds)
+            (applyLOArguments
+              (archiveActive n (archiveTowerStack levels frame)) suffix)
+            (applyLOArguments
+              (archiveActive n (archiveTowerStack currentLevels frame))
+              (priorHistory ++ suffix)) := by
+        simpa [frame, currentLevels, priorHistory] using hprior
+      have hstep' :
+          LOStepsExact (2 * currentLevels.length + 3)
+            (applyLOArguments
+              (archiveActive n (archiveTowerStack currentLevels frame))
+              (priorHistory ++ suffix))
+            (applyLOArguments
+              (archiveActive n
+                (archiveTowerStack ((n + 1) :: currentLevels) frame))
+              (archiveTowerStackRoundHistory n frame currentLevels ++
+                priorHistory ++ suffix)) := by
+        simpa [frame, currentLevels, priorHistory,
+          archiveTowerStackRoundHistory, archiveTowerStack,
+          applyLOArguments, List.append_assoc] using hstep
+      have htotal := loStepsExact_trans hprior' hstep'
+      have hlen : currentLevels.length = levels.length + rounds := by
+        simp [currentLevels, archiveTowerStackIterLevels_length]
+      have hcost :
+          (rounds ^ 2 + (2 * levels.length + 2) * rounds) +
+              (2 * currentLevels.length + 3) =
+            (rounds + 1) ^ 2 +
+              (2 * levels.length + 2) * (rounds + 1) := by
+        rw [hlen]
+        ring
+      rw [hcost] at htotal
+      simpa [frame, currentLevels, priorHistory,
+        archiveTowerStackIterLevels, archiveTowerStackRunHistory,
+        archiveTowerStackRoundHistory, archiveTowerStack,
+        applyLOArguments, List.append_assoc] using htotal
+
+#print axioms archiveActive_positive_tower_stack_iterated_lo_exact
 
 /-- Each positive-stack round adds the exact leaf count of one new tower. -/
 theorem archiveTowerStack_iterated_leaves (n : Nat) (levels : List Nat)

@@ -2826,3 +2826,32 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   entry 7 from the exact residual, then test whether its corrected block can
   re-enter the selector while retaining its control data. Do not infer a
   global obstruction from the bounded scan.
+
+## Exact finite stack-growth controller cost — 2026-12-14
+
+- Correction to the preceding next step: the entry-7 miss rejected the simple
+  extension of the zero-index relay formula. It is not a missing record in the
+  current proof. The source already defines `archiveIndexedBPowerTerminalEntry`
+  and proves the complete positive-index and positive-stack-tail transitions
+  with their terminal-relay blocks. Do not repeat that derivation.
+- Added `archiveActive_positive_tower_stack_reentry_lo_exact`, giving the
+  stack-growth macro exact cost `2*levels.length+3`, and
+  `archiveActive_positive_tower_stack_iterated_lo_exact`, giving exact cost
+  `rounds^2 + (2*levels.length+2)*rounds` for every finite run. Both preserve
+  the indexed endpoint and full reverse-chronological history. Fresh direct
+  pinned B06 compilation passed; the two declarations audit to
+  `[propext, Quot.sound]`, with no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or compile errors.
+- Replayed the existing bounded Rust indexed tower-stack push-cycle mode:
+  `cargo run --offline --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-indexed-tower-stack-push-cycle-only`.
+  It passed 27 cases over push levels 2–4, counter levels 0–2, and three stack
+  shapes, with two caller markers retained and maximum 5,230 leaves. This is
+  finite corroboration for the adjacent push cycle, not independent proof of
+  the new arbitrary-round theorem.
+- The stack-growth phase now has an exact finite-run cost and history schema,
+  but its output remains disjoint from payload-counter states at macro
+  boundaries. The open work is a conversion or selector re-entry through
+  intermediate LO states, or a sound obstruction for a precisely delimited
+  family; the bounded scans do not settle this.
