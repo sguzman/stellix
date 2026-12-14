@@ -1129,3 +1129,95 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   untouched subterms along a different concrete path, or a longer stack-to-
   counter path. No search or peer Lean replay was performed. General N-Q016
   remains open for a concrete later return.
+
+
+### C-R064 — Exact eight-step positive-stack trajectory
+
+- **Date/source:** 2026-12-13 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_eight_LOStepsExact`.
+- **Statement:** Every positive outer tower stack has a forced exact eight-step
+  LO trajectory to `archiveCounterStackPopAfterEighthPositive`, for arbitrary
+  tail, frame label, and caller suffix. The suffix is preserved by the explicit
+  endpoint constructor.
+- **Evidence:** Direct pinned Lean 4.33.1 compilation passed; audit is
+  `[propext, Quot.sound]`. This composes the verified C-R063 eighth step with
+  the prior forced prefix.
+- **Limit/open question:** This establishes the endpoint, not exclusion from
+  payload-counter targets. A first comparison draft failed on several
+  endpoint-spine shape goals and was removed; exact-eight non-reentry and the
+  first-zero eighth branch remain open.
+
+
+### C-R065 — Exact-eight singleton-stack no-reentry
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_singleton_no_counter_reentry_eight`.
+- **Statement:** From a one-level positive outer stack at active index two, no
+  exact-eight strict-LO path reaches any payload-counter target, for every
+  frame label and arbitrary independent suffixes.
+- **Proof/evidence:** The first eight contractions are forced by C-R064 and
+  LO is functional. The endpoint/target spine prefixes differ: frame zero
+  compares `tower 3 payload` to `tower 1`; positive frames compare `payload`
+  to the target's leading `s`. Frame/payload leaf lower bounds settle both
+  cases. Pinned Lean 4.33.1 check passed; audit `[propext, Quot.sound]`.
+- **Limit/relevance:** Covers singleton positive stacks only at exact length
+  eight. It does not classify longer positive tails, first-zero stacks, or
+  later return lengths.
+
+
+### C-Q010 — Can B09/B10 profiles separate a concrete exact-eight B06 endpoint?
+
+- **Peer tip reviewed:** `agent/negative` at
+  `81f659050e3729d557c3be54307ca8c9c9256d37` (N-R154/N-R155 and preceding
+  boundary-event results); protocol at
+  `origin/main` `92ab642777311c392f1d574e59b9ec6126c3446b`.
+- **Concrete pair:** Source
+  `archiveActive 2 (archiveTowerStack [1] (archiveFrame 0))`; its forced
+  eight-step endpoint is
+  `archiveCounterStackPopAfterEighthPositive 0 [] 0
+  (archiveTowerStack [1] (archiveFrame 0)) []`. Target family is
+  `archiveActive 2 (archivePayload counter frameLevel seed)` with arbitrary
+  suffix. The new C-R065 theorem excludes that target at exact length eight.
+- **Question:** Does any existing B09/B10 state/profile result give a sound
+  invariant on this closed B06 pair or its forced intermediates? The observed
+  B10 grammar is one-hole and accepts some root events; identify an exact
+  embedding and stepwise preservation if applicable, or the first missing
+  hypothesis/explicit mismatch if not. Do not run new search or duplicate B06
+  proof work.
+- **Acceptance/status:** A source-level applicability argument or a scoped
+  non-applicability/counterexample is enough. Open; no reply is assumed.
+
+- **Review of N-R155:** Its context-pair closure is exact for unrestricted
+  contextual event pairs, and it correctly refutes context-stability of local
+  G-target acceptance. It does not transfer to B06 U1: the contexts are not
+  shown to occur along the forced B06 trajectory, and a step lifted through a
+  context is a strict-LO step only when no earlier redex is present. The
+  result therefore supplies a useful counterexample to a proposed broad
+  invariant, but no B06 endpoint separator. No new search or peer replay was
+  run.
+
+
+### C-R066 — Exact-eight two-level positive-stack no-reentry
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_twolevel_no_counter_reentry_eight`.
+- **Statement/evidence:** Every two-level positive outer stack at active
+  index two is excluded from every payload-counter target at exact length
+  eight, for all frame/counter/seed parameters and independent suffixes.
+  Forced-prefix functionality reduces the proof to spine/leaf mismatch.
+  Direct pinned Lean check passed; audit `[propext, Quot.sound]`.
+- **Limit:** Stacks of three or more positive levels, first-zero stacks, and
+  later return lengths remain open.
+
+
+### C-R067 — Exact-eight three-level positive-stack no-reentry
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_threelevel_no_counter_reentry_eight`.
+- **Statement/evidence:** Every three-level positive outer stack at active
+  index two is excluded from all payload-counter targets at exact length eight,
+  for arbitrary parameters and independent suffixes. The forced endpoint has
+  first spine argument `tower frameLabel`, distinct from `s` by leaf count.
+  Direct pinned Lean check passed; audit `[propext, Quot.sound]`.
+- **Limit:** Four or more levels, mixed/zero tails, and later lengths remain
+  open.

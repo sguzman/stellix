@@ -2689,3 +2689,57 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   No exact-eight target exclusion or first-zero eighth endpoint theorem is
   claimed. Next compare the positive endpoints with the payload-counter
   grammar, then handle the zero-headed branch independently.
+
+
+## Positive-stack exact-eight trajectory — 2026-12-13
+
+- Added `archiveActive_towerStack_positive_eight_LOStepsExact`, composing the
+  already forced first seven steps with C-R063's eighth contraction. The
+  endpoint constructor retains all caller suffix entries and permits arbitrary
+  frame labels and stack tails.
+- Direct pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed.
+  The new declaration audits to `[propext, Quot.sound]`; no Lean errors or
+  forbidden axioms were reported. This is a checked trajectory lemma, not a
+  target non-reentry result.
+- An exact-eight comparison against all payload-counter targets was attempted
+  using spine prefixes and leaf/arity bounds. The case split did not close all
+  endpoint shape goals, so that draft was removed before checkpointing. No
+  exact-eight exclusion is claimed. Next derive reusable spine-argument
+  equations for the eight-step endpoint constructor, then handle the
+  first-zero branch separately.
+
+
+## Exact-eight singleton-stack obstruction — 2026-12-14
+
+- Proved `archiveActive_towerStack_positive_singleton_no_counter_reentry_eight`
+  for every singleton positive stack, every frame label, payload-counter
+  parameter, and independent source/target suffix. It composes the forced
+  exact-eight path with LO functionality, then separates endpoint spines:
+  at frame zero the second spine argument is `tower 3 payload`; at positive
+  frames the first spine argument is `payload`. Both differ in leaf count from
+  the target prefix `[s, tower 1, ...]`.
+- Direct pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed;
+  the new theorem audits to `[propext, Quot.sound]`, with no compile errors or
+  forbidden axioms. No Rust replay was needed for the symbolic argument.
+- This closes exact-eight re-entry only for one-level positive stacks. Longer
+  paths, positive tails, and the first-zero eighth branch remain open. Next
+  derive endpoint spine forms for longer positive tails, avoiding assumptions
+  based only on their inactive constructor nesting.
+
+- Extended the exact-eight exclusion to two-level positive stacks with
+  `archiveActive_towerStack_positive_twolevel_no_counter_reentry_eight`.
+  The depth-two tail branch has the same `[s,x]` spine prefix at frame zero;
+  at positive frames its prefix begins `[x,...]`. Pinned B06 compilation
+  passed; audit `[propext, Quot.sound]`. Positive stacks of length at least
+  three remain open.
+- Latest peer tip `81f659050e3729d557c3be54307ca8c9c9256d37` adds N-R155: closed
+  contexts can turn some locally accepted one-hole events rejecting for
+  unrestricted contextual steps. This does not give a B06 strict-LO invariant:
+  the contexts are not B06 reachable states, and the reported contextual
+  contraction is not certified to be the globally leftmost redex. Recorded
+  this scoped review and asked whether any exact B06 embedding exists.
+- Extended exact-eight exclusion to three-level positive stacks with
+  `archiveActive_towerStack_positive_threelevel_no_counter_reentry_eight`.
+  The eighth endpoint's first spine argument is `tower frameLabel`, whose leaf
+  count differs from the target's `s`. Pinned B06 compilation passed with audit
+  `[propext, Quot.sound]`. General positive tails remain open.
