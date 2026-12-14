@@ -2855,3 +2855,33 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   boundaries. The open work is a conversion or selector re-entry through
   intermediate LO states, or a sound obstruction for a precisely delimited
   family; the bounded scans do not settle this.
+
+## Exact mixed-control macro and finite-run proof — 2026-12-14
+
+- Extended exact-cost proofs through the selector's zero branch. The new
+  component lemmas audit exact costs 8 for positive zero-frame handoff, 4 for
+  its positive tail relay, 12 for the two-frame cycle, and 3 for the final
+  positive frame dispatch. Together with the exact six-step counter
+  decrement, `archiveActive_positive_payload_one_zero_branch_reentry_lo_exact`
+  proves the full zero branch in 21 contractions.
+- Added `archiveMixedControlState_next_lo_exact` for every legal state:
+  a positive counter decrements in 6 steps; count one branches to the
+  target-labelled stack mode in 21; each stack-growth step costs
+  `2*levels.length+3`. Added
+  `archiveMixedControlState_finite_run_lo_exact`, composing any finite number
+  of these exact macros while preserving the concrete term, history order,
+  and caller suffix. Fresh direct pinned B06 check passed; new theorem audits
+  are `[propext, Quot.sound]` or `[propext, Classical.choice, Quot.sound]`,
+  with no forbidden axioms or compile errors.
+- Offline Rust replay
+  `cargo run --offline --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-mixed-control-only` exited 0: 27 positive
+  decrement cases, 3 zero re-entries at 21 steps, and 18 stack-growth steps.
+  The sampled growth costs were `5, 7, 9, 11, 13, 15`; two caller markers
+  remained unique in every replay.
+- This is an exact, one-way controller-qualified update path, not a reusable
+  two-way counter: the zero branch changes mode to stack growth, which has no
+  proved return to payload-counter mode. Next derive a closed cost/state
+  formula from an initial count for arbitrary macro rounds, then pursue a
+  conversion back to the counter or a narrower invariant-based obstruction.
