@@ -604,6 +604,77 @@ assert context_target_states_at_source_33 == {
     (3, target_g) for target_g in (1, 3, 4, 13, 18, 25)
 }
 assert all(source_state == (3, 3) for source_state, _ in context_pair_closure)
+# Exact state-pair closure for every one-hole-preserving symbolic contraction.
+# R0 contains events in closed terms; R1 contains events in one-hole terms.
+# If a step preserves one hole, its redex third argument is closed. The hole
+# is therefore either in a/b at the root, or in the surrounding context.
+event_pairs_zero = set()
+for a_state in closed:
+    for b_state in closed:
+        for c_state in closed:
+            event_pairs_zero.add((
+                app_state(app_state(app_state((0, 0), a_state), b_state), c_state),
+                app_state(app_state(a_state, c_state), app_state(b_state, c_state)),
+            ))
+event_pairs_one = set()
+for a_state in one_hole:
+    for b_state in closed:
+        for c_state in closed:
+            event_pairs_one.add((
+                app_state(app_state(app_state((0, 0), a_state), b_state), c_state),
+                app_state(app_state(a_state, c_state), app_state(b_state, c_state)),
+            ))
+for a_state in closed:
+    for b_state in one_hole:
+        for c_state in closed:
+            event_pairs_one.add((
+                app_state(app_state(app_state((0, 0), a_state), b_state), c_state),
+                app_state(app_state(a_state, c_state), app_state(b_state, c_state)),
+            ))
+
+def wrap_event_pairs(
+    pairs: set[tuple[State, State]], siblings: set[State]
+) -> set[tuple[State, State]]:
+    return {
+        (app_state(sibling, source_state), app_state(sibling, target_state))
+        for source_state, target_state in pairs
+        for sibling in siblings
+    } | {
+        (app_state(source_state, sibling), app_state(target_state, sibling))
+        for source_state, target_state in pairs
+        for sibling in siblings
+    }
+
+while True:
+    next_zero = event_pairs_zero | wrap_event_pairs(event_pairs_zero, set(closed))
+    next_one = (
+        event_pairs_one
+        | wrap_event_pairs(event_pairs_one, set(closed))
+        | wrap_event_pairs(event_pairs_zero, set(one_hole))
+    )
+    if next_zero == event_pairs_zero and next_one == event_pairs_one:
+        break
+    event_pairs_zero, event_pairs_one = next_zero, next_one
+one_hole_event_targets_at_source_33 = {
+    target_state for source_state, target_state in event_pairs_one
+    if source_state == (3, 3)
+}
+one_hole_event_accepting_G_at_source_33 = {
+    target_state[1] for target_state in one_hole_event_targets_at_source_33
+    if (G_ACCEPT_MASK >> target_state[1]) & 1
+}
+one_hole_event_rejecting_G_at_source_33 = {
+    target_state[1] for target_state in one_hole_event_targets_at_source_33
+    if not ((G_ACCEPT_MASK >> target_state[1]) & 1)
+}
+assert len(event_pairs_zero) == 28
+assert len(event_pairs_one) == 19
+assert one_hole_event_targets_at_source_33 == {
+    (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
+    (16, 3), (19, 3), (20, 3),
+}
+assert one_hole_event_accepting_G_at_source_33 == {1, 4, 13, 18, 25}
+assert one_hole_event_rejecting_G_at_source_33 == {3}
 # Concrete context witnesses send each accepted local target to rejecting G3
 # while preserving the source's joint state (3,3).
 right_s_context_source = (source, S)
@@ -651,6 +722,10 @@ print(f"one_hole_root_event_targets_by_slot={one_hole_root_event_targets_by_slot
 print(f"closed_context_pair_closure_size={len(context_pair_closure)}")
 print(f"closed_context_target_states_at_source_33={sorted(context_target_states_at_source_33)}")
 print(f"closed_context_rejecting_target_G_states={[q for q in sorted({t[1] for t in context_target_states_at_source_33}) if not (G_ACCEPT_MASK >> q) & 1]}")
+print("one_hole_event_pair_state_counts=", {"zero": len(event_pairs_zero), "one": len(event_pairs_one)})
+print(f"one_hole_event_targets_at_source_33={sorted(one_hole_event_targets_at_source_33)}")
+print(f"one_hole_event_accepting_G_at_source_33={sorted(one_hole_event_accepting_G_at_source_33)}")
+print(f"one_hole_event_rejecting_G_at_source_33={sorted(one_hole_event_rejecting_G_at_source_33)}")
 print(f"root_redex_profile_overlap_with_seed_frontier={all_marked_root_redex_profile_overlap}")
 print(f"one_hole_root_candidate_combinations={len(one_hole_root_candidates)}")
 print(f"one_hole_root_minimum_leaves={one_hole_root_minimum}")

@@ -1693,3 +1693,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   failure of labeling every active S leaf as inert. Recorded N-R156; this
   answers N-Q016 for that candidate only, leaving later returns/selective maps
   open. No peer replay was performed.
+
+- 2026-12-14 UTC — Extended N-R155 from the two accepted root-state pairs to
+  all symbolic contractions preserving exactly one hole. The finite paired
+  `(F3,G)` recurrence closes 28 zero-hole event pairs and 19 one-hole event
+  pairs. For complete source state `(3,3)`, the one-hole event target set is
+  `{(3,1),(3,3),(3,4),(3,13),(3,18),(3,25),(16,3),(19,3),(20,3)}`; G
+  acceptance and rejection both occur. This is an exact one-step algebraic
+  classification, not seed reachability; hole-copying events are outside it.
+  Recorded N-R157; checker rerun under the same cap, no Lean claim.
