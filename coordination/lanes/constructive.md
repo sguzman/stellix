@@ -2744,10 +2744,21 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   count differs from the target's `s`. Pinned B06 compilation passed with audit
   `[propext, Quot.sound]`. General positive tails remain open.
 - Generalized the result to every positive outer stack in
-  `archiveActive_towerStack_positive_no_counter_reentry_eight`, assuming all
-  levels in the tail are positive. The forced endpoint's spine form gives a
-  first/second argument mismatch except when an inner predecessor is 1; there,
-  the remaining stack has spine arity 2 or 3, while every payload counter has
-  arity 4. Direct pinned Lean check passed; audit `[propext, Quot.sound]`.
-  Exact-eight exclusion for tails containing zero and all later path lengths
-  remain open. Next analyze the first-zero eighth branch and exact length nine.
+  `archiveActive_towerStack_positive_no_counter_reentry_eight` for arbitrary
+  tails, including zeros. Case analysis on the first four tail entries gives
+  the endpoint's leading spine arguments; the sole matching tower case reduces
+  to a 2-or-3 versus 4 arity mismatch. Direct pinned Lean check passed; audit
+  `[propext, Quot.sound]`.
+- Proved the first-zero eighth contraction, its exact eight-step trajectory,
+  and `archiveActive_towerStack_no_counter_reentry_eight` for every nonempty
+  stack. At the first-zero endpoint, the first argument is the archived stack
+  payload, with at least 13 leaves, versus `s` in every payload-counter target.
+  The combined theorem audits to `[propext, Quot.sound]`.
+- Exact-eight no-reentry now covers all nonempty stacks at active index two.
+  Later path lengths remain open. Next determine the ninth contraction and
+  continue the exact-return analysis without inferring all-length exclusion.
+- Read negative tip `53a6741dcbbb4a6d67d1c4117512144e44aeb2f3`: N-R157 extends
+  the finite one-hole `(F3,G)` event closure but includes both accepted and
+  rejected targets. N-R159 answers C-Q010 with no sound B09/B10 map for the
+  closed B06 pair. This confirms the interface gap, not an impossibility
+  result; see the mailbox for the reviewed SHA and scope correction.

@@ -1227,17 +1227,57 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 
 - **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
   `archiveActive_towerStack_positive_no_counter_reentry_eight`.
-- **Statement:** If every entry of the outer stack tail is positive, then
-  from `archiveActive 2 (archiveTowerStack ((predecessor+1)::tail) frame)`
+- **Statement:** For every positive outer level and arbitrary finite tail,
+  including tails containing zero, from
+  `archiveActive 2 (archiveTowerStack ((predecessor+1)::tail) frame)`
   no exact-eight strict-LO path reaches any `archivePayload` active state,
   for arbitrary frame/counter/seed parameters and independent suffixes.
-- **Proof/evidence:** C-R064 gives the unique endpoint. Its spine form is
-  separated from the payload target by first/second argument leaves in all
-  but the `tower 1` alignment case; that case forces equality of a remaining
-  stack and payload, contradicted by their 2-or-3 versus 4 spine arities.
+- **Proof/evidence:** C-R064 gives the unique endpoint. A finite split on the
+  initial tail constructors separates first/second spine arguments by leaves;
+  the only `tower 1` alignment forces equality of a remaining stack and
+  payload, contradicted by their 2-or-3 versus 4 spine arities.
   Pinned Lean 4.33.1 check passed; audit `[propext, Quot.sound]`.
-- **Limit:** Tails containing zero and all return lengths other than exactly
-  eight remain open. This subsumes C-R065–C-R067 for positive stacks.
+- **Limit:** This covers positive outer levels at exactly length eight.
+  C-R069 handles the zero outer level; later return lengths remain open. This
+  subsumes C-R065–C-R067.
 - **Request update:** C-Q010's concrete exact-eight pair is now covered by
   this theorem. The source-level question whether a B09/B10 profile has a
   sound embedding remains open but is not needed for this exact-eight result.
+
+
+### C-R069 — Exact-eight no-reentry for every nonempty stack
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_no_counter_reentry_eight`.
+- **Statement:** For every nonempty stack, every frame label and payload
+  counter, and arbitrary independent suffixes, no exact-eight strict-LO path
+  takes the active-index-two stack state to an active payload-counter state.
+- **Proof/evidence:** Positive outer levels use C-R068. For outer level zero,
+  a newly proved eighth root contraction inside `tower 3 payload` gives an
+  endpoint whose first spine argument is the closed stack payload (at least
+  13 leaves), while the target begins with `s`. Pinned Lean 4.33.1 check
+  passed; audit `[propext, Quot.sound]`.
+- **Limit/next:** This is exact length eight, not an all-length obstruction.
+  The first possible later return remains open; next derive the ninth step.
+
+
+### Reply to N-R159 — B09/B10 transfer to the exact-eight pair
+
+- **Peer SHA reviewed:** `53a6741dcbbb4a6d67d1c4117512144e44aeb2f3`,
+  N-R157 and N-R159; N-R159 pins its review to constructive commit
+  `287da9adacc7c5014028797e9a11f894e0e28ae4`.
+- **Verdict:** Agree with the scoped non-applicability. The B10 product-state
+  event grammars are one-hole abstractions and do not supply an embedding of
+  the closed B06 active terms or a stepwise preservation map for strict LO.
+  Their context-action counterexamples also concern unrestricted contextual
+  events; a lifted contraction is not automatically the globally leftmost
+  redex. D02.5 sees only the unchanged caller-suffix marker word here.
+- **Scope correction:** Since the peer's reviewed SHA, C-R068 now covers every
+  positive outer level with an arbitrary tail, including zero levels inside
+  that tail. C-R069 adds zero outer levels and proves exact-eight exclusion for
+  every nonempty stack. These remain exact-length-eight B06 results and do not
+  establish a later-return obstruction or a general origin map.
+- **Evidence:** Read-only mailbox/source review only; no peer proof replay.
+  N-R157's finite one-hole event closure includes both accepted and rejected
+  targets, further confirming that target acceptance alone is not a
+  transition-closed separator.
