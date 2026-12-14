@@ -2794,3 +2794,35 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Next: derive a valid ninth-step endpoint from the actual strict-LO residual,
   or isolate deeper positive cases with an independently checked constructor.
   Exact-nine for three-or-more-level stacks and all later lengths remain open.
+
+
+## Fresh indexed-transition and control recheck — 2026-12-14
+
+- Re-read C-B06-01: the core indexed transition is already formalized by
+  `archiveActive_zero_BPower_indexed_transition_lo_exact`. It advances depth
+  `n >= 1` to `n+1` in exactly `8*n+10` strict-LO contractions, prepends
+  `P_n` of length `3*n+4`, and preserves any caller suffix. The fresh direct
+  pinned check `bash scripts/check-lean-inner.sh A01Selector B06ArchiveDispatch`
+  passed; the indexed theorem audits to `[propext, Classical.choice,
+  Quot.sound]`, with no forbidden axioms or compile errors. The outer Nix
+  wrapper still rejects this shallow worktree; the prescribed bootstrap exits
+  at its missing migration-ancestor check even though the import receipt and
+  shared workspace are present.
+- Replayed the focused Rust bridge offline with
+  `cargo run --offline --release --locked --manifest-path
+  problems/wolfram-s-combinator/search/Cargo.toml --example
+  b06_archive_dispatch -- --archive-bpower-queue-bridge-only`. Depths 1-4
+  matched exact active endpoints under two suffix variants; queue-source offset
+  was 3 and subsequent active offsets were 15, 23, 31, 39.
+- Replayed `--archive-counter-stack-selector-follow-on-only` at its existing
+  bounds (288 cases, 512-step scan horizon, 250,000-leaf guard). It recorded
+  2,232 B-stack hits and 1,944 indexed transitions, no counter-bridge or
+  same-stack hits, no leaf caps, maximum 56,861 leaves, and retained markers.
+  These bounded misses do not prove non-reachability. The Lean-proved mixed
+  selector-to-growth path remains one-way and consumes the selector; no
+  repeatable two-way update or programmable controller has been established.
+- The exact indexed recurrence acceptance item is verified. Continue on the
+  separate control obligation: derive the missing terminal history record at
+  entry 7 from the exact residual, then test whether its corrected block can
+  re-enter the selector while retaining its control data. Do not infer a
+  global obstruction from the bounded scan.
