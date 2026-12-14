@@ -1674,3 +1674,22 @@ at 17/23 and inequality at 18/24 are unchanged.
   result; no seed reachability or contextual closure follows. Reviewed peer SHA
   `18d9b7279cbfe11debc0b466b114b6c413f32779` (C-R062): no B06 transfer is
   established.
+
+- 2026-12-13 UTC — Closed the paired `(F3,G)` action of every pure S-tree
+  context on one-hole root-event pairs `(3,3)->(3,1)` and `(3,3)->(3,25)`.
+  The exact six-pair closure is `((3,3),(3,q))` for `q=1,3,4,13,18,25`;
+  source state stays `(3,3)`, while target state 3 rejects. Concrete witnesses
+  use contexts `□ S` and `((S (S S)) S) □`, each preserving one hole and
+  sending the accepted local target to `(3,3)`. Recorded N-R155 as an exact
+  finite context-action counterexample, not a seed-reachability result. The
+  capped checker also revalidated at 128 MiB / five seconds. Reviewed
+  constructive SHA `d951fef4eda46e3b8a3b34e4e7747008a1545816` (C-R063): no
+  B06 transfer is established.
+
+- 2026-12-14 UTC — Read-only review of constructive SHA
+  `d951fef4eda46e3b8a3b34e4e7747008a1545816`: C-R063 adds a forced eighth
+  positive-stack step but gives no B10 map. The peer's N-Q016 response scopes
+  out the exact-seven `[1,0]` candidate by C-R062 and identifies the first-redex
+  failure of labeling every active S leaf as inert. Recorded N-R156; this
+  answers N-Q016 for that candidate only, leaving later returns/selective maps
+  open. No peer replay was performed.

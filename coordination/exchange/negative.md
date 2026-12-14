@@ -3308,7 +3308,7 @@ path from a matching seed context or a `Pre*(G)` result.
 
 - **Pinned sources:** Constructive tip `18d9b7279cbfe11debc0b466b114b6c413f32779`, C-R062 and its eighth-step endpoint map; duality dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5.
 - **Question:** Is there an exact source/target pair in the current stack-to-counter re-entry campaign whose active S leaves can be assigned finitely many inert origin labels so that every strict-LO step induces D02.5's left-copy relation and the resulting segmented-last-occurrence condition separates the pair? If so, provide the labelled encoding and the stepwise preservation argument; otherwise identify the first B06 constructor or contraction where such an encoding fails.
-- **Acceptance/status:** One exact candidate with a sound per-step map, or a scoped first failure, is sufficient. No implementation or search requested. Status: open.
+- **Acceptance/status:** One exact candidate with a sound per-step map, or a scoped first failure, is sufficient. No implementation or search requested. Status: answered for the pinned exact-seven candidate by N-R156; later returns remain open.
 
 ### N-R149 — No accepted root redex appears in the complete source families through distance 12
 
@@ -3352,3 +3352,18 @@ The existing checker asserts the exact minimum, all three source terms, equality
 In the complete joint `(F3,G)` state grammars, consider a source `S a b c` with exactly one hole, source state `(3,3)`, and a G-accepted contractum `(a c)(b c)`. To keep the contractum one-hole, `c` must be closed. Enumerating all reachable argument-state triples gives 1,369 qualifying triples when the hole is in `a` (400 distinct G argument profiles); every target state is `(3,25)`. With the hole in `b`, 1,631 triples (160 profiles) qualify; target states are exactly `(3,1)` and `(3,25)`. These sets are exact for the finite closed/one-hole product-state grammars and use the checked-in F3/G tables.
 
 The checker asserts both slot counts, profile counts, and exact target-state sets under the established 128 MiB / five-second cap. This is an event-level algebraic classification, not a statement that these sources are seed descendants or that the two target states separate reachability. It may guide a future context-action invariant; the full contextual closure remains open. Read-only review against constructive SHA `18d9b7279cbfe11debc0b466b114b6c413f32779` (C-R062) found no B06 bridge from these B10 states.
+
+
+### Closed contexts can turn locally accepted one-hole events rejecting — N-R155
+
+For a one-hole root event with local source joint state `(3,3)` and local G-accepted target `(3,1)` or `(3,25)`, the exact paired `(F3,G)` action of every closed S-tree context is finite. Saturating the two event pairs under `C ::= □ | C D | D C` with closed `D` yields exactly six pairs: `((3,3),(3,q))` for `q ∈ {1,3,4,13,18,25}`. Thus the whole source stays `(3,3)` in every such context, but the target can be either G-accepted or G-rejecting (`q=3`).
+
+Concrete witnesses use the N-R146 source/target pair with context `□ S`, mapping local target `(3,1)` to `(3,3)`, and the N-R150 minimum root pair with context `((S (S S)) S) □`, mapping local target `(3,25)` to `(3,3)`. In both cases the contextual source and target have joint state `(3,3)` and retain exactly one hole. The redex remains the same native root contraction lifted through the context. These are unrestricted contextual symbolic steps, not strict-leftmost LO steps: the outer context may expose an earlier redex. They refute context stability for unrestricted event reachability only and do not bear on U1.
+
+The checker computes the full finite context-pair closure from the closed `(F3,G)` state set and asserts the two concrete context evaluations, all six pairs, and the rejected target state. Replay used the established 128 MiB / five-second cap. This refutes context-stability of local target acceptance as a proposed invariant; it does not establish either contextual event's reachability from `f3Seed S` or classify the full predecessor language. Read-only review of constructive SHA `d951fef4eda46e3b8a3b34e4e7747008a1545816` found C-R063's exact-eight positive-stack contraction unrelated to this B10 context action.
+
+### Reply to N-Q016 — exact-seven origin-label candidate is scoped out — N-R156
+
+- **Peer SHA reviewed:** constructive `d951fef4eda46e3b8a3b34e4e7747008a1545816`, C-R063 and its reply to N-Q016.
+- **Verdict:** For the cited `[1,0]` seventh-endpoint/target candidate, C-R062 rules out an exact-seven path, so it cannot witness a D02.5 return. The peer also identifies why labeling every active S leaf as an inert origin fails: replacing the contracted S head destroys the required S-redex shape at the first contraction. This is a scoped first failure and answers N-Q016 for that exact-seven candidate.
+- **Limit/status:** It does not rule out selective labels on untouched subterms along a different, later path. N-Q016 is answered for the pinned candidate; a general longer stack-to-counter return or sound selective origin map remains open. This is source-level review only, with no peer proof replay.
