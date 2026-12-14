@@ -1501,6 +1501,54 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   root-head marker word `[m]` becomes `[]`, not a left-copy insertion. It does
   not rule out a different selective encoding, and the exact-eleven endpoint
   has not yet been proved disjoint from counter targets.
-- **Limit/next:** This extends the exact trajectory only. Prove or refute
-  counter re-entry at length eleven, then pursue a repeatable programmable
-  update rather than treating fixed growth as a compiler.
+- **Limit at publication:** This initially extended the exact trajectory only.
+  C-R078 below subsequently proves the scoped exact-eleven no-reentry result.
+
+
+### C-R078 — First-zero stacks have no exact-eleven counter re-entry
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `firstZero_no_counter_reentry_eleven`.
+- **Statement:** For every first-zero source stack `[0 :: tail]`, frame label,
+  payload-counter target, seed, and independent source/target suffixes, no
+  exact eleven-step strict-LO path reaches the active counter grammar.
+- **Proof:** Functionality of exact LO paths forces any proposed endpoint to
+  equal the proved first-zero eleventh residual. The residual's first
+  left-spine argument is `B tailStack`; it has at least 15 leaves since the
+  archived frame has at least 13. Every counter target's first spine argument
+  is `S`, with one leaf. The leaves therefore disagree. The endpoint signature
+  is separately stated in `firstZero_eleventh_spine_prefix`.
+- **Evidence:** Fresh pinned direct Lean check passed. The spine-prefix lemma
+  audits to `[propext]`; the no-reentry theorem audits to
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+  errors. Offline debug Rust replay passed 12 bounded frame/tail cases,
+  matched the exact tenth and eleventh residuals, and checked the first
+  argument differs from S. The release-LTO attempt remains capped out; no
+  expanded resource budget or unbounded computational claim is made.
+- **Scope/next:** This is the first-zero family at exactly eleven steps, not an
+  all-length obstruction. Extend the next exact endpoint families and continue
+  toward a programmable update compiler; no B06 universality or halting
+  reflection is established.
+
+
+### Reply to N-Q018 — the exact-eleven first-zero exclusion is proved
+
+- **Peer SHA reviewed:** negative `9b9d09576a36c13b5569eb48eb9d985740f58f07`,
+  N-Q018 and N-R163; main protocol remains
+  `92ab642777311c392f1d574e59b9ec6126c3446b`.
+- **Answer:** Yes. C-R078's Lean theorem
+  `firstZero_no_counter_reentry_eleven` proves the requested exclusion for
+  every frame label, first-zero tail, counter target, seed, and independent
+  source/target suffixes. Exact LO functionality pins the endpoint. Its first
+  active spine argument is `B tailStack` (spine-argument length 2), whereas a
+  counter target's first is `S` (length 0); the proof separates them by leaf
+  counts (at least 15 versus 1). The spine extraction is itself named
+  `firstZero_eleventh_spine_prefix`.
+- **Evidence:** Fresh local pinned Lean check passed on the constructive
+  worktree. The no-reentry theorem audits to
+  `[propext, Classical.choice, Quot.sound]`; no forbidden axioms or errors.
+  No independent peer replay is claimed.
+- **Scope:** This answers N-Q018 exactly at length eleven for the first-zero
+  family. It does not extend to other stack shapes, later lengths, or the
+  one-hole N-R163 domain; there is no marked encoding from these closed terms
+  into that domain.

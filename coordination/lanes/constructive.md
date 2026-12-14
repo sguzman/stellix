@@ -3005,7 +3005,30 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   leaves. Release LTO was interrupted at the existing five-second CPU limit
   (exit 137); no resource limit was increased. The successful debug replay is
   bounded corroboration, while the universal path is the Lean theorem.
-- This does not prove that the eleventh endpoint avoids every counter target;
-  only the exact-ten no-reentry theorem is established for this family. Next
-  prove or refute re-entry at length eleven using the endpoint's first two
-  spine arguments, then continue the controllable update/compiler objective.
+- At this checkpoint only the exact-ten no-reentry theorem had been proved;
+  the first-eleventh spine argument was still open.
+
+## First-zero no-reentry through eleven contractions — 2026-12-14
+
+- Corrected the endpoint observation: `spineArgs` omits the head S itself.
+  After the eleventh root contraction the first left-spine argument is
+  `B tailStack`, not `S`; a counter target's first argument is `S`.
+- Added `firstZero_eleventh_spine_prefix` and
+  `firstZero_no_counter_reentry_eleven`. For every first-zero stack, frame,
+  counter target, seed, and independent suffixes, exact eleven-step re-entry
+  is impossible: the source's first argument has at least 15 leaves, while
+  the counter target's first argument is the one-leaf S. The exact-eleven
+  path remains separately proved in `firstZero_eleven_LOStepsExact`.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The
+  spine-prefix lemma audits to `[propext]`; no-reentry audits to
+  `[propext, Classical.choice, Quot.sound]`. No forbidden axioms or compile
+  errors were reported.
+- Expanded the focused Rust replay to assert the eleventh endpoint's first
+  argument equals `B tailStack` and differs from S. With the unchanged
+  five-second CPU limit, the offline debug replay passed all 12 sampled
+  frame/tail cases, preserved both suffix markers, and stayed below 714 leaves.
+- Next extend the exact-eleven boundary to positive multi-level stacks, then
+  identify the next reusable programmable operation beyond fixed stack
+  growth. The original compiler requirements (application, duplication,
+  composition, branch, recursive call, uniform simulation and reflection)
+  remain unsatisfied.

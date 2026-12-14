@@ -8265,6 +8265,9 @@ fn archive_first_zero_eleventh_probe() {
                             .chain(suffix.clone()),
                     );
                     assert_eq!(state, expected, "eleventh residual: frame={frame_level}, tail={tail:?}");
+                    let endpoint_head_arg = app(b(), tail_stack.clone());
+                    assert_eq!(spine_arguments(&state)[0], &endpoint_head_arg);
+                    assert_ne!(spine_arguments(&state)[0], &Expr::S);
                     assert!(spine_arguments(&state).ends_with(
                         &suffix.iter().collect::<Vec<_>>()
                     ));
