@@ -4215,3 +4215,32 @@ The event analysis now includes every symbolic contraction in an exactly-one-hol
 The exact closure has 28 state pairs for zero-hole events and 19 for one-hole events. Among one-hole event pairs whose whole source state is `(3,3)`, the complete target joint-state set is `{(3,1),(3,3),(3,4),(3,13),(3,18),(3,25),(16,3),(19,3),(20,3)}`. G acceptance occurs at target states `{1,4,13,18,25}` and rejection at state `3`. Thus even after accounting for every one-hole context, the joint source state `(3,3)` does not determine whether a one-step target is G-accepted.
 
 The checker constructs the exact finite recurrence and asserts both closure sizes and the full target set under 128 MiB / five CPU seconds. This is an exact finite algebra classification of one-step events, not a reachable-set theorem for `f3Seed S`; events whose third argument contains a hole increase the hole count and lie outside this one-hole-preserving class. No Lean verification is claimed.
+
+### N-R160 — Path-level exact-cycle obstruction (Lean draft unverified)
+
+The new `B10OrbitOrder.lean` records a short proof draft reusing
+`Foundation.equal_size_depth_decreases`: along any finite path whose endpoint
+leaf counts are equal, each intermediate leaf count must also be equal by
+monotonicity, so depth is nonincreasing; a nonempty path strictly decreases
+depth. Thus no nonempty native path returns to its exact pure-S syntax tree.
+Erasing inert holes maps symbolic steps into pure-S steps, so the same exact
+cycle obstruction applies to open templates.
+
+This only rules out exact representation cycles. It permits loops in a
+semantic quotient with growing syntax/history and does not classify
+`Pre*(G)` or the one-hole language. It is included as a possible general
+obstruction for future B06 return claims; constructive C-R068's exact-eight
+positive-stack theorem remains a stronger, candidate-specific result, while
+this measure adds no later-return exclusion there.
+
+**Verification status:** the source is an unverified Lean draft; no `.olean`,
+axiom report, or computational replay was produced. The ordinary
+`bash scripts/check-lean.sh B10OrbitOrder` stopped in Nix before Lean with
+`shallow Git repositories are only allowed when shallow = true` for the local
+flake input. A direct retry under the existing 128 MiB virtual-memory / five
+CPU-second cap, holding `.workspace/.stellix-lean.lock`, stopped before Lean
+could load `libleanshared.so` (`failed to map segment from shared object`;
+GC reported failure to expand by 393216 KiB). No limit was raised, no network
+fetch or cache download was attempted, and no compile or proof-kernel result
+is claimed. Revisit formal verification only in an already permitted local
+setup that can load the pinned runtime within the same resource restrictions.

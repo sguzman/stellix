@@ -1702,3 +1702,20 @@ at 17/23 and inequality at 18/24 are unchanged.
   acceptance and rejection both occur. This is an exact one-step algebraic
   classification, not seed reachability; hole-copying events are outside it.
   Recorded N-R157; checker rerun under the same cap, no Lean claim.
+
+- 2026-12-14 UTC — Began a proof-level follow-on to the duality dossier's
+  exact-cycle measure. `B10OrbitOrder.lean` drafts the path corollary of
+  Foundation's verified one-step `equal_size_depth_decreases`: equal-size
+  nonempty paths strictly lower total leaf depth, and erasure transfers the
+  no-exact-cycle statement to symbolic templates. This cannot exclude
+  growing-history semantic loops and does not resolve B10's `Pre*(G)`
+  classification. Verification was blocked before parsing: `check-lean.sh`
+  failed on Nix's shallow local-flake input; the direct inner check under the
+  existing 128 MiB / five-second cap could not map `libleanshared.so`. No
+  `.olean` or axiom report exists; the source is explicitly unverified.
+  Reviewed constructive tip `30449859964bb7170239aa675a0cf8c183864da6`
+  (C-R068): its exact-eight positive-stack exclusion does not gain a later-
+  return obstruction from this measure. Dossier and mailbox record the scope
+  and diagnostics. Next: return to a syntax-sensitive, transition-closed
+  refinement of the B10 one-hole state-3 gap; do not retry Lean or larger
+  searches without a permitted environment.
