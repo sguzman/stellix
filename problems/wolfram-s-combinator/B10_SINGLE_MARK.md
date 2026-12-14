@@ -4290,27 +4290,37 @@ source or derive an exact reachability summary on the right-spine sublanguage;
 do not infer membership from this positional barrier.
 
 
-### Exact protected-redex obstruction for the N-R153 source — N-R162
+### Protected four-slot shell and N-R153 source — N-R162
 
-Let `f3_seed_right_s` be the one-hole source audited in N-R153, with its hole
-in the third argument of the four-argument S-headed shell (slot hole counts
-`(0,0,1,0)`). Direct inspection of this finite syntax tree shows that its only
-native redex is the shell at address `L`. The third argument of that redex
-contains the unique hole, so contraction duplicates it and the contractum has
-two holes. Consequently there is no one-hole-preserving outgoing step.
+Consider the class of one-hole terms with exact left spine `S a b c d` and
+slot hole-count vector `(0,0,1,0)`. Every path from a one-hole source to a
+one-hole endpoint stays one-hole at every intermediate term by hole-count
+monotonicity. On such a path, this shell class is preserved: the sole redex
+that can cross slot boundaries is the saturated prefix at address `L`, and
+its third argument is `c`, which contains the hole. Contracting it duplicates
+the hole, so it cannot be a step on a path that remains one-hole. The root is
+not itself a redex because its S-headed spine has four arguments; every other
+step is strictly within one of `a,b,c,d` and preserves the outer shell and
+slot hole counts. Induction gives the same claim for every finite path.
 
-For any path ending in a one-hole term, hole-count monotonicity forces every
-intermediate term to have exactly one hole. The path from this source must
-therefore have length zero. The N-R153 target has slot counts `(0,0,0,1)` and
-is syntactically distinct, so this target is unreachable. This is a
-source-specific protected-redex argument; N-R151 already excludes the same
-target by its equal-size inverse-chain argument. It does not exclude other
-targets, larger shell families, or classify `Pre*(G)`.
+The N-R153 source `f3_seed_right_s` belongs to this class. Direct inspection
+of its finite syntax shows it has no internal redex in any of its four slots,
+so its only direct redex is the shell at `L`; the contractum has two holes.
+Thus its only one-hole descendant is itself. The N-R153 target has vector
+`(0,0,0,1)`, outside the preserved shell class, and is distinct. This
+re-derives the candidate's nonreachability; N-R151 already excludes the same
+target by an equal-size inverse-chain argument. The general shell invariant
+excludes any one-hole target outside this class, but says nothing about
+reachability within the class, other source grammars, or regularity of
+`Pre*(G)`.
 
-The bounded checker independently enumerates the source's direct
-contractions and confirms one redex at `L`, a two-hole contractum, and zero
-one-hole-preserving successors. It also checks the target's hole-slot vector.
+The bounded checker enumerates all one-hole four-slot shell terms through
+eight leaves: 111 sources and 117 contextual contractions; five contractions
+preserved one hole, and all five remained in the shell class. It separately
+confirms the exact N-R153 source has one redex at `L`, a two-hole contractum,
+and no one-hole-preserving successor, and checks the target slot vector.
 Replay passed under the existing 128 MiB / five CPU-second cap using
-`search/examples/b10_right_spine_hole.py`. The check is corroboration of the
-finite syntax audit, not Lean verification; the adjacent Lean draft remains
-unverified for the loader and shallow-flake reasons already recorded.
+`search/examples/b10_right_spine_hole.py`. This corroborates the finite
+syntax audit; the general structural argument is paper-level, not Lean
+verified. The adjacent Lean draft remains unverified for the loader and
+shallow-flake reasons already recorded.

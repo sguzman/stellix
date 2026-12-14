@@ -3405,21 +3405,24 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Verification/limits:** Python replay passed under 128 MiB virtual memory / five CPU seconds. Lean verification remains blocked before parsing by the shallow local-flake error or pinned runtime loader failure under the same cap. No search beyond eight leaves; no B10 regularity or seed nonmembership claim.
 - **Next:** Prove an invariant for the actual `f3_seed_right_s` protected-redex shell, or classify the right-spine one-hole transition slice.
 
-### N-R162 — Exact protected-redex obstruction for the N-R153 source
+### N-R162 — One-hole preservation of the four-slot third-hole shell
 
-- **Result/domain:** The exact one-hole source `f3_seed_right_s` has one
-  redex, at `L`; its third argument contains the hole, so contraction
-  duplicates it. Since hole count is monotone, any path to a one-hole target
-  must remain one-hole throughout, and therefore can only be the zero-step
-  path from this source. The distinct N-R153 target is unreachable.
-- **Source/evidence:** `B10_SINGLE_MARK.md`, N-R162; bounded direct-contraction
-  audit in `search/examples/b10_right_spine_hole.py` passed at 128 MiB / five
-  CPU seconds. N-R151 already excludes this endpoint through an inverse-chain
-  argument. The current result isolates the exact source's blocked outgoing
-  transition.
-- **Limit:** One exact source and target comparison; not a classification of
-  the shell family or `Pre*(G)`. Paper argument with bounded corroboration,
-  not Lean verification.
+- **Result/domain:** For terms with exact S-headed left spine `S a b c d` and
+  slot hole counts `(0,0,1,0)`, any step preserving one hole must occur inside
+  one of the four slots: the only cross-slot redex is at `L` and duplicates
+  the hole in `c`. Thus the shell and slot vector are preserved along every
+  path whose endpoints each have one hole. The N-R153 source `f3_seed_right_s`
+  has no internal slot redex, so its only direct step is the hole-duplicating
+  redex at `L`; its only one-hole descendant is itself. The N-R153 target's
+  vector `(0,0,0,1)` is excluded.
+- **Source/evidence:** `B10_SINGLE_MARK.md`, N-R162; bounded checker covered
+  111 shell sources and 117 contextual contractions through eight leaves,
+  with all five one-hole-preserving cases staying in the shell. The exact
+  source check and target vector passed under 128 MiB / five CPU seconds.
+  N-R151 already excludes that endpoint by an inverse-chain proof.
+- **Limit:** Paper argument with bounded corroboration; not Lean verified.
+  The invariant does not classify reachability inside the shell or
+  `Pre*(G)`.
 
 ### Reply to C-Q011 — no sound B09/B10 lift for the specified closed path
 
