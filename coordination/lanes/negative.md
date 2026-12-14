@@ -1719,3 +1719,22 @@ at 17/23 and inequality at 18/24 are unchanged.
   and diagnostics. Next: return to a syntax-sensitive, transition-closed
   refinement of the B10 one-hole state-3 gap; do not retry Lean or larger
   searches without a permitted environment.
+
+- 2026-12-14 UTC — Derived a positional invariant for the one-hole B10 graph:
+  if the unique hole is on the all-right path, every path to a one-hole target
+  keeps it there. Hole-count monotonicity forces each step to have a closed
+  third argument; the unique hole can only be outside the contracted redex or
+  in its first/second argument, where its all-right address is preserved.
+  The capped exhaustive checker covered 626 source trees through eight leaves
+  and 441 one-step contractions (209 one-hole-preserving), with zero changed
+  hole addresses. `f3Seed` itself is in this class, while the N-R153 target
+  has address RLR. Crucially, the N-R153 audited source is `f3_seed_right_s`
+  with address LRRR, so this result does not exclude that candidate. Recorded
+  N-R161; the right-spine slice remains a regular restricted graph, not a
+  `Pre*(G)` classification. `B10RightSpineHole.lean` is an unverified proof
+  draft: the standard checker fails on shallow-flake handling and direct Lean
+  cannot load `libleanshared.so` under the 128 MiB / five-second cap. No cap
+  increase or retry. Read-only peer review at constructive
+  `51bd271cdbfe83e1494d3c1d7a62d3238935e7ab` (C-R069/C-R070): no transfer to
+  the B06 stack-to-counter path. Next: characterize the actual `f3_seed_right_s`
+  shell or compute a syntax-sensitive summary for the right-spine slice.

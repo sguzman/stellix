@@ -4244,3 +4244,47 @@ GC reported failure to expand by 393216 KiB). No limit was raised, no network
 fetch or cache download was attempted, and no compile or proof-kernel result
 is claimed. Revisit formal verification only in an already permitted local
 setup that can load the pinned runtime within the same resource restrictions.
+
+### N-R161 — Right-spine hole position is preserved in one-hole paths
+
+Define `RightSpineHole(t)` recursively by: `t` is the hole, or `t = a b`
+with no hole in `a` and `RightSpineHole(b)`. In a step preserving exactly one
+hole, the redex's third argument is closed. If the unique hole lies in the
+redex's first or second argument, the contractum keeps the hole at the same
+address length and on the same all-right path; a contraction in a disjoint
+subtree leaves its path unchanged. A contraction whose third argument holds
+the hole duplicates it and cannot occur on a path whose endpoints each have
+one hole, by monotonicity. Therefore `RightSpineHole` is preserved along every
+finite native path between one-hole terms.
+
+This gives a regular sublanguage barrier: a source with its unique hole on
+the all-right path cannot reach a one-hole target whose hole is off that path.
+The seed `f3Seed` (without an appended argument) lies in this source class.
+The bounded checker also confirms that the one-hole target displayed in
+N-R153 has address `RLR`, outside the class. **That target comparison does not
+exclude the N-R153 candidate:** its audited source is `f3_seed_right_s =
+(f3_seed, S)`, whose hole address is `LRRR`, so the new hypothesis is absent.
+The invariant is a reusable restriction on a regular slice of the one-hole
+rewrite graph, not a classification of `Pre*(G)` and not a substitute for the
+existing exact exclusion of that candidate.
+
+`search/examples/b10_right_spine_hole.py` enumerates all exactly-one-hole
+binary trees through eight leaves, selects sources whose hole is on the
+all-right path, and checks every contextual one-step contraction. It checks
+626 sources and 441 contractions; 209 preserve one hole, and none of those
+changes the hole address. It also verifies the N-R153 target address. Exact
+run: `ulimit -v 131072; ulimit -t 5; python3
+problems/wolfram-s-combinator/search/examples/b10_right_spine_hole.py`.
+This is bounded corroboration; the structural argument covers arbitrary
+finite terms.
+
+`B10RightSpineHole.lean` contains a proof draft for the generic one-step and
+path invariants. It remains unverified: in this environment the pinned Lean
+runtime cannot load under the existing resource cap, and the standard Nix
+checker rejects the shallow local flake input. No `.olean`, axiom audit, or
+Lean theorem claim is available. Read-only review of constructive SHA
+`51bd271cdbfe83e1494d3c1d7a62d3238935e7ab` found C-R069/C-R070's exact-eight
+and first-zero exact-nine exclusions are independent of this one-hole
+position result. Next test a shell invariant for the actual `f3_seed_right_s`
+source or derive an exact reachability summary on the right-spine sublanguage;
+do not infer membership from this positional barrier.
