@@ -8211,6 +8211,74 @@ fn archive_counter_stack_first_zero_probe() {
     println!("archive_counter_stack_first_zero_summary\tcases={}\tstep_cap=26\tmax_leaves={max_leaves}\tmarker=retained", stacks.len());
 }
 
+/// Corroborate the first-zero stack's eleventh forced residual from the
+/// constructive exact-path theorem. The sample is deliberately finite; the
+/// quantified result is the Lean proof in B06ExactTenFollowup.lean.
+fn archive_first_zero_eleventh_probe() {
+    let tails = vec![vec![], vec![1], vec![2, 0], vec![0, 1]];
+    let suffix = vec![Expr::Var(100), Expr::Var(99)];
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    for frame_level in 0..=2 {
+        for tail in &tails {
+            let frame = archive_frame(frame_level);
+            let tail_stack = archive_tower_stack(tail, frame.clone());
+            let mut levels = vec![0];
+            levels.extend(tail.iter().copied());
+            let payload = archive_tower_stack(&levels, frame);
+            let x = app(tower(3), payload.clone());
+            let middle = apply(
+                tail_stack.clone(),
+                [app(b(), tail_stack.clone()), x.clone()],
+            );
+            let y = apply(tower(1), [payload.clone(), x.clone()]);
+            let tower2_middle = apply(tower(2), [payload.clone(), middle.clone()]);
+            let tail_x_middle = apply(tail_stack.clone(), [x.clone(), middle.clone()]);
+            let mut state = apply(
+                archive_active(2, payload),
+                suffix.clone(),
+            );
+            for offset in 1..=11 {
+                state = lo_step(&state).expect("first-zero stack remains reducible");
+                if offset == 10 {
+                    let reduced_payload = app(
+                        app(b(), tail_stack.clone()),
+                        app(b(), tail_stack.clone()),
+                    );
+                    let expected = apply(
+                        reduced_payload,
+                        [middle.clone(), tower2_middle.clone(), tail_x_middle.clone(), y.clone()]
+                            .into_iter()
+                            .chain(suffix.clone()),
+                    );
+                    assert_eq!(state, expected, "tenth residual: frame={frame_level}, tail={tail:?}");
+                }
+                if offset == 11 {
+                    let reduced_payload = app(
+                        app(Expr::S, app(b(), tail_stack.clone())),
+                        app(tail_stack.clone(), app(b(), tail_stack.clone())),
+                    );
+                    let expected = apply(
+                        reduced_payload,
+                        [middle.clone(), tower2_middle.clone(), tail_x_middle.clone(), y.clone()]
+                            .into_iter()
+                            .chain(suffix.clone()),
+                    );
+                    assert_eq!(state, expected, "eleventh residual: frame={frame_level}, tail={tail:?}");
+                    assert!(spine_arguments(&state).ends_with(
+                        &suffix.iter().collect::<Vec<_>>()
+                    ));
+                    max_leaves = max_leaves.max(leaves(&state));
+                }
+            }
+            cases += 1;
+        }
+    }
+    println!(
+        "archive_first_zero_eleventh_summary\tcases={cases}\tframes=0..2\ttails=4\tsteps=11\tmax_leaves={max_leaves}\tsuffix=preserved"
+    );
+}
+
 /// Replay the formally generalized first-zero re-entry for several positive
 /// payload counts over every bounded stack containing a zero layer.
 fn archive_counter_stack_first_zero_counts_probe() {
@@ -12900,6 +12968,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-first-zero-only") {
         archive_counter_stack_first_zero_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-first-zero-eleventh-only") {
+        archive_first_zero_eleventh_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {

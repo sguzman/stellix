@@ -237,6 +237,19 @@ private def firstZeroAfterTenth
     (app (app nextX' (app (app tailStack x) middle)) y)
     sourceSuffix
 
+private def firstZeroAfterEleventh
+    (tailStack payload : Tpl) (sourceSuffix : List Tpl) : Tpl :=
+  let x := app (tower 3) payload
+  let middle := app (app tailStack (app B tailStack)) x
+  let y := app (app (tower 1) payload) x
+  let reducedPayload :=
+    app (app s (app B tailStack)) (app tailStack (app B tailStack))
+  let nextX' := app (app reducedPayload middle)
+    (app (app (tower 2) payload) middle)
+  applyLOArguments
+    (app (app nextX' (app (app tailStack x) middle)) y)
+    sourceSuffix
+
 theorem firstZero_tenth_forced_LOStep
     (frameLabel : Nat) (tail : List Nat) (sourceSuffix : List Tpl) :
     LOStep
@@ -275,6 +288,41 @@ theorem firstZero_tenth_forced_LOStep
 
 #print axioms firstZero_tenth_forced_LOStep
 
+theorem firstZero_eleventh_forced_LOStep
+    (frameLabel : Nat) (tail : List Nat) (sourceSuffix : List Tpl) :
+    LOStep
+      (firstZeroAfterTenth
+        (archiveTowerStack tail (archiveFrame frameLabel))
+        (archiveTowerStack (0 :: tail) (archiveFrame frameLabel))
+        sourceSuffix)
+      (firstZeroAfterEleventh
+        (archiveTowerStack tail (archiveFrame frameLabel))
+        (archiveTowerStack (0 :: tail) (archiveFrame frameLabel))
+        sourceSuffix) := by
+  let frame := archiveFrame frameLabel
+  let tailStack := archiveTowerStack tail frame
+  let payload := archiveTowerStack (0 :: tail) frame
+  let x := app (tower 3) payload
+  let middle := app (app tailStack (app B tailStack)) x
+  let y := app (app (tower 1) payload) x
+  let reducedPayload := app (app B tailStack) (app B tailStack)
+  let reducedPayload' :=
+    app (app s (app B tailStack)) (app tailStack (app B tailStack))
+  have hroot : LOStep reducedPayload reducedPayload' := by
+    simpa [reducedPayload, reducedPayload', B] using
+      (LOStep.root s tailStack (app B tailStack))
+  have hargs : 3 ≤ (spineArgs reducedPayload).length := by
+    simp [reducedPayload, spineArgs, B]
+  have hlift := loStep_lift_over_argument_suffix hroot hargs
+    (middle :: (app (app (tower 2) payload) middle ::
+      (app (app tailStack x) middle :: y :: sourceSuffix)))
+  simpa [firstZeroAfterTenth, firstZeroAfterEleventh, payload,
+    tailStack, frame, x, middle, y, reducedPayload, reducedPayload',
+    archiveTowerStack, archiveFrame, tower, A, B, applyLOArguments,
+    List.append_assoc] using hlift
+
+#print axioms firstZero_eleventh_forced_LOStep
+
 theorem firstZero_ten_LOStepsExact
     (frameLabel : Nat) (tail : List Nat) (sourceSuffix : List Tpl) :
     LOStepsExact 10
@@ -308,6 +356,37 @@ theorem firstZero_ten_LOStepsExact
   simpa [afterTenth, payload, tailStack] using htotal
 
 #print axioms firstZero_ten_LOStepsExact
+
+theorem firstZero_eleven_LOStepsExact
+    (frameLabel : Nat) (tail : List Nat) (sourceSuffix : List Tpl) :
+    LOStepsExact 11
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack (0 :: tail) (archiveFrame frameLabel)))
+        sourceSuffix)
+      (firstZeroAfterEleventh
+        (archiveTowerStack tail (archiveFrame frameLabel))
+        (archiveTowerStack (0 :: tail) (archiveFrame frameLabel))
+        sourceSuffix) := by
+  let payload := archiveTowerStack (0 :: tail) (archiveFrame frameLabel)
+  let tailStack := archiveTowerStack tail (archiveFrame frameLabel)
+  let afterTenth := firstZeroAfterTenth tailStack payload sourceSuffix
+  let afterEleventh := firstZeroAfterEleventh tailStack payload sourceSuffix
+  have h10 := firstZero_ten_LOStepsExact frameLabel tail sourceSuffix
+  have h10' : LOStepsExact 10
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix) afterTenth := by
+    change LOStepsExact 10
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix)
+      (firstZeroAfterTenth tailStack payload sourceSuffix) at h10
+    exact h10
+  have h11 := firstZero_eleventh_forced_LOStep frameLabel tail sourceSuffix
+  have h11' : LOStepsExact 1 afterTenth afterEleventh := by
+    simpa [afterTenth, afterEleventh, payload, tailStack] using
+      LOStepsExact.next h11 (LOStepsExact.refl afterEleventh)
+  have htotal := loStepsExact_trans h10' h11'
+  simpa [afterEleventh, payload, tailStack] using htotal
+
+#print axioms firstZero_eleven_LOStepsExact
 
 theorem firstZero_no_counter_reentry_ten
     (frameLabel counter frameLevel : Nat) (tail : List Nat) (seed : Tpl)

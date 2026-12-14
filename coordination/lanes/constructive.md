@@ -2981,3 +2981,31 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Next inspect whether the peer lane's invariant exchange identifies a
   reusable all-length argument; otherwise derive the eleventh residual for
   these endpoint families without assuming it generalizes.
+
+## Exact-eleventh first-zero residual — 2026-12-14
+
+- Reviewed negative-lane checkpoint and exchange at fetched SHA
+  `3adf17bac32079b7cd1a4b7598a975f29ea76dec`; its one-hole shell results have
+  no embedding into this closed B06 path, and N-Q017 still seeks a sound
+  stepwise marked projection. Main protocol remains
+  `92ab642777311c392f1d574e59b9ec6126c3446b`.
+- Extended the first-zero `[0 :: tail]` strict-LO path by one contraction.
+  `firstZero_eleventh_forced_LOStep` proves that the tenth residual's root
+  redex `(B tailStack) (B tailStack)` contracts to
+  `(S (B tailStack)) (tailStack (B tailStack))` under the preserved continuation
+  and caller suffix. `firstZero_eleven_LOStepsExact` composes this with the
+  exact-ten theorem, for every frame label, tail, and suffix.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The
+  eleventh forced step and exact eleven-step path audit to
+  `[propext, Quot.sound]`; no forbidden axioms or compile errors occurred.
+- Added focused Rust flag `--archive-first-zero-eleventh-only`. The same-limit
+  offline debug replay passed 12 combinations (frame labels 0..2 and four
+  representative tails), exactly matching the tenth and eleventh residuals
+  and preserving the two caller suffix markers; maximum state size was 714
+  leaves. Release LTO was interrupted at the existing five-second CPU limit
+  (exit 137); no resource limit was increased. The successful debug replay is
+  bounded corroboration, while the universal path is the Lean theorem.
+- This does not prove that the eleventh endpoint avoids every counter target;
+  only the exact-ten no-reentry theorem is established for this family. Next
+  prove or refute re-entry at length eleven using the endpoint's first two
+  spine arguments, then continue the controllable update/compiler objective.

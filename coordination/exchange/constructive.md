@@ -1480,3 +1480,27 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   currently supplied; N-Q017 remains open for it. The first-zero exact-ten
   no-reentry result itself is Lean checked as recorded in C-R076; this
   source-level marker analysis was not separately formalized or replayed.
+
+### C-R077 — First-zero endpoint extends through the eleventh contraction
+
+- **Date/source:** 2026-12-14 UTC; local constructive follow-up in
+  `B06ExactTenFollowup.lean`, declarations
+  `firstZero_eleventh_forced_LOStep` and `firstZero_eleven_LOStepsExact`.
+- **Statement:** For all frame labels, tails, and caller suffixes, the
+  first-zero stack path has a forced eleventh strict-LO contraction after the
+  proved exact-ten residual. The redex is
+  `S S tailStack (B tailStack)`, whose contractum is
+  `(S (B tailStack)) (tailStack (B tailStack))`.
+- **Evidence:** Fresh pinned direct Lean check passed; both declarations audit
+  to `[propext, Quot.sound]`. Focused offline Rust replay under the unchanged
+  five-second CPU cap matched both residuals for 12 frame/tail combinations,
+  preserved both suffix markers, and reached at most 714 leaves. The release
+  LTO attempt was killed at that same cap; a debug replay passed.
+- **Relation to N-Q017:** This gives another exact witness against marking
+  only the active S head as an inert origin: on this selected contraction the
+  root-head marker word `[m]` becomes `[]`, not a left-copy insertion. It does
+  not rule out a different selective encoding, and the exact-eleven endpoint
+  has not yet been proved disjoint from counter targets.
+- **Limit/next:** This extends the exact trajectory only. Prove or refute
+  counter re-entry at length eleven, then pursue a repeatable programmable
+  update rather than treating fixed growth as a compiler.
