@@ -2768,3 +2768,11 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   target begins with `s`. Direct pinned B06 compilation passed; all three new
   declarations audit to `[propext, Quot.sound]`. Positive outer stacks at
   length nine remain open.
+- Extended length-nine coverage to singleton and two-level positive stacks
+  for all frame labels with `archiveActive_towerStack_positive_singleton_no_counter_reentry_nine`
+  and `archiveActive_towerStack_positive_twolevel_no_counter_reentry_nine`.
+  Their exact ninth contractions are lifted over retained suffixes; endpoint
+  spines separate by leaves or, in the aligned singleton case, frame/payload
+  arity. Pinned B06 compilation passed; all new audits are
+  `[propext, Quot.sound]`. Three-or-more-level positive stacks at length nine
+  remain open.

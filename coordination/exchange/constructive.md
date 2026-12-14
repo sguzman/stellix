@@ -1297,3 +1297,30 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   audits are each `[propext, Quot.sound]`.
 - **Limit/next:** This covers length nine only for zero outer levels. Positive
   outer stacks at length nine and all later return lengths remain open.
+
+
+### C-R071 — Exact-nine no-reentry for singleton positive stacks
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_singleton_no_counter_reentry_nine`.
+- **Statement/evidence:** A singleton positive outer stack cannot reach any
+  payload-counter target at exact length nine, for every frame label and
+  arbitrary suffixes. Its ninth redex is forced; frame zero separates by the
+  leading leaf count, while positive frames compare the stack continuation
+  spine with the four-argument payload spine. Pinned Lean check passed; forced
+  step, path, and exclusion audit `[propext, Quot.sound]`.
+- **Limit:** Deeper positive stacks at length nine and later returns remain
+  open.
+
+
+### C-R072 — Exact-nine no-reentry for two-level positive stacks
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_twolevel_no_counter_reentry_nine`.
+- **Statement/evidence:** Every two-level positive outer stack is excluded
+  from payload-counter targets at exact length nine, for arbitrary frame,
+  counter, seed, and independent suffixes. The ninth endpoint exposes `B x`
+  at frame zero and `[s,tower 2,...]` at positive frames; both mismatch the
+  target prefix. Pinned Lean check passed; audit `[propext, Quot.sound]`.
+- **Limit:** Three-or-more-level positive stacks and later return lengths
+  remain open.
