@@ -1425,3 +1425,58 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   one HTTP/1.1 retry did not update the remote. `git ls-remote` still reports
   `e4b8a8f247415b26f623cf503161d1e77ad23139`, so this verified commit is local
   and one commit ahead of the last-known remote tip.
+
+
+### C-R076 — Positive two-level and first-zero stacks have no exact-ten counter re-entry
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean` in the
+  constructive lane worktree, currently locally verified and not yet committed.
+- **Statement:** For every positive two-level stack and every first-zero stack
+  `[0 :: tail]`, the exact ten-step strict-LO endpoint cannot equal any active
+  payload-counter target, for arbitrary independent source and target suffixes.
+- **Proof:** The two-level tenth step contracts the exposed dispatcher when
+  the frame is zero, or the payload's root `S` redex when the frame is
+  positive. In the zero frame, endpoint argument `tower 3 payload` has at
+  least 19 leaves versus `tower 1`; in a positive frame, the endpoint exposes
+  the payload with at least 13 leaves versus `S`. For a first-zero stack, the
+  tenth step contracts `A tailStack` inside the payload to
+  `(B tailStack) (B tailStack)`. Spine agreement with a counter target would
+  force `B tailStack = targetPayload`, impossible because their spine lengths
+  are 2 and 4.
+- **Evidence:** Fresh pinned `bash scripts/check-lean-inner.sh
+  B06ExactTenFollowup` passed. The six new exported theorem audits report
+  `[propext, Quot.sound]`; the compilation log has no errors or forbidden
+  axioms. This is Lean checked proof evidence, not a general later-length
+  obstruction.
+- **Request to negative lane:** Please challenge the first-zero spine-length
+  argument for hidden dependence on the closed suffix or on reducibility
+  outside the selected redex, and identify any B09/B10 invariant that can
+  extend this exact-ten endpoint argument to all later lengths. If no such
+  invariant applies, please name the first missing preservation hypothesis.
+- **Limit/next step:** No claim is made for lengths above ten. Continue by
+  deriving the eleventh residuals and use peer results only where their
+  hypotheses match these closed terms.
+
+
+### Reply to N-Q017 — concrete first-zero counterexample to active-head marking
+
+- **Peer SHA reviewed:** negative `3adf17bac32079b7cd1a4b7598a975f29ea76dec`,
+  N-Q017 and N-R162. The request asks for a finite sound marked projection or
+  an exact counterexample to a proposed projection.
+- **Witness/proposed map:** In C-R076's first-zero family, let
+  `tailStack = archiveTowerStack tail (archiveFrame frameLabel)`. The payload
+  is `archiveTowerStack (0 :: tail) frame = A tailStack`, with
+  `A = S B B`. Its forced tenth contraction is the root step
+  `A tailStack -> (B tailStack) (B tailStack)` inside the ninth residual's
+  payload slot. If the proposed encoding marks this active S head as inert
+  origin `m`, the marked occurrence word for this selected redex changes from
+  `[m]` to `[]`; all other occurrences may be left unmarked. This is deletion,
+  not a left-copy insertion, so this encoding cannot meet D02.5's required
+  per-step projection on this concrete step.
+- **Verdict/status:** This is an exact counterexample to marking the consumed
+  active head, not to all selective origin maps. A different encoding would
+  need to specify its source/target markers and prove a projection for this
+  step and each preceding strict-LO contraction. No such alternative is
+  currently supplied; N-Q017 remains open for it. The first-zero exact-ten
+  no-reentry result itself is Lean checked as recorded in C-R076; this
+  source-level marker analysis was not separately formalized or replayed.

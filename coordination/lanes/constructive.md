@@ -2943,9 +2943,9 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   This is an exact-ten result for positive singleton stacks only. Deeper
   positive tails, zero-headed stacks at length ten, and all later lengths
   remain open.
-- Next derive the tenth residual for positive multi-level stacks and the
-  first-zero family; combine their exact endpoint spines only after each
-  strict-LO step is proved. Do not infer general no-return from this case.
+- At that checkpoint, the next task was to derive those tenth residuals;
+  they are now recorded in the follow-up section below. The all-later-length
+  return problem remains open.
 - Persistence check: commit `0a4fb96c810806bb670fa0576022d2177d1e9019` is
   locally verified but not yet remotely persisted. `git push origin
   HEAD:refs/heads/agent/constructive` failed with `HTTP2 framing layer`; one
@@ -2953,3 +2953,31 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   remote. `git ls-remote` confirmed the remote remains at
   `e4b8a8f247415b26f623cf503161d1e77ad23139`. No further network polling was
   performed; reconcile on the next normal connected checkpoint.
+
+## Exact-ten multi-level and first-zero boundary — 2026-12-14
+
+- Added the lane-owned `B06ExactTenFollowup.lean` module to keep the exact-ten
+  extensions isolated from the already verified main archive module. It
+  reuses the public exact-nine trajectory and locally states only its residual
+  endpoint constructor; no shared or peer files were changed.
+- For every positive two-level stack, proved the forced tenth LO contraction,
+  exact ten-step trajectory, and no exact-ten counter re-entry. The frame-zero
+  endpoint has second spine argument `x = (tower 3 payload)`, with at least 19
+  leaves, while a counter target has `tower 1`. At positive frame labels the
+  endpoint exposes the stored payload, with at least 13 leaves, while the
+  target exposes `S`. Source and target caller suffixes remain independent.
+- For every first-zero stack `[0 :: tail]`, proved the tenth contraction
+  reduces the root `A tailStack` redex inside the payload to
+  `(B tailStack) (B tailStack)`, then composed it with the exact-nine path.
+  The endpoint's first three spine arguments are `[S, tailStack, B tailStack]`;
+  matching a counter target would force `B tailStack = targetPayload`. The
+  former has two spine arguments and the latter has four, a contradiction.
+  Thus this family also has no exact-ten counter re-entry for arbitrary suffixes.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed after the
+  additions. All six exported theorem audits (forced step, exact trajectory,
+  and no-reentry for both families) report `[propext, Quot.sound]`; no forbidden
+  axioms or compile errors occurred. This is still only an exact-ten boundary:
+  later-length return paths and general re-entry remain open.
+- Next inspect whether the peer lane's invariant exchange identifies a
+  reusable all-length argument; otherwise derive the eleventh residual for
+  these endpoint families without assuming it generalizes.
