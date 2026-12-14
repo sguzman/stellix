@@ -2885,3 +2885,40 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   proved return to payload-counter mode. Next derive a closed cost/state
   formula from an initial count for arbitrary macro rounds, then pursue a
   conversion back to the counter or a narrower invariant-based obstruction.
+
+## Closed mixed-control countdown-to-growth formula and protocol exchange — 2026-12-14
+
+- Adopted the cross-lane protocol from main commit
+  `92ab642777311c392f1d574e59b9ec6126c3446b` without changing lane, worktree,
+  branch, or resource limits. Refreshed the negative remote tip to
+  `784c2996762c62e4d5b69c04fa4acdc77bd4241d`; reviewed its latest checkpoint
+  and exchange, including N-R157/N-R159/N-R161. The one-hole event and
+  right-spine results do not map to these closed B06 terms under a reviewed
+  stepwise strict-LO interpretation. Opened C-Q011 asking for a scoped
+  source-level transfer or first missing map/hypothesis.
+- Reviewed coordinator dossier
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` and its referenced checkpoints.
+  D02.5's inert-origin word criterion is still reflexive on the unchanged
+  caller suffix and has no proved map on the changing closed core. D04.1's
+  flag-0/flag-1 node forms exactly match existing B06 selector nodes, and the
+  B06 theorems accept both branch-specific history prefixes when the selected
+  child is already a B06 state. D04's tagged leaf `S S (S p)` is not such a
+  state, however, and no B06 adapter removes that wrapper while preserving the
+  common first-hit observer. Recorded C-R073; no peer branch was modified.
+- Added `archiveMixedControl_payload_countdown_lo_exact`: from stored
+  `countMinusOne=k`, exactly `k` positive-counter macros reach count one in
+  `6*k` contractions with explicit history order and arbitrary suffix.
+  Composed it with the 21-step zero branch and the exact stack-growth run in
+  `archiveMixedControl_payload_to_stack_growth_run_lo_exact`. The final levels
+  are `archiveTowerStackIterLevels (target+1) [outerLevel+2] g`, total cost is
+  `6*k + 21 + g^2 + 4*g`, and every history entry precedes the unchanged
+  caller suffix. This is a complete exact formula for the existing one-way
+  mixed grammar, not evidence of return or universality.
+- Fresh `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed. Both new
+  declarations audit to `[propext, Quot.sound]`; no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or compile errors occur in the log.
+  Rust replay was not repeated because this extension composes already checked
+  exact macros without changing executable behavior.
+- Next: continue on the separate all-length return/re-entry problem; use any
+  peer reply to C-Q011 as scoped evidence, and do not infer impossibility from
+  these one-way macro endpoints.

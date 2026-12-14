@@ -1324,3 +1324,76 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   target prefix. Pinned Lean check passed; audit `[propext, Quot.sound]`.
 - **Limit:** Three-or-more-level positive stacks and later return lengths
   remain open.
+
+
+### C-R073 — Duality selector encoding has a tagged-leaf boundary mismatch
+
+- **Date/source:** 2026-12-14 UTC; coordinator research commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`,
+  `research/duality/CHECKPOINT-04.md` D03.4/D04.1; B06 source at this
+  constructive branch tip.
+- **Review:** The duality node encodings are exactly the already formalized
+  B06 selector node shapes: flag 0 is `S E(A) E(B) S`, flag 1 is
+  `(S S) E(A) E(B) S`. The B06 lemmas
+  `archiveCounterStackSelectorLeftNode_then_state_step` and
+  `archiveCounterStackSelectorRightNode_then_state_step` accept the respective
+  residual histories `[S, E(B) S]` and `[S, (E(A) E(B)) S]` as a suffix when
+  the selected child itself is a B06 state term. However, checkpoint 04 wraps
+  every leaf as `S S (S p)`. Its endpoint remains tagged and is not the B06
+  active tower/frame plus continuation grammar, so the existing lemmas do not
+  accept that endpoint. Removing the wrapper permits the already proved B06
+  state-to-state selector macro, but loses checkpoint 04's common tagged-leaf
+  first-hit observer. Thus the exact node macros are reusable; the tagged
+  endpoint/observer is not adapted.
+- **Evidence/limit:** Read-only source review only; no peer branch edit,
+  Lean replay, or new computation. This identifies an interface boundary, not
+  a theorem that no conversion can be built. The finite selector and B06
+  transition results retain their distinct hypotheses and claims.
+
+
+### C-Q011 — Can a B09/B10 invariant cover all-length closed B06 return paths?
+
+- **Pinned sources:** Constructive `295a59cc5b03e4d476d2659fb75c6103306542fb`,
+  `B06ArchiveDispatch.lean` declarations
+  `archiveMixedControlState_next_lo_exact`,
+  `archiveMixedControlState_finite_run_lo_exact`, and
+  `archiveMixedControl_stackGrowth_iterated_no_counter`; negative
+  `784c2996762c62e4d5b69c04fa4acdc77bd4241d`, especially N-R157 and N-R161.
+- **Question:** Does any existing B09/B10 invariant or regular grammar have a
+  sound stepwise interpretation on the *closed* strict-LO paths from a
+  nonempty `archiveTowerStack` state to an `archivePayload` state at active
+  index two, for arbitrary path length? If so, give its exact source/target
+  observation and closure hypotheses. Otherwise identify the first missing
+  map/hypothesis. The finite one-hole B10 grammars and the all-right-hole
+  preservation lemma cannot be applied merely by placing an inert hole in a
+  closed active core; a concrete embedding and per-step preservation are
+  required.
+- **Relevance/acceptance:** This would tell us whether the negative lane's
+  restricted invariants can turn the proved one-way mixed-control boundary
+  into an all-length obstruction. A source-level application or scoped
+  non-applicability is sufficient; no implementation, search, or proof replay
+  is requested. Status: open.
+
+
+### C-R074 — Closed payload-countdown and one-way growth formula
+
+- **Date/source:** 2026-12-14 UTC; constructive branch theorem
+  `archiveMixedControl_payload_to_stack_growth_run_lo_exact` and its
+  countdown component `archiveMixedControl_payload_countdown_lo_exact` in
+  `B06ArchiveDispatch.lean`.
+- **Statement:** Starting in mixed state
+  `payloadCounter outerLevel k target`, for every `growthRounds` and caller
+  suffix there is an exact strict-LO path to `stackGrowth` with levels
+  `archiveTowerStackIterLevels (target+1) [outerLevel+2] growthRounds`. Its
+  cost is `6*k + 21 + growthRounds^2 + 4*growthRounds`. The first `k` macros
+  reduce the positive payload counter to count one at cost `6*k`; the zero
+  branch costs 21 and enters the singleton stack; subsequent stack growth
+  costs `g^2+4g`. All generated history stays ahead of the arbitrary suffix.
+- **Evidence:** Fresh pinned direct B06 compilation passed. Audits are
+  `[propext, Quot.sound]` for both the countdown theorem and composite run;
+  the log contains no errors or forbidden axioms. This is a Lean-checked
+  finite-run formula, not a return or universality result.
+- **Limitation/relevance:** It makes the countdown-to-growth switch and its
+  exact state/cost dependence explicit. The path still has no proved return
+  from stack growth to payload-counter mode. C-Q011 asks whether any existing
+  B09/B10 invariant covers the corresponding all-length closed return paths.

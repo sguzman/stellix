@@ -17672,6 +17672,169 @@ theorem archiveMixedControlState_finite_run_lo_exact
 
 #print axioms archiveMixedControlState_finite_run_lo_exact
 
+/-- History emitted by exhausting the positive payload-counter phase. Each
+later decrement prepends its record block, so the final list is in increasing
+counter-index order. -/
+def archiveMixedControlCountdownHistory (outerLevel : Nat) (seed : Tpl) :
+    Nat → List Tpl
+  | 0 => []
+  | rounds + 1 =>
+      archiveMixedControlCountdownHistory outerLevel seed rounds ++
+        archivePositivePayloadHistory outerLevel (rounds + 1) seed
+
+/-- Starting with payload count `rounds + 1`, exactly `rounds` mixed macros
+exhaust the positive counter to count one. The exact cost is `6*rounds`, and
+the generated history and arbitrary caller suffix retain their order. This
+is the closed countdown-phase formula before the one-way zero branch. -/
+theorem archiveMixedControl_payload_countdown_lo_exact
+    (outerLevel rounds target : Nat) (suffix : List Tpl) :
+    LOStepsExact (6 * rounds)
+      (applyLOArguments
+        (archiveMixedControlTerm
+          (.payloadCounter outerLevel rounds target)) suffix)
+      (applyLOArguments
+        (archiveMixedControlTerm
+          (.payloadCounter outerLevel 0 target))
+        (archiveMixedControlCountdownHistory outerLevel
+          (archiveFrame (target + 1)) rounds ++ suffix)) := by
+  induction rounds generalizing suffix with
+  | zero =>
+      simpa [archiveMixedControlTerm, archiveMixedControlCountdownHistory]
+        using (LOStepsExact.refl
+          (applyLOArguments
+            (archiveMixedControlTerm
+              (.payloadCounter outerLevel 0 target)) suffix))
+  | succ rounds ih =>
+      let seed := archiveFrame (target + 1)
+      let block := archivePositivePayloadHistory outerLevel (rounds + 1) seed
+      have hstep := archiveActive_positive_payload_decrement_lo_exact
+        outerLevel (rounds + 1) seed suffix
+      have hstep' :
+          LOStepsExact 6
+            (applyLOArguments
+              (archiveMixedControlTerm
+                (.payloadCounter outerLevel (rounds + 1) target)) suffix)
+            (applyLOArguments
+              (archiveMixedControlTerm
+                (.payloadCounter outerLevel rounds target))
+              (block ++ suffix)) := by
+        simpa [archiveMixedControlTerm, seed, block, archiveFrame,
+          archivePayload, archiveActive, applyLOArguments] using hstep
+      have hrest := ih (block ++ suffix)
+      have htotal := loStepsExact_trans hstep' hrest
+      have hcost : 6 + 6 * rounds = 6 * (rounds + 1) := by omega
+      rw [hcost] at htotal
+      simpa [archiveMixedControlCountdownHistory, seed, block,
+        List.append_assoc] using htotal
+
+#print axioms archiveMixedControl_payload_countdown_lo_exact
+
+/-- Exhausting the payload counter, taking its one-way zero branch, and then
+running `growthRounds` stack-growth macros has a closed exact cost and state
+formula. The caller suffix survives the entire run, and the generated history
+is retained verbatim ahead of it. The formula does not claim a return to a
+payload-counter state. -/
+theorem archiveMixedControl_payload_to_stack_growth_run_lo_exact
+    (outerLevel initialCounter target growthRounds : Nat)
+    (suffix : List Tpl) :
+    ∃ history,
+      LOStepsExact
+        (6 * initialCounter + 21 + growthRounds ^ 2 + 4 * growthRounds)
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.payloadCounter outerLevel initialCounter target)) suffix)
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.stackGrowth
+              ⟨target,
+                archiveTowerStackIterLevels (target + 1)
+                  [outerLevel + 2] growthRounds,
+                by
+                  intro level hmem
+                  have hpositive := archiveTowerStackIterLevels_positive
+                    (target + 1) [outerLevel + 2]
+                    (by
+                      intro item hitem
+                      simp only [List.mem_singleton] at hitem
+                      subst item
+                      omega)
+                    growthRounds level hmem
+                  exact hpositive⟩))
+          (history ++ suffix)) := by
+  let seed := archiveFrame (target + 1)
+  let countdownHistory := archiveMixedControlCountdownHistory
+    outerLevel seed initialCounter
+  let initialLevels := [outerLevel + 2]
+  let initialStack : ArchivePositiveStackMode :=
+    ⟨target, initialLevels, by
+      intro level hmem
+      simp only [initialLevels, List.mem_singleton] at hmem
+      subst level
+      omega⟩
+  let generated := app (app (tower outerLevel) seed)
+    (app (tower (outerLevel + 2)) seed)
+  let branchHistory := generated ::
+    archiveTwoFrameCycleHistory outerLevel (outerLevel + 1) target ++
+      archivePositivePayloadHistory outerLevel 0 seed
+  let finalLevels := archiveTowerStackIterLevels (target + 1)
+    initialLevels growthRounds
+  let finalStack : ArchivePositiveStackMode :=
+    ⟨target, finalLevels, by
+      intro level hmem
+      exact archiveTowerStackIterLevels_positive (target + 1)
+        initialLevels initialStack.positive growthRounds level hmem⟩
+  have hcount := archiveMixedControl_payload_countdown_lo_exact
+    outerLevel initialCounter target suffix
+  have hbranch := archiveActive_positive_payload_one_zero_branch_reentry_lo_exact
+    outerLevel target (countdownHistory ++ suffix)
+  have hbranch' :
+      LOStepsExact 21
+        (applyLOArguments
+          (archiveMixedControlTerm
+            (.payloadCounter outerLevel 0 target))
+          (countdownHistory ++ suffix))
+        (applyLOArguments
+          (archiveMixedControlTerm (.stackGrowth initialStack))
+          (branchHistory ++ countdownHistory ++ suffix)) := by
+    simpa [archiveMixedControlTerm, seed, initialStack, initialLevels,
+      generated, branchHistory, archiveFrame, archiveTowerStack,
+      archivePayload, archiveActive, applyLOArguments,
+      List.append_assoc, tower, B] using hbranch
+  have hgrowth := archiveActive_positive_tower_stack_iterated_lo_exact
+    (target + 1) (by omega) initialLevels initialStack.positive
+    growthRounds (branchHistory ++ countdownHistory ++ suffix)
+  have hgrowth' :
+      LOStepsExact
+        (growthRounds ^ 2 +
+          (2 * initialLevels.length + 2) * growthRounds)
+        (applyLOArguments
+          (archiveMixedControlTerm (.stackGrowth initialStack))
+          (branchHistory ++ countdownHistory ++ suffix))
+        (applyLOArguments
+          (archiveMixedControlTerm (.stackGrowth finalStack))
+          (archiveTowerStackRunHistory (target + 1) seed initialLevels
+            growthRounds ++ branchHistory ++ countdownHistory ++ suffix)) := by
+    simpa [archiveMixedControlTerm, seed, initialStack, finalStack,
+      finalLevels, initialLevels, archiveFrame, archiveTowerStack,
+      archiveActive, applyLOArguments, List.append_assoc] using hgrowth
+  have htotal := loStepsExact_trans (loStepsExact_trans hcount hbranch')
+    hgrowth'
+  have hcost :
+      (6 * initialCounter + 21) +
+          (growthRounds ^ 2 +
+            (2 * initialLevels.length + 2) * growthRounds) =
+        6 * initialCounter + 21 + growthRounds ^ 2 + 4 * growthRounds := by
+    simp [initialLevels]
+    ring
+  rw [hcost] at htotal
+  refine ⟨archiveTowerStackRunHistory (target + 1) seed initialLevels
+      growthRounds ++ branchHistory ++ countdownHistory, ?_⟩
+  simpa [archiveMixedControlTerm, seed, finalStack, finalLevels,
+    initialLevels, archiveFrame, archiveTowerStack, archiveActive,
+    applyLOArguments, List.append_assoc] using htotal
+
+#print axioms archiveMixedControl_payload_to_stack_growth_run_lo_exact
+
 /-- A zero payload at a positive active level exposes its seed call in seven
 exact contractions: the two-step outer iterator followed by the five-step
 zero iterator. Both outer records and the caller suffix stay after the call. -/
