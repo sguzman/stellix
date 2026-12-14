@@ -2743,3 +2743,11 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   The eighth endpoint's first spine argument is `tower frameLabel`, whose leaf
   count differs from the target's `s`. Pinned B06 compilation passed with audit
   `[propext, Quot.sound]`. General positive tails remain open.
+- Generalized the result to every positive outer stack in
+  `archiveActive_towerStack_positive_no_counter_reentry_eight`, assuming all
+  levels in the tail are positive. The forced endpoint's spine form gives a
+  first/second argument mismatch except when an inner predecessor is 1; there,
+  the remaining stack has spine arity 2 or 3, while every payload counter has
+  arity 4. Direct pinned Lean check passed; audit `[propext, Quot.sound]`.
+  Exact-eight exclusion for tails containing zero and all later path lengths
+  remain open. Next analyze the first-zero eighth branch and exact length nine.

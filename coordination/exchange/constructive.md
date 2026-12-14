@@ -1221,3 +1221,23 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   Direct pinned Lean check passed; audit `[propext, Quot.sound]`.
 - **Limit:** Four or more levels, mixed/zero tails, and later lengths remain
   open.
+
+
+### C-R068 — Exact-eight no-reentry for every positive outer stack
+
+- **Date/source:** 2026-12-14 UTC; `B06ArchiveDispatch.lean`,
+  `archiveActive_towerStack_positive_no_counter_reentry_eight`.
+- **Statement:** If every entry of the outer stack tail is positive, then
+  from `archiveActive 2 (archiveTowerStack ((predecessor+1)::tail) frame)`
+  no exact-eight strict-LO path reaches any `archivePayload` active state,
+  for arbitrary frame/counter/seed parameters and independent suffixes.
+- **Proof/evidence:** C-R064 gives the unique endpoint. Its spine form is
+  separated from the payload target by first/second argument leaves in all
+  but the `tower 1` alignment case; that case forces equality of a remaining
+  stack and payload, contradicted by their 2-or-3 versus 4 spine arities.
+  Pinned Lean 4.33.1 check passed; audit `[propext, Quot.sound]`.
+- **Limit:** Tails containing zero and all return lengths other than exactly
+  eight remain open. This subsumes C-R065–C-R067 for positive stacks.
+- **Request update:** C-Q010's concrete exact-eight pair is now covered by
+  this theorem. The source-level question whether a B09/B10 profile has a
+  sound embedding remains open but is not needed for this exact-eight result.

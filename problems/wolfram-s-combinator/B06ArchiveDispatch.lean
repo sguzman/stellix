@@ -30591,4 +30591,118 @@ theorem archiveActive_towerStack_positive_threelevel_no_counter_reentry_eight
 
 #print axioms archiveActive_towerStack_positive_threelevel_no_counter_reentry_eight
 
+/-- Every positive tower stack is excluded from payload-counter targets at
+exactly eight LO steps. The proof reduces to a finite prefix analysis of the
+forced eighth endpoint; in the only matching two-argument case, the remaining
+stack has spine arity two or three, versus four for a payload counter. -/
+theorem archiveActive_towerStack_positive_no_counter_reentry_eight
+    (frameLabel predecessor : Nat) (tail : List Nat)
+    (hpositive : ∀ level, level ∈ tail → 0 < level)
+    (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 8
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack ((predecessor + 1) :: tail)
+            (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  cases tail with
+  | nil =>
+      exact archiveActive_towerStack_positive_singleton_no_counter_reentry_eight
+        frameLabel predecessor counter frameLevel seed sourceSuffix targetSuffix
+  | cons head rest =>
+      have hhead := hpositive head (by simp)
+      cases head with
+      | zero => omega
+      | succ m =>
+          cases rest with
+          | nil =>
+              exact archiveActive_towerStack_positive_twolevel_no_counter_reentry_eight
+                frameLabel predecessor m counter frameLevel seed
+                sourceSuffix targetSuffix
+          | cons second innerRest =>
+              have hsecond := hpositive second (by simp)
+              cases second with
+              | zero => omega
+              | succ n =>
+                  cases innerRest with
+                  | nil =>
+                      exact archiveActive_towerStack_positive_threelevel_no_counter_reentry_eight
+                        frameLabel predecessor m n counter frameLevel seed
+                        sourceSuffix targetSuffix
+                  | cons fourth deeperRest =>
+                      have hfourth := hpositive fourth (by simp)
+                      cases fourth with
+                      | zero => omega
+                      | succ q =>
+                          let frame := archiveFrame frameLabel
+                          let levels := [predecessor + 1, m + 1, n + 1,
+                            q + 1] ++ deeperRest
+                          let payload := archiveTowerStack levels frame
+                          let x := app (tower 3) payload
+                          let targetPayload := archivePayload counter frameLevel seed
+                          let source := applyLOArguments
+                            (archiveActive 2 payload) sourceSuffix
+                          let target := applyLOArguments
+                            (archiveActive 2 targetPayload) targetSuffix
+                          let afterEighth :=
+                            archiveCounterStackPopAfterEighthPositive predecessor
+                              ((m + 1) :: (n + 1) :: ((q + 1) :: deeperRest))
+                              frameLabel payload sourceSuffix
+                          have hforced : LOStepsExact 8 source afterEighth := by
+                            simpa [source, afterEighth, payload, levels, frame] using
+                              archiveActive_towerStack_positive_eight_LOStepsExact
+                                frameLabel predecessor
+                                ((m + 1) :: (n + 1) :: ((q + 1) :: deeperRest))
+                                sourceSuffix
+                          have htarget3 : (spineArgs target).take 3 =
+                              [s, tower 1, targetPayload] := by
+                            rw [terminalSpineArgs_applyLOArguments]
+                            simp [target, targetPayload, archiveActive,
+                              spineArgs, tower, B]
+                          intro hreach
+                          have heq := loStepsExact_functional hforced hreach
+                          have hsource3 : (spineArgs afterEighth).take 3 =
+                              [s, tower q,
+                                archiveTowerStack deeperRest frame] := by
+                            dsimp only [afterEighth,
+                              archiveCounterStackPopAfterEighthPositive]
+                            rw [terminalSpineArgs_applyLOArguments]
+                            simp [payload, levels, x, frame, archiveTowerStack,
+                              archiveFrame, tower, A, B, spineArgs,
+                              archiveTowerStack_spineArgs_form,
+                              List.append_assoc]
+                          have hspine3 := congrArg
+                            (fun t => (spineArgs t).take 3) heq
+                          rw [hsource3, htarget3] at hspine3
+                          by_cases hq : q = 1
+                          · subst q
+                            have hterm :
+                                archiveTowerStack deeperRest frame = targetPayload := by
+                              have hrest := (List.cons.inj hspine3).2
+                              have hlast := (List.cons.inj hrest).2
+                              exact (List.cons.inj hlast).1
+                            have hstack := archiveTowerStack_frame_spineArgs_length
+                              deeperRest frameLabel
+                            have htarget := archivePayload_spineArgs_length
+                              counter frameLevel seed
+                            have hargs := congrArg
+                              (fun t => (spineArgs t).length) hterm
+                            rcases hstack with hlen | hlen
+                            · rw [hlen, htarget] at hargs
+                              omega
+                            · rw [hlen, htarget] at hargs
+                              omega
+                          · have hterm : tower q = tower 1 := by
+                              have hrest := (List.cons.inj hspine3).2
+                              exact (List.cons.inj hrest).1
+                            have hleaves := congrArg tplLeaves hterm
+                            simp [tower_tpl_leaves] at hleaves
+                            omega
+
+#print axioms archiveActive_towerStack_positive_no_counter_reentry_eight
+
 end Lemora.PureS.B06ArchiveDispatch
