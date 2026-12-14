@@ -4288,3 +4288,29 @@ and first-zero exact-nine exclusions are independent of this one-hole
 position result. Next test a shell invariant for the actual `f3_seed_right_s`
 source or derive an exact reachability summary on the right-spine sublanguage;
 do not infer membership from this positional barrier.
+
+
+### Exact protected-redex obstruction for the N-R153 source — N-R162
+
+Let `f3_seed_right_s` be the one-hole source audited in N-R153, with its hole
+in the third argument of the four-argument S-headed shell (slot hole counts
+`(0,0,1,0)`). Direct inspection of this finite syntax tree shows that its only
+native redex is the shell at address `L`. The third argument of that redex
+contains the unique hole, so contraction duplicates it and the contractum has
+two holes. Consequently there is no one-hole-preserving outgoing step.
+
+For any path ending in a one-hole term, hole-count monotonicity forces every
+intermediate term to have exactly one hole. The path from this source must
+therefore have length zero. The N-R153 target has slot counts `(0,0,0,1)` and
+is syntactically distinct, so this target is unreachable. This is a
+source-specific protected-redex argument; N-R151 already excludes the same
+target by its equal-size inverse-chain argument. It does not exclude other
+targets, larger shell families, or classify `Pre*(G)`.
+
+The bounded checker independently enumerates the source's direct
+contractions and confirms one redex at `L`, a two-hole contractum, and zero
+one-hole-preserving successors. It also checks the target's hole-slot vector.
+Replay passed under the existing 128 MiB / five CPU-second cap using
+`search/examples/b10_right_spine_hole.py`. The check is corroboration of the
+finite syntax audit, not Lean verification; the adjacent Lean draft remains
+unverified for the loader and shallow-flake reasons already recorded.

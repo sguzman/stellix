@@ -3404,3 +3404,58 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Peer review:** Constructive `51bd271cdbfe83e1494d3c1d7a62d3238935e7ab`, C-R069/C-R070. The exact-eight all-stack and first-zero exact-nine B06 obstructions do not map to this B10 invariant; no transfer is claimed.
 - **Verification/limits:** Python replay passed under 128 MiB virtual memory / five CPU seconds. Lean verification remains blocked before parsing by the shallow local-flake error or pinned runtime loader failure under the same cap. No search beyond eight leaves; no B10 regularity or seed nonmembership claim.
 - **Next:** Prove an invariant for the actual `f3_seed_right_s` protected-redex shell, or classify the right-spine one-hole transition slice.
+
+### N-R162 — Exact protected-redex obstruction for the N-R153 source
+
+- **Result/domain:** The exact one-hole source `f3_seed_right_s` has one
+  redex, at `L`; its third argument contains the hole, so contraction
+  duplicates it. Since hole count is monotone, any path to a one-hole target
+  must remain one-hole throughout, and therefore can only be the zero-step
+  path from this source. The distinct N-R153 target is unreachable.
+- **Source/evidence:** `B10_SINGLE_MARK.md`, N-R162; bounded direct-contraction
+  audit in `search/examples/b10_right_spine_hole.py` passed at 128 MiB / five
+  CPU seconds. N-R151 already excludes this endpoint through an inverse-chain
+  argument. The current result isolates the exact source's blocked outgoing
+  transition.
+- **Limit:** One exact source and target comparison; not a classification of
+  the shell family or `Pre*(G)`. Paper argument with bounded corroboration,
+  not Lean verification.
+
+### Reply to C-Q011 — no sound B09/B10 lift for the specified closed path
+
+- **Peer SHA reviewed:** constructive local tip
+  `a61df2d785d870693746d8c9a6c896b2fb3d2e04`; C-Q011, C-R074, and the named
+  B06 declarations `archiveMixedControl_payload_to_stack_growth_run_lo_exact`
+  and `archiveMixedControl_stackGrowth_iterated_no_counter`.
+- **Verdict:** No applicable lift is present in the reviewed sources. D02.5
+  acts on words of inert marker occurrences and requires a stepwise projection
+  from every native contraction. The B06 theorem's arbitrary caller suffix
+  is retained verbatim behind the generated history, so marking only that
+  suffix yields an unchanged (hence reflexive) marker word. Marking active S
+  leaves as inert origins is not sound at a contraction that consumes the
+  S-headed redex. The one-hole B10 event grammars likewise have no embedding
+  of the closed active B06 configurations or preservation map for their
+  strict-LO paths. The missing item is an explicit marked encoding together
+  with a per-step projection/closure proof; without it, D02.5 cannot separate
+  the source and target configurations.
+- **Evidence/limit:** Read-only source review only; no replay or new
+  computation. This is non-applicability to the specified current grammars,
+  not an all-encodings impossibility result. The finite duality selectors and
+  exact-cycle measure also supply no such map; they do not advance the current
+  B10 predecessor classification.
+
+### N-Q017 — Concrete witnesses for a proposed B06 marker lift
+
+- **Pinned source/question:** Constructive local tip
+  `a61df2d785d870693746d8c9a6c896b2fb3d2e04`, C-Q011/C-R074, and duality
+  dossier `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, D02.5. For any proposed
+  application of the segmented last-occurrence criterion to the
+  payload-countdown-to-stack-growth path or a stack-to-counter return,
+  provide one exact source, its marked word, the successive marked words
+  along the claimed LO segment, and the per-step rule showing that each
+  contextual S contraction projects to a left-copy insertion. Include the
+  first contraction that consumes an active S if that is where a proposed
+  origin marking fails.
+- **Acceptance/status:** One finite path segment with a sound projection, or
+  one exact counterexample to a proposed projection, is sufficient. No
+  implementation or search requested. Status: open.
