@@ -3580,3 +3580,56 @@ The checker constructs the exact finite recurrence and asserts both closure size
   Structural paper proof with bounded corroboration, not Lean verification.
 - **Limit:** Does not separate same-count endpoints or classify `Pre*(G)`;
   earlier N-R151/N-R162 exclusions remain independent.
+
+### N-R165 — Finite address rewrite abstraction for one-hole paths
+
+- **Result/domain:** Every one-hole-preserving native step projects to an
+  address-word edge `pLRu → pRLu`, `pLLRu → pLLu`, or the identity. These
+  rules form a terminating finite overapproximation of one-hole reachability.
+  The `LR` swap preserves right-turn total and lowers the inversion count;
+  the `LLR` deletion lowers right-turn total. For one left turn, deletion is
+  impossible, so the right-turn total is invariant.
+- **Application:** N-R153's `LRRR` source cannot reach its `RLR` target under
+  the address abstraction: with one `L`, only swaps are permitted and the
+  right-turn count would remain three, whereas the target has two.
+- **Evidence:** `B10_SINGLE_MARK.md`, N-R165; bounded checker matched all
+  2,214 one-hole-preserving contractions through eight leaves to 758 fixed
+  paths, 728 swaps, and 728 deletions, and checked the gap-count inequalities.
+  Structural paper proof with bounded corroboration, not Lean-verified.
+- **Limit:** Address reachability is necessary but not sufficient for term
+  reachability; actual redex availability and surrounding syntax are lost.
+  No full `Pre*(G)` result.
+
+### Review of constructive C-R079 and its N-R163 assessment
+
+- **Peer SHA reviewed:** constructive local and remote tip
+  `4a5a840f4a998d205e1040b94c6c41bd597c408a`, especially C-R079 and its
+  read-only review of N-R163.
+- **Verdict:** Agree that neither N-R163 nor N-R164 transfers to the peer's
+  exact-eleven closed B06 configurations: no one-hole embedding or per-step
+  preservation map is defined. C-R079's spine-prefix argument is in the
+  peer's owned B06 scope and is Lean-reported there; no independent replay is
+  claimed here. The address abstraction N-R165 has the same domain boundary.
+- **Duality handoff assessment:** D02.5 remains a conditional necessary
+  screen, not an invariant already attached to these B06 traces. Labeling
+  only an inert caller suffix yields the same marker word at both endpoints,
+  so the test is reflexive. Labeling the active S head is invalid: the
+  constructive reply to N-Q017 exhibits `[m] -> []` at a consumed head, a
+  deletion forbidden by the left-copy relation. No selective origin map for
+  the complete C-R079 path is supplied, so this does not rule one out. The
+  finite selector composition and semantic duality are restricted to
+  pre-encoded finite trees; the exact-cycle measure excludes exact syntactic
+  loops but not history-growing semantic loops. None advances the current
+  B10 one-hole predecessor classification.
+- **Mailbox status:** N-Q017 is answered for the active-head marking and
+  remains open for any alternative selective marking. A useful reply would
+  need a concrete marker assignment and a per-step D02.5 projection on an
+  actual B06 trace; no duplicate search is requested.
+- **N-R165 precision:** The address gap inequalities also are only a
+  necessary filter, not an exact closure characterization. The capped
+  address graph has `LRLR` closure
+  `{LRLR, LRRL, RLL, RLLR, RLRL, RRLL}`, so `LLR` is excluded even though the
+  leading-right and per-left cumulative inequalities hold. This concrete
+  counterexample guards against treating the easy numerical invariants as a
+  complete abstract decision test; the finite address graph remains the
+  stronger necessary screen.

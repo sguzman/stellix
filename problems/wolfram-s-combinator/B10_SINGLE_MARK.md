@@ -4386,3 +4386,61 @@ The bounded checker covers 2,055 sources with at most one left turn through
 eight leaves and 780 one-hole-preserving contractions from them; both turn
 counts remained unchanged in every case. This corroborates the structural
 argument, not Lean verification. The corresponding source slice is regular.
+
+
+### Finite address rewrite abstraction — N-R165
+
+The N-R163 proof gives a more precise necessary relation on hole addresses.
+Write each unique-hole address as a word over `L,R`. Every one-hole-preserving
+native step projects to exactly one of these address transitions, with an
+arbitrary fixed prefix `p` and suffix `u`:
+
+```text
+p L R u  -> p R L u
+p L L R u -> p L L u
+p u -> p u                    (address unchanged)
+```
+
+The first nontrivial rule is a redex whose hole lies in its second argument;
+the second is a redex whose hole lies in its first argument. A hole in the
+third argument is impossible on a one-hole-preserving step because that
+argument would be duplicated. Redexes outside the hole path leave the address
+unchanged. Therefore the word relation is a sound overapproximation: if a
+one-hole term reaches another, their address words are related by the
+transitive closure. It is not a sufficient condition for term reachability;
+the target's surrounding syntax and existence of the required redexes are
+additional obligations.
+
+The address graph from any finite word is finite. The `LR -> RL` rule
+preserves the number of `R`s and decreases the number of pairs `(L,R)` in
+which the `L` precedes the `R`; the `LLR -> LL` rule decreases the number of
+`R`s. Hence lexicographic `(number of R turns, number of L-before-R pairs)`
+strictly decreases at every nonidentity edge, and exhaustive graph search is
+a terminating necessary reachability test.
+
+Equivalently, if there are `m` left turns, let `q0` count right turns before
+the first `L`, and for `1 ≤ k ≤ m` let `qk` count right turns after the kth
+`L`. Each address step makes `q0` nondecreasing and every `qk` nonincreasing.
+When `m=1`, the deletion rule cannot occur, so the total right-turn count is
+preserved; only `LR -> RL` swaps can happen. The N-R153 source/target addresses
+`LRRR` and `RLR` both have one `L`, but have three versus two `R`s, so this
+abstract relation independently rules out their one-hole path. This sharpens
+N-R164 while remaining only an address-level necessary condition.
+
+The checker matched every one-hole-preserving transition in the complete
+through-eight-leaf census to one of the three cases: 758 unchanged-address,
+728 `LR -> RL` swaps, and 728 `LLR -> LL` deletions. It also checked the
+leading-right and per-left suffix-count inequalities for all 2,214 such
+steps. This is bounded corroboration of the structural projection, not Lean
+verification or a full `Pre*(G)` classifier.
+
+The gap inequalities are not a complete characterization of the address
+closure. For example, `LRLR` and `LLR` have two left turns; the leading-right
+counts are both zero and the cumulative right-turn counts after successive
+left turns are `(2,1)` and `(1,1)`, satisfying all the necessary inequalities.
+Nevertheless `LLR` is not in the abstract closure of `LRLR`: the complete
+finite closure is `{LRLR, LRRL, RLL, RLLR, RLRL, RRLL}`. A deletion requires
+first moving a right turn across the leading left turn, which raises the
+leading-right count to one; that count cannot later decrease. The capped
+checker asserts this counterexample. Thus use finite address-graph search
+when applying N-R165; the simpler gap counts are only necessary filters.

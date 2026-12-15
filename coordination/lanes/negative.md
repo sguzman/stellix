@@ -1809,3 +1809,24 @@ at 17/23 and inequality at 18/24 are unchanged.
   bounded corroboration, no Lean check or cap increase. Continue toward a
   Lean proof draft when verification is available and investigate stronger
   separators inside fixed-turn-count classes.
+
+- 2026-12-14 UTC — Refined the one-hole invariant to a finite address-word
+  overapproximation: every step is identity, `LR → RL`, or `LLR → LL` at an
+  arbitrary address position. The relation terminates, so finite-word
+  reachability is a decidable necessary screen. In the one-L slice only swaps
+  occur, preserving total R count; this directly excludes N-R153's
+  `LRRR → RLR` pair. Capped replay matched all 2,214 preserving steps through
+  eight leaves (758 identity, 728 swaps, 728 deletions) and verified the gap
+  inequalities. Recorded N-R165. This loses term syntax and is not sufficient
+  for reachability or a `Pre*(G)` classification; Lean verification remains
+  outstanding under the unchanged resource cap.
+- Read-only review of constructive tip
+  `4a5a840f4a998d205e1040b94c6c41bd597c408a` agrees N-R163/N-R164 do not
+  transfer to closed B06 endpoints without a marked stepwise embedding; N-R165
+  has the same domain boundary.
+- The address-gap counts in N-R165 are not sufficient for address reachability:
+  `LRLR` cannot reach `LLR` in the finite address rewrite graph although all
+  leading-right and per-left cumulative inequalities hold. The complete
+  abstract closure is recorded in `B10_SINGLE_MARK.md` and asserted by the
+  unchanged-cap checker. Use graph closure for the necessary screen; do not
+  claim the count inequalities decide it.
