@@ -3436,6 +3436,15 @@ This extends the fixed 27-step re-entry to an infinite repeatable positive
 stack-growth orbit. It leaves state-derived branching and return to the
 payload-counter grammar open.
 
+The bounded replay additionally scanned every intermediate through step 72
+for an active-index-2 prefix whose payload has the exact outer shape of
+`archivePayload counter frameLevel seed`. The detector leaves the seed
+arbitrary and checks `counter,frameLevel` in `0..12`; it found no such prefix
+across nine predecessor/tail pairs and 648 terms; an assertion guards this
+bounded result. This is bounded negative evidence only. A proof still needs a
+structural characterization of active prefixes inside every positive-stack
+macro.
+
 The followup file also proves
 `archiveCounterStackStateTerm_no_small_reduct`: a state term in the bounded
 two-phase `ArchiveCounterStackState` grammar cannot reduce by native LO to

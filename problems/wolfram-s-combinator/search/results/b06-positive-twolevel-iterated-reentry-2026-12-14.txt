@@ -15,6 +15,8 @@ Observed:
   rounds=0..3
   cumulative steps=27,40,55,72
   max_leaves=5013
+  active_counter_shape_scan_levels=0..12
+  first_active_counter_shape_hit=[]
   suffix=preserved
 
 Each case compared the complete term at every active-stack boundary against
@@ -24,3 +26,12 @@ left-spine suffix. The bounded sample is corroboration only; arbitrary
 parameters and round counts come from the Lean theorem. No resource limits
 were increased. The release build reported the pre-existing unused-variable
 and dead-code warnings in search/src/symbolic.rs.
+
+The same run also inspected all 72 intermediate terms per case for an active
+index-2 prefix whose payload has the exact outer shape
+`archivePayload counter frameLevel seed`. The shape detector allowed arbitrary
+seed terms and bounded only `counter,frameLevel` to `0..12`. It found no such
+prefix across the nine cases (648 intermediate terms total). This is bounded
+negative evidence only; it excludes neither larger indices nor unbounded
+parameters, and does not establish absence of counter re-entry at arbitrary
+path lengths.

@@ -3252,6 +3252,16 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   source. It does not compute a branch choice from the current B06 state or
   return to the payload-counter grammar. The runtime-controlled update
   question remains open.
+- Orbit follow-up scan: the Rust mode now checks every strict-LO intermediate
+  through cumulative step 72 for an active-index-2 payload with the exact
+  outer `archivePayload` shape. It allows arbitrary seed subterms and checks
+  counter/frame indices 0–12. Across nine predecessor/tail samples the
+  asserted scan found no such prefix in 648 intermediate terms; marker/suffix
+  checks remained active and the maximum was 5,013 leaves. This is bounded
+  evidence only.
+  The next proof target is a structural characterization of active prefixes
+  along each positive-stack macro, which could extend shape exclusion across
+  arbitrary rounds without promoting scan misses to an all-length theorem.
 
 ## Direct compact-controller extraction boundary — 2026-12-14
 

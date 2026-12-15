@@ -628,6 +628,40 @@ fn archive_active_prefix(term: &Expr, max_index: usize) -> Option<(usize, Expr)>
     None
 }
 
+fn archive_active_payload_at_index(term: &Expr, index: usize) -> Option<Expr> {
+    let args = spine_arguments(term);
+    if args.len() < 4 {
+        return None;
+    }
+    let payload = args[2].clone();
+    let active = archive_active(index, payload.clone());
+    let expected = spine_arguments(&active);
+    if expected.len() <= args.len() && args[..expected.len()] == expected[..] {
+        Some(payload)
+    } else {
+        None
+    }
+}
+
+fn archive_payload_shape(payload: &Expr, max_level: usize) -> Option<(usize, usize)> {
+    let args = spine_arguments(payload);
+    if args.len() != 4 {
+        return None;
+    }
+    let count = (0..=max_level).find(|count| spine_arguments(&tower(*count)) == args[..2])?;
+    let frame_level = (0..=max_level)
+        .find(|level| *args[2] == app(Expr::S, archive_frame(*level)))?;
+    Some((count, frame_level))
+}
+
+fn archive_active_payload_counter_shape(
+    term: &Expr,
+    max_level: usize,
+) -> Option<(usize, usize)> {
+    let payload = archive_active_payload_at_index(term, 2)?;
+    archive_payload_shape(&payload, max_level)
+}
+
 fn archive_mode_candidates(payload: &Expr, max_level: usize) -> Vec<String> {
     let mut matches = Vec::new();
     let payload_args = spine_arguments(payload);
@@ -8724,6 +8758,7 @@ fn archive_positive_twolevel_iterated_reentry_probe() {
     let mut cases = 0usize;
     let mut max_leaves = 0usize;
     let mut observed_steps = Vec::new();
+    let mut first_counter_shape_hits = Vec::new();
     for predecessor in 0..=2 {
         for tail_level in 0..=2 {
             let frame = archive_frame(2);
@@ -8753,12 +8788,24 @@ fn archive_positive_twolevel_iterated_reentry_probe() {
                 archive_active(2, archive_tower_stack(&initial_levels, frame.clone())),
                 suffix.clone(),
             );
+            let mut total_steps = 0usize;
             for step in 1..=27 {
                 state = lo_step_with_address(&state)
                     .expect("first 27-step re-entry stays reducible")
                     .0;
+                total_steps += 1;
                 assert_eq!(occurrences(&state, 99), 1);
                 assert!(leaves(&state) < 250_000);
+                if first_counter_shape_hits.is_empty() {
+                    if let Some((count, frame_level)) =
+                        archive_active_payload_counter_shape(&state, 12)
+                    {
+                        first_counter_shape_hits.push(format!(
+                            "predecessor={predecessor},tail={tail_level},step={total_steps},count={count},frame={frame_level},leaves={}",
+                            leaves(&state)
+                        ));
+                    }
+                }
                 if step == 27 {
                     let levels = [3, 3, 3, predecessor + 1, tail_level + 1];
                     let expected = apply(
@@ -8771,8 +8818,9 @@ fn archive_positive_twolevel_iterated_reentry_probe() {
             }
             let mut levels = vec![3, 3, 3, predecessor + 1, tail_level + 1];
             for round in 0..=3 {
-                let total_steps = 27 + round * round + 12 * round;
-                observed_steps.push(total_steps);
+                let expected_total_steps = 27 + round * round + 12 * round;
+                assert_eq!(total_steps, expected_total_steps);
+                observed_steps.push(expected_total_steps);
                 let expected = apply(
                     archive_active(2, archive_tower_stack(&levels, frame.clone())),
                     history.clone(),
@@ -8800,16 +8848,31 @@ fn archive_positive_twolevel_iterated_reentry_probe() {
                     state = lo_step_with_address(&state)
                         .expect("iterated positive-stack round stays reducible")
                         .0;
+                    total_steps += 1;
                     assert_eq!(occurrences(&state, 99), 1);
                     assert!(leaves(&state) < 250_000);
+                    if first_counter_shape_hits.is_empty() {
+                        if let Some((count, frame_level)) =
+                            archive_active_payload_counter_shape(&state, 12)
+                        {
+                            first_counter_shape_hits.push(format!(
+                                "predecessor={predecessor},tail={tail_level},step={total_steps},count={count},frame={frame_level},leaves={}",
+                                leaves(&state)
+                            ));
+                        }
+                    }
                 }
                 levels.insert(0, 3);
             }
             cases += 1;
         }
     }
+    assert!(
+        first_counter_shape_hits.is_empty(),
+        "unexpected active payload-counter shape on the sampled orbit"
+    );
     println!(
-        "archive_positive_twolevel_iterated_reentry_summary\tcases={cases}\trounds=0..3\tsteps={observed_steps:?}\tmax_leaves={max_leaves}\tsuffix=preserved"
+        "archive_positive_twolevel_iterated_reentry_summary\tcases={cases}\trounds=0..3\tsteps={observed_steps:?}\tmax_leaves={max_leaves}\tactive_counter_shape_scan_levels=0..12\tfirst_active_counter_shape_hit={first_counter_shape_hits:?}\tsuffix=preserved"
     );
 }
 
