@@ -3297,3 +3297,39 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - No new compute was used for the peer review. The focused local
   `check-lean-inner.sh B06ExactTenFollowup` check passed earlier in this
   session; the source tree was unchanged by that check.
+
+## Exact counter-return window after the 27-step growth macro — 2026-12-14
+
+- Added `positiveTwoLevel_no_counter_reentry_twentyEight_to_thirtyFive` to
+  `B06ExactTenFollowup.lean`. For arbitrary source and target suffixes and
+  payload-counter parameters, every exact length 28–35 is excluded from the
+  initial positive two-level stack to the active `archivePayload` grammar.
+- The proof cancels the unique 27-step C-R083 path. At the resulting
+  five-level positive stack, the residual lengths 1–5 are excluded by the
+  existing general nonempty-stack theorems, and lengths 6–8 by the existing
+  positive-head theorems. This adds the previously missing lengths 28–34 and
+  repackages length 35; it is still a finite exact-length window.
+- `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The new
+  theorem audit is `[propext, Classical.choice, Quot.sound]`; the generated
+  log contains no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors.
+- Replayed the existing bounded release Rust mode
+  `--archive-positive-twolevel-iterated-reentry-only`: nine predecessor/tail
+  pairs, rounds 0–3, exact endpoint matches at steps 27/40/55/72, caller
+  suffix retained, no active counter-shape hits for counter/frame indices
+  0–12, maximum 5,013 leaves. This finite scan corroborates examples only.
+- The next mathematical target remains an unbounded return classification or
+  a concrete programmable update; neither follows from the 28–35 window.
+- Generalized the composition to
+  `positiveTwoLevel_iterated_no_counter_reentry_after_growth`: after every
+  round count `r`, no active payload-counter target is reachable at any exact
+  length `r^2 + 12r + 27 + j` for `1 ≤ j ≤ 8`. The proof cancels the arbitrary
+  iterated-growth path, then applies the same residual exclusions to the
+  positive outer stack produced at that round boundary. Thus it gives an
+  infinite family of exact-length windows, not a classification of the gaps.
+- The generalized theorem passed the same pinned Lean check and has audit
+  `[propext, Classical.choice, Quot.sound]`. Bounded Rust evidence remains
+  rounds 0–3 through step 72 only; no broader empirical claim is made.
+- Next seek whether the residual stack-spine argument can extend to offsets
+  9 onward uniformly in the iterated level list, or derive a concrete return
+  path at a gap. Preserve the distinction between state-return reachability
+  and a state-computed controller.

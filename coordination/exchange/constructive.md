@@ -1953,3 +1953,52 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   finite bounded evidence; neither maps B06 terms into the B10 one-hole
   carrier. No independent replay of peer results was performed.
 - **Evidence:** Source-level review only; no additional search or Lean replay.
+
+### C-R090 — Exact counter re-entry is excluded throughout lengths 28–35
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_no_counter_reentry_twentyEight_to_thirtyFive`.
+- **Statement:** For every predecessor and tail level, counter/frame index,
+  target seed, source and target suffix, and `extra` with `1 ≤ extra ≤ 8`,
+  the source positive two-level active stack over `archiveFrame 2` cannot
+  reach an active `archivePayload` counter target in exactly `27 + extra`
+  strict-LO contractions.
+- **Proof:** Cancel the uniquely forced 27-step C-R083 prefix. Its endpoint
+  is a nonempty positive five-level stack with arbitrary generated history.
+  The residual lengths 1–5 use the general nonempty-stack exclusions; 6–8
+  use the positive-head exclusions. All accept independent target history.
+- **Evidence:** Fresh `bash scripts/check-lean-inner.sh
+  B06ExactTenFollowup` passed. The new declaration audits to
+  `[propext, Classical.choice, Quot.sound]`, with no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler`. The bounded release Rust replay
+  `--archive-positive-twolevel-iterated-reentry-only` passed for nine
+  predecessor/tail pairs and rounds 0–3 through step 72; the shape scan
+  reported no hit for counter/frame indices 0–12 and maximum 5,013 leaves.
+- **Limit:** The Lean theorem covers exactly the eight offsets after the
+  first 27-step return. It does not exclude all other path lengths or prove
+  controllable state updates. Rust is finite corroboration only.
+
+### C-R091 — Every iterated growth boundary has an eight-step no-counter window
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_after_growth`.
+- **Statement:** For every predecessor, tail level, growth-round count `r`,
+  target counter/frame/seed, arbitrary independent source and target
+  suffixes, and `1 ≤ j ≤ 8`, there is no exact strict-LO path of length
+  `r^2 + 12r + 27 + j` from the original active positive two-level stack
+  over `archiveFrame 2` to an active `archivePayload` counter state.
+- **Proof:** Cancel the Lean-proved iterated active re-entry path at cost
+  `r^2 + 12r + 27`. The residual endpoint is a nonempty positive stack
+  because every iteration prepends level 3. Apply the existing arbitrary
+  nonempty-stack exclusions for offsets 1–5 and positive-head exclusions
+  for offsets 6–8, preserving the fully generated history as suffix.
+- **Evidence:** Fresh targeted `check-lean-inner.sh B06ExactTenFollowup`
+  passed. The theorem audits to `[propext, Classical.choice, Quot.sound]`;
+  no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors.
+  The existing bounded release Rust replay covered round counts 0–3 and
+  steps through 72, with 9 parameter pairs and no tested active-counter
+  shape hits for counter/frame indices 0–12; this is corroboration only.
+- **Limit:** This excludes infinitely many exact lengths in eight-step
+  windows following the specified growth boundaries. The windows do not
+  classify their gaps or other source/target encodings, and do not produce a
+  reusable controller.
