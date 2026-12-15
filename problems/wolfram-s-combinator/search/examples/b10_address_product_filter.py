@@ -760,6 +760,33 @@ if (eval_pair(candidate) != candidate_state
 seed_redex_profiles = redex_profiles(source_term)
 seed_lo_target = contract_at(source_term, "L")
 seed_lo_target_holes = hole_paths(seed_lo_target)
+
+
+def erase_holes(term):
+    if term in (S, H):
+        return S
+    return app(erase_holes(term[0]), erase_holes(term[1]))
+
+
+def single_hole_projections(term, prefix=""):
+    if term == H:
+        return [(prefix, H)]
+    if term == S:
+        return []
+    return (
+        [(path, app(projection, erase_holes(term[1])))
+         for path, projection in single_hole_projections(term[0], prefix + "L")]
+        + [(path, app(erase_holes(term[0]), projection))
+           for path, projection in single_hole_projections(term[1], prefix + "R")]
+    )
+
+
+seed_projections = single_hole_projections(seed_lo_target)
+seed_projection_states = [(path, eval_pair(term)) for path, term in seed_projections]
+if (seed_projection_states != [("LLRRR", (3, 3)), ("LRRRR", (3, 3))]
+        or any((accept_mask >> state[1]) & 1 for _, state in seed_projection_states)):
+    raise SystemExit(f"unexpected seed projection states: {seed_projection_states}")
+
 root_witness_profiles = redex_profiles(root_event_witness[1])
 root_target_profiles = redex_profiles(root_event_witness[2])
 if (seed_redex_profiles != [("L", "c")]
@@ -876,6 +903,7 @@ print(f"root_event_witness_target={render(root_event_witness[2])}")
 print(f"root_event_witness_leaf_counts={leaf_count(root_event_witness[1]), leaf_count(root_event_witness[2])}")
 print(f"seed_redex_profiles={seed_redex_profiles}")
 print(f"seed_lo_target_state={eval_pair(seed_lo_target)} hole_count={len(seed_lo_target_holes)}")
+print(f"seed_single_hole_projection_states={seed_projection_states} all_G_rejected=True")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")

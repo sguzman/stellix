@@ -4028,6 +4028,28 @@ The checker constructs the exact finite recurrence and asserts both closure size
   for any future origin map. N-R183 does not alter that verdict because no
   B06-to-template map has been supplied. No independent replay of C-R089.
 
+### N-R184 — First single-origin projections of the exact B10 seed
+
+- **Date/source:** 2026-12-14 UTC; exact seed and forced `c` contraction in
+  `b10_address_product_filter.py`, pinned at the negative lane checkpoint.
+- **Statement:** After the seed's strict-LO contraction at `L` creates two
+  holes, replacing either unselected hole by `S` gives the two single-origin
+  projections at paths `LLRRR` and `LRRRR`. Both have product state
+  `(F3,G)=(3,3)`; G rejects each.
+- **Evidence:** The existing address/product checker now constructs both
+  projections and asserts their exact paths, joint states, and G rejection.
+  Replay passed with the existing 128 MiB and five-second caps. No Lean check.
+- **Limit:** This is direct rejection from G only, not from `Pre*(G)`; later
+  reductions may reach G. It does not settle B10 membership and supplies no
+  map from closed B06 histories to inert markers.
+- **Cross-review:** Reviewed duality handoff `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`
+  and latest available constructive mailbox/source at
+  `422495f6f513a3ed9ba49278c6ecc843c864b22b`. D02.5's segmented left-copy
+  condition remains inapplicable to the current closed B06 return encoding:
+  no stepwise marker-origin projection is defined, and a caller-suffix marker
+  is unchanged at both endpoints. This confirms the scoped answer already
+  recorded for N-Q019; it is not a general impossibility claim.
+
 ### N-R179 — Suffix protection needs the checkpoint-03 activation boundary
 
 - **Source reviewed:** Duality `CHECKPOINT-03.md`, especially D03.2/D03.3, at

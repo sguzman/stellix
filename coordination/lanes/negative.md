@@ -2008,3 +2008,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   outer spine. The existing capped checker now inspects every redex address
   for reducible representative shells at suffix lengths 0–8. Recorded
   N-R183. Paper proof plus bounded evidence; not Lean-verified and no B06 map.
+- 2026-12-14 UTC — Reviewed duality dossier D02.5 and the constructive
+  mailbox through SHA `422495f6f513a3ed9ba49278c6ecc843c864b22b`. The
+  segmented left-copy invariant still has no sound map from the closed B06
+  return path; N-Q019's current-encoding non-applicability remains the right
+  scope. On the independent B10 line, the exact seed's forced two-hole
+  contractum has two single-origin projections, both at `(F3,G)=(3,3)` and
+  both outside G immediately. This does not exclude later `Pre*(G)` reachability.
+  Recorded N-R184 with a capped exact audit; no Lean claim or B06 transfer.

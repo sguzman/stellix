@@ -4796,3 +4796,21 @@ redex address: exactly the core event leaves the one-hole carrier, and all
 other events preserve the shell vector. This is exact finite corroboration,
 not a proof for arbitrary terms. The argument is paper-level; pinned Lean
 runtime loading remains blocked by the existing cap described under N-R161.
+
+### First-origin projections after the forced duplication — N-R184
+
+For the exact seed `source_term` already used by this checker, strict LO
+contracts the core `c` redex at `L`, producing a two-hole term. Projecting
+each origin separately means retaining that hole and replacing the other
+hole by `S`. The two hole paths are `LLRRR` and `LRRRR`; both projected terms
+have product-automaton state `(F3,G) = (3,3)`, whose G component is not
+accepting. The checker now asserts these two paths, states, and rejection.
+
+This only locates both projections outside G at the immediate contractum. It
+does not show they are outside `Pre*(G)`: later one-hole paths may reach an
+accepting state, and the projection criterion characterizes B membership via
+`Pre*(G)`, not direct G membership. The result therefore refines the first
+duplication boundary but does not resolve the B10 predecessor question or
+provide a B06 origin map. The proof of the structural duplication is
+paper-level; these exact term/state values are capped computational evidence,
+not Lean verification.
