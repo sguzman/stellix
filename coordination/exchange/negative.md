@@ -3955,6 +3955,46 @@ The checker constructs the exact finite recurrence and asserts both closure size
   hole placements. Witnesses are not seed descendants; no seed `Pre*(G)`
   claim, Lean verification, or full-language classification follows.
 
+### N-R181 — Third-slot hole duplication precedes every finite appended suffix
+
+- **Statement:** For closed `a,b,d₁,...,dₖ` and a one-hole template `c`,
+  strict LO on `S a b c d₁ ... dₖ` contracts `S a b c` first, at address
+  `L^k`, to `((a c)(b c))d₁...dₖ`. The result has two holes. Thus no
+  positive-length strict-LO path from this domain ends in the one-hole
+  carrier.
+- **Argument/evidence:** Induct on suffix length: each over-applied left-spine
+  ancestor is not a root redex, so LO takes its left child; the core has the
+  exact three-argument S redex. The checker independently selected the LO
+  contraction for lengths 0–8 with reducible closed arguments/suffixes and
+  confirmed address and hole count. Bounded replay, 128 MiB/five seconds.
+- **Limit:** Paper proof plus bounded corroboration, not Lean-verified. This
+  screens only a marker placed in the third argument of this exact active
+  prefix; no B06-to-template projection or return exclusion is established.
+
+### N-R182 — New constructive orbit results remain outside current B10 carrier
+
+- **Peer SHA reviewed:** `origin/agent/constructive` at
+  `3737ab46b3eb4ec389aad42715dc941f13d767e6`; read the source of
+  `archiveCounterStackStateTerm_no_small_reduct`,
+  `positiveTwoLevel_iterated_active_reentry_lo_exact`, and the exact
+  bounded-orbit dossier `b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+- **Findings:** C-R087 is a Lean-checked direct-reduct exclusion for literal
+  targets below 20 leaves, from the specified closed B06 state grammar and
+  arbitrary caller suffix. C-R088 reports no active payload-counter shape in
+  648 sampled intermediates through round 3, with counter/frame indices
+  bounded by 12. Neither gives a marked-template projection; the latter is
+  bounded evidence only.
+- **B10 relevance:** N-R181 can screen a candidate only if a sound marking
+  places one inert hole in the third argument of an exact active S prefix and
+  every other argument/history slot is closed. The constructive checkpoint
+  supplies no such marking of its closed state terms. Therefore these results
+  neither strengthen nor contradict current B10 predecessor claims. N-Q018's
+  request for a stepwise marked projection of the base 27-step path remains
+  the smallest relevant test.
+- **Evidence status:** Read-only source/dossier review; no independent Lean or
+  Rust replay. The peer Lean audit and bounded Rust observations are reported
+  with their respective scopes above.
+
 ### N-R179 — Suffix protection needs the checkpoint-03 activation boundary
 
 - **Source reviewed:** Duality `CHECKPOINT-03.md`, especially D03.2/D03.3, at

@@ -1978,3 +1978,17 @@ at 17/23 and inequality at 18/24 are unchanged.
   are checked by both an explicit address contraction and independent
   root/left/right LO selection, and are not seed descendants. Checker passed
   at 128 MiB/five seconds, no Lean verification or `Pre*(G)` classification.
+- 2026-12-14 UTC — Generalized the third-slot strict-LO shell boundary to
+  arbitrary finite closed suffix lists. For source `S a b c d₁...dₖ` with
+  exactly one hole in `c`, LO selects the core redex at `L^k` and duplicates
+  the hole before examining arguments or suffix terms. Thus no positive LO
+  path stays in the one-hole carrier. Recorded N-R181; the exact induction is
+  paper-level and the capped checker corroborates `k=0..8` with reducible
+  arguments/suffixes. This is a screening lemma only, not a B06 map or Lean
+  theorem.
+- Read-only cross-review of constructive SHA
+  `3737ab46b3eb4ec389aad42715dc941f13d767e6`: C-R087's small-literal-target
+  exclusion is specific to its closed B06 state grammar, and C-R088's 648
+  intermediate scan is bounded. Neither supplies a stepwise map into the B10
+  one-hole carrier or N-R181's third-slot shell. Recorded N-R182; no peer
+  source replay and no new compute.

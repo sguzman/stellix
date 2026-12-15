@@ -4742,3 +4742,30 @@ they are not shown reachable from `f3_seed_right_s`. Evidence is the exact
 finite table plus direct witness checks in
 `search/examples/b10_address_product_filter.py`, run under 128 MiB/five CPU
 seconds. No Lean verification or `Pre*(G)` conclusion is claimed.
+
+### Arbitrary-suffix shell activation — N-R181
+
+Let `a,b,d₁,...,dₖ` be closed pure-S terms and let `c` be a template with
+exactly one inert hole. For
+
+```text
+Tₖ = S a b c d₁ ... dₖ
+```
+
+the strict-LO redex is the saturated prefix `S a b c` at address `L^k`.
+Every proper ancestor on the left spine is over-applied and not a root redex,
+so LO descends left until it reaches that prefix, before examining any
+subterm of the arguments or suffix. Its contraction is
+`((a c)(b c)) d₁ ... dₖ`, which has exactly two holes. Hence there is no
+positive-length strict-LO path from `Tₖ` to a one-hole endpoint: its forced
+first step leaves the one-hole carrier. This is a strategy-specific extension
+to arbitrary finite suffix length of the third-slot boundary used in N-R162;
+it says nothing about other hole slots.
+
+The checker tests `k=0,...,8` with reducible closed `a,b` and reducible
+suffix entries, and verifies both the selected addresses `L^k` and the
+contractum hole count. The induction on `k` is the proof; these nine cases
+are bounded corroboration only. The result can screen a proposed
+third-argument marker interface with appended histories, but no mapping from
+the B06 state grammar to this template family has been established. No Lean
+verification or B06 return exclusion is claimed.

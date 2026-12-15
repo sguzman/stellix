@@ -54,6 +54,12 @@ def app(left, right):
     return left, right
 
 
+def apply_suffix(term, suffix):
+    for argument in suffix:
+        term = app(term, argument)
+    return term
+
+
 def leaf_count(term):
     if term in (S, H):
         return 1
@@ -552,6 +558,28 @@ for slot_index, vector in ((0, (1, 0, 0, 0)), (1, (0, 1, 0, 0)),
         raise SystemExit(f"concrete slot counterexample failed for {vector}")
     four_slot_shell_witnesses[vector] = (witness, target)
 
+# Check the strict-LO activation boundary for any tested finite suffix length:
+# the saturated prefix S a b c must win at address L^k, even with reducible
+# closed payloads and reducible suffix arguments.
+closed_redex = app(app(app(S, S), S), S)
+one_hole_third = app(H, app(S, S))
+lo_activation_checks = []
+for suffix_length in range(9):
+    suffix = [closed_redex if i % 2 == 0 else app(S, closed_redex)
+              for i in range(suffix_length)]
+    core = app(app(app(S, closed_redex), closed_redex), one_hole_third)
+    source = apply_suffix(core, suffix)
+    expected_address = "L" * suffix_length
+    expected_target = apply_suffix(contract_root(core), suffix)
+    selected = strict_lo_step(source)
+    if (selected != (expected_address, expected_target)
+            or len(hole_paths(source)) != 1
+            or len(hole_paths(selected[1])) != 2):
+        raise SystemExit(
+            f"unexpected suffix activation at length {suffix_length}: {selected}"
+        )
+    lo_activation_checks.append((suffix_length, expected_address))
+
 
 f3_a = app(app(S, S), S)
 f3_p = app(app(S, f3_a), S)
@@ -815,4 +843,5 @@ for vector, (before, after) in sorted(four_slot_shell_witnesses.items()):
     print(f"four_slot_witness_{vector}=address:{selected[0]} "
           f"state:{eval_pair(before)}->{eval_pair(after)} "
           f"term:({render(before)} -> {render(after)})")
+print(f"multi_suffix_LO_activation_checks={lo_activation_checks}")
 print("all assertions passed")
