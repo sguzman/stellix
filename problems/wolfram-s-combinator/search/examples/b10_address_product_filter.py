@@ -160,6 +160,22 @@ while True:
 if set(closed_witness) != closed:
     raise SystemExit("closed-state witness construction is incomplete")
 
+# Every one-hole template is generated from H by composing closed siblings.
+one_hole_states = {(1, 1)}
+while True:
+    expanded = one_hole_states | {
+        product_op(hole_state, closed_state)
+        for hole_state in one_hole_states for closed_state in closed
+    } | {
+        product_op(closed_state, hole_state)
+        for closed_state in closed for hole_state in one_hole_states
+    }
+    if expanded == one_hole_states:
+        break
+    one_hole_states = expanded
+if len(one_hole_states) != 21:
+    raise SystemExit(f"unexpected one-hole product-state count: {len(one_hole_states)}")
+
 
 def address_images(word):
     yield word
@@ -230,6 +246,40 @@ source_term = app(f3_seed, S)
 source_state = eval_pair(source_term)
 if source_state != (3, 3):
     raise SystemExit(f"unexpected source product state: {source_state}")
+
+# Exact finite table for one-hole-preserving strict-LO root steps from state
+# (3,3), refined by whether the hole lies in the first or second redex slot.
+# Every root redex is LO by root priority; the third slot must be closed.
+root_slot_summary = {}
+for slot in ("a", "b"):
+    state_triples = set()
+    targets = set()
+    accepted_triples = set()
+    for first in (one_hole_states if slot == "a" else closed):
+        for second in (one_hole_states if slot == "b" else closed):
+            for third in closed:
+                before = product_op(
+                    product_op(product_op((0, 0), first), second), third
+                )
+                if before != source_state:
+                    continue
+                triple = (first, second, third)
+                target = product_op(
+                    product_op(first, third), product_op(second, third)
+                )
+                state_triples.add(triple)
+                targets.add(target)
+                if (accept_mask >> target[1]) & 1:
+                    accepted_triples.add(triple)
+    root_slot_summary[slot] = (
+        len(state_triples), len(accepted_triples), tuple(sorted(targets))
+    )
+expected_root_slot_summary = {
+    "a": (28749, 1369, ((3, 3), (3, 25), (19, 3))),
+    "b": (28293, 1631, ((3, 1), (3, 3), (3, 25), (16, 3))),
+}
+if root_slot_summary != expected_root_slot_summary:
+    raise SystemExit(f"unexpected root-slot table: {root_slot_summary}")
 
 source_address = "LRRR"
 addresses = sorted(address_closure(source_address))
@@ -355,6 +405,8 @@ if (redex_profiles(n_r025_a1) or eval_pair(n_r025_a1) != (3, 3)
     raise SystemExit("N-R025 leftmost-outermost path witness changed")
 
 print(f"closed_joint_states={len(closed)}")
+print(f"one_hole_joint_states={len(one_hole_states)}")
+print(f"root_slot_transitions_from_3_3={root_slot_summary}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
 print(f"product_state_counts={state_counts}")

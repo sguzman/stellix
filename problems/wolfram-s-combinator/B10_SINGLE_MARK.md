@@ -4599,3 +4599,34 @@ selected redex is an ancestor. This does not prove that the enriched profile
 is compositional or sufficient for `Pre*(G)`; it only refutes the coarser
 state-plus-relation summary on two existing examples. Replay: the existing
 script under 128 MiB/five CPU seconds. No new enumeration or Lean verification.
+
+### Slot-refined root transitions form an exact finite relation — N-R172
+
+The state algebra gives an exact one-hole root-event table when the hole slot
+is retained. Closed pure-S terms realize 37 joint `(F3,G)` states. One-hole
+templates realize exactly 21 joint states: start with the hole state `(1,1)`
+and close under application with any closed state on either side. This
+recurrence is exact because a one-hole template decomposes along its unique
+hole path into closed siblings.
+
+For a root redex `S a b c`, every step is strict LO by root priority. A
+one-hole contractum remains one-hole exactly when the unique hole lies in
+`a` or `b` and `c` is closed. Restricting the source joint state to `(3,3)`,
+the exact state-triple relation is:
+
+| Hole slot | Source state triples | G-accepted triples | All target joint states |
+|---|---:|---:|---|
+| `a` | 28,749 | 1,369 | `(3,3)`, `(3,25)`, `(19,3)` |
+| `b` | 28,293 | 1,631 | `(3,1)`, `(3,3)`, `(3,25)`, `(16,3)` |
+
+The accepted-triple counts and accepted target states agree with N-R154; this
+refinement also records rejecting target states for each slot. The target is
+computed by the finite rule `(a c)(b c)` from the three argument states.
+Thus the ancestor slot combines compositionally with the existing product
+algebra for this root-event class. It does not classify LO steps selected
+inside arbitrary contexts, whose before/after redex order and normality
+conditions still have to be composed. The exact state recurrence and table
+assertions are in `search/examples/b10_address_product_filter.py`; replay
+passed under 128 MiB/five CPU seconds. This is not Lean verification or a
+`Pre*(G)` classification. Next extend the finite relation through strict-LO
+context lifting, without a syntax census.

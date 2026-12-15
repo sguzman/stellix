@@ -1893,3 +1893,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   one-hole preservation; the ancestor slot matters. This is a counterexample
   to a coarse summary, not a result about a slot-enriched quotient. No new
   enumeration or Lean verification.
+- 2026-12-14 UTC — Composed the existing joint product algebra with the
+  ancestor slot for root redexes. The exact one-hole joint-state closure has
+  21 states (37 closed states); from source `(3,3)`, slot `a` yields 28,749
+  state triples and targets `{(3,3),(3,25),(19,3)}`, while slot `b` yields
+  28,293 triples and `{(3,1),(3,3),(3,25),(16,3)}`. Accepted-triple counts
+  are 1,369 and 1,631, matching N-R154; the refinement also records all
+  rejected target states. Added exact assertions to the existing checker; it
+  passed under 128 MiB/five seconds. Recorded N-R172: the slot-refined
+  product relation is exact and compositional for root events. Strict-LO
+  context lifting, whole predecessor reachability, and Lean verification
+  remain open. Next extend by exact LO-context rules without a syntax census.

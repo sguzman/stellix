@@ -3773,3 +3773,26 @@ The checker constructs the exact finite recurrence and asserts both closure size
   at 128 MiB/five seconds. This refutes the coarse profile, not a
   slot-enriched compositional transition algebra. No new syntax search, Lean
   verification, or seed reachability claim.
+
+### N-R172 — Exact slot-refined product relation for root LO events
+
+- **Domain:** All one-hole root redexes `S a b c` over the exact finite
+  product-state grammars, with source joint state `(3,3)` and exactly one
+  residual hole. Root priority makes these steps strict LO; one-hole
+  preservation requires the hole in `a` or `b` and `c` closed.
+- **Result:** The one-hole grammar has 21 joint states (closed grammar: 37).
+  Slot `a` gives 28,749 source state triples, 1,369 G-accepted triples, and
+  target set `{(3,3),(3,25),(19,3)}`. Slot `b` gives 28,293 triples, 1,631
+  accepted triples, and target set `{(3,1),(3,3),(3,25),(16,3)}`. The
+  accepted counts agree with N-R154; the additional target states give the
+  full rejecting/accepting one-step relation per slot.
+- **Evidence/reduction:** Exact least-closure recurrence from `(1,1)` under
+  application with any of the 37 closed states, followed by finite triple
+  evaluation of `(a c)(b c)`. The script asserts the state count and table
+  under the 128 MiB/five-second cap. This recurrence covers every one-hole
+  term by decomposition along its unique hole path; no syntax frontier is
+  enumerated.
+- **Limit/next:** This is an exact compositional transition relation for
+  root events. It does not yet compose selected LO events through arbitrary
+  contexts or classify `Pre*(G)`, and it is not Lean-verified. Next derive
+  the context-lifting recurrence with left-normality guards.
