@@ -3757,3 +3757,19 @@ The checker constructs the exact finite recurrence and asserts both closure size
   a new global search or Lean theorem. A useful refinement must distinguish
   whether an off-path LO redex is before or after the hole; closure and
   compositionality of that relation remain open.
+
+### N-R171 — Relative redex order needs an ancestor-slot refinement
+
+- **Pair/source:** Reuses the exact N-R162 seed and N-R167 strict-LO root
+  witness. Both have joint source state `(3,3)` and the selected LO redex is
+  an ancestor of the unique hole.
+- **Counterexample:** The seed's redex at `L` contains the hole in slot `c`;
+  its LO contractum has two holes. The N-R167 root redex contains the hole in
+  slot `b`; its LO contractum keeps one hole and reaches accepted joint state
+  `(3,1)`. Hence source state plus the three-way ancestor/before/after
+  relation cannot decide even whether the one-hole carrier is preserved.
+- **Evidence/limit:** Added a direct contractum/hole-count assertion for the
+  exact seed to `search/examples/b10_address_product_filter.py`; replay passed
+  at 128 MiB/five seconds. This refutes the coarse profile, not a
+  slot-enriched compositional transition algebra. No new syntax search, Lean
+  verification, or seed reachability claim.

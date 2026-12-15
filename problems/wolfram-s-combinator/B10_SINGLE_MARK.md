@@ -4581,3 +4581,21 @@ shows a useful next refinement must at least distinguish whether the selected
 off-path redex is before or after the hole in LO order. Whether that ternary
 relation composes with the product-state transition remains open; no broader
 frontier was searched and no Lean verification is claimed.
+
+### LO relation alone also loses the redex argument slot — N-R171
+
+Coarsen the selected LO redex's relation to the unique hole to three values:
+ancestor, before, or after. This, together with the source joint F3/G state,
+does not determine whether the step remains in the one-hole carrier. The
+exact seed and the N-R167 witness both have source state `(3,3)` and an
+ancestor LO redex. In the seed the redex is at `L` with the hole in slot `c`;
+its LO contractum has two holes. In the witness the root redex has the hole
+in slot `b`; its LO contractum has one hole, state `(3,1)`, and is G-accepted.
+
+The capped checker now constructs the seed's LO contractum and asserts its
+two-hole count alongside the preserved witness assertion. Thus a
+hole-relative LO-order profile needs at least the argument slot when the
+selected redex is an ancestor. This does not prove that the enriched profile
+is compositional or sufficient for `Pre*(G)`; it only refutes the coarser
+state-plus-relation summary on two existing examples. Replay: the existing
+script under 128 MiB/five CPU seconds. No new enumeration or Lean verification.

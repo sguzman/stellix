@@ -1882,3 +1882,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   prior exact N-R025 normal-form argument for A and is not a general quotient
   theorem. Next assess whether the before/after relation composes with the
   product-state transition; no larger frontier and no Lean claim.
+- 2026-12-14 UTC — Tested the coarser three-way relation profile (selected
+  LO redex ancestor/before/after the hole) against existing examples. The
+  exact seed and N-R167 root witness both have joint state `(3,3)` and an
+  ancestor LO redex; the seed's slot-`c` contraction creates two holes,
+  while the witness's slot-`b` root contraction preserves one hole and reaches
+  accepted state `(3,1)`. Added the seed contractum hole-count assertion to
+  the existing checker; it passed at 128 MiB/five seconds. Recorded N-R171:
+  source state plus relative redex relation is insufficient even to decide
+  one-hole preservation; the ancestor slot matters. This is a counterexample
+  to a coarse summary, not a result about a slot-enriched quotient. No new
+  enumeration or Lean verification.
