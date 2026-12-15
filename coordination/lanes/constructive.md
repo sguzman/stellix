@@ -3252,3 +3252,19 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   source. It does not compute a branch choice from the current B06 state or
   return to the payload-counter grammar. The runtime-controlled update
   question remains open.
+
+## Direct compact-controller extraction boundary — 2026-12-14
+
+- Generalized the existing literal `s`/`B` dispatcher-bit obstruction to
+  `archiveCounterStackStateTerm_no_small_reduct`: no native LO path from any
+  state in `ArchiveCounterStackState` (with any caller suffix) can end at any
+  literal term with fewer than 20 leaves. The proof composes the uniform
+  twenty-leaf lower bound on B06 state terms with leaf monotonicity along LO.
+- Fresh targeted Lean check passed; the theorem audits to
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+  errors. No Rust replay was needed for this monotone corollary.
+- This rules out direct reduction of the whole state term to any compact
+  selector or Boolean representation. It does not constrain state-dependent
+  branching in an enclosing context, extraction to a larger representation,
+  or a selective per-step encoding. Those remain candidate routes for the
+  runtime-control question.

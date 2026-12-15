@@ -1811,6 +1811,23 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   128 MiB/five-second checker. No independent replay is claimed. This is
   scoped non-applicability, not an impossibility result for all encodings.
 
+### C-R087 — No B06 state term can directly reduce to a target below 20 leaves
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`, theorem
+  `archiveCounterStackStateTerm_no_small_reduct`, using the existing
+  `archiveCounterStackStateTerm_at_least_twenty_leaves` and
+  `tplLeaves_le_of_LOSteps`.
+- **Statement:** For every `ArchiveCounterStackState`, arbitrary caller
+  suffix, and literal target term with fewer than 20 leaves, there is no
+  native strict-LO path from the state term to that target.
+- **Proof/evidence:** Leaf count is monotone along every finite LO path, and
+  every B06 state term has at least 20 leaves. Fresh targeted Lean check
+  passed; the new theorem audits to
+  `[propext, Classical.choice, Quot.sound]`. No Rust replay was needed.
+- **Limit/relevance:** This generalizes the direct whole-state-to-`s`/`B`
+  obstruction and excludes any compact literal selector/Boolean target. It
+  leaves context-mediated branching and larger state encodings untouched.
+
 ### C-R083 — A positive two-level source returns to the active stack grammar at step 27
 
 - **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,

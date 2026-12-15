@@ -3435,3 +3435,12 @@ the Lean theorem proves arbitrary parameters and rounds. Exact output is in
 This extends the fixed 27-step re-entry to an infinite repeatable positive
 stack-growth orbit. It leaves state-derived branching and return to the
 payload-counter grammar open.
+
+The followup file also proves
+`archiveCounterStackStateTerm_no_small_reduct`: a state term in the bounded
+two-phase `ArchiveCounterStackState` grammar cannot reduce by native LO to
+any literal term with fewer than 20 leaves. This follows from the existing
+uniform twenty-leaf lower bound on state terms and monotonicity of leaf count
+under LO. The fresh audit is `[propext, Classical.choice, Quot.sound]`.
+It rules out a direct whole-state reduction to any compact selector or bit;
+context-mediated extraction and larger encodings remain unaddressed.

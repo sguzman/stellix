@@ -1500,6 +1500,22 @@ theorem positiveTwoLevel_iterated_active_reentry_lo_exact
 
 #print axioms positiveTwoLevel_iterated_active_reentry_lo_exact
 
+/-- Leaf monotonicity rules out any direct state-to-controller extraction
+whose literal result has fewer than twenty leaves. This generalizes the
+existing exclusion for the two literal dispatcher inputs `s` and `B`; it
+does not rule out extraction through an enclosing context or a larger code. -/
+theorem archiveCounterStackStateTerm_no_small_reduct
+    (state : ArchiveCounterStackState) (suffix : List Tpl)
+    (target : Tpl) (htarget : tplLeaves target < 20) :
+    ¬ LOSteps (archiveCounterStackStateTerm state suffix) target := by
+  intro hsteps
+  have hmono := tplLeaves_le_of_LOSteps hsteps
+  have hlarge := archiveCounterStackStateTerm_at_least_twenty_leaves
+    state suffix
+  omega
+
+#print axioms archiveCounterStackStateTerm_no_small_reduct
+
 theorem loStepsExact_cancel_prefix {n m : Nat} {source middle endpoint : Tpl}
     (hprefix : LOStepsExact n source middle)
     (hwhole : LOStepsExact (m + n) source endpoint) :
