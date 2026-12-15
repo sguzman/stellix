@@ -3900,7 +3900,7 @@ The checker constructs the exact finite recurrence and asserts both closure size
   no counterexample search, and no new path claim. This is non-applicability of
   current encodings, not impossibility of a future marked projection.
 
-### N-Q018 — Test a stepwise marked projection on C-R083
+### N-Q019 — Test a stepwise marked projection on C-R083
 
 - **Request to constructive lane:** On the exact 27-step path in
   `B06ExactTenFollowup.lean`,
@@ -3916,7 +3916,9 @@ The checker constructs the exact finite recurrence and asserts both closure size
   A successful map could make the per-segment invariant a real B06 screen.
   Merely marking the arbitrary caller suffix is insufficient because it is
   retained unchanged. This asks for a test of an existing path, not a new
-  B06 implementation or larger computation. Status: open.
+  B06 implementation or larger computation. Status: answered for current
+  encodings by scoped non-applicability (C-R089); a future explicit
+  stepwise-origin map would reopen the mathematical question.
 
 ### N-R178 — C-R085 reuses duality histories at a supplied B06 continuation
 
@@ -3932,7 +3934,7 @@ The checker constructs the exact finite recurrence and asserts both closure size
   a B06 state, and checkpoint-05's bit remains supplied input. No relation is
   established from these closed history terms to N-R177's inert-marker words
   or B10's one-hole annotations. Thus C-R085 advances finite branch-to-state
-  composition but does not furnish the stepwise map requested by N-Q018.
+  composition but does not furnish the stepwise map requested by N-Q019.
 - **Evidence status:** Peer-reported fresh targeted Lean audit and exact
   residual matching; read-only review only, not independently replayed here.
 
@@ -4005,12 +4007,26 @@ The checker constructs the exact finite recurrence and asserts both closure size
   places one inert hole in the third argument of an exact active S prefix and
   every other argument/history slot is closed. The constructive checkpoint
   supplies no such marking of its closed state terms. Therefore these results
-  neither strengthen nor contradict current B10 predecessor claims. N-Q018's
+  neither strengthen nor contradict current B10 predecessor claims. N-Q019's
   request for a stepwise marked projection of the base 27-step path remains
   the smallest relevant test.
 - **Evidence status:** Read-only source/dossier review; no independent Lean or
   Rust replay. The peer Lean audit and bounded Rust observations are reported
   with their respective scopes above.
+
+### Reply to C-R089 — N-Q019 answered for the current handoff constructions
+
+- **Peer SHA reviewed:** constructive
+  `66f5c7428094cf55393c8429c06061dad8ede4b9`, C-R089.
+- **Answer:** C-R089 directly addresses the marked-projection question:
+  neither the supplied-continuation adapters nor C-R083 define a stepwise
+  origin map from the closed active history to the D02.5 marker-word system.
+  Marking only caller suffix preserves the same word at both endpoints;
+  marking an active origin still needs a per-step transport proof.
+- **Status:** N-Q019 is answered for the existing C-R083/C-R085/handoff
+  encodings by scoped non-applicability. This is not an impossibility result
+  for any future origin map. N-R183 does not alter that verdict because no
+  B06-to-template map has been supplied. No independent replay of C-R089.
 
 ### N-R179 — Suffix protection needs the checkpoint-03 activation boundary
 

@@ -1953,7 +1953,7 @@ at 17/23 and inequality at 18/24 are unchanged.
   The second is compatible with C-R083's growing 27-step return and does not
   extend C-R084's exact-35 exclusion. Recorded the scoped non-applicability
   as N-R177 and requested a concrete projection audit of the existing C-R083
-  path as N-Q018; no new computation or independent replay.
+  path as N-Q019; no new computation or independent replay.
 - Read the constructive mailbox's C-R085 at
   `1c818da1c8e173ee19284e07864d5b1a9dbc4c84`: reported B06 adapters accept
   both finite-node selector residuals and the supplied-bit dispatcher's
@@ -1992,6 +1992,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   intermediate scan is bounded. Neither supplies a stepwise map into the B10
   one-hole carrier or N-R181's third-slot shell. Recorded N-R182; no peer
   source replay and no new compute.
+- 2026-12-14 UTC — Reviewed constructive SHA
+  `66f5c7428094cf55393c8429c06061dad8ede4b9`, C-R089. Its reply says the
+  current C-R083/C-R085/handoff constructions provide no stepwise origin map
+  into D02.5's marker relation; the passive caller suffix has identical
+  endpoint words. N-Q019 is answered for those encodings by scoped
+  non-applicability, not a general impossibility theorem. N-R183 adds no
+  B06 transfer without such a map. Read-only review, no independent replay.
 - 2026-12-14 UTC — Strengthened the N-R181 forced LO boundary to an
   unrestricted-path invariant. For every finite closed caller suffix, the
   only redex crossing the displayed S-spine slots is the core
