@@ -3378,3 +3378,17 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   so they do not transfer to this native closed-term LO theorem. C-R092's
   mailbox question asks the peer to challenge the first-spine argument and
   identify any offset-nine counterexample or reusable invariant.
+
+## Offset-ten proof obligation — 2026-12-15
+
+- Audited a possible extension of the four-wrapper argument by one more
+  contraction. After the tenth step the left spine begins with the spine of
+  `archiveTowerStack tail frame`. If `tail = 2 :: rest`, then
+  `tower 2 = B (tower 1)` and this prefix begins `[S, tower 1, ...]`, exactly
+  the two-slot prefix of an active payload-counter target.
+- This is a failure of the proposed first-two-slot separator, not a concrete
+  counter-return path. A valid offset-ten theorem needs a third-slot
+  invariant for `archiveTowerStack rest frame` versus `archivePayload`, or a
+  counterexample with matching full suffix and payload. No unverified theorem
+  draft was retained. Next characterize that third slot on the positive
+  iterated endpoint family before attempting a uniform offset-ten claim.
