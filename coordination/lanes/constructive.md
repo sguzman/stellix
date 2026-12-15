@@ -3333,3 +3333,48 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   9 onward uniformly in the iterated level list, or derive a concrete return
   path at a gap. Preserve the distinction between state-return reachability
   and a state-computed controller.
+
+## Ninth-step exclusion after four level-three wrappers — 2026-12-15
+
+- Added `archiveActive_towerStack_fourLevelThree_no_counter_reentry_nine` to
+  `B06ArchiveDispatch.lean`. From any active level-2 tower stack whose outer
+  levels are `[3,3,3,3] ++ tail`, no exact nine-step strict-LO path reaches any
+  active payload-counter target, for arbitrary frame/counter parameters and
+  independent source/target suffixes.
+- The first eight contractions are forced by the existing eight-step
+  theorem. The ninth contracts the residual `S S (tower 2) innerTail` redex;
+  its result has `innerTail` as its first left-spine argument. Since the
+  archived frame and every tower-stack extension have at least 13 leaves,
+  that argument cannot equal the target's first spine argument `S` (one
+  leaf). The proof is Lean-checked, not a bounded-search inference.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` passed in the resumed
+  session. The declaration audits to `[propext, Quot.sound]`; no forbidden
+  axiom was reported for it. Existing Rust bounds were not increased and no
+  Rust run was needed for this structural theorem.
+- This supplies offset 9 for the specific four-level-three boundary; it
+  does not by itself cover the round-zero three-wrapper boundary or other
+  offsets. The positive-round composition is recorded below.
+
+## Offset-nine window at every positive growth round — 2026-12-15
+
+- Added `positiveTwoLevel_iterated_no_counter_reentry_nine_after_growth` to
+  `B06ExactTenFollowup.lean`. For every `rounds ≥ 1`, arbitrary target
+  counter/frame/seed and independent histories, no path of exact length
+  `rounds^2 + 12*rounds + 36` reaches an active payload-counter state from
+  the initial positive two-level stack.
+- Cancel the exact growth prefix of length `rounds^2 + 12*rounds + 27`.
+  The endpoint has four leading level-three wrappers when rounds are positive;
+  apply the new four-wrapper ninth-step theorem to the residual path.
+- `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The result
+  audits to `[propext, Classical.choice, Quot.sound]`, with no forbidden
+  axioms or compile errors in the generated log. No search bounds changed.
+- Scope: this proves offset 9 only at positive round counts. The previous
+  eight-offset theorem still covers offsets 1–8 at every round; offset 9 at
+  round zero remains open. Neither result classifies the remaining gaps or
+  gives a programmable update.
+- Cross-review refresh: fetched main at `92ab642777311c392f1d574e59b9ec6126c3446b`
+  and reviewed the negative lane at `1965eea78ee9907433f0063122f3496a981b9cc4`.
+  Its latest B10/duality findings still have no B06 marked-origin projection,
+  so they do not transfer to this native closed-term LO theorem. C-R092's
+  mailbox question asks the peer to challenge the first-spine argument and
+  identify any offset-nine counterexample or reusable invariant.

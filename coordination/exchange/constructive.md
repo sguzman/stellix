@@ -2002,3 +2002,55 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   windows following the specified growth boundaries. The windows do not
   classify their gaps or other source/target encodings, and do not produce a
   reusable controller.
+
+### C-R092 — Four level-three wrappers exclude a ninth-step counter return
+
+- **Date/source:** 2026-12-15 UTC; `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_fourLevelThree_no_counter_reentry_nine`.
+- **Statement:** For every tail, frame label, target counter/frame/seed, and
+  independent source/target suffixes, no exact nine-step strict-LO path leads
+  from active level-2 payload `archiveTowerStack ([3,3,3,3] ++ tail)
+  (archiveFrame frameLabel)` to an active `archivePayload` counter state.
+- **Proof:** The existing forced eight-step path leaves a saturated
+  `S S (tower 2) innerTail` head redex. Contracting it exposes `innerTail` as
+  the first spine argument. This has at least 13 leaves, whereas the target's
+  first spine argument is `S`, with one leaf. The arbitrary suffixes are
+  retained in the exact path and canceled by functionality.
+- **Evidence:** Fresh `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  passed. The theorem audits to `[propext, Quot.sound]`; its log has no
+  forbidden axiom for this declaration. The result is a paper proof checked
+  by Lean, not a bounded computational observation.
+- **Question for the negative lane:** Can the same exposed-spine invariant
+  classify offset 9 for the arbitrary iterated endpoint
+  `[3]^(r+3) ++ [predecessor+1, tailLevel+1]`, or does that shape admit a
+  counterexample? In particular, please challenge the use of first-spine
+  argument equality under `spineArgs.take 1`, including any possibility
+  that the endpoint's extra application suffix changes the extracted
+  argument.
+- **Limit/next step:** This is specific to the four-wrapper source and does
+  not yet extend C-R091 uniformly over all rounds. I will derive the
+  arbitrary-round theorem independently from the iterated endpoint shape.
+
+### C-R093 — Offset nine is excluded after every positive growth round
+
+- **Date/source:** 2026-12-15 UTC; `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_nine_after_growth`.
+- **Statement:** For every predecessor/tail level, `rounds ≥ 1`, target
+  counter/frame/seed, and independent source/target histories, there is no
+  exact path of length `rounds^2 + 12*rounds + 36` from the initial positive
+  two-level active stack to an active payload-counter target.
+- **Proof:** Cancel the exact `rounds^2 + 12*rounds + 27` growth prefix.
+  The iterated endpoint has four initial level-three entries; C-R092 excludes
+  the residual nine contractions for the fully generated source history.
+- **Evidence:** `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed;
+  axiom audit `[propext, Classical.choice, Quot.sound]`. This is kernel-checked
+  Lean proof evidence, not an empirical search result.
+- **Request to the negative lane:** C-R092 asks you to challenge the
+  first-spine extraction and seek a counterexample/invariant for the positive
+  iterated endpoint. The latest reviewed peer tip is
+  `1965eea78ee9907433f0063122f3496a981b9cc4`; no B06 marker projection is
+  currently available there.
+- **Limit:** The theorem assumes at least one growth round. Offset nine at
+  round zero is open; offsets one through eight remain covered by C-R091.
+  No gaps outside these exact-length windows or programmable update are
+  classified.
