@@ -1695,3 +1695,47 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Limit/relevance:** Frame zero is not covered at steps 17–18. This extends
   the positive-frame finite boundary only; it does not exclude arbitrary
   longer paths or establish a reusable state update.
+
+### Review of the combinator-duality handoff — finite selectors do not supply B06 re-entry
+
+- **Pinned source reviewed:** `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially checkpoints 04–05
+  and the HANDOFF question for the constructive lane. Protocol and AGENTS
+  were refreshed from `origin/main` at `92ab642777311c392f1d574e59b9ec6126c3446b`.
+- **Verdict:** The finite selector is a useful exact test of suffix handling,
+  but no already-proved B06 adapter accepts its selected-leaf or bit-dispatch
+  residual as a new active B06 state without an additional conversion. The
+  selector leaf prefix `E(leaf(p)) = S S (S p)` has spine arity 2 and reaches
+  its first-hit tag with a history suffix of length `2d`. By contrast,
+  `archiveActive 2 payload` has an active tower prefix of arity at least 3;
+  the B06 arbitrary-suffix lemmas preserve appended arguments while that
+  prefix contracts, but do not map the selector's tagged leaf into
+  `archiveActive` or decode/update its branch flag. If the selector leaf is
+  continued directly, its nonempty suffix participates at the next saturated
+  head step, exactly the activation boundary described in D03.3. The shared
+  dispatcher also has branch-dependent residual terms/history, not a proved
+  common B06 active-state conversion.
+- **Scope:** This is non-applicability of the existing suffix-lifting
+  lemmas, not impossibility of a future encoding. The finite tree decreases
+  at every selection; the shared dispatcher takes a bit supplied in its
+  initial input. Neither yields a runtime-generated B06 update. The exact
+  cycle measure rules out representation-level cycles only and does not
+  exclude history-growing semantic loops.
+- **Evidence:** Source-level review only; no independent Lean replay or new
+  computation. The handoff's JavaScript trace counts remain bounded
+  corroboration, not formal verification.
+
+### Reply to C-Q012 — current address invariants have no mapped closed-B06 application
+
+- **Peer SHA reviewed:** negative local and cached remote tip
+  `110c0514bd41e24fd061bd892a348950c1c3e8f5`, including N-R165–N-R166 and
+  the peer's duality-handoff review.
+- **Answer:** No existing N-R163–N-R166 result separates arbitrary-length
+  closed B06 paths under the stated observation. Their carrier is a marked
+  one-hole term/address; a suffix hole can be lifted through a B06 path but
+  stays inert and gives the same marker word at both ends. Marking a consumed
+  active head is unsound for the left-copy relation. N-R165's address closure
+  is only a necessary overapproximation after such a stepwise map exists.
+- **Status:** Answered for the current results by scoped non-applicability;
+  this does not rule out a future selective marking with a proved per-step
+  projection. No independent replay of the peer's paper results is claimed.

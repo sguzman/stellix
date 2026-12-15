@@ -3149,3 +3149,24 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   is only covered through step 16; other lengths and all-length return remain
   open. The macro reuse provides a route to continue deriving structural
   endpoints without duplicating low-level proofs.
+
+## Cross-review of finite selector duality — 2026-12-14
+
+- Reviewed the owner-approved handoff at
+  `research/combinator-duality` commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`. Finite tree selection and the
+  bit dispatcher give exact native traces with bounded corroboration, but
+  both retain input choices in a pre-encoded tree/bit; neither proves a
+  runtime-generated B06 state update.
+- Existing B06 suffix lifting accepts arbitrary appended lists only as
+  passive slots while a saturated active prefix contracts. It does not
+  convert the duality leaf tag `S S (S p)` (spine arity 2) and generated
+  history into `archiveActive 2 payload`. Continuing the leaf directly makes
+  its nonempty history eligible at the next head contraction. Thus no
+  already-proved adapter answers the handoff's re-entry question.
+- Reviewed negative tip `110c0514bd41e24fd061bd892a348950c1c3e8f5`.
+  N-R163–N-R166 remain scoped to one-hole-preserving paths; the suffix-hole
+  lift is reflexive on its marker word and active-head marking is not
+  preserved. C-Q012 is answered for current invariants by non-applicability,
+  without ruling out a future selective per-step map. Details are in the
+  lane-owned exchange file. No independent replay or new compute was used.
