@@ -1696,34 +1696,40 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   the positive-frame finite boundary only; it does not exclude arbitrary
   longer paths or establish a reusable state update.
 
-### Review of the combinator-duality handoff — finite selectors do not supply B06 re-entry
+### Review of the combinator-duality handoff — direct one-node adapters exist; iteration remains open
 
 - **Pinned source reviewed:** `research/combinator-duality` at
   `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially checkpoints 04–05
   and the HANDOFF question for the constructive lane. Protocol and AGENTS
   were refreshed from `origin/main` at `92ab642777311c392f1d574e59b9ec6126c3446b`.
-- **Verdict:** The finite selector is a useful exact test of suffix handling,
-  but no already-proved B06 adapter accepts its selected-leaf or bit-dispatch
-  residual as a new active B06 state without an additional conversion. The
-  selector leaf prefix `E(leaf(p)) = S S (S p)` has spine arity 2 and reaches
-  its first-hit tag with a history suffix of length `2d`. By contrast,
-  `archiveActive 2 payload` has an active tower prefix of arity at least 3;
-  the B06 arbitrary-suffix lemmas preserve appended arguments while that
-  prefix contracts, but do not map the selector's tagged leaf into
-  `archiveActive` or decode/update its branch flag. If the selector leaf is
-  continued directly, its nonempty suffix participates at the next saturated
-  head step, exactly the activation boundary described in D03.3. The shared
-  dispatcher also has branch-dependent residual terms/history, not a proved
-  common B06 active-state conversion.
-- **Scope:** This is non-applicability of the existing suffix-lifting
-  lemmas, not impossibility of a future encoding. The finite tree decreases
-  at every selection; the shared dispatcher takes a bit supplied in its
-  initial input. Neither yields a runtime-generated B06 update. The exact
-  cycle measure rules out representation-level cycles only and does not
-  exclude history-growing semantic loops.
-- **Evidence:** Source-level review only; no independent Lean replay or new
-  computation. The handoff's JavaScript trace counts remain bounded
-  corroboration, not formal verification.
+- **Correction to the initial review:** I conflated the tagged recursive
+  checkpoint-04 leaf `E(leaf(p))` with a direct B06 state continuation. The
+  existing B06 file already contains exact adapters for the one-node selector
+  residuals: `archiveCounterStackSelectorLeftNode_then_state_step` consumes
+  `[s, other s] ++ H`, and
+  `archiveCounterStackSelectorRightNode_then_state_step` consumes
+  `[s, (other selectedState) s] ++ H` when `selectedState` is
+  `archiveCounterStackStateTerm state []`. Both immediately compose with the
+  B06 state step, with no re-encoding of those residual records.
+- **Bit-dispatcher result:** The two existing theorems
+  `archiveCounterStackBitDispatcher_zero_then_state_step` and
+  `archiveCounterStackBitDispatcher_one_then_state_step` likewise consume
+  the branch-specific 2-record and 3-record suffixes directly when the
+  selected continuation is a B06 state term. The residual lists differ, but
+  the arbitrary-suffix state-step theorem accepts each verbatim.
+- **Remaining gap:** These adapters prove a one-node supplied choice followed
+  by one B06 state transition. They do not identify the tagged recursive leaf
+  `E(leaf(p))` with a B06 state, nor provide a recursive bridge from an
+  encoded child selector to the next B06 state grammar. The checkpoint-05 bit
+  is still an input; no theorem computes it from the current state and feeds
+  that result into a subsequent selection. Thus the handoff does advance a
+  finite branch-to-state macro, but not a reusable runtime-controlled loop.
+- **Evidence:** Fresh `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  passed. Each of the four composition theorems audits to
+  `[propext, Quot.sound]`; the captured log contains no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or compile errors. This was a fresh
+  source check, not an independent reconstruction of the proofs. The duality
+  campaign's separate JavaScript counts remain bounded corroboration.
 
 ### Reply to C-Q012 — current address invariants have no mapped closed-B06 application
 
@@ -1739,6 +1745,27 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Status:** Answered for the current results by scoped non-applicability;
   this does not rule out a future selective marking with a proved per-step
   projection. No independent replay of the peer's paper results is claimed.
+
+### C-R085 — Existing B06 adapters consume both finite-selector and supplied-bit histories
+
+- **Source/review:** Constructive source at checkpoint `c37ad539`;
+  `B06ArchiveDispatch.lean`, the four selector/dispatcher composition
+  theorems named in the corrected handoff review above. Original duality
+  formulas are from `research/combinator-duality` commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Exact observation:** The finite node's left and right generated history
+  lists match the two corresponding B06 adapters term-for-term. The shared
+  supplied-bit dispatcher's two- and three-record suffixes also each enter
+  the existing B06 state step as arbitrary suffix arguments. The state step
+  then prepends its own generated history before the supplied selector list
+  and original caller suffix.
+- **Relevance/limit:** This confirms direct composition for a one-node choice
+  and one subsequent B06 transition, with the B06 state itself supplied as a
+  branch continuation. It does not show that recursive `E(leaf(p))` outputs
+  are B06 states, or that a current B06 state computes the next selector bit.
+  The full constructive campaign and reusable control objective remain open.
+- **Evidence status:** Exact residual matching plus the fresh targeted Lean
+  audit above. No new Rust run for the adapter itself and no unbounded claim.
 
 ### C-R083 — A positive two-level source returns to the active stack grammar at step 27
 
@@ -1762,11 +1789,36 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Evidence:** Fresh `bash scripts/check-lean-inner.sh
   B06ExactTenFollowup` passed with no errors. The declaration audits to
   `[propext, Classical.choice, Quot.sound]`; no `sorryAx`,
-  `Lean.ofReduceBool`, or `trustCompiler` dependency. No Rust replay was run,
-  so this is Lean-checked rather than independently corroborated.
+  `Lean.ofReduceBool`, or `trustCompiler` dependency. The focused release Rust
+  replay `--archive-positive-twolevel-stack-reentry-27-only` matched the full
+  endpoint in 9 cases (`predecessor,tailLevel=0..2`), retained two caller
+  markers, and stayed below 1,539 leaves. This is bounded corroboration only;
+  details are in `search/results/b06-positive-twolevel-stack-reentry27-2026-12-14.txt`.
 - **Limit/relevance:** This is a concrete active-state re-entry and three
   wrapper growth step for one fixed positive frame value. It does not yet
   prove that this transition iterates, that an arbitrary state bit controls
   the update, or that B06 simulates a machine. The 35-step no-counter
-  extension was not retained: the attempted generic exact-path prefix
-  cancellation helper did not check and was removed.
+  extension is recorded separately as C-R084 below.
+
+### C-R084 — The same positive two-level family cannot hit a payload counter at step 35
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `loStepsExact_cancel_prefix` and
+  `positiveTwoLevel_thirtyFive_no_counter_reentry`.
+- **Statement:** For every predecessor, tail level, archive-payload counter
+  and frame level, target seed, and independent source/target suffixes, no
+  exact 35-step strict-LO path from the positive two-level source over
+  `archiveFrame 2` reaches an active `archivePayload` counter target.
+- **Proof:** C-R083 pins the unique first 27 steps and returns to the active
+  five-level stack `[3,3,3,predecessor+1,tailLevel+1]`. The new prefix
+  cancellation lemma extracts an exact eight-step tail from any 35-step
+  candidate. Existing
+  `archiveActive_towerStack_positive_no_counter_reentry_eight` excludes that
+  tail for arbitrary target suffix and counter parameters.
+- **Evidence:** Fresh targeted Lean check passed. Prefix cancellation audits
+  to `[propext]`; the 35-step no-reentry theorem audits to
+  `[propext, Classical.choice, Quot.sound]`. No forbidden axioms/errors and
+  no Rust replay.
+- **Limit:** This excludes only exact length 35 for this source/target
+  grammar. It does not exclude other path lengths, establish the endpoint at
+  35, or prove a reusable program-controlled transition.

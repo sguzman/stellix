@@ -3363,3 +3363,48 @@ The existing offline mode --archive-zero-stack-sentinel-only completed 15 traces
 ## Cross-lane review of N-R059 and N-R084 — 2026-12-12
 
 At negative branch SHA 37cf20f8546af565e27082bca5c1df37684537c3, N-R059 gives a total tree-automaton map but the C-R039 source and target both map to the empty state, so it supplies no endpoint separator or path exclusion. N-R084 correctly identifies the missing D02.5 map on the closed active B06 core; passive caller holes yield only a reflexive projection. Neither result transfers to the present exact LO grammar.
+
+
+## Positive two-level active-stack re-entry and length-35 exclusion — 2026-12-14
+
+`B06ExactTenFollowup.lean` now proves
+`positiveTwoLevel_threeLayer_active_reentry_lo_exact`: for all predecessor
+and tail levels and arbitrary caller suffix, a positive two-level stack over
+`archiveFrame 2` returns in exactly 27 strict-LO contractions to another
+`archiveActive 2` state. The payload grows from
+`[predecessor+1, tailLevel+1]` to
+`[3,3,3,predecessor+1,tailLevel+1]`. The target suffix is the two
+stack-application history records, the payload/iterator records, eight
+branch records, and the untouched original suffix in that order.
+
+The proof composes the exact positive-frame 18-step path, two two-step
+positive-iterator paths, the existing four-step positive-stack peel, and one
+frame activation. The fresh targeted Lean audit reports
+`[propext, Classical.choice, Quot.sound]` and no forbidden axioms or errors.
+The focused release Rust probe
+`--archive-positive-twolevel-stack-reentry-27-only` compared complete terms
+for 9 parameter pairs (`predecessor,tailLevel=0..2`), retained both caller
+markers throughout, and reached at most 1,539 leaves. This replay is bounded
+corroboration; the Lean theorem supplies the universal quantifiers. Exact
+output is archived in
+`search/results/b06-positive-twolevel-stack-reentry27-2026-12-14.txt`.
+
+`positiveTwoLevel_thirtyFive_no_counter_reentry` then composes this 27-step
+prefix with a prefix-cancellation theorem. Any hypothetical 35-step hit on
+an active `archivePayload` counter would leave an exact 8-step path from the
+five-level positive stack; the existing arbitrary-suffix eight-step theorem
+excludes that target. This is an exact-length-35 exclusion only. It neither
+establishes the endpoint at step 35 nor excludes other lengths.
+
+The checkpoint-04 selector and checkpoint-05 supplied-bit dispatcher also
+have existing direct B06 adapters:
+`archiveCounterStackSelectorLeftNode_then_state_step`,
+`archiveCounterStackSelectorRightNode_then_state_step`, and the zero/one
+`archiveCounterStackBitDispatcher_*_then_state_step` theorems. Their distinct
+history lists are each passed as ordinary suffix arguments to one subsequent
+B06 state step when a branch continuation is itself a B06 state term. This
+corrects an earlier cross-review that overlooked these theorems. The adapter
+is a one-node supplied-choice composition: it does not turn the recursive
+tagged leaf `E(leaf(p))` into a B06 state, or compute a next dispatcher bit
+from the current B06 state. A reusable runtime-controlled loop and general
+machine simulation remain open.

@@ -1,0 +1,32 @@
+B06 positive two-level stack re-entry at step 27 — bounded Rust corroboration
+Date: 2026-12-14 UTC
+Worktree: stellix-constructive, branch agent/constructive
+Lean theorem: B06ExactTenFollowup.lean,
+  positiveTwoLevel_threeLayer_active_reentry_lo_exact
+Command:
+  nix develop --offline .#search -c cargo run --release --locked \
+    --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+    --example b06_archive_dispatch -- \
+    --archive-positive-twolevel-stack-reentry-27-only
+
+Observed:
+  archive_positive_twolevel_stack_reentry_27_summary
+  cases=9
+  predecessors=0..2
+  tail_levels=0..2
+  steps=27
+  max_leaves=1539
+  suffix=preserved
+
+The probe compared the full resulting term in every case against
+archiveActive 2 applied to the target stack
+[3,3,3,predecessor+1,tailLevel+1] over archiveFrame 2. It also checked that
+both caller markers remained exactly once at every step and that the final
+left spine retained them as a suffix. The reported redex-address counts are
+bounded observations from these nine traces only.
+
+Evidence status: finite exact-reduction corroboration of the named Lean path;
+not a proof for arbitrary parameters. The theorem supplies the quantifiers.
+No parameter range, leaf guard, or resource limit was increased. Release
+build emitted the pre-existing unused-variable and dead-code warnings in
+search/src/symbolic.rs.

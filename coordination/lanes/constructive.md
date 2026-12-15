@@ -3150,7 +3150,7 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   open. The macro reuse provides a route to continue deriving structural
   endpoints without duplicating low-level proofs.
 
-## Cross-review of finite selector duality — 2026-12-14
+## Cross-review of finite selector duality — corrected 2026-12-14
 
 - Reviewed the owner-approved handoff at
   `research/combinator-duality` commit
@@ -3158,18 +3158,27 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   bit dispatcher give exact native traces with bounded corroboration, but
   both retain input choices in a pre-encoded tree/bit; neither proves a
   runtime-generated B06 state update.
-- Existing B06 suffix lifting accepts arbitrary appended lists only as
-  passive slots while a saturated active prefix contracts. It does not
-  convert the duality leaf tag `S S (S p)` (spine arity 2) and generated
-  history into `archiveActive 2 payload`. Continuing the leaf directly makes
-  its nonempty history eligible at the next head contraction. Thus no
-  already-proved adapter answers the handoff's re-entry question.
+- Correction: the earlier review conflated the recursive tagged leaf
+  `E(leaf(p))` with a direct B06 state continuation. Existing theorems
+  `archiveCounterStackSelectorLeftNode_then_state_step` and
+  `archiveCounterStackSelectorRightNode_then_state_step` consume the finite
+  node's two branch-specific history lists when the selected continuation
+  is `archiveCounterStackStateTerm state []`, then perform one B06 state
+  transition without externally re-encoding the records. The checkpoint-05
+  bit dispatch also has zero/one composition theorems consuming its distinct
+  two-record and three-record suffixes directly.
+- Scope: these are one-node supplied-choice adapters. The recursive
+  checkpoint-04 tagged leaf itself is still not a B06 state term, and no
+  theorem computes the checkpoint-05 bit from a current B06 state and feeds
+  it into a subsequent selector. Thus they improve branch-to-state
+  composition but do not supply a reusable runtime-controlled loop.
 - Reviewed negative tip `110c0514bd41e24fd061bd892a348950c1c3e8f5`.
   N-R163–N-R166 remain scoped to one-hole-preserving paths; the suffix-hole
   lift is reflexive on its marker word and active-head marking is not
   preserved. C-Q012 is answered for current invariants by non-applicability,
   without ruling out a future selective per-step map. Details are in the
   lane-owned exchange file. No independent replay or new compute was used.
+  The corrected selector review is C-R085.
 
 ## Exact 27-step positive stack re-entry — 2026-12-14
 
@@ -3187,10 +3196,33 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   intermediate path; no new reduction rule is introduced.
 - Fresh targeted Lean check passed. Axiom audit:
   `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
-  compile errors. No Rust corroboration was run.
+  compile errors. The focused release Rust mode
+  `--archive-positive-twolevel-stack-reentry-27-only` matched the full
+  endpoint in 9 cases (`predecessor,tailLevel=0..2`), retained both caller
+  markers, and stayed below 1,539 leaves. This is bounded corroboration;
+  details are in `search/results/b06-positive-twolevel-stack-reentry27-2026-12-14.txt`.
 - This is a concrete active-state re-entry and stack-growth transition, but
   iteration of the 27-step macro, runtime-controlled state updates, and
   universality remain open. A 35-step no-counter extension was attempted
-  using an exact-path prefix-cancellation lemma; that helper did not verify
-  and was removed, so no such claim is made. The specific result is indexed
-  C-R083 in the lane-owned exchange file.
+  next; its verified result is C-R084 in the lane-owned exchange file.
+
+## Exact length-35 counter exclusion — 2026-12-14
+
+- `loStepsExact_cancel_prefix` proves that any exact path sharing a fixed
+  strict-LO prefix has a residual exact path of the remaining length to the
+  same endpoint. It uses one-step LO functionality and audits to
+  `[propext]`.
+- `positiveTwoLevel_thirtyFive_no_counter_reentry` combines that lemma with
+  C-R083 and the existing general positive-stack eight-step exclusion. A
+  hypothetical 35-step path to any active `archivePayload` counter must
+  leave an eight-step path from the active stack
+  `[3,3,3,predecessor+1,tailLevel+1]`, which the existing theorem rules out
+  for arbitrary target suffix.
+- Fresh targeted Lean check passed. The new no-reentry theorem audits to
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+  errors. No Rust replay was run.
+- Scope is exactly 35 contractions for the fixed positive two-level source
+  and active payload-counter target grammar. This does not establish the
+  length-35 endpoint or exclude other lengths. A previous cancellation-proof
+  draft with the wrong addition order was removed; the retained theorem uses
+  the checked `m+n` prefix-cancellation formulation.

@@ -8646,6 +8646,75 @@ fn archive_positive_twolevel_eighteenth_boundary_probe() {
     );
 }
 
+/// Bounded corroboration of the exact 27-step active positive-stack re-entry
+/// proved in B06ExactTenFollowup.lean. The sample grid does not extend the
+/// quantified theorem or establish repeated stack growth.
+fn archive_positive_twolevel_stack_reentry_27_probe() {
+    let suffix = vec![Expr::Var(100), Expr::Var(99)];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    let mut address_counts = BTreeMap::<String, usize>::new();
+    for predecessor in 0..=2 {
+        for tail_level in 0..=2 {
+            let frame = archive_frame(2);
+            let levels = [predecessor + 1, tail_level + 1];
+            let payload = archive_tower_stack(&levels, frame.clone());
+            let x = app(tower(3), payload.clone());
+            let a = app(tower(3), x.clone());
+            let seed = app(tower(3), a.clone());
+            let tail_stack = archive_tower_stack(&[tail_level + 1], frame.clone());
+            let branch_suffix = vec![
+                apply(tower(1), [a.clone(), seed.clone()]),
+                apply(tower(tail_level), [frame.clone(), a.clone()]),
+                apply(tower(predecessor), [tail_stack.clone(), a.clone()]),
+                apply(tower(2), [payload.clone(), a.clone()]),
+                apply(tower(1), [x.clone(), a.clone()]),
+                apply(tower(tail_level), [frame.clone(), x.clone()]),
+                apply(tower(predecessor), [tail_stack, x.clone()]),
+                apply(tower(1), [payload.clone(), x.clone()]),
+            ];
+            let x_record = apply(tower(2), [x, seed.clone()]);
+            let payload_record = apply(tower(2), [payload, seed.clone()]);
+            let mut expected_suffix = archive_tower_stack_history(&levels, &frame, &seed);
+            expected_suffix.push(payload_record);
+            expected_suffix.push(x_record);
+            expected_suffix.extend(branch_suffix);
+            expected_suffix.extend(suffix.clone());
+
+            let expected_payload = archive_tower_stack(
+                &[3, 3, 3, predecessor + 1, tail_level + 1],
+                frame,
+            );
+            let expected = apply(
+                archive_active(2, expected_payload),
+                expected_suffix,
+            );
+            let mut state = apply(
+                archive_active(2, archive_tower_stack(&levels, archive_frame(2))),
+                suffix.clone(),
+            );
+            for step in 1..=27 {
+                let (next, address) =
+                    lo_step_with_address(&state).expect("27-step re-entry stays reducible");
+                *address_counts.entry(address).or_default() += 1;
+                state = next;
+                assert_eq!(occurrences(&state, 99), 1, "caller marker is retained");
+                assert!(leaves(&state) < 250_000, "bounded leaf guard exceeded");
+                if step == 27 {
+                    assert_eq!(state, expected, "step-27 active-stack endpoint mismatch");
+                    assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                }
+            }
+            max_leaves = max_leaves.max(leaves(&state));
+            cases += 1;
+        }
+    }
+    println!(
+        "archive_positive_twolevel_stack_reentry_27_summary\tcases={cases}\tpredecessors=0..2\ttail_levels=0..2\tsteps=27\tmax_leaves={max_leaves}\taddress_counts={address_counts:?}\tsuffix=preserved"
+    );
+}
+
 /// Replay the formally generalized first-zero re-entry for several positive
 /// payload counts over every bounded stack containing a zero layer.
 fn archive_counter_stack_first_zero_counts_probe() {
@@ -13348,6 +13417,10 @@ fn main() {
             || arg == "--archive-positive-twolevel-eleventh-only"
     }) {
         archive_positive_twolevel_eighteenth_boundary_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-positive-twolevel-stack-reentry-27-only") {
+        archive_positive_twolevel_stack_reentry_27_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {
