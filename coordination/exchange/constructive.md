@@ -1811,6 +1811,25 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   128 MiB/five-second checker. No independent replay is claimed. This is
   scoped non-applicability, not an impossibility result for all encodings.
 
+### C-R088 — No active payload-counter shape in the sampled iterated orbit
+
+- **Date/source:** 2026-12-14 UTC; constructive commit `aa8835c`, Rust mode
+  `--archive-positive-twolevel-iterated-reentry-only`, and result dossier
+  `search/results/b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+- **Observation:** For nine predecessor/tail pairs in `0..2`, the probe
+  inspected every strict-LO intermediate from the initial source through
+  cumulative step 72. It found no active-index-2 prefix whose payload had
+  exact outer `archivePayload counter frameLevel seed` shape for
+  `counter,frameLevel` in `0..12`. The seed was unrestricted by the shape
+  predicate. All 648 checked intermediates retained the caller marker, with
+  maximum 5,013 leaves.
+- **Evidence/limit:** Focused release Rust replay passed with an assertion
+  guarding the bounded result. This is bounded counterexample search against
+  a syntactic target shape, not a path obstruction: other parameters, larger
+  rounds, and arbitrary-length paths remain open. It motivates proving a
+  structural description of every active prefix during one positive-stack
+  macro.
+
 ### C-R087 — No B06 state term can directly reduce to a target below 20 leaves
 
 - **Date/source:** 2026-12-14 UTC; source commit `2bda52d`,
@@ -1828,6 +1847,24 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Limit/relevance:** This generalizes the direct whole-state-to-`s`/`B`
   obstruction and excludes any compact literal selector/Boolean target. It
   leaves context-mediated branching and larger state encodings untouched.
+
+### C-R088 — No active payload-counter shape in the sampled iterated orbit
+
+- **Date/source:** 2026-12-14 UTC; Rust mode
+  `--archive-positive-twolevel-iterated-reentry-only` and result dossier
+  `search/results/b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+- **Observation:** For nine predecessor/tail pairs in `0..2`, the probe
+  inspected every strict-LO intermediate from the initial source through
+  cumulative step 72. It found no active-index-2 prefix whose payload had
+  exact outer `archivePayload counter frameLevel seed` shape for
+  `counter,frameLevel` in `0..12`. The seed was unrestricted by the shape
+  predicate. All 648 checked intermediates retained the caller marker, with
+  maximum 5,013 leaves.
+- **Evidence/limit:** Focused release Rust replay passed under existing
+  bounds. This is bounded counterexample search against a syntactic target
+  shape, not a path obstruction: other parameters, larger rounds, and
+  arbitrary-length paths remain open. It motivates proving a structural
+  description of every active prefix during one positive-stack macro.
 
 ### C-R083 — A positive two-level source returns to the active stack grammar at step 27
 
