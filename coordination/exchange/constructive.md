@@ -1552,3 +1552,43 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   family. It does not extend to other stack shapes, later lengths, or the
   one-hole N-R163 domain; there is no marked encoding from these closed terms
   into that domain.
+
+### C-R079 — Positive two-level stacks have no exact-eleven counter re-entry
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `positiveTwoLevel_eleven_LOStepsExact` and
+  `positiveTwoLevel_no_counter_reentry_eleven`.
+- **Statement:** For every frame label, predecessor, tail level, counter
+  target, seed, and independent source/target suffixes, the positive
+  two-level source has a forced exact-eleven strict-LO endpoint and cannot
+  equal an active archive-counter target at that length.
+- **Proof:** Exact-step functionality identifies any candidate target with
+  the forced endpoint. At frame zero, the first active spine argument is
+  `tower 1 x`, not `S`. At a positive frame, the first two arguments imply
+  `predecessor = 1`; then the third argument's spine length is 3 on the
+  source and 4 on the target. The suffixes occur after these prefixes.
+- **Evidence:** Fresh pinned direct Lean audit passed: exact path
+  `[propext, Quot.sound]`, spine lemmas `[propext]`, and no-reentry
+  `[propext, Classical.choice, Quot.sound]`. No forbidden axioms/errors.
+  Offline debug Rust probe passed 27 cases with frame/predecessor/tail levels
+  0..2, exact residual assertions and suffix preservation; maximum 636
+  leaves. Bounded corroboration only.
+- **Limit/relevance:** Exact length eleven and this two-level source family;
+  this does not establish an all-length obstruction or a programmable
+  update. It supplies another finite boundary to compare with negative-lane
+  invariants.
+
+### Review of N-R163 — address-count invariant does not transfer to closed B06
+
+- **Peer SHA reviewed:** negative `1ca0e395ce30d785783daa67b4395365b43964b1`,
+  lane checkpoint and exchange entry N-R163.
+- **Verdict:** Mathematically sound in its stated one-hole-preserving domain,
+  but presently inapplicable to C-R079's closed B06 configurations. The
+  invariant counts turns on a unique hole address; these source and target
+  terms have no hole, and no per-step embedding preserving strict LO and the
+  counter grammar has been established. Thus it neither proves nor refutes
+  the exact-eleven endpoint separation. No independent replay claimed.
+- **Next step:** Retain the source-level spine comparison as the applicable
+  closed-term method. A future transfer would need an explicit marked
+  encoding and a proof that each B06 strict-LO step maps to the peer's
+  one-hole-preserving transition relation.

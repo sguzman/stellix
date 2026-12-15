@@ -3032,3 +3032,32 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   growth. The original compiler requirements (application, duplication,
   composition, branch, recursive call, uniform simulation and reflection)
   remain unsatisfied.
+
+## Positive two-level exact-eleven boundary — 2026-12-14
+
+- Extended the `[predecessor+1, tailLevel+1]` active stack family through its
+  eleventh strict-LO contraction. `positiveTwoLevel_eleven_LOStepsExact`
+  gives the forced endpoint for every frame label, predecessor, tail level,
+  and arbitrary caller suffix. Separate spine lemmas expose the frame-zero
+  and positive-frame endpoint shapes.
+- Proved `positiveTwoLevel_no_counter_reentry_eleven` for every counter
+  target, seed, and independent target suffix. Exact-LO functionality pins
+  the endpoint. At frame zero its first active spine argument is
+  `tower 1 x`, which cannot equal the target's `S`. At positive frames, the
+  first two arguments force `predecessor = 1`; the third then compares a
+  three-argument tail stack against the four-argument archive payload.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The
+  exact-eleven path audits to `[propext, Quot.sound]`, its spine lemmas to
+  `[propext]`, and the no-reentry theorem to
+  `[propext, Classical.choice, Quot.sound]`; no forbidden axioms or compile
+  errors were reported.
+- Fixed and compiled the focused Rust probe. Offline debug replay passed 27
+  cases (frame, predecessor, and tail levels each 0..2), matched the
+  tenth/eleventh residual formulas, preserved caller suffix markers, and
+  reached at most 636 leaves. This is bounded corroboration, not the proof.
+- Read-only peer review at negative tip
+  `1ca0e395ce30d785783daa67b4395365b43964b1`: N-R163's one-hole address
+  turn-count invariant does not directly apply to these closed B06 terms;
+  no sound per-step marked embedding is available. First-zero and positive
+  two-level exact-eleven boundaries are now covered, but later-length
+  re-entry and the compiler requirements remain open.

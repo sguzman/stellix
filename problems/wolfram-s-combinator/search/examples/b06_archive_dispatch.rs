@@ -8282,6 +8282,122 @@ fn archive_first_zero_eleventh_probe() {
     );
 }
 
+/// Bounded replay of the positive two-level exact-eleventh residual. The
+/// quantified path and counter exclusion are proved in Lean; this checks the
+/// term equations in small parameter cases only.
+fn archive_positive_twolevel_eleventh_probe() {
+    let suffix = vec![Expr::Var(100), Expr::Var(99)];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    for frame_level in 0..=2 {
+        for predecessor in 0..=2 {
+            for tail_level in 0..=2 {
+                let frame = archive_frame(frame_level);
+                let tail_stack = archive_tower_stack(&[tail_level + 1], frame.clone());
+                let payload = archive_tower_stack(
+                    &[predecessor + 1, tail_level + 1],
+                    frame,
+                );
+                let x = app(tower(3), payload.clone());
+                let q = apply(tower(tail_level), [archive_frame(frame_level), x.clone()]);
+                let z = apply(
+                    tower(predecessor),
+                    [tail_stack.clone(), x.clone()],
+                );
+                let y = apply(tower(1), [payload.clone(), x.clone()]);
+                let bx = app(b(), x.clone());
+                let a = if frame_level == 0 {
+                    app(tower(1), x.clone())
+                } else {
+                    app(tower(frame_level + 1), x.clone())
+                };
+                let mut state = apply(archive_active(2, payload.clone()), suffix.clone());
+                for offset in 1..=11 {
+                    state = lo_step(&state).expect("positive two-level path remains reducible");
+                    if offset == 10 {
+                        let expected = if frame_level == 0 {
+                            let head = apply(bx.clone(), [a.clone()]);
+                            let relay = apply(
+                                x.clone(),
+                                [app(b(), x.clone()), a.clone()],
+                            );
+                            apply(
+                                head,
+                                [relay, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let head = app(
+                                app(Expr::S, payload.clone()),
+                                app(tower(2), payload.clone()),
+                            );
+                            let rest = apply(
+                                tower(frame_level - 1),
+                                [x.clone(), a.clone()],
+                            );
+                            apply(
+                                head,
+                                [a.clone(), rest, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "tenth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                    }
+                    if offset == 11 {
+                        let expected = if frame_level == 0 {
+                            let head = app(
+                                app(Expr::S, a.clone()),
+                                app(x.clone(), a.clone()),
+                            );
+                            let relay = apply(
+                                x.clone(),
+                                [app(b(), x.clone()), a.clone()],
+                            );
+                            apply(
+                                head,
+                                [relay, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let head = apply(
+                                payload.clone(),
+                                [a.clone(), apply(tower(2), [payload.clone(), a.clone()])],
+                            );
+                            let rest = apply(
+                                tower(frame_level - 1),
+                                [x.clone(), a.clone()],
+                            );
+                            apply(
+                                head,
+                                [rest, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "eleventh residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        if frame_level == 0 {
+                            assert_ne!(spine_arguments(&state)[0], &Expr::S);
+                        } else {
+                            assert_eq!(spine_arguments(&state)[0], &Expr::S);
+                            assert_eq!(spine_arguments(&state)[1], &tower(predecessor));
+                        }
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
+                }
+                cases += 1;
+            }
+        }
+    }
+    println!(
+        "archive_positive_twolevel_eleventh_summary\tcases={cases}\tframes=0..2\tpredecessors=0..2\ttail_levels=0..2\tsteps=11\tmax_leaves={max_leaves}\tsuffix=preserved"
+    );
+}
+
 /// Replay the formally generalized first-zero re-entry for several positive
 /// payload counts over every bounded stack containing a zero layer.
 fn archive_counter_stack_first_zero_counts_probe() {
@@ -12975,6 +13091,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-first-zero-eleventh-only") {
         archive_first_zero_eleventh_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-positive-twolevel-eleventh-only") {
+        archive_positive_twolevel_eleventh_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {
