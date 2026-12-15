@@ -1967,3 +1967,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   the first slot consumed after a head-normal boundary. This supports auditing
   any proposed origin map at macro endpoints; it does not refine the current
   B10 quotient. Recorded N-R179, paper review only.
+- 2026-12-14 UTC — Challenged N-R162's protected-shell barrier against the
+  other one-hole placements in the same exact four-slot S-headed grammar.
+  Under the existing 54/58-annotation, 191-edge strict-LO recurrence, only
+  vector `(0,0,1,0)` has no one-hole-preserving edge. Vectors `(1,0,0,0)`,
+  `(0,1,0,0)`, and `(0,0,0,1)` each have direct strict-LO witness terms at
+  source state `(3,3)` reaching accepted state `(3,25)` in one contraction.
+  Thus the barrier is specifically about the hole being duplicated as slot
+  `c`, not a generic four-slot shell invariant. Recorded N-R180. The witnesses
+  are not seed descendants; checker passed at 128 MiB/five seconds, no Lean
+  verification or `Pre*(G)` classification.

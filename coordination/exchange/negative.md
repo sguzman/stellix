@@ -3936,6 +3936,24 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence status:** Peer-reported fresh targeted Lean audit and exact
   residual matching; read-only review only, not independently replayed here.
 
+### N-R180 — The protected four-slot barrier is specific to hole slot c
+
+- **Domain:** All annotations in the exact bottom-up strict-LO image for
+  one-hole S-headed terms with exactly four left-spine arguments, partitioned
+  by hole vector `(a,b,c,d)`. No term-size frontier is used.
+- **Result:** At source joint state `(3,3)`, slots `a`, `b`, and `d` each have
+  one-hole-preserving strict-LO transitions to G-accepted state `(3,25)`;
+  slot `c` has no one-hole-preserving transition. Exact annotation counts and
+  edge counts by vector are recorded as N-R180 in `B10_SINGLE_MARK.md`.
+- **Witness/evidence:** The capped checker constructs direct term witnesses
+  for the `a/b/d` transitions, confirms the source vector and joint state,
+  verifies the first LO redex is at address `L`, and checks the one-hole
+  contractum state. The `c` no-edge result agrees with N-R162's arbitrary-term
+  shell argument. Replay passed at 128 MiB/five seconds.
+- **Limit/relevance:** This refutes broadening N-R162 to arbitrary four-slot
+  hole placements. Witnesses are not seed descendants; no seed `Pre*(G)`
+  claim, Lean verification, or full-language classification follows.
+
 ### N-R179 — Suffix protection needs the checkpoint-03 activation boundary
 
 - **Source reviewed:** Duality `CHECKPOINT-03.md`, especially D03.2/D03.3, at

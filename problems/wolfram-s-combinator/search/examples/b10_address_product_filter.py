@@ -178,6 +178,25 @@ while True:
 if len(one_hole_states) != 21:
     raise SystemExit(f"unexpected one-hole product-state count: {len(one_hole_states)}")
 
+one_hole_witness = {(1, 1): H}
+while True:
+    additions = {}
+    for hole_state, hole_term in tuple(one_hole_witness.items()):
+        for closed_state, closed_term in tuple(closed_witness.items()):
+            additions.setdefault(
+                product_op(hole_state, closed_state), app(hole_term, closed_term)
+            )
+            additions.setdefault(
+                product_op(closed_state, hole_state), app(closed_term, hole_term)
+            )
+    additions = {state: term for state, term in additions.items()
+                 if state not in one_hole_witness}
+    if not additions:
+        break
+    one_hole_witness.update(additions)
+if set(one_hole_witness) != one_hole_states:
+    raise SystemExit("one-hole product-state witnesses are incomplete")
+
 
 def annotated_app(left, right):
     """Product state, hole count, S-spine, exact normality, and slot profile."""
@@ -220,6 +239,39 @@ if (len(closed_annotations), len(one_hole_annotations)) != (54, 58):
         "unexpected normality/spine annotation closure: "
         f"{len(closed_annotations)}, {len(one_hole_annotations)}"
     )
+
+# Retain one actual term for each bottom-up annotation. These witnesses let
+# the slot-boundary audit check concrete strict-LO edges, not only table pairs.
+closed_annotation_witness = {S_ANNOTATION: S}
+while True:
+    additions = {}
+    for left, left_term in tuple(closed_annotation_witness.items()):
+        for right, right_term in tuple(closed_annotation_witness.items()):
+            annotation = annotated_app(left, right)
+            if annotation not in closed_annotation_witness and annotation not in additions:
+                additions[annotation] = app(left_term, right_term)
+    if not additions:
+        break
+    closed_annotation_witness.update(additions)
+if set(closed_annotation_witness) != closed_annotations:
+    raise SystemExit("closed annotation witnesses are incomplete")
+
+one_hole_annotation_witness = {H_ANNOTATION: H}
+while True:
+    additions = {}
+    for hole_side, hole_term in tuple(one_hole_annotation_witness.items()):
+        for closed_side, closed_term in tuple(closed_annotation_witness.items()):
+            left_annotation = annotated_app(hole_side, closed_side)
+            if left_annotation not in one_hole_annotation_witness and left_annotation not in additions:
+                additions[left_annotation] = app(hole_term, closed_term)
+            right_annotation = annotated_app(closed_side, hole_side)
+            if right_annotation not in one_hole_annotation_witness and right_annotation not in additions:
+                additions[right_annotation] = app(closed_term, hole_term)
+    if not additions:
+        break
+    one_hole_annotation_witness.update(additions)
+if set(one_hole_annotation_witness) != one_hole_annotations:
+    raise SystemExit("one-hole annotation witnesses are incomplete")
 
 # Exact strict-LO one-step relation on the one-hole carrier. Root events form
 # the basis. The two context lifts are exactly LOStep.left/right: left lifts
@@ -318,6 +370,47 @@ if ((len(projected_root_edges), len(projected_lo_edges)) != (41, 109)
         f"targets={sorted(lo_targets_at_3_3)}"
     )
 
+# Challenge the N-R162 protected-shell result against all other one-hole
+# placements in the same exact four-argument S-headed grammar. The vector is
+# ordered by the four left-spine arguments a,b,c,d in S a b c d.
+four_slot_shell_summary = {}
+four_slot_shell_witnesses = {}
+for vector in ((1, 0, 0, 0), (0, 1, 0, 0),
+               (0, 0, 1, 0), (0, 0, 0, 1)):
+    shell = {
+        annotation for annotation in one_hole_annotations
+        if annotation[2] == 1 and annotation[3] and annotation[4] == 4
+        and annotation[6] == vector
+    }
+    shell_edges = {
+        (before, after) for before, after in lo_edges if before in shell
+    }
+    from_33 = {
+        (after[0], after[1]) for before, after in shell_edges
+        if before[:2] == (3, 3)
+    }
+    accepted_from_33 = {
+        state for state in from_33 if (accept_mask >> state[1]) & 1
+    }
+    four_slot_shell_summary[vector] = (
+        len(shell), len(shell_edges), tuple(sorted(from_33)),
+        tuple(sorted(accepted_from_33)),
+    )
+    if vector == (0, 0, 1, 0):
+        if from_33 or shell_edges:
+            raise SystemExit("third-slot protected shell acquired a LO edge")
+        continue
+    if len([annotation for annotation in shell if annotation[:2] == (3, 3)]) != 1 or (3, 25) not in accepted_from_33:
+        raise SystemExit(f"expected slot counterexample missing for {vector}")
+expected_four_slot_shell_summary = {
+    (1, 0, 0, 0): (1, 9, ((3, 3), (3, 25), (19, 3)), ((3, 25),)),
+    (0, 1, 0, 0): (1, 4, ((3, 3), (3, 25)), ((3, 25),)),
+    (0, 0, 1, 0): (2, 0, (), ()),
+    (0, 0, 0, 1): (3, 10, ((3, 3), (3, 25)), ((3, 25),)),
+}
+if four_slot_shell_summary != expected_four_slot_shell_summary:
+    raise SystemExit(f"unexpected four-slot shell table: {four_slot_shell_summary}")
+
 
 def address_images(word):
     yield word
@@ -386,6 +479,61 @@ def annotate_term(term):
     if term == H:
         return H_ANNOTATION
     return annotated_app(annotate_term(term[0]), annotate_term(term[1]))
+
+
+four_slot_shell_witnesses = {}
+for slot_index, vector in ((0, (1, 0, 0, 0)), (1, (0, 1, 0, 0)),
+                           (3, (0, 0, 0, 1))):
+    hole_args = [one_hole_states if i == slot_index else closed
+                 for i in range(4)]
+    suffix_states = one_hole_states if slot_index == 3 else closed
+    prefix_states = closed if slot_index == 3 else one_hole_states
+    suffix_by_prefix_pair = {}
+    for before in prefix_states:
+        for after in prefix_states:
+            for suffix in suffix_states:
+                if (product_op(before, suffix) == (3, 3)
+                        and product_op(after, suffix) == (3, 25)):
+                    suffix_by_prefix_pair.setdefault((before, after), suffix)
+    found = None
+    for first in sorted(hole_args[0]):
+        for second in sorted(hole_args[1]):
+            for third in sorted(hole_args[2]):
+                before = product_op(
+                    product_op(product_op((0, 0), first), second), third
+                )
+                after = product_op(
+                    product_op(first, third), product_op(second, third)
+                )
+                suffix = suffix_by_prefix_pair.get((before, after))
+                if suffix is not None:
+                    found = (first, second, third, suffix)
+                    break
+            if found is not None:
+                break
+        if found is not None:
+            break
+    if found is None:
+        raise SystemExit(f"could not construct concrete slot witness for {vector}")
+    argument_terms = [
+        (one_hole_witness if i == slot_index else closed_witness)[state]
+        for i, state in enumerate(found)
+    ]
+    witness = app(app(app(app(S, argument_terms[0]), argument_terms[1]),
+                       argument_terms[2]), argument_terms[3])
+    target = contract_at(witness, "L")
+    source_annotation = annotate_term(witness)
+    if (source_annotation[:2] != (3, 3) or source_annotation[2] != 1
+            or not source_annotation[3] or source_annotation[4] != 4
+            or source_annotation[6] != vector
+            or root_redex_arguments(witness) is not None
+            or not redex_profiles(witness)
+            or redex_profiles(witness)[0][0] != "L"
+            or eval_pair(target) != (3, 25)
+            or len(hole_paths(target)) != 1
+            or not ((accept_mask >> eval_pair(target)[1]) & 1)):
+        raise SystemExit(f"concrete slot counterexample failed for {vector}")
+    four_slot_shell_witnesses[vector] = (witness, target)
 
 
 f3_a = app(app(S, S), S)
@@ -615,6 +763,7 @@ print(f"strict_lo_shell_refined_annotations=({len(closed_annotations)}, {len(one
 print(f"strict_lo_abstract_edges=(root={len(root_edges)}, lifted={len(lo_edges)})")
 print(f"strict_lo_projected_edges=(root={len(projected_root_edges)}, lifted={len(projected_lo_edges)})")
 print(f"protected_shell_annotations={len(protected_shell_annotations)} shell_edges={len(protected_shell_edges)}")
+print(f"four_slot_shell_summary={four_slot_shell_summary}")
 print(f"strict_lo_targets_from_onehole_3_3={sorted(lo_targets_at_3_3)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
@@ -644,4 +793,6 @@ print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")
 print(f"abstract_candidate_term={render(candidate)}")
+for vector, (before, after) in sorted(four_slot_shell_witnesses.items()):
+    print(f"four_slot_witness_{vector}=({render(before)} -> {render(after)})")
 print("all assertions passed")
