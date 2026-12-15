@@ -180,20 +180,20 @@ if len(one_hole_states) != 21:
 
 
 def annotated_app(left, right):
-    """Product state, capped hole count, S-head spine, and normality."""
+    """Product state, hole count, S-spine, exact normality, and slot profile."""
     pair = product_op(left[:2], right[:2])
     holes = min(2, left[2] + right[2])
     head_s = left[3]
-    # Cap at four so an exactly three-argument redex differs from an
-    # over-applied S spine, whose redex is in its left prefix.
-    spine = min(4, left[4] + 1) if head_s else 0
+    # Cap at five to distinguish an exact four-slot shell from overapplication.
+    spine = min(5, left[4] + 1) if head_s else 0
+    slot_holes = (left[6] + (right[2],))[-4:] if head_s else ()
     root_redex = head_s and left[4] == 2
     normal = left[5] and right[5] and not root_redex
-    return (*pair, holes, head_s, spine, normal)
+    return (*pair, holes, head_s, spine, normal, slot_holes)
 
 
-S_ANNOTATION = (0, 0, 0, True, 0, True)
-H_ANNOTATION = (1, 1, 1, False, 0, True)
+S_ANNOTATION = (0, 0, 0, True, 0, True, ())
+H_ANNOTATION = (1, 1, 1, False, 0, True, ())
 closed_annotations = {S_ANNOTATION}
 while True:
     expanded = closed_annotations | {
@@ -215,7 +215,7 @@ while True:
     if expanded == one_hole_annotations:
         break
     one_hole_annotations = expanded
-if (len(closed_annotations), len(one_hole_annotations)) != (49, 33):
+if (len(closed_annotations), len(one_hole_annotations)) != (54, 58):
     raise SystemExit(
         "unexpected normality/spine annotation closure: "
         f"{len(closed_annotations)}, {len(one_hole_annotations)}"
@@ -225,6 +225,32 @@ if (len(closed_annotations), len(one_hole_annotations)) != (49, 33):
 # the basis. The two context lifts are exactly LOStep.left/right: left lifts
 # require only a non-redex root; right lifts also require a normal left sibling.
 all_annotations = closed_annotations | one_hole_annotations
+
+
+def is_protected_four_slot_shell(annotation):
+    return (annotation[2] == 1 and annotation[3] and annotation[4] == 4
+            and annotation[6] == (0, 0, 1, 0))
+
+
+def old_lo_projection(annotation):
+    # N-R173 capped spine arity at four; this projection preserves that table.
+    return annotation[:4] + (min(4, annotation[4]), annotation[5])
+
+
+projected_closed_annotations = {
+    old_lo_projection(annotation) for annotation in closed_annotations
+}
+projected_one_hole_annotations = {
+    old_lo_projection(annotation) for annotation in one_hole_annotations
+}
+if (len(projected_closed_annotations), len(projected_one_hole_annotations)) != (49, 33):
+    raise SystemExit("shell refinement changed the N-R173 annotation projection")
+
+
+protected_shell_annotations = {
+    annotation for annotation in one_hole_annotations
+    if is_protected_four_slot_shell(annotation)
+}
 root_edges = set()
 for first in all_annotations:
     for second in all_annotations:
@@ -266,13 +292,31 @@ lo_targets_at_3_3 = {
 }
 if any(source[2] != target[2] for source, target in lo_edges):
     raise SystemExit("LO context closure changed the hole count")
+projected_root_edges = {
+    (old_lo_projection(source), old_lo_projection(target))
+    for source, target in root_edges
+}
+projected_lo_edges = {
+    (old_lo_projection(source), old_lo_projection(target))
+    for source, target in lo_edges
+}
+protected_shell_edges = {
+    (source, target) for source, target in lo_edges
+    if is_protected_four_slot_shell(source)
+}
 expected_lo_targets_at_3_3 = {
     (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
     (16, 3), (19, 3), (20, 3),
 }
-if ((len(root_edges), len(lo_edges)) != (41, 109)
+if ((len(projected_root_edges), len(projected_lo_edges)) != (41, 109)
+        or not protected_shell_annotations or protected_shell_edges
         or lo_targets_at_3_3 != expected_lo_targets_at_3_3):
-    raise SystemExit("unexpected strict-LO context relation")
+    raise SystemExit(
+        "unexpected strict-LO context relation: "
+        f"projected=({len(projected_root_edges)}, {len(projected_lo_edges)}), "
+        f"shell=({len(protected_shell_annotations)}, {len(protected_shell_edges)}), "
+        f"targets={sorted(lo_targets_at_3_3)}"
+    )
 
 
 def address_images(word):
@@ -519,34 +563,58 @@ if any((annotate_term(before), annotate_term(after)) not in lo_edges
     raise SystemExit("known concrete LO edge missing from context relation")
 seed_annotation = annotate_term(source_term)
 n_r025_b_annotation = annotate_term(n_r025_b)
-if seed_annotation != n_r025_b_annotation:
+if (old_lo_projection(seed_annotation) != old_lo_projection(n_r025_b_annotation)
+        or seed_annotation == n_r025_b_annotation):
     raise SystemExit("expected seed/N-R025 summary collision disappeared")
-one_hole_edges = {}
-for before, after in lo_edges:
+old_one_hole_edges = {}
+for before, after in projected_lo_edges:
     if before[2] == after[2] == 1:
-        one_hole_edges.setdefault(before, set()).add(after)
-abstract_seed_reach = {seed_annotation}
-abstract_seed_queue = deque([seed_annotation])
-while abstract_seed_queue:
-    current = abstract_seed_queue.popleft()
-    for target in one_hole_edges.get(current, ()):
-        if target not in abstract_seed_reach:
-            abstract_seed_reach.add(target)
-            abstract_seed_queue.append(target)
-abstract_seed_accepting = {
-    state[:2] for state in abstract_seed_reach
+        old_one_hole_edges.setdefault(before, set()).add(after)
+old_seed_annotation = old_lo_projection(seed_annotation)
+old_abstract_seed_reach = {old_seed_annotation}
+old_abstract_seed_queue = deque([old_seed_annotation])
+while old_abstract_seed_queue:
+    current = old_abstract_seed_queue.popleft()
+    for target in old_one_hole_edges.get(current, ()):
+        if target not in old_abstract_seed_reach:
+            old_abstract_seed_reach.add(target)
+            old_abstract_seed_queue.append(target)
+old_abstract_seed_accepting = {
+    state[:2] for state in old_abstract_seed_reach
     if (accept_mask >> state[1]) & 1
 }
-if (len(abstract_seed_reach) != 19
-        or annotate_term(n_r025_b2) not in abstract_seed_reach
-        or eval_pair(n_r025_b2) not in abstract_seed_accepting):
+refined_one_hole_edges = {}
+for before, after in lo_edges:
+    if before[2] == after[2] == 1:
+        refined_one_hole_edges.setdefault(before, set()).add(after)
+refined_seed_reach = {seed_annotation}
+refined_seed_queue = deque([seed_annotation])
+while refined_seed_queue:
+    current = refined_seed_queue.popleft()
+    for target in refined_one_hole_edges.get(current, ()):
+        if target not in refined_seed_reach:
+            refined_seed_reach.add(target)
+            refined_seed_queue.append(target)
+refined_seed_accepting = {
+    state[:2] for state in refined_seed_reach
+    if (accept_mask >> state[1]) & 1
+}
+if (len(old_abstract_seed_reach) != 19
+        or old_lo_projection(annotate_term(n_r025_b2)) not in old_abstract_seed_reach
+        or eval_pair(n_r025_b2) not in old_abstract_seed_accepting
+        or len(refined_seed_reach) != 1 or refined_seed_accepting
+        or is_protected_four_slot_shell(seed_annotation) is False):
     raise SystemExit("unexpected abstract seed closure or N-R025 false positive")
 
 print(f"closed_joint_states={len(closed)}")
 print(f"one_hole_joint_states={len(one_hole_states)}")
 print(f"root_slot_transitions_from_3_3={root_slot_summary}")
 print(f"normal_spine_annotations=({len(closed_annotations)}, {len(one_hole_annotations)})")
+print(f"n_r173_projected_annotations=({len(projected_closed_annotations)}, {len(projected_one_hole_annotations)})")
+print(f"strict_lo_shell_refined_annotations=({len(closed_annotations)}, {len(one_hole_annotations)})")
 print(f"strict_lo_abstract_edges=(root={len(root_edges)}, lifted={len(lo_edges)})")
+print(f"strict_lo_projected_edges=(root={len(projected_root_edges)}, lifted={len(projected_lo_edges)})")
+print(f"protected_shell_annotations={len(protected_shell_annotations)} shell_edges={len(protected_shell_edges)}")
 print(f"strict_lo_targets_from_onehole_3_3={sorted(lo_targets_at_3_3)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
@@ -568,9 +636,10 @@ print(f"n_r025_a_state={eval_pair(n_r025_a)} hole={n_r025_a_holes} redexes={n_r0
 print(f"n_r025_b_state={eval_pair(n_r025_b)} hole={n_r025_b_holes} redexes={n_r025_b_profiles} relative_order=before")
 print(f"n_r025_a_lo_successor_state={eval_pair(n_r025_a1)} target_redexes={redex_profiles(n_r025_a1)}")
 print(f"n_r025_b_lo_trace_states={eval_pair(n_r025_b), eval_pair(n_r025_b1), eval_pair(n_r025_b2)}")
-print(f"seed_annotation_collision={seed_annotation == n_r025_b_annotation}")
+print(f"old_seed_annotation_collision={old_lo_projection(seed_annotation) == old_lo_projection(n_r025_b_annotation)}")
 print(f"seed_annotation={seed_annotation}")
-print(f"abstract_seed_reach_annotations={len(abstract_seed_reach)} accepting_states={sorted(abstract_seed_accepting)}")
+print(f"old_abstract_seed_reach_annotations={len(old_abstract_seed_reach)} accepting_states={sorted(old_abstract_seed_accepting)}")
+print(f"shell_refined_seed_reach_annotations={len(refined_seed_reach)} accepting_states={sorted(refined_seed_accepting)}")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")

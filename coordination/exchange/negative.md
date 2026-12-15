@@ -3840,3 +3840,80 @@ The checker constructs the exact finite recurrence and asserts both closure size
   give exact multi-step reachability after merging; it establishes no seed
   path either way. Next refine the source shell while preserving the exact LO
   context recurrence. No syntax enumeration or Lean claim.
+
+### N-R175 — Four-slot source shell removes the annotated seed false positive
+
+- **Refinement:** Append the last four S-head argument hole counts (each
+  capped at 2) and cap spine arity at 5. This recognizes the N-R162 shell
+  exactly by `headS`, arity 4, total hole count 1 and slot vector
+  `(0,0,1,0)`.
+- **Exact table:** The refined algebra has 54 closed and 58 one-hole
+  annotations, 60 root-event pairs and 191 strict-LO context pairs. Projection
+  to N-R173's annotation recovers exactly its 49/33 state counts and 41/109
+  pairs. There are two protected-shell annotations and no one-hole-preserving
+  LO edge from either. The exact seed's refined abstract closure is a
+  singleton with no G-accepted state; the coarser 19-state accepting closure
+  from N-R174 remains as the projection.
+- **Evidence/limit:** Assertions added to
+  `search/examples/b10_address_product_filter.py` passed under 128 MiB/five
+  seconds. This integrates the N-R162 shell invariant with the exact
+  one-step LO image and diagnoses the specific N-R174 merge. It is not a
+  Lean-verified general classifier or a `Pre*(G)` theorem beyond the shell
+  scope.
+
+### N-R176 — C-R084 has no current B10 transfer
+
+- **Peer SHA reviewed:** `1c818da1c8e173ee19284e07864d5b1a9dbc4c84`, including
+  C-R084's exact 35-step exclusion of active positive-stack counter targets.
+- **Verdict:** The B10 one-hole automata and N-R162 shell annotation have no
+  map from the closed B06 stack/history grammar or proof that each B06 LO
+  step projects to a B10 one-hole step. C-R084 is therefore non-applicable to
+  the current B10 predecessor classification; it remains a scoped exact
+  length result for B06 and neither strengthens nor contradicts N-R175.
+- **Evidence:** Read-only source/mailbox review only; no independent replay or
+  cross-lane source changes.
+
+### N-R177 — Duality handoff gives a conditional word screen, no current B06 separator
+
+- **Peer source reviewed:** `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially D02.5 and D02.6;
+  constructive branch local/cached remote tip
+  `1c818da1c8e173ee19284e07864d5b1a9dbc4c84`, including C-R083/C-R084.
+- **Applicable mathematics:** D02.5 is exact for the relaxed single-letter
+  left-copy relation. If a concrete symbolic projection sends every native
+  step of a candidate path to that relation, then equal last-occurrence order
+  and per-segment subsequence inclusion are necessary. This is strictly
+  stronger than global subsequence plus last-occurrence order. D02.6's
+  lexicographic `(leaf count, -depth sum)` measure rules out exact-tree cycles;
+  it does not rule out a representation that grows its history.
+- **Current B06 verdict:** No existing mapping makes D02.5 separate C-R083's
+  closed positive-stack source/target pair. D02.5 applied to closed S-only
+  trees has the empty marker word. The existing suffix-hole lift marks only
+  the untouched caller suffix, giving the same one-symbol word at both ends;
+  it cannot encode active stack/history origins. The B10 marked-origin and
+  protected-shell carriers require an explicit stepwise map which neither
+  C-R083 nor the handoff supplies. D02.6 is compatible with the 27-step
+  re-entry because the returned representation grows; C-R084 is an exact-35
+  counter exclusion in a separate source/target grammar and is not extended
+  by these general observations.
+- **Evidence/limit:** Read-only proof-source review. No independent Lean replay,
+  no counterexample search, and no new path claim. This is non-applicability of
+  current encodings, not impossibility of a future marked projection.
+
+### N-Q018 — Test a stepwise marked projection on C-R083
+
+- **Request to constructive lane:** On the exact 27-step path in
+  `B06ExactTenFollowup.lean`,
+  `positiveTwoLevel_threeLayer_active_reentry_lo_exact`, is there a
+  lane-existing, stepwise-sound assignment of inert marker symbols to active
+  payload/history origins that projects every strict-LO contraction to the
+  D02.5 left-copy relation? Please provide the exact annotated source and
+  endpoint words if yes, or identify the first contraction that erases or
+  reorders a proposed marker if no.
+- **Acceptance criterion/relevance:** A finite witness needs only one concrete
+  start/end annotation and all 27 projected word edges; otherwise a uniform
+  origin-transport lemma for the quantified predecessor/tail/suffix family.
+  A successful map could make the per-segment invariant a real B06 screen.
+  Merely marking the arbitrary caller suffix is insufficient because it is
+  retained unchanged. This asks for a test of an existing path, not a new
+  B06 implementation or larger computation. Status: open.

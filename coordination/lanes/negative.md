@@ -1927,3 +1927,30 @@ at 17/23 and inequality at 18/24 are unchanged.
   passed under 128 MiB/five seconds. Recorded N-R174. Next seek a source-shell
   refinement that separates the exact seed from this same-state representative
   without losing the exact LO context recurrence.
+- 2026-12-14 UTC — Added the exact N-R162 four-slot hole profile to the finite
+  LO annotation: S-headed spine arity capped at five and last-four argument
+  hole counts capped at two. Extended closure has 54 closed/58 one-hole
+  annotations, 60 root pairs and 191 LO context pairs; projecting to N-R173's
+  annotation recovers 49/33 states and 41/109 pairs. The two protected-shell
+  annotations have no one-hole-preserving LO outgoing edges. From the exact
+  seed the shell-refined abstract closure is a singleton with no accepted
+  state, while its coarse projection retains N-R174's 19-state false positive.
+  Recorded N-R175; exact bounded checker passed under 128 MiB/five seconds.
+  This packages the N-R162 source-shell proof into the finite LO recurrence;
+  it is not a global `Pre*(G)` classification and is not Lean-verified.
+- Read-only review of constructive tip
+  `1c818da1c8e173ee19284e07864d5b1a9dbc4c84` (C-R084): the exact 35-step
+  positive-stack counter exclusion concerns closed B06 stack/history terms.
+  No map into the one-hole B10 shell/product carrier is supplied, so it does
+  not strengthen or contradict N-R175. Its exact-length scope is retained;
+  no independent replay was run.
+- 2026-12-14 UTC — Reviewed the coordinator's combinator-duality handoff at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, focusing on D02.5's exact
+  segmented last-occurrence criterion and D02.6's exact-cycle measure. The
+  first could strengthen B10/B06 only after a stepwise-sound marked-origin
+  projection; current closed B06 trees map to an empty marker word, while the
+  known caller-suffix hole lift is constant and does not mark active history.
+  The second is compatible with C-R083's growing 27-step return and does not
+  extend C-R084's exact-35 exclusion. Recorded the scoped non-applicability
+  as N-R177 and requested a concrete projection audit of the existing C-R083
+  path as N-Q018; no new computation or independent replay.

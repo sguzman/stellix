@@ -4686,3 +4686,28 @@ remaining loss: exact one-step LO images compose, but the finite annotation
 does not retain enough source syntax to compose multi-step witnesses from a
 fixed term. No seed reachability or nonreachability claim follows; no syntax
 enumeration or Lean verification was used.
+
+### Finite four-slot shell refinement of the LO quotient — N-R175
+
+I refined N-R173's annotation with the hole counts of the last four
+arguments on the S-headed left spine, each capped at two. The spine arity is
+now capped at five, distinguishing an exact four-slot shell from every
+over-applied term. The shell predicate is `headS ∧ spine=4 ∧ holes=1 ∧
+slotHoles=(0,0,1,0)`, exactly the class in N-R162.
+
+The extended bottom-up closure has 54 closed and 58 one-hole annotations.
+Its strict-LO relation has 60 root pairs and 191 contextual pairs; projecting
+away the slot profile and capping the spine at four recovers N-R173's 41 and
+109 pairs exactly. Among its two shell annotations, there are zero
+one-hole-preserving outgoing LO edges. The exact seed has annotation
+`(3,3,1,true,4,false,(0,0,1,0))`, so its refined abstract closure is the
+singleton source with no G-accepted state. In contrast, the coarser projection
+still has the N-R174 false-positive closure of 19 states.
+
+This integrates N-R162's protected-shell invariant into the finite LO
+context relation: the relevant shell information separates the seed from
+N-R025's same-coarse-state representative. It is exact only for one-step LO
+images and this shell obstruction; it does not classify the full `Pre*(G)`
+language or rule out paths from other source grammars. The assertions passed
+under 128 MiB/five seconds. This is not Lean verification; the arbitrary-term
+shell preservation proof remains the paper argument in N-R162.
