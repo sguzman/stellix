@@ -1,10 +1,12 @@
-"""Exact finite-state filter for addresses reachable from f3_seed_right_s.
+"""Exact finite-state audits for the F3/G one-hole redex abstractions.
 
 This combines the N-R165 address over-approximation with the checked-in
-F3/G product automata. It computes possible endpoint states at each address
-without enumerating syntax trees. Run under the negative-lane resource cap.
+F3/G product automata, audits exact witness profiles, and builds a finite
+strict-LO context relation. It avoids syntax enumeration and uses the
+negative-lane resource cap.
 """
 
+from collections import deque
 from pathlib import Path
 import re
 
@@ -177,6 +179,102 @@ if len(one_hole_states) != 21:
     raise SystemExit(f"unexpected one-hole product-state count: {len(one_hole_states)}")
 
 
+def annotated_app(left, right):
+    """Product state, capped hole count, S-head spine, and normality."""
+    pair = product_op(left[:2], right[:2])
+    holes = min(2, left[2] + right[2])
+    head_s = left[3]
+    # Cap at four so an exactly three-argument redex differs from an
+    # over-applied S spine, whose redex is in its left prefix.
+    spine = min(4, left[4] + 1) if head_s else 0
+    root_redex = head_s and left[4] == 2
+    normal = left[5] and right[5] and not root_redex
+    return (*pair, holes, head_s, spine, normal)
+
+
+S_ANNOTATION = (0, 0, 0, True, 0, True)
+H_ANNOTATION = (1, 1, 1, False, 0, True)
+closed_annotations = {S_ANNOTATION}
+while True:
+    expanded = closed_annotations | {
+        annotated_app(left, right)
+        for left in closed_annotations for right in closed_annotations
+    }
+    if expanded == closed_annotations:
+        break
+    closed_annotations = expanded
+one_hole_annotations = {H_ANNOTATION}
+while True:
+    expanded = one_hole_annotations | {
+        annotated_app(left, right)
+        for left in one_hole_annotations for right in closed_annotations
+    } | {
+        annotated_app(left, right)
+        for left in closed_annotations for right in one_hole_annotations
+    }
+    if expanded == one_hole_annotations:
+        break
+    one_hole_annotations = expanded
+if (len(closed_annotations), len(one_hole_annotations)) != (49, 33):
+    raise SystemExit(
+        "unexpected normality/spine annotation closure: "
+        f"{len(closed_annotations)}, {len(one_hole_annotations)}"
+    )
+
+# Exact strict-LO one-step relation on the one-hole carrier. Root events form
+# the basis. The two context lifts are exactly LOStep.left/right: left lifts
+# require only a non-redex root; right lifts also require a normal left sibling.
+all_annotations = closed_annotations | one_hole_annotations
+root_edges = set()
+for first in all_annotations:
+    for second in all_annotations:
+        for third in all_annotations:
+            source = annotated_app(
+                annotated_app(annotated_app(S_ANNOTATION, first), second), third
+            )
+            target = annotated_app(
+                annotated_app(first, third), annotated_app(second, third)
+            )
+            if (source[2] <= 1 and target[2] == source[2]
+                    and not source[5]):
+                root_edges.add((source, target))
+lo_edges = set(root_edges)
+pending_edges = list(root_edges)
+while pending_edges:
+    source, target = pending_edges.pop()
+    for sibling in all_annotations:
+        if source[2] + sibling[2] > 1:
+            continue
+        # LOStep.left: source-root must not itself be a redex.
+        if not (source[3] and source[4] == 2):
+            lifted = (annotated_app(source, sibling),
+                      annotated_app(target, sibling))
+            if lifted not in lo_edges:
+                lo_edges.add(lifted)
+                pending_edges.append(lifted)
+        # LOStep.right: left sibling is normal and the new root is not a redex.
+        if (sibling[5] and not (sibling[3] and sibling[4] == 2)):
+            lifted = (annotated_app(sibling, source),
+                      annotated_app(sibling, target))
+            if lifted not in lo_edges:
+                lo_edges.add(lifted)
+                pending_edges.append(lifted)
+lo_targets_at_3_3 = {
+    (target[0], target[1])
+    for source, target in lo_edges
+    if source[0:2] == (3, 3) and source[2] == target[2] == 1
+}
+if any(source[2] != target[2] for source, target in lo_edges):
+    raise SystemExit("LO context closure changed the hole count")
+expected_lo_targets_at_3_3 = {
+    (3, 1), (3, 3), (3, 4), (3, 13), (3, 18), (3, 25),
+    (16, 3), (19, 3), (20, 3),
+}
+if ((len(root_edges), len(lo_edges)) != (41, 109)
+        or lo_targets_at_3_3 != expected_lo_targets_at_3_3):
+    raise SystemExit("unexpected strict-LO context relation")
+
+
 def address_images(word):
     yield word
     for i in range(len(word) - 1):
@@ -236,6 +334,14 @@ def eval_pair(term):
     if term == H:
         return 1, 1
     return product_op(eval_pair(term[0]), eval_pair(term[1]))
+
+
+def annotate_term(term):
+    if term == S:
+        return S_ANNOTATION
+    if term == H:
+        return H_ANNOTATION
+    return annotated_app(annotate_term(term[0]), annotate_term(term[1]))
 
 
 f3_a = app(app(S, S), S)
@@ -403,10 +509,45 @@ if (redex_profiles(n_r025_a1) or eval_pair(n_r025_a1) != (3, 3)
         or eval_pair(n_r025_b2) != (3, 25)
         or not ((accept_mask >> eval_pair(n_r025_b2)[1]) & 1)):
     raise SystemExit("N-R025 leftmost-outermost path witness changed")
+known_lo_edges = (
+    (n_r025_a, n_r025_a1), (n_r025_b, n_r025_b1),
+    (n_r025_b1, n_r025_b2),
+    (root_event_witness[1], root_event_witness[2]),
+)
+if any((annotate_term(before), annotate_term(after)) not in lo_edges
+       for before, after in known_lo_edges):
+    raise SystemExit("known concrete LO edge missing from context relation")
+seed_annotation = annotate_term(source_term)
+n_r025_b_annotation = annotate_term(n_r025_b)
+if seed_annotation != n_r025_b_annotation:
+    raise SystemExit("expected seed/N-R025 summary collision disappeared")
+one_hole_edges = {}
+for before, after in lo_edges:
+    if before[2] == after[2] == 1:
+        one_hole_edges.setdefault(before, set()).add(after)
+abstract_seed_reach = {seed_annotation}
+abstract_seed_queue = deque([seed_annotation])
+while abstract_seed_queue:
+    current = abstract_seed_queue.popleft()
+    for target in one_hole_edges.get(current, ()):
+        if target not in abstract_seed_reach:
+            abstract_seed_reach.add(target)
+            abstract_seed_queue.append(target)
+abstract_seed_accepting = {
+    state[:2] for state in abstract_seed_reach
+    if (accept_mask >> state[1]) & 1
+}
+if (len(abstract_seed_reach) != 19
+        or annotate_term(n_r025_b2) not in abstract_seed_reach
+        or eval_pair(n_r025_b2) not in abstract_seed_accepting):
+    raise SystemExit("unexpected abstract seed closure or N-R025 false positive")
 
 print(f"closed_joint_states={len(closed)}")
 print(f"one_hole_joint_states={len(one_hole_states)}")
 print(f"root_slot_transitions_from_3_3={root_slot_summary}")
+print(f"normal_spine_annotations=({len(closed_annotations)}, {len(one_hole_annotations)})")
+print(f"strict_lo_abstract_edges=(root={len(root_edges)}, lifted={len(lo_edges)})")
+print(f"strict_lo_targets_from_onehole_3_3={sorted(lo_targets_at_3_3)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
 print(f"product_state_counts={state_counts}")
@@ -427,6 +568,9 @@ print(f"n_r025_a_state={eval_pair(n_r025_a)} hole={n_r025_a_holes} redexes={n_r0
 print(f"n_r025_b_state={eval_pair(n_r025_b)} hole={n_r025_b_holes} redexes={n_r025_b_profiles} relative_order=before")
 print(f"n_r025_a_lo_successor_state={eval_pair(n_r025_a1)} target_redexes={redex_profiles(n_r025_a1)}")
 print(f"n_r025_b_lo_trace_states={eval_pair(n_r025_b), eval_pair(n_r025_b1), eval_pair(n_r025_b2)}")
+print(f"seed_annotation_collision={seed_annotation == n_r025_b_annotation}")
+print(f"seed_annotation={seed_annotation}")
+print(f"abstract_seed_reach_annotations={len(abstract_seed_reach)} accepting_states={sorted(abstract_seed_accepting)}")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")

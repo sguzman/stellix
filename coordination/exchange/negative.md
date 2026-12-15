@@ -3796,3 +3796,47 @@ The checker constructs the exact finite recurrence and asserts both closure size
   root events. It does not yet compose selected LO events through arbitrary
   contexts or classify `Pre*(G)`, and it is not Lean-verified. Next derive
   the context-lifting recurrence with left-normality guards.
+
+### N-R173 — Finite exact image of strict-LO one-step context closure
+
+- **Annotation:** `(F3 state, G state, hole count capped at 2, S-head flag,
+  left-spine arity capped at 4, normality)`. The exact root-redex guard is
+  S-headed arity 3; cap 4 keeps over-applied spines distinct. Normality is
+  the conjunction of child normality and absence of a root redex.
+- **Context recurrence:** From a root event `A → B`, add `A D → B D` when
+  the new source root is not a redex. Add `D A → D B` only when `D` is
+  normal and the new source root is not a redex. These are precisely the
+  guards of `LOStep.left` and `LOStep.right`. Static siblings range over all
+  exact 0/1-hole annotated states; source and target hole count is preserved.
+- **Result/evidence:** The finite abstract image has 41 root-event pairs and
+  109 context-closed strict-LO pairs over 49 closed and 33 one-hole
+  annotations. It contains the N-R025 and N-R167 concrete LO edges. From
+  one-hole source product state `(3,3)`, the projected target set is exactly
+  `{(3,1),(3,3),(3,4),(3,13),(3,18),(3,25),(16,3),(19,3),(20,3)}`, matching
+  N-R157's unrestricted symbolic event target set. The bounded checker
+  asserts closure counts, the target set, and those concrete edges under
+  128 MiB/five seconds.
+- **Limit/next:** The annotation is an exact image of the one-step LO
+  relation by decomposition into a root event plus guarded contexts. It is
+  not exact multi-step reachability after merging terms and gives no
+  `Pre*(G)` classification. Next compute its abstract seed closure; accepting
+  abstract states, if any, are only overapproximation evidence.
+
+### N-R174 — Exact one-step image has a spurious seed path after quotienting
+
+- **Collision:** The exact `f3_seed_right_s` and N-R025's `B=(Q S)H` both
+  map to annotation `(3,3,1,true,4,false)`. The seed's selected redex puts
+  the hole in slot `c`, so its LO successor has two holes. B's selected
+  off-path LO redex preserves one hole and its two-step path reaches accepted
+  product state `(3,25)`.
+- **Abstract consequence:** Closure of the 109 N-R173 annotation edges from
+  the seed annotation reaches 19 states, including accepting product states
+  `(3,1),(3,4),(3,13),(3,18),(3,25),(7,1),(7,4),(7,13),(7,18)`. This path
+  uses B's representative in the merged initial class and is spurious for
+  the exact seed, whose only LO step exits the one-hole carrier.
+- **Evidence/limit:** The checker asserts the annotation collision, exact
+  seed two-hole successor, B's concrete LO trace, and finite abstract closure
+  under 128 MiB/five seconds. This diagnoses why exact one-step image does not
+  give exact multi-step reachability after merging; it establishes no seed
+  path either way. Next refine the source shell while preserving the exact LO
+  context recurrence. No syntax enumeration or Lean claim.

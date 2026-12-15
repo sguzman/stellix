@@ -4630,3 +4630,59 @@ assertions are in `search/examples/b10_address_product_filter.py`; replay
 passed under 128 MiB/five CPU seconds. This is not Lean verification or a
 `Pre*(G)` classification. Next extend the finite relation through strict-LO
 context lifting, without a syntax census.
+
+### Strict-LO context-lifting relation — N-R173
+
+I added an annotation `α(t) = (F3(t), G(t), holes(t), headS(t), spine(t),
+normal(t))`. Hole counts are capped at two; the S-headed left-spine arity is
+capped at four so an exactly three-argument redex is distinguished from an
+over-applied term whose redex lies in its left prefix. Normality is exact:
+both children must be normal and the current root must not have exactly three
+S-head arguments.
+
+The root-event relation is closed under precisely the two context rules from
+`LOStep`:
+
+- `A → B` gives `A D → B D` if `A D` is not a root redex.
+- `A → B` gives `D A → D B` if `D` is normal and `D A` is not a root redex.
+
+Static siblings `D` range over the exact 49 closed and 33 one-hole annotated
+states, with total hole count constrained to remain zero or one. The resulting
+least closure has 41 root-event annotation pairs and 109 contextual strict-LO
+annotation pairs. It contains the previously checked N-R025 and N-R167 LO
+edges. From one-hole source product state `(3,3)`, its target product-state
+projection is exactly
+`{(3,1),(3,3),(3,4),(3,13),(3,18),(3,25),(16,3),(19,3),(20,3)}`, the same
+nine states as N-R157's unrestricted event relation. Therefore strict-LO
+normality guards do not improve this product-state one-step separator at
+`(3,3)`.
+
+This is an exact finite image of the one-step strict-LO relation under the
+displayed annotation, by induction on the `root`, `left`, and `right`
+constructors; it is not exact multi-step reachability after state merging.
+The existing checker asserts the summary closure and known concrete edges and
+passes under 128 MiB/five CPU seconds. It is not Lean-verified and does not
+classify `Pre*(G)`. N-R174 tests the abstract seed closure and identifies the
+source-shell information lost at the seed.
+
+### The annotated LO relation still merges the seed with an accepting path — N-R174
+
+The exact seed `f3_seed_right_s` and the existing N-R025 source
+`B = (Q S) H` have the same N-R173 annotation:
+`(3,3,1,true,4,false)`. Yet their LO behavior differs. The seed's selected
+redex has the hole in slot `c` and its contractum has two holes, so it leaves
+the one-hole carrier. B's selected off-path redex preserves one hole and its
+LO trace reaches joint state `(3,25)`, accepted by G. The exact seed therefore
+has no one-hole-preserving LO successor, while its abstract annotation has
+the B edge and path.
+
+Closing the 109 abstract edges from the seed annotation reaches 19 annotated
+states, including G-accepted product states
+`(3,1),(3,4),(3,13),(3,18),(3,25),(7,1),(7,4),(7,13),(7,18)`. This positive
+abstract result is spurious for the exact seed: it is witnessed by N-R025's
+term in the same merged annotation class, not by a seed path. The checker now
+asserts the annotation collision and abstract closure. This pinpoints the
+remaining loss: exact one-step LO images compose, but the finite annotation
+does not retain enough source syntax to compose multi-step witnesses from a
+fixed term. No seed reachability or nonreachability claim follows; no syntax
+enumeration or Lean verification was used.

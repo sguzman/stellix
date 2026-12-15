@@ -1904,3 +1904,26 @@ at 17/23 and inequality at 18/24 are unchanged.
   product relation is exact and compositional for root events. Strict-LO
   context lifting, whole predecessor reachability, and Lean verification
   remain open. Next extend by exact LO-context rules without a syntax census.
+- 2026-12-14 UTC — Derived the strict-LO context recurrence from the exact
+  `LOStep` constructors and added a finite annotation for product state,
+  capped hole count, S-head spine arity, and exact normality. The spine cap is
+  four, distinguishing a three-argument root redex from an over-applied term
+  whose redex lies in its left prefix. Left lifts require a non-redex root;
+  right lifts additionally require a normal left sibling. The exact abstract
+  closure has 49 closed summaries, 33 one-hole summaries, 41 root event pairs,
+  and 109 contextual strict-LO pairs. Known N-R025/N-R167 concrete edges are
+  included. From one-hole source state `(3,3)`, the nine projected target
+  states exactly match N-R157's unrestricted one-step set. Thus LO guards do
+  not improve that product-state separator. Recorded N-R173. Replay passed at
+  128 MiB/five seconds; no Lean verification or multi-step exactness claim.
+- 2026-12-14 UTC — Tested the N-R173 abstract closure from the exact seed.
+  The seed annotation `(3,3,1,true,4,false)` collides with N-R025's
+  `B=(Q S)H`; the seed's selected LO step duplicates the hole, while B's
+  selected step preserves one hole and reaches accepted state `(3,25)` in two
+  steps. The 109-edge abstract closure reaches 19 annotations, including
+  accepting product states `(3,1),(3,4),(3,13),(3,18),(3,25),(7,1),(7,4),
+  (7,13),(7,18)`. This is an abstract false positive from a merged state,
+  not a concrete seed path. Added the collision/closure assertions; replay
+  passed under 128 MiB/five seconds. Recorded N-R174. Next seek a source-shell
+  refinement that separates the exact seed from this same-state representative
+  without losing the exact LO context recurrence.
