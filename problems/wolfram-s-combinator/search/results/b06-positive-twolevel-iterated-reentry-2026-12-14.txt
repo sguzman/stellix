@@ -1,0 +1,26 @@
+B06 positive two-level re-entry followed by arbitrary-round stack growth
+Date: 2026-12-14 UTC
+Worktree: stellix-constructive, branch agent/constructive
+Lean theorem: B06ExactTenFollowup.lean,
+  positiveTwoLevel_iterated_active_reentry_lo_exact
+Command:
+  nix develop --offline .#search -c cargo run --release --locked \
+    --manifest-path problems/wolfram-s-combinator/search/Cargo.toml \
+    --example b06_archive_dispatch -- \
+    --archive-positive-twolevel-iterated-reentry-only
+
+Observed:
+  archive_positive_twolevel_iterated_reentry_summary
+  cases=9
+  rounds=0..3
+  cumulative steps=27,40,55,72
+  max_leaves=5013
+  suffix=preserved
+
+Each case compared the complete term at every active-stack boundary against
+the expected tower stack and accumulated generated history. The test retained
+both caller markers at every contraction and checked the expected term's
+left-spine suffix. The bounded sample is corroboration only; arbitrary
+parameters and round counts come from the Lean theorem. No resource limits
+were increased. The release build reported the pre-existing unused-variable
+and dead-code warnings in search/src/symbolic.rs.

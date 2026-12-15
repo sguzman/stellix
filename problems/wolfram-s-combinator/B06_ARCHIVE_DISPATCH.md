@@ -3408,3 +3408,30 @@ is a one-node supplied-choice composition: it does not turn the recursive
 tagged leaf `E(leaf(p))` into a B06 state, or compute a next dispatcher bit
 from the current B06 state. A reusable runtime-controlled loop and general
 machine simulation remain open.
+
+## Iterated positive two-level re-entry — 2026-12-14
+
+`B06ExactTenFollowup.lean` now contains
+`positiveTwoLevel_iterated_active_reentry_lo_exact`. It first uses the exact
+27-step return from a two-level positive stack over `archiveFrame 2`, then
+composes the general positive tower-stack growth theorem for any finite
+number `rounds` of additional macros. The exact total is
+`rounds^2 + 12*rounds + 27`. At the endpoint the active stack has `rounds+3`
+leading level-3 wrappers followed by the original predecessor and tail
+levels. The suffix consists of all records from the initial 27-step path,
+then the per-round tower-stack application records in reverse chronological
+round order, then the original caller suffix.
+
+The fresh targeted Lean audit reports
+`[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+errors. The release Rust mode
+`--archive-positive-twolevel-iterated-reentry-only` checked complete terms
+for nine predecessor/tail pairs (`0..2`) at rounds `0..3`; observed total
+steps were `27, 40, 55, 72`, the maximum term had 5,013 leaves, and suffix
+markers remained present at all boundaries. This is bounded corroboration;
+the Lean theorem proves arbitrary parameters and rounds. Exact output is in
+`search/results/b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+
+This extends the fixed 27-step re-entry to an infinite repeatable positive
+stack-growth orbit. It leaves state-derived branching and return to the
+payload-counter grammar open.

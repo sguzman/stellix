@@ -8715,6 +8715,104 @@ fn archive_positive_twolevel_stack_reentry_27_probe() {
     );
 }
 
+/// Bounded corroboration of the exact arbitrary-round extension of the
+/// positive two-level re-entry theorem. Checks each active stack boundary,
+/// complete history, and caller suffix for rounds 0..=3.
+fn archive_positive_twolevel_iterated_reentry_probe() {
+    let suffix = vec![Expr::Var(100), Expr::Var(99)];
+    let suffix_refs = suffix.iter().collect::<Vec<_>>();
+    let mut cases = 0usize;
+    let mut max_leaves = 0usize;
+    let mut observed_steps = Vec::new();
+    for predecessor in 0..=2 {
+        for tail_level in 0..=2 {
+            let frame = archive_frame(2);
+            let initial_levels = [predecessor + 1, tail_level + 1];
+            let initial_payload = archive_tower_stack(&initial_levels, frame.clone());
+            let x = app(tower(3), initial_payload.clone());
+            let a = app(tower(3), x.clone());
+            let seed = app(tower(3), a.clone());
+            let tail_stack = archive_tower_stack(&[tail_level + 1], frame.clone());
+            let branch_suffix = vec![
+                apply(tower(1), [a.clone(), seed.clone()]),
+                apply(tower(tail_level), [frame.clone(), a.clone()]),
+                apply(tower(predecessor), [tail_stack.clone(), a.clone()]),
+                apply(tower(2), [initial_payload.clone(), a.clone()]),
+                apply(tower(1), [x.clone(), a.clone()]),
+                apply(tower(tail_level), [frame.clone(), x.clone()]),
+                apply(tower(predecessor), [tail_stack, x.clone()]),
+                apply(tower(1), [initial_payload.clone(), x.clone()]),
+            ];
+            let mut history = archive_tower_stack_history(&initial_levels, &frame, &seed);
+            history.push(apply(tower(2), [initial_payload.clone(), seed.clone()]));
+            history.push(apply(tower(2), [x.clone(), seed.clone()]));
+            history.extend(branch_suffix);
+            history.extend(suffix.clone());
+
+            let mut state = apply(
+                archive_active(2, archive_tower_stack(&initial_levels, frame.clone())),
+                suffix.clone(),
+            );
+            for step in 1..=27 {
+                state = lo_step_with_address(&state)
+                    .expect("first 27-step re-entry stays reducible")
+                    .0;
+                assert_eq!(occurrences(&state, 99), 1);
+                assert!(leaves(&state) < 250_000);
+                if step == 27 {
+                    let levels = [3, 3, 3, predecessor + 1, tail_level + 1];
+                    let expected = apply(
+                        archive_active(2, archive_tower_stack(&levels, frame.clone())),
+                        history.clone(),
+                    );
+                    assert_eq!(state, expected, "step-27 boundary mismatch");
+                    assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                }
+            }
+            let mut levels = vec![3, 3, 3, predecessor + 1, tail_level + 1];
+            for round in 0..=3 {
+                let total_steps = 27 + round * round + 12 * round;
+                observed_steps.push(total_steps);
+                let expected = apply(
+                    archive_active(2, archive_tower_stack(&levels, frame.clone())),
+                    history.clone(),
+                );
+                assert_eq!(state, expected, "iterated boundary mismatch at round {round}");
+                assert_eq!(occurrences(&state, 99), 1);
+                assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                max_leaves = max_leaves.max(leaves(&state));
+                if round == 3 {
+                    break;
+                }
+                let current_payload = archive_tower_stack(&levels, frame.clone());
+                let next_payload = app(tower(3), current_payload.clone());
+                let generated = apply(
+                    tower(1),
+                    [current_payload.clone(), next_payload.clone()],
+                );
+                let mut next_history =
+                    archive_tower_stack_history(&levels, &frame, &next_payload);
+                next_history.push(generated);
+                next_history.extend(history);
+                history = next_history;
+                let round_cost = 2 * levels.len() + 3;
+                for _ in 0..round_cost {
+                    state = lo_step_with_address(&state)
+                        .expect("iterated positive-stack round stays reducible")
+                        .0;
+                    assert_eq!(occurrences(&state, 99), 1);
+                    assert!(leaves(&state) < 250_000);
+                }
+                levels.insert(0, 3);
+            }
+            cases += 1;
+        }
+    }
+    println!(
+        "archive_positive_twolevel_iterated_reentry_summary\tcases={cases}\trounds=0..3\tsteps={observed_steps:?}\tmax_leaves={max_leaves}\tsuffix=preserved"
+    );
+}
+
 /// Replay the formally generalized first-zero re-entry for several positive
 /// payload counts over every bounded stack containing a zero layer.
 fn archive_counter_stack_first_zero_counts_probe() {
@@ -13421,6 +13519,10 @@ fn main() {
     }
     if std::env::args().any(|arg| arg == "--archive-positive-twolevel-stack-reentry-27-only") {
         archive_positive_twolevel_stack_reentry_27_probe();
+        return;
+    }
+    if std::env::args().any(|arg| arg == "--archive-positive-twolevel-iterated-reentry-only") {
+        archive_positive_twolevel_iterated_reentry_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {

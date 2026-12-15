@@ -1400,6 +1400,106 @@ theorem positiveTwoLevel_threeLayer_active_reentry_lo_exact
 
 #print axioms positiveTwoLevel_threeLayer_active_reentry_lo_exact
 
+/-- After the 27-step positive two-level return, the new five-level positive
+stack lies in the existing iterated stack-growth grammar. This composes the
+specific re-entry with any finite number of subsequent growth rounds. -/
+theorem positiveTwoLevel_iterated_active_reentry_lo_exact
+    (predecessor tailLevel rounds : Nat) (sourceSuffix : List Tpl) :
+    let frame := archiveFrame 2
+    let payload := archiveTowerStack
+      [predecessor + 1, tailLevel + 1] frame
+    let x := app (tower 3) payload
+    let a := app (tower 3) x
+    let seed := app (tower 3) a
+    let branchSuffix :=
+      [app (app (tower 1) a) seed,
+       app (app (tower tailLevel) frame) a,
+       app (app (tower predecessor)
+         (archiveTowerStack [tailLevel + 1] frame)) a,
+       app (app (tower 2) payload) a,
+       app (app (tower 1) x) a,
+       app (app (tower tailLevel) frame) x,
+       app (app (tower predecessor)
+         (archiveTowerStack [tailLevel + 1] frame)) x,
+       app (app (tower 1) payload) x] ++ sourceSuffix
+    let xRecord := app (app (tower 2) x) seed
+    let payloadRecord := app (app (tower 2) payload) seed
+    let nextArg := app (app (tower tailLevel) frame) seed
+    let restSuffix :=
+      [app (app (tower predecessor)
+          (archiveTowerStack [tailLevel + 1] frame)) seed,
+       payloadRecord, xRecord] ++ branchSuffix
+    let middleSuffix := nextArg :: restSuffix
+    LOStepsExact (rounds ^ 2 + 12 * rounds + 27)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack [predecessor + 1, tailLevel + 1]
+            (archiveFrame 2))) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack
+            (archiveTowerStackIterLevels 2
+              [3, 3, 3, predecessor + 1, tailLevel + 1] rounds)
+            (archiveFrame 2)))
+        (archiveTowerStackRunHistory 2 (archiveFrame 2)
+          [3, 3, 3, predecessor + 1, tailLevel + 1] rounds ++ middleSuffix)) := by
+  let frame := archiveFrame 2
+  let payload := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let a := app (tower 3) x
+  let seed := app (tower 3) a
+  let branchSuffix :=
+    [app (app (tower 1) a) seed,
+     app (app (tower tailLevel) frame) a,
+     app (app (tower predecessor)
+       (archiveTowerStack [tailLevel + 1] frame)) a,
+     app (app (tower 2) payload) a,
+     app (app (tower 1) x) a,
+     app (app (tower tailLevel) frame) x,
+     app (app (tower predecessor)
+       (archiveTowerStack [tailLevel + 1] frame)) x,
+     app (app (tower 1) payload) x] ++ sourceSuffix
+  let xRecord := app (app (tower 2) x) seed
+  let payloadRecord := app (app (tower 2) payload) seed
+  let nextArg := app (app (tower tailLevel) frame) seed
+  let restSuffix :=
+    [app (app (tower predecessor)
+        (archiveTowerStack [tailLevel + 1] frame)) seed,
+     payloadRecord, xRecord] ++ branchSuffix
+  let middleSuffix := nextArg :: restSuffix
+  have hfirst : LOStepsExact 27
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack [predecessor + 1, tailLevel + 1] frame))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack [3, 3, 3, predecessor + 1, tailLevel + 1]
+            frame)) middleSuffix) := by
+    have h := positiveTwoLevel_threeLayer_active_reentry_lo_exact
+      predecessor tailLevel sourceSuffix
+    simpa [middleSuffix, restSuffix, nextArg, payloadRecord, xRecord,
+      branchSuffix, seed, a, x, payload, frame,
+      archiveTowerStack, archiveFrame, tower, A, B,
+      applyLOArguments, List.append_assoc] using h
+  have hrounds := archiveActive_positive_tower_stack_iterated_lo_exact
+    2 (by omega) [3, 3, 3, predecessor + 1, tailLevel + 1]
+    (by simp) rounds middleSuffix
+  have htotal := loStepsExact_trans hfirst hrounds
+  have hcost : 27 +
+      (rounds ^ 2 +
+        (2 * ([3, 3, 3, predecessor + 1, tailLevel + 1] : List Nat).length + 2) * rounds) =
+      rounds ^ 2 + 12 * rounds + 27 := by
+    simp
+    ring
+  rw [hcost] at htotal
+  simpa [frame, payload, x, a, seed, branchSuffix, xRecord,
+    payloadRecord, nextArg, restSuffix, middleSuffix,
+    archiveTowerStack, archiveFrame, tower, A, B,
+    applyLOArguments, List.append_assoc] using htotal
+
+#print axioms positiveTwoLevel_iterated_active_reentry_lo_exact
+
 theorem loStepsExact_cancel_prefix {n m : Nat} {source middle endpoint : Tpl}
     (hprefix : LOStepsExact n source middle)
     (hwhole : LOStepsExact (m + n) source endpoint) :

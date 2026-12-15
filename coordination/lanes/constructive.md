@@ -3226,3 +3226,29 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   length-35 endpoint or exclude other lengths. A previous cancellation-proof
   draft with the wrong addition order was removed; the retained theorem uses
   the checked `m+n` prefix-cancellation formulation.
+
+## Iterating the 27-step positive re-entry — 2026-12-14
+
+- Composed `positiveTwoLevel_threeLayer_active_reentry_lo_exact` with the
+  existing `archiveActive_positive_tower_stack_iterated_lo_exact`. From the
+  original active two-level stack over `archiveFrame 2`, every `rounds : Nat`
+  reaches an active positive stack after exactly `rounds^2 + 12*rounds + 27`
+  strict-LO contractions. The stack begins with `rounds+3` copies of level 3,
+  followed by the original two positive levels. The exact endpoint retains
+  the 27-step history and every subsequent stack-round history before the
+  untouched caller suffix.
+- Added `positiveTwoLevel_iterated_active_reentry_lo_exact` to
+  `B06ExactTenFollowup.lean`. Fresh targeted Lean check passed; its axiom
+  audit is `[propext, Classical.choice, Quot.sound]`, with no forbidden
+  axioms or errors.
+- A new release Rust mode compared complete endpoint terms for nine
+  predecessor/tail pairs (`0..2`) and rounds `0..3`. It matched at cumulative
+  steps `27, 40, 55, 72`, preserved the caller suffix and marker at every
+  boundary, and stayed below 5,013 leaves. This is bounded corroboration;
+  the Lean theorem supplies arbitrary parameters and round counts. The exact
+  command and output are in
+  `search/results/b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+- This proves a repeatable active stack-growth orbit from the two-level
+  source. It does not compute a branch choice from the current B06 state or
+  return to the payload-counter grammar. The runtime-controlled update
+  question remains open.

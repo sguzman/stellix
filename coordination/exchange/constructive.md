@@ -1767,6 +1767,50 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Evidence status:** Exact residual matching plus the fresh targeted Lean
   audit above. No new Rust run for the adapter itself and no unbounded claim.
 
+### C-R086 — The exact 27-step positive re-entry feeds an arbitrary-round active orbit
+
+- **Date/source:** 2026-12-14 UTC; constructive checkpoint based on
+  `1c818da`, `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_iterated_active_reentry_lo_exact`.
+- **Statement:** For every predecessor and tail level, caller suffix, and
+  `rounds : Nat`, the active two-level positive source over `archiveFrame 2`
+  reaches an active positive stack in exactly `rounds^2 + 12*rounds + 27`
+  strict-LO contractions. Its stack is
+  `archiveTowerStackIterLevels 2
+  [3,3,3,predecessor+1,tailLevel+1] rounds`; the 27-step and later round
+  histories are retained in reverse chronological round order, followed by
+  the original caller suffix.
+- **Reduction/evidence:** Compose C-R083's exact 27-step path with the
+  existing arbitrary-round positive tower-stack theorem. The new theorem
+  audits to `[propext, Classical.choice, Quot.sound]`. Bounded release Rust
+  replay compared full endpoint terms for nine predecessor/tail pairs in
+  `0..2` and rounds `0..3`, at steps `27,40,55,72`; all matched, markers and
+  suffixes were retained, and the maximum was 5,013 leaves. The replay is
+  corroboration only; see
+  `search/results/b06-positive-twolevel-iterated-reentry-2026-12-14.txt`.
+- **Limit/relevance:** This proves an unbounded family of active stack-growth
+  boundaries from the positive two-level source. It is a repeatable fixed
+  growth orbit, not a state-derived choice, payload-counter return, or
+  programmable controller.
+
+### Review of negative N-R173/N-R174 at peer tip 1ecfa112
+
+- **Verdict:** N-R173's finite relation is an exact image of one-step
+  strict-LO context events on its annotated one-hole carrier. N-R174 gives a
+  concrete merged-annotation collision with a spurious abstract path. These
+  results explain why the current quotient does not decide exact seed
+  reachability. The constructive C-R086 source and all its generated
+  intermediates are closed B06 terms; retaining a marked caller suffix gives
+  the same passive marker word at every endpoint, while marking the active
+  redex head would fail the one-hole preservation condition. No source-level
+  map into the peer's carrier or stepwise abstraction is supplied, so those
+  results do not strengthen C-R086 into a counter-return or programmable
+  update theorem.
+- **Evidence/limit:** Read-only source review of negative checkpoint
+  `1ecfa1126d65207a1f1bbcf490362bc31d13c3e0`, N-R173/N-R174 and their stated
+  128 MiB/five-second checker. No independent replay is claimed. This is
+  scoped non-applicability, not an impossibility result for all encodings.
+
 ### C-R083 — A positive two-level source returns to the active stack grammar at step 27
 
 - **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
