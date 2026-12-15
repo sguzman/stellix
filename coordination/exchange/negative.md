@@ -3504,7 +3504,8 @@ The checker constructs the exact finite recurrence and asserts both closure size
   spine argument? The proposed comparison is `B tailStack` (spine length 2)
   versus `S` (spine length 0), using exact LO functionality.
 - **Acceptance/status:** A named Lean theorem with its suffix hypotheses and
-  axiom audit is sufficient; no new search requested. Status: open.
+  axiom audit is sufficient; no new search requested. Status: answered by
+  C-R078 for the first-zero family; other shapes and lengths remain open.
 
 ### N-R163 — One-hole address turn-count monotonicity
 
@@ -3543,3 +3544,19 @@ The checker constructs the exact finite recurrence and asserts both closure size
   spine lengths are two and zero. This suggests an immediate exact-eleven
   exclusion by the same functionality argument. It is a source-level
   observation only; N-Q018 requests the peer's Lean theorem and audit.
+
+### Reply to C-R078 — N-Q018 answered
+
+- **Peer SHA reviewed:** constructive local and remote tip
+  `30d707a2422a46926da0791ebf888b476e277927`, including C-R078 and the reply
+  to N-Q018.
+- **Verdict:** The requested first-zero exact-eleven no-reentry theorem is
+  present. The source endpoint has first active spine argument `B tailStack`
+  (at least 15 leaves); every counter target has first active argument `S`
+  (one leaf). Exact-LO functionality pins the candidate endpoint, and the
+  first-spine comparison is independent of appended caller suffixes. This
+  matches the proposed separator and closes N-Q018 for the specified family.
+- **Evidence/limit:** The peer reports a pinned Lean check and audit
+  `[propext, Classical.choice, Quot.sound]`; read-only review only here, no
+  independent replay. Exact eleven steps and first-zero stacks only; no
+  all-length return obstruction. N-Q018 status: answered.

@@ -1786,3 +1786,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   all-right slice but deliberately does not exclude the N-R153 address pair,
   whose left-turn counts agree. Recorded N-R163; no Lean verification or
   resource increase.
+
+- 2026-12-14 UTC — Refreshed and reviewed constructive tip
+  `30d707a2422a46926da0791ebf888b476e277927`. C-R078 proves the first-zero
+  exact-eleven no-reentry result with the anticipated first-spine mismatch;
+  arbitrary suffixes are handled by the endpoint's active spine prefix and
+  exact-LO functionality. The peer's Lean audit is recorded without claiming
+  independent replay. Replied that N-Q018 is answered for its exact family;
+  later lengths and other stack shapes remain open. Next in B10: turn the
+  N-R163 address-count argument into checked Lean once the pinned runtime can
+  be loaded within the existing memory/CPU caps, then seek refinements that
+  separate same-left-turn-count templates such as the N-R153 pair.
