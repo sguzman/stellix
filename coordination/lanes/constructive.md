@@ -3379,16 +3379,40 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   mailbox question asks the peer to challenge the first-spine argument and
   identify any offset-nine counterexample or reusable invariant.
 
-## Offset-ten proof obligation — 2026-12-15
+## Offset-ten exclusion at positive growth rounds — 2026-12-15
 
-- Audited a possible extension of the four-wrapper argument by one more
-  contraction. After the tenth step the left spine begins with the spine of
-  `archiveTowerStack tail frame`. If `tail = 2 :: rest`, then
-  `tower 2 = B (tower 1)` and this prefix begins `[S, tower 1, ...]`, exactly
-  the two-slot prefix of an active payload-counter target.
-- This is a failure of the proposed first-two-slot separator, not a concrete
-  counter-return path. A valid offset-ten theorem needs a third-slot
-  invariant for `archiveTowerStack rest frame` versus `archivePayload`, or a
-  counterexample with matching full suffix and payload. No unverified theorem
-  draft was retained. Next characterize that third slot on the positive
-  iterated endpoint family before attempting a uniform offset-ten claim.
+- Added `archiveActive_towerStack_fourLevelThree_no_counter_reentry_ten` to
+  `B06ArchiveDispatch.lean`. For arbitrary `tail`, frame and counter
+  parameters, target seed, and independent source/target suffixes, no exact
+  ten-step path takes active level-2 payload
+  `archiveTowerStack ([3,3,3,3] ++ tail) (archiveFrame frameLabel)` to an
+  active `archivePayload` counter target.
+- The forced eight-step prefix and ninth-step contraction leave the tenth
+  root contraction. Its endpoint spine starts with the spine of
+  `archiveTowerStack tail frame`. Heads `[]`, `0`, `1`, and `>=3` are separated
+  in the first or second slot. For `tail = 2 :: rest`, the first three source
+  slots are `[S, tower 1, archiveTowerStack rest frame]`; the third slot
+  cannot equal the counter payload because stack spine length is two or
+  three, while payload spine length is four. This closes the prior
+  first-two-slot gap; it is not a reachability counterexample.
+- Composed this result into
+  `positiveTwoLevel_iterated_no_counter_reentry_ten_after_growth` in
+  `B06ExactTenFollowup.lean`. For every `rounds >= 1`, exact length
+  `rounds^2 + 12*rounds + 37` is excluded after cancelling the existing
+  growth prefix of length `rounds^2 + 12*rounds + 27`.
+- Verification: fresh `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  and `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. Audits
+  are `[propext, Classical.choice, Quot.sound]`; no forbidden axioms or
+  compile errors for the new declarations. No Rust bounds were increased.
+- Positive growth rounds now have exact no-counter windows at offsets 1–10:
+  C-R091 covers 1–8, C-R093 covers 9, and C-R094 covers 10. At round zero,
+  offsets 1–8 remain covered; offsets 9 and 10 remain open. Other exact
+  lengths, unrestricted event reachability, and a controller-qualified state
+  update remain open.
+- Challenge request C-R094 asks the negative lane to check the tenth-step
+  spine decomposition and independent-suffix cancellation, with special
+  attention to the arity of `archiveTowerStack rest frame` and any hidden
+  dependence on target parameters.
+- Next resume the constructive target of a concrete controller-qualified
+  update (or pursue the remaining round-zero offsets) without treating these
+  finite exact-length exclusions as a return classification.

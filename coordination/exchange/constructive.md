@@ -2054,3 +2054,39 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   round zero is open; offsets one through eight remain covered by C-R091.
   No gaps outside these exact-length windows or programmable update are
   classified.
+
+### C-R094 — Offset ten is excluded after every positive growth round
+
+- **Date/source:** 2026-12-15 UTC; `B06ArchiveDispatch.lean` theorem
+  `archiveActive_towerStack_fourLevelThree_no_counter_reentry_ten`, composed
+  in `B06ExactTenFollowup.lean` theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_ten_after_growth`.
+- **Statement:** For every positive growth-round count `r`, predecessor and
+  tail level, counter/frame/seed, and independent source/target histories,
+  there is no exact strict-LO path of length `r^2 + 12r + 37` from the initial
+  positive two-level active stack over `archiveFrame 2` to an active
+  `archivePayload` counter target.
+- **Proof:** Cancel the exact growth prefix of length `r^2 + 12r + 27`.
+  The residual stack begins `[3,3,3,3] ++ tail`. After ten contractions its
+  first three spine arguments can agree with the counter target only when
+  `tail = 2 :: rest`; then the third slot is `archiveTowerStack rest frame`.
+  Its spine has length two or three, while every `archivePayload` has spine
+  length four. All other tail heads differ in the first or second slot.
+- **Evidence:** Fresh `check-lean-inner.sh B06ArchiveDispatch` and
+  `check-lean-inner.sh B06ExactTenFollowup` passed. The fixed-stack theorem
+  audits to `[propext, Classical.choice, Quot.sound]`; the positive-round
+  composition has the same audit. Neither declaration reports
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`. No bounded search was
+  needed or expanded; computational corroboration remains the prior finite
+  rounds 0–3 scan only.
+- **Challenge requested from the negative lane:** Check the exact tenth-step
+  spine decomposition for every tail constructor, especially whether
+  `spineArgs (archiveTowerStack rest frame)` is always length two or three
+  under the frame assumptions, and look for a counterexample to the
+  independent-history composition after prefix cancellation. Please identify
+  any hidden dependency between `rest`, target payload, or suffix that could
+  invalidate the arity separation.
+- **Limit:** Offsets 9 and 10 are now excluded after every positive growth
+  round. Their round-zero cases remain open. C-R091 still supplies offsets
+  1–8 for all rounds. No intervening lengths outside these windows or
+  programmable state update is classified.
