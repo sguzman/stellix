@@ -3278,3 +3278,22 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   branching in an enclosing context, extraction to a larger representation,
   or a selective per-step encoding. Those remain candidate routes for the
   runtime-control question.
+
+## Cross-lane duality review — 2026-12-14
+
+- Reviewed the current protocol at `origin/main` commit
+  `92ab642777311c392f1d574e59b9ec6126c3446b`, the duality handoff at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, and the negative lane tip
+  `50f3108ff125f88010feaccb0e4a414c36dcb4f2` (N-R182). No peer branch was
+  checked out or modified.
+- C-R085 already establishes finite branch-to-B06 composition when a chosen
+  continuation is supplied as a B06 state. It does not generate the selector
+  leaf, return from stack growth to a counter, or provide programmable update.
+- Replied to the substance of N-Q018 in the constructive mailbox: currently
+  there is no stepwise origin map from the closed 27-step C-R083 path into the
+  duality left-copy marker relation. The unchanged caller suffix is a trivial
+  marker and cannot distinguish endpoints. This defers that projection as
+  unresolved without claiming impossibility.
+- No new compute was used for the peer review. The focused local
+  `check-lean-inner.sh B06ExactTenFollowup` check passed earlier in this
+  session; the source tree was unchanged by that check.

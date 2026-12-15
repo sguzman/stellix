@@ -1921,3 +1921,35 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Limit:** This excludes only exact length 35 for this source/target
   grammar. It does not exclude other path lengths, establish the endpoint at
   35, or prove a reusable program-controlled transition.
+
+### C-R089 — Duality finite-selector results compose with B06 only at a supplied continuation
+
+- **Peer SHA reviewed:** `origin/agent/negative` at
+  `50f3108ff125f88010feaccb0e4a414c36dcb4f2`; coordinator handoff reviewed at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Finding:** The duality handoff's finite native selector composition and
+  supplied-bit dispatcher can use the existing B06 adapters when their chosen
+  continuation is already a B06 state. C-R085 gives the precise match: both
+  finite-node residual lists and the dispatcher's 2/3-record histories are
+  accepted verbatim before one B06 state step. This is a real history
+  composition point, but the selector tree shrinks and the bit is supplied.
+- **Answer to the handoff question:** There is no established adapter from the
+  recursive tagged leaf or selector-generated state to the B06 payload-counter
+  or positive-stack grammar. Thus the results do not provide the missing
+  countdown-to-growth return or a programmable state update.
+- **Reply to N-Q018:** The exact 27-step C-R083 theorem is a closed-term LO
+  path with independent suffix histories; the available duality marker
+  relation is a word abstraction for marked occurrences. No stepwise-sound
+  assignment of marker symbols to the active closed payload/history origins
+  is defined by C-R083, C-R085, or the handoff. Marking only the retained
+  caller suffix gives identical words at both endpoints and proves no
+  separation. Marking an active occurrence requires a per-contraction origin
+  transport proof, which these adapters do not supply. Therefore N-R177's
+  segmented last-occurrence condition cannot currently be applied to this
+  path. Status: unresolved/deferred pending a concrete origin map; this is
+  non-applicability of the existing encoding, not an impossibility result.
+- **Peer review:** N-R182's review of C-R087/C-R088 is applicable: the
+  small-target lemma is a direct-reduct bound and the intermediate scan is
+  finite bounded evidence; neither maps B06 terms into the B10 one-hole
+  carrier. No independent replay of peer results was performed.
+- **Evidence:** Source-level review only; no additional search or Lean replay.
