@@ -101,6 +101,21 @@ def contract_at(term, address):
     return app(term[0], contract_at(term[1], address[1:]))
 
 
+def strict_lo_step(term, prefix=""):
+    """Independent root/left/right selector for one native strict-LO step."""
+    if root_redex_arguments(term) is not None:
+        return prefix, contract_root(term)
+    if not isinstance(term, tuple):
+        return None
+    left = strict_lo_step(term[0], prefix + "L")
+    if left is not None:
+        return left[0], app(left[1], term[1])
+    right = strict_lo_step(term[1], prefix + "R")
+    if right is not None:
+        return right[0], app(term[0], right[1])
+    return None
+
+
 def redex_profiles(term, prefix=""):
     profiles = []
     parts = root_redex_arguments(term)
@@ -522,6 +537,7 @@ for slot_index, vector in ((0, (1, 0, 0, 0)), (1, (0, 1, 0, 0)),
     witness = app(app(app(app(S, argument_terms[0]), argument_terms[1]),
                        argument_terms[2]), argument_terms[3])
     target = contract_at(witness, "L")
+    lo_step = strict_lo_step(witness)
     source_annotation = annotate_term(witness)
     if (source_annotation[:2] != (3, 3) or source_annotation[2] != 1
             or not source_annotation[3] or source_annotation[4] != 4
@@ -529,6 +545,7 @@ for slot_index, vector in ((0, (1, 0, 0, 0)), (1, (0, 1, 0, 0)),
             or root_redex_arguments(witness) is not None
             or not redex_profiles(witness)
             or redex_profiles(witness)[0][0] != "L"
+            or lo_step != ("L", target)
             or eval_pair(target) != (3, 25)
             or len(hole_paths(target)) != 1
             or not ((accept_mask >> eval_pair(target)[1]) & 1)):
@@ -794,5 +811,8 @@ print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")
 print(f"abstract_candidate_term={render(candidate)}")
 for vector, (before, after) in sorted(four_slot_shell_witnesses.items()):
-    print(f"four_slot_witness_{vector}=({render(before)} -> {render(after)})")
+    selected = strict_lo_step(before)
+    print(f"four_slot_witness_{vector}=address:{selected[0]} "
+          f"state:{eval_pair(before)}->{eval_pair(after)} "
+          f"term:({render(before)} -> {render(after)})")
 print("all assertions passed")

@@ -1975,5 +1975,6 @@ at 17/23 and inequality at 18/24 are unchanged.
   source state `(3,3)` reaching accepted state `(3,25)` in one contraction.
   Thus the barrier is specifically about the hole being duplicated as slot
   `c`, not a generic four-slot shell invariant. Recorded N-R180. The witnesses
-  are not seed descendants; checker passed at 128 MiB/five seconds, no Lean
-  verification or `Pre*(G)` classification.
+  are checked by both an explicit address contraction and independent
+  root/left/right LO selection, and are not seed descendants. Checker passed
+  at 128 MiB/five seconds, no Lean verification or `Pre*(G)` classification.

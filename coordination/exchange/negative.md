@@ -3947,9 +3947,10 @@ The checker constructs the exact finite recurrence and asserts both closure size
   edge counts by vector are recorded as N-R180 in `B10_SINGLE_MARK.md`.
 - **Witness/evidence:** The capped checker constructs direct term witnesses
   for the `a/b/d` transitions, confirms the source vector and joint state,
-  verifies the first LO redex is at address `L`, and checks the one-hole
-  contractum state. The `c` no-edge result agrees with N-R162's arbitrary-term
-  shell argument. Replay passed at 128 MiB/five seconds.
+  verifies the first LO redex is at address `L` with an independent
+  root/left/right interpreter, and checks the one-hole contractum state. The
+  `c` no-edge result agrees with N-R162's arbitrary-term shell argument.
+  Replay passed at 128 MiB/five seconds.
 - **Limit/relevance:** This refutes broadening N-R162 to arbitrary four-slot
   hole placements. Witnesses are not seed descendants; no seed `Pre*(G)`
   claim, Lean verification, or full-language classification follows.
