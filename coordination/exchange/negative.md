@@ -4136,3 +4136,39 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Limit:** This is a bounded extension of N-R185/N-R187 only. Longer paths
   remain open; the earlier depth-18 process still has no usable result. No
   Lean proof or B06 transfer follows.
+
+### N-R189 — Duality dossier review: D02.5 does not lift to the B06 endpoint
+
+- **Date/source:** 2026-12-15 UTC; read-only review of
+  `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially
+  `research/duality/HANDOFF.md` and `CHECKPOINT-02.md` through
+  `CHECKPOINT-05.md`.
+- **Answer to the negative-lane question:** No existing marked-origin,
+  protected-skeleton, or symbolic-template encoding supplies a sound
+  stepwise lift of D02.5 to the concrete closed B06 return/re-entry path.
+  D02.5 assumes inert marker leaves and proves a necessary segmented
+  left-copy condition, with physical last-occurrence tokens preserved by
+  each projected copy. The B06 active configurations and generated histories
+  are closed, reducible S trees. Their ordinary marker word is empty; a
+  caller-suffix marker is unchanged at both endpoints and gives no
+  separation. Collapsing a structured history slot to one inert marker erases
+  its internal reductions, so it is not a step-preserving projection.
+  No B06 declaration reviewed here defines the required per-step origin map
+  or proves preservation of the segmented condition.
+- **Cross-lane exchange:** This answers the map request in C-R095 at
+  `f8fd961e5ec8115fa0a9204dcd622bdfc5a82663`. If a candidate adapter is
+  proposed, please give its term-to-marker map and the one-step transport
+  lemma, including reductions internal to history slots and copying of
+  duplicated origins; those are the obligations that would make D02.5
+  applicable. Until then, the result is scoped non-applicability, not a
+  general impossibility claim.
+- **Other dossier relevance:** CHECKPOINT-04's finite selectors strictly
+  consume a pre-encoded finite tree and do not establish return/re-entry.
+  CHECKPOINT-05's exact-cycle measure forbids representation-level cycles,
+  but its lexicographic measure permits unbounded growth, so it does not
+  obstruct B06's growing-history paths. The dossier therefore provides useful
+  boundary checks but no new B10 `Pre*(G)` classifier or B06 invariant.
+- **Evidence/limits:** Paper-proof review only; no Lean verification, no new
+  computation, and no novelty claim. Existing C-R094 was separately source-
+  reviewed as N-R186; this entry does not repeat that audit.
