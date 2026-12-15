@@ -8285,7 +8285,7 @@ fn archive_first_zero_eleventh_probe() {
 /// Bounded replay of the positive two-level exact-eleventh residual. The
 /// quantified path and counter exclusion are proved in Lean; this checks the
 /// term equations in small parameter cases only.
-fn archive_positive_twolevel_sixteenth_boundary_probe() {
+fn archive_positive_twolevel_eighteenth_boundary_probe() {
     let suffix = vec![Expr::Var(100), Expr::Var(99)];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
     let mut cases = 0usize;
@@ -8293,6 +8293,8 @@ fn archive_positive_twolevel_sixteenth_boundary_probe() {
     let mut fourteenth_addresses = BTreeMap::<String, usize>::new();
     let mut fifteenth_addresses = BTreeMap::<String, usize>::new();
     let mut sixteenth_addresses = BTreeMap::<String, usize>::new();
+    let mut seventeenth_addresses = BTreeMap::<String, usize>::new();
+    let mut eighteenth_addresses = BTreeMap::<String, usize>::new();
     for frame_level in 0..=2 {
         for predecessor in 0..=2 {
             for tail_level in 0..=2 {
@@ -8316,7 +8318,7 @@ fn archive_positive_twolevel_sixteenth_boundary_probe() {
                     app(tower(frame_level + 1), x.clone())
                 };
                 let mut state = apply(archive_active(2, payload.clone()), suffix.clone());
-                for offset in 1..=16 {
+                for offset in 1..=18 {
                     let (next, address) = lo_step_with_address(&state)
                         .expect("positive two-level path remains reducible");
                     state = next;
@@ -8597,7 +8599,41 @@ fn archive_positive_twolevel_sixteenth_boundary_probe() {
                             panic!("sixteenth residual mismatch");
                         }
                         assert!(spine_arguments(&state).ends_with(&suffix_refs));
-                        *sixteenth_addresses.entry(address).or_default() += 1;
+                        *sixteenth_addresses.entry(address.clone()).or_default() += 1;
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
+                    if offset == 17 {
+                        *seventeenth_addresses.entry(address.clone()).or_default() += 1;
+                    }
+                    if offset == 18 {
+                        *eighteenth_addresses.entry(address.clone()).or_default() += 1;
+                        if frame_level > 0 {
+                            let a = app(tower(frame_level + 1), x.clone());
+                            let seed = app(tower(frame_level + 1), a.clone());
+                            let next_head = app(
+                                app(a.clone(), seed.clone()),
+                                app(app(tower(frame_level - 1), a.clone()), seed),
+                            );
+                            let u = app(tower(predecessor), tail_stack.clone());
+                            let b = apply(tower(2), [payload.clone(), a.clone()]);
+                            let c = apply(tower(frame_level - 1), [x.clone(), a.clone()]);
+                            let expected = apply(
+                                next_head,
+                                [
+                                    app(app(tower(tail_level), frame.clone()), a.clone()),
+                                    app(u, a),
+                                    b,
+                                    c,
+                                    q.clone(),
+                                    z.clone(),
+                                    y.clone(),
+                                ]
+                                .into_iter()
+                                .chain(suffix.clone()),
+                            );
+                            assert_eq!(state, expected, "eighteenth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                            assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        }
                         max_leaves = max_leaves.max(leaves(&state));
                     }
                 }
@@ -8606,7 +8642,7 @@ fn archive_positive_twolevel_sixteenth_boundary_probe() {
         }
     }
     println!(
-        "archive_positive_twolevel_sixteenth_boundary_summary\tcases={cases}\tframes=0..2\tpredecessors=0..2\ttail_levels=0..2\texact_residuals_through=16\tstep15_addresses={fifteenth_addresses:?}\tstep16_addresses={sixteenth_addresses:?}\tmax_leaves={max_leaves}\tsuffix=preserved"
+        "archive_positive_twolevel_eighteenth_boundary_summary\tcases={cases}\tframes=0..2\tpredecessors=0..2\ttail_levels=0..2\texact_residuals_through=18-positive-frames\tstep15_addresses={fifteenth_addresses:?}\tstep16_addresses={sixteenth_addresses:?}\tstep17_addresses={seventeenth_addresses:?}\tstep18_addresses={eighteenth_addresses:?}\tmax_leaves={max_leaves}\tsuffix=preserved"
     );
 }
 
@@ -13306,11 +13342,12 @@ fn main() {
         return;
     }
     if std::env::args().any(|arg| {
-        arg == "--archive-positive-twolevel-sixteenth-only"
+        arg == "--archive-positive-twolevel-eighteenth-only"
+            || arg == "--archive-positive-twolevel-sixteenth-only"
             || arg == "--archive-positive-twolevel-fifteenth-only"
             || arg == "--archive-positive-twolevel-eleventh-only"
     }) {
-        archive_positive_twolevel_sixteenth_boundary_probe();
+        archive_positive_twolevel_eighteenth_boundary_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {

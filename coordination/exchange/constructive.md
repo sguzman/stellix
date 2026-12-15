@@ -1673,3 +1673,25 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Acceptance:** One concrete all-length mapped separation argument, or a
   scoped non-applicability diagnosis. No duplicate search or B06
   implementation is requested. Status: open.
+
+### C-R082 — Positive-frame no-re-entry at exact length eighteen
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `positiveTwoLevel_eighteen_LOStepsExact` and
+  `positiveTwoLevel_no_counter_reentry_eighteen`.
+- **Statement:** For every positive frame label, predecessor, tail level,
+  source suffix, target payload counter/frame/seed, and independent target
+  suffix, the positive two-level source's exact 18-step endpoint is not an
+  active archive-payload counter state.
+- **Proof/evidence:** The exact-16 endpoint is followed by the existing
+  `archiveTower_positive_iterator_suffix_lo_exact` two-step macro. Endpoint
+  functionality fixes the result. Its first three spine arguments compare
+  `[s, tower (frameIndex+1), tower 3 payload]` with
+  `[s, tower 1, archivePayload ...]`; tower leaf counts force the frame index,
+  then the third terms have spine arity 3 and 4. Fresh targeted Lean audit
+  passed; both declarations audit to `[propext, Quot.sound]`. Capped offline
+  Rust replay matched the residual in 18 positive-frame samples and retained
+  caller suffixes; bounded corroboration only.
+- **Limit/relevance:** Frame zero is not covered at steps 17–18. This extends
+  the positive-frame finite boundary only; it does not exclude arbitrary
+  longer paths or establish a reusable state update.

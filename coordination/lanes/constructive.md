@@ -3124,3 +3124,28 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   arbitrary-length return paths, and a programmable state update remain
   open. The negative-lane address invariant still has no marked stepwise map
   on these closed B06 terms.
+
+## Positive-frame iterator reuse reaches step eighteen — 2026-12-14
+
+- Reused the existing two-step theorem
+  `archiveTower_positive_iterator_suffix_lo_exact` on the step-16 positive
+  frame residual. `positiveTwoLevel_eighteen_LOStepsExact` gives the exact
+  18-step endpoint for every positive frame label, predecessor, tail level,
+  and caller suffix. This composes an existing suffix-preserving iterator
+  macro; it does not introduce a new reduction rule.
+- Proved `positiveTwoLevel_no_counter_reentry_eighteen` for every positive
+  frame label and every archive-payload counter target, seed, and independent
+  target suffix. The endpoint's first three spine arguments force the frame
+  index; its third is `tower 3 payload` with arity 3, against the target
+  payload's arity 4.
+- Fresh targeted Lean audit passed. The exact-18 and no-re-entry theorems
+  audit to `[propext, Quot.sound]`; no forbidden axioms or errors. The capped
+  offline Rust replay matched the step-18 formula for all 18 positive-frame
+  samples among 27 total parameter cases, retained suffixes, and observed
+  step-17 addresses `LLLLLLLLL` (9) / `LLLLLLLLLL` (18), step-18 addresses
+  `LLLLLLLL` (9) / `LLLLLLLLL` (18), and at most 1,223 leaves. Step 17/18
+  formulas are not claimed for frame zero.
+- Scope is exact length 18 with positive frame labels. The frame-zero branch
+  is only covered through step 16; other lengths and all-length return remain
+  open. The macro reuse provides a route to continue deriving structural
+  endpoints without duplicating low-level proofs.
