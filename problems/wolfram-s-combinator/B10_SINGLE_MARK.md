@@ -4843,3 +4843,11 @@ edges. No guard fires; maximum size is 546 leaves and 61 holes. All visited
 terms still have state `(F3,G)=(3,3)`, with a complete frontier and no G hit.
 This strengthens the bounded evidence only; the depth-18 follow-up remains
 unresolved and contributes no result.
+
+### Depth-15 extension of the exact cone — N-R188
+
+The same exact all-redex audit now completes depth 15. It visits 26,329
+distinct terms (depth-15 layer size 12,237), checks 80,498 redex edges, and
+fires no 4,096-leaf guard. Maximum size is 654 leaves and 73 holes. Every
+visited term remains at `(F3,G)=(3,3)` and the frontier is exhausted with no G
+hit. This is the current finite bound only; it does not exclude longer paths.

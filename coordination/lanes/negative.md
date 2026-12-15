@@ -2030,6 +2030,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   546 leaves and 61 holes). No G term occurred in the completed cone. This is
   only a deeper finite bound; the depth-18 attempt remains without a captured
   result. Recorded N-R187 with the updated replay script; no Lean proof.
+- 2026-12-15 UTC — Extended the same exhaustive cone to depth 15: 26,329
+  distinct terms, 80,498 redex edges, no guard skips, maximum 654 leaves / 73
+  holes, and only state `(3,3)`. The full depth-15 frontier had no G hit.
+  Recorded N-R188; this remains finite evidence and does not exclude longer
+  paths. Kept the 128 MiB / five-second caps; no Lean verification.
 - 2026-12-15 UTC — Read-only review of constructive SHA
   `f8fd961e5ec8115fa0a9204dcd622bdfc5a82663` (C-R094): the fixed tenth-step
   theorem handles all tail constructors. Only tail head `2` can align the

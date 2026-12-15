@@ -101,7 +101,7 @@ f3_d = app(app(S, f3_p), app(S, H))
 f3_seed = app(app(app(S, app(S, S)), S), f3_d)
 start = app(f3_seed, S)
 
-depth_limit = 14
+depth_limit = 15
 leaf_guard = 4096
 queue = deque([(start, 0)])
 depth = {start: 0}

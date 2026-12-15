@@ -4124,3 +4124,15 @@ The checker constructs the exact finite recurrence and asserts both closure size
   not an all-length exclusion and does not change the open B10 predecessor
   classification or provide a B06 marker map. The depth-18 attempt remains
   unknown and is not evidence.
+
+### N-R188 — Depth-15 extension of the exact `f3Seed S` cone
+
+- **Date/source:** 2026-12-15 UTC; same checker, with depth limit 15.
+- **Statement/evidence:** Exhaustive all-redex BFS visited 26,329 distinct
+  terms and checked 80,498 redex edges through depth 15. No leaf guard fired;
+  maximum term size was 654 leaves and 73 holes. All terms had product state
+  `(F3,G)=(3,3)` and no G endpoint occurred. The frontier completed under the
+  existing 128 MiB / five-second caps.
+- **Limit:** This is a bounded extension of N-R185/N-R187 only. Longer paths
+  remain open; the earlier depth-18 process still has no usable result. No
+  Lean proof or B06 transfer follows.
