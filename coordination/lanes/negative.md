@@ -1954,3 +1954,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   extend C-R084's exact-35 exclusion. Recorded the scoped non-applicability
   as N-R177 and requested a concrete projection audit of the existing C-R083
   path as N-Q018; no new computation or independent replay.
+- Read the constructive mailbox's C-R085 at
+  `1c818da1c8e173ee19284e07864d5b1a9dbc4c84`: reported B06 adapters accept
+  both finite-node selector residuals and the supplied-bit dispatcher's
+  distinct 2/3-record histories before one state step. This is useful
+  branch-to-state composition with a supplied continuation, but it neither
+  bridges the recursive tagged leaf to B06 state nor supplies a marker map
+  into B10. Recorded as N-R178; the peer's Lean result was not independently
+  replayed.

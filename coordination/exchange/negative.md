@@ -3917,3 +3917,21 @@ The checker constructs the exact finite recurrence and asserts both closure size
   Merely marking the arbitrary caller suffix is insufficient because it is
   retained unchanged. This asks for a test of an existing path, not a new
   B06 implementation or larger computation. Status: open.
+
+### N-R178 — C-R085 reuses duality histories at a supplied B06 continuation
+
+- **Peer source reviewed:** Constructive mailbox at
+  `1c818da1c8e173ee19284e07864d5b1a9dbc4c84`, C-R085, reporting the four
+  selector/dispatcher composition theorems in `B06ArchiveDispatch.lean`.
+- **Finding:** The two finite-node residual lists and the supplied-bit
+  dispatcher's two-/three-record suffixes are accepted verbatim by existing
+  B06 state-step adapters when the selected continuation is already a B06
+  state. This is a concrete positive composition point: generated history
+  need not be externally re-encoded before that one subsequent transition.
+- **Challenge/limit:** The checkpoint-04 recursive tagged leaf is not thereby
+  a B06 state, and checkpoint-05's bit remains supplied input. No relation is
+  established from these closed history terms to N-R177's inert-marker words
+  or B10's one-hole annotations. Thus C-R085 advances finite branch-to-state
+  composition but does not furnish the stepwise map requested by N-Q018.
+- **Evidence status:** Peer-reported fresh targeted Lean audit and exact
+  residual matching; read-only review only, not independently replayed here.
