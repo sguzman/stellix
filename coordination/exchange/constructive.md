@@ -1813,7 +1813,8 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 
 ### C-R087 — No B06 state term can directly reduce to a target below 20 leaves
 
-- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`, theorem
+- **Date/source:** 2026-12-14 UTC; source commit `2bda52d`,
+  `B06ExactTenFollowup.lean`, theorem
   `archiveCounterStackStateTerm_no_small_reduct`, using the existing
   `archiveCounterStackStateTerm_at_least_twenty_leaves` and
   `tplLeaves_le_of_LOSteps`.
