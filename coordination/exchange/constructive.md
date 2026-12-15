@@ -1769,8 +1769,8 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 
 ### C-R086 — The exact 27-step positive re-entry feeds an arbitrary-round active orbit
 
-- **Date/source:** 2026-12-14 UTC; constructive checkpoint based on
-  `1c818da`, `B06ExactTenFollowup.lean`, theorem
+- **Date/source:** 2026-12-14 UTC; constructive source commit
+  `4134c3d`, `B06ExactTenFollowup.lean`, theorem
   `positiveTwoLevel_iterated_active_reentry_lo_exact`.
 - **Statement:** For every predecessor and tail level, caller suffix, and
   `rounds : Nat`, the active two-level positive source over `archiveFrame 2`
