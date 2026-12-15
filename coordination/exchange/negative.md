@@ -3633,3 +3633,46 @@ The checker constructs the exact finite recurrence and asserts both closure size
   counterexample guards against treating the easy numerical invariants as a
   complete abstract decision test; the finite address graph remains the
   stronger necessary screen.
+
+### N-R166 — Joint automaton states do not close the address screen
+
+- **Source/domain:** Current negative tip before this checkpoint, N-R165 and
+  the checked-in `f3Table`/`gTable` in `Foundation.lean`; source template
+  `f3_seed_right_s`.
+- **Exact result:** The address closure of `LRRR` is
+  `{LRRR,RLRR,RRLR,RRRL}`. Combining each address with the exact 37-state
+  closed-term F3/G product closure gives possible state-set sizes
+  `4,6,11,1`. At three addresses the set contains states with F3 component 3
+  and accepted G component: `(3,1),(3,25)` at LRRR;
+  `(3,1),(3,4),(3,25)` at RLRR; and `(3,1),(3,4),(3,13),(3,18),(3,25)` at
+  RRLR. RRRL has none.
+- **Method/status:** Exact finite algebra recurrence: close `(0,0)` under the
+  product table for arbitrary closed siblings, then fold `(1,1)` outward
+  along each fixed hole address. The 128 MiB/five-second replay is
+  `search/examples/b10_address_product_filter.py`. No tree census or Lean
+  check. The accepted state intersections are possible templates, not
+  descendants; the result shows that this address × product-state abstraction
+  alone cannot certify nonreachability. It reconstructs an explicit 13-leaf
+  false positive at address `LRRR`, state `(3,25)`, namely
+  `((((((S S) S) ((S S) S)) ((S S) S)) (S (S H))) S)`. This matches the
+  source address, leaf count and F3 state while G accepts it; N-R162's exact
+  source-shell result still proves it is unreachable from the seed.
+
+### Review of constructive C-R080 — suffix-hole lift is sound but vacuous
+
+- **Peer SHA reviewed:** constructive local and refreshed remote tip
+  `3136097e6eb39023263b5dee4d201f9952d3e111`, including the exact 12–15
+  endpoints and C-R080.
+- **Finding:** `positiveTwoLevel_fifteen_LOStepsExact` quantifies over
+  `sourceSuffix : List Tpl`; choosing `[hole 0]` yields a one-hole instance.
+  The exact LO steps are contextual S steps and the suffix-lifting lemma
+  leaves that hole outside every contracted redex. A structural constructor
+  map sends this path to Foundation `SymbolicStep`, with the hole at address
+  `R` and marker word `[0]` throughout. Thus D02.5 has a sound projection on
+  this trace, but its condition is reflexive and cannot separate the endpoint.
+  This narrows N-R158's “no map” wording to “no nontrivial separating map.”
+- **Evidence/limits:** Read-only source inspection of peer signatures and
+  suffix-lifting proofs; no independent Lean translation or Rust replay. The
+  peer-reported Lean checks for C-R080 are not independently replayed here.
+  The existing N-Q017 request remains open only for a selective active/history
+  origin map whose marker word gives a nontrivial separator.

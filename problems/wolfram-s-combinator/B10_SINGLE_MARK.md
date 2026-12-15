@@ -4444,3 +4444,67 @@ first moving a right turn across the leading left turn, which raises the
 leading-right count to one; that count cannot later decrease. The capped
 checker asserts this counterexample. Thus use finite address-graph search
 when applying N-R165; the simpler gap counts are only necessary filters.
+
+
+### Product-state filter on the N-R165 address closure — N-R166
+
+For the unresolved one-hole source `f3_seed_right_s`, the source address is
+`LRRR` and its joint F3/G state is `(3,3)`. The N-R165 address relation has
+exact closure `{LRRR, RLRR, RRLR, RRRL}` from this word: there is one `L`, so
+only `LR → RL` moves are possible and the three `R`s are preserved.
+
+I combined that finite address closure with the exact joint F3/G table
+semantics. The 37 joint states reachable by closed pure-S terms are obtained
+as the least set containing `(0,0)` and closed under the product operation.
+For a fixed hole address, start at hole state `(1,1)` and fold outward along
+the address, choosing any closed joint state at each sibling. This recurrence
+is exact for all one-hole templates at that address. The possible state-set
+sizes at the four addresses are `4, 6, 11, 1`, respectively. The states with
+the source F3 component `3` and an accepted G component are:
+
+```text
+LRRR: (3,1), (3,25)
+RLRR: (3,1), (3,4), (3,25)
+RRLR: (3,1), (3,4), (3,13), (3,18), (3,25)
+RRRL: none
+```
+
+Thus the address closure plus the joint F3/G state does not exclude every
+accepted target: three of the four abstractly reachable addresses admit
+templates with the source F3 state and an accepted G state. These state
+intersections are not witnesses reachable from `f3_seed_right_s`; the
+address relation forgets term syntax. The result only refutes this proposed
+finite product screen as a complete separator. The exact finite-state
+calculation is replayed by
+`search/examples/b10_address_product_filter.py` under 128 MiB and five CPU
+seconds; it is not Lean-verified and establishes no `Pre*(G)` membership.
+
+The recurrence also reconstructs a concrete false positive at the source
+address:
+
+```text
+((((((S S) S) ((S S) S)) ((S S) S)) (S (S H))) S)
+```
+
+It has 13 leaves including its single hole, hole address `LRRR`, product
+state `(3,25)`, and G-acceptance. Thus it matches the source address, leaf
+count, and F3 component while satisfying the target predicate. It is not
+reachable from `f3_seed_right_s`: the exact source-shell audit N-R162 shows
+that its only redex is at `L` and duplicates the hole, and hole count cannot
+decrease. This makes the missing syntax-sensitive information explicit.
+
+### C-R080 review — suffix markers give a sound but vacuous D02.5 projection
+
+The constructive tip `3136097e6eb39023263b5dee4d201f9952d3e111` proves the
+positive two-level exact-LO path through step 15 with arbitrary
+`sourceSuffix : List Tpl`. Instantiating that suffix with `[hole 0]` supplies
+a one-hole template path: `Tpl` admits inert holes, each exact `LOStep` is a
+contextual S step, and the suffix-lifting construction retains the hole
+outside each redex. Under the structural translation to Foundation's
+`Template`/`SymbolicStep`, the hole stays at address `R`; its word is `[0]`
+at every point. Hence D02.5 applies soundly but only reflexively, adding no
+separation. The earlier statement that there is no sound B06 lift should be
+read as no nontrivial separating lift of the active/history state; a suffix
+hole lift exists and is vacuous. No Lean translation proof or peer replay was
+run. This corrects the scope of N-R158 without altering its no-separator
+conclusion.

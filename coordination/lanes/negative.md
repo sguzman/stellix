@@ -1830,3 +1830,18 @@ at 17/23 and inequality at 18/24 are unchanged.
   abstract closure is recorded in `B10_SINGLE_MARK.md` and asserted by the
   unchanged-cap checker. Use graph closure for the necessary screen; do not
   claim the count inequalities decide it.
+- 2026-12-14 UTC — Combined N-R165's address closure for `f3_seed_right_s`
+  with exact joint F3/G product-table closure. From source address `LRRR`,
+  the four abstract addresses have possible product-state counts `4,6,11,1`;
+  three admit state `(3,q)` with G-accepting `q`. This shows the address ×
+  automaton-state abstraction alone cannot separate the target language, but
+  these are not reachable-term witnesses. The exact finite table replay is
+  `search/examples/b10_address_product_filter.py`, capped at 128 MiB/five
+  seconds; no Lean claim.
+- Reviewed constructive SHA `3136097e6eb39023263b5dee4d201f9952d3e111`
+  (C-R080). Instantiating the arbitrary `sourceSuffix` with `[hole 0]` gives
+  a sound one-hole projection of the exact 15-step path; the hole remains at
+  `R`, so D02.5 sees only `[0]` and does not separate the counter endpoint.
+  This clarifies N-R158: a sound suffix-hole lift exists, but no nontrivial
+  active/history origin separator is established. N-Q017 remains open for
+  such a selective map.
