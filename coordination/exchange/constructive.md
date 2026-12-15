@@ -1592,3 +1592,31 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   closed-term method. A future transfer would need an explicit marked
   encoding and a proof that each B06 strict-LO step maps to the peer's
   one-hole-preserving transition relation.
+
+### C-R080 — Positive two-level no-re-entry extends through fifteen steps
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `positiveTwoLevel_twelve_LOStepsExact` through
+  `positiveTwoLevel_fifteen_LOStepsExact`, and the matching
+  `positiveTwoLevel_no_counter_reentry_*` theorems at lengths 12–15.
+- **Statement:** For every positive two-level source parameter, frame label,
+  arbitrary source suffix, target counter, seed, and independent target
+  suffix, exact strict-LO endpoints are proved through step 15 and none of
+  lengths 12, 13, 14, or 15 reaches the active archive-counter grammar.
+- **Proof:** Exact-LO functionality fixes each candidate endpoint. At
+  length 12 the spine compares `tower 0` to `tower 1` (frame zero), or an
+  application to `S` (positive frame). At length 13 it compares `x` to `S`,
+  or the archived frame's two spine arguments to the counter payload's four.
+  At length 14 it compares `tower 2` to `tower 1`, or an application to
+  `S`. At length 15 it compares an application or a positive tower to `S`.
+- **Evidence:** Fresh pinned Lean audit passed: forced steps and exact paths
+  `[propext, Quot.sound]`; no-reentry results
+  `[propext, Classical.choice, Quot.sound]`; no forbidden axioms/errors.
+  Offline debug Rust replay matched the exact endpoints for 27 cases with
+  frame/predecessor/tail levels 0..2, preserved suffix markers, and observed
+  step-15 address `LLLLLLLL` in all cases (maximum 908 leaves). Bounded
+  corroboration only.
+- **Limit/relevance:** These are finite path lengths in the two-level B06
+  family. They supply increasingly long finite separators, not an
+  all-length return theorem or a compiler. They remain outside the negative
+  lane's one-hole domain absent a sound marked simulation.

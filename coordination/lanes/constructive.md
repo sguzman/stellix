@@ -3061,3 +3061,35 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   no sound per-step marked embedding is available. First-zero and positive
   two-level exact-eleven boundaries are now covered, but later-length
   re-entry and the compiler requirements remain open.
+
+## Positive two-level no-re-entry through fifteen contractions — 2026-12-14
+
+- Continued the exact endpoint construction from step 11 through steps 12–15.
+  `positiveTwoLevel_twelve_LOStepsExact`,
+  `positiveTwoLevel_thirteen_LOStepsExact`,
+  `positiveTwoLevel_fourteen_LOStepsExact`, and
+  `positiveTwoLevel_fifteen_LOStepsExact` each give the forced strict-LO
+  endpoint for all predecessor, tail-level, frame-label, and source-suffix
+  parameters. The corresponding forced-step theorems identify each new
+  contraction.
+- Proved no exact counter re-entry at each of lengths 12, 13, 14, and 15,
+  with arbitrary target counter, seed, and independent target suffix. Exact
+  LO functionality pins every endpoint. The separators are: at 12,
+  `tower 0` versus `tower 1` in the frame-zero spine and an application versus
+  `S` in positive frames; at 13, an `x` application versus `S`, or the
+  archived frame's two spine arguments versus the counter payload's four; at
+  14, `tower 2` versus `tower 1`, or an application versus `S`; at 15, the
+  source payload application or positive tower versus `S`.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The
+  exact paths and forced steps audit to `[propext, Quot.sound]`; the four
+  no-re-entry results audit to `[propext, Classical.choice, Quot.sound]`.
+  No forbidden axioms or compile errors occurred.
+- Updated the offline debug probe to check the exact residual formulas at
+  steps 10–15, suffix preservation, and the step-15 LO address. All 27 cases
+  (frame, predecessor, and tail levels 0..2) passed; every step-15 address
+  was `LLLLLLLL`, with at most 908 leaves. This is bounded corroboration.
+- Scope remains exact lengths 12–15 for this positive two-level source
+  family. It is not an all-length obstruction and does not establish a
+  programmable state update, recursive-call simulation, or halting
+  reflection. Next continue the endpoint boundary or find an invariant that
+  closes the return question over arbitrary path length.

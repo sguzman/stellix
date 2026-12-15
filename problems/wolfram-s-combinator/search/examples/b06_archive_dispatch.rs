@@ -8285,11 +8285,13 @@ fn archive_first_zero_eleventh_probe() {
 /// Bounded replay of the positive two-level exact-eleventh residual. The
 /// quantified path and counter exclusion are proved in Lean; this checks the
 /// term equations in small parameter cases only.
-fn archive_positive_twolevel_eleventh_probe() {
+fn archive_positive_twolevel_fifteenth_boundary_probe() {
     let suffix = vec![Expr::Var(100), Expr::Var(99)];
     let suffix_refs = suffix.iter().collect::<Vec<_>>();
     let mut cases = 0usize;
     let mut max_leaves = 0usize;
+    let mut fourteenth_addresses = BTreeMap::<String, usize>::new();
+    let mut fifteenth_addresses = BTreeMap::<String, usize>::new();
     for frame_level in 0..=2 {
         for predecessor in 0..=2 {
             for tail_level in 0..=2 {
@@ -8297,7 +8299,7 @@ fn archive_positive_twolevel_eleventh_probe() {
                 let tail_stack = archive_tower_stack(&[tail_level + 1], frame.clone());
                 let payload = archive_tower_stack(
                     &[predecessor + 1, tail_level + 1],
-                    frame,
+                    frame.clone(),
                 );
                 let x = app(tower(3), payload.clone());
                 let q = apply(tower(tail_level), [archive_frame(frame_level), x.clone()]);
@@ -8313,8 +8315,10 @@ fn archive_positive_twolevel_eleventh_probe() {
                     app(tower(frame_level + 1), x.clone())
                 };
                 let mut state = apply(archive_active(2, payload.clone()), suffix.clone());
-                for offset in 1..=11 {
-                    state = lo_step(&state).expect("positive two-level path remains reducible");
+                for offset in 1..=15 {
+                    let (next, address) = lo_step_with_address(&state)
+                        .expect("positive two-level path remains reducible");
+                    state = next;
                     if offset == 10 {
                         let expected = if frame_level == 0 {
                             let head = apply(bx.clone(), [a.clone()]);
@@ -8388,13 +8392,169 @@ fn archive_positive_twolevel_eleventh_probe() {
                         }
                         max_leaves = max_leaves.max(leaves(&state));
                     }
+                    if offset == 12 {
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        let expected = if frame_level == 0 {
+                            let a = app(tower(1), x.clone());
+                            let b = app(x.clone(), a.clone());
+                            let c = apply(
+                                x.clone(),
+                                [bx.clone(), a.clone()],
+                            );
+                            apply(
+                                app(app(a, c.clone()), app(b, c)),
+                                [q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let a = app(tower(frame_level + 1), x.clone());
+                            let b = apply(
+                                tower(2),
+                                [payload.clone(), a.clone()],
+                            );
+                            let c = apply(
+                                tower(frame_level - 1),
+                                [x.clone(), a.clone()],
+                            );
+                            let next_head = app(
+                                app(Expr::S, tail_stack.clone()),
+                                app(tower(predecessor), tail_stack.clone()),
+                            );
+                            apply(
+                                next_head,
+                                [a, b, c, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "twelfth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                        let expected_address = if frame_level == 0 {
+                            "LLLLL"
+                        } else {
+                            "LLLLLLLL"
+                        };
+                        assert_eq!(address, expected_address);
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
+                    if offset == 13 {
+                        let expected = if frame_level == 0 {
+                            let a = app(tower(1), x.clone());
+                            let c = apply(
+                                x.clone(),
+                                [bx.clone(), a.clone()],
+                            );
+                            let b = app(x.clone(), a);
+                            let next_head = app(
+                                app(Expr::S, x.clone()),
+                                app(tower(0), x.clone()),
+                            );
+                            apply(
+                                next_head,
+                                [c.clone(), app(b, c), q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let a = app(tower(frame_level + 1), x.clone());
+                            let u = app(tower(predecessor), tail_stack.clone());
+                            let b = apply(tower(2), [payload.clone(), a.clone()]);
+                            let c = apply(tower(frame_level - 1), [x.clone(), a.clone()]);
+                            let next_head = app(
+                                app(tail_stack.clone(), a.clone()),
+                                app(u, a),
+                            );
+                            apply(
+                                next_head,
+                                [b, c, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "thirteenth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
+                    if offset == 14 {
+                        let expected = if frame_level == 0 {
+                            let a = app(tower(1), x.clone());
+                            let b = app(x.clone(), a.clone());
+                            let c = apply(x.clone(), [bx.clone(), a]);
+                            let next_head = app(
+                                app(x.clone(), c.clone()),
+                                app(app(tower(0), x.clone()), c),
+                            );
+                            apply(
+                                next_head,
+                                [app(b, apply(x.clone(), [bx.clone(), app(tower(1), x.clone())])), q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let a = app(tower(frame_level + 1), x.clone());
+                            let u = app(tower(predecessor), tail_stack.clone());
+                            let b = apply(tower(2), [payload.clone(), a.clone()]);
+                            let c = apply(tower(frame_level - 1), [x.clone(), a.clone()]);
+                            let next_head = app(
+                                app(Expr::S, frame.clone()),
+                                app(tower(tail_level), frame.clone()),
+                            );
+                            apply(
+                                next_head,
+                                [a, app(u.clone(), app(tower(frame_level + 1), x.clone())), b, c, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "fourteenth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        *fourteenth_addresses.entry(address.clone()).or_default() += 1;
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
+                    if offset == 15 {
+                        let expected = if frame_level == 0 {
+                            let a = app(tower(1), x.clone());
+                            let b = app(x.clone(), a.clone());
+                            let c = apply(x.clone(), [bx.clone(), a]);
+                            let old_c = app(app(tower(0), x.clone()), c.clone());
+                            let next_head = app(
+                                app(Expr::S, payload.clone()),
+                                app(tower(2), payload.clone()),
+                            );
+                            apply(
+                                next_head,
+                                [c.clone(), old_c, app(b.clone(), c), q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        } else {
+                            let a = app(tower(frame_level + 1), x.clone());
+                            let u = app(tower(predecessor), tail_stack.clone());
+                            let b = apply(tower(2), [payload.clone(), a.clone()]);
+                            let c = apply(tower(frame_level - 1), [x.clone(), a.clone()]);
+                            let next_head = app(
+                                app(frame.clone(), a.clone()),
+                                apply(tower(tail_level), [frame.clone(), a.clone()]),
+                            );
+                            apply(
+                                next_head,
+                                [app(u, a), b, c, q.clone(), z.clone(), y.clone()]
+                                    .into_iter()
+                                    .chain(suffix.clone()),
+                            )
+                        };
+                        assert_eq!(state, expected, "fifteenth residual: frame={frame_level}, predecessor={predecessor}, tail={tail_level}");
+                        assert!(spine_arguments(&state).ends_with(&suffix_refs));
+                        *fifteenth_addresses.entry(address).or_default() += 1;
+                        max_leaves = max_leaves.max(leaves(&state));
+                    }
                 }
                 cases += 1;
             }
         }
     }
     println!(
-        "archive_positive_twolevel_eleventh_summary\tcases={cases}\tframes=0..2\tpredecessors=0..2\ttail_levels=0..2\tsteps=11\tmax_leaves={max_leaves}\tsuffix=preserved"
+        "archive_positive_twolevel_fifteenth_boundary_summary\tcases={cases}\tframes=0..2\tpredecessors=0..2\ttail_levels=0..2\texact_residuals_through=15\tstep15_addresses={fifteenth_addresses:?}\tmax_leaves={max_leaves}\tsuffix=preserved"
     );
 }
 
@@ -13093,8 +13253,11 @@ fn main() {
         archive_first_zero_eleventh_probe();
         return;
     }
-    if std::env::args().any(|arg| arg == "--archive-positive-twolevel-eleventh-only") {
-        archive_positive_twolevel_eleventh_probe();
+    if std::env::args().any(|arg| {
+        arg == "--archive-positive-twolevel-fifteenth-only"
+            || arg == "--archive-positive-twolevel-eleventh-only"
+    }) {
+        archive_positive_twolevel_fifteenth_boundary_probe();
         return;
     }
     if std::env::args().any(|arg| arg == "--archive-counter-stack-positive-branch-exact-only") {
