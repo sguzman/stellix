@@ -787,6 +787,22 @@ if (seed_projection_states != [("LLRRR", (3, 3)), ("LRRRR", (3, 3))]
         or any((accept_mask >> state[1]) & 1 for _, state in seed_projection_states)):
     raise SystemExit(f"unexpected seed projection states: {seed_projection_states}")
 
+seed_projection_lo = []
+for path, term in seed_projections:
+    step = strict_lo_step(term)
+    if step is None:
+        raise SystemExit(f"seed projection unexpectedly normal: {path}")
+    address, target = step
+    seed_projection_lo.append(
+        (path, address, eval_pair(target), hole_paths(target))
+    )
+expected_projection_lo = [
+    ("LLRRR", "L", (3, 3), ("LRLRR",)),
+    ("LRRRR", "L", (3, 3), ("LLRRRR", "LRRRRR")),
+]
+if seed_projection_lo != expected_projection_lo:
+    raise SystemExit(f"unexpected seed projection LO successors: {seed_projection_lo}")
+
 root_witness_profiles = redex_profiles(root_event_witness[1])
 root_target_profiles = redex_profiles(root_event_witness[2])
 if (seed_redex_profiles != [("L", "c")]
@@ -904,6 +920,7 @@ print(f"root_event_witness_leaf_counts={leaf_count(root_event_witness[1]), leaf_
 print(f"seed_redex_profiles={seed_redex_profiles}")
 print(f"seed_lo_target_state={eval_pair(seed_lo_target)} hole_count={len(seed_lo_target_holes)}")
 print(f"seed_single_hole_projection_states={seed_projection_states} all_G_rejected=True")
+print(f"seed_projection_LO_successors={seed_projection_lo}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")

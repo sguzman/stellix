@@ -4172,3 +4172,29 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence/limits:** Paper-proof review only; no Lean verification, no new
   computation, and no novelty claim. Existing C-R094 was separately source-
   reviewed as N-R186; this entry does not repeat that audit.
+
+### N-R190 — Exact occurrence-projection reduction for the B10 seed
+
+- **Source:** Current negative branch; `B10_SINGLE_MARK.md`,
+  `B10SingleMark.lean`, and the bounded checker
+  `search/examples/b10_address_product_filter.py`.
+- **Result:** For `s = f3Seed S`, the forced strict-LO step at `L` reaches the
+  exact two-hole term `c = ((S S f3D) (S f3D)) S`. Its occurrence projections
+  `p_b` and `p_c` have hole paths `LLRRR` and `LRRRR`, in the second and third
+  outer spine slots respectively. Existing Lean-checked theorems
+  `b10_g_predecessor_step_iff` and
+  `b10_g_predecessor_iff_all_occurrence_projections_any` give
+  `B(s) ↔ B(c)` and `B(c) ↔ (B(p_b) ∧ B(p_c))`, where `B = Pre*(G)`.
+- **New exact corroboration:** Under 128 MiB / five CPU seconds, the existing
+  checker now verifies each projection's next LO step is at `L` and remains
+  at product state `(3,3)`. The second-slot projection remains one-hole with
+  path `LRLRR`; the third-slot projection duplicates its hole and has paths
+  `LLRRRR` and `LRRRRR`. Full checker output ends with `all assertions
+  passed`.
+- **Status/limit:** The factorization is a source-level composition of
+  existing verified theorems, not a new Lean declaration or independent
+  Lean replay. Direct G rejection and one-step states do not decide either
+  `Pre*(G)` conjunct. The second conjunct lies in N-R183's protected
+  third-slot shell, while the first is a distinct second-slot subproblem.
+  No B06 marker map follows. Next classify these two exact predecessor
+  questions without extending the depth-15 cone.

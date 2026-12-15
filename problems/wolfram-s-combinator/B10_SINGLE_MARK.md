@@ -4851,3 +4851,43 @@ distinct terms (depth-15 layer size 12,237), checks 80,498 redex edges, and
 fires no 4,096-leaf guard. Maximum size is 654 leaves and 73 holes. Every
 visited term remains at `(F3,G)=(3,3)` and the frontier is exhausted with no G
 hit. This is the current finite bound only; it does not exclude longer paths.
+
+### Exact two-projection reduction after the seed contraction — N-R190
+
+Let `s = f3Seed S`. Its forced strict-LO step at `L` gives
+`c = ((S S f3D) (S f3D)) S`, where each copy of `f3D` initially contains
+the same hole occurrence copied by the contraction. The two occurrence
+projections of `c` are `p_b` at hole path `LLRRR` (hole in the second slot of
+the four-argument outer S spine) and `p_c` at `LRRRR` (hole in its third
+slot). The existing Lean-checked `b10_g_predecessor_step_iff` and
+`b10_g_predecessor_iff_all_occurrence_projections_any` give the exact
+reduction
+
+```text
+B(s) <-> B(c),  B(c) <-> (B(p_b) and B(p_c)),  where B = Pre*(G).
+```
+
+Thus this source's predecessor question reduces to two specific one-hole
+predecessor questions. Both projections have direct product state `(3,3)`,
+so G rejects them immediately. The updated exact checker also confirms their
+next strict-LO steps: `p_b` contracts at `L` to a one-hole term still at
+`(3,3)` with hole path `LRLRR`; `p_c` contracts at `L` to a two-hole term
+still at `(3,3)` with paths `LLRRRR` and `LRRRRR`. The first projection is a
+second-slot case; the second is the protected third-slot shell from N-R183,
+whose first shell-crossing step leaves the one-hole carrier. Neither direct
+rejection nor these first steps classify either projection in `Pre*(G)`.
+
+Replay, under the unchanged 128 MiB and five CPU-second caps:
+
+```sh
+ulimit -v 131072 -t 5
+python3 -B problems/wolfram-s-combinator/search/examples/b10_address_product_filter.py
+```
+
+The exact output line is
+`seed_projection_LO_successors=[('LLRRR', 'L', (3, 3), ('LRLRR',)), ('LRRRR', 'L', (3, 3), ('LLRRRR', 'LRRRRR'))]`;
+the checker reports `all assertions passed`. The factorization is a source-
+level application of the existing Lean theorems and the exact forced step;
+it was not added as a new Lean declaration or independently replayed here.
+Next classify `p_b` and `p_c` in `Pre*(G)` without extending the completed
+seed cone.

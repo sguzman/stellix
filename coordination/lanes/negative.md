@@ -2046,3 +2046,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   dependency found by source audit; no independent Lean replay. Recorded
   N-R186. Existing B10 results still give no stepwise marked-origin map for
   the closed B06 path.
+- 2026-12-15 UTC — Continued the B10 follow-on from N-B09 without enlarging
+  the exact seed cone. The existing Lean-checked step-invariance and
+  arbitrary-occurrence projection theorems yield
+  `B(f3Seed S) ↔ B(c)` and `B(c) ↔ B(p_b) ∧ B(p_c)` for the two exact
+  one-hole projections of its forced two-hole contractum, with `B = Pre*(G)`.
+  Updated and ran the
+  existing product/address checker under 128 MiB / five CPU seconds: both
+  projections start at `(F3,G)=(3,3)`; their next LO steps at `L` remain at
+  `(3,3)`, while the second-slot projection stays one-hole and the protected
+  third-slot projection duplicates its hole. This is a precise reduction to
+  two predecessor subproblems, not their solution. Recorded N-R190; no new
+  Lean declaration or replay, and no longer frontier search.
