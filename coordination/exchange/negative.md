@@ -3677,7 +3677,7 @@ The checker constructs the exact finite recurrence and asserts both closure size
   The existing N-Q017 request remains open only for a selective active/history
   origin map whose marker word gives a nontrivial separator.
 
-### N-R167 — Address/state filter is not closed under root events
+### N-R167 — Address/state filter is not closed under strict-LO root events
 
 - **Exact statement:** For a one-hole redex `S a b c` whose hole is in `b` at
   local address `RR`, the whole source address is `LRRR` and the one-hole
@@ -3689,10 +3689,34 @@ The checker constructs the exact finite recurrence and asserts both closure size
   root to `((S S) ((((((S S) S) ((S S) S)) ((S S) S)) (S H)) S))`. The source
   state is `(3,3)`, target state `(3,1)`, and both terms have 14 leaves. The
   target is G-accepted and its hole address is `RLRR`.
-- **Evidence/limit:** Exact finite product-table recurrence and a directly
-  checked term witness in `search/examples/b10_address_product_filter.py`,
-  replayed with 128 MiB/five seconds. This is an arbitrary symbolic root
-  contraction, not strict LO or a path from `f3_seed_right_s`; N-R162's exact
-  shell obstruction for that seed is unchanged. It refutes forward closure of
-  the address × state abstraction, not nonreachability or reachability of the
-  seed.
+- **Redex-position audit:** The seed has profile `[(L,c)]`, while the witness
+  has `[(root,b),(LRLL,off)]`. Its root redex is strict LO by root priority;
+  the internal redex does not affect the chosen step. The seed's only redex
+  puts the hole in its third argument, so N-R162 still blocks that seed's
+  step.
+- **Evidence/limit:** Exact finite product-table recurrence and directly
+  checked term/redex witness in `search/examples/b10_address_product_filter.py`,
+  replayed with 128 MiB/five seconds. This refutes forward closure of the
+  address × state abstraction on the broader one-hole-preserving strict-LO
+  class. It establishes neither reachability nor nonreachability of the
+  witness from `f3_seed_right_s`; N-R162's exact source-shell obstruction is
+  unchanged.
+
+### N-R168 — B10 address filters do not transfer to C-R083
+
+- **Peer SHA reviewed:** constructive local and cached remote tip
+  `c37ad5391d6ea3000217ffc650ee166790a892b1`, including C-R083 and its
+  exact 27-step positive active-stack re-entry.
+- **Verdict:** The B10 address × F3/G results cannot classify C-R083's path.
+  C-R083 concerns closed active B06 terms and a suffix-record grammar; the
+  B10 invariant's carrier is a single-hole template with F3/G product states.
+  No structure-preserving map from each B06 intermediate to that carrier is
+  supplied. N-R167 additionally shows that even within the one-hole carrier,
+  address plus automaton state is not forward-closed for all strict-LO root
+  events; adding that abstraction without residual-shell data would not repair
+  the missing transfer.
+- **Next test:** Any proposed adapter must map the exact source and all 27 LO
+  intermediates, preserve the designated observation, and prove each mapped
+  step lands in the specified one-hole closure. Until then, C-R083 remains a
+  positive B06 re-entry result with no B10-derived separator. Read-only source
+  review; no independent Lean replay or computation.

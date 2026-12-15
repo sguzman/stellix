@@ -66,6 +66,37 @@ def hole_paths(term, prefix=""):
     return hole_paths(term[0], prefix + "L") + hole_paths(term[1], prefix + "R")
 
 
+def root_redex_arguments(term):
+    if not isinstance(term, tuple):
+        return None
+    left, third = term
+    if not isinstance(left, tuple):
+        return None
+    left2, second = left
+    if not isinstance(left2, tuple):
+        return None
+    head, first = left2
+    if head != S:
+        return None
+    return first, second, third
+
+
+def redex_profiles(term, prefix=""):
+    profiles = []
+    parts = root_redex_arguments(term)
+    if parts is not None:
+        counts = tuple(len(hole_paths(arg)) for arg in parts)
+        if sum(counts) == 1:
+            slot = ("a", "b", "c")[counts.index(1)]
+            profiles.append((prefix or "root", slot))
+        elif sum(counts) == 0:
+            profiles.append((prefix or "root", "off"))
+    if isinstance(term, tuple):
+        profiles.extend(redex_profiles(term[0], prefix + "L"))
+        profiles.extend(redex_profiles(term[1], prefix + "R"))
+    return profiles
+
+
 def render(term):
     if term in (S, H):
         return term
@@ -250,6 +281,14 @@ if (eval_pair(candidate) != candidate_state
         or not ((accept_mask >> candidate_state[1]) & 1)):
     raise SystemExit("candidate witness does not pass state/leaf checks")
 
+seed_redex_profiles = redex_profiles(source_term)
+root_witness_profiles = redex_profiles(root_event_witness[1])
+if seed_redex_profiles != [("L", "c")]:
+    raise SystemExit(f"unexpected exact-seed redex profile: {seed_redex_profiles}")
+if (root_witness_profiles != [("root", "b"), ("LRLL", "off")]
+        or root_redex_arguments(root_event_witness[1]) is None):
+    raise SystemExit(f"unexpected root-witness redex profiles: {root_witness_profiles}")
+
 print(f"closed_joint_states={len(closed)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
@@ -262,6 +301,9 @@ print(f"root_event_witness_target_state={root_event_witness[0]}")
 print(f"root_event_witness_source={render(root_event_witness[1])}")
 print(f"root_event_witness_target={render(root_event_witness[2])}")
 print(f"root_event_witness_leaf_counts={leaf_count(root_event_witness[1]), leaf_count(root_event_witness[2])}")
+print(f"seed_redex_profiles={seed_redex_profiles}")
+print(f"root_event_witness_redex_profiles={root_witness_profiles}")
+print("root_event_witness_is_root_LO_redex=True")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")

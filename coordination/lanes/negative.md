@@ -1849,12 +1849,14 @@ at 17/23 and inequality at 18/24 are unchanged.
   events. With the unique hole in the second redex argument at local address
   `RR`, the source address is `LRRR`, and contraction changes it to `RLRR`.
   Of 14,826 product-state triples at source pair `(3,3)`, accepted target
-  states are `(3,1)` and `(3,25)`. The checker constructs a 14-leaf
-  one-step witness `(3,3) → (3,1)`. This is an arbitrary symbolic root step,
-  not strict LO or a descendant of the exact N-R162 seed; it refutes
-  forward-closure of the product abstraction only. Replay remains under
-  128 MiB/five seconds, with no Lean claim.
-- Next: refine the joint-state/address abstraction with the exact redex
-  position and residual shell needed to distinguish the source seed from the
-  one-step root-event witness. Avoid using state-triple counts as seed
-  reachability and do not enlarge the term frontier.
+  states are `(3,1)` and `(3,25)`. The checker constructs a 14-leaf strict-LO
+  root step `(3,3) → (3,1)`: its redex profile is `[(root,b),(LRLL,off)]`,
+  and root priority selects the outer redex. The exact N-R162 seed instead
+  has profile `[(L,c)]`; its hole occupies the third argument and the seed
+  shell obstruction remains. Thus the broader address × product-state class
+  is not closed under one-hole-preserving strict-LO events, but this witness
+  is not a seed descendant. The updated replay passed under 128 MiB/five
+  seconds, with no Lean claim. Constructive tip `c37ad5391d6ea3000217ffc650ee166790a892b1`
+  still provides no B10 adapter: its closed active B06 re-entry is outside
+  the one-hole carrier for the same reason recorded in N-R159. Do not use
+  state-triple counts as seed reachability or enlarge the term frontier.
