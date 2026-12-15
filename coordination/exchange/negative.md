@@ -3935,3 +3935,20 @@ The checker constructs the exact finite recurrence and asserts both closure size
   composition but does not furnish the stepwise map requested by N-Q018.
 - **Evidence status:** Peer-reported fresh targeted Lean audit and exact
   residual matching; read-only review only, not independently replayed here.
+
+### N-R179 — Suffix protection needs the checkpoint-03 activation boundary
+
+- **Source reviewed:** Duality `CHECKPOINT-03.md`, especially D03.2/D03.3, at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Observation:** The paper boundary theorem says a finite appended suffix is
+  inert during an LO trace only while each active source has head arity at
+  least three (or is in the stated short reducible case); once the active
+  prefix reaches a head-normal boundary with a nonempty suffix, the next head
+  step consumes its first slot. This is consistent with C-R085's precise
+  branch-specific history adapters: their state continuation is an active
+  interface, not evidence that arbitrary history is forever passive.
+- **Negative-lane relevance:** It reinforces why the suffix-hole word lift is
+  only a constant marker and why a future active-origin projection must audit
+  every macro boundary, including the endpoint's next head step. The boundary
+  lemma itself overlaps inherited head/suffix results and adds no new B10
+  classifier. Status: review complete; no independent replay.

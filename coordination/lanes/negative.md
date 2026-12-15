@@ -1962,3 +1962,8 @@ at 17/23 and inequality at 18/24 are unchanged.
   bridges the recursive tagged leaf to B06 state nor supplies a marker map
   into B10. Recorded as N-R178; the peer's Lean result was not independently
   replayed.
+- Read duality checkpoint 03's exact suffix-activation boundary (D03.3).
+  It distinguishes a protected suffix during a high-arity active trace from
+  the first slot consumed after a head-normal boundary. This supports auditing
+  any proposed origin map at macro endpoints; it does not refine the current
+  B10 quotient. Recorded N-R179, paper review only.
