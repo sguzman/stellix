@@ -283,11 +283,14 @@ if (eval_pair(candidate) != candidate_state
 
 seed_redex_profiles = redex_profiles(source_term)
 root_witness_profiles = redex_profiles(root_event_witness[1])
+root_target_profiles = redex_profiles(root_event_witness[2])
 if seed_redex_profiles != [("L", "c")]:
     raise SystemExit(f"unexpected exact-seed redex profile: {seed_redex_profiles}")
 if (root_witness_profiles != [("root", "b"), ("LRLL", "off")]
         or root_redex_arguments(root_event_witness[1]) is None):
     raise SystemExit(f"unexpected root-witness redex profiles: {root_witness_profiles}")
+if root_target_profiles != [("RLLL", "off")]:
+    raise SystemExit(f"unexpected root-witness target redex profiles: {root_target_profiles}")
 
 print(f"closed_joint_states={len(closed)}")
 print(f"source_state={source_state}")
@@ -303,6 +306,7 @@ print(f"root_event_witness_target={render(root_event_witness[2])}")
 print(f"root_event_witness_leaf_counts={leaf_count(root_event_witness[1]), leaf_count(root_event_witness[2])}")
 print(f"seed_redex_profiles={seed_redex_profiles}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
+print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")

@@ -4540,3 +4540,22 @@ Next: inspect the residual shell after the root event and determine whether a
 small syntax-sensitive summary can exclude it from the exact seed's source
 shell. Do not infer a seed path from the 14,826 state-triple count or enlarge
 any term frontier.
+
+### Residual redex profile after the strict-LO root event — N-R169
+
+The exact 14-leaf witness above has source profile
+`[(root,b),(LRLL,off)]` and contractum profile `[(RLLL,off)]`. Thus its
+strict-LO step removes the only redex whose argument contains the hole; the
+remaining redex is in a closed subtree, while the hole moves from `LRRR` to
+`RLRR`. The contractum is already G-accepted at product state `(3,1)`. The
+exact seed starts with `[(L,c)]`, so the source and witness differ in both
+redex position and hole-bearing argument slot. The checker now asserts and
+prints the contractum profile as well as the source profiles.
+
+This is a residual-shell observation for one exact edge, not a transition
+invariant: the three profiles do not define a proven finite quotient, and no
+path from the seed to the witness or its target is established. Replay remains
+the exact finite table script under 128 MiB and five CPU seconds; no Lean
+verification. Next test whether redexes on the hole path versus closed
+subtrees form a compositional local summary, using already generated examples
+only; do not expand the term frontier.

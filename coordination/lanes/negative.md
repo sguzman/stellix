@@ -1860,3 +1860,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   still provides no B10 adapter: its closed active B06 re-entry is outside
   the one-hole carrier for the same reason recorded in N-R159. Do not use
   state-triple counts as seed reachability or enlarge the term frontier.
+- 2026-12-14 UTC — Continued the redex-position refinement without growing
+  the frontier. For N-R167's exact strict-LO root witness, the source redex
+  profile is `[(root,b),(LRLL,off)]`; after contraction it is
+  `[(RLLL,off)]`, while the hole moves `LRRR → RLRR` and the target is already
+  G-accepted at `(3,1)`. The seed profile remains `[(L,c)]`. Added an assertion
+  for the exact target residual profile to the existing 128 MiB/five-second
+  checker; it passed. Recorded N-R169: this separates the source signatures
+  and describes one residual shell, but proves no finite quotient, seed path,
+  or transition invariant. Next investigate compositionality of the
+  hole-path-redex versus closed-subtree distinction using existing examples.

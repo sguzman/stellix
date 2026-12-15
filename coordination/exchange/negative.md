@@ -3720,3 +3720,20 @@ The checker constructs the exact finite recurrence and asserts both closure size
   step lands in the specified one-hole closure. Until then, C-R083 remains a
   positive B06 re-entry result with no B10-derived separator. Read-only source
   review; no independent Lean replay or computation.
+
+### N-R169 — Exact residual redex profile of the N-R167 witness
+
+- **Statement/source:** In the 14-leaf root-event witness of N-R167, the
+  one-hole source has redex profile `[(root,b),(LRLL,off)]`; after its
+  strict-LO contraction the profile is `[(RLLL,off)]`. The hole address is
+  `LRRR → RLRR`, and the target joint state is `(3,1)`, accepted by G. The
+  exact seed instead has profile `[(L,c)]`.
+- **Reduction/evidence:** Direct structural redex extraction and an asserted
+  target profile in `search/examples/b10_address_product_filter.py`, replayed
+  under 128 MiB/five seconds. This is exact for the displayed witness only;
+  it shows removal of the hole-bearing root redex while a closed-subtree
+  redex remains.
+- **Limit/relevance:** These profiles distinguish the seed from the N-R167
+  witness but do not establish a compositional finite quotient, a seed path,
+  or a general separator. Next test whether redexes on the hole path versus
+  closed subtrees admit a compositional summary, using existing examples only.
