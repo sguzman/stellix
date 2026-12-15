@@ -1281,6 +1281,125 @@ theorem positiveTwoLevel_no_counter_reentry_eighteen
 
 #print axioms positiveTwoLevel_no_counter_reentry_eighteen
 
+theorem positiveTwoLevel_threeLayer_active_reentry_lo_exact
+    (predecessor tailLevel : Nat) (sourceSuffix : List Tpl) :
+    let frame := archiveFrame 2
+    let levels := [predecessor + 1, tailLevel + 1]
+    let payload := archiveTowerStack levels frame
+    let x := app (tower 3) payload
+    let a := app (tower 3) x
+    let seed := app (tower 3) a
+    let branchSuffix :=
+      [app (app (tower 1) a) seed,
+       app (app (tower tailLevel) frame) a,
+       app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) a,
+       app (app (tower 2) payload) a,
+       app (app (tower 1) x) a,
+       app (app (tower tailLevel) frame) x,
+       app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) x,
+       app (app (tower 1) payload) x] ++ sourceSuffix
+    let xRecord := app (app (tower 2) x) seed
+    let payloadRecord := app (app (tower 2) payload) seed
+    let stackHistory := archiveTowerStackApplicationHistory levels frame seed
+    LOStepsExact 27
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix)
+      (let nextArg := app (app (tower tailLevel) frame) seed
+       let restSuffix :=
+         [app (app (tower predecessor)
+             (archiveTowerStack [tailLevel + 1] frame)) seed,
+          payloadRecord, xRecord] ++ branchSuffix
+       applyLOArguments (archiveActive 2 seed) (nextArg :: restSuffix)) := by
+  let frame := archiveFrame 2
+  let levels := [predecessor + 1, tailLevel + 1]
+  let payload := archiveTowerStack levels frame
+  let x := app (tower 3) payload
+  let a := app (tower 3) x
+  let seed := app (tower 3) a
+  let branchSuffix :=
+    [app (app (tower 1) a) seed,
+     app (app (tower tailLevel) frame) a,
+     app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) a,
+     app (app (tower 2) payload) a,
+     app (app (tower 1) x) a,
+     app (app (tower tailLevel) frame) x,
+     app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) x,
+     app (app (tower 1) payload) x] ++ sourceSuffix
+  let xRecord := app (app (tower 2) x) seed
+  let payloadRecord := app (app (tower 2) payload) seed
+  let stackHistory := archiveTowerStackApplicationHistory levels frame seed
+  let stackSuffix := payloadRecord :: xRecord :: branchSuffix
+  let afterEighteen := positiveTwoLevelAfterEighteenth predecessor tailLevel
+    1 payload sourceSuffix
+  let afterTwenty := applyLOArguments
+    (app (app x seed) xRecord) branchSuffix
+  let afterTwentyTwo := applyLOArguments
+    (app (app payload seed) payloadRecord) (xRecord :: branchSuffix)
+  let afterStack := applyLOArguments (app frame seed)
+    (stackHistory ++ stackSuffix)
+  let nextArg := app (app (tower tailLevel) frame) seed
+  let restSuffix :=
+    [app (app (tower predecessor)
+        (archiveTowerStack [tailLevel + 1] frame)) seed,
+     payloadRecord, xRecord] ++ branchSuffix
+  have h18 := positiveTwoLevel_eighteen_LOStepsExact
+    1 predecessor tailLevel sourceSuffix
+  have h18' : LOStepsExact 18
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix)
+      afterEighteen := by
+    simpa [afterEighteen, payload, frame, levels] using h18
+  have h20 := archiveTower_positive_iterator_suffix_lo_exact
+    2 x seed branchSuffix
+  have h20' : LOStepsExact 2 afterEighteen afterTwenty := by
+    change LOStepsExact 2
+      (applyLOArguments (app (app (tower 3) x) seed) branchSuffix)
+      (applyLOArguments (app (app x seed) xRecord) branchSuffix)
+    exact h20
+  have h22 := archiveTower_positive_iterator_suffix_lo_exact
+    2 payload seed (xRecord :: branchSuffix)
+  have h22' : LOStepsExact 2 afterTwenty afterTwentyTwo := by
+    change LOStepsExact 2
+      (applyLOArguments (app (app (tower 3) payload) seed)
+        (xRecord :: branchSuffix))
+      (applyLOArguments (app (app payload seed) payloadRecord)
+        (xRecord :: branchSuffix))
+    exact h22
+  have hstack := archiveTowerStack_application_suffix_lo_exact
+    levels frame seed (by
+      intro level hmem
+      simp [levels] at hmem
+      rcases hmem with hfirst | hsecond <;> omega) stackSuffix
+  have hstackHistory : stackHistory =
+      [app (app (tower tailLevel) frame) seed,
+       app (app (tower predecessor)
+         (archiveTowerStack [tailLevel + 1] frame)) seed] := by
+    simp [stackHistory, archiveTowerStackApplicationHistory,
+      archiveTowerStack, levels, frame]
+  have hstack' : LOStepsExact 4 afterTwentyTwo afterStack := by
+    have hlength : 2 * levels.length = 4 := by simp [levels]
+    rw [← hlength]
+    simpa [afterTwentyTwo, afterStack, stackSuffix, stackHistory,
+      hstackHistory, applyLOArguments, applyLOArguments_append,
+      List.append_assoc] using hstack
+  have hactivate := archiveFrame_activate_suffix_lo_exact
+    2 seed nextArg restSuffix
+  have hactivate' : LOStepsExact 1 afterStack
+      (applyLOArguments (archiveActive 2 seed)
+        (nextArg :: restSuffix)) := by
+    simpa [afterStack, stackHistory, hstackHistory, nextArg,
+      restSuffix, stackSuffix, applyLOArguments,
+      applyLOArguments_append, List.append_assoc] using hactivate
+  have htotal := loStepsExact_trans h18'
+    (loStepsExact_trans h20'
+      (loStepsExact_trans h22'
+        (loStepsExact_trans hstack' hactivate')))
+  have hcost : 18 + (2 + (2 + (4 + 1))) = 27 := by norm_num
+  rw [hcost] at htotal
+  simpa [frame, levels, payload, x, a, seed, branchSuffix, xRecord,
+    payloadRecord, nextArg, restSuffix, archiveTowerStack, archiveFrame,
+    tower, A, B] using htotal
+
+#print axioms positiveTwoLevel_threeLayer_active_reentry_lo_exact
+
 theorem positiveTwoLevel_no_counter_reentry_fourteen
     (frameLabel predecessor tailLevel counter frameLevel : Nat) (seed : Tpl)
     (sourceSuffix targetSuffix : List Tpl) :

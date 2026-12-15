@@ -3170,3 +3170,27 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   preserved. C-Q012 is answered for current invariants by non-applicability,
   without ruling out a future selective per-step map. Details are in the
   lane-owned exchange file. No independent replay or new compute was used.
+
+## Exact 27-step positive stack re-entry — 2026-12-14
+
+- Proved `positiveTwoLevel_threeLayer_active_reentry_lo_exact` in
+  `B06ExactTenFollowup.lean`. From an active two-level stack over
+  `archiveFrame 2`, every predecessor/tail pair and arbitrary caller suffix
+  reaches another active B06 stack state in exactly 27 strict-LO contractions.
+  The target stack prepends three level-3 wrappers to the original two
+  positive levels. The suffix records are retained in exact order: two stack
+  records, payload and iterator records, eight branch records, then the
+  original suffix.
+- The path composes the exact positive-frame step-18 endpoint, two existing
+  two-step positive-iterator macros, the general four-step positive-stack
+  peel, and one frame activation. The reusable suffix lemmas supply each
+  intermediate path; no new reduction rule is introduced.
+- Fresh targeted Lean check passed. Axiom audit:
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+  compile errors. No Rust corroboration was run.
+- This is a concrete active-state re-entry and stack-growth transition, but
+  iteration of the 27-step macro, runtime-controlled state updates, and
+  universality remain open. A 35-step no-counter extension was attempted
+  using an exact-path prefix-cancellation lemma; that helper did not verify
+  and was removed, so no such claim is made. The specific result is indexed
+  C-R083 in the lane-owned exchange file.

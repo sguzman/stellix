@@ -1739,3 +1739,34 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Status:** Answered for the current results by scoped non-applicability;
   this does not rule out a future selective marking with a proved per-step
   projection. No independent replay of the peer's paper results is claimed.
+
+### C-R083 — A positive two-level source returns to the active stack grammar at step 27
+
+- **Date/source:** 2026-12-14 UTC; `B06ExactTenFollowup.lean`,
+  `positiveTwoLevel_threeLayer_active_reentry_lo_exact`.
+- **Statement:** For all `predecessor`, `tailLevel`, and arbitrary
+  `sourceSuffix`, the source
+  `archiveActive 2 (archiveTowerStack [predecessor+1, tailLevel+1]
+  (archiveFrame 2))` has an exact 27-step strict-LO path back to an active
+  state `archiveActive 2 seed`, where `seed` is three nested `tower 3`
+  wrappers around the original payload. Equivalently its payload is
+  `archiveTowerStack [3,3,3,predecessor+1,tailLevel+1] (archiveFrame 2)`.
+  The final suffix consists of the two stack-application history records,
+  the payload and `x` records, the eight branch-history records, then the
+  untouched original suffix.
+- **Proof:** Compose the positive-frame-index-1 exact 18-step theorem, two
+  existing two-step positive-iterator suffix theorems, the four-step
+  positive stack-application suffix theorem for the two positive levels,
+  and one exact frame-activation step. The costs sum to 27; every macro
+  preserves its displayed caller suffix in order.
+- **Evidence:** Fresh `bash scripts/check-lean-inner.sh
+  B06ExactTenFollowup` passed with no errors. The declaration audits to
+  `[propext, Classical.choice, Quot.sound]`; no `sorryAx`,
+  `Lean.ofReduceBool`, or `trustCompiler` dependency. No Rust replay was run,
+  so this is Lean-checked rather than independently corroborated.
+- **Limit/relevance:** This is a concrete active-state re-entry and three
+  wrapper growth step for one fixed positive frame value. It does not yet
+  prove that this transition iterates, that an arbitrary state bit controls
+  the update, or that B06 simulates a machine. The 35-step no-counter
+  extension was not retained: the attempted generic exact-path prefix
+  cancellation helper did not check and was removed.
