@@ -3676,3 +3676,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
   peer-reported Lean checks for C-R080 are not independently replayed here.
   The existing N-Q017 request remains open only for a selective active/history
   origin map whose marker word gives a nontrivial separator.
+
+### N-R167 — Address/state filter is not closed under root events
+
+- **Exact statement:** For a one-hole redex `S a b c` whose hole is in `b` at
+  local address `RR`, the whole source address is `LRRR` and the one-hole
+  contractum address is `RLRR`. Among the exact 14,826 F3/G product-state
+  triples with source state `(3,3)`, the G-accepted target states are exactly
+  `(3,1)` and `(3,25)`.
+- **Witness:**
+  `(((S S) (((((S S) S) ((S S) S)) ((S S) S)) (S H))) S)` contracts at the
+  root to `((S S) ((((((S S) S) ((S S) S)) ((S S) S)) (S H)) S))`. The source
+  state is `(3,3)`, target state `(3,1)`, and both terms have 14 leaves. The
+  target is G-accepted and its hole address is `RLRR`.
+- **Evidence/limit:** Exact finite product-table recurrence and a directly
+  checked term witness in `search/examples/b10_address_product_filter.py`,
+  replayed with 128 MiB/five seconds. This is an arbitrary symbolic root
+  contraction, not strict LO or a path from `f3_seed_right_s`; N-R162's exact
+  shell obstruction for that seed is unchanged. It refutes forward closure of
+  the address × state abstraction, not nonreachability or reachability of the
+  seed.

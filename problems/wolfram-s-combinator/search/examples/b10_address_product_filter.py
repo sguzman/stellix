@@ -197,6 +197,46 @@ expected_compatible = {
 if compatible != expected_compatible:
     raise SystemExit(f"unexpected accepted product states: {compatible}")
 
+# Check whether the abstract LRRR -> RLRR swap has actual root-event witnesses
+# at the joint source state, with the hole in the second redex argument.
+hole_in_second_argument = possible_product_states("RR")
+hole_in_second_witnesses = possible_product_witnesses("RR")
+root_event_cases = 0
+root_event_targets = set()
+root_event_witness = None
+for first in sorted(closed):
+    for second in sorted(hole_in_second_argument):
+        for third in sorted(closed):
+            before = product_op(product_op(product_op((0, 0), first), second), third)
+            if before != source_state:
+                continue
+            root_event_cases += 1
+            after = product_op(
+                product_op(first, third), product_op(second, third)
+            )
+            if after[0] == source_state[0] and (accept_mask >> after[1]) & 1:
+                root_event_targets.add(after)
+                if root_event_witness is None:
+                    first_term = closed_witness[first]
+                    second_term = hole_in_second_witnesses[second]
+                    third_term = closed_witness[third]
+                    source_witness = app(app(app(S, first_term), second_term), third_term)
+                    target_witness = app(
+                        app(first_term, third_term), app(second_term, third_term)
+                    )
+                    if (eval_pair(source_witness) != source_state
+                            or eval_pair(target_witness) != after
+                            or hole_paths(source_witness) != ("LRRR",)
+                            or hole_paths(target_witness) != ("RLRR",)
+                            or leaf_count(source_witness) > leaf_count(target_witness)):
+                        raise SystemExit("root-event witness failed direct checks")
+                    root_event_witness = (after, source_witness, target_witness)
+
+if (root_event_cases != 14826
+        or root_event_targets != {(3, 1), (3, 25)}
+        or root_event_witness is None):
+    raise SystemExit(f"unexpected address-constrained root events: {root_event_targets}")
+
 # Exhibit one concrete abstractly compatible template, without claiming it is
 # reachable from the source term.
 candidate_address = "LRRR"
@@ -215,6 +255,13 @@ print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
 print(f"product_state_counts={state_counts}")
 print(f"same_f3_and_G_accepted_states={compatible}")
+print(f"hole_in_second_argument_product_states={len(hole_in_second_argument)}")
+print(f"root_event_state_triples_at_3_3={root_event_cases}")
+print(f"root_event_accepted_targets_at_state_3_3={sorted(root_event_targets)}")
+print(f"root_event_witness_target_state={root_event_witness[0]}")
+print(f"root_event_witness_source={render(root_event_witness[1])}")
+print(f"root_event_witness_target={render(root_event_witness[2])}")
+print(f"root_event_witness_leaf_counts={leaf_count(root_event_witness[1]), leaf_count(root_event_witness[2])}")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")

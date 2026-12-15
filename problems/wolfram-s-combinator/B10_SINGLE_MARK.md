@@ -4508,3 +4508,30 @@ read as no nontrivial separating lift of the active/history state; a suffix
 hole lift exists and is vacuous. No Lean translation proof or peer replay was
 run. This corrects the scope of N-R158 without altering its no-separator
 conclusion.
+
+### Address-constrained root-event counterexample — N-R167
+
+For a root redex `S a b c` with the unique hole in its second argument at
+local address `RR`, the whole source hole address is `LRRR` and the step
+changes it to `RLRR`. Exact joint-state closure gives 14,826 product-state
+triples with source state `(3,3)`; their G-accepted target states are exactly
+`(3,1)` and `(3,25)`.
+
+One concrete symbolic-step witness is:
+
+```text
+(((S S) (((((S S) S) ((S S) S)) ((S S) S)) (S H))) S)
+  → ((S S) ((((((S S) S) ((S S) S)) ((S S) S)) (S H)) S))
+```
+
+The source state is `(3,3)` at address `LRRR`; the target state is `(3,1)`,
+G-accepted at address `RLRR`. Both have 14 leaves. This is an arbitrary
+symbolic root contraction, not strict LO and not a path from
+`f3_seed_right_s`. It shows the address × F3/G filter is not forward-closed
+on one-hole-preserving root events. N-R162's exact source-shell barrier
+remains unchanged. The finite-table replay and witness checks are in
+`search/examples/b10_address_product_filter.py`; no Lean verification.
+Next: refine the abstraction with redex position and residual shell data,
+then test whether that syntax-sensitive summary distinguishes the actual
+seed from the root-event witness. Do not infer a seed path from the 14,826
+state-triple count or enlarge any term frontier.

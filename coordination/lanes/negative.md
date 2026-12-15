@@ -1845,3 +1845,16 @@ at 17/23 and inequality at 18/24 are unchanged.
   This clarifies N-R158: a sound suffix-hole lift exists, but no nontrivial
   active/history origin separator is established. N-Q017 remains open for
   such a selective map.
+- 2026-12-14 UTC — Refined the address × F3/G screen with exact one-step root
+  events. With the unique hole in the second redex argument at local address
+  `RR`, the source address is `LRRR`, and contraction changes it to `RLRR`.
+  Of 14,826 product-state triples at source pair `(3,3)`, accepted target
+  states are `(3,1)` and `(3,25)`. The checker constructs a 14-leaf
+  one-step witness `(3,3) → (3,1)`. This is an arbitrary symbolic root step,
+  not strict LO or a descendant of the exact N-R162 seed; it refutes
+  forward-closure of the product abstraction only. Replay remains under
+  128 MiB/five seconds, with no Lean claim.
+- Next: refine the joint-state/address abstraction with the exact redex
+  position and residual shell needed to distinguish the source seed from the
+  one-step root-event witness. Avoid using state-triple counts as seed
+  reachability and do not enlarge the term frontier.
