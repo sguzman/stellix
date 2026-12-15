@@ -4559,3 +4559,25 @@ the exact finite table script under 128 MiB and five CPU seconds; no Lean
 verification. Next test whether redexes on the hole path versus closed
 subtrees form a compositional local summary, using already generated examples
 only; do not expand the term frontier.
+
+### Relative LO order is needed beyond on-path/off-path — N-R170
+
+The existing N-R025 counterexample pair shows that merely recording whether
+the LO redex lies on the hole path is too coarse. For `A = H Q`, the hole is
+at `L` and its only redex is at `R`, an off-path redex after the hole in
+leftmost-outermost order. Contracting it gives a normal form of joint state
+`(3,3)`, rejected by G. For `B = (Q S) H`, the hole is at `R` and its only
+redex is at `LL`, an off-path redex before the hole. Its exact LO trace has
+joint states `(3,3) → (3,3) → (3,25)`, with the last state G-accepted.
+Both source terms therefore have the same coarse relation “one off-path
+redex, none on the hole path,” but differ in `Pre*(G)` membership.
+
+The existing script now reconstructs these terms from the N-R025 definitions,
+asserts their hole/redex profiles, checks that A's one-step reduct has no
+redex, and checks B's two LO successor states. Replay passed under 128 MiB
+and five CPU seconds. This relies on the exact finite N-R025 argument for A's
+normal-form exclusion; it does not establish a general summary theorem. It
+shows a useful next refinement must at least distinguish whether the selected
+off-path redex is before or after the hole in LO order. Whether that ternary
+relation composes with the product-state transition remains open; no broader
+frontier was searched and no Lean verification is claimed.

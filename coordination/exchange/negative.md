@@ -3737,3 +3737,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
   witness but do not establish a compositional finite quotient, a seed path,
   or a general separator. Next test whether redexes on the hole path versus
   closed subtrees admit a compositional summary, using existing examples only.
+
+### N-R170 — On-path/off-path redex dichotomy does not classify `Pre*(G)`
+
+- **Source/pair:** Reuses N-R025's `A = H Q`, `B = (Q S) H`, with
+  `D = S ((S S) S)` and `Q = ((S S) S) D`. Both sources have joint state
+  `(3,3)` and one hole.
+- **Exact observation:** A's hole address is `L`; its only redex is at `R`,
+  after the hole in LO order. Its LO reduct has state `(3,3)` and no redex,
+  so the existing N-R025 argument excludes A from `Pre*(G)`. B's hole is at
+  `R`; its only redex is at `LL`, before the hole. The checked LO trace has
+  states `(3,3) → (3,3) → (3,25)`, and 25 is G-accepted. Both have no redex
+  on the hole path and one off-path redex, so the dichotomy loses the
+  membership distinction.
+- **Evidence/limit:** The existing `b10_address_product_filter.py` now
+  reconstructs this pair and asserts the positions, the normal reduct for A,
+  and the two B successor states. Replay passed at 128 MiB/five seconds.
+  Membership conclusions use N-R025's existing finite argument; this is not
+  a new global search or Lean theorem. A useful refinement must distinguish
+  whether an off-path LO redex is before or after the hole; closure and
+  compositionality of that relation remain open.

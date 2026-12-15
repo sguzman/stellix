@@ -1870,3 +1870,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   and describes one residual shell, but proves no finite quotient, seed path,
   or transition invariant. Next investigate compositionality of the
   hole-path-redex versus closed-subtree distinction using existing examples.
+- 2026-12-14 UTC — Challenged the coarse N-R169 on-path/off-path descriptor
+  using the already recorded N-R025 pair, without enlarging the term set. In
+  `A=H Q`, the sole redex is at `R`, after the hole at `L`; its LO reduct is
+  normal with rejected state `(3,3)`. In `B=(Q S) H`, the sole initial redex
+  is at `LL`, before the hole at `R`; its exact LO trace has product states
+  `(3,3) → (3,3) → (3,25)`, accepted by G. Both have no redex on the hole
+  path and one redex in a closed subtree, so that dichotomy cannot classify
+  `Pre*(G)`. Added assertions for positions and traces to the existing
+  128 MiB/five-second script; it passed. Recorded N-R170. This relies on the
+  prior exact N-R025 normal-form argument for A and is not a general quotient
+  theorem. Next assess whether the before/after relation composes with the
+  product-state transition; no larger frontier and no Lean claim.

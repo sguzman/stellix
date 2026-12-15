@@ -81,6 +81,24 @@ def root_redex_arguments(term):
     return first, second, third
 
 
+def contract_root(term):
+    parts = root_redex_arguments(term)
+    if parts is None:
+        raise ValueError("term is not a root redex")
+    first, second, third = parts
+    return app(app(first, third), app(second, third))
+
+
+def contract_at(term, address):
+    if not address:
+        return contract_root(term)
+    if not isinstance(term, tuple):
+        raise ValueError("redex address runs past a leaf")
+    if address[0] == "L":
+        return app(contract_at(term[0], address[1:]), term[1])
+    return app(term[0], contract_at(term[1], address[1:]))
+
+
 def redex_profiles(term, prefix=""):
     profiles = []
     parts = root_redex_arguments(term)
@@ -95,6 +113,18 @@ def redex_profiles(term, prefix=""):
         profiles.extend(redex_profiles(term[0], prefix + "L"))
         profiles.extend(redex_profiles(term[1], prefix + "R"))
     return profiles
+
+
+def off_path_redex_order(redex_path, hole_path):
+    common = 0
+    while (common < len(redex_path) and common < len(hole_path)
+           and redex_path[common] == hole_path[common]):
+        common += 1
+    if common == len(redex_path):
+        return "ancestor"
+    if common == len(hole_path):
+        return "descendant"
+    return "before" if redex_path[common] == "L" else "after"
 
 
 def render(term):
@@ -292,6 +322,35 @@ if (root_witness_profiles != [("root", "b"), ("LRLL", "off")]
 if root_target_profiles != [("RLLL", "off")]:
     raise SystemExit(f"unexpected root-witness target redex profiles: {root_target_profiles}")
 
+# Reuse the existing N-R025 Pre*(G) pair to test whether merely distinguishing
+# hole-bearing redexes from closed-subtree redexes is enough. Both terms have
+# only an off-path redex; its LO order relative to the hole differs.
+n_r025_d = app(S, app(app(S, S), S))
+n_r025_q = app(app(app(S, S), S), n_r025_d)
+n_r025_a = app(H, n_r025_q)
+n_r025_b = app(app(n_r025_q, S), H)
+n_r025_a_holes = hole_paths(n_r025_a)
+n_r025_b_holes = hole_paths(n_r025_b)
+n_r025_a_profiles = redex_profiles(n_r025_a)
+n_r025_b_profiles = redex_profiles(n_r025_b)
+if (eval_pair(n_r025_a) != (3, 3) or eval_pair(n_r025_b) != (3, 3)
+        or n_r025_a_holes != ("L",) or n_r025_b_holes != ("R",)
+        or n_r025_a_profiles != [("R", "off")]
+        or n_r025_b_profiles != [("LL", "off")]
+        or off_path_redex_order(n_r025_a_profiles[0][0], n_r025_a_holes[0]) != "after"
+        or off_path_redex_order(n_r025_b_profiles[0][0], n_r025_b_holes[0]) != "before"):
+    raise SystemExit("N-R025 relative redex-order witness changed")
+n_r025_a1 = contract_at(n_r025_a, "R")
+n_r025_b1 = contract_at(n_r025_b, "LL")
+n_r025_b2 = contract_at(n_r025_b1, "L")
+if (redex_profiles(n_r025_a1) or eval_pair(n_r025_a1) != (3, 3)
+        or redex_profiles(n_r025_b1) != [("L", "off")]
+        or eval_pair(n_r025_b1) != (3, 3)
+        or redex_profiles(n_r025_b2) != [("L", "off")]
+        or eval_pair(n_r025_b2) != (3, 25)
+        or not ((accept_mask >> eval_pair(n_r025_b2)[1]) & 1)):
+    raise SystemExit("N-R025 leftmost-outermost path witness changed")
+
 print(f"closed_joint_states={len(closed)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
@@ -308,6 +367,10 @@ print(f"seed_redex_profiles={seed_redex_profiles}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")
+print(f"n_r025_a_state={eval_pair(n_r025_a)} hole={n_r025_a_holes} redexes={n_r025_a_profiles} relative_order=after")
+print(f"n_r025_b_state={eval_pair(n_r025_b)} hole={n_r025_b_holes} redexes={n_r025_b_profiles} relative_order=before")
+print(f"n_r025_a_lo_successor_state={eval_pair(n_r025_a1)} target_redexes={redex_profiles(n_r025_a1)}")
+print(f"n_r025_b_lo_trace_states={eval_pair(n_r025_b), eval_pair(n_r025_b1), eval_pair(n_r025_b2)}")
 print(f"abstract_candidate_address={candidate_address}")
 print(f"abstract_candidate_state={candidate_state}")
 print(f"abstract_candidate_leaves={leaf_count(candidate)}")
