@@ -2024,6 +2024,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   reachability remains open. A depth-18 run under the same 128 MiB / five
   second limits returned no captured output after its process handle
   disappeared, so it is not evidence. Recorded N-R185; no Lean verification.
+- 2026-12-15 UTC — Extended the exact all-redex audit of `f3Seed S` to depth
+  14. It visited 14,092 distinct terms, checked 40,178 redex edges, skipped
+  none at the 4,096-leaf guard, and remained at product state `(3,3)` (maximum
+  546 leaves and 61 holes). No G term occurred in the completed cone. This is
+  only a deeper finite bound; the depth-18 attempt remains without a captured
+  result. Recorded N-R187 with the updated replay script; no Lean proof.
 - 2026-12-15 UTC — Read-only review of constructive SHA
   `f8fd961e5ec8115fa0a9204dcd622bdfc5a82663` (C-R094): the fixed tenth-step
   theorem handles all tail constructors. Only tail head `2` can align the

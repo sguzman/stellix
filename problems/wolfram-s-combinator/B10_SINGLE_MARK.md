@@ -4817,17 +4817,29 @@ not Lean verification.
 
 ### Exact bounded all-reduction cone from `f3Seed S` — N-R185
 
-The separate checker `search/examples/b10_seed_bfs_bound.py` enumerates every
-native redex choice from the exact one-hole source `f3Seed S`, deduplicating
-identical syntax, through 12 contractions. It reaches 3,448 distinct terms
-across depths 0–12 (layer counts `1,1,1,2,3,6,13,30,71,169,395,885,1871`)
-and checks 8,266 redex edges. No leaf guard fired; the largest visited term
-has 363 leaves and 41 holes. Every visited term has joint `(F3,G)` state
-`(3,3)`, so none belongs to G. The replay is exhaustive for this exact
-depth-bounded cone, not for arbitrary path lengths; it gives no non-reachability
-theorem and does not alter the all-origin `Pre*(G)` criterion.
+The initial checker version enumerated every native redex choice from the
+exact one-hole source `f3Seed S`, deduplicating identical syntax, through 12
+contractions. It reached 3,448 distinct terms across depths 0–12 (layer
+counts `1,1,1,2,3,6,13,30,71,169,395,885,1871`) and checked 8,266 redex
+edges. No leaf guard fired; the largest visited term had 363 leaves and 41
+holes. Every visited term had joint `(F3,G)` state `(3,3)`, so none belonged
+to G. N-R187 records the later depth-14 extension using the same replay file.
+
+Both results are exhaustive only for their exact depth-bounded cones, not for
+arbitrary path lengths; they give no non-reachability theorem and do not alter
+the all-origin `Pre*(G)` criterion.
 
 A depth-18 extension with the same 128 MiB / five-second caps, 50,000-node
 ceiling, and 4,096-leaf guard returned no captured output after its process
 handle disappeared. Its outcome is unknown and is not evidence. The checked-in
 replay is deliberately the completed depth-12 audit only.
+
+### Depth-14 extension of the exact cone — N-R187
+
+The same checker now completes the all-redex cone through 14 contractions.
+It visits 14,092 distinct terms with layer counts
+`1,1,1,2,3,6,13,30,71,169,395,885,1871,3713,6931`, checking 40,178 redex
+edges. No guard fires; maximum size is 546 leaves and 61 holes. All visited
+terms still have state `(F3,G)=(3,3)`, with a complete frontier and no G hit.
+This strengthens the bounded evidence only; the depth-18 follow-up remains
+unresolved and contributes no result.

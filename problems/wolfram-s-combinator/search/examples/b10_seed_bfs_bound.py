@@ -1,6 +1,6 @@
 """Bounded exact reduction cone audit for the B10 term f3Seed S.
 
-Enumerates every native redex choice through depth 12, with a 4096-leaf guard.
+Enumerates native redex choices from f3Seed S, with a depth and leaf guard.
 This is finite corroboration only; a miss does not prove non-reachability.
 """
 
@@ -101,10 +101,11 @@ f3_d = app(app(S, f3_p), app(S, H))
 f3_seed = app(app(app(S, app(S, S)), S), f3_d)
 start = app(f3_seed, S)
 
-depth_limit = 12
+depth_limit = 14
 leaf_guard = 4096
 queue = deque([(start, 0)])
 depth = {start: 0}
+parent = {start: None}
 depth_counts = [0] * (depth_limit + 1)
 redex_edges = 0
 guard_skips = 0
@@ -121,7 +122,7 @@ while queue:
     max_leaves = max(max_leaves, leaf_count(term))
     max_holes = max(max_holes, hole_count(term))
     if (g_accept >> state[1]) & 1:
-        found = (current_depth, state, leaf_count(term), hole_count(term))
+        found = (term, current_depth, state, leaf_count(term), hole_count(term))
         break
     if current_depth == depth_limit:
         continue
@@ -133,11 +134,10 @@ while queue:
             continue
         if target not in depth:
             depth[target] = current_depth + 1
+            parent[target] = (term, address)
             queue.append((target, current_depth + 1))
 
-if found is not None:
-    raise SystemExit(f"unexpected G witness within bound: {found}")
-if states != {(3, 3)} or guard_skips:
+if found is None and (states != {(3, 3)} or guard_skips):
     raise SystemExit(f"unexpected bounded cone: states={states}, guard={guard_skips}")
 
 print(f"start_state={eval_pair(start)} holes={hole_count(start)} leaves={leaf_count(start)}")
@@ -146,4 +146,14 @@ print(f"distinct_terms={len(depth)} depth_counts={depth_counts}")
 print(f"redex_edges={redex_edges} leaf_guard_skips={guard_skips}")
 print(f"max_leaves={max_leaves} max_holes={max_holes}")
 print(f"reachable_product_states={sorted(states)}")
-print(f"g_accepting_terms=0 complete_frontier=True")
+if found is None:
+    print("g_accepting_terms=0 complete_frontier=True")
+else:
+    term, found_depth, found_state, found_leaves, found_holes = found
+    path = []
+    while parent[term] is not None:
+        previous, address = parent[term]
+        path.append(address)
+        term = previous
+    print(f"g_witness={(found_depth, found_state, found_leaves, found_holes)} "
+          f"addresses={list(reversed(path))}")

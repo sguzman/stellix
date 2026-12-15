@@ -4110,3 +4110,17 @@ The checker constructs the exact finite recurrence and asserts both closure size
   not extend it to round zero, other lengths, or a marked-origin map. No
   existing B10 theorem supplies a stepwise D02.5 map for the closed B06 path;
   N-Q019 remains scoped non-applicability for current encodings.
+
+### N-R187 — Depth-14 extension of the exact `f3Seed S` cone
+
+- **Date/source:** 2026-12-15 UTC; updated
+  `search/examples/b10_seed_bfs_bound.py`.
+- **Statement/evidence:** Exact all-redex BFS through depth 14 from `f3Seed S`
+  visited 14,092 distinct terms and checked 40,178 redex edges. It had no
+  4,096-leaf guard skips; maximum size was 546 leaves and 61 holes. All
+  visited terms had joint state `(F3,G)=(3,3)`, with complete frontier and no
+  G hit. Replay passed under 128 MiB / five CPU seconds.
+- **Limit/relevance:** This extends N-R185's depth-12 observation only. It is
+  not an all-length exclusion and does not change the open B10 predecessor
+  classification or provide a B06 marker map. The depth-18 attempt remains
+  unknown and is not evidence.
