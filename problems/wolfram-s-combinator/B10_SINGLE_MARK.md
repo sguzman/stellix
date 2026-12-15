@@ -4769,3 +4769,30 @@ are bounded corroboration only. The result can screen a proposed
 third-argument marker interface with appended histories, but no mapping from
 the B06 state grammar to this template family has been established. No Lean
 verification or B06 return exclusion is claimed.
+
+### Unrestricted shell preservation with an arbitrary suffix — N-R183
+
+The N-R181 boundary extends from strict LO to every native reduction path that
+starts and ends with exactly one hole. Let `a,b,d₁,...,dₖ` be closed and `c`
+contain the unique hole in
+`T = S a b c d₁ ... dₖ`. On the outer left spine there is exactly one
+cross-slot redex: the three-argument prefix `S a b c`, at address `L^k`.
+Contracting it duplicates `c`'s hole, so hole-count monotonicity prevents it
+from appearing on a path whose endpoint still has one hole. Every other
+redex lies wholly inside one of the displayed slots. A step inside a closed
+slot keeps it closed; a step inside `c` that occurs on a one-hole path keeps
+exactly one hole there. Induction on the path therefore preserves the whole
+spine and the hole vector `(0,0,1,0,...,0)` for arbitrary finite suffix
+length.
+
+This strictly generalizes the unrestricted one-suffix shell argument N-R162.
+It excludes one-hole endpoints with another outer shell or a different slot
+for this entire source family, but says nothing about endpoints within the
+same shell and does not classify `Pre*(G)`.
+
+The bounded audit constructs one source for each suffix length 0–8, with
+reducible terms in `a`, `b`, `c`, and every suffix slot. It checks every
+redex address: exactly the core event leaves the one-hole carrier, and all
+other events preserve the shell vector. This is exact finite corroboration,
+not a proof for arbitrary terms. The argument is paper-level; pinned Lean
+runtime loading remains blocked by the existing cap described under N-R161.

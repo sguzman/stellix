@@ -3971,6 +3971,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
   screens only a marker placed in the third argument of this exact active
   prefix; no B06-to-template projection or return exclusion is established.
 
+### N-R183 — One-hole paths preserve the arbitrary-suffix third-slot shell
+
+- **Statement:** For every finite `k`, with closed `a,b,d₁,...,dₖ` and a
+  unique hole in `c`, any native reduction path from
+  `S a b c d₁...dₖ` to a one-hole endpoint keeps the same outer left-spine
+  slots and the unique hole in slot `c` at every intermediate.
+- **Proof idea:** The only redex crossing displayed slot boundaries is the
+  core prefix `S a b c` at `L^k`; it duplicates the hole and is excluded by
+  monotone hole count on a one-hole path. Every other redex is within one
+  argument slot and preserves the shell whenever it preserves one hole.
+  Induction on path length and slot decomposition gives the invariant.
+- **Evidence/limit:** Exact structural paper argument plus a bounded audit of
+  all redex addresses on sample shells for suffix lengths 0–8, including
+  reducible contents in every slot. No term census or Lean verification.
+  This extends N-R162's one-suffix invariant but does not classify
+  `Pre*(G)` or map any B06 state into the marked-template family.
+
 ### N-R182 — New constructive orbit results remain outside current B10 carrier
 
 - **Peer SHA reviewed:** `origin/agent/constructive` at

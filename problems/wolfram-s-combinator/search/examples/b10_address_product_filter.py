@@ -60,6 +60,14 @@ def apply_suffix(term, suffix):
     return term
 
 
+def left_spine_arguments(term):
+    arguments = []
+    while isinstance(term, tuple):
+        arguments.append(term[1])
+        term = term[0]
+    return term, tuple(reversed(arguments))
+
+
 def leaf_count(term):
     if term in (S, H):
         return 1
@@ -580,6 +588,51 @@ for suffix_length in range(9):
         )
     lo_activation_checks.append((suffix_length, expected_address))
 
+# Audit every unrestricted event address in one representative shell per
+# suffix length. The unique cross-slot redex duplicates the c-hole; all other
+# events are internal to an argument and preserve the slot vector.
+unrestricted_shell_event_counts = []
+one_hole_shell_event_counts = []
+for suffix_length in range(9):
+    suffix = [closed_redex if i % 2 == 0 else app(S, closed_redex)
+              for i in range(suffix_length)]
+    reducible_hole_slot = app(app(app(S, H), S), S)
+    core = app(app(app(S, closed_redex), closed_redex), reducible_hole_slot)
+    source = apply_suffix(core, suffix)
+    shell_head, source_arguments = left_spine_arguments(source)
+    expected_vector = (0, 0, 1) + (0,) * suffix_length
+    if (shell_head != S or len(source_arguments) != suffix_length + 3
+            or tuple(len(hole_paths(arg)) for arg in source_arguments)
+            != expected_vector):
+        raise SystemExit(f"source shell construction failed at suffix {suffix_length}")
+    profiles = redex_profiles(source)
+    core_address = "L" * suffix_length
+    core_profile = core_address or "root"
+    if sum(address == core_profile for address, _ in profiles) != 1:
+        raise SystemExit(f"expected unique cross-slot redex at suffix {suffix_length}")
+    preserving = 0
+    for profile_address, _ in profiles:
+        address = "" if profile_address == "root" else profile_address
+        target = contract_at(source, address)
+        if profile_address == core_profile:
+            if len(hole_paths(target)) != 2:
+                raise SystemExit("core redex did not duplicate the c-hole")
+            continue
+        if len(hole_paths(target)) != 1:
+            raise SystemExit(
+                f"non-core event changed hole count at suffix {suffix_length}: {address}"
+            )
+        target_head, target_arguments = left_spine_arguments(target)
+        target_vector = tuple(len(hole_paths(arg)) for arg in target_arguments)
+        if (target_head != S or len(target_arguments) != suffix_length + 3
+                or target_vector != expected_vector):
+            raise SystemExit(
+                f"non-core event changed shell at suffix {suffix_length}: {address}"
+            )
+        preserving += 1
+    unrestricted_shell_event_counts.append((suffix_length, len(profiles)))
+    one_hole_shell_event_counts.append((suffix_length, preserving))
+
 
 f3_a = app(app(S, S), S)
 f3_p = app(app(S, f3_a), S)
@@ -844,4 +897,6 @@ for vector, (before, after) in sorted(four_slot_shell_witnesses.items()):
           f"state:{eval_pair(before)}->{eval_pair(after)} "
           f"term:({render(before)} -> {render(after)})")
 print(f"multi_suffix_LO_activation_checks={lo_activation_checks}")
+print(f"unrestricted_shell_event_counts={unrestricted_shell_event_counts}")
+print(f"one_hole_preserving_shell_events={one_hole_shell_event_counts}")
 print("all assertions passed")

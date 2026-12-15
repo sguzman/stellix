@@ -1992,3 +1992,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   intermediate scan is bounded. Neither supplies a stepwise map into the B10
   one-hole carrier or N-R181's third-slot shell. Recorded N-R182; no peer
   source replay and no new compute.
+- 2026-12-14 UTC — Strengthened the N-R181 forced LO boundary to an
+  unrestricted-path invariant. For every finite closed caller suffix, the
+  only redex crossing the displayed S-spine slots is the core
+  `S a b c` redex; it duplicates the unique hole in c. Every other redex is
+  internal to a slot, and any step on a path ending with one hole preserves
+  that shell. Thus every one-hole endpoint remains in slot c with the same
+  outer spine. The existing capped checker now inspects every redex address
+  for reducible representative shells at suffix lengths 0–8. Recorded
+  N-R183. Paper proof plus bounded evidence; not Lean-verified and no B06 map.
