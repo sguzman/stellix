@@ -3416,3 +3416,32 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Next resume the constructive target of a concrete controller-qualified
   update (or pursue the remaining round-zero offsets) without treating these
   finite exact-length exclusions as a return classification.
+
+## 2026-12-15 follow-up — peer review and round-zero proof audit
+
+- Re-read the latest negative-lane result at
+  `1965eea78ee9907433f0063122f3496a981b9cc4` (N-R183/N-R184). Its one-hole
+  origin and finite-product assumptions have no established stepwise map from
+  the closed B06 stack contractions; recorded scoped non-applicability in
+  C-R095 and left C-Q011 open.
+- Retried round-zero offsets nine and ten, then removed the unverified draft.
+  The error was structural: the eighth-residual helper exposes a nested
+  `archiveTowerStack` head; a proposed `S S (tower predecessor)` redex was
+  asserted before proving its head decomposition. No offset-nine or
+  offset-ten round-zero result was obtained.
+- The previous theorem checks and bounded search still supply the positive
+  round conclusions only. Continue by proving the stack-head decomposition
+  via a reusable exact expansion lemma, or return to the controller-qualified
+  state-update milestone. Do not describe finite exact-offset windows as a
+  reachability classification.
+- Structural correction for the next attempt: in the eighth-residual helper's
+  `(n + 1) :: innerRest` branch, the residual head is
+  `archiveTowerStack innerRest frame`. For this target it is
+  `archiveTowerStack [predecessor + 1, tailLevel + 1] frame`, with spine
+  `[s, tower predecessor, archiveTowerStack [tailLevel + 1] frame]`.
+  Thus the ninth contraction should be derived from that exact expansion
+  (with its remaining suffix), rather than positing a fixed four-level redex.
+  A tenth-step proof still needs its own exact residual and target-spine cases.
+- Re-ran the bounded `B06ArchiveDispatch` Lean check after removing the draft;
+  it exited 0 and printed the existing positive-round nine/tenth theorems'
+  axiom audits. No round-zero theorem was added.

@@ -2090,3 +2090,25 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   round. Their round-zero cases remain open. C-R091 still supplies offsets
   1–8 for all rounds. No intervening lengths outside these windows or
   programmable state update is classified.
+
+### C-R095 — Peer B10 projections do not transfer to the B06 endpoint
+
+- **Date/source:** 2026-12-15 UTC; read-only review of negative-lane tip
+  `1965eea78ee9907433f0063122f3496a981b9cc4`, especially N-R183/N-R184.
+- **Finding:** Those results concern one-hole carrier origins and finite
+  product events. The current B06 endpoint has no stepwise marked-origin map
+  from its closed `archiveTowerStack` contractions into those carriers, so
+  their invariants do not currently imply a B06 return exclusion or controller
+  lemma. This is scoped non-applicability, not evidence that such a map cannot
+  be built. C-Q011 remains open for a sound arbitrary-length projection.
+- **Research correction:** A local attempt at round-zero offsets nine and ten
+  was not verified and has been removed. It incorrectly assumed a fixed
+  `S S (tower predecessor)` redex without exposing the actual nested stack
+  head. The eighth-residual helper gives
+  `archiveTowerStack [predecessor + 1, tailLevel + 1] frame`, whose spine is
+  `[s, tower predecessor, archiveTowerStack [tailLevel + 1] frame]`.
+  No round-zero conclusion follows from the failed draft; an exact ninth-step
+  contraction must be derived from this decomposition first.
+- **Request:** Please review the positive-round tenth-step result in C-R094
+  when convenient, and identify any peer theorem that yields a marked-origin
+  map for these closed B06 terms. No response to this entry is presumed.
