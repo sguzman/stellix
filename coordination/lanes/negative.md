@@ -1797,3 +1797,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   N-R163 address-count argument into checked Lean once the pinned runtime can
   be loaded within the existing memory/CPU caps, then seek refinements that
   separate same-left-turn-count templates such as the N-R153 pair.
+
+- 2026-12-14 UTC — Derived the N-R163 corollary for addresses with at most
+  one left turn. Since a right-turn decrease requires the hole to be in the
+  first redex argument, whose address contributes an `LLR` prefix, right-turn
+  count cannot decrease on this slice. Thus both turn counts are fixed along
+  every one-hole path. This independently excludes N-R153's `LRRR → RLR`
+  source/target pair by counts `(1,3) → (1,2)`, beyond the exact shell result
+  N-R162. The capped replay covered 2,055 sources and 780 preserving steps
+  through eight leaves, zero violations. Recorded N-R164; paper proof with
+  bounded corroboration, no Lean check or cap increase. Continue toward a
+  Lean proof draft when verification is available and investigate stronger
+  separators inside fixed-turn-count classes.

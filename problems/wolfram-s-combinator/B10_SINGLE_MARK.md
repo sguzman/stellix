@@ -4345,9 +4345,9 @@ from `LR u` to `RL u`, preserving both counts. A redex outside the hole path
 does not change the address. The contextual cases follow by lifting these
 local changes through the unchanged context. This also explains why N-R153's
 source address `LRRR` and target address `RLR` are compatible with this
-invariant: both have one left turn, and the right-turn count drops from three
-to two. N-R162's protected-shell argument, not this weaker address measure,
-excludes that exact candidate.
+general monotonicity: both have one left turn, while the target has one fewer
+right turn. N-R163 alone does not exclude that address pair; N-R164's
+at-most-one-left-turn corollary below does.
 
 The bounded checker now enumerates every exactly-one-hole syntax tree through
 eight leaves and every contextual contraction. It checked 4,707 sources,
@@ -4359,3 +4359,30 @@ count, the corresponding one-hole slice is a regular tree language and is
 forward invariant for one-hole reachability; these slices refine the
 all-right-hole slice of N-R161. They do not classify reachability within a
 slice or decide `Pre*(G)`.
+
+
+### Exact address preservation with at most one left turn — N-R164
+
+The N-R163 right-turn count cannot decrease when a one-hole path has at most
+one left turn. A decrease requires the hole to lie in the first argument of
+the contracted redex, whose local address prefix is `LLR`; that contributes
+two left turns to the global address. Since N-R163 preserves the total
+left-turn count, a path starting with at most one left turn never enters a
+state where this decrease is possible. Every one-hole endpoint therefore has
+both the same number of left and right turns as its source. The address itself
+may change by `LR u → RL u`, but its two turn counts are fixed.
+
+This rules out the N-R153 source/target pair directly for arbitrary native
+symbolic paths: the source address `LRRR` has turn counts `(1,3)`, while the
+accepted target address `RLR` has `(1,2)`. A path ending in one hole must
+remain one-hole throughout by hole-count monotonicity, so N-R164 applies. The
+earlier N-R151 inverse-chain and N-R162 shell arguments remain independent
+exclusions of this endpoint; N-R164 gives a reusable regular-slice barrier
+that does not depend on the exact source shell. It does not separate
+one-left-turn terms whose address counts agree, and it is not a full
+`Pre*(G)` classification.
+
+The bounded checker covers 2,055 sources with at most one left turn through
+eight leaves and 780 one-hole-preserving contractions from them; both turn
+counts remained unchanged in every case. This corroborates the structural
+argument, not Lean verification. The corresponding source slice is regular.

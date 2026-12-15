@@ -94,10 +94,14 @@ all_one_hole_sources = 0
 all_one_hole_steps = 0
 all_one_hole_preserving_steps = 0
 right_turn_decreases = 0
+low_left_turn_sources = 0
+low_left_turn_preserving_steps = 0
 for leaf_count in range(1, 9):
     for term in terms(leaf_count, 1):
         all_one_hole_sources += 1
         source_left_turns, source_right_turns = hole_turn_counts(term)
+        if source_left_turns <= 1:
+            low_left_turn_sources += 1
         for _, target_term in one_steps(term):
             all_one_hole_steps += 1
             if hole_count(target_term) != 1:
@@ -110,6 +114,11 @@ for leaf_count in range(1, 9):
             )
             if target_right_turns < source_right_turns:
                 right_turn_decreases += 1
+            if source_left_turns <= 1:
+                low_left_turn_preserving_steps += 1
+                assert target_right_turns == source_right_turns, (
+                    term, target_term
+                )
 
 right_spine_sources = 0
 right_spine_steps = 0
@@ -183,6 +192,8 @@ print(f"all_one_hole_sources_leaves_1_to_8={all_one_hole_sources}")
 print(f"all_one_hole_one_step_contractions={all_one_hole_steps}")
 print(f"all_one_hole_preserving_contractions={all_one_hole_preserving_steps}")
 print(f"one_hole_steps_decreasing_right_turn_count={right_turn_decreases}")
+print(f"sources_with_at_most_one_left_turn={low_left_turn_sources}")
+print(f"preserving_steps_from_those_sources={low_left_turn_preserving_steps}")
 print(f"right_spine_sources_leaves_1_to_8={right_spine_sources}")
 print(f"right_spine_one_step_contractions={right_spine_steps}")
 print(f"right_spine_one_hole_preserving={right_spine_preserving_steps}")

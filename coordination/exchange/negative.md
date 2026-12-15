@@ -3560,3 +3560,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
   `[propext, Classical.choice, Quot.sound]`; read-only review only here, no
   independent replay. Exact eleven steps and first-zero stacks only; no
   all-length return obstruction. N-Q018 status: answered.
+
+### N-R164 — Exact address preservation on the at-most-one-left-turn slice
+
+- **Result/domain:** Along every finite path between one-hole templates whose
+  source address has at most one `L`, both the `L`-turn and `R`-turn counts
+  are invariant. N-R163 already preserves the `L` count; an `R` turn can be
+  removed only when the hole lies in a redex's first argument, requiring local
+  address prefix `LLR`, impossible in this slice. Thus the regular
+  at-most-one-left-turn sublanguage cannot reach a one-hole target with
+  different turn counts.
+- **Application:** N-R153 has source address `LRRR` and target `RLR`, with
+  counts `(1,3)` and `(1,2)`. Since a path to a one-hole target remains
+  one-hole, N-R164 independently excludes this target by forward address
+  invariance, without relying on its four-slot shell.
+- **Source/evidence:** `B10_SINGLE_MARK.md`, N-R164 and the capped
+  `search/examples/b10_right_spine_hole.py` replay: 2,055 sources and 780
+  one-hole-preserving transitions through eight leaves, no turn-count change.
+  Structural paper proof with bounded corroboration, not Lean verification.
+- **Limit:** Does not separate same-count endpoints or classify `Pre*(G)`;
+  earlier N-R151/N-R162 exclusions remain independent.
