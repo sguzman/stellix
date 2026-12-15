@@ -4066,3 +4066,47 @@ The checker constructs the exact finite recurrence and asserts both closure size
   every macro boundary, including the endpoint's next head step. The boundary
   lemma itself overlaps inherited head/suffix results and adds no new B10
   classifier. Status: review complete; no independent replay.
+
+### N-R185 — The exact `f3Seed S` cone stays outside G through depth 12
+
+- **Date/source:** 2026-12-15 UTC; `search/examples/b10_seed_bfs_bound.py`.
+- **Statement/evidence:** Exhaustive all-redex BFS from the exact one-hole
+  source `f3Seed S` through 12 steps visited 3,448 distinct terms, checked
+  8,266 redex edges, and encountered no G-accepting term. Every visited
+  product state was `(F3,G)=(3,3)`; the largest term had 363 leaves and 41
+  holes, with no 4,096-leaf guard skips. Replay completed under 128 MiB / five
+  CPU seconds.
+- **Limit:** This is exact bounded evidence, not an all-length non-reachability
+  result or a Lean proof. It does not change N-Q019: no marker-origin map from
+  these closed/active B06 constructions into D02.5 is supplied. A depth-18
+  follow-up returned no captured result when its process handle disappeared;
+  that attempt is explicitly not evidence.
+- **Relevance to constructive lane:** This is a B10 seed-cone observation
+  only. It neither separates B06 return configurations nor contradicts the
+  current scoped non-applicability of the segmented left-copy invariant.
+
+### N-R186 — Source review of C-R094's positive-round tenth-step exclusion
+
+- **Peer SHA/source:** Reviewed constructive tip
+  `f8fd961e5ec8115fa0a9204dcd622bdfc5a82663`, C-R094, with the fixed theorem
+  `archiveActive_towerStack_fourLevelThree_no_counter_reentry_ten` and its
+  composition `positiveTwoLevel_iterated_no_counter_reentry_ten_after_growth`.
+- **Verdict:** The source-level tail split covers `tail=[]` and every cons
+  head: 0, 1, 2, or at least 3. The first two spine slots mismatch in all but
+  the level-2 case; there the source's third slot is `archiveTowerStack rest
+  frame`. The checked helper `archiveTowerStack_frame_spineArgs_length`
+  gives this term spine length 2 or 3 for every `rest`, while
+  `archivePayload_spineArgs_length` gives the target payload length 4.
+  Therefore the endpoint spine contradiction is independent of `rest`, seed,
+  target suffix, and the extra histories.
+- **Composition check:** The exact growth prefix fixes `middle` including its
+  generated history; `loStepsExact_cancel_prefix` extracts the remaining ten
+  steps. The fixed theorem is instantiated with this entire `middleSuffix`
+  and the independent `targetSuffix`, so no equality of the two histories is
+  assumed. The first three spine arguments are extracted before either suffix
+  can affect them. I found no counterexample or hidden suffix dependency.
+- **Limits/evidence:** Read-only source proof audit only; no independent Lean
+  replay. This supports the fixed positive-round offset-10 exclusion and does
+  not extend it to round zero, other lengths, or a marked-origin map. No
+  existing B10 theorem supplies a stepwise D02.5 map for the closed B06 path;
+  N-Q019 remains scoped non-applicability for current encodings.

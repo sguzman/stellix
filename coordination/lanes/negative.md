@@ -2016,3 +2016,22 @@ at 17/23 and inequality at 18/24 are unchanged.
   contractum has two single-origin projections, both at `(F3,G)=(3,3)` and
   both outside G immediately. This does not exclude later `Pre*(G)` reachability.
   Recorded N-R184 with a capped exact audit; no Lean claim or B06 transfer.
+- 2026-12-15 UTC — Exhaustively audited the unrestricted reduction cone from
+  the exact one-hole term `f3Seed S` through 12 contractions. The capped
+  checker visited 3,448 distinct terms, checked 8,266 redex edges, skipped no
+  edge at its 4,096-leaf guard, and found only joint state `(3,3)` (maximum
+  363 leaves, 41 holes). Thus the finite cone contains no G target; deeper
+  reachability remains open. A depth-18 run under the same 128 MiB / five
+  second limits returned no captured output after its process handle
+  disappeared, so it is not evidence. Recorded N-R185; no Lean verification.
+- 2026-12-15 UTC — Read-only review of constructive SHA
+  `f8fd961e5ec8115fa0a9204dcd622bdfc5a82663` (C-R094): the fixed tenth-step
+  theorem handles all tail constructors. Only tail head `2` can align the
+  first two spine arguments; its third slot is `archiveTowerStack rest frame`,
+  whose spine length is 2 or 3 for every rest, unlike the target payload's
+  length 4. Prefix cancellation composes the exact positive-round growth
+  history with independent middle and target suffixes, and the first three
+  arguments are unaffected by either suffix. No counterexample or hidden
+  dependency found by source audit; no independent Lean replay. Recorded
+  N-R186. Existing B10 results still give no stepwise marked-origin map for
+  the closed B06 path.
