@@ -3093,3 +3093,34 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   programmable state update, recursive-call simulation, or halting
   reflection. Next continue the endpoint boundary or find an invariant that
   closes the return question over arbitrary path length.
+
+## Positive two-level no-re-entry through sixteen contractions — 2026-12-14
+
+- Added `positiveTwoLevel_sixteenth_forced_LOStep` and
+  `positiveTwoLevel_sixteen_LOStepsExact`: the positive two-level source's
+  step-16 residual is now specified for every predecessor, tail level, frame
+  label, and caller suffix. At positive frames the stored `archiveFrame`
+  supplies the next S redex, exposing adjacent tower applications before the
+  old tail arguments. At frame zero the residual begins with the archived
+  payload applied to the current branch argument.
+- Proved `positiveTwoLevel_no_counter_reentry_sixteen` for every target
+  counter, frame level, seed, and independent target suffix. Exact-LO
+  functionality pins the candidate endpoint. At frame zero, equality of the
+  first three spine arguments would force predecessor 1, after which the
+  one-layer tail has spine arity 3 while `archivePayload` has arity 4. At a
+  positive frame, the second argument forces the tower index, then the third
+  compares a three-argument tower application with the four-argument payload.
+- Fresh `bash scripts/check-lean-inner.sh B06ExactTenFollowup` passed. The
+  forced step, exact path, and no-re-entry theorem audit to
+  `[propext, Quot.sound]`; no forbidden axioms or compile errors were
+  reported.
+- The capped offline Rust replay matched the exact residual at step 16 in 27
+  cases (frame, predecessor, and tail levels 0..2), preserved caller suffixes,
+  observed addresses `LLLLLLL` in 9 frame-zero cases and `LLLLLLLLL` in 18
+  positive-frame cases, and reached 1,054 leaves maximum. This is bounded
+  corroboration only.
+- Combined with C-R080, exact lengths 12–16 now have no counter re-entry for
+  this positive two-level source family. Other lengths, other source grammars,
+  arbitrary-length return paths, and a programmable state update remain
+  open. The negative-lane address invariant still has no marked stepwise map
+  on these closed B06 terms.

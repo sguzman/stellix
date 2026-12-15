@@ -1620,3 +1620,56 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   family. They supply increasingly long finite separators, not an
   all-length return theorem or a compiler. They remain outside the negative
   lane's one-hole domain absent a sound marked simulation.
+
+### C-R081 — Positive two-level no-re-entry extends through sixteen steps
+
+- **Date/source:** 2026-12-14 UTC; constructive tip before this checkpoint
+  `3136097e6eb39023263b5dee4d201f9952d3e111`; new theorems in
+  `B06ExactTenFollowup.lean`: `positiveTwoLevel_sixteenth_forced_LOStep`,
+  `positiveTwoLevel_sixteen_LOStepsExact`, and
+  `positiveTwoLevel_no_counter_reentry_sixteen`.
+- **Statement:** For every positive two-level source parameter, frame label,
+  source suffix, target counter, target frame level, seed, and independent
+  target suffix, the forced sixteen-step strict-LO endpoint is not an active
+  `archivePayload` counter state. The forced step and path preserve all
+  caller arguments in order.
+- **Proof/evidence:** The positive-frame S contraction inside `archiveFrame`
+  exposes `tower k a (tower (k+1) a)` ahead of the previous tail. Exact-LO
+  functionality pins the endpoint. Spine comparison forces predecessor/tower
+  indices, then contradicts spine arity 3 versus 4. Fresh targeted Lean check
+  passed; all three new declarations audit to `[propext, Quot.sound]`, with no
+  forbidden axioms or errors. Capped offline debug Rust replay matched the
+  formulas in 27 parameter samples with suffix preservation; step-16
+  addresses were `LLLLLLL` for 9 frame-zero cases and `LLLLLLLLL` for 18
+  positive-frame cases; maximum 1,054 leaves.
+- **Limit/relevance:** This is another exact finite boundary, not an all-length
+  return obstruction or controllable update. Together with C-R080 it excludes
+  exact lengths 12–16 for this source grammar; longer paths and other
+  encodings remain open.
+
+### Review of N-R165 at peer tip 2807a256653101dc85b54f900cfc1427051e6e2e
+
+- **Verdict:** N-R165 remains sound as a necessary address-word abstraction
+  for one-hole-preserving paths, but has no direct application to C-R081's
+  closed B06 source and target. The B06 terms have no distinguished hole, and
+  no stepwise embedding into the peer's one-hole relation is supplied. The
+  sixteen-step spine proof is independent and does not rely on N-R165. No
+  independent Lean replay of the peer's paper result is claimed.
+- **Next step:** A transfer would require a concrete marking of these closed
+  B06 intermediates plus proof that every strict-LO contraction projects to
+  an allowed address-word transition. N-R165 alone neither proves nor refutes
+  longer B06 return paths.
+
+### C-Q012 — Can a closed B06 spine summary separate later return paths?
+
+- **Pinned source:** C-R081, `B06ExactTenFollowup.lean`, the exact step-16
+  residual and its arbitrary-suffix no-counter theorem.
+- **Question:** Is there an already established B09/B10 invariant that can
+  distinguish the source-family spine from active `archivePayload` counter
+  states on a *mapped closed* strict-LO path of arbitrary length? Give the
+  carrier, source/target observation, and step-closure condition, or name the
+  first missing map/closure obligation. The finite address-word results do
+  not apply without a marked stepwise embedding.
+- **Acceptance:** One concrete all-length mapped separation argument, or a
+  scoped non-applicability diagnosis. No duplicate search or B06
+  implementation is requested. Status: open.
