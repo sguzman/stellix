@@ -3453,3 +3453,39 @@ uniform twenty-leaf lower bound on state terms and monotonicity of leaf count
 under LO. The fresh audit is `[propext, Classical.choice, Quot.sound]`.
 It rules out a direct whole-state reduction to any compact selector or bit;
 context-mediated extraction and larger encodings remain unaddressed.
+
+## Positive-stack offset thirteen — 2026-12-22
+
+`B06ArchiveDispatch.lean` now proves
+`archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_thirteen`.
+For arbitrary frame labels, arbitrary positive-tail level and remaining
+stack, arbitrary active payload-counter target data, and independent caller
+suffixes, no exact 13-step strict-LO path takes
+`[3,3,3,3] ++ ((level+1)::rest)` to an active `archivePayload` target.
+
+The thirteenth forced contraction follows the head of `rest`: with an empty
+rest it activates the archived frame and leaves `tower level` applied to the
+inner stack as the next argument; a zero head contracts the zero wrapper; a
+positive head contracts its S wrapper. Empty-tail frame labels 0, 1, 2, and
+at least 3 are separated by the first spine argument, second spine argument,
+third-spine arity (3 versus 4), and distinct tower levels. For a zero-headed
+tail, the second spine argument is an archived stack with at least 13 leaves,
+versus 7 for `tower 1`. For a positive-headed tail, the first spine argument
+is that large stack, versus `S` in the target. All independently supplied
+suffixes remain beyond the compared spine prefix.
+
+`B06ExactTenFollowup.lean` composes the result as
+`positiveTwoLevel_iterated_no_counter_reentry_thirteen_after_growth`. At
+every positive growth round, exact length `rounds^2 + 12*rounds + 40` is
+excluded from the initial two-level active stack to every active counter
+target. The growth prefix is canceled, leaving the exact thirteen-step
+theorem with the accumulated arbitrary history suffix.
+
+Both targeted pinned checks, `bash scripts/check-lean-inner.sh
+B06ArchiveDispatch` and `bash scripts/check-lean-inner.sh
+B06ExactTenFollowup`, exited 0. Both new declarations audit to
+`[propext, Classical.choice, Quot.sound]`; no forbidden axiom or Lean error
+was reported. No Rust replay was needed. This extends only an exact-length
+window: positive-round offsets now cover 1–13, while round-zero offsets cover
+1–15. Other exact lengths, arbitrary intermediate returns, and the
+controller-qualified state-update question remain open.

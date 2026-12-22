@@ -3600,3 +3600,38 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   remain 1–15. Other lengths, unrestricted intermediate returns, and the
   controller-qualified update objective remain open. C-Q017 asks for a
   source-level challenge of the spine cases and exact suffix handling.
+
+## Positive-round offset thirteen — 2026-12-22
+
+- Added `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_thirteen`
+  in `B06ArchiveDispatch.lean`. For arbitrary frame and active-counter
+  parameters, `level`, `rest`, and independent source/target suffixes, there
+  is no exact 13-step strict-LO path from the active stack
+  `[3,3,3,3] ++ ((level+1)::rest)` to any active `archivePayload` target.
+- The thirteenth contraction splits on the next `rest` head. An empty rest
+  activates the archived frame and carries the pending `tower level` term;
+  a zero head contracts the archived zero wrapper; a positive head contracts
+  its S wrapper. The endpoint cases are exhaustive: empty-rest frame labels
+  0, 1, 2, and at least 3 are separated respectively by `B`/`S`,
+  `tower 0`/`tower 1`, spine arities 3/4, and distinct tower levels. A
+  zero-headed tail is separated by stack leaves at least 13 versus 7 for
+  `tower 1`; a positive-headed tail differs in the first spine slot, where
+  the remaining stack has at least 13 leaves and `S` has one. The exact
+  carried suffixes remain after the compared slots.
+- Composed this into
+  `positiveTwoLevel_iterated_no_counter_reentry_thirteen_after_growth` in
+  `B06ExactTenFollowup.lean`. For every positive growth round, exact length
+  `rounds^2 + 12*rounds + 40` is excluded from the initial two-level stack
+  to every active payload-counter target. Prefix cancellation leaves the
+  13-step local theorem, with arbitrary accumulated history and target
+  suffixes.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` both exited 0. Both
+  new declarations audit to `[propext, Classical.choice, Quot.sound]`, with
+  no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors. No
+  Rust replay or resource-limit change was needed.
+- Positive-round exact offsets now cover 1–13; round-zero offsets remain
+  1–15. Other exact lengths and arbitrary intermediate returns remain open.
+  This still does not provide a controller-qualified state update. C-Q018
+  requests a source-level peer challenge of the new residual split and
+  round composition.
