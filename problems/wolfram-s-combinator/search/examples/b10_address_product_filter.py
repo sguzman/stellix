@@ -704,6 +704,49 @@ expected_compatible = {
 if compatible != expected_compatible:
     raise SystemExit(f"unexpected accepted product states: {compatible}")
 
+# Refine the same necessary screen for both exact N-R190 one-hole factors.
+# For each address in the position-only closure, compute the exact product
+# states of all one-hole templates at that address. These are not path
+# witnesses: the address closure forgets redex heads and sibling syntax.
+n190_factor_address_profiles = {}
+for label, initial_address in (
+        ("second-slot", "LLRRR"), ("third-slot", "LRRRR")):
+    profiles = []
+    for address in sorted(address_closure(initial_address)):
+        accepted = tuple(sorted(
+            pair for pair in possible_product_states(address)
+            if pair[0] == source_state[0]
+            and (accept_mask >> pair[1]) & 1
+        ))
+        if accepted:
+            profiles.append((address, accepted))
+    n190_factor_address_profiles[label] = tuple(profiles)
+expected_n190_factor_address_profiles = {
+    "second-slot": (
+        ("LLR", ((3, 25),)),
+        ("LLRR", ((3, 25),)),
+        ("LLRRR", ((3, 25),)),
+        ("LRLR", ((3, 1), (3, 25))),
+        ("LRLRR", ((3, 1), (3, 25))),
+        ("LRRLR", ((3, 1), (3, 25))),
+        ("RLLR", ((3, 1), (3, 4), (3, 25))),
+        ("RLLRR", ((3, 1), (3, 4), (3, 25))),
+        ("RLRLR", ((3, 1), (3, 4), (3, 25))),
+        ("RRLLR", ((3, 1), (3, 4), (3, 13), (3, 18), (3, 25))),
+    ),
+    "third-slot": (
+        ("LRRRR", ((3, 1), (3, 25))),
+        ("RLRRR", ((3, 1), (3, 4), (3, 25))),
+        ("RRLRR", ((3, 1), (3, 4), (3, 13), (3, 18), (3, 25))),
+        ("RRRLR", ((3, 1), (3, 4), (3, 13), (3, 18), (3, 25))),
+    ),
+}
+if n190_factor_address_profiles != expected_n190_factor_address_profiles:
+    raise SystemExit(
+        f"unexpected N-R190 address/product-state profiles: "
+        f"{n190_factor_address_profiles}"
+    )
+
 # Check whether the abstract LRRR -> RLRR swap has actual root-event witnesses
 # at the joint source state, with the hole in the second redex argument.
 hole_in_second_argument = possible_product_states("RR")
@@ -1069,6 +1112,7 @@ print(f"source_state={source_state}")
 print(f"address_closure={addresses}")
 print(f"product_state_counts={state_counts}")
 print(f"same_f3_and_G_accepted_states={compatible}")
+print(f"n190_factor_address_profiles={n190_factor_address_profiles}")
 print(f"hole_in_second_argument_product_states={len(hole_in_second_argument)}")
 print(f"root_event_state_triples_at_3_3={root_event_cases}")
 print(f"root_event_accepted_targets_at_state_3_3={sorted(root_event_targets)}")

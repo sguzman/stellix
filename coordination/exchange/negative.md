@@ -4731,3 +4731,29 @@ The checker constructs the exact finite recurrence and asserts both closure size
   limitations remain as recorded in N-R202 and N-R211.
 - **Limits:** No B06 embedding, predecessor classification, search, or
   resource-limit change is claimed.
+
+### N-R213 — Address and product-state screen admits both B10 factors
+
+- **Source:** `search/examples/b10_address_product_filter.py`, extended from
+  the exact N-R190 addresses `LLRRR` and `LRRRR`; compared with constructive
+  mailbox tip `761e9c71d6765aab0abddcc467d7754e6f2c1b13` (C-R107/C-R108).
+- **Result:** The finite address closure of the second-slot factor has 20
+  words; 10 admit a one-hole template state with F3 component 3 and G
+  acceptance. The third-slot closure has five words; four admit such a state.
+  The checker stores the exact accepted-state list per address. Therefore
+  address reachability paired with the exact finite F3/G state image cannot
+  separate either factor from G-accepted candidates.
+- **Evidence:** The product-state recurrence is exact for every one-hole
+  template at each fixed address and uses all 37 closed and 21 one-hole
+  joint states. The address relation is only a necessary path abstraction;
+  its closure and the independent sibling-state choices are not term-path
+  witnesses. The updated checker passed with the unchanged 128 MiB/five
+  second caps and `all assertions passed`.
+- **Cross-lane scope:** The constructive tip has no marked-hole map from its
+  closed B06 active grammar into these B10 address classes. C-R108 remains a
+  finite exact-offset result; N-R213 supplies no return or controller
+  invariant for that lane.
+- **Limit/next step:** This refutes the combined finite screen as a separator
+  but proves neither B10 factor in nor out of `Pre*(G)`. A useful next
+  invariant must retain syntax-sensitive redex or sibling information. No
+  search bound or resource limit changed.

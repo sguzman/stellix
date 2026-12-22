@@ -2231,3 +2231,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   `[propext, Quot.sound]` for the new theorem. This excludes cycles only; it
   does not classify either finite `Pre*(G)` factor or obstruct growing B06
   histories. Recorded N-R212; no search or resource limit changed.
+- 2026-12-22 UTC — Extended the existing capped B10 address/product checker
+  to the exact N-R190 factor addresses. The 20-word second-factor closure
+  contains 10 addresses with an exact one-hole product state having F3=3 and
+  G acceptance; four of five third-factor addresses do too. These are
+  abstract candidates, not reachable terms, so the combined screen cannot
+  separate either factor. Replayed the checker under the unchanged 128 MiB /
+  five-second cap; all assertions passed. Recorded N-R213; no bounds changed.

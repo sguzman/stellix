@@ -5241,3 +5241,32 @@ consequence of the duality dossier for the B10 template carrier. It does not
 classify either N-R190 `Pre*(G)` factor: those ask for finite reachability to
 G and need not return to their source. It also gives no obstruction to
 history-growing B06 paths. No search or resource limit changed.
+
+### Address and product-state screen for both N-R190 factors — N-R213
+
+I extended `search/examples/b10_address_product_filter.py` to combine the
+N-R165 position-only address relation with the exact joint F3/G state
+recurrence for one-hole templates. The N-R190 second-slot factor starts at
+address `LLRRR`; its relaxed closure has 20 addresses. At 10 of them, the
+exact state set for all one-hole templates at that address contains an
+F3-state-3, G-accepted pair. The third-slot factor starts at `LRRRR`; its
+closure has five addresses, and four have such a compatible pair. The
+checker records the full address-to-accepted-state profiles.
+
+This rules out the combined address-closure/product-state screen as a
+separator for either factor. It does not provide a reduction witness: address
+closure forgets whether the necessary S redex exists, and the product-state
+recurrence ranges over all sibling terms independently of a path. Thus no
+`Pre*(G)` membership conclusion follows. The next proof must retain
+syntax-sensitive redex or sibling information.
+
+The updated checker passed under the existing `ulimit -v 131072 -t 5` cap:
+
+```sh
+bash -c 'ulimit -v 131072 -t 5; exec python3 -B problems/wolfram-s-combinator/search/examples/b10_address_product_filter.py'
+```
+
+The output reports 37 closed and 21 one-hole product states and ends with
+`all assertions passed`. This is exact finite evidence for the specified
+abstract closures, not Lean verification or a term-reachability search. No
+search bound or resource limit changed.
