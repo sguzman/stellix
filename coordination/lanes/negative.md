@@ -2111,3 +2111,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   does not classify the factors. Recorded N-R195. Next prove a structural
   exclusion of this exact redex shape or find a witness without expanding
   the capped tree.
+- 2026-12-22 UTC — Profiled the same 408 expanded strict-LO edges by redex
+  slot: 196 were off-origin, 36 had the hole in `a`, 51 in `b`, and 125 in
+  `c`. None of the 36 first-slot events had `a = hole`; all 125 third-slot
+  events fed the two-occurrence projection branch. This exact finite profile
+  suggests the next invariant should track the context around the hole
+  inside first-slot arguments. It is not a global frequency or membership
+  result. Recorded N-R196; no search bounds changed.

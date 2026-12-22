@@ -4307,3 +4307,17 @@ The checker constructs the exact finite recurrence and asserts both closure size
   memoized nodes and both B10 factors unresolved. Next seek an invariant
   excluding the exact `S hole y z` redex or a concrete witness; no cap was
   increased.
+
+### N-R196 — Bounded redex-slot profile
+
+- **Source:** N-R195 follow-up in
+  `search/examples/b10_address_product_filter.py`.
+- **Evidence:** The 408 expanded capped-tree edges comprise 196 off-origin
+  steps, 36 with the hole in the first redex argument, 51 in the second,
+  and 125 in the third. No first-slot event had the hole as the whole first
+  argument; each third-slot event duplicated the hole and branched through
+  the exact occurrence-projection criterion.
+- **Limit/next step:** These are bounded path-profile counts only. They
+  suggest tracking the safe context around the hole in the first slot, but
+  establish neither a global invariant nor either `Pre*(G)` result. No cap
+  was changed.

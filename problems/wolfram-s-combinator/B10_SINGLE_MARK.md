@@ -4968,3 +4968,16 @@ corroboration only: the all-context lemma remains paper-proved, and neither
 factor is classified. The exact candidate obstruction is now precise: a
 future structural proof must rule out a strict-LO step whose redex has the
 unique hole as its first argument, or exhibit one beyond this bounded tree.
+
+### Redex-slot profile of the bounded projection tree — N-R196
+
+The same 408 expanded edges split by the selected redex's three arguments
+as follows: 196 redexes were disjoint from the hole, 36 had the hole in the
+first argument, 51 in the second, and 125 in the third. None of the 36
+first-argument events had the hole itself as the entire first argument, so
+none created `Unsafe`. Each third-argument event duplicated the hole and
+fed the existing two-projection branch. These are counts for the capped
+proof tree only; they neither bound later slot frequencies nor classify the
+two factors. They identify the immediate structural target: explain why the
+first-argument hole remains inside a nontrivial safe context at every LO
+event, or find where that fails.

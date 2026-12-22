@@ -852,6 +852,7 @@ projection_tree_accepts = []
 projection_tree_unsafe = []
 projection_tree_dangerous_events = []
 projection_tree_safety_edges = 0
+projection_tree_slot_counts = {"off": 0, "a": 0, "b": 0, "c": 0}
 projection_tree_capped = False
 
 
@@ -899,6 +900,12 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
     selected_redex = root_redex_arguments(subterm_at(term, address))
     if selected_redex is None:
         raise SystemExit("strict-LO selector returned a non-redex address")
+    hole_slots = [index for index, argument in enumerate(selected_redex)
+                  if hole_paths(argument)]
+    if len(hole_slots) > 1:
+        raise SystemExit("one-hole projection has multiple hole-bearing redex slots")
+    slot = ("a", "b", "c")[hole_slots[0]] if hole_slots else "off"
+    projection_tree_slot_counts[slot] += 1
     dangerous = selected_redex[0] == H
     unsafe_successor = has_unsafe_hole(successor)
     if dangerous != unsafe_successor:
@@ -911,6 +918,11 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
             (origin_path, history, address, hole_paths(term), hole_paths(successor))
         )
     children = single_hole_projections(successor)
+    expected_children = 2 if slot == "c" else 1
+    if len(children) != expected_children:
+        raise SystemExit(
+            f"unexpected occurrence-projection branching for slot {slot}"
+        )
     if not children:
         projection_tree_memo[key] = True
         return True
@@ -938,7 +950,9 @@ projection_tree_results = [
 if (projection_tree_results != [("LLRRR", None), ("LRRRR", None)]
         or not projection_tree_capped or projection_tree_normals
         or len(projection_tree_accepts) != 74 or projection_tree_unsafe
-        or projection_tree_dangerous_events):
+        or projection_tree_dangerous_events
+        or projection_tree_slot_counts != {"off": 196, "a": 36,
+                                            "b": 51, "c": 125}):
     raise SystemExit(
         "unexpected bounded predecessor projection search: "
         f"results={projection_tree_results}, cap={projection_tree_capped}, "
@@ -1073,6 +1087,7 @@ print("seed_projection_predecessor_tree="
       f"unsafe_nodes:{len(projection_tree_unsafe)} "
       f"dangerous_events:{len(projection_tree_dangerous_events)} "
       f"safety_edges:{projection_tree_safety_edges} "
+      f"slot_counts:{projection_tree_slot_counts} "
       f"first_unsafe:{projection_tree_unsafe[:1]}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
