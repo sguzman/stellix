@@ -2138,3 +2138,17 @@ at 17/23 and inequality at 18/24 are unchanged.
   targeted arbitrary-redex search still found none before its state cap.
   N-R194–N-R197's first-slot-only prose is corrected by N-R198 below; their
   bounded evidence is unchanged. No factor classification follows.
+- 2026-12-22 UTC — Derived the exact hole-address transformations for an S
+  contraction and applied the position-only relaxation to both N-R190
+  projections. Each relaxed address path reaches `LLR`, the position of a
+  hole exactly in a root redex's first argument, while remaining safe before
+  that point. This is not an actual term path because redex availability and
+  sibling syntax are omitted. It shows address-only invariants cannot close
+  either factor; a structural proof must exclude or realize the dangerous
+  redex. Recorded N-R199; no compute or Lean replay was run.
+- 2026-12-22 UTC — Read-only source-reviewed constructive tip
+  `09f75c5ce3a333540b4a71477757759edbf97df7` for C-Q013–C-Q015. The exact
+  suffix lifts and leading-spine comparisons at offsets 11–15 are sound under
+  their stated parameters; no endpoint collision or suffix dependency found.
+  This covers only those exact lengths and gives no arbitrary-return result.
+  Recorded N-R200; no independent Lean replay or compute.

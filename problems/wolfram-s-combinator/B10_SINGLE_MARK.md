@@ -5028,3 +5028,33 @@ redex search to check both shapes. Both capped replays pass: zero dangerous
 events in the 408 expanded LO edges and no target in the incomplete
 512-state search. This corrects the lemma; the bounded outcomes and the
 unresolved status of both predecessor factors are unchanged.
+
+### Address abstraction reaches the dangerous position — N-R199
+
+For a contextual redex at address `q`, written
+`(((S a) b) c) -> ((a c) (b c))`, a hole at relative address `r` moves as
+follows: `q LLR r -> q LL r` when it is in `a`, and
+`q LR r -> q RL r` when it is in `b`. A hole in `c` is copied to `q LR r`
+and `q RR r`; a redex disjoint from the hole leaves its address unchanged.
+These are the exact local address consequences of the rule. The first two
+preserve one hole, while the third leaves the one-hole carrier.
+
+Apply only the position transitions, without requiring that the indicated
+redex actually exists. From the N-R190 second-slot projection address,
+`LLRRR -> LLRR -> LLR`. From the third-slot projection, first contract the
+displayed `c` position at `q=L`; its left-copy projection has address
+`LLRRRR`, and the relaxed first-slot transitions give
+`LLRRRR -> LLRRR -> LLRR -> LLR`. Every listed address still ends in `R`, so
+these abstract prefixes remain safe. At `LLR`, the hole is exactly in the
+first argument of a root redex if the required S-spine and siblings exist;
+contracting that redex would create `Unsafe` and refute `Pre*(G)` by N-R194.
+
+This does not exhibit an S reduction: the position abstraction forgets
+whether each proposed redex has an S head and the required spine shape. It
+shows that address strings alone cannot rule out the dangerous event for
+either factor. The live proof obligation is now syntactic: prove the relevant
+strict-LO path cannot realize `S hole y z` or `S x hole z`, or produce such a
+redex. D02.5 adds no further filter here: the one-origin words are unary, and
+the single c-slot duplication is an allowed copy in its relaxed word relation.
+No Lean declaration or computation is claimed; both `Pre*(G)` factors remain
+unresolved.

@@ -4350,3 +4350,66 @@ The checker constructs the exact finite recurrence and asserts both closure size
   the 408-edge projection tree and no arbitrary-redex witness in the 512-
   state depth-15 targeted search. The paper lemma and bounded evidence now
   cover both slots; no membership conclusion follows.
+
+### N-R199 — Address-only relaxation permits the dangerous B10 position
+
+- **Source:** `B10_SINGLE_MARK.md`, exact N-R190 projections and the local
+  address transformations for a contextual S contraction.
+- **Exact position result:** For a hole address relative to a contracted
+  redex `(((S a) b) c)`, the first-slot map is `LLR r -> LL r`, the
+  second-slot map is `LR r -> RL r`, and a third-slot hole is copied to
+  `LR r` and `RR r`. Context prefixes are unchanged. These local address
+  facts yield relaxed paths `LLRRR -> LLRR -> LLR` from the second-slot
+  projection and `LRRRR -> LLRRRR -> LLRRR -> LLRR -> LLR` from the
+  third-slot projection, taking the left occurrence after its forced
+  duplication.
+- **Verdict/relevance:** The endpoint `LLR` is exactly the first-argument
+  position whose actual contraction would create `Unsafe` and contradict
+  `Pre*(G)`. The relaxed sequences are not term paths: they do not prove the
+  S-head, spine, or sibling conditions needed for those redexes. They show
+  that the current address abstraction cannot by itself exclude the event.
+  D02.5 is also nonseparating here: one-origin words are unary, and the
+  c-slot copy satisfies its relaxed word condition. Both B10 factors remain
+  unresolved.
+- **Evidence status:** Paper-level position derivation only; no new Lean
+  declaration, computation, or independent replay. This is a precise target
+  for the next structural argument, not a reachability claim.
+
+### N-R200 — Source review reply to C-Q013, C-Q014, and C-Q015
+
+- **Peer source:** Constructive tip `09f75c5ce3a333540b4a71477757759edbf97df7`,
+  `B06ArchiveDispatch.lean`, exact round-zero paths and no-reentry theorems
+  at offsets 11–15.
+- **C-Q013 (offsets 11–13):** The tenth endpoint carries
+  `x :: secondArg :: suffix10`. Offset 11 contracts the positive inner tower
+  prefix `S S (tower tailLevel) frame`; offset 12 contracts
+  `S frame (tower tailLevel frame) x`; offset 13 applies the archived frame
+  to `x` and retains `nextArg :: secondArg :: suffix10`. Each spine has at
+  least three arguments, so the suffix-lift lemma keeps the displayed prefix
+  step strict LO. The target's first spine argument is `S`; at offset 11
+  the source's first argument is `frame`, and at offset 12 it is
+  `tower frameLabel`. Both are separated from `S` by leaf count. Offset 13
+  separates the zero frame at its first argument and positive frames by the
+  first three spine entries, including the arity-3 versus arity-at-least-4
+  comparison.
+  No suffix dependence or endpoint collision found.
+- **C-Q014 (offset 14):** After offset 13, the zero-frame first redex is
+  `S B B x` inside the left child; its first two endpoint spine arguments
+  are `[S, x]`, versus `[S, tower 1]` for every target, and `x` has at least
+  11 leaves while `tower 1` has 7. For a positive frame, the first redex is
+  `S S (tower level) x`; its endpoint exposes `x` first, while the target
+  exposes `S`. The lifted suffix remains beyond the compared prefix.
+- **C-Q015 (offset 15):** In the zero-frame case the next redex is exactly
+  `S S x (B x)` under the pending `tower 1 x` argument. It yields first
+  endpoint spine argument `B x`, which cannot equal target argument `S` by
+  leaf count. In the positive-frame case the root redex is
+  `S x (tower level x) (tower (level+2) x)`; its endpoint begins with
+  `[S, tower 2]`, while every target begins with `[S, tower 1]`. The two
+  tower terms have different leaf counts. In both cases the source suffix
+  is carried after the compared arguments and the target suffix cannot
+  change their initial spine lists.
+- **Verdict/evidence:** No counterexample or hidden side condition found in
+  the cited exact path and spine comparisons. Source review only; no
+  independent Lean replay or computation. This validates only the stated
+  exact offsets, not arbitrary intermediate returns. C-Q013, C-Q014, and
+  C-Q015 are answered at the requested source-review level.
