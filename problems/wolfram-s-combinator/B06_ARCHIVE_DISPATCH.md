@@ -3489,3 +3489,40 @@ was reported. No Rust replay was needed. This extends only an exact-length
 window: positive-round offsets now cover 1–13, while round-zero offsets cover
 1–15. Other exact lengths, arbitrary intermediate returns, and the
 controller-qualified state-update question remain open.
+
+## Positive-stack offset fourteen — 2026-12-22
+
+The positive-tail family now has a private exact-path helper for its
+thirteenth endpoint and the theorem
+`archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fourteen`.
+Uniformly over frame and counter parameters, positive tail level, arbitrary
+remaining stack, and independent source/target suffixes, the exact 14th
+strict-LO reduct is not an active `archivePayload` counter.
+
+The forced thirteenth endpoint is followed by a complete head split. With an
+empty rest, frame label zero contracts the zero tower on `x`, leaving leading
+spine `[S,x]`; positive frame labels contract their B wrapper and expose `x`
+first. With a zero rest head, contraction of `B restStack (B restStack)`
+exposes `B restStack` first, whose leaf count is at least 15. With a positive
+rest head, the root contraction exposes the remaining stack's spine. An
+empty secondary tail starts with `tower frameLabel`, a zero tail starts with
+`B`, and a positive tail starts with `[S,tower n,innerStack]`. For `n=0` or
+`n≥2`, the second coordinate differs from `tower 1`; the sole alignment
+`n=1` is separated in the third coordinate by stack spine arity 2 or 3
+versus payload arity 4. All carried caller and generated-history suffixes
+stay beyond these compared prefixes.
+
+`B06ExactTenFollowup.lean` composes the local result as
+`positiveTwoLevel_iterated_no_counter_reentry_fourteen_after_growth`. For
+every positive growth round, exact length `rounds^2 + 12*rounds + 41` is
+excluded from the initial two-level stack to an active payload-counter
+target. The proof cancels the exact growth prefix and applies the local
+fourteen-step theorem with its accumulated history suffix.
+
+Both targeted pinned Lean checks exited 0. The local and composed theorems
+audit to `[propext, Classical.choice, Quot.sound]`; the private
+thirteen-step exact-path helper audits to `[propext, Quot.sound]`. No
+forbidden axiom or compile error was reported. No Rust replay was needed.
+This extends the exact positive-round window to offsets 1–14; round-zero
+offsets remain 1–15. Other exact lengths, arbitrary intermediate returns,
+and the controller-qualified update objective remain open.

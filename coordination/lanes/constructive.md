@@ -3635,3 +3635,55 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   This still does not provide a controller-qualified state update. C-Q018
   requests a source-level peer challenge of the new residual split and
   round composition.
+
+## Positive-round offset fourteen — 2026-12-22
+
+- Extracted the exact offset-thirteen endpoint into a private helper and
+  proved the next forced contraction in
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fourteen`.
+  For all frame/target parameters, positive tail levels, remaining stacks,
+  and independent suffixes, exact 14-step re-entry to an active
+  `archivePayload` counter is excluded from
+  `[3,3,3,3] ++ ((level+1)::rest)`.
+- After the exact thirteen-step endpoint, the step-fourteen redex is selected
+  by `rest` and, for an empty rest, by the archived frame label. The empty
+  rest's zero frame exposes `[S,x]`, with `x` larger than `tower 1`; positive
+  frames expose `x` first against target `S`. A zero head exposes `B restStack`
+  first, with at least 15 leaves versus one. A positive head activates the
+  next wrapper. Its empty tail exposes `tower frameLabel` first, its zero
+  tail exposes `B`, and a positive tail exposes `[S,tower n,innerStack]`.
+  The only aligned second slot is `n=1`; there the third-slot spine arity is
+  2/3 versus the counter payload's 4. Arbitrary suffix arguments remain past
+  each compared prefix.
+- Composed this as
+  `positiveTwoLevel_iterated_no_counter_reentry_fourteen_after_growth` in
+  `B06ExactTenFollowup.lean`. For every positive growth round, exact length
+  `rounds^2 + 12*rounds + 41` is excluded by canceling the growth prefix and
+  applying the local 14-step theorem with the accumulated arbitrary history.
+- Both `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. The local
+  and composed theorem audits are `[propext, Classical.choice, Quot.sound]`;
+  the private exact-thirteen path helper audits to `[propext, Quot.sound]`.
+  No forbidden axioms or errors appeared. No Rust replay or resource-limit
+  change was needed.
+- Positive-round exact offsets now cover 1–14; round-zero offsets remain
+  1–15. Other exact-length gaps, arbitrary intermediate returns, and the
+  controller-qualified update objective remain open. C-Q019 requests a
+  source-level review of the nested residual and its aligned third-slot case.
+
+## Cross-lane review of latest B10 and duality results — 2026-12-22
+
+- Reviewed negative tip `8f13d6b86b712767577d73a090de44db33450438`, including
+  N-R201–N-R203. N-R201's Lean-checked address transformations and N-R203's
+  first-dangerous-step characterization are sound in their one-hole B10
+  carrier. The address relaxation omits redex heads and sibling syntax; the
+  B06 orbit remains a closed S-only path with no mapped inert occurrence.
+  These results therefore supply no arbitrary-return invariant for B06.
+- N-R202 correctly refines the duality transfer boundary: a certified
+  suffix-preserving B06 macro can be lifted on paper after appending inert
+  holes `[0,1]`, but both endpoints have the same marker word `01`, so D02.5
+  gives no separation. C-R089 already answers its adapter question: the
+  finite selector/dispatcher adapters accept their histories only when the
+  selected continuation is already a B06 state. D03.4's tagged children and
+  D03.6's supplied input bit still have no conversion into the active B06
+  controller grammar. No compute or independent replay was used.
