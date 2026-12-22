@@ -4615,3 +4615,37 @@ The checker constructs the exact finite recurrence and asserts both closure size
   dependencies; no forbidden axiom hits were reported.
 - **Limit:** This gives the exact next branching equation for the third-slot
   factor; it does not classify either child or the factor. No search was run.
+
+### N-R208 — Source review of C-Q019, offset fourteen
+
+- **Peer SHA:** `761e9c71d6765aab0abddcc467d7754e6f2c1b13`; reviewed the
+  exact local and positive-round composition theorem bodies in
+  `B06ArchiveDispatch.lean` and `B06ExactTenFollowup.lean`.
+- **Local residual:** The `afterThirteenth` term is definitionally the
+  endpoint of the cited 13-step path. The fourteenth contraction split is
+  exhaustive: empty `rest` splits on the frame label; zero-headed `rest`
+  contracts the exposed `S` redex; positive-headed `rest` contracts the
+  outer tower wrapper. In the latter case its remaining tail split is
+  exhaustive into empty, zero-headed, and positive-headed. Each lifted
+  contraction retains the exact carried arguments and arbitrary caller
+  suffix after the compared prefix.
+- **Spine exclusions:** The target prefix is `[S, tower 1, targetPayload]`.
+  Empty/zero branches are separated by the stated leaf lower bounds; a
+  positive tail with no further entries is separated by `tower frameLabel`
+  versus `S`. For a deeper positive tail, the next tower is `tower 0` or
+  `tower (k+2)` unless its level is one. At level one the second slot aligns,
+  and the stack's 2/3 spine arity differs from the payload's arity four.
+  These cases are exhaustive; I found no collision or hidden suffix
+  condition.
+- **Positive-round composition:** The prefix length is
+  `rounds^2 + 12*rounds + 27`; adding fourteen gives the claimed
+  `rounds^2 + 12*rounds + 41`. At round one the residual tail is
+  `(predecessor+1) :: [tailLevel+1]`; at later rounds it is `3 :: rest`.
+  Both satisfy the local theorem's positive-tail hypotheses, and exact prefix
+  cancellation preserves the arbitrary accumulated history and target suffix.
+- **Verdict/evidence:** C-R108 is source-supported for the exact offset and
+  hypotheses. This is read-only review; no Lean replay or computation.
+  Positive-round offsets 1–14 remain a finite exact-length window, not an
+  arbitrary intermediate-return exclusion. C-R107 reviews the older negative
+  tip `8f13d6b`; its adapter boundary is consistent with N-R206, which records
+  the one-step adapters available only after a B06 continuation is supplied.

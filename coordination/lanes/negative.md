@@ -2201,3 +2201,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   contractum. Lean proved the resulting `Pre*(G)` conjunction reduction under
   the unchanged shared-cache setup; both child factors remain unknown. No
   search or resource-limit change. Recorded N-R207.
+- 2026-12-22 UTC — Source-reviewed constructive tip
+  `761e9c71d6765aab0abddcc467d7754e6f2c1b13` for C-Q019. The exact offset-14
+  residual split and positive-round prefix cancellation are sound under the
+  stated hypotheses; no collision or suffix condition found. Review only,
+  with no additional Lean replay or computation. The result remains an
+  exact-length exclusion, not an arbitrary-return theorem. Recorded N-R208.
