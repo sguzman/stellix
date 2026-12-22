@@ -2,6 +2,44 @@ import B10SingleMark
 
 namespace Lemora.PureS
 
+private theorem b10_erase_symbolic_steps {a b : Template}
+    (h : SymbolicSteps a b) :
+    Steps (eraseTemplate a) (eraseTemplate b) := by
+  induction h with
+  | refl t => exact Steps.refl _
+  | next hstep htail ih =>
+      exact Steps.next (erase_symbolic_step hstep) ih
+
+private theorem b10_steps_depth_nondecreasing_at_equal_size {a b : Term}
+    (h : Steps a b) :
+    leaves a = leaves b → depthSum b ≤ depthSum a := by
+  induction h with
+  | refl t => intro _; exact le_rfl
+  | @next a b c hstep htail ih =>
+      intro he
+      have hfirstLeaves := step_leaves_mono hstep
+      have htailLeaves := steps_leaves_mono htail
+      have hfirstEq : leaves a = leaves b := by omega
+      have htailEq : leaves b = leaves c := by omega
+      have hfirstDepth := equal_size_depth_decreases hstep hfirstEq
+      have htailDepth := ih htailEq
+      omega
+
+/-- A positive contextual S path cannot return to its exact marked template.
+    Erasing holes maps it to an S-term path; equal endpoint leaf counts force
+    every step to preserve size, while each such step strictly lowers
+    `depthSum`. -/
+theorem b10_symbolic_no_nonempty_cycle {t u : Template}
+    (hstep : SymbolicStep t u) (hreturn : SymbolicSteps u t) : False := by
+  have hfirst := erase_symbolic_step hstep
+  have htail := b10_erase_symbolic_steps hreturn
+  have hfirstLeaves := step_leaves_mono hfirst
+  have htailLeaves := steps_leaves_mono htail
+  have heq : leaves (eraseTemplate t) = leaves (eraseTemplate u) := by omega
+  have hfirstDepth := equal_size_depth_decreases hfirst heq
+  have htailDepth := b10_steps_depth_nondecreasing_at_equal_size htail heq.symm
+  exact (Nat.not_lt_of_ge htailDepth) hfirstDepth
+
 /-! Exact Lean packaging of the two one-hole factors identified in N-R190.
 The result applies the existing occurrence-projection theorem to the exact
 contractum; it does not classify either predecessor factor. -/
@@ -212,5 +250,6 @@ theorem b10_n190_second_contractum_not_directly_g :
 #print axioms b10_n190_second_factor_step_reduction
 #print axioms b10_n190_second_contractum_g_state
 #print axioms b10_n190_second_contractum_not_directly_g
+#print axioms b10_symbolic_no_nonempty_cycle
 
 end Lemora.PureS

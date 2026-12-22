@@ -5224,3 +5224,20 @@ zero-step G case but leaves positive-length reachability unresolved. Its
 unary origin word is unchanged by the contraction, so D02.5 contributes only
 the already-known nondecreasing-count condition. No search or resource limit
 changed.
+
+### Lean-checked exact-cycle exclusion — N-R212
+
+`b10_symbolic_no_nonempty_cycle` proves that for marked templates `t` and
+`u`, a `SymbolicStep t u` followed by any finite `SymbolicSteps u t` is
+impossible. Erasing holes maps the path to the ordinary S-term relation.
+Leaf monotonicity forces equal size on every step of a returning path, while
+`equal_size_depth_decreases` makes the first step strictly lower `depthSum`;
+the return path cannot restore it.
+
+The pinned Lean 4.33.1 single-module check passed under the existing
+shared-cache lock. The theorem audits to `[propext, Quot.sound]`, with no
+forbidden axiom hit. This kernel-checked result formalizes the exact-cycle
+consequence of the duality dossier for the B10 template carrier. It does not
+classify either N-R190 `Pre*(G)` factor: those ask for finite reachability to
+G and need not return to their source. It also gives no obstruction to
+history-growing B06 paths. No search or resource limit changed.

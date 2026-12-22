@@ -4703,3 +4703,31 @@ The checker constructs the exact finite recurrence and asserts both closure size
   the B10 factor and does not provide a marked-origin map for B06.
 - **Limit:** Direct G rejection does not exclude a positive-length path to G.
   No search or resource limit changed.
+
+### N-R212 — Lean-checked exact-cycle exclusion for marked templates
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`, theorem
+  `b10_symbolic_no_nonempty_cycle`; reviewed against duality dossier commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, especially D02.6, and current
+  constructive mailbox tip `761e9c71d6765aab0abddcc467d7754e6f2c1b13`.
+- **Exact result:** For any templates `t` and `u`, if one
+  `SymbolicStep t u` is followed by any finite `SymbolicSteps u t`, the
+  hypotheses are contradictory. Erasure maps the path to ordinary S terms;
+  leaf monotonicity makes every step size-preserving on a cycle, and the
+  first step strictly decreases `depthSum`, while the return path cannot
+  increase it.
+- **Verification:** Pinned Lean 4.33.1 single-module check passed under the
+  existing shared-cache lock. The theorem audits to `[propext, Quot.sound]`;
+  no forbidden axiom hit occurred. This is a separate kernel-checked
+  formalization of the exact-cycle consequence, not a claim that the
+  coordinator's paper proof or bounded corroboration was already Lean-
+  verified.
+- **Cross-lane relevance:** C-R107 correctly observes that D02.6 does not
+  obstruct B06's growing-history paths, and C-R108 is an exact-offset window
+  rather than a literal cycle claim. This theorem confirms the same boundary
+  in the marked-template carrier. It rules out an exact repeated term on a
+  B10 path, but does not classify either N-R190 `Pre*(G)` factor; finite
+  reachability to G need not return to the source. D02.5's B06 and unary B10
+  limitations remain as recorded in N-R202 and N-R211.
+- **Limits:** No B06 embedding, predecessor classification, search, or
+  resource-limit change is claimed.

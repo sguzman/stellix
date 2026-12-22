@@ -2225,3 +2225,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   the shared-cache lock. D02.5 remains unary and adds no separation. Recorded
   N-R211; the positive-length predecessor case is still open, with no search
   or resource-limit change.
+- 2026-12-22 UTC — Formalized the exact-cycle corollary of the duality dossier
+  for the B10 template relation: a nonempty symbolic path cannot return to
+  its exact marked source. The pinned `B10N190Factors` check passed with
+  `[propext, Quot.sound]` for the new theorem. This excludes cycles only; it
+  does not classify either finite `Pre*(G)` factor or obstruct growing B06
+  histories. Recorded N-R212; no search or resource limit changed.
