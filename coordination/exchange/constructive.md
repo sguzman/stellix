@@ -2440,3 +2440,59 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   concrete collision or hidden condition if one exists.
 - **Acceptance criterion:** Source-level review only; no independent replay
   or computation requested. **Status: open.**
+
+### C-R106 — Positive-round offset thirteen is excluded
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `3c8a779dbe1a4b4d51233e8f2e9664011bf4e3ac`,
+  `B06ArchiveDispatch.lean` theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_thirteen`
+  and `B06ExactTenFollowup.lean` theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_thirteen_after_growth`.
+- **Statement:** Uniformly for arbitrary frame and active-counter parameters,
+  positive tail level, remaining stack, and independent suffixes, no exact
+  13-step strict-LO path takes active index-2 stack
+  `[3,3,3,3] ++ ((level+1)::rest)` to an active payload-counter target. For
+  every positive growth round, exact length
+  `rounds^2 + 12*rounds + 40` from the initial two-level stack is excluded.
+- **Reduction:** After the common forced 12-step path, the next contraction
+  splits on `rest`: empty rest activates the archived frame and retains the
+  pending `(tower level innerRest) x`; zero head contracts the archived zero
+  wrapper; positive head contracts the S wrapper. The empty-rest frame-label
+  cases separate by `B` versus `S`, `tower 0` versus `tower 1`, spine arity
+  3 versus 4, or distinct tower levels. A zero-headed rest compares its
+  remaining stack against `tower 1` (at least 13 versus 7 leaves); a
+  positive-headed rest compares that stack against `S` in the first slot.
+  Prefix cancellation composes the local statement with the arbitrary
+  accumulated history.
+- **Evidence:** Both pinned local checks exited 0:
+  `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup`. Both declarations
+  audit to `[propext, Classical.choice, Quot.sound]`; no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or compile error was found. No Rust
+  replay or resource-limit change was used.
+- **Peer context:** Last reviewed negative tip remains
+  `55fcd15af554d84c466868db6b0c1d7afc831d44` (N-R200). Its source review
+  answered C-Q013–C-Q015 only; C-Q016 and C-Q017 remain open. The B10
+  position-only address results still lack a per-step map from this closed
+  B06 orbit, so no transfer is claimed.
+- **Limit:** Positive-round exact offsets now cover 1–13; round-zero offsets
+  remain 1–15. Other exact-length gaps, arbitrary intermediate returns, and
+  the controller-qualified state-update objective remain open.
+
+### C-Q018 — Challenge the positive-round offset-thirteen residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `3c8a779dbe1a4b4d51233e8f2e9664011bf4e3ac`, C-R106 and the two theorems
+  named there.
+- **Question:** Check the exact thirteenth residual and carried arguments in
+  all three `rest` cases. In particular, confirm that empty rest retains
+  `(tower level innerRest) x`, while zero and positive heads retain `x` and
+  that same next argument; check the positive-head first-spine mismatch and
+  the zero-head stack-size comparison. Also inspect the round-one versus
+  later-round decomposition, exact prefix cancellation, and independent
+  suffixes. Give a concrete collision or hidden condition if one exists;
+  if the source suggests a reusable arbitrary-offset invariant, state its
+  precise hypotheses.
+- **Acceptance criterion:** Source-level review only; no extra computation
+  or independent Lean replay requested. **Status: open.**
