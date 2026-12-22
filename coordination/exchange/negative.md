@@ -4664,3 +4664,22 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Limit:** A child may still have a positive-length path to G. The theorem
   therefore adds no `Pre*(G)` classification; it only rules out acceptance
   by reflexivity at this split.
+
+### N-R210 — Second exact split and direct states for the third factor
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`.
+- **Result:** Each N-R209 child has an exact top-level S contraction to a
+  named one-hole term. Applying `b10_g_predecessor_step_iff` to those two
+  contractions refines the N-R207 equation to `Pre*(G)` of the two
+  grandchildren. Their exact G-algebra states are both `3`, so neither is a
+  direct G witness.
+- **Verification:** The pinned single-module Lean check passed under the
+  existing shared-cache lock. Both concrete step declarations are axiom-free;
+  the second-split and exact state/rejection declarations audit to the
+  dependencies reported in `B10N190Factors.lean` (`[propext]` for the direct
+  state results, and the projection criterion's inherited classical and
+  reflection dependencies for the recurrence). No forbidden axiom hits.
+- **Limit:** This extends the exact branching equation by one contraction per
+  child, but the grandchildren may still reach G in positive length. The
+  original third-slot factor remains unclassified. No search or resource
+  limit changed.

@@ -5188,3 +5188,19 @@ This only rules out a zero-step witness. It does not exclude positive-length
 paths from either child to G, so the N-R207 `Pre*(G)` conjunction remains
 unresolved. The pinned single-module checker passed under the existing shared
 cache lock; resource limits and search bounds were unchanged.
+
+### Second split of the third-slot factor — N-R210
+
+The two one-hole children from N-R207 each expose a top-level S redex. Their
+exact contractions are represented by `b10_n190_third_left_next_step` and
+`b10_n190_third_right_next_step` in `B10N190Factors.lean`. Step invariance
+therefore refines the third-slot factor's predecessor condition to the
+conjunction of `Pre*(G)` for the two named grandchildren.
+
+Both grandchildren also have exact direct G-algebra state 3, and the fixed G
+acceptor rejects that state. These declarations passed the pinned
+single-module Lean check under the shared-cache lock. The root-step proofs are
+axiom-free; direct state and rejection audits are `[propext]`; the recurrence
+inherits the projection criterion's classical/reflection dependencies. This
+rules out only direct acceptance at these grandchildren, not a positive-length
+path to G. No search or resource limit changed.

@@ -55,6 +55,19 @@ def b10N190ThirdRightProjection : Template :=
       (.app (b10EraseHoles f3D) (.app .s f3D)))
     .s
 
+def b10N190ThirdLeftNext : Template :=
+  .app
+    (.app (.app .s f3D) .s)
+    (.app
+      (.app (b10EraseHoles f3D)
+        (.app .s (b10EraseHoles f3D)))
+      .s)
+
+def b10N190ThirdRightNext : Template :=
+  .app
+    (.app (.app .s (b10EraseHoles f3D)) .s)
+    (.app (.app (b10EraseHoles f3D) (.app .s f3D)) .s)
+
 theorem b10_n190_source_step :
     SymbolicStep b10N190Source b10N190Contractum := by
   simpa [b10N190Source, b10N190Contractum, f3Seed] using
@@ -110,6 +123,39 @@ theorem b10_n190_third_children_not_directly_g :
     b10_n190_third_children_g_state.2]
   decide
 
+theorem b10_n190_third_left_next_step :
+    SymbolicStep b10N190ThirdLeftProjection b10N190ThirdLeftNext := by
+  simpa [b10N190ThirdLeftProjection, b10N190ThirdLeftNext] using
+    (SymbolicStep.root (.app .s f3D)
+      (.app (b10EraseHoles f3D)
+        (.app .s (b10EraseHoles f3D))) .s)
+
+theorem b10_n190_third_right_next_step :
+    SymbolicStep b10N190ThirdRightProjection b10N190ThirdRightNext := by
+  simpa [b10N190ThirdRightProjection, b10N190ThirdRightNext] using
+    (SymbolicStep.root (.app .s (b10EraseHoles f3D))
+      (.app (b10EraseHoles f3D) (.app .s f3D)) .s)
+
+theorem b10_n190_third_factor_second_split :
+    b10GPredecessor b10N190ThirdProjection ↔
+      b10GPredecessor b10N190ThirdLeftNext ∧
+        b10GPredecessor b10N190ThirdRightNext := by
+  rw [b10_n190_third_factor_step_reduction]
+  rw [b10_g_predecessor_step_iff b10_n190_third_left_next_step,
+    b10_g_predecessor_step_iff b10_n190_third_right_next_step]
+
+theorem b10_n190_third_grandchildren_g_state :
+    symbolicEval 0 1 gOp b10N190ThirdLeftNext = 3 ∧
+      symbolicEval 0 1 gOp b10N190ThirdRightNext = 3 := by
+  decide
+
+theorem b10_n190_third_grandchildren_not_directly_g :
+    ¬ gAccept (symbolicEval 0 1 gOp b10N190ThirdLeftNext) ∧
+      ¬ gAccept (symbolicEval 0 1 gOp b10N190ThirdRightNext) := by
+  rw [b10_n190_third_grandchildren_g_state.1,
+    b10_n190_third_grandchildren_g_state.2]
+  decide
+
 #print axioms b10_n190_source_step
 #print axioms b10_n190_projection_shapes
 #print axioms b10_n190_predecessor_factors
@@ -118,5 +164,10 @@ theorem b10_n190_third_children_not_directly_g :
 #print axioms b10_n190_third_factor_step_reduction
 #print axioms b10_n190_third_children_g_state
 #print axioms b10_n190_third_children_not_directly_g
+#print axioms b10_n190_third_left_next_step
+#print axioms b10_n190_third_right_next_step
+#print axioms b10_n190_third_factor_second_split
+#print axioms b10_n190_third_grandchildren_g_state
+#print axioms b10_n190_third_grandchildren_not_directly_g
 
 end Lemora.PureS

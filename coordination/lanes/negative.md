@@ -2212,3 +2212,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   and rejects it directly; both child `Pre*(G)` questions remain open because
   positive-length paths are not excluded. Added the audited declarations to
   `B10N190Factors.lean`. Recorded N-R209; no search or resource increase.
+- 2026-12-22 UTC — Extended the N-R207 third-slot recurrence through one
+  exact top-level S contraction of each child. The two grandchildren again
+  evaluate to G-state 3 and are directly rejected. Lean checks the steps,
+  second conjunction reduction, state values and direct rejection; the
+  positive-length predecessor cases remain open. Recorded N-R210 without
+  expanding any search or resource bound.
