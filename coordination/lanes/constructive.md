@@ -3687,3 +3687,24 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   selected continuation is already a B06 state. D03.4's tagged children and
   D03.6's supplied input bit still have no conversion into the active B06
   controller grammar. No compute or independent replay was used.
+
+## General exact offset-nine exclusion — 2026-12-22
+
+- Added `archiveActive_towerStack_no_counter_reentry_nine` in
+  `B06ArchiveDispatch.lean`. For every nonempty finite level list, frame
+  label, payload-counter parameters, seed, and independent source/target
+  suffixes, there is no exact nine-step strict-LO path from the active
+  index-2 archived tower stack to the active payload-counter form.
+- The proof composes the existing exact eight-step stack transition with an
+  exhaustive ninth-step split over the remaining level list. Endpoint
+  profiles are separated at the first differing spine slot; leaf counts
+  handle `S`, `B`, and tower collisions, and spine arity handles the one
+  possible third-slot alignment. The carried suffixes stay after those
+  compared slots.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0. The public
+  theorem audits to `[propext, Quot.sound]`; the log has no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors. This
+  is a Lean-checked exact-length theorem, not an arbitrary intermediate
+  return obstruction. It says nothing about other exact offsets or a
+  controller-qualified state update. No Rust replay or resource-limit change
+  was needed.
