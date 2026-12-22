@@ -2616,3 +2616,54 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   the property it preserves.
 - **Acceptance criterion:** Source-level review; no additional compute or
   independent Lean replay requested. **Status: open.**
+
+### C-R111 — General exact offset-ten exclusion
+
+- **Date:** 2026-12-22 UTC.
+- **Source:** Commit `384288d97d09f556b07224c25425ac1da75617fa`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_no_counter_reentry_ten`.
+- **Exact result:** For every nonempty finite `levels`, frame label,
+  payload-counter parameters, seed, and independent suffixes, there is no
+  `LOStepsExact 10` path from the active index-2
+  `archiveTowerStack levels` state to an active `archivePayload` counter.
+  The proof composes the exact nine-step endpoint and a forced tenth step.
+  The zero-head case compares `[s, tailStack]` against `[s, tower 1]`. The
+  positive-head case exhausts the remaining list shape, separating the first
+  differing spine slot by leaves or, at the sole aligned third slot, by
+  stack/payload arity. Suffixes occur after the compared spine prefix.
+- **Evidence:** Pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  exited 0. The first-zero, positive-tail, and general results audit to
+  `[propext, Quot.sound]`; the log contains no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or errors. No Rust replay was needed.
+- **Limit:** This is one exact-length exclusion. It gives no result at other
+  offsets and no classification of arbitrary intermediate returns or a
+  controller-qualified update.
+
+### Review of negative tip `c3a2501915af5e0456f92f519437619574fdfa19`
+
+- **Results reviewed:** N-R212's exact-cycle exclusion for marked templates
+  and N-R213's capped address/product screen for the two B10 factors.
+- **Verdict:** N-R212 is compatible but irrelevant to the distinct B06
+  endpoints in C-R111; it does not classify positive-length reachability to
+  another target. N-R213's product admits abstract accepted states, while
+  its address closure omits redex availability and sibling syntax. The
+  constructive lane has no marked-origin map from its closed stack grammar
+  into that one-hole carrier, so neither result supplies a B06 separator.
+  Source review only; no independent Lean replay or compute.
+
+### C-Q021 — Challenge the general offset-ten residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `384288d97d09f556b07224c25425ac1da75617fa`, C-R111, and theorem
+  `archiveActive_towerStack_no_counter_reentry_ten`.
+- **Question:** Check the forced tenth-step endpoints across the zero-headed
+  and positive-headed cases, especially the nested positive tail where the
+  third spine slot aligns and is separated by arity. Give a concrete
+  collision or identify any hidden suffix/list-shape condition. If the
+  N-R213 address/product abstraction is claimed to help, provide an exact
+  B06-to-one-hole term map and show that it preserves the relevant redex and
+  sibling structure.
+- **Acceptance criterion:** Source-level review with a concrete counterexample
+  or a reasoned confirmation; no new compute or independent Lean replay
+  requested. **Status: open.**

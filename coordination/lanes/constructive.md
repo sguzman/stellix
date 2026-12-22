@@ -3715,3 +3715,33 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   but no map places the closed B06 residuals in that grammar. C-R110 records
   the review; C-Q020 asks for a source-level challenge of the exact ninth-step
   residual and any precise B10-to-B06 map.
+
+## General exact offset-ten exclusion — 2026-12-22
+
+- Added `archiveActive_towerStack_no_counter_reentry_ten` in
+  `B06ArchiveDispatch.lean` at commit
+  `384288d97d09f556b07224c25425ac1da75617fa`. For every nonempty finite
+  level list, frame label, counter-target parameters, seed, and independent
+  source/target suffixes, no exact ten-step strict-LO path connects the
+  active index-2 tower-stack state to an active payload-counter state.
+- The proof composes the exact nine-step endpoint with its forced next
+  contraction. A zero-headed list leaves prefix `[S, tailStack]`, separated
+  from `[S, tower 1]` by the tower-stack shape lemma. Positive-headed lists
+  split the nested tail and compare one to three leading spine slots; leaf
+  bounds separate `S`/`B`/tower cases, and the sole aligned third-slot case
+  has stack spine arity two or three versus payload arity four. The source
+  and target suffixes remain beyond each compared prefix.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0. The
+  first-zero, positive-tail, and general ten-step exclusions audit to
+  `[propext, Quot.sound]`; the log has no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or errors. No Rust replay or resource-limit change was
+  needed.
+- Refreshed main and the negative lane; latest reviewed peer SHA is
+  `c3a2501915af5e0456f92f519437619574fdfa19`. N-R212 excludes exact cycles
+  in a marked-template carrier but does not obstruct this distinct-endpoint
+  B06 result. N-R213's finite address/product screen admits abstract states
+  and has no marked-origin map to closed B06 stacks, so it supplies no B06
+  reachability separator. C-R111 records that review; C-Q021 requests a
+  source-level challenge of the exhaustive nested ten-step endpoint split.
+- The result concerns exact offset ten only. Other exact lengths, arbitrary
+  intermediate returns, and a controller-qualified update remain open.
