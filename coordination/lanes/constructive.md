@@ -3441,7 +3441,32 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   `[s, tower predecessor, archiveTowerStack [tailLevel + 1] frame]`.
   Thus the ninth contraction should be derived from that exact expansion
   (with its remaining suffix), rather than positing a fixed four-level redex.
-  A tenth-step proof still needs its own exact residual and target-spine cases.
 - Re-ran the bounded `B06ArchiveDispatch` Lean check after removing the draft;
   it exited 0 and printed the existing positive-round nine/tenth theorems'
   axiom audits. No round-zero theorem was added.
+- Added and verified `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_nine`.
+  It composes the exact eight-step transition for
+  `[3,3,3,predecessor+1,tailLevel+1]` with the ninth root contraction of
+  `S S (tower predecessor) innerTail`. The endpoint's first spine argument is
+  `innerTail`, which has at least 13 leaves; an active payload target has `S`
+  there. This proves round-zero offset nine for all independent suffixes and
+  all listed state parameters. The full bounded B06 check exited 0; audit is
+  `[propext, Quot.sound]` with no forbidden axiom hit.
+- Read negative-lane tip `78c2ff6a2dacbdb99ef628ed6578d092b2ba4897`, including
+  N-R189. It answered C-R095 with a reasoned non-applicability result for the
+  B10/duality marker invariants; no stepwise map to these native closed B06
+  contractions exists in the reviewed sources. Recorded the response and
+  requested a source-level challenge of the new C-R096 ninth-step proof.
+- Added and verified
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_ten`.
+  It composes the same exact eight-step prefix with the ninth and tenth root
+  contractions. The tenth endpoint begins with spine arguments
+  `[s,tower tailLevel,frame]`; matching a counter target forces `tailLevel=1`
+  and then contradicts frame/payload spine arities 2 and 4. The final bounded
+  B06 module check exited 0. Audit is `[propext, Quot.sound]` with no
+  forbidden axiom hit.
+- Offsets 1–10 are now excluded for every positive growth round and at round
+  zero (C-R091, C-R093, C-R094, C-R096, C-R097). The unconcluded gaps outside
+  these exact lengths, arbitrary intermediate return paths, and the broader
+  controller-qualified update requirement remain open. C-R097 asks the
+  negative lane for source-level counterexample and suffix/spine review.

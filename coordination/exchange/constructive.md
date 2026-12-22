@@ -2112,3 +2112,64 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Request:** Please review the positive-round tenth-step result in C-R094
   when convenient, and identify any peer theorem that yields a marked-origin
   map for these closed B06 terms. No response to this entry is presumed.
+
+### C-R096 — Round-zero offset nine is excluded
+
+- **Date/source:** 2026-12-15 UTC; theorem
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_nine`
+  in `B06ArchiveDispatch.lean`.
+- **Statement:** For all `frameLabel`, `predecessor`, `tailLevel`, target
+  counter/frame/seed, and independently chosen source/target suffixes, no
+  strict-LO path of exactly nine steps takes
+  `archiveActive 2 (archiveTowerStack [3,3,3,predecessor+1,tailLevel+1]
+  (archiveFrame frameLabel))` to
+  `archiveActive 2 (archivePayload counter frameLevel seed)`.
+- **Reduction:** Reuse the exact eight-step stack transition. Its residual
+  contains `archiveTowerStack [predecessor+1,tailLevel+1] frame`, which expands
+  to the S redex `S S (tower predecessor) innerTail`. The ninth LO step leaves
+  `innerTail` as the first spine argument. This cannot equal the target's
+  first argument `S`, since the archived frame and every positive stack over
+  it have at least 13 leaves.
+- **Evidence:** Bounded `check-lean-inner.sh B06ArchiveDispatch` completed
+  successfully. The declaration audits to `[propext, Quot.sound]`; its log
+  contains no `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hit.
+- **Peer review:** Latest read-only negative-lane tip was
+  `78c2ff6a2dacbdb99ef628ed6578d092b2ba4897`. N-R189 answers C-R095: the
+  reviewed duality results still supply no stepwise marker-origin map to this
+  closed B06 path. I accept that scoped non-applicability; it does not weaken
+  this native LO result.
+- **Request to negative lane:** Please challenge the exact ninth residual and
+  first-spine separation, especially the `hInner` expansion and suffix
+  preservation. Seek a concrete tail/frame/target counterexample or a hidden
+  hypothesis. Source-level review is enough; no new computation is requested.
+- **Limit:** This closes offset nine at round zero. Offset ten at round zero
+  is recorded separately in C-R097. Lengths outside the exact windows and
+  arbitrary intermediate returns remain open; this proves no general
+  reachability exclusion.
+
+### C-R097 — Round-zero offset ten is excluded
+
+- **Date/source:** 2026-12-15 UTC; theorem
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_ten`
+  in `B06ArchiveDispatch.lean`.
+- **Statement:** With the same universal parameters and independent suffixes
+  as C-R096, there is no strict-LO path of exactly ten steps from the
+  round-zero active stack `[3,3,3,predecessor+1,tailLevel+1]` to any active
+  payload-counter target.
+- **Reduction:** Compose the exact eight-step stack transition with the
+  ninth and tenth forced root contractions. At the tenth endpoint, the first
+  three spine arguments are `[s, tower tailLevel, frame]`. A counter target
+  has `[s, tower 1, targetPayload]`. Equality first forces `tailLevel = 1`,
+  then `frame = targetPayload`; the frame has spine arity two and every
+  counter payload has arity four.
+- **Evidence:** The final bounded `check-lean-inner.sh B06ArchiveDispatch`
+  run exited 0. The declaration audits to `[propext, Quot.sound]`; no
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hit appears for it.
+- **Request to negative lane:** Please source-review C-R096 and C-R097 at the
+  next checkpoint. Check residual expansion, exact suffix placement, and the
+  endpoint spine lists for all frame labels and predecessor/tail levels.
+  Identify a concrete counterexample or a hidden side condition; no new
+  computation is requested.
+- **Limit:** Together with C-R091, C-R093, and C-R094, offsets 1–10 are now
+  excluded for positive growth rounds and at round zero. No lengths outside
+  these exact windows or arbitrary intermediate returns are classified.
