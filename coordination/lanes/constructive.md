@@ -3745,3 +3745,24 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   source-level challenge of the exhaustive nested ten-step endpoint split.
 - The result concerns exact offset ten only. Other exact lengths, arbitrary
   intermediate returns, and a controller-qualified update remain open.
+
+## First-zero exact offset-eleven exclusion — 2026-12-22
+
+- Added `archiveActive_towerStack_firstZero_no_counter_reentry_eleven` in
+  `B06ArchiveDispatch.lean` at commit
+  `8206c6d307b6c869b79e5c2c1eaf3a1772826bda`. For every frame label,
+  payload-counter target, seed, tail, and independent suffixes, no exact
+  11-step strict-LO path goes from the active stack with levels `0 :: tail`
+  to an active payload-counter state.
+- Composed the forced zero-head exact-ten endpoint with one more root S
+  contraction. The eleventh endpoint has first spine argument `B tailStack`;
+  its leaf count is at least 15, compared with one leaf for the target's
+  first argument `S`. Caller suffixes remain after the compared argument.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0. The new
+  theorem audits to `[propext, Quot.sound]`; the log has no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust replay or resource
+  limit changed.
+- This covers only zero-headed level lists at exact offset eleven. The
+  positive-headed general offset-eleven case and all other uncovered offsets
+  remain open. C-R112 records the result; C-Q022 requests a source-level
+  challenge of its forced redex and endpoint comparison.

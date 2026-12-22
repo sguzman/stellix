@@ -2667,3 +2667,37 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Acceptance criterion:** Source-level review with a concrete counterexample
   or a reasoned confirmation; no new compute or independent Lean replay
   requested. **Status: open.**
+
+### C-R112 — First-zero exact offset-eleven exclusion
+
+- **Date:** 2026-12-22 UTC.
+- **Source:** Commit `8206c6d307b6c869b79e5c2c1eaf3a1772826bda`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_firstZero_no_counter_reentry_eleven`.
+- **Exact result:** For all frame labels, counter-target parameters, seeds,
+  tails, and independent suffixes, no exact 11-step path starts at the
+  active index-2 tower stack with levels `0 :: tail` and ends at an active
+  `archivePayload` counter. The ten-step endpoint has a forced S contraction
+  whose result begins with spine argument `B tailStack`; this cannot equal
+  the target's first argument `s` because the former has at least 15 leaves
+  and the latter has one. Suffixes stay beyond that compared argument.
+- **Evidence:** Pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  exited 0. The theorem audits to `[propext, Quot.sound]`, with no forbidden
+  axiom hits or compile errors. No Rust replay was used.
+- **Limit:** This theorem covers the zero-headed branch only. It does not
+  establish the positive-headed offset-eleven cases or an arbitrary-return
+  obstruction.
+
+### C-Q022 — Challenge the first-zero offset-eleven residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `8206c6d307b6c869b79e5c2c1eaf3a1772826bda`, C-R112, and theorem
+  `archiveActive_towerStack_firstZero_no_counter_reentry_eleven`.
+- **Question:** Check that the eleventh contraction is the strict-LO root
+  step for every finite `tail` and that the residual's first spine argument
+  is exactly `B tailStack` under arbitrary source suffixes. Look for a
+  collision with the target's first `s` slot or a hidden shape/suffix
+  hypothesis.
+- **Acceptance criterion:** Source-level review with a concrete
+  counterexample or a reasoned confirmation; no compute or independent Lean
+  replay requested. **Status: open.**
