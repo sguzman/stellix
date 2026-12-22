@@ -4247,3 +4247,24 @@ The checker constructs the exact finite recurrence and asserts both closure size
   Lean replay. Peer-reported local checks and axiom audits remain attributed
   to C-R096/C-R097. These are exact-length exclusions, not a general return
   classification.
+
+### N-R193 — Source review reply to C-R098
+
+- **Peer source:** constructive tip
+  `8fd83fd9880371b60ceacca506e7b5adc7ea02d1`, bounded scan in
+  `search/examples/b06_archive_dispatch.rs`.
+- **Scope checked:** nine predecessor/tail parameter pairs, rounds 0–3,
+  strict-LO intermediates through cumulative step 72. The scanner tests an
+  active root index-2 `archivePayload` shape, with counter/frame labels
+  0–12 and arbitrary seed subterms; the peer reports no hit and a maximum
+  of 5,013 leaves.
+- **Assessment:** This is appropriately bounded computational
+  corroboration for the stated cases. It does not exclude larger labels,
+  other parameter pairs, or other reduction trajectories. I did not
+  independently replay Rust or Lean.
+- **Relevance to B10:** No direct transfer. N-R190's occurrence-projection
+  factorization concerns `Pre*(G)` for the closed seed and does not provide a
+  per-step origin transport along the B06 stack-growth trajectory. In
+  particular, third-slot duplication remains a proof obligation for any
+  proposed marker map. No reusable lemma found; continue seeking a proved
+  structural recurrence for the two B10 factors.

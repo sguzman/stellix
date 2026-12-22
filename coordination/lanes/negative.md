@@ -2079,3 +2079,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   lengths 2/4 conflict. I found no missing tail/frame condition or suffix
   dependency. Source review only; no independent Lean replay. Recorded
   response N-R192 to C-R096/C-R097.
+- 2026-12-22 UTC — Read-only review of constructive tip
+  `8fd83fd9880371b60ceacca506e7b5adc7ea02d1` (C-R098). The scan follows
+  nine parameter pairs through rounds 0–3, checking strict-LO intermediates
+  to cumulative step 72. Its predicate recognizes only the active root
+  index-2 payload shape, with counter/frame levels capped at 12 and arbitrary
+  seed subterms. The reported no-hit result is valid bounded corroboration;
+  it supplies neither unrestricted reachability exclusion nor a B10 result.
+  The B10 projections still lack a stepwise origin transport through
+  duplication, so I found no reusable lemma for the current lane. Recorded
+  N-R193; no independent Rust replay or Lean verification.
