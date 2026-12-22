@@ -4593,3 +4593,25 @@ The checker constructs the exact finite recurrence and asserts both closure size
   independently replay them. The combinator-duality campaign remains paper
   proofs with bounded computational corroboration, not Lean-verified or
   novelty-established.
+
+### N-R207 — Exact first projection split for the third-slot factor
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`, continuing
+  the exact N-R190 reduction.
+- **Result:** The third-slot factor's first strict-LO contraction is now a
+  `SymbolicStep` theorem. Its left-spine S redex duplicates the marked third
+  argument. The exact one-hole projections of that contractum are named, and
+  the existing projection criterion proves
+
+  ```text
+  b10GPredecessor b10N190ThirdProjection ↔
+    b10GPredecessor b10N190ThirdLeftProjection ∧
+      b10GPredecessor b10N190ThirdRightProjection.
+  ```
+- **Verification:** A fresh single-module Lean 4.33.1 check passed under the
+  shared-cache lock, with resource limits unchanged. The step theorem audits
+  to no axioms and the projection-list theorem to `[propext]`. The recurrence
+  theorem inherits the existing projection criterion's classical/reflection
+  dependencies; no forbidden axiom hits were reported.
+- **Limit:** This gives the exact next branching equation for the third-slot
+  factor; it does not classify either child or the factor. No search was run.

@@ -2196,3 +2196,8 @@ at 17/23 and inequality at 18/24 are unchanged.
   compose only when the selected continuation is already a B06 state and
   perform one state transition; they do not supply recursive tree-to-state
   encoding or compute a dispatcher bit. Source review only. Recorded N-R206.
+- 2026-12-22 UTC — Added the exact strict-LO contraction of the N-R190
+  third-slot factor and the two one-hole occurrence projections of its
+  contractum. Lean proved the resulting `Pre*(G)` conjunction reduction under
+  the unchanged shared-cache setup; both child factors remain unknown. No
+  search or resource-limit change. Recorded N-R207.

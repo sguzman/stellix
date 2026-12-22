@@ -5156,3 +5156,23 @@ lock. The source-step audit is empty and the projection-shape audit is
 criterion's classical/reflection dependencies. The checker reported no
 forbidden axiom hits. This theorem formalizes the exact N-R190 reduction; both
 factors remain open, and no search or resource limit changed.
+
+### Exact next split of the third-slot factor — N-R207
+
+The third-slot N-R190 factor has a forced strict-LO step at its left spine.
+The root S contraction duplicates the marked third argument, and the
+contractum has exactly two one-hole occurrence projections. The new Lean
+theorems in `B10N190Factors.lean` establish the exact reduction
+
+```text
+b10GPredecessor b10N190ThirdProjection
+  <-> b10GPredecessor b10N190ThirdLeftProjection
+      and b10GPredecessor b10N190ThirdRightProjection.
+```
+
+The pinned single-module checker passed under the existing shared-cache lock
+and unchanged resource limits. The concrete step theorem has no axioms; the
+projection-list theorem audits to `[propext]`; the predecessor recurrence
+inherits the existing projection criterion's classical/reflection
+dependencies. No forbidden axiom hit occurred. This is an exact next
+branching equation only; neither child is classified and no search was run.

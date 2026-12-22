@@ -29,6 +29,32 @@ def b10N190ThirdProjection : Template :=
       (.app .s f3D))
     .s
 
+/-! The third-slot factor has an S redex at its first left-spine position. Its
+contractum duplicates the marked third argument, producing two one-hole
+occurrence projections. -/
+
+def b10N190ThirdContractum : Template :=
+  .app
+    (.app
+      (.app .s (.app .s f3D))
+      (.app (b10EraseHoles f3D) (.app .s f3D)))
+    .s
+
+def b10N190ThirdLeftProjection : Template :=
+  .app
+    (.app
+      (.app .s (.app .s f3D))
+      (.app (b10EraseHoles f3D)
+        (.app .s (b10EraseHoles f3D))))
+    .s
+
+def b10N190ThirdRightProjection : Template :=
+  .app
+    (.app
+      (.app .s (.app .s (b10EraseHoles f3D)))
+      (.app (b10EraseHoles f3D) (.app .s f3D)))
+    .s
+
 theorem b10_n190_source_step :
     SymbolicStep b10N190Source b10N190Contractum := by
   simpa [b10N190Source, b10N190Contractum, f3Seed] using
@@ -50,8 +76,33 @@ theorem b10_n190_predecessor_factors :
   rw [b10_n190_projection_shapes]
   simp
 
+theorem b10_n190_third_projection_step :
+    SymbolicStep b10N190ThirdProjection b10N190ThirdContractum := by
+  simpa [b10N190ThirdProjection, b10N190ThirdContractum] using
+    (SymbolicStep.left .s
+      (SymbolicStep.root .s (b10EraseHoles f3D) (.app .s f3D)))
+
+theorem b10_n190_third_projection_shapes :
+    b10SingleHoleProjections b10N190ThirdContractum =
+      [b10N190ThirdLeftProjection, b10N190ThirdRightProjection] := by
+  simp [b10SingleHoleProjections, b10N190ThirdContractum,
+    b10N190ThirdLeftProjection, b10N190ThirdRightProjection,
+    b10EraseHoles, f3D, f3P, f3A]
+
+theorem b10_n190_third_factor_step_reduction :
+    b10GPredecessor b10N190ThirdProjection ↔
+      b10GPredecessor b10N190ThirdLeftProjection ∧
+        b10GPredecessor b10N190ThirdRightProjection := by
+  rw [b10_g_predecessor_step_iff b10_n190_third_projection_step]
+  rw [b10_g_predecessor_iff_all_occurrence_projections_any]
+  rw [b10_n190_third_projection_shapes]
+  simp
+
 #print axioms b10_n190_source_step
 #print axioms b10_n190_projection_shapes
 #print axioms b10_n190_predecessor_factors
+#print axioms b10_n190_third_projection_step
+#print axioms b10_n190_third_projection_shapes
+#print axioms b10_n190_third_factor_step_reduction
 
 end Lemora.PureS
