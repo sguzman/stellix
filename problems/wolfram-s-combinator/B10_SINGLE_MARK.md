@@ -4916,3 +4916,41 @@ This is neither a proof that they are in B nor a proof that they are outside
 B. No limit was raised and no broader seed frontier was run. The next route
 is a structural invariant or exact recurrence for this projection tree that
 can close all siblings, rather than extending the bounded call/depth caps.
+
+### Unsafe-origin obstruction in the projection tree — N-R194
+
+Write `Unsafe(t)` for the existing Foundation predicate that a hole occurs
+as a function child somewhere in a template. The already Lean-checked
+`b10_g_predecessor_permanently_protected` gives the exact negative test
+
+```text
+SymbolicSteps(t,u) and Unsafe(u)  ->  not B(t),  where B = Pre*(G).
+```
+
+This is a direct consequence of `B(t) -> PermanentlyProtected(t)`, whose
+definition excludes every unsafe descendant. For a safe one-hole source,
+inspection of the contextual S rule gives a sharper first-event condition:
+an unsafe successor can only be created by contracting a redex whose first
+argument is exactly the hole. If the hole is in the first argument but that
+argument has a nonempty safe context, its path still ends in R after
+contraction; a hole in the second argument stays below the right output
+branch, and a hole in the third argument is copied below right children.
+Steps disjoint from the hole preserve its address. This local criterion is
+a paper derivation from the definition, not a new Lean declaration.
+
+The N-R191 proof-tree probe now checks this obstruction at every processed
+one-hole node and closes such a node negatively. The replay command was:
+
+```sh
+ulimit -v 131072 -t 5
+python3 -B problems/wolfram-s-combinator/search/examples/b10_address_product_filter.py
+```
+
+It completed with all assertions passed: 535 calls including cap hits, 482
+memoized nodes, 74 direct G hits, zero unsafe memoized nodes, and both
+original factors still unknown. Thus no first-dangerous event appeared in
+the processed part of the proof tree; cap-hit calls were not evaluated, so
+this gives no unbounded conclusion. Continue by seeking a structural
+invariant that excludes the exact `S hole y z` redex from every relevant
+projection branch, or by finding a concrete such event. Do not extend the
+caps to chase it.

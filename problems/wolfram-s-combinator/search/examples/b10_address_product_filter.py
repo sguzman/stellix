@@ -781,6 +781,14 @@ def single_hole_projections(term, prefix=""):
     )
 
 
+def has_unsafe_hole(term):
+    """Mirror Foundation.Unsafe for a one-hole term."""
+    if term in (S, H):
+        return False
+    return (term[0] == H or has_unsafe_hole(term[0])
+            or has_unsafe_hole(term[1]))
+
+
 seed_projections = single_hole_projections(seed_lo_target)
 seed_projection_states = [(path, eval_pair(term)) for path, term in seed_projections]
 if (seed_projection_states != [("LLRRR", (3, 3)), ("LRRRR", (3, 3))]
@@ -833,6 +841,7 @@ projection_tree_calls = 0
 projection_tree_memo = {}
 projection_tree_normals = []
 projection_tree_accepts = []
+projection_tree_unsafe = []
 projection_tree_capped = False
 
 
@@ -849,11 +858,21 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
 
     state = eval_pair(term)
     if (accept_mask >> state[1]) & 1:
+        if has_unsafe_hole(term):
+            raise SystemExit("G-accepted projection is unsafe")
         projection_tree_accepts.append(
             (origin_path, history, state, hole_paths(term), leaf_count(term))
         )
         projection_tree_memo[key] = True
         return True
+
+    if has_unsafe_hole(term):
+        projection_tree_unsafe.append(
+            (origin_path, history, state, hole_paths(term), leaf_count(term))
+        )
+        # By b10_g_predecessor_permanently_protected, this node cannot be in B.
+        projection_tree_memo[key] = False
+        return False
 
     step = strict_lo_step(term)
     if step is None:
@@ -894,7 +913,7 @@ projection_tree_results = [
 ]
 if (projection_tree_results != [("LLRRR", None), ("LRRRR", None)]
         or not projection_tree_capped or projection_tree_normals
-        or len(projection_tree_accepts) != 74):
+        or len(projection_tree_accepts) != 74 or projection_tree_unsafe):
     raise SystemExit(
         "unexpected bounded predecessor projection search: "
         f"results={projection_tree_results}, cap={projection_tree_capped}, "
@@ -1025,7 +1044,9 @@ print("seed_projection_predecessor_tree="
       f"results:{projection_tree_results} calls:{projection_tree_calls} "
       f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "
       f"normal_rejected:{len(projection_tree_normals)} "
-      f"G_hits:{len(projection_tree_accepts)}")
+      f"G_hits:{len(projection_tree_accepts)} "
+      f"unsafe_nodes:{len(projection_tree_unsafe)} "
+      f"first_unsafe:{projection_tree_unsafe[:1]}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")

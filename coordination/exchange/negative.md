@@ -4268,3 +4268,27 @@ The checker constructs the exact finite recurrence and asserts both closure size
   particular, third-slot duplication remains a proof obligation for any
   proposed marker map. No reusable lemma found; continue seeking a proved
   structural recurrence for the two B10 factors.
+
+### N-R194 — Unsafe-origin obstruction for B10 predecessor projections
+
+- **Source:** `B10_SINGLE_MARK.md`, N-R191 follow-up and
+  `search/examples/b10_address_product_filter.py` at this negative-lane
+  checkpoint.
+- **Exact implication:** Existing Lean-checked protectedness gives
+  `SymbolicSteps(t,u) ∧ Unsafe(u) -> ¬b10GPredecessor(t)`. For a safe
+  one-hole source, paper inspection of contextual S contraction shows a
+  first unsafe successor can only arise when the contracted redex has the
+  hole itself as its first argument (`S hole y z`).
+- **Bounded evidence:** The capped occurrence-projection proof tree checks
+  this obstruction at every visited node. At 128 MiB / five CPU seconds it
+  made 535 calls including cap hits, memoized 482 nodes, found 74 direct G
+  hits and zero unsafe memoized nodes. Cap-hit calls were not evaluated.
+  Both N-R190 factors remain unknown. The exact replay ended with
+  `all assertions passed`.
+- **Status/limit:** The protectedness implication is composed from existing
+  Lean-checked declarations; the first-event characterization is a paper
+  derivation and has no new Lean declaration. The zero-hit result is bounded
+  and does not imply non-membership. Next exclude or exhibit the dangerous
+  redex by a structural invariant without increasing the search caps. No
+  direct B06 transfer is claimed because its reviewed states are closed
+  S-only terms and have no mapped inert hole.

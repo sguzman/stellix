@@ -2089,3 +2089,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   The B10 projections still lack a stepwise origin transport through
   duplication, so I found no reusable lemma for the current lane. Recorded
   N-R193; no independent Rust replay or Lean verification.
+- 2026-12-22 UTC — Refined the N-R191 proof-tree search with the existing
+  B10 protectedness theorem. Since any `Pre*(G)` term is permanently
+  protected, an unsafe one-hole descendant is a sound negative terminal.
+  For a safe one-hole source, direct inspection of the S rule shows the
+  first unsafe successor can arise only by contracting `S hole y z` with the
+  hole exactly in the first argument. Added this exact obstruction check to
+  the existing script and replayed under 128 MiB / five CPU seconds: 535
+  calls including caps, 482 memoized nodes, 74 direct G hits, zero unsafe
+  memoized nodes; both factors remain unknown. Cap-hit calls were not
+  evaluated. This is bounded evidence, not a Lean theorem or a
+  classification. Recorded N-R194; next seek a structural exclusion or
+  witness for that dangerous redex without raising caps.
