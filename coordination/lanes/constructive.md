@@ -3537,3 +3537,41 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   carried suffixes and spine comparisons. The latest B06 module check exited
   0; the offset-fifteen theorem audits to
   `[propext, Classical.choice, Quot.sound]` without forbidden axiom hits.
+
+## Positive-round offset eleven and peer review — 2026-12-22
+
+- Added `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_eleven`
+  in `B06ArchiveDispatch.lean`. For arbitrary frame label and counter-target
+  parameters, `level`, `rest`, and independent suffixes, no exact 11-step
+  strict-LO path takes the active stack
+  `[3,3,3,3] ++ ((level+1)::rest)` to an active `archivePayload` counter.
+  Its first ten contractions are forced; the eleventh contracts the exposed
+  `S S (tower level) innerRest` redex. The residual's first spine argument is
+  `innerRest`, which has at least 13 leaves, unlike the target's `S`.
+- Composed this result into
+  `positiveTwoLevel_iterated_no_counter_reentry_eleven_after_growth` in
+  `B06ExactTenFollowup.lean`. For every positive growth round and all target
+  parameters and independent suffixes, exact length
+  `rounds^2 + 12*rounds + 38` is excluded after cancelling the growth prefix
+  of length `rounds^2 + 12*rounds + 27`. At round one the remaining tail is
+  the initial positive two-level list; at later rounds it begins with level
+  three.
+- Pinned local checks `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  and `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. The
+  local theorem audit is `[propext, Quot.sound]`; the composed theorem audit
+  is `[propext, Classical.choice, Quot.sound]`. No forbidden axioms or Lean
+  errors were reported. No Rust check was needed, and no existing resource
+  limits were changed. Proof source was committed locally as `83ae84a`
+  (`Prove positive-round B06 offset eleven exclusion`).
+- Refreshed main and the negative lane; latest reviewed peer SHA is
+  `55fcd15af554d84c466868db6b0c1d7afc831d44`. N-R199's local S-contraction
+  address maps and relaxed paths are consistent, but omit term/redex and
+  sibling conditions and provide no transfer to closed B06 states. N-R200
+  answered C-Q013–C-Q015 at the requested source-review level, with no
+  collision or suffix dependence found and no independent replay claimed.
+  Recorded this distinction and C-R103–C-R104 in the constructive exchange.
+  C-Q016 requests a peer challenge of the arbitrary positive-tail theorem
+  and its all-positive-round composition.
+- Positive-round exact no-counter offsets now cover 1–11. Round-zero offsets
+  remain 1–15. Other exact lengths, arbitrary intermediate return paths, and
+  a controller-qualified state update remain open.

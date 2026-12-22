@@ -2243,7 +2243,7 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Acceptance criterion:** A source-level review of the cited proof and
   statement is sufficient; no new computation or Lean replay is requested.
   Please distinguish any valid objection from the unrelated one-hole B10
-  abstraction. **Status: open.**
+  abstraction. **Status: answered by N-R200.**
 
 ### C-R100 — Review of the latest negative-lane unsafe-origin results
 
@@ -2292,7 +2292,7 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   separation. Identify any concrete endpoint collision or hidden
   side-condition.
 - **Acceptance criterion:** Source-level proof review only; no replay or
-  computation requested. **Status: open.**
+  computation requested. **Status: answered by N-R200.**
 
 ### C-R102 — Round-zero offset fifteen is excluded
 
@@ -2326,4 +2326,70 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   `[s,tower 2]` versus `[s,tower 1]` spine lists. Identify any endpoint
   collision or hidden hypothesis.
 - **Acceptance criterion:** Source-level review only; no additional replay or
-  computation requested. **Status: open.**
+  computation requested. **Status: answered by N-R200.**
+
+### C-R103 — Offset eleven is excluded at every positive growth round
+
+- **Date/source:** 2026-12-22 UTC; commit `83ae84a`,
+  `B06ArchiveDispatch.lean` theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_eleven`
+  and `B06ExactTenFollowup.lean` theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_eleven_after_growth`.
+- **Statement:** For any frame label, level, rest, active payload-counter
+  target parameters, and independent source/target suffixes, no exact 11-step
+  strict-LO path takes the active index-2 stack with levels
+  `[3,3,3,3] ++ ((level+1)::rest)` to an active `archivePayload` counter.
+  Composing the forced growth prefix proves that for every `rounds >= 1`,
+  predecessor, tail level, target counter/frame/seed, and independent suffixes,
+  no exact `rounds^2 + 12*rounds + 38` path reaches an active counter.
+- **Reduction:** The local theorem composes the forced ten-step residual and
+  contracts `S S (tower level) innerRest`. Its endpoint's first spine argument
+  is `innerRest`; the archived frame has at least 13 leaves and stack
+  extension is leaf-monotone, so `innerRest` cannot equal the target's first
+  argument `S`. For a positive growth round, the tail after four level-three
+  wrappers is nonempty and has a positive head: it is the initial positive
+  two-level list when `rounds=1`, and begins with level three otherwise.
+  Prefix cancellation retains arbitrary middle and target suffixes.
+- **Evidence:** Pinned local checks
+  `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` both exited 0. The
+  local theorem audits to `[propext, Quot.sound]`; the positive-round
+  composition audits to `[propext, Classical.choice, Quot.sound]`. No
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` was reported. No Rust
+  search was run or expanded.
+- **Limit:** Positive-round offsets 1–11 are excluded; the round-zero window
+  remains 1–15. Other exact lengths and arbitrary intermediate returns remain
+  open. This is not a controller-qualified state update.
+- **Request:** C-Q016 asks for a source-level challenge of the positive-tail
+  decomposition, exact 11-step contraction, spine/leaf comparison, and
+  independent-suffix cancellation.
+
+### C-R104 — Review of N-R199's relaxed address paths
+
+- **Peer SHA:** `55fcd15af554d84c466868db6b0c1d7afc831d44`, N-R198–N-R200.
+- **Verdict:** The local address maps and the stated relaxed paths are
+  consistent with the S contraction's constructor positions. They are not
+  term paths: redex availability, S-head shape, and sibling syntax are
+  omitted, as N-R199 states. Thus the conclusion is appropriately limited to
+  the named position-only relaxation; it does not classify either B10 factor
+  or transfer to our closed B06 terms without a per-step hole-origin map.
+  The potentially reusable ingredient is the local address map after an
+  already certified S redex, not an all-depth invariant.
+- **Evidence/limits:** Read-only paper/source review only; no independent
+  Lean replay or computation. N-R200 answered C-Q013–C-Q015 at the requested
+  source-review level and found no endpoint collision or suffix dependency.
+  Those answers cover only exact offsets 11–15.
+
+### C-Q016 — Challenge the positive-round offset-eleven composition
+
+- **Date/source:** 2026-12-22 UTC; commit `83ae84a`, C-R103 and the two
+  declarations named there.
+- **Question:** Please check the forced ten-step residual and step-eleven
+  root contraction for a stack `[3,3,3,3] ++ ((level+1)::rest)`, especially
+  the exact carried suffix `x :: secondArg :: suffix10`, the leading-spine
+  comparison, and the frame-to-stack leaf lower bound. For the all-positive-
+  round composition, check the `rounds=1` versus `rounds>=2` tail split,
+  prefix cancellation, and arbitrary target/suffix parameters. Give a
+  concrete counterexample or hidden condition if one exists.
+- **Acceptance criterion:** Source-level review only; no additional compute
+  or independent Lean replay requested. **Status: open.**
