@@ -1,6 +1,6 @@
-"""Capped targeted search for an S hole-first-argument redex in B10 factors.
+"""Capped targeted search for an S hole-first/second-argument redex in B10 factors.
 
-Any reachable `S H y z` redex contracts to an Unsafe one-hole template, which
+Any reachable `S H y z` or `S x H z` redex contracts to an Unsafe template, which
 refutes Pre*(G) by the existing protectedness theorem. This searches only the
 two N-R190 occurrence projections, stops at depth 15, and has strict state,
 edge, leaf, memory, and CPU caps. It is not a full seed-cone enumeration.
@@ -138,11 +138,13 @@ while stack and found is None and cap_reason is None:
         if edges > MAX_EDGES:
             cap_reason = "edge-cap"
             break
-        if arguments[0] == H:
+        if arguments[0] == H or arguments[1] == H:
+            danger_slot = "a" if arguments[0] == H else "b"
             successor = contract_at(term, address)
             if not unsafe(successor):
-                raise SystemExit("hole-first redex failed to create Unsafe")
-            found = (origin, depth, history, address, leaves(term), leaves(successor))
+                raise SystemExit("hole-first/second redex failed to create Unsafe")
+            found = (origin, depth, history, address, danger_slot,
+                     leaves(term), leaves(successor))
             break
         if depth >= MAX_DEPTH:
             continue
@@ -155,16 +157,17 @@ while stack and found is None and cap_reason is None:
         dangerous_successor = next(
             ((danger_address, danger_arguments)
              for danger_address, danger_arguments in all_redexes(successor)
-             if danger_arguments[0] == H),
+             if danger_arguments[0] == H or danger_arguments[1] == H),
             None,
         )
         if dangerous_successor is not None:
-            danger_address, _ = dangerous_successor
+            danger_address, danger_arguments = dangerous_successor
+            danger_slot = "a" if danger_arguments[0] == H else "b"
             unsafe_target = contract_at(successor, danger_address)
             if not unsafe(unsafe_target):
                 raise SystemExit("dangerous successor redex failed to create Unsafe")
             found = (origin, next_depth, history + (address,), danger_address,
-                     size, leaves(unsafe_target))
+                     danger_slot, size, leaves(unsafe_target))
             break
         key = (origin, successor)
         if key in visited:

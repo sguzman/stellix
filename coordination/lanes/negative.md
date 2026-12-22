@@ -2093,37 +2093,48 @@ at 17/23 and inequality at 18/24 are unchanged.
   B10 protectedness theorem. Since any `Pre*(G)` term is permanently
   protected, an unsafe one-hole descendant is a sound negative terminal.
   For a safe one-hole source, direct inspection of the S rule shows the
-  first unsafe successor can arise only by contracting `S hole y z` with the
-  hole exactly in the first argument. Added this exact obstruction check to
+  first unsafe successor can arise only by contracting `S hole y z` or
+  `S x hole z`, with the hole exactly in the first or second argument.
+  Added the initially incomplete first-slot obstruction check to
   the existing script and replayed under 128 MiB / five CPU seconds: 535
   calls including caps, 482 memoized nodes, 74 direct G hits, zero unsafe
   memoized nodes; both factors remain unknown. Cap-hit calls were not
   evaluated. This is bounded evidence, not a Lean theorem or a
   classification. Recorded N-R194; next seek a structural exclusion or
-  witness for that dangerous redex without raising caps.
+  witness for these dangerous redexes without raising caps.
 - 2026-12-22 UTC — Added an exact edge audit to the same capped probe. At
   each expanded safe one-hole node it checks whether the selected redex's
-  first argument is exactly the hole against whether the successor is
-  `Unsafe`. All 408 checked strict-LO edges satisfy the equivalence, with
+  first or second argument is exactly the hole against whether the successor
+  is `Unsafe`. All 408 checked strict-LO edges satisfy the equivalence, with
   zero dangerous events and zero mismatches; the 482 memoized nodes still
   include 74 direct G hits and both factors remain unknown. The all-context
   criterion is still a paper derivation, not Lean checked; finite evidence
   does not classify the factors. Recorded N-R195. Next prove a structural
-  exclusion of this exact redex shape or find a witness without expanding
+  exclusion of these exact redex shapes or find a witness without expanding
   the capped tree.
 - 2026-12-22 UTC — Profiled the same 408 expanded strict-LO edges by redex
   slot: 196 were off-origin, 36 had the hole in `a`, 51 in `b`, and 125 in
-  `c`. None of the 36 first-slot events had `a = hole`; all 125 third-slot
-  events fed the two-occurrence projection branch. This exact finite profile
-  suggests the next invariant should track the context around the hole
-  inside first-slot arguments. It is not a global frequency or membership
-  result. Recorded N-R196; no search bounds changed.
+  `c`. None of the 36 first-slot events had `a = hole`, and none of the 51
+  second-slot events had `b = hole`; all 125 third-slot events fed the
+  two-occurrence projection branch. This exact finite profile suggests the
+  next invariant should track the context around the hole inside both
+  first- and second-slot arguments. It is not a global frequency or
+  membership result. Recorded N-R196; no search bounds changed.
 - 2026-12-22 UTC — Added a targeted arbitrary-redex search from the exact
-  N-R190 projections for the dangerous `S hole y z` shape. Under 128 MiB / 5
-  CPU seconds, depth 15, 512 states, 8,192 edges, 4,096 leaves per term, and
+  N-R190 projections for the dangerous `S hole y z` or `S x hole z` shapes.
+  Under 128 MiB / 5 CPU seconds, depth 15, 512 states, 8,192 edges, 4,096 leaves per term, and
   100,000 total stored leaves, it checked 2,823 edges, reached depth 15, and
   found no witness before the state cap. Generated successors fitting the
   leaf cap were target-checked before state-cap rejection. This is an
   incomplete bounded miss, not a non-membership proof. Recorded N-R197; next
   derive a hole-path invariant or exact dangerous-shape exclusion without
   raising caps.
+- 2026-12-22 UTC — Corrected the first-dangerous-event criterion after
+  checking the tree-address map: a hole exactly in the second redex argument
+  also becomes a function child in `(b z)`. The sound local statement is
+  `Unsafe` after a step iff the hole was exactly argument `a` or `b` of the
+  contracted redex, assuming the one-hole source was safe. Updated both
+  capped checkers; the LO proof tree still has zero such events, and the
+  targeted arbitrary-redex search still found none before its state cap.
+  N-R194–N-R197's first-slot-only prose is corrected by N-R198 below; their
+  bounded evidence is unchanged. No factor classification follows.

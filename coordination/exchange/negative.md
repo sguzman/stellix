@@ -4278,7 +4278,7 @@ The checker constructs the exact finite recurrence and asserts both closure size
   `SymbolicSteps(t,u) ∧ Unsafe(u) -> ¬b10GPredecessor(t)`. For a safe
   one-hole source, paper inspection of contextual S contraction shows a
   first unsafe successor can only arise when the contracted redex has the
-  hole itself as its first argument (`S hole y z`).
+  hole itself as its first or second argument (`S hole y z` or `S x hole z`).
 - **Bounded evidence:** The capped occurrence-projection proof tree checks
   this obstruction at every visited node. At 128 MiB / five CPU seconds it
   made 535 calls including cap hits, memoized 482 nodes, found 74 direct G
@@ -4298,14 +4298,14 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Source:** N-R194 follow-up in
   `search/examples/b10_address_product_filter.py`.
 - **Finite check:** For each expanded safe one-hole strict-LO edge, the
-  checker inspects the selected redex and asserts that its first argument is
-  exactly the hole iff the successor is `Unsafe`. It checked 408 edges with
+  checker inspects the selected redex and asserts that its first or second
+  argument is exactly the hole iff the successor is `Unsafe`. It checked 408 edges with
   zero mismatches and zero dangerous events under the unchanged 128 MiB / 5
   CPU-second cap.
 - **Status:** Bounded corroboration of N-R194's paper lemma, not a Lean proof
   of the all-context statement. The proof tree remains capped with 482
   memoized nodes and both B10 factors unresolved. Next seek an invariant
-  excluding the exact `S hole y z` redex or a concrete witness; no cap was
+  excluding either exact hole-first/second redex or a concrete witness; no cap was
   increased.
 
 ### N-R196 — Bounded redex-slot profile
@@ -4314,11 +4314,11 @@ The checker constructs the exact finite recurrence and asserts both closure size
   `search/examples/b10_address_product_filter.py`.
 - **Evidence:** The 408 expanded capped-tree edges comprise 196 off-origin
   steps, 36 with the hole in the first redex argument, 51 in the second,
-  and 125 in the third. No first-slot event had the hole as the whole first
-  argument; each third-slot event duplicated the hole and branched through
+  and 125 in the third. No first-slot or second-slot event had the hole as
+  the entire argument; each third-slot event duplicated the hole and branched through
   the exact occurrence-projection criterion.
 - **Limit/next step:** These are bounded path-profile counts only. They
-  suggest tracking the safe context around the hole in the first slot, but
+  suggest tracking the safe context around the hole in the first two slots, but
   establish neither a global invariant nor either `Pre*(G)` result. No cap
   was changed.
 
@@ -4327,7 +4327,7 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Source:** `search/examples/b10_unsafe_origin_targeted.py`, starting from
   the two exact N-R190 occurrence projections.
 - **Question/method:** Search arbitrary contextual redex choices for an
-  `S hole y z` redex. Contracting it exposes `Unsafe`, which would refute
+  `S hole y z` or `S x hole z` redex. Contracting either exposes `Unsafe`, which would refute
   `Pre*(G)` by the existing protectedness theorem. Every generated successor
   within the leaf guard is checked for the target before state-cap rejection.
 - **Evidence:** With 128 MiB / five CPU seconds, depth 15, 512-state,
@@ -4338,3 +4338,15 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Limit/next step:** This search did not exhaust the depth-15 ball and
   proves neither factor outside `Pre*(G)`. Use hole-path transitions to seek
   an all-depth obstruction or a target witness; do not raise the state cap.
+
+### N-R198 — Correction to the first-dangerous-event criterion
+
+- **Reason:** Rechecking the output paths showed that a hole exactly in the
+  second redex argument also becomes a function child in `(b z)`. The exact
+  local criterion for a safe one-hole source is: a step produces `Unsafe`
+  iff the hole is exactly the first or second redex argument.
+- **Correction/evidence:** Updated N-R194–N-R197 wording and both checkers.
+  Replays under the unchanged caps still find zero such strict-LO events in
+  the 408-edge projection tree and no arbitrary-redex witness in the 512-
+  state depth-15 targeted search. The paper lemma and bounded evidence now
+  cover both slots; no membership conclusion follows.

@@ -906,7 +906,7 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
         raise SystemExit("one-hole projection has multiple hole-bearing redex slots")
     slot = ("a", "b", "c")[hole_slots[0]] if hole_slots else "off"
     projection_tree_slot_counts[slot] += 1
-    dangerous = selected_redex[0] == H
+    dangerous = selected_redex[0] == H or selected_redex[1] == H
     unsafe_successor = has_unsafe_hole(successor)
     if dangerous != unsafe_successor:
         raise SystemExit(
@@ -915,7 +915,9 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
     projection_tree_safety_edges += 1
     if dangerous:
         projection_tree_dangerous_events.append(
-            (origin_path, history, address, hole_paths(term), hole_paths(successor))
+            (origin_path, history, address,
+             ("a" if selected_redex[0] == H else "b"),
+             hole_paths(term), hole_paths(successor))
         )
     children = single_hole_projections(successor)
     expected_children = 2 if slot == "c" else 1

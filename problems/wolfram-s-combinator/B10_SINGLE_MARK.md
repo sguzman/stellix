@@ -4931,12 +4931,16 @@ This is a direct consequence of `B(t) -> PermanentlyProtected(t)`, whose
 definition excludes every unsafe descendant. For a safe one-hole source,
 inspection of the contextual S rule gives a sharper first-event condition:
 an unsafe successor can only be created by contracting a redex whose first
-argument is exactly the hole. If the hole is in the first argument but that
-argument has a nonempty safe context, its path still ends in R after
-contraction; a hole in the second argument stays below the right output
-branch, and a hole in the third argument is copied below right children.
-Steps disjoint from the hole preserve its address. This local criterion is
-a paper derivation from the definition, not a new Lean declaration.
+or second argument is exactly the hole (`S hole y z` or `S x hole z`). For
+the first argument, the relative hole path changes from the prefix `LLR`
+followed by the path inside `a` to `LL` followed by that path; for the
+second argument it changes from `LR` followed by the path inside `b` to `RL`
+followed by that path. A nonempty safe context ends in R, but when the
+argument is exactly the hole the output
+address ends in L and is unsafe. A hole in the third argument is copied with
+prefix `LR` or `RR`, preserving its final direction. Steps disjoint from the
+hole preserve its address. This local criterion is a paper derivation from
+the definition, not a new Lean declaration.
 
 The N-R191 proof-tree probe now checks this obstruction at every processed
 one-hole node and closes such a node negatively. The replay command was:
@@ -4951,7 +4955,7 @@ memoized nodes, 74 direct G hits, zero unsafe memoized nodes, and both
 original factors still unknown. Thus no first-dangerous event appeared in
 the processed part of the proof tree; cap-hit calls were not evaluated, so
 this gives no unbounded conclusion. Continue by seeking a structural
-invariant that excludes the exact `S hole y z` redex from every relevant
+invariant that excludes both exact redex shapes from every relevant
 projection branch, or by finding a concrete such event. Do not extend the
 caps to chase it.
 
@@ -4959,23 +4963,25 @@ caps to chase it.
 
 The bounded checker now inspects the exact strict-LO redex selected at every
 expanded safe one-hole node. For each edge `t -> u` it asserts
-`(firstArgument(redex) = hole) = Unsafe(u)`, which is the local
-first-event characterization above. The existing 128 MiB / five-second
+`(firstArgument(redex) = hole or secondArgument(redex) = hole) = Unsafe(u)`,
+which is the local first-event characterization above. The existing 128 MiB / five-second
 replay checked 408 such edges with zero mismatches and zero dangerous events;
 the proof tree still had 482 memoized nodes, 74 direct G hits, and both
 initial factors unknown. The remaining calls were cap hits. This is bounded
 corroboration only: the all-context lemma remains paper-proved, and neither
 factor is classified. The exact candidate obstruction is now precise: a
 future structural proof must rule out a strict-LO step whose redex has the
-unique hole as its first argument, or exhibit one beyond this bounded tree.
+unique hole as its first or second argument, or exhibit one beyond this
+bounded tree.
 
 ### Redex-slot profile of the bounded projection tree — N-R196
 
 The same 408 expanded edges split by the selected redex's three arguments
 as follows: 196 redexes were disjoint from the hole, 36 had the hole in the
 first argument, 51 in the second, and 125 in the third. None of the 36
-first-argument events had the hole itself as the entire first argument, so
-none created `Unsafe`. Each third-argument event duplicated the hole and
+first-argument events had the hole itself as the entire first argument, and
+none of the 51 second-argument events had it as the entire second argument,
+so none created `Unsafe`. Each third-argument event duplicated the hole and
 fed the existing two-projection branch. These are counts for the capped
 proof tree only; they neither bound later slot frequencies nor classify the
 two factors. They identify the immediate structural target: explain why the
@@ -4987,7 +4993,8 @@ event, or find where that fails.
 To test the exact obstruction outside the strict-LO projection tree, the new
 `search/examples/b10_unsafe_origin_targeted.py` enumerates contextual
 redexes from the two N-R190 occurrence projections and looks specifically
-for a redex `S hole y z`. It uses depth-first root/left/right redex order,
+for a redex `S hole y z` or `S x hole z`. It uses depth-first
+root/left/right redex order,
 stopping at depth 15, 512 distinct origin-tagged terms, 8,192 expanded
 edges, 4,096 leaves per term, or 100,000 total stored leaves. Before a state
 is rejected by the state cap, each generated successor within the per-term
@@ -5008,3 +5015,16 @@ checks that any discovered dangerous redex contracts to `Unsafe`, giving a
 direct negative certificate by protectedness. Next use the exact hole-path
 transition law to seek a proof that the dangerous shape cannot arise from
 these two roots, rather than raising the state cap.
+
+### Correction to N-R194–N-R197 — N-R198
+
+The earlier first-event statement omitted the case where the hole is exactly
+the second argument of the contracted redex. In `S a b c -> (a c)(b c)`,
+`b = hole` places the hole as the left child of `(b c)`, so that successor is
+also `Unsafe`. The corrected criterion is that, from a safe one-hole source,
+`Unsafe` is created iff the hole is exactly argument `a` or `b`. Updated the
+strict-LO edge checker to test the disjunction and the targeted arbitrary-
+redex search to check both shapes. Both capped replays pass: zero dangerous
+events in the 408 expanded LO edges and no target in the incomplete
+512-state search. This corrects the lemma; the bounded outcomes and the
+unresolved status of both predecessor factors are unchanged.
