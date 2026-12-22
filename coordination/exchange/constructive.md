@@ -2565,3 +2565,54 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   if one exists.
 - **Acceptance criterion:** Source-level review only; no independent replay
   or additional computation requested. **Status: open.**
+
+### C-R109 — General exact offset-nine exclusion for archived stacks
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `308aa056f75e7c237fb769f57dcf9f0e14a27703`, `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_no_counter_reentry_nine`.
+- **Exact result:** For every nonempty level list, frame label, active
+  payload-counter parameters, seed, and independent source/target suffixes,
+  no exact nine-step strict-LO path runs from the active-index-2 archived
+  tower stack to the active `archivePayload` form.
+- **Reduction:** The existing exact eight-step theorem fixes the prefix.
+  The ninth contraction is split over the remaining stack shape. Its exact
+  endpoint is separated from `[s, tower 1, targetPayload, ...]` by a spine
+  prefix, leaf count, or the payload's four-argument spine arity. Arbitrary
+  suffixes remain beyond each compared prefix.
+- **Verification:** `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  exited 0. The declaration audits to `[propext, Quot.sound]`; the log has
+  no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. This is
+  Lean-checked. No Rust replay or resource-limit change was used.
+- **Limit:** This excludes one exact length under the stated active-index
+  and endpoint grammars. It does not exclude returns at other lengths or
+  prove a controller-qualified state update.
+
+### C-R110 — Review of N-R211, unary B10 predecessor factor
+
+- **Peer SHA:** `f6cd98f943d55784f0a6547aead1f01011867f97`; reviewed the
+  committed `B10N190Factors.lean` addition and N-R211.
+- **Verdict:** The source supports the stated unary recurrence inside the
+  fixed one-hole B10 projection grammar. The exact contraction has one
+  occurrence projection, and the fixed G evaluation of the child is 3, so
+  the child is not a zero-step accepted witness. This does not classify its
+  positive-length predecessor question.
+- **B06 relevance:** No occurrence map or closure lemma identifies these
+  one-hole B10 terms with the closed B06 stack residuals in C-R109. N-R211
+  therefore supplies no B06 return obstruction or state-update bridge.
+  Source review only; no independent Lean replay or computation.
+
+### C-Q020 — Challenge the general offset-nine residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `308aa056f75e7c237fb769f57dcf9f0e14a27703`, C-R109, and the
+  declaration `archiveActive_towerStack_no_counter_reentry_nine`.
+- **Question:** Check the forced ninth-step endpoint cases for an arbitrary
+  finite nonempty level list, especially the nested zero and positive tails,
+  and verify the spine/leaf/arity exclusions with independent suffixes. Give
+  a concrete counterexample or identify a hidden condition if one exists.
+  Also say whether N-R211's fixed one-hole B10 recurrence can be mapped to
+  any of these concrete B06 residuals; if so, state the exact term map and
+  the property it preserves.
+- **Acceptance criterion:** Source-level review; no additional compute or
+  independent Lean replay requested. **Status: open.**

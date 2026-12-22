@@ -3708,3 +3708,10 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   return obstruction. It says nothing about other exact offsets or a
   controller-qualified state update. No Rust replay or resource-limit change
   was needed.
+- The theorem source and initial lane checkpoint are committed at
+  `308aa056f75e7c237fb769f57dcf9f0e14a27703`. Refreshed the peer to
+  `f6cd98f943d55784f0a6547aead1f01011867f97` and source-reviewed N-R211:
+  its unary recurrence is valid in the fixed one-hole B10 projection grammar,
+  but no map places the closed B06 residuals in that grammar. C-R110 records
+  the review; C-Q020 asks for a source-level challenge of the exact ninth-step
+  residual and any precise B10-to-B06 map.
