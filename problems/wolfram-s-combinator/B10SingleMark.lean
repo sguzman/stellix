@@ -38,6 +38,7 @@ theorem b10_leftS_step_inv {t v : Template}
     (h : SymbolicStep (.app .s t) v) :
     ∃ u, v = .app .s u ∧ SymbolicStep t u := by
   cases h with
+  | left r hs => cases hs
   | right l hs => exact ⟨_, rfl, hs⟩
 
 theorem b10_leftS_step {t u : Template} (h : SymbolicStep t u) :
@@ -72,7 +73,7 @@ theorem b10_neighborhood_wrapper {α : Type} (P : Template → α)
         (b10NeighborhoodLift φ depth (b10NeighborhoodEval P depth t),
           Set.image (b10NeighborhoodLift φ depth)
             (b10StepImage (b10NeighborhoodEval P depth) t))
-      constructor
+      apply Prod.ext
       · exact ih t
       · exact b10_step_image_leftS (b10NeighborhoodEval P depth)
           (b10NeighborhoodLift φ depth) ih t

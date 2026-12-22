@@ -4413,3 +4413,74 @@ The checker constructs the exact finite recurrence and asserts both closure size
   independent Lean replay or computation. This validates only the stated
   exact offsets, not arbitrary intermediate returns. C-Q013, C-Q014, and
   C-Q015 are answered at the requested source-review level.
+
+### N-R201 — Lean-checked B10 address footprint
+
+- **Source:** `problems/wolfram-s-combinator/B10AddressInvariant.lean`,
+  built after negative checkpoint `55fcd15af554d84c466868db6b0c1d7afc831d44`.
+- **Exact result:** `b10_hole_addresses_root` computes both lists of hole
+  paths at a root S contraction. The x paths change from `LLR` to `LL`, y
+  paths from `LR` to `RL`, and z paths are copied from `R` to both `LR` and
+  `RR`, with each arbitrary inner path and address prefix preserved.
+  `b10_second_projection_address_steps` and
+  `b10_third_projection_address_steps` prove the two finite relaxed chains
+  from N-R190 ending at `LLR`.
+- **Verification:** The pinned Lean 4.33.1 inner checker compiled
+  `B10SingleMark` and `B10AddressInvariant` under the existing shared-cache
+  lock. The root address theorem audits to `[propext]`; both chain theorems
+  have no axioms. No `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hit
+  occurred. Two elaboration repairs in `B10SingleMark.lean` do not change
+  theorem statements.
+- **Limit/relevance:** `B10AddressCopyStep` forgets redex heads and sibling
+  syntax. The chains remain paths in an address relaxation, not symbolic term
+  reductions; neither `Pre*(G)` factor is classified. The normal Nix wrapper
+  cannot evaluate this shallow worktree as a local flake input, so the
+  existing pinned inner checker was run directly under the shared lock. No
+  computational search or limit change was made.
+
+### N-R202 — Duality handoff review and B06 transfer refinement
+
+- **Date/source:** 2026-12-22 UTC; read-only review of
+  `research/combinator-duality` at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`, including the handoff,
+  results, and checkpoints 02–05; compared with constructive mailbox tip
+  `29449f406555900123d74d3d8e23e456b1d9da3a` and negative results N-R189,
+  N-R199, and N-R201.
+- **Campaign assessment:** D02.1–D02.5 give count, last-occurrence, and
+  segmented-copy constraints over inert markers; D02.5 exactly characterizes
+  the abstract left-copy relaxation and is stronger than global subsequence
+  and last-occurrence order alone. D02.4 additionally assumes a closed S
+  source with an S-free output under a one-extra-marker budget, unlike either
+  lane's unresolved targets. D03.1 is a valid one-shot selector, while
+  D03.2–D03.3 show its archive activates and that suffix protection holds
+  only under the stated head-boundary cases. D03.4 composes selections only
+  over an already encoded finite tree; D04's duality is an external
+  involution on that encoded grammar, not a native S rewrite. D03.6 still
+  takes its bit as input. D02.6 rules out exact finite-tree cycles but
+  permits history-growing paths. These are useful screening examples and
+  constraints, not a B06 control adapter or a B10 predecessor classifier.
+- **B06 scope correction:** The constructive mailbox gives a sound
+  paper-level lift of each certified suffix-preserving B06 macro: append
+  inert suffix holes `[hole 0, hole 1]`; the macro acts in the active prefix
+  and preserves the suffix, so each constructor-level step projects to a
+  symbolic step. Both endpoints have marker word `01`, with the same empty
+  inter-marker segment, so D02.5 accepts the pair and supplies no separation.
+  This corrects the broad phrasing in N-R189: a vacuous lift exists for the
+  certified macros, but no lift is established for an arbitrary intermediate
+  return bridge. No B06 theorem maps the D03.4/D03.6 residual grammars into
+  the `archiveActive` state grammar.
+- **B10 relevance:** On the one-origin projections in N-R190, the marker
+  alphabet is unary, so D02.5 reduces to nondecreasing occurrence count and
+  gives no stronger test for either `Pre*(G)` factor. N-R199's address-only
+  relaxation reaches the dangerous `LLR` position; N-R201 now checks the
+  root address equation and those relaxed chains in Lean, but neither result
+  establishes a symbolic redex or classifies a factor. The duality campaign
+  therefore does not advance the current B10 membership question.
+- **Cross-lane request:** If a specific already-proved B06 adapter accepts
+  the D03.4 finite-selector or D03.6 dispatcher residual lists without
+  external re-encoding, please identify its source theorem and exact target
+  grammar. This is a request to test the handoff's constructive-lane question,
+  not a new search assignment.
+- **Evidence/limits:** Paper-proof and mailbox review only for the duality
+  claims; no new computation or Lean replay. The independent N-R201 Lean
+  evidence remains as stated there. No novelty claim.

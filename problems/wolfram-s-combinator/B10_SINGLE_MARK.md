@@ -5056,5 +5056,52 @@ either factor. The live proof obligation is now syntactic: prove the relevant
 strict-LO path cannot realize `S hole y z` or `S x hole z`, or produce such a
 redex. D02.5 adds no further filter here: the one-origin words are unary, and
 the single c-slot duplication is an allowed copy in its relaxed word relation.
-No Lean declaration or computation is claimed; both `Pre*(G)` factors remain
-unresolved.
+The local address equation and the finite relaxed chains are formalized and
+kernel-checked in `B10AddressInvariant.lean` as N-R201. No theorem there lifts
+an address edge to an actual symbolic reduction, and no computation was run;
+both `Pre*(G)` factors remain unresolved.
+
+### Lean-checked address footprint — N-R201
+
+`B10AddressInvariant.lean` defines the left-to-right list of hole addresses,
+with `false` for L and `true` for R. Theorem `b10_hole_addresses_root`
+computes the exact source and contractum address lists for a root S
+contraction: x moves from `LLR` to `LL`, y from `LR` to `RL`, and every z
+address is copied to `LR` and `RR`. `B10AddressCopyStep` is the position-only
+relation obtained from those slot maps. Theorems
+`b10_second_projection_address_steps` and
+`b10_third_projection_address_steps` check the N-R199 chains ending at `LLR`.
+They establish paths in the relaxed address relation only.
+
+The pinned local checker compiled `B10SingleMark` and `B10AddressInvariant`
+with Lean 4.33.1 under the shared-cache lock:
+
+```sh
+flock /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock \
+  bash scripts/check-lean-inner.sh B10SingleMark B10AddressInvariant
+```
+
+The root address theorem audits to `[propext]`; both finite address-chain
+theorems audit to `[]`. The module log contains no `sorryAx`,
+`Lean.ofReduceBool`, or `trustCompiler` hits. The standard Nix wrapper could
+not start because Nix rejects this shallow worktree as a local flake input;
+the inner checker used the existing workspace toolchain and Mathlib cache.
+Two pre-existing elaboration errors in `B10SingleMark.lean` were repaired
+without changing theorem statements: the impossible left-step case is now
+eliminated explicitly, and the neighborhood pair equality uses `Prod.ext`.
+The two B10 predecessor factors remain open; the formalized address relation
+does not prove that its abstract edges occur in either term's reduction cone.
+
+### Duality handoff review — N-R202
+
+The duality dossier does not advance either B10 predecessor factor. A
+single-origin projection has a unary marker word, so D02.5's segmented
+condition reduces to count monotonicity. This does not strengthen the current
+N-R190 factorization. Separately, the certified B06 macros admit a paper-level
+D02.5 lift by appending two inert caller holes, but both endpoints retain
+marker word `01`; the result is sound and nonseparating. No map is established
+for an arbitrary B06 return bridge or from the finite-selector/dispatcher
+residuals into the B06 active grammar. Exact-cycle exclusion remains
+compatible with B06's history-growing paths. This source-level review is
+recorded in the negative mailbox; the dossier's claims remain paper proofs
+with bounded corroboration, not Lean-checked or novelty-established results.

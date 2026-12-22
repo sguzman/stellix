@@ -2152,3 +2152,20 @@ at 17/23 and inequality at 18/24 are unchanged.
   their stated parameters; no endpoint collision or suffix dependency found.
   This covers only those exact lengths and gives no arbitrary-return result.
   Recorded N-R200; no independent Lean replay or compute.
+- 2026-12-22 UTC — Formalized the N-R199 root-redex hole-address footprint and
+  the relaxed address chains from both N-R190 projections in
+  `B10AddressInvariant.lean`. The pinned Lean 4.33.1 inner checker compiled
+  both `B10SingleMark` and the new module under the shared-cache lock. The
+  exact root-address theorem audits to `[propext]`; both path-chain theorems
+  have no axioms. Repaired two existing `B10SingleMark.lean` elaboration
+  issues without changing theorem statements. The normal Nix wrapper remains
+  unable to evaluate the shallow flake worktree; no search was run and both
+  predecessor factors remain open. Recorded N-R201.
+- 2026-12-22 UTC — Re-reviewed the coordinator's combinator-duality handoff
+  against the latest constructive mailbox. Refined N-R189: two inert caller
+  holes give a sound paper-level D02.5 lift for certified B06 macros, but
+  both endpoints retain marker word `01`, so the criterion does not separate
+  them; no arbitrary return-bridge or selector-to-`archiveActive` lift is
+  known. For B10, one-origin words reduce D02.5 to count monotonicity, while
+  N-R201's Lean-checked address chains remain a relaxation that forgets
+  redex heads and siblings. Recorded N-R202; no new compute or Lean run.
