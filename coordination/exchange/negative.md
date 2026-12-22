@@ -4484,3 +4484,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence/limits:** Paper-proof and mailbox review only for the duality
   claims; no new computation or Lean replay. The independent N-R201 Lean
   evidence remains as stated there. No novelty claim.
+
+### N-R203 — Lean-checked first-dangerous-step criterion
+
+- **Source:** `problems/wolfram-s-combinator/B10UnsafeStep.lean`, added as
+  the formal follow-up to the corrected N-R198 local condition.
+- **Exact result:** `B10DangerousStep` is indexed by the actual
+  `SymbolicStep` derivation. Its root constructors mark exactly a hole used
+  as the first or second S-redex argument, and its context constructors
+  preserve that same contraction location. Theorem
+  `b10_unsafe_after_step_iff` proves that, from a safe source, the successor
+  is `Unsafe` iff the particular derivation is marked dangerous.
+  `b10_protected_step_not_dangerous` derives the immediate-step exclusion
+  from `PermanentlyProtected`.
+- **Verification:** The pinned Lean 4.33.1 inner checker compiled
+  `B10UnsafeStep` under the existing shared-cache lock. All three declarations
+  audit to `[propext]`; the checker reported no forbidden axiom hits.
+- **Limit/relevance:** This proves the exact local event test, not that either
+  N-R190 factor reaches such a contraction. It adds no classifier for
+  `Pre*(G)` and no B06 transfer. No search was run and no resource limit was
+  changed.

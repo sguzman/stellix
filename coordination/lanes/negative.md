@@ -2169,3 +2169,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   known. For B10, one-origin words reduce D02.5 to count monotonicity, while
   N-R201's Lean-checked address chains remain a relaxation that forgets
   redex heads and siblings. Recorded N-R202; no new compute or Lean run.
+- 2026-12-22 UTC — Formalized N-R198 as a derivation-indexed Lean theorem in
+  `B10UnsafeStep.lean`. From any safe source, a successor is `Unsafe` iff
+  that exact contraction uses the hole as the first or second redex argument;
+  a protected source excludes such an immediate event. The pinned inner
+  checker passed under the shared-cache lock with `[propext]` only. This does
+  not establish reachability from either N-R190 factor. Recorded N-R203; no
+  search or resource-limit change.

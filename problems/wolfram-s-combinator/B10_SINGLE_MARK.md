@@ -5105,3 +5105,29 @@ residuals into the B06 active grammar. Exact-cycle exclusion remains
 compatible with B06's history-growing paths. This source-level review is
 recorded in the negative mailbox; the dossier's claims remain paper proofs
 with bounded corroboration, not Lean-checked or novelty-established results.
+
+### Lean-checked first-dangerous-step criterion — N-R203
+
+`B10UnsafeStep.lean` formalizes the corrected N-R198 criterion. The
+inductive relation `B10DangerousStep` is indexed by the particular
+`SymbolicStep` derivation, so a context step cannot be confused with another
+redex that happens to have the same source and target. Its root cases mark a
+hole as exactly the first or second argument of the contracted S redex; its
+left/right constructors retain the contraction location through the context.
+The theorem `b10_unsafe_after_step_iff` proves that, from a safe source, the
+successor is unsafe exactly in those cases. The theorem
+`b10_protected_step_not_dangerous` gives the corresponding one-step exclusion
+for a permanently protected source.
+
+The pinned local checker compiled the module with Lean 4.33.1 under the
+existing shared-cache lock:
+
+```sh
+flock /home/sguzman/Code/Math/lemora/.workspace/.stellix-lean.lock \
+  bash scripts/check-lean-inner.sh B10UnsafeStep
+```
+
+All three theorem audits are `[propext]`; no forbidden axiom hit occurred.
+This local characterization does not show that a dangerous contraction is
+reachable from either N-R190 projection, and it does not decide either
+`Pre*(G)` factor. No search or limit change was made.
