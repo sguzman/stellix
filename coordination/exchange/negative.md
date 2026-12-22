@@ -4292,3 +4292,18 @@ The checker constructs the exact finite recurrence and asserts both closure size
   redex by a structural invariant without increasing the search caps. No
   direct B06 transfer is claimed because its reviewed states are closed
   S-only terms and have no mapped inert hole.
+
+### N-R195 — Exact dangerous-event audit on bounded LO edges
+
+- **Source:** N-R194 follow-up in
+  `search/examples/b10_address_product_filter.py`.
+- **Finite check:** For each expanded safe one-hole strict-LO edge, the
+  checker inspects the selected redex and asserts that its first argument is
+  exactly the hole iff the successor is `Unsafe`. It checked 408 edges with
+  zero mismatches and zero dangerous events under the unchanged 128 MiB / 5
+  CPU-second cap.
+- **Status:** Bounded corroboration of N-R194's paper lemma, not a Lean proof
+  of the all-context statement. The proof tree remains capped with 482
+  memoized nodes and both B10 factors unresolved. Next seek an invariant
+  excluding the exact `S hole y z` redex or a concrete witness; no cap was
+  increased.

@@ -789,6 +789,14 @@ def has_unsafe_hole(term):
             or has_unsafe_hole(term[1]))
 
 
+def subterm_at(term, address):
+    for direction in address:
+        if not isinstance(term, tuple):
+            raise ValueError("redex address runs past a leaf")
+        term = term[0] if direction == "L" else term[1]
+    return term
+
+
 seed_projections = single_hole_projections(seed_lo_target)
 seed_projection_states = [(path, eval_pair(term)) for path, term in seed_projections]
 if (seed_projection_states != [("LLRRR", (3, 3)), ("LRRRR", (3, 3))]
@@ -842,11 +850,13 @@ projection_tree_memo = {}
 projection_tree_normals = []
 projection_tree_accepts = []
 projection_tree_unsafe = []
+projection_tree_dangerous_events = []
+projection_tree_safety_edges = 0
 projection_tree_capped = False
 
 
 def projection_predecessor_search(term, origin_path, depth=0, history=()):
-    global projection_tree_calls, projection_tree_capped
+    global projection_tree_calls, projection_tree_capped, projection_tree_safety_edges
     key = (origin_path, term)
     if key in projection_tree_memo:
         return projection_tree_memo[key]
@@ -886,6 +896,20 @@ def projection_predecessor_search(term, origin_path, depth=0, history=()):
     if leaf_count(successor) > 4096:
         projection_tree_capped = True
         return None
+    selected_redex = root_redex_arguments(subterm_at(term, address))
+    if selected_redex is None:
+        raise SystemExit("strict-LO selector returned a non-redex address")
+    dangerous = selected_redex[0] == H
+    unsafe_successor = has_unsafe_hole(successor)
+    if dangerous != unsafe_successor:
+        raise SystemExit(
+            "safe one-hole step violated the first-unsafe-event criterion"
+        )
+    projection_tree_safety_edges += 1
+    if dangerous:
+        projection_tree_dangerous_events.append(
+            (origin_path, history, address, hole_paths(term), hole_paths(successor))
+        )
     children = single_hole_projections(successor)
     if not children:
         projection_tree_memo[key] = True
@@ -913,7 +937,8 @@ projection_tree_results = [
 ]
 if (projection_tree_results != [("LLRRR", None), ("LRRRR", None)]
         or not projection_tree_capped or projection_tree_normals
-        or len(projection_tree_accepts) != 74 or projection_tree_unsafe):
+        or len(projection_tree_accepts) != 74 or projection_tree_unsafe
+        or projection_tree_dangerous_events):
     raise SystemExit(
         "unexpected bounded predecessor projection search: "
         f"results={projection_tree_results}, cap={projection_tree_capped}, "
@@ -1046,6 +1071,8 @@ print("seed_projection_predecessor_tree="
       f"normal_rejected:{len(projection_tree_normals)} "
       f"G_hits:{len(projection_tree_accepts)} "
       f"unsafe_nodes:{len(projection_tree_unsafe)} "
+      f"dangerous_events:{len(projection_tree_dangerous_events)} "
+      f"safety_edges:{projection_tree_safety_edges} "
       f"first_unsafe:{projection_tree_unsafe[:1]}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")

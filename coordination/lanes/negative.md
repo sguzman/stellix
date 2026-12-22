@@ -2101,3 +2101,13 @@ at 17/23 and inequality at 18/24 are unchanged.
   evaluated. This is bounded evidence, not a Lean theorem or a
   classification. Recorded N-R194; next seek a structural exclusion or
   witness for that dangerous redex without raising caps.
+- 2026-12-22 UTC — Added an exact edge audit to the same capped probe. At
+  each expanded safe one-hole node it checks whether the selected redex's
+  first argument is exactly the hole against whether the successor is
+  `Unsafe`. All 408 checked strict-LO edges satisfy the equivalence, with
+  zero dangerous events and zero mismatches; the 482 memoized nodes still
+  include 74 direct G hits and both factors remain unknown. The all-context
+  criterion is still a paper derivation, not Lean checked; finite evidence
+  does not classify the factors. Recorded N-R195. Next prove a structural
+  exclusion of this exact redex shape or find a witness without expanding
+  the capped tree.

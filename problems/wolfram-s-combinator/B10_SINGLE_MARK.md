@@ -4954,3 +4954,17 @@ this gives no unbounded conclusion. Continue by seeking a structural
 invariant that excludes the exact `S hole y z` redex from every relevant
 projection branch, or by finding a concrete such event. Do not extend the
 caps to chase it.
+
+### First-dangerous-event edge audit — N-R195
+
+The bounded checker now inspects the exact strict-LO redex selected at every
+expanded safe one-hole node. For each edge `t -> u` it asserts
+`(firstArgument(redex) = hole) = Unsafe(u)`, which is the local
+first-event characterization above. The existing 128 MiB / five-second
+replay checked 408 such edges with zero mismatches and zero dangerous events;
+the proof tree still had 482 memoized nodes, 74 direct G hits, and both
+initial factors unknown. The remaining calls were cap hits. This is bounded
+corroboration only: the all-context lemma remains paper-proved, and neither
+factor is classified. The exact candidate obstruction is now precise: a
+future structural proof must rule out a strict-LO step whose redex has the
+unique hole as its first argument, or exhibit one beyond this bounded tree.
