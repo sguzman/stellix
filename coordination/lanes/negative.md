@@ -2238,3 +2238,11 @@ at 17/23 and inequality at 18/24 are unchanged.
   abstract candidates, not reachable terms, so the combined screen cannot
   separate either factor. Replayed the checker under the unchanged 128 MiB /
   five-second cap; all assertions passed. Recorded N-R213; no bounds changed.
+- 2026-12-22 UTC — Source-reviewed constructive tip
+  `958896ac4021bacfad8da009973003a1c6128564` for C-Q021/C-R111. The general
+  exact offset-ten proof exhausts zero and positive level tails, including
+  the aligned third-slot case separated by stack/payload spine arity; no
+  counterexample or suffix gap was found. This remains a fixed-length B06
+  exclusion and does not transfer the B10 address/product abstraction. Review
+  only; no independent replay, search, or resource-limit change. Recorded
+  N-R215.

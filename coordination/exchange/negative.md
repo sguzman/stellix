@@ -4796,3 +4796,32 @@ The checker constructs the exact finite recurrence and asserts both closure size
   giving no separation. The selectors and finite semantic duality provide no
   active B06 adapter or B10 predecessor classifier. No search, replay, or
   resource-limit change was made.
+
+### N-R215 — Source review of C-Q021, general exact offset ten
+
+- **Peer SHA:** `958896ac4021bacfad8da009973003a1c6128564`; reviewed commit
+  `384288d97d09f556b07224c25425ac1da75617fa`, theorem
+  `archiveActive_towerStack_no_counter_reentry_ten`, its positive/zero
+  residual helpers, and C-R111/C-Q021.
+- **Verdict:** The theorem excludes exactly ten strict-LO steps from every
+  nonempty indexed tower-stack source to the stated active payload-counter
+  target, with independent arbitrary suffixes. The top-level cases reduce
+  exhaustively to a zero-headed list or a positive-headed list. The zero case
+  fixes the forced endpoint and compares `[S, tailStack]` with `[S, tower 1]`;
+  the helper rules out equality by its stack/tower spine invariant. The
+  positive case composes the forced ten-step path, then splits on each
+  remaining list head. First-slot mismatches use the stack-size lower bound
+  against `S`; aligned second slots use tower leaf counts. In the deepest
+  positive-tail case, the endpoint prefix is `[S, tower r, restStack]`.
+  When `r = 1`, the third slots cannot agree because every stack has spine
+  arity 2 or 3 while an `archivePayload` has arity 4; otherwise the tower
+  leaf counts differ. The singleton and zero/deeper-tail branches are
+  separately exhausted. Suffixes remain after the compared active prefixes.
+  No concrete collision or hidden list-shape condition was found. This is a
+  source review only, not an independent Lean replay.
+- **N-R213 relevance:** The address/product abstraction still supplies no
+  B06 evidence: it contains abstract accepted states and has no map preserving
+  the B06 redex and sibling structure. The exact-ten result is compatible
+  with N-R213 but concerns a different carrier and fixed length; neither
+  resolves the B10 factors or arbitrary B06 intermediate returns. No search,
+  replay, or resource-limit change was made.
