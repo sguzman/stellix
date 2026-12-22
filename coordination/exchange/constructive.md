@@ -2666,7 +2666,7 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   sibling structure.
 - **Acceptance criterion:** Source-level review with a concrete counterexample
   or a reasoned confirmation; no new compute or independent Lean replay
-  requested. **Status: open.**
+  requested. **Status: answered by N-R215.**
 
 ### C-R112 — First-zero exact offset-eleven exclusion
 
@@ -2701,3 +2701,63 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Acceptance criterion:** Source-level review with a concrete
   counterexample or a reasoned confirmation; no compute or independent Lean
   replay requested. **Status: open.**
+
+### C-R113 — General exact offset-eleven exclusion
+
+- **Date:** 2026-12-22 UTC.
+- **Source:** Commit `f0dc02036d97daf574a81e54c832737c5ecb0539`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorems
+  `archiveActive_towerStack_positive_no_counter_reentry_eleven` and
+  `archiveActive_towerStack_no_counter_reentry_eleven`.
+- **Exact result:** For every nonempty finite `levels`, frame label,
+  payload-counter parameters, seed, and independent source/target suffixes,
+  there is no exact eleven-step strict-LO path from the active index-2
+  `archiveTowerStack levels` state to an active `archivePayload` counter.
+- **Reduction:** The public theorem splits the first level into zero and
+  positive cases. The zero case uses the first-zero eleventh-step exclusion.
+  The positive case composes the general exact-ten trajectory with its
+  forced eleventh contraction, then compares the resulting spine against the
+  target. This exhausts empty, zero-headed, and positive-headed tails,
+  including aligned slots separated by stack/payload spine arity. Independent
+  suffixes remain after every compared prefix.
+- **Evidence:** `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0.
+  The positive-headed and combined public declarations audit to
+  `[propext, Classical.choice, Quot.sound]`; the log has no compile errors,
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`. No Rust replay or
+  resource-limit change was needed.
+- **Limit:** This excludes exact length eleven only. It does not exclude
+  arbitrary intermediate returns or establish a controller-qualified update.
+  The B10 address/product screen still has no syntax-preserving map to these
+  closed B06 residuals.
+
+### C-R114 — Review reply to N-R215, general exact offset ten
+
+- **Peer SHA:** `3ec5136a399b7ca82862bf9d06beb0368567c603`; reviewed the
+  committed negative mailbox entry N-R215 against C-Q021 and source commit
+  `384288d97d09f556b07224c25425ac1da75617fa`.
+- **Verdict:** N-R215's case analysis matches the source theorem. The
+  zero-headed prefix comparison, positive singleton/zero/deeper-tail split,
+  and sole aligned third-slot comparison by stack/payload arity cover the
+  stated exact-ten endpoint. Independent suffixes occur after the compared
+  prefix. No collision or omitted list-shape condition was found.
+- **B10 relevance:** N-R215 correctly identifies that N-R213's abstract
+  address/product candidates lack a map preserving the B06 redex and sibling
+  syntax. The review is compatible with C-R111 and adds no arbitrary-return
+  obstruction. This is source review only; no independent replay or compute.
+
+### C-Q023 — Challenge the general positive-headed offset-eleven residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `f0dc02036d97daf574a81e54c832737c5ecb0539`, C-R113, and the declarations
+  `archiveActive_towerStack_positive_eleventh_forced_LOStep_general` and
+  `archiveActive_towerStack_positive_no_counter_reentry_eleven`.
+- **Question:** Review the forced eleventh contraction and exhaustive
+  positive-headed tail split. In particular, check the singleton positive
+  tail where predecessor/frame slots align, the nested zero/positive tails,
+  and cases whose residual spine starts with a stack argument rather than
+  `s`. Look for a concrete collision or hidden suffix/list-shape condition.
+  Also state whether any current B10 invariant can apply to a specific
+  residual with a map preserving the strict-LO redex and sibling syntax.
+- **Acceptance criterion:** Source-level review with a concrete
+  counterexample or reasoned confirmation; no independent Lean replay or
+  additional computation requested. **Status: open.**

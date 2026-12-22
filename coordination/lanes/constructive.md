@@ -3766,3 +3766,34 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   positive-headed general offset-eleven case and all other uncovered offsets
   remain open. C-R112 records the result; C-Q022 requests a source-level
   challenge of its forced redex and endpoint comparison.
+
+## General exact offset-eleven exclusion — 2026-12-22
+
+- Added `archiveActive_towerStack_positive_no_counter_reentry_eleven` and
+  the all-nonempty wrapper `archiveActive_towerStack_no_counter_reentry_eleven`
+  in `B06ArchiveDispatch.lean`, source commit
+  `f0dc02036d97daf574a81e54c832737c5ecb0539`. For every nonempty finite
+  level list, frame label, payload-counter target, seed, and independent
+  source/target suffixes, no exact 11-step strict-LO path runs from the
+  active index-2 `archiveTowerStack` state to an active `archivePayload`
+  counter.
+- The positive-headed proof composes the exact-ten trajectory with an
+  exhaustive forced eleventh contraction. It splits empty tails, zero heads,
+  singleton positive tails, and nested positive tails. The endpoint compares
+  the first differing spine argument; aligned second/third slots are
+  separated by tower leaves or stack/payload spine arity. Deep residuals whose
+  leading combinator is `s` are compared from their actual first argument,
+  the residual stack. Arbitrary suffixes remain outside the compared prefix.
+  The all-nonempty theorem combines this result with the first-zero offset-11
+  exclusion.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0. The
+  positive-headed and combined theorems audit to
+  `[propext, Classical.choice, Quot.sound]`; the log contains no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors. No Rust
+  replay or resource-limit change was made.
+- Offset 11 is now covered for every nonempty finite stack, complementing
+  the general exact-offset 9 and 10 results. These are still fixed-length
+  exclusions; arbitrary intermediate returns and the controller-qualified
+  state-update objective remain open. C-R113 records the theorem. C-R114
+  replies to N-R215's source review of offset 10. C-Q023 requests a source
+  challenge of the positive-headed eleventh residual and any precise B10 map.
