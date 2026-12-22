@@ -2134,6 +2134,119 @@ theorem positiveTwoLevel_iterated_no_counter_reentry_eleven_after_growth
 
 #print axioms positiveTwoLevel_iterated_no_counter_reentry_eleven_after_growth
 
+/-- At every positive growth round, offset twelve is also excluded. The
+local endpoint split handles empty, zero-headed, and positive-headed stacks
+below the four leading level-three wrappers. -/
+theorem positiveTwoLevel_iterated_no_counter_reentry_twelve_after_growth
+    (predecessor tailLevel rounds counter frameLevel : Nat)
+    (targetSeed : Tpl) (hrounds : 1 ≤ rounds)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact
+      (rounds ^ 2 + 12 * rounds + 39)
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack [predecessor + 1, tailLevel + 1]
+            (archiveFrame 2))) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel targetSeed))
+        targetSuffix) := by
+  obtain ⟨count, hroundsEq⟩ : ∃ count, rounds = count + 1 := by
+    refine ⟨rounds - 1, ?_⟩
+    omega
+  let frame := archiveFrame 2
+  let payload := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let a := app (tower 3) x
+  let seed := app (tower 3) a
+  let branchSuffix :=
+    [app (app (tower 1) a) seed,
+     app (app (tower tailLevel) frame) a,
+     app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) a,
+     app (app (tower 2) payload) a,
+     app (app (tower 1) x) a,
+     app (app (tower tailLevel) frame) x,
+     app (app (tower predecessor) (archiveTowerStack [tailLevel + 1] frame)) x,
+     app (app (tower 1) payload) x] ++ sourceSuffix
+  let xRecord := app (app (tower 2) x) seed
+  let payloadRecord := app (app (tower 2) payload) seed
+  let nextArg := app (app (tower tailLevel) frame) seed
+  let restSuffix :=
+    [app (app (tower predecessor)
+        (archiveTowerStack [tailLevel + 1] frame)) seed,
+     payloadRecord, xRecord] ++ branchSuffix
+  let baseMiddleSuffix := nextArg :: restSuffix
+  let baseLevels := [3, 3, 3, predecessor + 1, tailLevel + 1]
+  let levels := archiveTowerStackIterLevels 2 baseLevels rounds
+  let middlePayload := archiveTowerStack levels frame
+  let middleSuffix :=
+    archiveTowerStackRunHistory 2 frame baseLevels rounds ++ baseMiddleSuffix
+  let middle := applyLOArguments (archiveActive 2 middlePayload) middleSuffix
+  let target := applyLOArguments
+    (archiveActive 2 (archivePayload counter frameLevel targetSeed)) targetSuffix
+  have hprefix : LOStepsExact (rounds ^ 2 + 12 * rounds + 27)
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix) middle := by
+    have h := positiveTwoLevel_iterated_active_reentry_lo_exact
+      predecessor tailLevel rounds sourceSuffix
+    simpa [middle, middlePayload, middleSuffix, baseMiddleSuffix, baseLevels,
+      levels, frame, payload, x, a, seed, branchSuffix, xRecord,
+      payloadRecord, nextArg, restSuffix, archiveTowerStack, archiveFrame,
+      tower, A, B, applyLOArguments, List.append_assoc] using h
+  intro hreach
+  have hwhole : LOStepsExact
+      (12 + (rounds ^ 2 + 12 * rounds + 27))
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix) target := by
+    have hcost : rounds ^ 2 + 12 * rounds + 39 =
+        12 + (rounds ^ 2 + 12 * rounds + 27) := by omega
+    rw [hcost] at hreach
+    simpa [payload, frame, target] using hreach
+  have htail := loStepsExact_cancel_prefix hprefix hwhole
+  have hnot : ¬ LOStepsExact 12 middle target := by
+    let tail := archiveTowerStackIterLevels 2
+      [predecessor + 1, tailLevel + 1] count
+    have hbaseFn : ∀ n, archiveTowerStackIterLevels 2
+        [3, 3, 3, predecessor + 1, tailLevel + 1] n =
+        [3, 3, 3] ++ archiveTowerStackIterLevels 2
+          [predecessor + 1, tailLevel + 1] n := by
+      intro n
+      induction n with
+      | zero => simp [archiveTowerStackIterLevels]
+      | succ n ih =>
+          simp only [archiveTowerStackIterLevels]
+          rw [ih]
+          simp [List.cons_append]
+    have hbase := hbaseFn count
+    have hlevels : levels = [3, 3, 3, 3] ++ tail := by
+      simp only [levels]
+      rw [hroundsEq, archiveTowerStackIterLevels]
+      rw [hbase]
+      rfl
+    cases count with
+    | zero =>
+        have hlevels' : levels =
+            [3, 3, 3, 3] ++ ((predecessor + 1) :: [tailLevel + 1]) := by
+          rw [hlevels]
+          simp [tail, archiveTowerStackIterLevels]
+        have h :=
+          archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_twelve
+            2 counter frameLevel predecessor [tailLevel + 1]
+            targetSeed middleSuffix targetSuffix
+        simpa [middle, middlePayload, frame, target, hlevels', archiveFrame,
+          archivePayload, archiveActive, applyLOArguments] using h
+    | succ count =>
+        let rest := archiveTowerStackIterLevels 2
+          [predecessor + 1, tailLevel + 1] count
+        have hlevels' : levels = [3, 3, 3, 3] ++ (3 :: rest) := by
+          rw [hlevels]
+          simp [tail, rest, archiveTowerStackIterLevels]
+        have h :=
+          archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_twelve
+            2 counter frameLevel 2 rest targetSeed middleSuffix targetSuffix
+        simpa [middle, middlePayload, frame, target, hlevels', archiveFrame,
+          archivePayload, archiveActive, applyLOArguments] using h
+  exact hnot htail
+
+#print axioms positiveTwoLevel_iterated_no_counter_reentry_twelve_after_growth
+
 theorem positiveTwoLevel_no_counter_reentry_fourteen
     (frameLabel predecessor tailLevel counter frameLevel : Nat) (seed : Tpl)
     (sourceSuffix targetSuffix : List Tpl) :
