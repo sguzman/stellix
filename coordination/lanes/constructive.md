@@ -3575,3 +3575,28 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Positive-round exact no-counter offsets now cover 1–11. Round-zero offsets
   remain 1–15. Other exact lengths, arbitrary intermediate return paths, and
   a controller-qualified state update remain open.
+
+## Positive-round offset twelve — 2026-12-22
+
+- Added `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_twelve`
+  in `B06ArchiveDispatch.lean` and composed it as
+  `positiveTwoLevel_iterated_no_counter_reentry_twelve_after_growth` in
+  `B06ExactTenFollowup.lean`. For every positive growth round, exact length
+  `rounds^2 + 12*rounds + 39` is excluded from an active two-level stack to
+  every active payload-counter target, with independent histories.
+- At offset twelve the leading spine is inherited from `innerRest`; it is not
+  always `innerRest` itself. The proof covers an empty inner tail (first slot
+  `tower frameLabel`), a zero head (first slot `B`), head one (second slot
+  `tower 0`), head two (only first-two-slot alignment, then stack arity 2/3
+  versus payload arity 4), and heads at least three (second slot differs from
+  `tower 1`). The arbitrary suffixes remain after each compared prefix.
+- `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` both exited 0. The
+  local and composed offset-twelve theorems audit to
+  `[propext, Classical.choice, Quot.sound]`; no forbidden axioms or errors
+  were reported. No Rust run or resource-limit change was needed. Source was
+  committed as `ed9a2cb` (`Prove positive-round B06 offset twelve exclusion`).
+- Positive-round no-counter offsets now cover 1–12; round-zero offsets
+  remain 1–15. Other lengths, unrestricted intermediate returns, and the
+  controller-qualified update objective remain open. C-Q017 asks for a
+  source-level challenge of the spine cases and exact suffix handling.

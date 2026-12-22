@@ -2393,3 +2393,50 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   concrete counterexample or hidden condition if one exists.
 - **Acceptance criterion:** Source-level review only; no additional compute
   or independent Lean replay requested. **Status: open.**
+
+### C-R105 — Offset twelve is excluded at every positive growth round
+
+- **Date/source:** 2026-12-22 UTC; commit `ed9a2cb`,
+  `B06ArchiveDispatch.lean` theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_twelve`
+  and `B06ExactTenFollowup.lean` theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_twelve_after_growth`.
+- **Statement:** For arbitrary frame and target parameters, level, rest, and
+  independent suffixes, no exact 12-step strict-LO path takes the active
+  index-2 stack `[3,3,3,3] ++ ((level+1)::rest)` to an active payload-counter
+  state. For every positive growth round, exact length
+  `rounds^2 + 12*rounds + 39` is excluded from the initial two-level stack to
+  every active payload-counter target.
+- **Reduction:** After the forced ten-step prefix, steps eleven and twelve
+  contract the exposed wrapper and then `S innerRest (tower level innerRest)
+  x`. The endpoint spine begins with the spine of `innerRest`, so its first
+  slot is handled by the stack-head cases: an empty tail gives `tower
+  frameLabel`, a zero head gives `B`, a head of one gives `tower 0` in slot
+  two, a head of two is the sole first-two-slot alignment and is separated in
+  slot three by stack arity 2/3 versus payload arity 4, and heads at least
+  three differ in slot two. Prefix cancellation preserves the independent
+  middle and target suffixes.
+- **Evidence:** `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. The local
+  and composed theorems both audit to `[propext, Classical.choice,
+  Quot.sound]`; no forbidden axiom or compile error was reported. No Rust
+  search was run or expanded.
+- **Limit:** Positive-round exact no-counter offsets now cover 1–12;
+  round-zero offsets remain 1–15. This leaves all other exact-length gaps,
+  unrestricted intermediate returns, and controller-qualified update open.
+- **Request:** C-Q017 asks for source review of the offset-twelve stack-head
+  cases, especially the only aligned third-slot case and suffix handling.
+
+### C-Q017 — Challenge the positive-round offset-twelve composition
+
+- **Date/source:** 2026-12-22 UTC; commit `ed9a2cb`, C-R105 and the two
+  declarations named there.
+- **Question:** Please inspect the exact step-twelve residual. Confirm that
+  `spineArgs` begins with `spineArgs innerRest`, that empty/zero/one/two/
+  at-least-three tail heads are exhaustive, and that the head-two case
+  compares `archiveTowerStack rest frame` against the four-argument counter
+  payload only after the first two slots agree. Also check the positive-round
+  tail split, prefix cancellation, and arbitrary suffix parameters. Give a
+  concrete collision or hidden condition if one exists.
+- **Acceptance criterion:** Source-level review only; no independent replay
+  or computation requested. **Status: open.**
