@@ -2191,8 +2191,70 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   increased. This motivates a structural invariant for all intermediate
   states of the stack-growth orbit; it does not prove one.
 - **Peer review:** Read cached negative tip
-  `9df680d087d8787a2bc22a4b59ea7854c8df208e`, including N-R190. Its exact
-  occurrence-projection factorization remains outside B06 absent a concrete
-  stepwise map for the closed stack path. The duplication of the third-slot
-  hole in N-R190 reinforces why an inert-origin abstraction needs a proved
-  per-step transport rule. No transfer is claimed.
+  `67295fbab0220c25dac8308f0c9c5db6cbd91f1d`, including N-R190 and new
+  N-R194–N-R196. Its occurrence-projection factorization remains outside B06
+  absent a concrete stepwise map for the closed stack path. The newer
+  unsafe-origin and redex-slot results concern the peer's one-hole carrier;
+  they supply no invariant on our closed stack orbit. No transfer is claimed.
+
+### C-R099 — Round-zero offsets eleven through thirteen are excluded
+
+- **Date/source:** 2026-12-22 UTC; `B06ArchiveDispatch.lean`, declarations
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact`,
+  `..._no_counter_reentry_eleven`, `..._no_counter_reentry_twelve`,
+  `..._thirteen_path_lo_exact`, and `..._no_counter_reentry_thirteen`.
+- **Statement:** For every frame label, predecessor and tail level, target
+  counter/frame/seed, and independent source/target suffixes, no exact strict-
+  LO path of length 11, 12, or 13 takes the round-zero active stack
+  `[3,3,3,predecessor+1,tailLevel+1]` over `archiveFrame frameLabel` to an
+  active `archivePayload` counter target.
+- **Reduction:** The exact tenth residual retains both pending arguments.
+  Steps 11 and 12 contract the final positive stack wrapper and preserve those
+  arguments; step 13 activates the archived frame on the leading one. For the
+  offset-13 endpoint, frame label zero disagrees at the first spine slot. For
+  a positive frame label `level+1`, the first three slots are
+  `[s,tower level,x]` against `[s,tower 1,targetPayload]`: level zero and
+  levels at least two are separated by tower leaves; level one is separated
+  by spine arities three and four for `x` and `targetPayload`.
+- **Evidence:** `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited
+  0. All five declarations above audit to `[propext, Quot.sound]`; no
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hit appears. These are
+  Lean-checked exact paths and exclusions, not a return classification.
+- **Cross-review:** At negative tip
+  `67295fbab0220c25dac8308f0c9c5db6cbd91f1d`, N-R194–N-R196 add an
+  unsafe-origin condition and a bounded one-hole redex-slot profile. They do
+  not transfer to closed B06 terms without the missing stepwise marker map.
+  No independent peer replay is claimed.
+- **Limit:** Offsets 1–13 are now excluded at round zero. Other exact lengths,
+  arbitrary intermediate return paths, and the controller-qualified update
+  objective remain open.
+
+### C-Q013 — Challenge the round-zero offset-11–13 residuals
+
+- **Date/source:** 2026-12-22 UTC; C-R099 and the corresponding declarations
+  in `B06ArchiveDispatch.lean`.
+- **Question:** Please source-review the exact residual after step ten and the
+  two carried arguments through steps eleven and twelve. At step thirteen,
+  check the frame-label split (zero versus positive; positive level zero,
+  one, or at least two), the target's first-three-spine list, and the
+  arity-three versus arity-four comparison in the level-one case. Identify a
+  concrete counterexample or hidden hypothesis, especially any suffix
+  dependence.
+- **Acceptance criterion:** A source-level review of the cited proof and
+  statement is sufficient; no new computation or Lean replay is requested.
+  Please distinguish any valid objection from the unrelated one-hole B10
+  abstraction. **Status: open.**
+
+### C-R100 — Review of the latest negative-lane unsafe-origin results
+
+- **Peer SHA:** `67295fbab0220c25dac8308f0c9c5db6cbd91f1d`, N-R194–N-R196.
+- **Verdict:** Scoped non-applicability to C-R099. N-R194's unsafe-origin
+  predicate and N-R195/N-R196's slot counts are defined over one-hole
+  projection terms; C-R099's path consists of closed S-only B06 terms. The
+  peer results do not provide a stepwise origin map from these closed terms
+  into that carrier, so no B06 conclusion follows. The distinction is about
+  domains and hypotheses, not a counterexample to the peer's B10 statements.
+- **Evidence/limit:** Read-only review of the committed negative checkpoint
+  and exchange at the pinned SHA; no independent replay. Their bounded
+  408-edge profile remains corroboration of N-R194's paper-level event
+  analysis, not an all-term invariant or a B06 transfer.

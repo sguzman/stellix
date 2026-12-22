@@ -32768,4 +32768,483 @@ theorem archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_
 
 #print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_ten
 
+/-- Exact tenth residual used to continue the round-zero LO trace. Keeping
+this endpoint explicit separates the forced path calculation from later
+spine comparisons. -/
+theorem archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact
+    (frameLabel predecessor tailLevel : Nat) (sourceSuffix : List Tpl) :
+    let frame := archiveFrame frameLabel
+    let payload := archiveTowerStack
+      [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+    let innerTail := archiveTowerStack [tailLevel + 1] frame
+    let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+    let x := app (tower 3) payload
+    let other := app (app (tower 2) innerStack) x
+    let q := app (app (tower 2)
+      (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+    let z := app (app (tower 2)
+      (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+    let y := app (app (tower 1) payload) x
+    let suffix10 := other :: q :: z :: y :: sourceSuffix
+    LOStepsExact 10
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix)
+      (applyLOArguments
+        (app (app innerTail x)
+          (app (app (tower predecessor) innerTail) x)) suffix10) := by
+  dsimp only
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack
+    [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+  let innerTail := archiveTowerStack [tailLevel + 1] frame
+  let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let other := app (app (tower 2) innerStack) x
+  let q := app (app (tower 2)
+    (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+  let z := app (app (tower 2)
+    (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+  let y := app (app (tower 1) payload) x
+  let suffix8 := q :: z :: y :: sourceSuffix
+  let suffix9 := other :: suffix8
+  let suffix10 := other :: suffix8
+  let afterEighth := archiveCounterStackPopAfterEighthPositive 2
+    [3, 3, predecessor + 1, tailLevel + 1] frameLabel payload sourceSuffix
+  let afterNinth := applyLOArguments
+    (app (app s innerTail) (app (tower predecessor) innerTail))
+    (x :: suffix9)
+  let afterTenth := applyLOArguments
+    (app (app innerTail x)
+      (app (app (tower predecessor) innerTail) x)) suffix10
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  have h8 : LOStepsExact 8 source afterEighth := by
+    simpa [source, payload, frame] using
+      archiveActive_towerStack_positive_eight_LOStepsExact frameLabel 2
+        [3, 3, predecessor + 1, tailLevel + 1] sourceSuffix
+  have hInner : innerStack =
+      app (app (app s s) (tower predecessor)) innerTail := by
+    simp [innerStack, innerTail, frame, archiveTowerStack, tower, B]
+  have hroot9 : LOStep
+      (app (app (app s s) (tower predecessor)) innerTail)
+      (app (app s innerTail) (app (tower predecessor) innerTail)) :=
+    LOStep.root s (tower predecessor) innerTail
+  have hargs9 : 3 ≤ (spineArgs
+      (app (app (app s s) (tower predecessor)) innerTail)).length := by
+    simp [spineArgs]
+  have hlift9 := loStep_lift_over_argument_suffix hroot9 hargs9
+    (x :: suffix9)
+  have hafterForm : afterEighth = applyLOArguments
+      (app (app (app s s) (tower predecessor)) innerTail) (x :: suffix9) := by
+    dsimp only [afterEighth]
+    simp only [archiveCounterStackPopAfterEighthPositive,
+      List.cons_append, List.nil_append]
+    change applyLOArguments (app (app innerStack x) other) suffix8 = _
+    rw [hInner]
+    rfl
+  have h9 : LOStep afterEighth afterNinth := by
+    rw [hafterForm]
+    exact hlift9
+  have hroot10 : LOStep
+      (app (app (app s innerTail) (app (tower predecessor) innerTail)) x)
+      (app (app innerTail x)
+        (app (app (tower predecessor) innerTail) x)) :=
+    LOStep.root innerTail (app (tower predecessor) innerTail) x
+  have hargs10 : 3 ≤ (spineArgs
+      (app (app (app s innerTail)
+        (app (tower predecessor) innerTail)) x)).length := by
+    simp [spineArgs]
+  have hlift10 := loStep_lift_over_argument_suffix hroot10 hargs10 suffix10
+  have h10 : LOStep afterNinth afterTenth := by
+    simpa [afterNinth, afterTenth, suffix9, suffix10,
+      applyLOArguments, List.cons_append] using hlift10
+  have hforced : LOStepsExact 10 source afterTenth := by
+    exact loStepsExact_trans h8
+      (loStepsExact_trans
+        (LOStepsExact.next h9 (LOStepsExact.refl afterNinth))
+        (LOStepsExact.next h10 (LOStepsExact.refl afterTenth)))
+  simpa [source, afterTenth, payload, innerTail, x, other, q, z, y,
+    suffix10, frame] using hforced
+
+#print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact
+
+/-- The eleventh round-zero contraction exposes the archived frame as the
+first spine argument, excluding every active payload-counter target. -/
+theorem archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_eleven
+    (frameLabel predecessor tailLevel counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 11
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack
+            [3, 3, 3, predecessor + 1, tailLevel + 1]
+            (archiveFrame frameLabel))) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack
+    [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+  let innerTail := archiveTowerStack [tailLevel + 1] frame
+  let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let other := app (app (tower 2) innerStack) x
+  let q := app (app (tower 2)
+    (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+  let z := app (app (tower 2)
+    (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+  let y := app (app (tower 1) payload) x
+  let secondArg := app (app (tower predecessor) innerTail) x
+  let suffix10 := other :: q :: z :: y :: sourceSuffix
+  let afterTenth := applyLOArguments
+    (app (app innerTail x) secondArg) suffix10
+  let afterEleventh := applyLOArguments
+    (app (app s frame) (app (tower tailLevel) frame))
+      (x :: secondArg :: suffix10)
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let targetPayload := archivePayload counter frameLevel seed
+  let target := applyLOArguments
+    (archiveActive 2 targetPayload) targetSuffix
+  have hforced10 : LOStepsExact 10 source afterTenth := by
+    simpa [source, afterTenth, payload, innerTail, innerStack, x, other,
+      secondArg, q, z, y, suffix10, frame] using
+      archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact
+        frameLabel predecessor tailLevel sourceSuffix
+  have hInnerTail : innerTail =
+      app (app (app s s) (tower tailLevel)) frame := by
+    simp [innerTail, frame, archiveTowerStack, tower, B]
+  have hroot11 : LOStep
+      (app (app (app s s) (tower tailLevel)) frame)
+      (app (app s frame) (app (tower tailLevel) frame)) :=
+    LOStep.root s (tower tailLevel) frame
+  have hargs11 : 3 ≤ (spineArgs
+      (app (app (app s s) (tower tailLevel)) frame)).length := by
+    simp [spineArgs]
+  have hlift11 := loStep_lift_over_argument_suffix hroot11 hargs11
+    (x :: secondArg :: suffix10)
+  have hafterForm : afterTenth = applyLOArguments
+      (app (app (app s s) (tower tailLevel)) frame)
+      (x :: secondArg :: suffix10) := by
+    dsimp only [afterTenth]
+    rw [hInnerTail]
+    rfl
+  have h11 : LOStep afterTenth afterEleventh := by
+    rw [hafterForm]
+    exact hlift11
+  have hforced11 : LOStepsExact 11 source afterEleventh := by
+    exact loStepsExact_trans hforced10
+      (LOStepsExact.next h11 (LOStepsExact.refl afterEleventh))
+  intro hreach
+  have heq := loStepsExact_functional hforced11 hreach
+  have hsource1 : (spineArgs afterEleventh).take 1 = [frame] := by
+    dsimp only [afterEleventh]
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [spineArgs]
+  have htarget1 : (spineArgs target).take 1 = [s] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have hspine := congrArg (fun t => (spineArgs t).take 1) heq
+  rw [hsource1, htarget1] at hspine
+  have hterm : frame = s := (List.cons.inj hspine).1
+  have hframe : 13 ≤ tplLeaves frame := by
+    simp [frame, archiveFrame, tplLeaves, tower_tpl_leaves]
+    omega
+  have hleaves := congrArg tplLeaves hterm
+  simp [tplLeaves] at hleaves
+  omega
+
+#print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_eleven
+
+/-- The twelfth round-zero contraction exposes the archived frame's first
+argument, which cannot match the target's first `S` argument. -/
+theorem archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_twelve
+    (frameLabel predecessor tailLevel counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 12
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack
+            [3, 3, 3, predecessor + 1, tailLevel + 1]
+            (archiveFrame frameLabel))) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack
+    [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+  let innerTail := archiveTowerStack [tailLevel + 1] frame
+  let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let other := app (app (tower 2) innerStack) x
+  let q := app (app (tower 2)
+    (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+  let z := app (app (tower 2)
+    (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+  let y := app (app (tower 1) payload) x
+  let secondArg := app (app (tower predecessor) innerTail) x
+  let suffix10 := other :: q :: z :: y :: sourceSuffix
+  let afterTenth := applyLOArguments
+    (app (app innerTail x) secondArg) suffix10
+  let afterEleventh := applyLOArguments
+    (app (app s frame) (app (tower tailLevel) frame))
+      (x :: secondArg :: suffix10)
+  let afterTwelfth := applyLOArguments
+    (app (app frame x) (app (app (tower tailLevel) frame) x))
+      (secondArg :: suffix10)
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let targetPayload := archivePayload counter frameLevel seed
+  let target := applyLOArguments
+    (archiveActive 2 targetPayload) targetSuffix
+  have hforced10 : LOStepsExact 10 source afterTenth := by
+    simpa [source, afterTenth, payload, innerTail, innerStack, x, other,
+      secondArg, q, z, y, suffix10, frame] using
+      archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact
+        frameLabel predecessor tailLevel sourceSuffix
+  have hInnerTail : innerTail =
+      app (app (app s s) (tower tailLevel)) frame := by
+    simp [innerTail, frame, archiveTowerStack, tower, B]
+  have hroot11 : LOStep
+      (app (app (app s s) (tower tailLevel)) frame)
+      (app (app s frame) (app (tower tailLevel) frame)) :=
+    LOStep.root s (tower tailLevel) frame
+  have hargs11 : 3 ≤ (spineArgs
+      (app (app (app s s) (tower tailLevel)) frame)).length := by
+    simp [spineArgs]
+  have hlift11 := loStep_lift_over_argument_suffix hroot11 hargs11
+    (x :: secondArg :: suffix10)
+  have hafterForm : afterTenth = applyLOArguments
+      (app (app (app s s) (tower tailLevel)) frame)
+      (x :: secondArg :: suffix10) := by
+    dsimp only [afterTenth]
+    rw [hInnerTail]
+    rfl
+  have h11 : LOStep afterTenth afterEleventh := by
+    rw [hafterForm]
+    exact hlift11
+  have hforced11 : LOStepsExact 11 source afterEleventh := by
+    exact loStepsExact_trans hforced10
+      (LOStepsExact.next h11 (LOStepsExact.refl afterEleventh))
+  have hroot12 : LOStep
+      (app (app (app s frame) (app (tower tailLevel) frame)) x)
+      (app (app frame x) (app (app (tower tailLevel) frame) x)) :=
+    LOStep.root frame (app (tower tailLevel) frame) x
+  have hargs12 : 3 ≤ (spineArgs
+      (app (app (app s frame) (app (tower tailLevel) frame)) x)).length := by
+    simp [spineArgs]
+  have hlift12 := loStep_lift_over_argument_suffix hroot12 hargs12
+    (secondArg :: suffix10)
+  have h12 : LOStep afterEleventh afterTwelfth := by
+    simpa [afterEleventh, afterTwelfth, applyLOArguments,
+      List.cons_append] using hlift12
+  have hforced12 : LOStepsExact 12 source afterTwelfth := by
+    exact loStepsExact_trans hforced11
+      (LOStepsExact.next h12 (LOStepsExact.refl afterTwelfth))
+  intro hreach
+  have heq := loStepsExact_functional hforced12 hreach
+  have hsource1 : (spineArgs afterTwelfth).take 1 = [tower frameLabel] := by
+    dsimp only [afterTwelfth]
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [spineArgs, frame, archiveFrame]
+  have htarget1 : (spineArgs target).take 1 = [s] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have hspine := congrArg (fun t => (spineArgs t).take 1) heq
+  rw [hsource1, htarget1] at hspine
+  have hterm : tower frameLabel = s := (List.cons.inj hspine).1
+  have hleaves := congrArg tplLeaves hterm
+  simp [tower_tpl_leaves, tplLeaves] at hleaves
+  omega
+
+#print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_twelve
+
+/-- The thirteenth round-zero contraction activates the archived frame on
+the leading retained argument, with every later argument preserved. -/
+theorem archiveActive_towerStack_threeLevelThree_positiveTwo_thirteen_path_lo_exact
+    (frameLabel predecessor tailLevel : Nat) (sourceSuffix : List Tpl) :
+    let frame := archiveFrame frameLabel
+    let payload := archiveTowerStack
+      [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+    let innerTail := archiveTowerStack [tailLevel + 1] frame
+    let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+    let x := app (tower 3) payload
+    let other := app (app (tower 2) innerStack) x
+    let q := app (app (tower 2)
+      (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+    let z := app (app (tower 2)
+      (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+    let y := app (app (tower 1) payload) x
+    let secondArg := app (app (tower predecessor) innerTail) x
+    let nextArg := app (app (tower tailLevel) frame) x
+    let suffix10 := other :: q :: z :: y :: sourceSuffix
+    LOStepsExact 13
+      (applyLOArguments (archiveActive 2 payload) sourceSuffix)
+      (applyLOArguments (archiveActive frameLabel x)
+        (nextArg :: secondArg :: suffix10)) := by
+  dsimp only
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack
+    [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+  let innerTail := archiveTowerStack [tailLevel + 1] frame
+  let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let other := app (app (tower 2) innerStack) x
+  let q := app (app (tower 2)
+    (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+  let z := app (app (tower 2)
+    (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+  let y := app (app (tower 1) payload) x
+  let secondArg := app (app (tower predecessor) innerTail) x
+  let nextArg := app (app (tower tailLevel) frame) x
+  let suffix10 := other :: q :: z :: y :: sourceSuffix
+  let afterTenth := applyLOArguments (app (app innerTail x) secondArg) suffix10
+  let afterEleventh := applyLOArguments
+    (app (app s frame) (app (tower tailLevel) frame))
+    (x :: secondArg :: suffix10)
+  let afterTwelfth := applyLOArguments
+    (app (app frame x) nextArg) (secondArg :: suffix10)
+  let afterThirteenth := applyLOArguments (archiveActive frameLabel x)
+    (nextArg :: secondArg :: suffix10)
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  have hforced10 : LOStepsExact 10 source afterTenth := by
+    simpa [source, afterTenth, payload, innerTail, innerStack, x, other,
+      secondArg, q, z, y, suffix10, frame] using
+      archiveActive_towerStack_threeLevelThree_positiveTwo_ten_path_lo_exact
+        frameLabel predecessor tailLevel sourceSuffix
+  have hInnerTail : innerTail =
+      app (app (app s s) (tower tailLevel)) frame := by
+    simp [innerTail, frame, archiveTowerStack, tower, B]
+  have hroot11 : LOStep
+      (app (app (app s s) (tower tailLevel)) frame)
+      (app (app s frame) (app (tower tailLevel) frame)) :=
+    LOStep.root s (tower tailLevel) frame
+  have hargs11 : 3 ≤ (spineArgs
+      (app (app (app s s) (tower tailLevel)) frame)).length := by
+    simp [spineArgs]
+  have hlift11 := loStep_lift_over_argument_suffix hroot11 hargs11
+    (x :: secondArg :: suffix10)
+  have hafterForm : afterTenth = applyLOArguments
+      (app (app (app s s) (tower tailLevel)) frame)
+      (x :: secondArg :: suffix10) := by
+    dsimp only [afterTenth]
+    rw [hInnerTail]
+    rfl
+  have h11 : LOStep afterTenth afterEleventh := by
+    rw [hafterForm]
+    exact hlift11
+  have hforced11 : LOStepsExact 11 source afterEleventh := by
+    exact loStepsExact_trans hforced10
+      (LOStepsExact.next h11 (LOStepsExact.refl afterEleventh))
+  have hroot12 : LOStep
+      (app (app (app s frame) (app (tower tailLevel) frame)) x)
+      (app (app frame x) (app (app (tower tailLevel) frame) x)) :=
+    LOStep.root frame (app (tower tailLevel) frame) x
+  have hargs12 : 3 ≤ (spineArgs
+      (app (app (app s frame) (app (tower tailLevel) frame)) x)).length := by
+    simp [spineArgs]
+  have hlift12 := loStep_lift_over_argument_suffix hroot12 hargs12
+    (secondArg :: suffix10)
+  have h12 : LOStep afterEleventh afterTwelfth := by
+    simpa [afterEleventh, afterTwelfth, nextArg, applyLOArguments,
+      List.cons_append] using hlift12
+  have hforced12 : LOStepsExact 12 source afterTwelfth := by
+    exact loStepsExact_trans hforced11
+      (LOStepsExact.next h12 (LOStepsExact.refl afterTwelfth))
+  have h13 : LOStepsExact 1 afterTwelfth afterThirteenth := by
+    dsimp only [afterTwelfth, afterThirteenth, nextArg, frame]
+    change LOStepsExact 1
+      (applyLOArguments (archiveFrame frameLabel)
+        (x :: nextArg :: secondArg :: suffix10))
+      (applyLOArguments (archiveActive frameLabel x)
+        (nextArg :: secondArg :: suffix10))
+    exact archiveFrame_activate_suffix_lo_exact frameLabel x nextArg
+      (secondArg :: suffix10)
+  exact loStepsExact_trans hforced12 h13
+
+#print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_thirteen_path_lo_exact
+
+/-- At offset thirteen the opened active tower's first argument is the
+large archived payload seed `x`; it cannot match a counter-payload target. -/
+theorem archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_thirteen
+    (frameLabel predecessor tailLevel counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 13
+      (applyLOArguments
+        (archiveActive 2
+          (archiveTowerStack
+            [3, 3, 3, predecessor + 1, tailLevel + 1]
+            (archiveFrame frameLabel))) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let frame := archiveFrame frameLabel
+  let payload := archiveTowerStack
+    [3, 3, 3, predecessor + 1, tailLevel + 1] frame
+  let innerTail := archiveTowerStack [tailLevel + 1] frame
+  let innerStack := archiveTowerStack [predecessor + 1, tailLevel + 1] frame
+  let x := app (tower 3) payload
+  let other := app (app (tower 2) innerStack) x
+  let q := app (app (tower 2)
+    (archiveTowerStack [3, predecessor + 1, tailLevel + 1] frame)) x
+  let z := app (app (tower 2)
+    (archiveTowerStack [3, 3, predecessor + 1, tailLevel + 1] frame)) x
+  let y := app (app (tower 1) payload) x
+  let secondArg := app (app (tower predecessor) innerTail) x
+  let nextArg := app (app (tower tailLevel) frame) x
+  let suffix10 := other :: q :: z :: y :: sourceSuffix
+  let afterThirteenth := applyLOArguments (archiveActive frameLabel x)
+    (nextArg :: secondArg :: suffix10)
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let targetPayload := archivePayload counter frameLevel seed
+  let target := applyLOArguments
+    (archiveActive 2 targetPayload) targetSuffix
+  have hforced13 : LOStepsExact 13 source afterThirteenth := by
+    simpa [source, afterThirteenth, payload, innerTail, innerStack, x,
+      secondArg, nextArg, other, q, z, y, suffix10, frame] using
+      archiveActive_towerStack_threeLevelThree_positiveTwo_thirteen_path_lo_exact
+        frameLabel predecessor tailLevel sourceSuffix
+  intro hreach
+  have heq := loStepsExact_functional hforced13 hreach
+  have htarget1 : (spineArgs target).take 1 = [s] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  cases frameLabel with
+  | zero =>
+      have hsource1 : (spineArgs afterThirteenth).take 1 = [B] := by
+        dsimp only [afterThirteenth]
+        rw [terminalSpineArgs_applyLOArguments]
+        simp [archiveActive, spineArgs, tower, A, B]
+      have hspine := congrArg (fun t => (spineArgs t).take 1) heq
+      rw [hsource1, htarget1] at hspine
+      have hterm : B = s := (List.cons.inj hspine).1
+      have harity := congrArg (fun t => (spineArgs t).length) hterm
+      simp [B, spineArgs] at harity
+  | succ level =>
+      have hsource3 : (spineArgs afterThirteenth).take 3 =
+          [s, tower level, x] := by
+        dsimp only [afterThirteenth]
+        rw [terminalSpineArgs_applyLOArguments]
+        simp [archiveActive, spineArgs, tower, B]
+      have htarget3 : (spineArgs target).take 3 =
+          [s, tower 1, targetPayload] := by
+        rw [terminalSpineArgs_applyLOArguments]
+        simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+      have hspine := congrArg (fun t => (spineArgs t).take 3) heq
+      rw [hsource3, htarget3] at hspine
+      have htail := (List.cons.inj hspine).2
+      have hsecond := (List.cons.inj htail).1
+      by_cases hlevel : level = 1
+      · subst level
+        have hlast := (List.cons.inj htail).2
+        have hthird : x = targetPayload := (List.cons.inj hlast).1
+        have hxlen : (spineArgs x).length = 3 := by
+          simp [x, spineArgs, tower_spineArgs_length]
+        have htargetLen := archivePayload_spineArgs_length counter frameLevel seed
+        have hlen := congrArg (fun t => (spineArgs t).length) hthird
+        rw [hxlen, htargetLen] at hlen
+        omega
+      · have hterm : tower level = tower 1 := hsecond
+        have hleaves := congrArg tplLeaves hterm
+        simp [tower_tpl_leaves] at hleaves
+        omega
+
+#print axioms archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_thirteen
+
 end Lemora.PureS.B06ArchiveDispatch

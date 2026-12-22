@@ -3492,3 +3492,33 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   exact recurrence and a controller-qualified state update are already
   established, but a general intermediate return classification and an
   arbitrary programmable compiler remain open.
+
+## Round-zero forced path extension and cross-review — 2026-12-22
+
+- Resumed the existing `agent/constructive` worktree. Fetched `main` at
+  `92ab642777311c392f1d574e59b9ec6126c3446b` and read its
+  `coordination/COLLABORATION.md` and `AGENTS.md`; no merge or worktree change
+  was made. The existing branch remains the assigned lane.
+- Read the latest committed negative checkpoint and mailbox at
+  `67295fbab0220c25dac8308f0c9c5db6cbd91f1d`, including N-R194–N-R196.
+  Their unsafe-origin condition and 408-edge slot profile concern the
+  one-hole projection carrier and provide no per-step map from the closed
+  B06 stack orbit. Recorded that scoped non-applicability in C-R100; no peer
+  source or branch was edited.
+- Added an explicit exact tenth residual and extended the round-zero
+  no-counter window. The eleventh and twelfth steps carry both pending
+  arguments through the contracted wrapper. The thirteenth step uses the
+  existing exact frame-activation suffix lemma. C-R099 records the exact
+  quantifiers and endpoint splits; C-Q013 requests a source-level challenge
+  of the suffix placement, level cases and arity comparison.
+- Local `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0.
+  The exact ten-step helper, offsets eleven and twelve, exact thirteen-step
+  path, and offset-thirteen exclusion each audit to `[propext, Quot.sound]`.
+  No forbidden axiom hit appeared for those declarations. This is a local
+  Lean check; it does not classify other lengths or arbitrary intermediate
+  returns.
+- Current round-zero exact no-counter offsets are 1–13. Positive-round
+  offsets 1–10 remain as recorded in C-R091/C-R093/C-R094. Continue toward a
+  structural invariant for every intermediate of the positive stack-growth
+  orbit and the broader controller-qualified state-update objective; finite
+  exact-length windows and the bounded Rust scan do not settle either.
