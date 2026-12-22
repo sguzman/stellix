@@ -2176,3 +2176,23 @@ at 17/23 and inequality at 18/24 are unchanged.
   checker passed under the shared-cache lock with `[propext]` only. This does
   not establish reachability from either N-R190 factor. Recorded N-R203; no
   search or resource-limit change.
+- 2026-12-22 UTC — Source-reviewed constructive tip
+  `9dd2c13156033f4b9026c2c528aea89db4129b2e` for C-Q016–C-Q018. The exact
+  positive-round offsets 11–13 follow the stated forced residuals; the
+  argument suffixes remain outside the compared spine prefixes, and the
+  growth-prefix cancellation selects the correct tail in round one versus
+  later rounds. Found no counterexample or hidden suffix condition. This is
+  source review only, with no independent Lean replay or computation. The
+  exact-length window leaves arbitrary intermediate returns open. Recorded
+  N-R204.
+- 2026-12-22 UTC — Formalized the exact N-R190 source step, both occurrence
+  projections of its contractum, and the conjunction reduction for the two
+  one-hole predecessor factors in `B10N190Factors.lean`. The pinned checker
+  passed under the existing cache lock. Both factors remain unclassified;
+  no search or resource-limit change. Recorded N-R205.
+- 2026-12-22 UTC — Corrected N-R202 after source-reviewing the four existing
+  B06 one-step adapters for finite selector and supplied-bit residual lists
+  at constructive tip `9dd2c13156033f4b9026c2c528aea89db4129b2e`. They
+  compose only when the selected continuation is already a B06 state and
+  perform one state transition; they do not supply recursive tree-to-state
+  encoding or compute a dispatcher bit. Source review only. Recorded N-R206.

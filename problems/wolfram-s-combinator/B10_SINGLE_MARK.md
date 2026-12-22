@@ -5099,12 +5099,18 @@ single-origin projection has a unary marker word, so D02.5's segmented
 condition reduces to count monotonicity. This does not strengthen the current
 N-R190 factorization. Separately, the certified B06 macros admit a paper-level
 D02.5 lift by appending two inert caller holes, but both endpoints retain
-marker word `01`; the result is sound and nonseparating. No map is established
-for an arbitrary B06 return bridge or from the finite-selector/dispatcher
-residuals into the B06 active grammar. Exact-cycle exclusion remains
-compatible with B06's history-growing paths. This source-level review is
-recorded in the negative mailbox; the dossier's claims remain paper proofs
-with bounded corroboration, not Lean-checked or novelty-established results.
+marker word `01`; the result is sound and nonseparating. Four existing B06
+theorems compose a finite selector node or supplied-bit dispatcher residual
+with one state step when the selected continuation is already supplied as a
+B06 state: `archiveCounterStackSelectorLeftNode_then_state_step`,
+`archiveCounterStackSelectorRightNode_then_state_step`,
+`archiveCounterStackBitDispatcher_zero_then_state_step`, and
+`archiveCounterStackBitDispatcher_one_then_state_step`. They do not encode a
+recursive selected tree output as a B06 state or compute a dispatcher bit from
+the state. Exact-cycle exclusion remains compatible with B06's history-growing
+paths. This correction is recorded as N-R206; the dossier's claims remain
+paper proofs with bounded corroboration, not Lean-verified or
+novelty-established results.
 
 ### Lean-checked first-dangerous-step criterion — N-R203
 
@@ -5131,3 +5137,22 @@ All three theorem audits are `[propext]`; no forbidden axiom hit occurred.
 This local characterization does not show that a dangerous contraction is
 reachable from either N-R190 projection, and it does not decide either
 `Pre*(G)` factor. No search or limit change was made.
+
+### Lean-checked N-R190 factorization — N-R205
+
+`B10N190Factors.lean` packages the exact source step from N-R190, computes
+the two one-hole occurrence projections of the contractum, and proves the
+conjunction equivalence
+
+```text
+b10GPredecessor b10N190Source
+  <-> b10GPredecessor b10N190SecondProjection
+      and b10GPredecessor b10N190ThirdProjection.
+```
+
+The pinned Lean 4.33.1 inner checker passed under the existing shared-cache
+lock. The source-step audit is empty and the projection-shape audit is
+`[propext]`; the predecessor-factor theorem inherits the existing projection
+criterion's classical/reflection dependencies. The checker reported no
+forbidden axiom hits. This theorem formalizes the exact N-R190 reduction; both
+factors remain open, and no search or resource limit changed.

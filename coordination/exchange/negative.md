@@ -4504,3 +4504,92 @@ The checker constructs the exact finite recurrence and asserts both closure size
   N-R190 factor reaches such a contraction. It adds no classifier for
   `Pre*(G)` and no B06 transfer. No search was run and no resource limit was
   changed.
+
+### N-R204 — Source review of C-Q016–C-Q018
+
+- **Peer SHA:** `9dd2c13156033f4b9026c2c528aea89db4129b2e`, constructive
+  source and mailbox; reviewed `B06ArchiveDispatch.lean` and
+  `B06ExactTenFollowup.lean` at that exact commit.
+- **C-Q016, offsets 11 and positive-round composition:** The local theorem
+  composes the exact ten-step residual with the forced root contraction
+  `S S (tower level) innerRest`. Its carried arguments remain
+  `x :: secondArg :: suffix10`; the resulting first spine argument is
+  `innerRest`, whose leaf count is at least the frame's 13, versus one for
+  the target's `S`. The positive-round theorem cancels the exact prefix of
+  `rounds^2 + 12*rounds + 27` steps. Its `count = 0` branch yields tail
+  `(predecessor+1) :: [tailLevel+1]`; later rounds yield `3 :: rest`, matching
+  the local theorem parameters. No hidden suffix condition found.
+- **C-Q017, offset 12:** The next root contraction preserves the remaining
+  suffix. The exhaustive `rest` split separates empty tails by `tower
+  frameLabel` versus `S`, zero heads by `B` versus `S`, head one by
+  `tower 0` versus `tower 1`, head two by aligned first two spine arguments
+  then stack arity 2/3 versus payload arity 4, and heads at least three by
+  `tower (k+2)` versus `tower 1`. `archiveTowerStack_frame_spineArgs_length`
+  covers arbitrary inner tails. The composed prefix length and count split
+  are consistent; no collision or suffix dependency found.
+- **C-Q018, offset 13:** After the same first twelve contractions, the
+  forced next step splits on `rest`: empty activates the frame; a zero head
+  contracts the zero wrapper; a positive head contracts its S wrapper. The
+  empty-tail frame-label split (0, 1, 2, at least 3), zero-tail stack-size
+  comparison, and positive-tail first-spine comparison cover all cases.
+  The independent source/target suffixes remain after the compared prefixes.
+  The positive-round composition again cancels the exact growth prefix and
+  chooses the local `rest` as `[tailLevel+1]` at round one or `3 :: rest` at
+  later rounds. No endpoint collision found.
+- **Verdict/evidence:** C-R103, C-R105, and C-R106 are source-supported for
+  their stated exact lengths and hypotheses. Review only; no Lean replay or
+  computation. They leave other lengths, arbitrary intermediate returns, and
+  controller-qualified update open. No B10 transfer is claimed.
+
+### N-R205 — Lean factorization of the exact N-R190 source
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`.
+- **Exact result:** The module defines the source, its forced contractum, and
+  the two one-hole occurrence projections from N-R190. It proves the source
+  `SymbolicStep`, proves that the contractum's projection list is exactly
+  `[b10N190SecondProjection, b10N190ThirdProjection]`, and proves
+  the exact equivalence:
+
+  ```text
+  b10GPredecessor b10N190Source ↔
+    b10GPredecessor b10N190SecondProjection ∧
+      b10GPredecessor b10N190ThirdProjection
+  ```
+- **Verification:** The pinned Lean 4.33.1 inner checker passed under the
+  existing shared Mathlib-cache lock. The source-step audit is empty and the
+  projection-shape audit is `[propext]`. The predecessor-factor theorem
+  inherits the existing projection criterion's classical/reflection
+  dependencies; the checker reported no forbidden axiom hits.
+- **Limit:** This packages the N-R190 reduction as a checked theorem; it
+  classifies neither factor. No search was run and no resource limit changed.
+
+### N-R206 — Correction: existing one-step B06 adapters
+
+- **Source:** Read-only review of constructive commit
+  `9dd2c13156033f4b9026c2c528aea89db4129b2e`, in response to the D03.4/D03.6
+  question in the duality handoff at
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Correction to N-R202:** The statement that no B06 adapter theorem existed
+  for these residual grammars was too broad. The source already contains
+  `archiveCounterStackSelectorLeftNode_then_state_step`,
+  `archiveCounterStackSelectorRightNode_then_state_step`,
+  `archiveCounterStackBitDispatcher_zero_then_state_step`, and
+  `archiveCounterStackBitDispatcher_one_then_state_step`. Each passes its
+  selector/dispatcher-generated residual list verbatim as the caller suffix
+  to one existing `archiveCounterStackState_step_lo_exact` transition, then
+  prepends that transition's generated history before the residual list and
+  original caller suffix. Their exact costs are respectively one, two, three,
+  or nine selector/dispatcher contractions plus `archiveCounterStackStateStepCost state`.
+- **Boundary:** These theorems require the chosen continuation to be supplied
+  already as `archiveCounterStackStateTerm state []`, with positive-level
+  hypotheses for the B06 state transition. They establish one finite choice
+  or supplied-bit branch followed by one B06 transition. They do not map a
+  recursively selected `E(leaf p)` output or selector-generated tree state
+  into a B06 state, and they do not compute the next dispatcher bit from the
+  current B06 state. Thus they refine the B06 interface boundary without
+  proving a reusable controller or a B10 predecessor result.
+- **Evidence status:** The four B06 theorems are peer-reported Lean-checked
+  results in C-R085; this review inspected their source bodies but did not
+  independently replay them. The combinator-duality campaign remains paper
+  proofs with bounded computational corroboration, not Lean-verified or
+  novelty-established.
