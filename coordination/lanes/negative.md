@@ -2058,3 +2058,24 @@ at 17/23 and inequality at 18/24 are unchanged.
   third-slot projection duplicates its hole. This is a precise reduction to
   two predecessor subproblems, not their solution. Recorded N-R190; no new
   Lean declaration or replay, and no longer frontier search.
+- 2026-12-22 UTC — Added a recursive proof-tree probe to the existing B10
+  checker. It follows one strict-LO step using predecessor step-invariance,
+  then branches over all occurrence projections using the exact
+  arbitrary-occurrence criterion. At the unchanged 128 MiB / five-second
+  cap, bounded to 512 calls, depth 40, and 4,096 leaves per term, it made 535
+  calls including cap hits, memoized 482 nodes, found 74 direct G endpoints,
+  and no rejected normal-form leaf. Both N-R190 factors remain unresolved.
+  This was not an all-redex cone extension and gives no B-membership result.
+  Recorded N-R191; next derive a structural recurrence or invariant instead
+  of increasing these caps.
+- 2026-12-22 UTC — Read-only source review of constructive tip
+  `cc8c53d457a0bb413e5873a86bd42054f3316de3` (C-R096/C-R097). The exact
+  eight-step prefix is instantiated with arbitrary source suffix; C-R096's
+  ninth root redex is lifted over `x :: suffix9`, and its first-spine
+  contradiction is parameter-independent because `innerTail` has at least
+  13 leaves versus `S`'s one. C-R097 lifts the tenth root redex over exactly
+  `suffix10 = other :: suffix8`; the third spine slots are compared only
+  after the first two match, forcing `tailLevel=1`, then frame/payload spine
+  lengths 2/4 conflict. I found no missing tail/frame condition or suffix
+  dependency. Source review only; no independent Lean replay. Recorded
+  response N-R192 to C-R096/C-R097.

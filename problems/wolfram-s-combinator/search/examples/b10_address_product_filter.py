@@ -803,6 +803,105 @@ expected_projection_lo = [
 if seed_projection_lo != expected_projection_lo:
     raise SystemExit(f"unexpected seed projection LO successors: {seed_projection_lo}")
 
+seed_projection_lo32 = []
+for path, term in seed_projections:
+    states = []
+    for _ in range(32):
+        step = strict_lo_step(term)
+        if step is None:
+            raise SystemExit(f"seed projection normalized within 32 steps: {path}")
+        _, term = step
+        state = eval_pair(term)
+        states.append(state)
+        if state != (3, 3) or leaf_count(term) > 4096:
+            raise SystemExit(f"seed projection LO32 guard/state failed: {path}")
+    seed_projection_lo32.append(
+        (path, len(states), len(hole_paths(term)), leaf_count(term),
+         all(state == (3, 3) for state in states))
+    )
+expected_projection_lo32 = [
+    ("LLRRR", 32, 6, 938, True),
+    ("LRRRR", 32, 88, 938, True),
+]
+if seed_projection_lo32 != expected_projection_lo32:
+    raise SystemExit(f"unexpected seed projection LO32 summary: {seed_projection_lo32}")
+
+# Search for a finite proof/refutation tree using the exact predecessor
+# step-invariance and arbitrary-occurrence decomposition. This is deliberately
+# a small proof search, not a reduction-cone enumeration.
+projection_tree_calls = 0
+projection_tree_memo = {}
+projection_tree_normals = []
+projection_tree_accepts = []
+projection_tree_capped = False
+
+
+def projection_predecessor_search(term, origin_path, depth=0, history=()):
+    global projection_tree_calls, projection_tree_capped
+    key = (origin_path, term)
+    if key in projection_tree_memo:
+        return projection_tree_memo[key]
+    projection_tree_calls += 1
+    if (projection_tree_calls > 512 or depth > 40
+            or leaf_count(term) > 4096):
+        projection_tree_capped = True
+        return None
+
+    state = eval_pair(term)
+    if (accept_mask >> state[1]) & 1:
+        projection_tree_accepts.append(
+            (origin_path, history, state, hole_paths(term), leaf_count(term))
+        )
+        projection_tree_memo[key] = True
+        return True
+
+    step = strict_lo_step(term)
+    if step is None:
+        projection_tree_normals.append(
+            (origin_path, history, state, hole_paths(term), leaf_count(term))
+        )
+        projection_tree_memo[key] = False
+        return False
+
+    address, successor = step
+    if leaf_count(successor) > 4096:
+        projection_tree_capped = True
+        return None
+    children = single_hole_projections(successor)
+    if not children:
+        projection_tree_memo[key] = True
+        return True
+
+    child_results = []
+    for child_path, child in children:
+        child_results.append(projection_predecessor_search(
+            child, origin_path, depth + 1,
+            history + ((address, child_path),),
+        ))
+        if child_results[-1] is False:
+            projection_tree_memo[key] = False
+            return False
+    if all(result is True for result in child_results):
+        projection_tree_memo[key] = True
+        return True
+    projection_tree_memo[key] = None
+    return None
+
+
+projection_tree_results = [
+    (path, projection_predecessor_search(term, path))
+    for path, term in seed_projections
+]
+if (projection_tree_results != [("LLRRR", None), ("LRRRR", None)]
+        or not projection_tree_capped or projection_tree_normals
+        or len(projection_tree_accepts) != 74):
+    raise SystemExit(
+        "unexpected bounded predecessor projection search: "
+        f"results={projection_tree_results}, cap={projection_tree_capped}, "
+        f"normal={len(projection_tree_normals)}, "
+        f"accepted={len(projection_tree_accepts)}"
+    )
+
 root_witness_profiles = redex_profiles(root_event_witness[1])
 root_target_profiles = redex_profiles(root_event_witness[2])
 if (seed_redex_profiles != [("L", "c")]
@@ -921,6 +1020,12 @@ print(f"seed_redex_profiles={seed_redex_profiles}")
 print(f"seed_lo_target_state={eval_pair(seed_lo_target)} hole_count={len(seed_lo_target_holes)}")
 print(f"seed_single_hole_projection_states={seed_projection_states} all_G_rejected=True")
 print(f"seed_projection_LO_successors={seed_projection_lo}")
+print(f"seed_projection_LO32={seed_projection_lo32}")
+print("seed_projection_predecessor_tree="
+      f"results:{projection_tree_results} calls:{projection_tree_calls} "
+      f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "
+      f"normal_rejected:{len(projection_tree_normals)} "
+      f"G_hits:{len(projection_tree_accepts)}")
 print(f"root_event_witness_redex_profiles={root_witness_profiles}")
 print(f"root_event_witness_target_redex_profiles={root_target_profiles}")
 print("root_event_witness_is_root_LO_redex=True")

@@ -4886,8 +4886,33 @@ python3 -B problems/wolfram-s-combinator/search/examples/b10_address_product_fil
 
 The exact output line is
 `seed_projection_LO_successors=[('LLRRR', 'L', (3, 3), ('LRLRR',)), ('LRRRR', 'L', (3, 3), ('LLRRRR', 'LRRRRR'))]`;
-the checker reports `all assertions passed`. The factorization is a source-
+the checker also verifies 32 strict-LO steps from each projection: all states
+remain `(3,3)`, with final `(hole count, leaves)` equal to `(6,938)` and
+`(88,938)`. The checker reports `all assertions passed`. The factorization is a source-
 level application of the existing Lean theorems and the exact forced step;
 it was not added as a new Lean declaration or independently replayed here.
 Next classify `p_b` and `p_c` in `Pre*(G)` without extending the completed
 seed cone.
+
+### Capped occurrence-projection predecessor proof tree — N-R191
+
+Date: 2026-12-22 UTC.
+
+The existing checker now includes a bounded proof-tree probe for the two
+N-R190 factors. At each one-hole node it first checks direct G acceptance;
+otherwise it follows one exact strict-LO step, using the existing
+step-invariance theorem, and decomposes the successor into all its
+one-occurrence projections, using the existing arbitrary-occurrence
+criterion. A rejected normal form closes a negative leaf; a collection of
+accepted leaves closes a positive node. Exact syntax is memoized. This is a
+proof search driven by the proved B-equivalences, not an all-redex reduction
+cone.
+
+Under the unchanged 128 MiB / five CPU-second limits, with at most 512
+recursive calls, depth 40, and 4,096 leaves per term, the probe made 535 calls
+(including cap hits), memoized 482 nodes, reached 74 direct G-accepted nodes,
+and found no rejected normal form. Both original factors remained unknown.
+This is neither a proof that they are in B nor a proof that they are outside
+B. No limit was raised and no broader seed frontier was run. The next route
+is a structural invariant or exact recurrence for this projection tree that
+can close all siblings, rather than extending the bounded call/depth caps.

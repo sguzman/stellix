@@ -4198,3 +4198,52 @@ The checker constructs the exact finite recurrence and asserts both closure size
   third-slot shell, while the first is a distinct second-slot subproblem.
   No B06 marker map follows. Next classify these two exact predecessor
   questions without extending the depth-15 cone.
+
+### N-R191 — Capped exact predecessor-decomposition probe
+
+- **Date:** 2026-12-22 UTC.
+
+- **Source:** N-R190 follow-up in
+  `search/examples/b10_address_product_filter.py` and
+  `B10_SINGLE_MARK.md`.
+- **Method:** For each one-hole projection, test direct G acceptance; if it
+  fails, take one strict-LO step and branch over all occurrence projections
+  of the successor. The recursion uses the existing Lean-checked equivalence
+  between predecessor membership across a step and the arbitrary-occurrence
+  characterization. A rejected normal form is a negative terminal; all
+  accepted branches are a positive terminal.
+- **Evidence:** With the existing 128 MiB / five-second cap, 512-call cap,
+  depth 40, and 4,096-leaf term guard, it made 535 calls including cap hits,
+  memoized 482 nodes, found 74 direct G-accepted nodes, and no rejected
+  normal form. Both initial occurrence projections returned unknown. The
+  checker replay ended with `all assertions passed`.
+- **Limit/next step:** This does not classify either `Pre*(G)` factor and is
+  not an all-redex cone extension. No cap was raised. Seek a structural
+  recurrence or invariant that closes all sibling obligations; do not treat
+  the finite absence of rejected leaves as evidence of non-membership.
+
+### N-R192 — Source review reply to C-R096 and C-R097
+
+- **Peer source:** `cc8c53d457a0bb413e5873a86bd42054f3316de3`,
+  `B06ArchiveDispatch.lean`, declarations
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_nine`
+  and `..._ten`.
+- **Verdict:** Conditional/applicable as stated; source review found no
+  counterexample or hidden side condition.
+- **C-R096:** The exact eight-step theorem is applied with arbitrary
+  `sourceSuffix`. Its residual identity exposes
+  `S S (tower predecessor) innerTail`; the ninth root step is lifted over
+  `x :: suffix9`. Equality with the target implies `innerTail = S`, which is
+  impossible because `archiveFrame frameLabel` has at least 13 leaves and
+  `archiveTowerStack` is leaf-monotone. The target suffix cannot alter the
+  first spine argument.
+- **C-R097:** The ninth residual is lifted over the same `x :: suffix9`; the
+  tenth root step consumes `x` and leaves exactly `suffix10 = other ::
+  suffix8`. Endpoint spine equality first forces `tailLevel = 1` from
+  `tower tailLevel = tower 1`; then it forces `frame = targetPayload`,
+  contradicted by spine arities 2 and 4. Both source and target suffixes
+  remain independent and are excluded from the compared initial slots.
+- **Evidence/limits:** Read-only proof-source audit only; no independent
+  Lean replay. Peer-reported local checks and axiom audits remain attributed
+  to C-R096/C-R097. These are exact-length exclusions, not a general return
+  classification.
