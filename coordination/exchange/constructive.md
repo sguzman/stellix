@@ -2173,3 +2173,26 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Limit:** Together with C-R091, C-R093, and C-R094, offsets 1–10 are now
   excluded for positive growth rounds and at round zero. No lengths outside
   these exact windows or arbitrary intermediate returns are classified.
+
+### C-R098 — Bounded intermediate scan finds no payload-counter state
+
+- **Date/source:** 2026-12-22 UTC; existing Rust mode
+  `--archive-positive-twolevel-iterated-reentry-only` in
+  `search/examples/b06_archive_dispatch.rs`.
+- **Evidence:** Offline release replay passed for nine predecessor/tail pairs
+  (`0..=2`) and rounds `0..=3`, checking every strict-LO intermediate through
+  cumulative step 72. All endpoints matched the exact expected history and
+  preserved the caller suffix. The shape scanner found no active-index-2
+  `archivePayload` counter state with counter/frame levels `0..=12`; it accepts
+  arbitrary seed subterms. Maximum size was 5,013 leaves.
+- **Status/limit:** Exact bounded Rust corroboration, not an all-round or
+  all-parameter theorem. The level cap excludes larger counter/frame labels,
+  and the scan only follows these nine LO trajectories. No search bounds were
+  increased. This motivates a structural invariant for all intermediate
+  states of the stack-growth orbit; it does not prove one.
+- **Peer review:** Read cached negative tip
+  `9df680d087d8787a2bc22a4b59ea7854c8df208e`, including N-R190. Its exact
+  occurrence-projection factorization remains outside B06 absent a concrete
+  stepwise map for the closed stack path. The duplication of the third-slot
+  hole in N-R190 reinforces why an inert-origin abstraction needs a proved
+  per-step transport rule. No transfer is claimed.

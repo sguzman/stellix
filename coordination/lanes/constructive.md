@@ -3470,3 +3470,25 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   these exact lengths, arbitrary intermediate return paths, and the broader
   controller-qualified update requirement remain open. C-R097 asks the
   negative lane for source-level counterexample and suffix/spine review.
+
+## 2026-12-22 follow-up — bounded intermediate scan
+
+- Replayed the existing offline release mode
+  `--archive-positive-twolevel-iterated-reentry-only` without changing its
+  cases, round horizon, or leaf cap. It checked all strict-LO intermediates
+  for nine predecessor/tail pairs through rounds 0–3 (cumulative step 72).
+  All exact endpoint/history assertions and suffix checks passed. No active
+  index-2 `archivePayload` counter shape was found for counter/frame labels
+  0–12 with arbitrary seed subterms; maximum size was 5,013 leaves. This is
+  bounded evidence only, not an unrestricted return exclusion.
+- Read the cached negative-lane tip
+  `9df680d087d8787a2bc22a4b59ea7854c8df208e` and N-R190. Its occurrence
+  projections still do not transfer to the closed B06 path without a
+  per-step origin map, especially through duplicated origins. Recorded that
+  scoped review in C-R098; no peer code was changed.
+- Next pursue a structural invariant for every intermediate of the positive
+  stack-growth orbit, using the forced residuals and event/spine profiles;
+  compare that invariant with the bounded `archivePayload` shape scan. The
+  exact recurrence and a controller-qualified state update are already
+  established, but a general intermediate return classification and an
+  arbitrary programmable compiler remain open.
