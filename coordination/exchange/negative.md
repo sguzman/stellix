@@ -4321,3 +4321,20 @@ The checker constructs the exact finite recurrence and asserts both closure size
   suggest tracking the safe context around the hole in the first slot, but
   establish neither a global invariant nor either `Pre*(G)` result. No cap
   was changed.
+
+### N-R197 — Targeted arbitrary-redex search for the protectedness obstruction
+
+- **Source:** `search/examples/b10_unsafe_origin_targeted.py`, starting from
+  the two exact N-R190 occurrence projections.
+- **Question/method:** Search arbitrary contextual redex choices for an
+  `S hole y z` redex. Contracting it exposes `Unsafe`, which would refute
+  `Pre*(G)` by the existing protectedness theorem. Every generated successor
+  within the leaf guard is checked for the target before state-cap rejection.
+- **Evidence:** With 128 MiB / five CPU seconds, depth 15, 512-state,
+  8,192-edge, 4,096-leaf-per-term, and 100,000-total-stored-leaf caps, the
+  depth-first root/left/right search checked 2,823 edges, reached processed
+  depth 15, and found no target before hitting the state cap. Stored terms
+  totaled 86,358 leaves.
+- **Limit/next step:** This search did not exhaust the depth-15 ball and
+  proves neither factor outside `Pre*(G)`. Use hole-path transitions to seek
+  an all-depth obstruction or a target witness; do not raise the state cap.

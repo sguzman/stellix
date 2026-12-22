@@ -4981,3 +4981,30 @@ proof tree only; they neither bound later slot frequencies nor classify the
 two factors. They identify the immediate structural target: explain why the
 first-argument hole remains inside a nontrivial safe context at every LO
 event, or find where that fails.
+
+### Targeted arbitrary-redex search for the dangerous shape — N-R197
+
+To test the exact obstruction outside the strict-LO projection tree, the new
+`search/examples/b10_unsafe_origin_targeted.py` enumerates contextual
+redexes from the two N-R190 occurrence projections and looks specifically
+for a redex `S hole y z`. It uses depth-first root/left/right redex order,
+stopping at depth 15, 512 distinct origin-tagged terms, 8,192 expanded
+edges, 4,096 leaves per term, or 100,000 total stored leaves. Before a state
+is rejected by the state cap, each generated successor within the per-term
+leaf cap is checked for the target shape.
+
+The replay command was:
+
+```sh
+ulimit -v 131072 -t 5
+python3 -B problems/wolfram-s-combinator/search/examples/b10_unsafe_origin_targeted.py
+```
+
+It found no dangerous redex after 2,823 expanded edges. It retained 512
+states, reached processed depth 15, and stored 86,358 total leaves before
+the state cap stopped it. The search was incomplete (`state-cap`), so this
+does not exclude an unvisited path or classify either factor. The script
+checks that any discovered dangerous redex contracts to `Unsafe`, giving a
+direct negative certificate by protectedness. Next use the exact hole-path
+transition law to seek a proof that the dangerous shape cannot arise from
+these two roots, rather than raising the state cap.

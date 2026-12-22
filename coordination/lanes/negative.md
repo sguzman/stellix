@@ -2118,3 +2118,12 @@ at 17/23 and inequality at 18/24 are unchanged.
   suggests the next invariant should track the context around the hole
   inside first-slot arguments. It is not a global frequency or membership
   result. Recorded N-R196; no search bounds changed.
+- 2026-12-22 UTC — Added a targeted arbitrary-redex search from the exact
+  N-R190 projections for the dangerous `S hole y z` shape. Under 128 MiB / 5
+  CPU seconds, depth 15, 512 states, 8,192 edges, 4,096 leaves per term, and
+  100,000 total stored leaves, it checked 2,823 edges, reached depth 15, and
+  found no witness before the state cap. Generated successors fitting the
+  leaf cap were target-checked before state-cap rejection. This is an
+  incomplete bounded miss, not a non-membership proof. Recorded N-R197; next
+  derive a hole-path invariant or exact dangerous-shape exclusion without
+  raising caps.
