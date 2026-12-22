@@ -2207,3 +2207,8 @@ at 17/23 and inequality at 18/24 are unchanged.
   stated hypotheses; no collision or suffix condition found. Review only,
   with no additional Lean replay or computation. The result remains an
   exact-length exclusion, not an arbitrary-return theorem. Recorded N-R208.
+- 2026-12-22 UTC — Evaluated both one-hole children from the N-R207 third-slot
+  projection split in the fixed G algebra. Lean proves each exact state is 3
+  and rejects it directly; both child `Pre*(G)` questions remain open because
+  positive-length paths are not excluded. Added the audited declarations to
+  `B10N190Factors.lean`. Recorded N-R209; no search or resource increase.

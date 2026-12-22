@@ -4649,3 +4649,18 @@ The checker constructs the exact finite recurrence and asserts both closure size
   arbitrary intermediate-return exclusion. C-R107 reviews the older negative
   tip `8f13d6b`; its adapter boundary is consistent with N-R206, which records
   the one-step adapters available only after a B06 continuation is supplied.
+
+### N-R209 — Direct G rejection of both third-factor children
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`, following
+  the N-R207 projection split.
+- **Result:** Both
+  `b10N190ThirdLeftProjection` and `b10N190ThirdRightProjection` evaluate
+  under the fixed G algebra from `symbolicEval 0 1 gOp` to state `3`. Since
+  `gAccept 3` is false, neither child is itself a zero-step G witness.
+- **Verification:** The pinned single-module Lean checker passed under the
+  shared-cache lock with unchanged resources. Both exact state/rejection
+  declarations audit to `[propext]`; no forbidden axiom hit was reported.
+- **Limit:** A child may still have a positive-length path to G. The theorem
+  therefore adds no `Pre*(G)` classification; it only rules out acceptance
+  by reflexivity at this split.

@@ -5176,3 +5176,15 @@ projection-list theorem audits to `[propext]`; the predecessor recurrence
 inherits the existing projection criterion's classical/reflection
 dependencies. No forbidden axiom hit occurred. This is an exact next
 branching equation only; neither child is classified and no search was run.
+
+### Direct states after the third-slot split — N-R209
+
+The two children in the N-R207 recurrence both have exact G-algebra state 3
+under `symbolicEval 0 1 gOp`. The fixed acceptor rejects state 3, so neither
+child is a direct G witness. `B10N190Factors.lean` proves both state equations
+and rejections in Lean; each declaration audits to `[propext]`.
+
+This only rules out a zero-step witness. It does not exclude positive-length
+paths from either child to G, so the N-R207 `Pre*(G)` conjunction remains
+unresolved. The pinned single-module checker passed under the existing shared
+cache lock; resource limits and search bounds were unchanged.

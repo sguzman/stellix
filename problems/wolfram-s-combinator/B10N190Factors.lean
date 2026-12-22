@@ -98,11 +98,25 @@ theorem b10_n190_third_factor_step_reduction :
   rw [b10_n190_third_projection_shapes]
   simp
 
+theorem b10_n190_third_children_g_state :
+    symbolicEval 0 1 gOp b10N190ThirdLeftProjection = 3 ∧
+      symbolicEval 0 1 gOp b10N190ThirdRightProjection = 3 := by
+  decide
+
+theorem b10_n190_third_children_not_directly_g :
+    ¬ gAccept (symbolicEval 0 1 gOp b10N190ThirdLeftProjection) ∧
+      ¬ gAccept (symbolicEval 0 1 gOp b10N190ThirdRightProjection) := by
+  rw [b10_n190_third_children_g_state.1,
+    b10_n190_third_children_g_state.2]
+  decide
+
 #print axioms b10_n190_source_step
 #print axioms b10_n190_projection_shapes
 #print axioms b10_n190_predecessor_factors
 #print axioms b10_n190_third_projection_step
 #print axioms b10_n190_third_projection_shapes
 #print axioms b10_n190_third_factor_step_reduction
+#print axioms b10_n190_third_children_g_state
+#print axioms b10_n190_third_children_not_directly_g
 
 end Lemora.PureS
