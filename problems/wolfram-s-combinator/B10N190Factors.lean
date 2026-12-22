@@ -68,6 +68,18 @@ def b10N190ThirdRightNext : Template :=
     (.app (.app .s (b10EraseHoles f3D)) .s)
     (.app (.app (b10EraseHoles f3D) (.app .s f3D)) .s)
 
+/-! The second factor has one marked occurrence in its second redex slot.
+Its left-spine contraction leaves exactly one occurrence projection, so this
+factor has a unary predecessor recurrence rather than the third factor's
+two-branch recurrence. -/
+
+def b10N190SecondContractum : Template :=
+  .app
+    (.app
+      (.app .s (.app .s (b10EraseHoles f3D)))
+      (.app f3D (.app .s (b10EraseHoles f3D))))
+    .s
+
 theorem b10_n190_source_step :
     SymbolicStep b10N190Source b10N190Contractum := by
   simpa [b10N190Source, b10N190Contractum, f3Seed] using
@@ -156,6 +168,32 @@ theorem b10_n190_third_grandchildren_not_directly_g :
     b10_n190_third_grandchildren_g_state.2]
   decide
 
+theorem b10_n190_second_projection_step :
+    SymbolicStep b10N190SecondProjection b10N190SecondContractum := by
+  simpa [b10N190SecondProjection, b10N190SecondContractum] using
+    (SymbolicStep.left .s
+      (SymbolicStep.root .s f3D (.app .s (b10EraseHoles f3D))))
+
+theorem b10_n190_second_contractum_projection_shape :
+    b10SingleHoleProjections b10N190SecondContractum =
+      [b10N190SecondContractum] := by
+  simp [b10SingleHoleProjections, b10N190SecondContractum,
+    b10EraseHoles, f3D, f3P, f3A]
+
+theorem b10_n190_second_factor_step_reduction :
+    b10GPredecessor b10N190SecondProjection ↔
+      b10GPredecessor b10N190SecondContractum := by
+  rw [b10_g_predecessor_step_iff b10_n190_second_projection_step]
+
+theorem b10_n190_second_contractum_g_state :
+    symbolicEval 0 1 gOp b10N190SecondContractum = 3 := by
+  decide
+
+theorem b10_n190_second_contractum_not_directly_g :
+    ¬ gAccept (symbolicEval 0 1 gOp b10N190SecondContractum) := by
+  rw [b10_n190_second_contractum_g_state]
+  decide
+
 #print axioms b10_n190_source_step
 #print axioms b10_n190_projection_shapes
 #print axioms b10_n190_predecessor_factors
@@ -169,5 +207,10 @@ theorem b10_n190_third_grandchildren_not_directly_g :
 #print axioms b10_n190_third_factor_second_split
 #print axioms b10_n190_third_grandchildren_g_state
 #print axioms b10_n190_third_grandchildren_not_directly_g
+#print axioms b10_n190_second_projection_step
+#print axioms b10_n190_second_contractum_projection_shape
+#print axioms b10_n190_second_factor_step_reduction
+#print axioms b10_n190_second_contractum_g_state
+#print axioms b10_n190_second_contractum_not_directly_g
 
 end Lemora.PureS

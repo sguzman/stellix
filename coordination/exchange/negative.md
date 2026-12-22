@@ -4683,3 +4683,23 @@ The checker constructs the exact finite recurrence and asserts both closure size
   child, but the grandchildren may still reach G in positive length. The
   original third-slot factor remains unclassified. No search or resource
   limit changed.
+
+### N-R211 — Unary next factor of the second N-R190 projection
+
+- **Source:** `problems/wolfram-s-combinator/B10N190Factors.lean`, exact
+  second-factor follow-up to N-R205.
+- **Result:** The second N-R190 factor has a forced left-spine contraction
+  whose contractum contains one marked occurrence. Its one-hole occurrence
+  projection is the contractum itself, so the factor's `Pre*(G)` condition is
+  equivalent to `Pre*(G)` of this single child. The child has direct G state
+  `3`, which the fixed acceptor rejects.
+- **Verification:** Pinned single-module Lean check passed under the existing
+  shared-cache lock. The step theorem is axiom-free, the projection shape and
+  G-state/rejection results audit to `[propext]`, and the recurrence inherits
+  the existing projection criterion's classical/reflection dependencies.
+- **Duality relevance:** The source and child each have one origin, and this
+  contraction copies only a hole-free third argument. D02.5 therefore sees
+  the same unary word and supplies no additional test. This is specific to
+  the B10 factor and does not provide a marked-origin map for B06.
+- **Limit:** Direct G rejection does not exclude a positive-length path to G.
+  No search or resource limit changed.

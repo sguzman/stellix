@@ -2218,3 +2218,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   second conjunction reduction, state values and direct rejection; the
   positive-length predecessor cases remain open. Recorded N-R210 without
   expanding any search or resource bound.
+- 2026-12-22 UTC — Expanded the other N-R190 factor by its exact left-spine
+  contraction. The contractum has one marked occurrence and only
+  one occurrence projection, giving a unary `Pre*(G)` recurrence; its direct
+  G state is 3 and rejected. The pinned single-module Lean check passed under
+  the shared-cache lock. D02.5 remains unary and adds no separation. Recorded
+  N-R211; the positive-length predecessor case is still open, with no search
+  or resource-limit change.

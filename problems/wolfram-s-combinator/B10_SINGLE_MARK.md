@@ -5204,3 +5204,23 @@ axiom-free; direct state and rejection audits are `[propext]`; the recurrence
 inherits the projection criterion's classical/reflection dependencies. This
 rules out only direct acceptance at these grandchildren, not a positive-length
 path to G. No search or resource limit changed.
+
+### Unary next factor of the second N-R190 projection — N-R211
+
+The second N-R190 factor has an exact left-spine contraction. Its contractum
+contains exactly one marked occurrence, so
+its single-hole occurrence projection is the contractum itself. The new
+`b10_n190_second_factor_step_reduction` theorem therefore reduces
+`b10GPredecessor b10N190SecondProjection` to the same predicate on
+`b10N190SecondContractum`, with no branching.
+
+The contractum evaluates to G state 3 and is rejected by the fixed acceptor.
+The exact step is axiom-free; the occurrence-projection shape theorem audits
+to `[propext]`; the predecessor equivalence inherits the existing projection
+criterion's classical and reflection dependencies; the state and direct
+rejection audits are `[propext]`. The pinned single-module checker passed
+under the existing shared-cache lock. This removes the second factor's
+zero-step G case but leaves positive-length reachability unresolved. Its
+unary origin word is unchanged by the contraction, so D02.5 contributes only
+the already-known nondecreasing-count condition. No search or resource limit
+changed.
