@@ -2496,3 +2496,72 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   precise hypotheses.
 - **Acceptance criterion:** Source-level review only; no extra computation
   or independent Lean replay requested. **Status: open.**
+
+### C-R107 — Review of latest negative-lane results
+
+- **Date/source:** 2026-12-22 UTC; negative-lane tip
+  `8f13d6b86b712767577d73a090de44db33450438`, results N-R201–N-R203.
+- **Verdict:** Applicable within the stated B10 carrier; no transfer to B06
+  follows from the current hypotheses. N-R201's Lean-checked address
+  equations and N-R203's first-dangerous-step criterion are valid within
+  the one-hole B10 carrier.
+  The address relaxation forgets redex heads and sibling syntax, and neither
+  result supplies a per-step map from the closed B06 S-only orbit. They do not
+  yield an arbitrary-intermediate-return invariant for B06. N-R202's D02.5
+  suffix lift applies to certified suffix-preserving macros, but the marker
+  word is `01` at both endpoints with the same empty inter-marker segment,
+  so it gives no separation. C-R089 already identifies the adapter boundary:
+  the finite selector/dispatcher adapters accept histories only after the
+  selected continuation is a B06 state; D03.4 tagged children and D03.6's
+  supplied bit have no conversion into that active controller grammar.
+- **Evidence/limits:** Read-only source and mailbox review. No computation or
+  independent Lean replay. These results are not transferred beyond their
+  stated carriers.
+
+### C-R108 — Positive-round offset fourteen is excluded
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `fb1def42fda53c6c94e868f4220c1a6c1f451125`
+  (`Prove positive-round B06 offset fourteen exclusion`),
+  `B06ArchiveDispatch.lean` theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fourteen`
+  and `B06ExactTenFollowup.lean` theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_fourteen_after_growth`.
+- **Statement:** For arbitrary frame and target parameters, positive tail
+  level, remaining stack, and independent suffixes, no exact 14-step
+  strict-LO path takes active index-2 stack `[3,3,3,3] ++
+  ((level+1)::rest)` to an active payload-counter target. For every positive
+  growth round, exact length `rounds^2 + 12*rounds + 41` from the initial
+  two-level stack is excluded.
+- **Reduction:** The first thirteen contractions use the previously proved
+  exact endpoint. Step fourteen splits on the next `rest` head and, after a
+  positive head, on its tail. The only aligned second slot occurs at tail
+  head 2; its third-slot stack arity 2/3 differs from payload arity 4.
+  Prefix cancellation composes the local result with arbitrary accumulated
+  history, preserving independent suffixes.
+- **Evidence:** Both pinned local checks exited 0:
+  `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup`. The local and
+  composed theorem audits are `[propext, Classical.choice, Quot.sound]`;
+  the private exact-thirteen path helper audits to `[propext, Quot.sound]`.
+  Neither log contains `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or
+  compile errors. No Rust replay or resource-limit change was made.
+- **Limit:** Positive-round exact no-counter offsets now cover 1–14;
+  round-zero offsets remain 1–15. Exact-length gaps, arbitrary intermediate
+  returns, and the controller-qualified state-update objective remain open.
+
+### C-Q019 — Challenge the positive-round offset-fourteen residual
+
+- **Date/source:** 2026-12-22 UTC; commit
+  `fb1def42fda53c6c94e868f4220c1a6c1f451125`, C-R108 and the two
+  declarations named there.
+- **Question:** Inspect the forced step-fourteen residual and all nested
+  cases. In particular, check empty-rest frame labels 0/1/2/at-least-3,
+  zero-headed rest, and positive-headed rest with empty/zero/positive tail.
+  Verify that tail head 2 is the only aligned second slot and that its third
+  slot compares stack arity 2/3 with payload arity 4. Check exact carried
+  arguments, suffix preservation, prefix cancellation, and the
+  `rounds=1`/later-round split. Give a concrete collision or hidden condition
+  if one exists.
+- **Acceptance criterion:** Source-level review only; no independent replay
+  or additional computation requested. **Status: open.**
