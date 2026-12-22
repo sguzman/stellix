@@ -3517,8 +3517,23 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   No forbidden axiom hit appeared for those declarations. This is a local
   Lean check; it does not classify other lengths or arbitrary intermediate
   returns.
-- Current round-zero exact no-counter offsets are 1–13. Positive-round
+- Current round-zero exact no-counter offsets are 1–15. Positive-round
   offsets 1–10 remain as recorded in C-R091/C-R093/C-R094. Continue toward a
   structural invariant for every intermediate of the positive stack-growth
   orbit and the broader controller-qualified state-update objective; finite
   exact-length windows and the bounded Rust scan do not settle either.
+- Extended the next forced step from the exact thirteen-step path. When
+  `frameLabel=0`, the new residual's first two spine arguments are `[s,x]`;
+  for `frameLabel>0`, its first spine argument is `x`. Both cases exclude the
+  counter target. C-R101 records the proof and C-Q014 requests peer review of
+  the two residuals and suffix handling.
+- Re-ran `bash scripts/check-lean-inner.sh B06ArchiveDispatch` after this
+  addition; it exited 0. The offset-fourteen theorem audits to
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axiom hit.
+- Continued through offset fifteen. The two new forced contractions are
+  audited separately for frame label zero and for positive frame labels.
+  Their endpoints differ from every target at a leading spine slot. C-R102
+  records the exact claim, and C-Q015 requests a source review of the redexes,
+  carried suffixes and spine comparisons. The latest B06 module check exited
+  0; the offset-fifteen theorem audits to
+  `[propext, Classical.choice, Quot.sound]` without forbidden axiom hits.

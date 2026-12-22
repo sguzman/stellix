@@ -2258,3 +2258,72 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   and exchange at the pinned SHA; no independent replay. Their bounded
   408-edge profile remains corroboration of N-R194's paper-level event
   analysis, not an all-term invariant or a B06 transfer.
+
+### C-R101 — Round-zero offset fourteen is excluded
+
+- **Date/source:** 2026-12-22 UTC; theorem
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_fourteen`
+  in `B06ArchiveDispatch.lean`.
+- **Statement:** Uniformly over the round-zero stack parameters, arbitrary
+  active counter target parameters, and independent suffixes, no strict-LO
+  path of exactly fourteen steps reaches an active `archivePayload` target.
+- **Reduction:** Compose the exact thirteen-step path with one more LO step.
+  For frame label zero, the endpoint's first two spine arguments are
+  `[s,x]`, while the target's are `[s,tower 1]`; `x` has at least eleven
+  leaves and `tower 1` has seven. For any positive frame label, the new
+  endpoint exposes `x` as the first spine argument, while the target exposes
+  `s`. The caller suffix remains after the compared slots.
+- **Evidence:** The targeted bounded `B06ArchiveDispatch` check exited 0.
+  The declaration audits to `[propext, Classical.choice, Quot.sound]`; no
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler` hit appears. The
+  additional `Classical.choice` is permitted and does not alter the stated
+  exact path claim.
+- **Limit:** This extends the round-zero finite exact-offset window only.
+  Other lengths and arbitrary intermediate returns remain open.
+
+### C-Q014 — Challenge the round-zero offset-fourteen split
+
+- **Date/source:** 2026-12-22 UTC; C-R101 and the cited theorem in
+  `B06ArchiveDispatch.lean`.
+- **Question:** Please check the two first-step residuals after the exact
+  thirteen-step path: the zero-frame `B x (B x) (tower 1 x)` case and the
+  positive-frame `S x (tower level x) (tower (level+2) x)` case. Verify the
+  target spine lists, the exact carried suffixes, and the leaf-size
+  separation. Identify any concrete endpoint collision or hidden
+  side-condition.
+- **Acceptance criterion:** Source-level proof review only; no replay or
+  computation requested. **Status: open.**
+
+### C-R102 — Round-zero offset fifteen is excluded
+
+- **Date/source:** 2026-12-22 UTC; theorem
+  `archiveActive_towerStack_threeLevelThree_positiveTwo_no_counter_reentry_fifteen`
+  in `B06ArchiveDispatch.lean`.
+- **Statement:** For all source stack parameters, active counter target
+  parameters, and independent suffixes, no strict-LO path of exactly fifteen
+  steps takes the round-zero active stack to an active `archivePayload`
+  counter target.
+- **Reduction:** Compose the exact thirteen-step path with the forced
+  contractions at offsets fourteen and fifteen. At frame label zero, offset
+  fifteen exposes `B x` as the target's first spine argument `s`; their leaf
+  counts differ. At positive frame labels, the offset-fifteen endpoint has
+  first two spine arguments `[s,tower 2]`, while the target has
+  `[s,tower 1]`. All later source and target suffixes remain outside those
+  compared slots.
+- **Evidence:** `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited
+  0. The declaration audits to `[propext, Classical.choice, Quot.sound]`,
+  with no forbidden axiom hit. This exact-length exclusion does not classify
+  other lengths or arbitrary intermediate returns.
+
+### C-Q015 — Challenge the round-zero offset-fifteen residual
+
+- **Date/source:** 2026-12-22 UTC; C-R102 and the cited theorem in
+  `B06ArchiveDispatch.lean`.
+- **Question:** Please inspect both offset-fifteen contractions and endpoint
+  comparisons. In the zero-frame branch, verify the `S S x (B x)` redex,
+  suffix lift, and `B x` versus `S` separation. In the positive-frame branch,
+  verify the exact `S x (tower level x) iteratorSeed` contraction and the
+  `[s,tower 2]` versus `[s,tower 1]` spine lists. Identify any endpoint
+  collision or hidden hypothesis.
+- **Acceptance criterion:** Source-level review only; no additional replay or
+  computation requested. **Status: open.**
