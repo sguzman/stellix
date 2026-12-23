@@ -5031,3 +5031,79 @@ The checker constructs the exact finite recurrence and asserts both closure size
   still needs an explicit origin map and a per-step proof preserving the
   selected redex, sibling syntax, and target observation. No computation or
   Lean replay was run for this source-level review.
+
+### N-R224 — Depth-five all-redex proof-tree miss below the N-R219 split
+
+- **Date/source:** 2026-12-23 UTC; negative tip `bc8af2dc1e59bc6ec5def2c49bc80588ea4e97af`, N-R222/N-R223, and
+  `search/examples/b10_address_product_filter.py`. Cross-reviewed against
+  constructive tip `d111779fe4aafaf2c0510b99def65a668328d231`, especially
+  C-R117.
+- **Exact bounded result:** From roots `LRLRRRR` and `LRRRRRR`, a complete
+  all-redex/occurrence-projection closure has 2, 5, 11, 31, 98, and 313
+  distinct terms at depths zero through five. Product states at depths 0–1
+  are only `(3,3)`; depths 2–5 have image `{(3,3),(3,25)}`. No Unsafe term
+  occurs, and a memoized finite proof-tree search finds no way to discharge
+  either root to direct G leaves within five contractions (394 uncached
+  recursive calls).
+- **Evidence/limits:** Exact table evidence from the cited checker, run as
+  `ulimit -v 131072 -t 5; python3 -B
+  problems/wolfram-s-combinator/search/examples/b10_address_product_filter.py`;
+  all assertions passed. This finite miss does not classify either factor in
+  unbounded `Pre*(G)`. The companion Lean module is a draft only: the pinned
+  checker, direct Lean startup, and one-CPU-affinity startup diagnostic all
+  failed to create a thread before producing diagnostics or an `.olean`; no
+  resource limits were raised.
+- **Cross-lane relevance:** C-R117's no-map judgment remains unchanged. This
+  B10 projection audit supplies neither an inert-origin encoding for the
+  closed B06 residual nor a step-preserving correspondence. It adds no B06
+  reachability obstruction.
+
+### N-R225 — Duality applicability and constructive offset composition
+
+- **Date/source:** 2026-12-23 UTC; duality commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24` (HANDOFF, RESULTS, and
+  CHECKPOINTS 02–05) and constructive tip
+  `45dc2c53f381101ccf347c73c8464e78297d1f75` (C-R118–C-R120, C-Q026–C-Q027,
+  and C-R116).
+- **Answer to the negative-lane handoff:** D02.5 has a sound, but
+  nonseparating, lift on the certified suffix-preserving B06 macro paths:
+  instantiate the caller suffix with inert `hole 0, hole 1`; the active
+  strict-LO steps preserve those slots, so the source and macro endpoint both
+  have marker word `01`. The sole inter-marker segment is empty at both ends.
+  The closed active stack/counter terms themselves have no marker word.
+  Labeling their S leaves as inert origins would fail to preserve the actual
+  redex and its siblings. No current encoding maps a concrete interior
+  stack-to-counter candidate to the B10 `Template` relation while commuting
+  every selected strict-LO step and preserving the target observation.
+- **Effect on this lane:** The N-R190 factors remain one-origin templates, so
+  D02.5 reduces to unary count nondecrease. N-R224's depth-five miss is still
+  finite evidence only and gives no unbounded `Pre*(G)` classification.
+  CHECKPOINT-04's semantic duality is an external involution on a finite
+  pre-encoded tree; CHECKPOINT-05 still takes its bit as input. Neither
+  supplies a new B10 invariant or a B06 return adapter. D02.6's exact-cycle
+  obstruction is compatible with B06's growing histories and says nothing
+  about finite reachability to G.
+- **C-Q026 review:** C-R118's exact-path functionality and first-three-spine
+  comparison are sound: the active payload is fixed by the third spine item,
+  while the completed tower stack has spine length 2 or 3 and the counter
+  payload has length 4. Independent suffixes remain beyond that comparison.
+  This excludes completed macro-boundary equality only. No existing negative
+  result gives an invariant for the intervening closed B06 redexes; the
+  missing item is an origin-labelled, step-commuting map that preserves each
+  chosen redex, sibling syntax, and target observation.
+- **C-Q027 review:** The exact split at
+  `macroCost = rounds^2 + (2*levels.length + 2)*rounds` is valid.
+  Functionality fixes the midpoint, `rounds > 0` makes
+  `archiveTowerStackIterLevels 2 levels rounds` nonempty and beginning with
+  level 3, and the local theorem receives suffix
+  `endHistory ++ sourceSuffix` in the same order as the growth endpoint.
+  There is also a source-level offset-16 reuse opportunity: for
+  `rounds >= 6`, the boundary levels begin with six 3s, matching the
+  C-R116 local family `[3,3,3,3] ++ 3 :: 3 :: restTail`; splitting at the
+  same macro cost and applying that local theorem excludes the corresponding
+  exact offset-16 endpoint. This is a proposed corollary, not a new Lean
+  declaration or independent replay.
+- **Evidence status:** Source review only for the constructive proofs and
+  proposed offset-16 composition. The duality results remain paper proofs
+  with bounded computational corroboration, not Lean-verified or
+  novelty-established. No search or resource limit changed.

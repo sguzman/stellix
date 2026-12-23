@@ -1000,6 +1000,116 @@ if third_factor_depth_two_summary != expected_third_factor_depth_two_summary:
         f"{third_factor_depth_two_summary}"
     )
 
+# N-R224 extends the same exact recurrence through five contraction levels. A
+# positive result is a finite proof tree: at each one-hole node, one redex is
+# chosen and every occurrence projection must itself reach G. Separately keep
+# the complete all-redex projection closure to detect any Unsafe node through
+# depth five. These remain bounded results, not a negative Pre*(G) proof.
+def bounded_projection_predecessor_witness(term, remaining, memo, calls):
+    key = (term, remaining)
+    if key in memo:
+        return memo[key]
+    calls[0] += 1
+    if calls[0] > 4096:
+        raise SystemExit("depth-five predecessor proof tree exceeded 4096 calls")
+    if bool((accept_mask >> eval_pair(term)[1]) & 1):
+        memo[key] = ("G", eval_pair(term)[1])
+        return memo[key]
+    if has_unsafe_hole(term) or remaining == 0:
+        memo[key] = None
+        return None
+    for address, slot in redex_profiles(term):
+        successor = contract_at(term, "" if address == "root" else address)
+        children = single_hole_projections(successor)
+        if not children:
+            continue
+        child_witnesses = tuple(
+            bounded_projection_predecessor_witness(child, remaining - 1,
+                                                   memo, calls)
+            for _, child in children
+        )
+        if all(witness is not None for witness in child_witnesses):
+            memo[key] = (address, slot, child_witnesses)
+            return memo[key]
+    memo[key] = None
+    return None
+
+
+third_factor_depth_five_roots = tuple(
+    (path, term) for path, term in third_factor_inner_projections
+)
+third_factor_depth_five_memo = {}
+third_factor_depth_five_calls = [0]
+third_factor_depth_five_witnesses = tuple(
+    (path, bounded_projection_predecessor_witness(
+        term, 5, third_factor_depth_five_memo,
+        third_factor_depth_five_calls))
+    for path, term in third_factor_depth_five_roots
+)
+
+third_factor_depth_five_levels = []
+third_factor_depth_five_frontier = {
+    term for _, term in third_factor_depth_five_roots
+}
+third_factor_depth_five_unsafe = []
+third_factor_depth_five_state_image = []
+for depth in range(6):
+    for term in third_factor_depth_five_frontier:
+        state = eval_pair(term)
+        third_factor_depth_five_state_image.append((depth, state))
+        if has_unsafe_hole(term):
+            third_factor_depth_five_unsafe.append(
+                (depth, state, render(term))
+            )
+    third_factor_depth_five_levels.append((
+        depth,
+        len(third_factor_depth_five_frontier),
+        tuple(sorted({eval_pair(term) for term in
+                      third_factor_depth_five_frontier})),
+    ))
+    if depth == 5:
+        break
+    next_frontier = set()
+    for term in third_factor_depth_five_frontier:
+        for address, _ in redex_profiles(term):
+            successor = contract_at(term, "" if address == "root" else address)
+            next_frontier.update(
+                projected for _, projected in
+                single_hole_projections(successor)
+            )
+    if len(next_frontier) > 2048:
+        raise SystemExit("depth-five projection closure exceeded 2048 terms")
+    if next_frontier and max(leaf_count(term) for term in next_frontier) > 4096:
+        raise SystemExit("depth-five projection closure exceeded 4096 leaves")
+    third_factor_depth_five_frontier = next_frontier
+
+third_factor_depth_five_summary = (
+    third_factor_depth_five_witnesses,
+    tuple(sorted(set(third_factor_depth_five_unsafe))),
+    tuple(third_factor_depth_five_levels),
+    tuple(sorted(set(state for _, state in
+                     third_factor_depth_five_state_image))),
+    third_factor_depth_five_calls[0],
+)
+if len(third_factor_depth_five_witnesses) != 2:
+    raise SystemExit("unexpected number of depth-five predecessor roots")
+expected_third_factor_depth_five_summary = (
+    (("LRLRRRR", None), ("LRRRRRR", None)),
+    (),
+    ((0, 2, ((3, 3),)), (1, 5, ((3, 3),)),
+     (2, 11, ((3, 3), (3, 25))),
+     (3, 31, ((3, 3), (3, 25))),
+     (4, 98, ((3, 3), (3, 25))),
+     (5, 313, ((3, 3), (3, 25)))),
+    ((3, 3), (3, 25)),
+    394,
+)
+if third_factor_depth_five_summary != expected_third_factor_depth_five_summary:
+    raise SystemExit(
+        "unexpected depth-five projection census: "
+        f"{third_factor_depth_five_summary}"
+    )
+
 
 def subterm_at(term, address):
     for direction in address:
@@ -1300,6 +1410,7 @@ print(f"third_factor_inner_projection_summary={third_factor_inner_projection_sum
 print(f"third_factor_inner_lo_summary={third_factor_inner_lo_summary}")
 print(f"third_factor_inner_one_step_outcomes={third_factor_inner_one_step_outcomes}")
 print(f"third_factor_depth_two_summary={third_factor_depth_two_summary}")
+print(f"third_factor_depth_five_summary={third_factor_depth_five_summary}")
 print("seed_projection_predecessor_tree="
       f"results:{projection_tree_results} calls:{projection_tree_calls} "
       f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "

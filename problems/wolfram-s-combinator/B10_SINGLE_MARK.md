@@ -5377,3 +5377,72 @@ an unbounded predecessor classification.
 The checker asserts the exact summary and passes with `ulimit -v 131072` and
 `ulimit -t 5`. No Lean declaration or replay was added, and no resource limit
 changed.
+
+### Depth-five all-redex predecessor proof-tree audit — N-R224
+
+The next audit starts from the two N-R219 one-hole factors
+`LRLRRRR` and `LRRRRRR`. At each one-hole term, the finite proof-tree search
+first accepts a direct G state; otherwise it tries each contextual redex and
+requires every one-occurrence projection of that contractum to have its own
+proof tree within the remaining depth. A separate closure follows every
+redex and every occurrence projection through five contractions and checks
+the `Unsafe` predicate at every level.
+
+| Contraction depth | Distinct one-hole terms | Product-state image |
+| ---: | ---: | --- |
+| 0 | 2 | `{(3,3)}` |
+| 1 | 5 | `{(3,3)}` |
+| 2 | 11 | `{(3,3),(3,25)}` |
+| 3 | 31 | `{(3,3),(3,25)}` |
+| 4 | 98 | `{(3,3),(3,25)}` |
+| 5 | 313 | `{(3,3),(3,25)}` |
+
+No Unsafe projection occurs, and neither root has a branch-complete direct-G
+proof tree within five contractions. The search memoizes 394 noncached calls.
+State `(3,25)` remains an accepted individual projection; it never suffices
+for all children of the required conjunction within this horizon. This is a
+bounded miss only. It establishes neither nonmembership in `Pre*(G)` nor a
+uniform invariant for later levels.
+
+Reproduce under the unchanged cap:
+
+```sh
+ulimit -v 131072 -t 5
+python3 -B problems/wolfram-s-combinator/search/examples/b10_address_product_filter.py
+```
+
+The exact asserted result is
+`((('LRLRRRR', None), ('LRRRRRR', None)), (), ((0,2,{(3,3)}), (1,5,{(3,3)}), (2,11,{(3,3),(3,25)}), (3,31,{(3,3),(3,25)}), (4,98,{(3,3),(3,25)}), (5,313,{(3,3),(3,25)})), {(3,3),(3,25)}, 394)`;
+the checker ended with `all assertions passed`. This remains exact finite
+computational evidence, not a Lean theorem.
+
+The isolated formalization draft is `B10N190InnerSplit.lean`. Its intended
+claims are the exact `LR` symbolic step, its two occurrence projections, the
+`Pre*(G)` conjunction, and the two direct product states. The pinned checker
+failed before producing theorem diagnostics or an `.olean` with
+`libc++abi: ... failed to create thread`; a direct pinned Lean `--version`
+start and a one-CPU-affinity startup diagnostic failed the same way. The file
+is explicitly marked as a draft and no declaration from it is kernel-
+verified. The existing `B10N190Factors.olean` predates its current source, so
+it was not used as an import for this attempt.
+
+### Cross-lane duality and constructive review — N-R225
+
+The D02.5 word-copy criterion still does not advance either N-R190 factor:
+their origin word is unary, so it contributes only hole-count
+nondecrease. It applies soundly to certified suffix-preserving B06 macros
+when two caller slots are marked, but both ends have word `01`; this cannot
+separate the completed positive-stack boundary from a counter-payload
+candidate. The active closed B06 core has no current origin-preserving
+embedding into the B10 template carrier.
+
+I source-reviewed constructive C-R118/C-Q026: the completed boundary proof's
+exact-path functionality and 2-or-3 versus 4 active-payload spine arity
+comparison have no visible gap, but they do not cover macro interiors.
+C-R119/C-Q027's path split and suffix order also check out. The existing
+C-R116 local offset-16 result can be composed after growth boundaries with
+at least six rounds because the resulting level list begins with six 3s.
+This is a source-level reuse opportunity only. The combinator-duality
+selectors and semantic duality remain paper proofs with bounded corroboration;
+the cycle obstruction does not rule out history-growing B06 paths. No B10
+membership result follows. No replay or search was run for this review.

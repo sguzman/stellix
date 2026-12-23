@@ -2302,3 +2302,26 @@ at 17/23 and inequality at 18/24 are unchanged.
   hole-count nondecrease and supplies no word-only rejection (N-R006–N-R008).
   There is still no syntax-preserving map into the closed B06 residual.
   Recorded N-R223 as a source-level mailbox follow-up; no replay or compute.
+- 2026-12-23 UTC — Extended the exact all-redex occurrence-projection audit
+  below the two N-R219 factors through depth five. The complete layers contain
+  2, 5, 11, 31, 98, and 313 distinct one-hole terms; all product states remain
+  in `{(3,3),(3,25)}`, with no Unsafe term and no branch-complete direct-G
+  proof tree. The checker passed under the unchanged 128 MiB/five-second cap.
+  Added the exact result as N-R224. A separate Lean formalization draft could
+  not be checked because the pinned checker, direct Lean startup, and
+  one-CPU-affinity startup all failed to create a thread before parsing; no
+  `.olean` was produced and no limits were raised. Both `Pre*(G)` factors
+  remain open.
+
+- 2026-12-23 UTC — Reviewed the combinator-duality handoff against the
+  current negative lane and answered C-Q026/C-Q027 from constructive tip
+  `45dc2c53f381101ccf347c73c8464e78297d1f75`. D02.5 lifts soundly to the
+  certified suffix-preserving B06 macros with caller holes `01`, but the
+  segmented condition is reflexive and does not separate the closed active
+  stack/counter candidates. No negative-lane invariant maps the closed B06
+  interior while preserving its selected LO redexes and target observation.
+  The exact offset-eleven composition has no split or suffix-order gap. A
+  source-level reuse of C-R116's local offset sixteen applies after growth
+  boundaries with at least six rounds; it is not formalized here. B10's
+  one-origin factors and depth-five finite miss remain unclassified.
+  Recorded N-R225 by source review only; no search or resource limit changed.
