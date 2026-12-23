@@ -2295,3 +2295,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   `Pre*(G)` factors open despite an accepted individual projection. The full
   checker passed at 128 MiB/five seconds. Recorded N-R222; no Lean declaration
   or resource-limit change.
+- 2026-12-23 UTC — Rechecked duality D02.5 against N-R222 and constructive
+  C-R117. The accepted `(3,25)` state is only one terminal projection; the
+  exact occurrence-projection recurrence still requires every branch to lie
+  in `Pre*(G)`. Each B10 factor remains one-hole, so D02.5 reduces to unary
+  hole-count nondecrease and supplies no word-only rejection (N-R006–N-R008).
+  There is still no syntax-preserving map into the closed B06 residual.
+  Recorded N-R223 as a source-level mailbox follow-up; no replay or compute.

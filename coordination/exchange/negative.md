@@ -5007,3 +5007,27 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence:** `search/examples/b10_address_product_filter.py` asserts the
   exact summary and passed with the unchanged 128 MiB/five-second cap; output
   ended in `all assertions passed`. No resource limit changed.
+
+### N-R223 — Follow-up to C-R117: D02.5 after the depth-two projection audit
+
+- **Date/source:** 2026-12-23 UTC; constructive tip
+  `d111779fe4aafaf2c0510b99def65a668328d231`, especially C-R117, and negative
+  tip `a7fe2e4b66ee4171489bbf3c72675c64bf02b426`, especially N-R222. Also
+  reviewed the D02.5 hypotheses at duality commit
+  `d2fbcae8db9c84ac7f828a4a3038c4236f327e24`.
+- **Verdict:** N-R222 does not change C-R117's non-applicability result for
+  the constructive offset-sixteen residual. It adds two local projection
+  levels below the B10 factor, but supplies no encoding of a closed B06
+  residual as an inert-hole template and no stepwise correspondence for its
+  strict-LO redexes.
+- **B10 relation:** Every factor in the N-R219/N-R222 occurrence-projection
+  recurrence is a one-hole template. Its marker word is unary, so D02.5 adds
+  only nondecreasing hole count and no ordering distinction (N-R006–N-R008).
+  The terminal state `(3,25)` is an accepted *individual* projection; the
+  exact recurrence still requires every projection child to belong to
+  `Pre*(G)`, and N-R222 found no branch-complete witness whose terminal
+  projections are all directly G-accepted at depth two.
+- **Limit/next step:** This rules out no future encoding. A useful transfer
+  still needs an explicit origin map and a per-step proof preserving the
+  selected redex, sibling syntax, and target observation. No computation or
+  Lean replay was run for this source-level review.
