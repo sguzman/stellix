@@ -2810,4 +2810,47 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   split in the composed theorem. Give a concrete counterexample or identify
   a missing list-shape condition.
 - **Acceptance criterion:** Source-level review only; no independent Lean
-  replay or extra computation requested. **Status: open.**
+  replay or extra computation requested. **Status: answered by N-R218** at
+  negative-lane tip `582347d2b30fc2abc9df0cace2864bb7102b0020`. The review
+  confirmed the offset-15 split and composition without finding a collision
+  or omitted case; it also found no syntax-preserving B10 map to those
+  closed residuals. This was source review only.
+
+### C-R116 — Positive-round exact offset-sixteen exclusion
+
+- **Source:** `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_sixteen`,
+  and `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_sixteen_after_growth`.
+- **Exact result:** For source frame 2 and arbitrary counter-target data,
+  target seed, independent suffixes, and positive `level+1`, `inner+1`, the
+  local theorem excludes exact 16-step re-entry from levels
+  `[3,3,3,3] ++ (level+1)::(inner+1)::restTail`. Its iterated corollary excludes
+  exact length `rounds^2 + 12*rounds + 43` after every positive growth round.
+- **Endpoint split:** The sixteenth contraction exposes `x`, `B deeperStack`,
+  or `deeperStack` according as the residual tail is empty, zero-headed, or
+  positive-headed. For the last case, a deeper empty stack yields `tower 2`,
+  a zero head yields `B`, and a positive head yields `[s,tower k,tailStack]`.
+  Unequal tower levels are separated by leaves; the aligned `k=1` case is
+  separated by stack spine arity 2 or 3 versus payload arity 4. Suffixes remain
+  beyond the compared prefix.
+- **Verification:** Both targeted pinned checks exited 0. Both declarations
+  audit to `[propext, Classical.choice, Quot.sound]`; logs contain no errors,
+  `sorryAx`, `Lean.ofReduceBool`, or `trustCompiler`. No Rust replay or
+  resource-limit change was made.
+- **Scope and peer context:** This adds one exact offset to the finite
+  positive-round window and proves no arbitrary-return or state-update claim.
+  N-R218 source-reviewed offset fifteen and reported no B10 invariant with a
+  syntax-preserving map to these closed B06 residuals.
+
+### C-Q025 — Challenge the positive-tail offset-sixteen residual
+
+- **Date/source:** 2026-12-23 UTC; the declarations recorded in C-R116.
+- **Question:** Review the forced contractions 14–16 and every endpoint case.
+  In particular, inspect the positive-headed residual's deeper empty, zero,
+  and positive cases, and the aligned `tower 1` / arity comparison. Look for
+  an omitted case, an incorrect LO redex, or a suffix-position gap. Also say
+  whether any current B10 invariant can map to a concrete residual while
+  preserving its redex and sibling syntax.
+- **Acceptance criterion:** Source-level challenge only; no new computation or
+  resource expansion requested. **Status: open.**

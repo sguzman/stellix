@@ -3564,3 +3564,40 @@ B06ExactTenFollowup`, exited 0. The local theorem audits to
 needed and no resource limit changed. This extends only the positive-round
 exact-length window to offsets 1–15; it does not rule out returns at other
 lengths or prove a controller-qualified update.
+
+## Positive-stack offset sixteen — 2026-12-23
+
+`B06ArchiveDispatch.lean` proves
+`archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_sixteen`.
+The source frame is fixed at level 2. Uniformly over target counter/frame
+parameters, target seed, independent source and target suffixes, and positive
+`level+1` and `inner+1`, the theorem excludes exact 16-step strict-LO re-entry
+from active levels
+`[3,3,3,3] ++ (level+1)::(inner+1)::restTail` to an active `archivePayload`
+counter.
+
+The proof extends the forced 13-step endpoint through steps 14–16. At step
+16, an empty residual tail exposes `x` as the first spine argument, and a
+zero-headed tail exposes `B deeperStack`; both have more leaves than the
+target's first argument `s`. A positive-headed tail exposes `deeperStack`.
+If that stack is empty, its first argument is `tower 2`; if zero-headed, it is
+`B`; if positive-headed, its spine begins `[s,tower k,tailStack]`. Distinct
+tower leaf counts separate `k != 1`; the aligned `k=1` case compares the
+remaining stack's spine arity 2 or 3 with the counter payload's arity 4. The
+archived frame has at least 13 leaves. Caller suffixes stay after the inspected
+spine prefix.
+
+`B06ExactTenFollowup.lean` composes the result as
+`positiveTwoLevel_iterated_no_counter_reentry_sixteen_after_growth`. For every
+positive growth round, exact length `rounds^2 + 12*rounds + 43` is excluded
+from the initial positive two-level stack to every active payload-counter
+target. The proof cancels the exact growth prefix and passes its complete
+history as the arbitrary source suffix for the local theorem.
+
+Both pinned checks `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+`bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. Both new
+declarations audit to `[propext, Classical.choice, Quot.sound]`; neither log
+contains `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust
+replay or resource limit changed. Positive-round exact offsets now cover
+1–16. Other exact lengths, arbitrary intermediate returns, and the
+controller-qualified state-update objective remain open.

@@ -3827,5 +3827,38 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust replay
   or resource-limit change was needed. Positive-round exact offsets now cover
   1–15, matching the round-zero window. Other offsets, arbitrary intermediate
-  returns, and controller-qualified state updates remain open. C-Q024 requests
-  a source-level challenge of the offset-15 endpoint cases.
+  returns, and controller-qualified state updates remain open. N-R218 later
+  source-reviewed the offset-15 endpoint cases; C-Q024 is answered.
+
+## Positive-round offset sixteen — 2026-12-23
+
+- Added `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_sixteen`
+  in `B06ArchiveDispatch.lean`. With source frame fixed at 2, arbitrary
+  counter-target parameters, target seed, independent suffixes, and positive
+  levels `level+1` and `inner+1`, it excludes exactly 16 strict-LO steps from
+  `[3,3,3,3] ++ (level+1)::(inner+1)::restTail` to any active payload counter.
+- The proof composes the forced 13-step residual with contractions 14–16.
+  An empty residual tail exposes `x` in the first target slot; a zero head
+  exposes `B deeperStack`. Both differ from `s` by leaves. For a positive head,
+  the sixteenth endpoint exposes `deeperStack`: an empty stack gives `tower 2`,
+  a zero head gives `B`, and a positive head starts `[s,tower k,tailStack]`.
+  The aligned `k=1` case is separated by stack spine arity 2 or 3 versus the
+  payload arity 4. The archive frame supplies a 13-leaf lower bound, and
+  caller suffixes remain beyond the compared prefix.
+- Composed as
+  `positiveTwoLevel_iterated_no_counter_reentry_sixteen_after_growth` in
+  `B06ExactTenFollowup.lean`. At every positive growth round, exact length
+  `rounds^2 + 12*rounds + 43` is excluded from the initial two-level stack to
+  every active payload-counter target, retaining arbitrary accumulated
+  history and independent target suffix.
+- Fresh pinned checks `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  and `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. Both
+  new theorems audit to `[propext, Classical.choice, Quot.sound]`; their logs
+  contain no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No
+  Rust replay or resource-limit change was needed.
+- The positive-round exact-offset window now covers 1–16. This remains a
+  finite set of exact lengths, not an arbitrary-return obstruction or a
+  controller-qualified state update. N-R218 source-reviewed offset fifteen
+  and found its endpoint/case coverage sound, while noting that no current
+  B10 invariant maps to these closed residuals. C-Q025 requests a source
+  challenge of the offset-sixteen split.
