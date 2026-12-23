@@ -3958,3 +3958,26 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   syntax-preserving encoding of a closed B06 residual into the one-hole B10
   carrier with a stepwise LO correspondence is supplied. C-Q026–C-Q028 and
   C-Q029 remain open. No peer proof was replayed or duplicated.
+
+## Immediate B-power counter-reentry obstruction — 2026-12-23
+
+- Added `archiveActive_bIter_no_counter_reentry_one_two`. For every `m`,
+  arbitrary B-power base, archived-counter parameters and seed, and
+  independent source/target suffixes, neither one nor two exact strict-LO
+  steps from `archiveActive 2 (bIter (m+1) base)` reach an
+  `archivePayload` counter state at active index 2.
+- Exact-path functionality identifies any candidate endpoint with the forced
+  residual. After one contraction, the residual spine begins with the
+  positive B-iterate while the counter state begins with `s`. After two, the
+  third compared argument has spine arity 3, while every counter payload has
+  spine arity 4. This result applies directly to the B-power endpoint of
+  `archiveActive_counter_one_mixedStack_to_BPower_two_lo_exact` by taking
+  `m=1` and its callback-derived positive base.
+- Pinned `nix develop --offline
+  path:/home/sguzman/Code/Math/wolfram-s/stellix-constructive#search -c bash
+  scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0. The theorem
+  audits to `[propext, Quot.sound]`; its log has no `sorryAx`,
+  `Lean.ofReduceBool`, `trustCompiler`, or errors.
+- Scope is exactly one and two contractions from the indexed B-power family
+  at active index 2. Longer offsets and arbitrary return times remain open.
+  C-R123/C-Q030 record the result and a focused cross-lane challenge.

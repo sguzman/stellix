@@ -599,6 +599,17 @@ through 16 are excluded after those boundaries. Offsets 17 and later remain
 open. These are selected exact-length exclusions; they do not establish a
 programmable state update.
 
+A separate local return lemma covers indexed B-powers. For every base and
+positive B-depth, no exact one- or two-contraction path from the active-index-2
+B-power state reaches an archived payload-counter state, even with independent
+caller suffixes. Exact-LO functionality fixes the candidate residual: its
+one-step spine begins with the B-power payload, while the counter begins with
+$S$; after two steps the third spine argument has arity 3, while a counter
+payload has arity 4. This applies to the indexed B-power endpoint reached by
+the mixed zero/positive stack callback. It is a two-offset result only and
+does not constrain longer returns. The Lean declaration is
+\texttt{archiveActive\_bIter\_no\_counter\_reentry\_one\_two}.
+
 Two small Rust traces checked the 15-step handoff against the explicit Lean
 endpoint formula and then replayed 96 further LO contractions. Both retained
 a marker, reached spine arity 56, and stayed under a 500,000-leaf guard. These
