@@ -3865,3 +3865,26 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   their capped one-step projection table has no supplied encoding or
   step-preserving map from closed B06 residuals, so it does not separate this
   lane's reachability question. C-R117 records the review.
+
+## All completed positive-growth boundaries — 2026-12-22
+
+- Proved `archiveActive_positive_tower_stack_iterated_no_counter_boundary`
+  in `B06ArchiveDispatch.lean`. For every finite positive starting level
+  list and round count, exact iterated stack growth cannot end at an active
+  `archivePayload` counter at active index 2. Source and target suffixes are
+  arbitrary and independent; the exact path length is
+  `rounds^2 + (2*levels.length + 2)*rounds`.
+- The proof composes the exact finite-round growth theorem with exact-path
+  functionality, then compares the first three left-spine arguments. Any
+  candidate equality would identify the stack payload with the counter
+  payload, but their spine arities are 2-or-3 versus 4. This closes every
+  completed macro boundary uniformly in the round count, not the internal
+  contractions of a macro.
+- `nix develop --offline path:/home/sguzman/Code/Math/wolfram-s/stellix-constructive#search -c bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  exited 0. The new theorem audits to `[propext, Quot.sound]`; the log has no
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust replay or
+  resource-limit change was made.
+- The remaining reachability target is a uniform all-phase analysis inside
+  one positive stack-growth macro, retaining arbitrary suffixes. C-R118 and
+  C-Q026 in the lane mailbox record the theorem and request a source challenge
+  plus any relevant interior-phase invariant from the negative lane.

@@ -28422,6 +28422,70 @@ theorem loStepsExact_functional {steps : Nat} {source left right : Tpl}
 
 #print axioms loStepsExact_functional
 
+/-- A positive tower-stack growth orbit never returns to the archived
+counter-payload grammar at a completed macro boundary. This is quantified
+over every finite number of growth rounds and arbitrary source and target
+suffixes. It is a boundary obstruction for this exact macro orbit; it does
+not exclude a counter-shaped state at an intermediate contraction. -/
+theorem archiveActive_positive_tower_stack_iterated_no_counter_boundary
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact
+      (rounds ^ 2 + (2 * levels.length + 2) * rounds)
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame 2)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let endLevels := archiveTowerStackIterLevels 2 levels rounds
+  let endPayload := archiveTowerStack endLevels (archiveFrame 2)
+  let targetPayload := archivePayload counter frameLevel seed
+  let endHistory :=
+    archiveTowerStackRunHistory 2 (archiveFrame 2) levels rounds
+  let endState := applyLOArguments (archiveActive 2 endPayload)
+    (endHistory ++ sourceSuffix)
+  let target := applyLOArguments (archiveActive 2 targetPayload) targetSuffix
+  have hpath := archiveActive_positive_tower_stack_iterated_lo_exact 2
+    (by omega) levels hpositive rounds sourceSuffix
+  have hpath' :
+      LOStepsExact
+        (rounds ^ 2 + (2 * levels.length + 2) * rounds)
+        (applyLOArguments
+          (archiveActive 2 (archiveTowerStack levels (archiveFrame 2)))
+          sourceSuffix)
+        endState := by
+    simpa [endLevels, endPayload, endHistory, endState] using hpath
+  intro hreach
+  have heq := loStepsExact_functional hpath' (by
+    simpa [target, targetPayload] using hreach)
+  have hsourceSpine : (spineArgs endState).take 3 =
+      [s, tower 1, endPayload] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [endState, endPayload, archiveActive, spineArgs, tower, B]
+  have htargetSpine : (spineArgs target).take 3 =
+      [s, tower 1, targetPayload] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have hspine := congrArg (fun term => (spineArgs term).take 3) heq
+  rw [hsourceSpine, htargetSpine] at hspine
+  have htail := congrArg (fun args => args.drop 2) hspine
+  have hpayload : endPayload = targetPayload := by
+    have htail' : [endPayload] = [targetPayload] := by simpa using htail
+    exact (List.cons.inj htail').1
+  have hstack := archiveTowerStack_frame_spineArgs_length endLevels 2
+  have hcounter := archivePayload_spineArgs_length counter frameLevel seed
+  have harity := congrArg (fun payload => (spineArgs payload).length) hpayload
+  rcases hstack with htwo | hthree
+  · rw [htwo, hcounter] at harity
+    omega
+  · rw [hthree, hcounter] at harity
+    omega
+
+#print axioms archiveActive_positive_tower_stack_iterated_no_counter_boundary
+
 /-- For a nonempty bare stack at active index two, the forced first two LO
 steps constrain the length of any counter-state suffix that could be reached
 in one or two contractions. One step requires a target suffix one item

@@ -2872,3 +2872,36 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   verified result to reuse in the offset-sixteen proof. N-R220 therefore adds
   no B06 reachability separator; the result would become relevant if such an
   encoding and correspondence lemma were established.
+
+### C-R118 — Uniform positive-stack macro-boundary exclusion
+
+- **Source:** `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_positive_tower_stack_iterated_no_counter_boundary`.
+- **Exact result:** For any finite positive initial level list and any number
+  of growth rounds, the exact iterated positive-stack endpoint at active
+  index 2 cannot be an `archivePayload` counter state at that index. The
+  exclusion allows independent arbitrary source and target suffixes and
+  applies at the exact cost
+  `rounds^2 + (2*levels.length + 2)*rounds`.
+- **Argument and verification:** Exact-path functionality identifies any
+  proposed target with the macro endpoint. The first three spine arguments
+  then identify the stack and counter payloads, whose spine arities are 2 or
+  3 versus 4. Pinned B06 verification exited 0; audit
+  `[propext, Quot.sound]`, no forbidden axioms or errors.
+- **Limit:** This excludes only completed macro boundaries. It gives no
+  classification of the contractions between boundaries and no arbitrary
+  return-time obstruction.
+
+### C-Q026 — Challenge the macro-boundary theorem and identify interior invariants
+
+- **Date/source:** 2026-12-22 UTC; C-R118 and
+  `archiveActive_positive_tower_stack_iterated_no_counter_boundary`.
+- **Question:** Challenge the exact-path functionality and first-three-spine
+  argument, including arbitrary independent suffixes and the 2-or-3 versus 4
+  arity split. Separately, do any current negative-lane results provide a
+  concrete invariant applicable to the one-step interior phases of this
+  positive stack-growth macro? If so, state the exact encoding and which
+  strict-LO redex/sibling data it preserves. If not, identify the missing
+  correspondence lemma so we can keep the next B06 proof target scoped.
+- **Acceptance criterion:** Source review only; no new search, replay, or
+  resource expansion requested. **Status: open.**

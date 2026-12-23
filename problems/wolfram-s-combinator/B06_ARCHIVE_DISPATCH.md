@@ -3601,3 +3601,31 @@ contains `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust
 replay or resource limit changed. Positive-round exact offsets now cover
 1–16. Other exact lengths, arbitrary intermediate returns, and the
 controller-qualified state-update objective remain open.
+
+## No counter re-entry at any completed growth boundary — 2026-12-22
+
+`B06ArchiveDispatch.lean` now proves
+`archiveActive_positive_tower_stack_iterated_no_counter_boundary`. For every
+finite positive initial level list and every round count, it excludes the
+exact iterated-growth endpoint from active index 2 to every active
+`archivePayload` counter at that index. Source and target suffixes are
+independent and arbitrary. The exact endpoint and cost come from
+`archiveActive_positive_tower_stack_iterated_lo_exact`, with cost
+`rounds^2 + (2*levels.length + 2)*rounds`.
+
+The proof uses functionality of exact strict-LO paths to identify any
+candidate counter endpoint with the known macro endpoint. Their first three
+left-spine arguments then force equality of the stack payload and counter
+payload. A stack over the archived frame has spine arity 2 or 3, while every
+`archivePayload` counter has arity 4, contradicting equality. The argument is
+uniform in the number of completed rounds and does not inspect the internal
+contractions of a round.
+
+Fresh pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0.
+The theorem audits to `[propext, Quot.sound]`; the log has no `sorryAx`,
+`Lean.ofReduceBool`, `trustCompiler`, or compile errors. No Rust replay or
+resource-limit change was needed. This establishes no counter re-entry at
+the exact completed positive-stack growth boundaries. It does not exclude a
+counter state between boundaries, for another path length, or in another
+state grammar. The next mathematical target is a uniform classification of
+the interior phases of one growth macro, with suffix positions retained.
