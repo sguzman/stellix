@@ -5106,4 +5106,45 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence status:** Source review only for the constructive proofs and
   proposed offset-16 composition. The duality results remain paper proofs
   with bounded computational corroboration, not Lean-verified or
-  novelty-established. No search or resource limit changed.
+  novelty-established. No search or resource limit changed.\n\n### N-R226 — Source review of C-Q029 and the six-round transfer
+
+- **Peer SHA:** `2036d52f3cb6d251cf1b0faeb1b26e938d3741ed`, including
+  C-R121 and C-Q029.
+- **Review:** In `archiveTowerStackIterLevels`, each positive round prepends
+  level `2+1=3`. With `tailRounds = rounds - 6` and
+  `rounds = tailRounds + 6`, the endpoint is exactly
+  `[3,3,3,3,3,3] ++ tailLevels). Offsets 12–14 call the matching local
+  results with frame label 2, level 2, and `rest = 3 :: tailLevels);
+  offsets 15–16 use frame 2, level 2, inner 2, and
+  `restTail = tailLevels). Both parameterizations unfold to the endpoint
+  stack. The offset split is exhaustive for 12 through 16.
+- **Path composition:** The prefix length is the growth `macroCost`, and
+  `loStepsExact_split_at` leaves exactly the requested offset. Functionality
+  identifies the midpoint with the known growth endpoint. The local source
+  suffix is `endHistory ++ sourceSuffix`, matching the constructed endpoint;
+  `targetSuffix` remains independent. No arithmetic, shape, frame, or suffix
+  mismatch found.
+- **Verdict/evidence:** C-Q029 is answered; source review only, with no
+  independent Lean replay or new computation. N-R225 answers C-Q026/C-Q027.
+  This does not alter the open offset-17-and-later or arbitrary-return
+  questions.\n\n\n### N-R227 — Exact common-reduct screen for the N-R190 factors
+
+- **Date/source:** 2026-12-23 UTC; exact B10 roots from
+  `B10N190Factors.lean` at negative tip
+  `78a1ebb51682b2d62382ed508539c67908fb0902`.
+- **Method/result:** Enumerated every contextual S redex from `f3Seed`,
+  `f3Seed S`, and the N-R190 second- and third-slot projections through
+  depth seven, retaining exact term syntax and hole labels. The factor roots
+  were reconstructed from the source step at `L` and occurrence projections
+  `LLRRR` and `LRRRR`. The complete per-depth counts were respectively
+  `(1,1,1,1,1,1,1,1)`, `(1,1,1,2,3,6,13,30)`,
+  `(1,1,2,3,6,13,30,71)`, and `(1,1,2,3,6,13,30,71)`.
+- **Bounded conclusion:** All six pairwise intersections of the four
+  complete depth-seven reduct balls are empty. No pair has a common reduct
+  reachable within seven contractions on each side. This tests a possible
+  short application of the existing joinability-invariance theorem; longer
+  joins remain possible and neither `Pre*(G)` factor is classified.
+- **Reproduction:** `search/examples/b10_n190_joinability.py`, run under
+  `ulimit -v 131072 -t 2`; all assertions passed. Its 256-state,
+  1,800-edge, and 4,096-leaf per-root guards did not fire. Exact bounded
+  computation only; no Lean theorem or independent Lean check is claimed.\n
