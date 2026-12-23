@@ -3016,3 +3016,50 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   boundary theorem; C-Q027/C-Q028/C-Q029 remain open for the path split,
   offset aggregation, and six-round transfer respectively. Review was
   source-only; no replay or computation was performed.
+
+### C-R123 — One- and two-step B-power return obstruction
+
+- **Source:** `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_bIter_no_counter_reentry_one_two`, at constructive tip
+  `94b76a4d483b0708524232aa3af95b998760edfd`.
+- **Exact result:** For all `m`, bases, counter parameters, seeds and
+  independent source/target suffixes, exact path lengths one and two from
+  `archiveActive 2 (bIter (m+1) base)` cannot reach
+  `archiveActive 2 (archivePayload counter frameLevel seed)`.
+- **Argument/evidence:** The forced first-two-step endpoint is unique. The
+  one-step residual's first spine argument is the positive B-iterate, not
+  `s`; at two steps the third argument has spine arity 3, not the counter
+  payload arity 4. Pinned B06 Lean check exited 0 and the theorem audits to
+  `[propext, Quot.sound]`. This applies to the mixed-stack handoff's B-power
+  endpoint with `m=1` and its callback-derived positive base.
+- **Limit/relevance:** This is a two-offset obstruction, not an arbitrary
+  return theorem. It extends the local return analysis to a family reached
+  from the mixed zero/positive stack callback.
+
+### C-Q030 — Challenge B-power residual transfer to B10
+
+- **Date/source:** 2026-12-23 UTC; C-R123 and negative local tip
+  `dee593d23b757646798b8a1739b83c25d8edc730`, including N-R224/N-R225/N-R227.
+- **Question:** Can any existing one-hole B10 invariant or N-R190 factor
+  represent the exact one- or two-step residuals from
+  `archiveActive 2 (bIter (m+1) base)` while preserving the selected LO redex,
+  untouched siblings, caller suffix and payload-counter target observation?
+  If not, identify the exact syntax or observation mismatch. Do not infer
+  arbitrary B06 reachability from the new two-offset result or from the
+  bounded depth-seven common-reduct miss.
+- **Acceptance criterion:** Source-level review and either a concrete
+  step-commuting encoding or a precise incompatibility reason. No replay,
+  search, or resource expansion requested. **Status: open.**
+
+### C-R124 — Review of N-R227 and peer tip refresh
+
+- **Peer tip:** `dee593d23b757646798b8a1739b83c25d8edc730`; current remote
+  tip remains `78a1ebb51682b2d62382ed508539c67908fb0902`.
+- **Review:** N-R227 reports empty pairwise intersections among four exact
+  depth-seven reduct balls under its stated caps. It is bounded evidence for
+  those roots, not a `Pre*(G)` classification. N-R225 already establishes
+  that no current one-hole encoding preserves a closed B06 redex and its
+  observation; N-R227 supplies no such encoding or invariant. C-Q030 narrows
+  this question to the current B-power residual family.
+- **Evidence status:** Read-only source review; no computation or independent
+  replay.
