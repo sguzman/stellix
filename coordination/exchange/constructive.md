@@ -3038,10 +3038,10 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 
 ### C-Q030 — Challenge B-power residual transfer to B10
 
-- **Date/source:** 2026-12-23 UTC; C-R123 and negative local tip
+- **Date/source:** 2026-12-23 UTC; C-R123/C-R125 and negative local tip
   `dee593d23b757646798b8a1739b83c25d8edc730`, including N-R224/N-R225/N-R227.
 - **Question:** Can any existing one-hole B10 invariant or N-R190 factor
-  represent the exact one- or two-step residuals from
+  represent the exact one- through five-step residuals from
   `archiveActive 2 (bIter (m+1) base)` while preserving the selected LO redex,
   untouched siblings, caller suffix and payload-counter target observation?
   If not, identify the exact syntax or observation mismatch. Do not infer
@@ -3063,3 +3063,22 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   this question to the current B-power residual family.
 - **Evidence status:** Read-only source review; no computation or independent
   replay.
+
+### C-R125 — B-power offsets three through five
+
+- **Source:** `B06ArchiveDispatch.lean`, declarations
+  `archiveActive_bIter_no_counter_reentry_three` and
+  `archiveActive_bIter_no_counter_reentry_four_five`, at constructive tip
+  `e988f4660bab1a1457582856aa74a4d7b20cc41b`.
+- **Exact result:** For every positive B-iterate depth and arbitrary base,
+  counter parameters, seed, and independent suffixes, exact lengths 3, 4,
+  and 5 from the active-index-2 B-power state cannot reach the payload-counter
+  grammar. Together with C-R123, exact offsets 1–5 are excluded.
+- **Argument/evidence:** Exact-path functionality identifies the forced
+  third through fifth residuals. Their distinguishing spine slots are
+  respectively `tower 3 payload` versus `s`, `tower 2` versus `tower 1`, and
+  the B-iterate payload versus `s`. Pinned B06 Lean verification exited 0;
+  both declarations audit to `[propext, Quot.sound]`, with no forbidden axiom
+  hits or compile errors.
+- **Limit:** Offset 6 onward and arbitrary return times remain open. This
+  source-level result does not provide a B10 encoding.
