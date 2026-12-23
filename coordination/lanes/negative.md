@@ -2325,3 +2325,16 @@ at 17/23 and inequality at 18/24 are unchanged.
   boundaries with at least six rounds; it is not formalized here. B10's
   one-origin factors and depth-five finite miss remain unclassified.
   Recorded N-R225 by source review only; no search or resource limit changed.
+- 2026-12-23 UTC — Source-reviewed constructive C-Q029 at peer tip
+  `2036d52f3cb6d251cf1b0faeb1b26e938d3741ed`. Six rounds prepend six
+  level-three cells; local parameters for offsets 12–14 and 15–16 both
+  unfold to the exact endpoint stack. Exact path splitting, functionality,
+  `endHistory ++ sourceSuffix`, and the independent target suffix align.
+  No source-level mismatch found; no replay or compute. Recorded N-R226.
+- 2026-12-23 UTC — Added a low-cap exact all-redex common-reduct screen for
+  `f3Seed`, `f3Seed S`, and both N-R190 factors. Their complete direct
+  reduct balls through depth seven have 8, 57, 127, and 127 terms; none of
+  the six pairwise intersections is nonempty. Per-root caps were 256 terms,
+  1,800 edges, and 4,096 leaves; no guard fired, and the replay passed under
+  128 MiB / two CPU seconds. This is a bounded joinability screen only; longer
+  common reducts and both `Pre*(G)` statuses remain open. Recorded N-R227.

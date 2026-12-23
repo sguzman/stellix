@@ -5446,3 +5446,45 @@ This is a source-level reuse opportunity only. The combinator-duality
 selectors and semantic duality remain paper proofs with bounded corroboration;
 the cycle obstruction does not rule out history-growing B06 paths. No B10
 membership result follows. No replay or search was run for this review.
+
+### Exact common-reduct screen for the N-R190 terms — N-R227
+
+To test whether the checked joinability lemma could relate the two unresolved
+one-hole factors, I enumerated all contextual redex choices from four exact
+roots: `f3Seed`, `f3Seed S`, and the N-R190 second- and third-slot
+projections. The factor roots are reconstructed by the exact contraction of
+`f3Seed S` at `L` followed by the two single-occurrence projections at
+`LLRRR` and `LRRRR`.
+
+Each closure is the complete direct-reduct ball through seven contractions,
+using arbitrary contextual S redexes, with exact syntax and hole labels.
+The depth counts were:
+
+| Root | Terms at depths 0–7 | Total terms | Redex edges expanded |
+| --- | --- | ---: | ---: |
+| `f3Seed` | 1, 1, 1, 1, 1, 1, 1, 1 | 8 | 7 |
+| `f3Seed S` | 1, 1, 1, 2, 3, 6, 13, 30 | 57 | 76 |
+| N-R190 second factor | 1, 1, 2, 3, 6, 13, 30, 71 | 127 | 193 |
+| N-R190 third factor | 1, 1, 2, 3, 6, 13, 30, 71 | 127 | 193 |
+
+All six pairwise intersections between these four depth-seven balls are
+empty. Therefore none of these pairs has a common reduct reachable within
+seven contractions on each side. In particular, the finite-radius screen
+found no join to `f3Seed`, `f3Seed S`, or between the two factors. A longer
+join may still exist. This result does not classify either factor in
+`Pre*(G)`; it tests only a possible short use of the existing
+joinability-invariance lemma.
+
+The reproducible checker is
+`search/examples/b10_n190_joinability.py`. It has per-root guards of 256
+distinct terms, 1,800 expanded edges, and 4,096 leaves per term; none fired.
+Replay under 128 MiB / two CPU seconds:
+
+```sh
+ulimit -v 131072 -t 2
+python3 -B problems/wolfram-s-combinator/search/examples/b10_n190_joinability.py
+```
+
+The checker asserts the four depth profiles and all six empty intersections.
+This is exact bounded computational evidence, not Lean verification or an
+unbounded non-joinability result.

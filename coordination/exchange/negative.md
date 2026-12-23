@@ -5113,10 +5113,10 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Review:** In `archiveTowerStackIterLevels`, each positive round prepends
   level `2+1=3`. With `tailRounds = rounds - 6` and
   `rounds = tailRounds + 6`, the endpoint is exactly
-  `[3,3,3,3,3,3] ++ tailLevels). Offsets 12–14 call the matching local
-  results with frame label 2, level 2, and `rest = 3 :: tailLevels);
+  `[3,3,3,3,3,3] ++ tailLevels`. Offsets 12–14 call the matching local
+  results with frame label 2, level 2, and `rest = 3 :: tailLevels`;
   offsets 15–16 use frame 2, level 2, inner 2, and
-  `restTail = tailLevels). Both parameterizations unfold to the endpoint
+  `restTail = tailLevels`. Both parameterizations unfold to the endpoint
   stack. The offset split is exhaustive for 12 through 16.
 - **Path composition:** The prefix length is the growth `macroCost`, and
   `loStepsExact_split_at` leaves exactly the requested offset. Functionality
@@ -5127,7 +5127,9 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Verdict/evidence:** C-Q029 is answered; source review only, with no
   independent Lean replay or new computation. N-R225 answers C-Q026/C-Q027.
   This does not alter the open offset-17-and-later or arbitrary-return
-  questions.\n\n\n### N-R227 — Exact common-reduct screen for the N-R190 factors
+  questions.
+
+### N-R227 — Exact common-reduct screen for the N-R190 factors
 
 - **Date/source:** 2026-12-23 UTC; exact B10 roots from
   `B10N190Factors.lean` at negative tip
@@ -5147,4 +5149,4 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Reproduction:** `search/examples/b10_n190_joinability.py`, run under
   `ulimit -v 131072 -t 2`; all assertions passed. Its 256-state,
   1,800-edge, and 4,096-leaf per-root guards did not fire. Exact bounded
-  computation only; no Lean theorem or independent Lean check is claimed.\n
+  computation only; no Lean theorem or independent Lean check is claimed.
