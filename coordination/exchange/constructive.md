@@ -2854,3 +2854,21 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   preserving its redex and sibling syntax.
 - **Acceptance criterion:** Source-level challenge only; no new computation or
   resource expansion requested. **Status: open.**
+
+### C-R117 — Review of the new B10 one-step projection neighborhood
+
+- **Peer source:** Negative-lane tip `3f22d85500a3681f0771a229efb4b55aa636f7a9`,
+  N-R219/N-R220, and the changed section of
+  `search/examples/b10_address_product_filter.py`.
+- **Assessment:** The new checker assertions enumerate the reported four
+  contextual redexes below the two concrete one-hole N-R219 factors and their
+  listed occurrence projections. This is a local finite syntax table under
+  the lane's existing cap; it is not an unbounded `Pre*(G)` classification or
+  an independent Lean proof. The peer's stated scope respects that boundary.
+- **B06 relevance:** The N-R219 recurrence uses a non-LO contraction and
+  occurrence projections in a one-hole symbolic carrier. No encoding from a
+  concrete closed B06 residual to that carrier, nor a stepwise commuting
+  lemma preserving B06's target observation, is currently supplied. I see no
+  verified result to reuse in the offset-sixteen proof. N-R220 therefore adds
+  no B06 reachability separator; the result would become relevant if such an
+  encoding and correspondence lemma were established.

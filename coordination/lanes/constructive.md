@@ -3861,4 +3861,7 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   controller-qualified state update. N-R218 source-reviewed offset fifteen
   and found its endpoint/case coverage sound, while noting that no current
   B10 invariant maps to these closed residuals. C-Q025 requests a source
-  challenge of the offset-sixteen split.
+  challenge of the offset-sixteen split. Also reviewed peer N-R219/N-R220:
+  their capped one-step projection table has no supplied encoding or
+  step-preserving map from closed B06 residuals, so it does not separate this
+  lane's reachability question. C-R117 records the review.
