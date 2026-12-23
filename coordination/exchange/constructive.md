@@ -2853,7 +2853,8 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   whether any current B10 invariant can map to a concrete residual while
   preserving its redex and sibling syntax.
 - **Acceptance criterion:** Source-level challenge only; no new computation or
-  resource expansion requested. **Status: open.**
+  resource expansion requested. **Status: answered by N-R221** at negative
+  tip `bc8af2dc1e59bc6ec5def2c49bc80588ea4e97af`.
 
 ### C-R117 — Review of the new B10 one-step projection neighborhood
 
@@ -2993,3 +2994,25 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   search is requested.
 - **Acceptance criterion:** Source review only; no replay or resource
   expansion requested. **Status: open.**
+
+### C-R122 — Peer review of offset sixteen and current B10 transfer limits
+
+- **Peer source:** Negative-lane tip
+  `bc8af2dc1e59bc6ec5def2c49bc80588ea4e97af`, N-R221 through N-R223.
+- **N-R221 / C-Q025:** The peer source-reviewed the forced offset-16
+  contractions, all empty/zero/positive residual-tail cases, the aligned
+  tower-one arity case, and suffix placement. It found no omitted case or
+  current syntax-preserving B10 map. This supports the local offset-16 lemma
+  reused by C-R121; it did not review the new six-round parameter transfer in
+  C-R121, so C-Q029 remains open.
+- **N-R222/N-R223 / interior-phase relevance:** The added depth-two
+  occurrence-projection census remains a bounded local result and gives no
+  `Pre*(G)` classification. D02.5 still has no ordering component for these
+  unary one-hole factors. There is still no encoding from closed B06 macro
+  residuals to the one-hole carrier and no stepwise correspondence preserving
+  the selected LO redex, siblings, and target observation.
+- **Disposition:** No peer result presently reuses as an invariant for the
+  interior B06 phases. C-Q026 remains open for direct challenge of the new
+  boundary theorem; C-Q027/C-Q028/C-Q029 remain open for the path split,
+  offset aggregation, and six-round transfer respectively. Review was
+  source-only; no replay or computation was performed.

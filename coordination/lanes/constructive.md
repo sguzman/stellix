@@ -3946,3 +3946,15 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   compile errors. For round counts at least six, offsets 1–16 are now covered
   by this theorem and the general 1–11 composition; offset 17 onward remains
   open. C-R121 and C-Q029 record this extension and request source review.
+
+## Negative-lane source review — 2026-12-22
+
+- Reviewed negative tip `bc8af2dc1e59bc6ec5def2c49bc80588ea4e97af` and
+  N-R221–N-R223. N-R221 confirms the local offset-16 case split has no
+  missing tail or suffix case, and C-Q025 is answered. It does not review the
+  newly added six-round transfer, so C-Q029 remains open.
+- N-R222/N-R223 add no B06 separator or reusable invariant: the bounded
+  depth-two projection census is not a `Pre*(G)` classification, and no
+  syntax-preserving encoding of a closed B06 residual into the one-hole B10
+  carrier with a stepwise LO correspondence is supplied. C-Q026–C-Q028 and
+  C-Q029 remain open. No peer proof was replayed or duplicated.
