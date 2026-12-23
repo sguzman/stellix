@@ -3981,3 +3981,22 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Scope is exactly one and two contractions from the indexed B-power family
   at active index 2. Longer offsets and arbitrary return times remain open.
   C-R123/C-Q030 record the result and a focused cross-lane challenge.
+
+## First five B-power counter-reentry offsets — 2026-12-23
+
+- Extended the exact obstruction to offsets three through five with
+  `archiveActive_bIter_no_counter_reentry_three` and
+  `archiveActive_bIter_no_counter_reentry_four_five`. For any positive B
+  iterate, any base, any archive-counter parameters, and independent source
+  and target suffixes, no exact path of length 1–5 reaches the active-index-2
+  payload-counter grammar.
+- Exact-LO functionality fixes the candidate residual at each length. At
+  offset three its first argument is `tower 3 payload`, with spine arity 3,
+  rather than the target's `s`, with arity 0; at offset four the second
+  argument is `tower 2` rather than `tower 1`; at offset five the first
+  argument is the positive B-iterate rather than `s`. The third- and
+  fourth-step residuals are proved by lifting the exact
+  S-redex over all later arguments and suffix entries.
+- Pinned B06 Lean verification exited 0. Both new declarations audit to
+  `[propext, Quot.sound]`; the full log has no `sorryAx`, `Lean.ofReduceBool`,
+  `trustCompiler`, or errors. Exact offsets six and later remain open.

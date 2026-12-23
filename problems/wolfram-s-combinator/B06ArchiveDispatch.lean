@@ -28807,6 +28807,206 @@ theorem archiveActive_bIter_no_counter_reentry_one_two
 
 #print axioms archiveActive_bIter_no_counter_reentry_one_two
 
+/-- The third forced strict-LO residual from a positive B-iterate also
+cannot be an active payload-counter state. Its first spine argument is the
+three-argument term `tower 3 payload`, whereas a counter target starts with
+the leaf `s`. -/
+theorem archiveActive_bIter_no_counter_reentry_three
+    (m : Nat) (base : Tpl) (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 3
+      (applyLOArguments (archiveActive 2 (bIter (m + 1) base)) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let payload := bIter (m + 1) base
+  let q := bIter m base
+  let x := app (tower 3) payload
+  let y := app (app (tower 1) payload) x
+  let targetPayload := archivePayload counter frameLevel seed
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 targetPayload) targetSuffix
+  let afterFirst := applyLOArguments
+    (archiveCounterStackPopAfterFirst payload) sourceSuffix
+  let afterSecond := applyLOArguments
+    (archiveCounterStackPopAfterSecond payload) sourceSuffix
+  let afterThird := applyLOArguments
+    (app (app (app s x) (app q x)) y) sourceSuffix
+  have htargetHead : (spineArgs target).head? = some s := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have hafterThirdHead : (spineArgs afterThird).head? = some x := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [afterThird, spineArgs]
+  have hxArity : (spineArgs x).length = 3 := by
+    simp [x, spineArgs, tower_spineArgs_length]
+  have hsArity : (spineArgs s).length = 0 := by rfl
+  have hxNeS : x ≠ s := by
+    intro h
+    have hlength := congrArg (fun term => (spineArgs term).length) h
+    rw [hxArity, hsArity] at hlength
+    omega
+  have htwo := archiveActive_two_first_two_LOSteps payload sourceSuffix
+  have hfirst : LOStep source afterFirst := by
+    simpa [source, afterFirst, payload] using htwo.1
+  have hsecond : LOStep afterFirst afterSecond := by
+    simpa [afterFirst, afterSecond] using htwo.2
+  have hroot : LOStep (app (app (app s s) q) x)
+      (app (app s x) (app q x)) := LOStep.root s q x
+  have hrootArgs :
+      3 ≤ (spineArgs (app (app (app s s) q) x)).length := by
+    simp [spineArgs]
+  have hthird : LOStep afterSecond afterThird := by
+    have hlift := loStep_lift_over_argument_suffix hroot hrootArgs
+      (y :: sourceSuffix)
+    simpa [afterSecond, afterThird, payload, q, x, y,
+      archiveCounterStackPopAfterSecond, bIter, B, applyLOArguments,
+      List.append_assoc] using hlift
+  have hthreeExact : LOStepsExact 3 source afterThird := by
+    simpa [source, afterFirst, afterSecond, afterThird] using
+      LOStepsExact.next hfirst
+        (LOStepsExact.next hsecond
+          (LOStepsExact.next hthird (LOStepsExact.refl afterThird)))
+  intro hreach
+  have heq := loStepsExact_functional hthreeExact hreach
+  have hhead := congrArg (fun term => (spineArgs term).head?) heq
+  rw [hafterThirdHead, htargetHead] at hhead
+  have heq' : x = s := by simpa using hhead
+  exact hxNeS heq'
+
+#print axioms archiveActive_bIter_no_counter_reentry_three
+
+/-- Exact offsets four and five from a positive B-iterate also miss every
+active payload-counter state. At offset four the second spine argument is
+`tower 2`, rather than `tower 1`; at offset five the first argument is the
+positive B-iterate, rather than `s`. -/
+theorem archiveActive_bIter_no_counter_reentry_four_five
+    (m : Nat) (base : Tpl) (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact 4
+      (applyLOArguments (archiveActive 2 (bIter (m + 1) base)) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) ∧
+    ¬ LOStepsExact 5
+      (applyLOArguments (archiveActive 2 (bIter (m + 1) base)) sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let payload := bIter (m + 1) base
+  let q := bIter m base
+  let x := app (tower 3) payload
+  let y := app (app (tower 1) payload) x
+  let z := app (app q x) y
+  let targetPayload := archivePayload counter frameLevel seed
+  let source := applyLOArguments (archiveActive 2 payload) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 targetPayload) targetSuffix
+  let afterFirst := applyLOArguments
+    (archiveCounterStackPopAfterFirst payload) sourceSuffix
+  let afterSecond := applyLOArguments
+    (archiveCounterStackPopAfterSecond payload) sourceSuffix
+  let afterThird := applyLOArguments
+    (app (app (app s x) (app q x)) y) sourceSuffix
+  let afterFourth := applyLOArguments
+    (app (app x y) z) sourceSuffix
+  let afterFifth := applyLOArguments
+    (app (app (app s payload) (app (tower 2) payload)) y)
+    (z :: sourceSuffix)
+  have htargetHead : (spineArgs target).head? = some s := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have htargetTake2 : (spineArgs target).take 2 = [s, tower 1] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [target, targetPayload, archiveActive, spineArgs, tower, B]
+  have hafterFourthTake2 : (spineArgs afterFourth).take 2 =
+      [s, tower 2] := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [afterFourth, x, payload, bIter, tower, B, spineArgs]
+  have hafterFifthHead :
+      (spineArgs afterFifth).head? = some payload := by
+    rw [terminalSpineArgs_applyLOArguments]
+    simp [afterFifth, spineArgs]
+  have hpayloadNeS : payload ≠ s := by
+    intro h
+    have h' : app B (bIter m base) = s := by
+      simpa [payload, bIter] using h
+    cases h'
+  have hTowerNe : tower 2 ≠ tower 1 := by
+    intro h
+    have hleaves := congrArg tplLeaves h
+    simp [tower_tpl_leaves] at hleaves
+  have htwo := archiveActive_two_first_two_LOSteps payload sourceSuffix
+  have hfirst : LOStep source afterFirst := by
+    simpa [source, afterFirst, payload] using htwo.1
+  have hsecond : LOStep afterFirst afterSecond := by
+    simpa [afterFirst, afterSecond] using htwo.2
+  have hroot3 : LOStep (app (app (app s s) q) x)
+      (app (app s x) (app q x)) := LOStep.root s q x
+  have hroot3Args :
+      3 ≤ (spineArgs (app (app (app s s) q) x)).length := by
+    simp [spineArgs]
+  have hthird : LOStep afterSecond afterThird := by
+    have hlift := loStep_lift_over_argument_suffix hroot3 hroot3Args
+      (y :: sourceSuffix)
+    simpa [afterSecond, afterThird, payload, q, x, y,
+      archiveCounterStackPopAfterSecond, bIter, B, applyLOArguments,
+      List.append_assoc] using hlift
+  have hroot4 : LOStep (app (app (app s x) (app q x)) y)
+      (app (app x y) (app (app q x) y)) := LOStep.root x (app q x) y
+  have hroot4Args :
+      3 ≤ (spineArgs (app (app (app s x) (app q x)) y)).length := by
+    simp [spineArgs]
+  have hfourth : LOStep afterThird afterFourth := by
+    have hlift := loStep_lift_over_argument_suffix hroot4 hroot4Args
+      sourceSuffix
+    simpa [afterThird, afterFourth, z, applyLOArguments,
+      List.append_assoc] using hlift
+  have hroot5 :
+      LOStep (app (app (app s s) (tower 2)) payload)
+        (app (app s payload) (app (tower 2) payload)) :=
+    LOStep.root s (tower 2) payload
+  have hroot5Args :
+      3 ≤ (spineArgs (app (app (app s s) (tower 2)) payload)).length := by
+    simp [spineArgs]
+  have hfifth : LOStep afterFourth afterFifth := by
+    have hlift := loStep_lift_over_argument_suffix hroot5 hroot5Args
+      (y :: z :: sourceSuffix)
+    simpa [afterFourth, afterFifth, x, payload, y, z, q,
+      archiveCounterStackPopAfterSecond, bIter, B, tower,
+      applyLOArguments, List.append_assoc] using hlift
+  have hfourExact : LOStepsExact 4 source afterFourth := by
+    simpa [source, afterFirst, afterSecond, afterThird, afterFourth] using
+      LOStepsExact.next hfirst
+        (LOStepsExact.next hsecond
+          (LOStepsExact.next hthird
+            (LOStepsExact.next hfourth (LOStepsExact.refl afterFourth))))
+  have hfiveExact : LOStepsExact 5 source afterFifth := by
+    simpa [source, afterFirst, afterSecond, afterThird, afterFourth,
+      afterFifth] using
+      LOStepsExact.next hfirst
+        (LOStepsExact.next hsecond
+          (LOStepsExact.next hthird
+            (LOStepsExact.next hfourth
+              (LOStepsExact.next hfifth (LOStepsExact.refl afterFifth)))))
+  constructor
+  · intro hreach
+    have heq := loStepsExact_functional hfourExact hreach
+    have htake := congrArg (List.take 2) (congrArg spineArgs heq)
+    rw [hafterFourthTake2, htargetTake2] at htake
+    have htail := (List.cons.inj htake).2
+    have hsecondArg := (List.cons.inj htail).1
+    exact hTowerNe hsecondArg
+  · intro hreach
+    have heq := loStepsExact_functional hfiveExact hreach
+    have hhead := congrArg (fun term => (spineArgs term).head?) heq
+    rw [hafterFifthHead, htargetHead] at hhead
+    have hpayload : payload = s := by simpa using hhead
+    exact hpayloadNeS hpayload
+
+#print axioms archiveActive_bIter_no_counter_reentry_four_five
+
 /-- After the two common active-index-two contractions, a nonempty bare
 tower-stack head forces one more root contraction. -/
 private def archiveCounterStackPopAfterThird (head : Nat) (tailStack payload : Tpl)
