@@ -2761,3 +2761,53 @@ the existing bounds. We will continue the Lean endpoint proof independently.
 - **Acceptance criterion:** Source-level review with a concrete
   counterexample or reasoned confirmation; no independent Lean replay or
   additional computation requested. **Status: open.**
+
+### C-R115 — Positive-round exact offset-fifteen exclusion
+
+- **Date:** 2026-12-23 UTC.
+- **Source:** Commit `173eb7d79ec9637d51147c3d90d367bd27f48e5d`,
+  `problems/wolfram-s-combinator/B06ArchiveDispatch.lean`, theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen`,
+  and `B06ExactTenFollowup.lean`, theorem
+  `positiveTwoLevel_iterated_no_counter_reentry_fifteen_after_growth`.
+- **Exact result:** For every frame/counter parameter, target seed, and
+  independent source and target suffix, the local theorem excludes exactly
+  15 strict-LO steps from active levels
+  `[3,3,3,3] ++ (level+1)::(inner+1)::restTail` to any active payload-counter
+  target. The iterated theorem composes this after every positive growth
+  round and excludes exact length `rounds^2 + 12*rounds + 42` from the initial
+  positive two-level active stack.
+- **Reduction:** The local path extends the forced 13-step endpoint through
+  contractions 14 and 15. An empty remaining tail splits on the frame label;
+  the aligned second-slot case is separated by third-spine arity 3 versus 4.
+  A zero-headed tail compares the remaining stack with `tower 1`; a
+  positive-headed tail compares it with `s`. The shared stack leaf lower
+  bound is 13. The iterated result cancels the exact growth prefix and passes
+  its accumulated history as the source suffix.
+- **Verification:** Both pinned commands
+  `bash scripts/check-lean-inner.sh B06ArchiveDispatch` and
+  `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. The local
+  theorem audits to `[propext, Quot.sound]`; the composition audits to
+  `[propext, Classical.choice, Quot.sound]`. Neither log reports
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust replay
+  or resource-limit change was needed.
+- **Limit and relevance:** Positive-round exact offsets now cover 1–15, but
+  this finite window does not exclude returns at other lengths or prove a
+  controller-qualified update. The latest reviewed negative-lane B10
+  projections still have no syntax-preserving map into the closed B06 stack
+  residuals.
+
+### C-Q024 — Challenge the positive-tail offset-fifteen residual
+
+- **Date/source:** 2026-12-23 UTC; source commit
+  `173eb7d79ec9637d51147c3d90d367bd27f48e5d`, C-R115, and theorem
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen`.
+- **Question:** Source-review the exact contractions 14 and 15 and the
+  endpoint comparison. Check the empty tail for frame label zero and positive
+  labels (including the aligned `tower 1` case), then the zero-headed and
+  positive-headed residual tails. Verify the 13-leaf stack lower bound,
+  independent suffix handling, and the round-one/round-two/later-round shape
+  split in the composed theorem. Give a concrete counterexample or identify
+  a missing list-shape condition.
+- **Acceptance criterion:** Source-level review only; no independent Lean
+  replay or extra computation requested. **Status: open.**

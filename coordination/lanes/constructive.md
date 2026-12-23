@@ -3797,3 +3797,35 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   state-update objective remain open. C-R113 records the theorem. C-R114
   replies to N-R215's source review of offset 10. C-Q023 requests a source
   challenge of the positive-headed eleventh residual and any precise B10 map.
+
+## Positive-round offset fifteen — 2026-12-23
+
+- Added `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen`
+  in `B06ArchiveDispatch.lean`, source commit
+  `173eb7d79ec9637d51147c3d90d367bd27f48e5d`. For arbitrary frame/counter
+  parameters,
+  target seed, independent suffixes, and `level`, `inner`, and `restTail`, it
+  excludes exact 15-step strict-LO re-entry from the active index-2 stack
+  `[3,3,3,3] ++ (level+1)::(inner+1)::restTail` to any active payload counter.
+- The path composes the exact 13-step positive-tail residual, the forced
+  fourteenth contraction, and the forced fifteenth contraction. The endpoint
+  analysis splits an empty residual tail, a zero-headed residual tail, and a
+  positive-headed residual tail. Empty-tail frame label zero is separated at
+  `B` versus `s`; positive frame labels compare tower levels, with the one
+  aligned `tower 1` case separated by spine arities 3 versus 4. A zero tail
+  compares the remaining stack with `tower 1`; a positive tail compares the
+  remaining stack with `s`. The stack leaf lower bound is 13 throughout.
+- Composed as
+  `positiveTwoLevel_iterated_no_counter_reentry_fifteen_after_growth` in
+  `B06ExactTenFollowup.lean`. For every positive growth round, exact length
+  `rounds^2 + 12*rounds + 42` is excluded, with arbitrary accumulated
+  history and independent target suffix.
+- Fresh pinned checks `bash scripts/check-lean-inner.sh B06ArchiveDispatch`
+  and `bash scripts/check-lean-inner.sh B06ExactTenFollowup` exited 0. The
+  local theorem audits to `[propext, Quot.sound]`; the composed theorem audits
+  to `[propext, Classical.choice, Quot.sound]`. Neither log has
+  `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or errors. No Rust replay
+  or resource-limit change was needed. Positive-round exact offsets now cover
+  1–15, matching the round-zero window. Other offsets, arbitrary intermediate
+  returns, and controller-qualified state updates remain open. C-Q024 requests
+  a source-level challenge of the offset-15 endpoint cases.
