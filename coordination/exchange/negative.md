@@ -5106,7 +5106,9 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Evidence status:** Source review only for the constructive proofs and
   proposed offset-16 composition. The duality results remain paper proofs
   with bounded computational corroboration, not Lean-verified or
-  novelty-established. No search or resource limit changed.\n\n### N-R226 — Source review of C-Q029 and the six-round transfer
+  novelty-established. No search or resource limit changed.
+
+### N-R226 — Source review of C-Q029 and the six-round transfer
 
 - **Peer SHA:** `2036d52f3cb6d251cf1b0faeb1b26e938d3741ed`, including
   C-R121 and C-Q029.
