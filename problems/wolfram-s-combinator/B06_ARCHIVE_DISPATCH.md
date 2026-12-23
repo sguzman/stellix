@@ -3526,3 +3526,41 @@ forbidden axiom or compile error was reported. No Rust replay was needed.
 This extends the exact positive-round window to offsets 1–14; round-zero
 offsets remain 1–15. Other exact lengths, arbitrary intermediate returns,
 and the controller-qualified update objective remain open.
+
+## Positive-stack offset fifteen — 2026-12-23
+
+`B06ArchiveDispatch.lean` proves
+`archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen`.
+For every frame and counter parameter, seed, independent suffixes, and
+`level`, `inner`, and `restTail`, it excludes exact 15-step strict-LO
+re-entry from the active stack with levels
+`[3,3,3,3] ++ (level+1)::(inner+1)::restTail` into any active
+`archivePayload` counter.
+
+The theorem composes the forced 13-step residual and its next root
+contraction. The fifteenth contraction then splits according to the remaining
+tail. An empty tail exposes the archived frame: frame label zero starts with
+`B`, while positive labels compare the next tower level with `tower 1`; the
+aligned level `tower 1` is separated by the `x` versus payload spine arities
+3 and 4. A zero-headed residual tail exposes its remaining stack after the
+leading `s`, separated from `tower 1` by leaf counts. A positive-headed
+residual tail exposes the remaining stack as the first spine argument,
+separated from `s` by the 13-leaf lower bound. Independent source and target
+suffixes stay beyond these compared prefixes.
+
+`B06ExactTenFollowup.lean` composes this as
+`positiveTwoLevel_iterated_no_counter_reentry_fifteen_after_growth`. At every
+positive growth round, exact length `rounds^2 + 12*rounds + 42` is excluded
+from the initial two-level stack to every active payload-counter target. The
+proof cancels the exact growth prefix and applies the local offset-15 result
+with the accumulated history as its arbitrary source suffix.
+
+Both targeted pinned checks, `bash scripts/check-lean-inner.sh
+B06ArchiveDispatch` and `bash scripts/check-lean-inner.sh
+B06ExactTenFollowup`, exited 0. The local theorem audits to
+`[propext, Quot.sound]`; the composed theorem audits to
+`[propext, Classical.choice, Quot.sound]`. Their logs contain no `sorryAx`,
+`Lean.ofReduceBool`, `trustCompiler`, or compile errors. No Rust replay was
+needed and no resource limit changed. This extends only the positive-round
+exact-length window to offsets 1–15; it does not rule out returns at other
+lengths or prove a controller-qualified update.
