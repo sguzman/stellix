@@ -4914,3 +4914,25 @@ The checker constructs the exact finite recurrence and asserts both closure size
   non-applicability reviews. It excludes the stated exact offset after every
   positive round, not arbitrary intermediate returns or other lengths. This
   is a source review only; no independent Lean replay or computation was run.
+
+### N-R219 — Non-LO recurrence from the third-right factor
+
+- **Source:** `B10N190Factors.lean` definitions for
+  `b10N190ThirdRightProjection`; extended finite audit in
+  `search/examples/b10_address_product_filter.py`.
+- **Exact split:** For `R = S (S b) (b (S h)) S`, with
+  `b = eraseHoles(h)` and `h = f3D`, contract the inner redex at address `LR`
+  in `b (S h)`. The contractum has two hole occurrences. Its single-occurrence
+  projections `P₀,P₁` satisfy the source-level recurrence
+  `B(R) ↔ B(P₀) ∧ B(P₁)`, by the existing one-step invariance and occurrence
+  projection theorems. This step is not strict LO; the top redex is selected
+  first by LO.
+- **Finite evidence:** Under the unchanged 128 MiB/five-second cap, the
+  checker asserts the exact redex profile, both occurrence paths, their
+  product states `(3,3)`, and absence of `Unsafe`. Each projected term's next
+  strict-LO successor is also at state `(3,3)`, one-hole, and safe. All
+  assertions passed. No new Lean declaration or independent Lean replay was
+  made.
+- **Limit:** The alternative recurrence gives neither direct G acceptance
+  nor a dangerous descendant; both new factors remain unresolved. It does
+  not classify the N-R190 third factor.

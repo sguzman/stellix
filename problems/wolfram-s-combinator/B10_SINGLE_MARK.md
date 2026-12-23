@@ -5295,3 +5295,39 @@ or `.olean`; both used the existing 1.5 GiB,
 60-second, single-thread limit, and the retry also used a 1 MiB stack. No
 resource limit was increased. The bounded table check passed under the
 existing 128 MiB/five-second cap; no `Pre*(G)` classification follows.
+
+### Non-LO inner split of the third-right factor — N-R219
+
+Write `h = f3D` and `b = b10EraseHoles f3D`. The N-R190 third-right
+projection is
+
+```text
+R = S (S b) (b (S h)) S.
+```
+
+Besides the root strict-LO redex, it has a distinct redex at address `LR`:
+`b (S h)`, where `b = S f3P (S S)`. Contracting that redex copies `S h`
+into the two result arguments and gives
+
+```text
+S (S b) ((f3P (S h)) ((S S) (S h))) S.
+```
+
+Its two single-occurrence projections retain the hole in the first or second
+copy respectively. Applying the existing `b10_g_predecessor_step_iff` and
+all-occurrence-projection equivalence gives the exact source-level recurrence
+`B(R) ↔ B(P₀) ∧ B(P₁)`, where `B = Pre*(G)`. This is a paper application of
+the existing Lean-checked results; no new Lean declaration was added.
+
+The capped checker asserts that the inner redex is in the second argument of
+the top redex but is not selected by strict LO, and checks the exact
+projection paths and annotations. Both projections have `(F3,G)=(3,3)` and
+are safe. Their next strict-LO step is at the root; each resulting one-hole
+term also has `(3,3)` and is safe. Thus this non-LO split is a distinct exact
+recurrence but provides no direct G witness or unsafe descendant. The
+`Pre*(G)` factors remain unresolved.
+
+Replay under the existing `ulimit -v 131072 -t 5` cap passed with
+`all assertions passed`. This is exact finite syntax/table evidence, not a
+Lean replay of the new recurrence and not an unbounded predecessor result.
+No resource limit changed.

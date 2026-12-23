@@ -849,6 +849,64 @@ def has_unsafe_hole(term):
             or has_unsafe_hole(term[1]))
 
 
+# N-R190's third right projection has a non-LO inner redex in its second
+# argument. Contracting it duplicates the unique hole in the redex's third
+# argument, giving a distinct occurrence-projection recurrence from N-R210's
+# outer strict-LO step.
+third_factor_right = app(
+    app(app(S, app(S, erase_holes(f3_d))),
+        app(erase_holes(f3_d), app(S, f3_d))),
+    S,
+)
+third_factor_inner_profiles = redex_profiles(third_factor_right)
+third_factor_inner_contractum = contract_at(third_factor_right, "LR")
+third_factor_inner_projections = single_hole_projections(
+    third_factor_inner_contractum
+)
+third_factor_inner_projection_summary = tuple(
+    (path, eval_pair(term), has_unsafe_hole(term))
+    for path, term in third_factor_inner_projections
+)
+third_factor_inner_lo_summary = []
+for path, term in third_factor_inner_projections:
+    selected = strict_lo_step(term)
+    if selected is None:
+        raise SystemExit(f"inner projection has no strict-LO step: {path}")
+    next_projections = single_hole_projections(selected[1])
+    third_factor_inner_lo_summary.append((
+        path,
+        selected[0],
+        eval_pair(selected[1]),
+        len(hole_paths(selected[1])),
+        tuple((next_path, eval_pair(next_term), has_unsafe_hole(next_term))
+              for next_path, next_term in next_projections),
+    ))
+third_factor_inner_lo_summary = tuple(third_factor_inner_lo_summary)
+if ("LR", "c") not in third_factor_inner_profiles:
+    raise SystemExit(
+        f"expected inner third-slot redex missing: {third_factor_inner_profiles}"
+    )
+expected_third_factor_inner_projection_summary = (
+    ("LRLRRRR", (3, 3), False),
+    ("LRRRRRR", (3, 3), False),
+)
+expected_third_factor_inner_lo_summary = (
+    ("LRLRRRR", "", (3, 3), 1, (("RLLRRRR", (3, 3), False),)),
+    ("LRRRRRR", "", (3, 3), 1, (("RLRRRRR", (3, 3), False),)),
+)
+if (strict_lo_step(third_factor_right)[0] != ""
+        or len(hole_paths(third_factor_inner_contractum)) != 2
+        or third_factor_inner_projection_summary
+        != expected_third_factor_inner_projection_summary
+        or third_factor_inner_lo_summary != expected_third_factor_inner_lo_summary):
+    raise SystemExit(
+        "unexpected non-LO third-factor split: "
+        f"contractum_holes={len(hole_paths(third_factor_inner_contractum))} "
+        f"projections={third_factor_inner_projection_summary} "
+        f"LO={third_factor_inner_lo_summary}"
+    )
+
+
 def subterm_at(term, address):
     for direction in address:
         if not isinstance(term, tuple):
@@ -1143,6 +1201,9 @@ print(f"seed_lo_target_state={eval_pair(seed_lo_target)} hole_count={len(seed_lo
 print(f"seed_single_hole_projection_states={seed_projection_states} all_G_rejected=True")
 print(f"seed_projection_LO_successors={seed_projection_lo}")
 print(f"seed_projection_LO32={seed_projection_lo32}")
+print(f"third_factor_inner_redex_profiles={third_factor_inner_profiles}")
+print(f"third_factor_inner_projection_summary={third_factor_inner_projection_summary}")
+print(f"third_factor_inner_lo_summary={third_factor_inner_lo_summary}")
 print("seed_projection_predecessor_tree="
       f"results:{projection_tree_results} calls:{projection_tree_calls} "
       f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "

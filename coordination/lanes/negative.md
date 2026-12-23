@@ -2271,3 +2271,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   payload target. The iterated composition's round-one/round-two/later-round
   split matches the exact `rounds^2 + 12*rounds + 42` offset. No B10 map or
   arbitrary-return obstruction follows. Recorded N-R218 by source review only.
+- 2026-12-23 UTC — Refined the third-right N-R190 factor using a distinct
+  non-LO redex at `LR` inside `b (S f3D)`. Existing one-step and occurrence
+  projection theorems give a two-factor `Pre*(G)` recurrence. The capped
+  checker confirms both projections and their next root LO successors have
+  state `(3,3)` and are safe. This is a new exact split but no classification;
+  both factors remain open. Recorded N-R219 at 128 MiB/five seconds.
