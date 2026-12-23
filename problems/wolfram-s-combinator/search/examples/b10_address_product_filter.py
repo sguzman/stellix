@@ -882,6 +882,38 @@ for path, term in third_factor_inner_projections:
               for next_path, next_term in next_projections),
     ))
 third_factor_inner_lo_summary = tuple(third_factor_inner_lo_summary)
+third_factor_inner_one_step_outcomes = []
+for origin_path, term in third_factor_inner_projections:
+    for address, slot in redex_profiles(term):
+        redex_address = "" if address == "root" else address
+        successor = contract_at(term, redex_address)
+        successor_projections = single_hole_projections(successor)
+        projection_summary = tuple(
+            (path, eval_pair(projected), has_unsafe_hole(projected),
+             bool((accept_mask >> eval_pair(projected)[1]) & 1))
+            for path, projected in successor_projections
+        )
+        third_factor_inner_one_step_outcomes.append((
+            origin_path,
+            address,
+            slot,
+            projection_summary,
+            bool(projection_summary)
+            and all(accepted for _, _, _, accepted in projection_summary),
+            any(unsafe for _, _, unsafe, _ in projection_summary),
+        ))
+third_factor_inner_one_step_outcomes = tuple(third_factor_inner_one_step_outcomes)
+expected_third_factor_inner_one_step_outcomes = (
+    ("LRLRRRR", "root", "b",
+     (("RLLRRRR", (3, 3), False, False),), False, False),
+    ("LRLRRRR", "LRL", "c",
+     (("LRLLRRRR", (3, 3), False, False),
+      ("LRLRRRRR", (3, 3), False, False)), False, False),
+    ("LRRRRRR", "root", "b",
+     (("RLRRRRR", (3, 3), False, False),), False, False),
+    ("LRRRRRR", "LRL", "off",
+     (("LRRRRRR", (3, 3), False, False),), False, False),
+)
 if ("LR", "c") not in third_factor_inner_profiles:
     raise SystemExit(
         f"expected inner third-slot redex missing: {third_factor_inner_profiles}"
@@ -898,7 +930,9 @@ if (strict_lo_step(third_factor_right)[0] != ""
         or len(hole_paths(third_factor_inner_contractum)) != 2
         or third_factor_inner_projection_summary
         != expected_third_factor_inner_projection_summary
-        or third_factor_inner_lo_summary != expected_third_factor_inner_lo_summary):
+        or third_factor_inner_lo_summary != expected_third_factor_inner_lo_summary
+        or third_factor_inner_one_step_outcomes
+        != expected_third_factor_inner_one_step_outcomes):
     raise SystemExit(
         "unexpected non-LO third-factor split: "
         f"contractum_holes={len(hole_paths(third_factor_inner_contractum))} "
@@ -1204,6 +1238,7 @@ print(f"seed_projection_LO32={seed_projection_lo32}")
 print(f"third_factor_inner_redex_profiles={third_factor_inner_profiles}")
 print(f"third_factor_inner_projection_summary={third_factor_inner_projection_summary}")
 print(f"third_factor_inner_lo_summary={third_factor_inner_lo_summary}")
+print(f"third_factor_inner_one_step_outcomes={third_factor_inner_one_step_outcomes}")
 print("seed_projection_predecessor_tree="
       f"results:{projection_tree_results} calls:{projection_tree_calls} "
       f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "

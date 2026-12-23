@@ -4936,3 +4936,22 @@ The checker constructs the exact finite recurrence and asserts both closure size
 - **Limit:** The alternative recurrence gives neither direct G acceptance
   nor a dangerous descendant; both new factors remain unresolved. It does
   not classify the N-R190 third factor.
+
+### N-R220 — Complete one-step redex census below the N-R219 split
+
+- **Scope:** Exhausted all contextual redexes in the two concrete one-hole
+  projections from N-R219; this is a local one-step census, not a state-space
+  search.
+- **Exact outcome:** `LRLRRRR` has a root second-slot redex whose contractum
+  projects to `RLLRRRR`, and an `LRL` third-slot redex whose contractum
+  projects to `LRLLRRRR` and `LRLRRRRR`. `LRRRRRR` has a root second-slot
+  redex projecting to `RLRRRRR`, and an `LRL` off-origin redex projecting to
+  itself. Every listed projection has product state `(3,3)`, is safe, and is
+  not directly G-accepted.
+- **Inference:** Existing one-step invariance and occurrence-projection
+  lemmas turn each concrete contraction into an equivalent conjunction of
+  `Pre*(G)` on the listed projections. Thus no direct G witness or immediate
+  Unsafe rejection occurs in this complete one-step neighborhood. Deeper
+  descendants remain open; no new Lean declaration or independent replay.
+- **Evidence:** The extended checker asserts the entire redex table and
+  passed under 128 MiB/five seconds. No search cap or resource limit changed.

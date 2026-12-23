@@ -5331,3 +5331,28 @@ Replay under the existing `ulimit -v 131072 -t 5` cap passed with
 `all assertions passed`. This is exact finite syntax/table evidence, not a
 Lean replay of the new recurrence and not an unbounded predecessor result.
 No resource limit changed.
+
+### Complete one-step split audit of the N-R219 projections — N-R220
+
+The two new N-R219 factors have only the following contextual redexes:
+
+| Factor | Redex address | Hole slot | One-hole projections of contractum |
+| --- | --- | --- | --- |
+| `LRLRRRR` | root | second | `RLLRRRR` |
+| `LRLRRRR` | `LRL` | third | `LRLLRRRR`, `LRLRRRRR` |
+| `LRRRRRR` | root | second | `RLRRRRR` |
+| `LRRRRRR` | `LRL` | off-origin | `LRRRRRR` |
+
+Every projected contractum in this exhaustive local table has product state
+`(3,3)`, is safe, and is rejected by direct G acceptance. By the existing
+one-step invariance and occurrence-projection theorem, these contractions
+give equivalent `Pre*(G)` conditions for the source factor and the conjunction
+of its one-hole contractum projections. The table therefore finds neither a
+one-step G witness nor an immediate Unsafe obstruction for either N-R219
+factor. It does not cover descendants beyond one contraction and does not
+classify either factor.
+
+The checker asserts the complete redex list and table under the unchanged
+128 MiB/five-second cap; `all assertions passed`. The recurrence use of the
+existing Lean theorems is source-level only; no new Lean declaration or
+independent Lean replay was added.

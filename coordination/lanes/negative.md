@@ -2277,3 +2277,9 @@ at 17/23 and inequality at 18/24 are unchanged.
   checker confirms both projections and their next root LO successors have
   state `(3,3)` and are safe. This is a new exact split but no classification;
   both factors remain open. Recorded N-R219 at 128 MiB/five seconds.
+- 2026-12-23 UTC — Completed a local all-redex census for both N-R219
+  one-hole factors. The two redexes in each factor yield only `(3,3)` safe
+  occurrence projections, none directly G-accepted; existing invariance gives
+  the corresponding exact predecessor conjunctions. Deeper paths remain
+  unresolved. The asserted table passed under the unchanged cap. Recorded
+  N-R220 without new Lean declarations or replay.
