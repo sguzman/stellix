@@ -3910,3 +3910,23 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - This is one fixed offset after all positive-round boundaries, not an
   all-intermediate-phase obstruction. C-R119 and C-Q027 record the extension
   and request a source challenge of the split/composition.
+
+## First eleven interior offsets after positive growth — 2026-12-22
+
+- Generalized the composition to
+  `archiveActive_positive_tower_stack_iterated_no_counter_offsets_one_to_eleven`.
+  For any positive finite initial stack, any positive round count, and every
+  offset 1 through 11, no exact path of length
+  `rounds^2 + (2*levels.length + 2)*rounds + offset` reaches the active
+  payload-counter grammar. Suffixes remain independent and arbitrary.
+- Added the local aggregator
+  `archiveActive_towerStack_no_counter_reentry_one_to_eleven`. It reuses the
+  previously checked fixed-offset proofs, explicitly combining first-zero
+  and positive heads at offset 6. The exact-path split at the growth cost
+  fixes the candidate path's midpoint at the macro boundary.
+- Pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0.
+  Both new theorems audit to `[propext, Classical.choice, Quot.sound]` with
+  no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors.
+  The manuscript scope remains accurate: offsets 12 and later within each
+  growth macro remain open. C-R120 and C-Q028 record this extension and its
+  source-review request.

@@ -587,12 +587,13 @@ has the existing archived-counter form, even with independent arbitrary
 source and target suffixes. The Lean proof uses exact-LO path functionality:
 equality with a counter endpoint would identify the stack payload and counter
 payload, but their left-spine arities are respectively 2 or 3 and 4. The
-same proof composition excludes one additional fixed offset: after any
+same proof composition excludes the first eleven fixed offsets: after any
 positive number of rounds, exact path length
-$k^2+(2r+2)k+11$ cannot reach that counter form, where $r$ is the number of
-levels in the initial stack. The proof splits the path at the completed
-growth boundary and applies the general eleven-step obstruction. These
-results cover selected exact lengths;
+$k^2+(2r+2)k+q$ cannot reach that counter form for $1\le q\le 11$, where
+$r$ is the number of levels in the initial stack. The proof splits the path
+at the completed growth boundary and applies the corresponding general
+fixed-offset obstruction. The offset-six case combines the zero-headed and
+positive-headed stack results. These results cover selected exact lengths;
 they do not exclude every intermediate return during a round or establish a
 programmable state update.
 

@@ -3630,28 +3630,28 @@ counter state between boundaries, for another path length, or in another
 state grammar. The next mathematical target is a uniform classification of
 the interior phases of one growth macro, with suffix positions retained.
 
-## Eleven contractions after every positive growth boundary — 2026-12-22
+## Offsets one through eleven after every positive growth boundary — 2026-12-22
 
 `B06ArchiveDispatch.lean` proves
-`archiveActive_positive_tower_stack_iterated_no_counter_after_eleven`.
-Given any positive finite initial level list and any positive number of
-growth rounds, no exact path of length
-`rounds^2 + (2*levels.length + 2)*rounds + 11` reaches an active
+`archiveActive_positive_tower_stack_iterated_no_counter_offsets_one_to_eleven`.
+Given any positive finite initial level list, positive number of growth
+rounds, and offset `q` with `1 <= q <= 11`, no exact path of length
+`rounds^2 + (2*levels.length + 2)*rounds + q` reaches an active
 `archivePayload` counter at index 2. The source and target suffixes are
 independent and arbitrary.
 
 The proof splits any proposed exact path at the known growth cost. Exact-path
-functionality forces that midpoint to equal the iterated stack endpoint; the
-remaining eleven steps would then contradict the existing general
-`archiveActive_towerStack_no_counter_reentry_eleven`. The new
-`loStepsExact_split_at` lemma performs the exact prefix/suffix decomposition.
-The new composed theorem audits to
+functionality forces that midpoint to equal the iterated stack endpoint. A
+uniform local theorem then combines the existing fixed-offset results 1–11;
+offset 6 splits into the zero-headed and positive-headed stack cases. The
+new `loStepsExact_split_at` lemma performs the exact prefix/suffix
+decomposition. The composed theorem audits to
 `[propext, Classical.choice, Quot.sound]` in the fresh pinned B06 check; no
 compile errors or forbidden axiom hits were reported. The manuscript's new
 scope paragraph compiled in the pinned `.#paper` shell with
 `pdflatex -halt-on-error`.
 
-This advances the general positive-round result from macro boundaries to one
-fixed interior offset. It does not cover other offsets after the boundary or
-all phases of the longer growth macro. The remaining proof target is still a
-uniform classification of all interior phases, retaining suffix positions.
+This advances the general positive-round result from macro boundaries to the
+first eleven exact interior offsets. It does not cover later offsets in the
+longer growth macro. The remaining proof target is still a uniform
+classification of all interior phases, retaining suffix positions.

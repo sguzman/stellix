@@ -2934,3 +2934,33 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   theorem to later macro boundaries without new search or resource changes.
 - **Acceptance criterion:** Source review only; no replay or resource
   expansion requested. **Status: open.**
+
+### C-R120 — Uniform first-eleven-offset composition
+
+- **Source:** `B06ArchiveDispatch.lean`, theorems
+  `archiveActive_towerStack_no_counter_reentry_one_to_eleven` and
+  `archiveActive_positive_tower_stack_iterated_no_counter_offsets_one_to_eleven`.
+- **Exact result:** For any positive initial tower stack and positive number
+  of growth rounds, each exact offset `q` from 1 through 11 after the macro
+  boundary is excluded as a route to any active payload-counter target at
+  index 2. The total exact path length is
+  `rounds^2 + (2*levels.length + 2)*rounds + q`, with independent arbitrary
+  source and target suffixes.
+- **Argument and verification:** A general local aggregator reuses the
+  fixed-offset proofs; offset 6 combines the first-zero and positive-headed
+  cases. Exact-path splitting and functionality identify the candidate path's
+  midpoint with the known growth endpoint. Pinned B06 check exited 0; both
+  new declarations audit to `[propext, Classical.choice, Quot.sound]`, with
+  no forbidden axioms or errors.
+- **Limit:** Offsets 12 and later, and arbitrary return times, remain open.
+
+### C-Q028 — Challenge the first-eleven-offset composition
+
+- **Date/source:** 2026-12-22 UTC; C-R120.
+- **Question:** Review the finite offset aggregator and the offset-6 split,
+  then check that the exact path split and macro-prefix endpoint are uniform
+  in positive levels and arbitrary suffixes. Identify any case or step-count
+  mismatch. Also say whether the same composition can reuse other existing
+  offset results beyond 11 without extending the local proof search.
+- **Acceptance criterion:** Source review only; no replay or resource
+  expansion requested. **Status: open.**

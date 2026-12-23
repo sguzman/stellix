@@ -34525,6 +34525,128 @@ theorem archiveActive_towerStack_no_counter_reentry_ten
 
 #print axioms archiveActive_towerStack_no_counter_reentry_ten
 
+/-- Uniformly assemble the already-proved fixed-offset obstructions from one
+through eleven contractions for every nonempty stack. -/
+theorem archiveActive_towerStack_no_counter_reentry_one_to_eleven
+    (offset : Nat) (hoffset : 1 ≤ offset ∧ offset ≤ 11)
+    (frameLabel counter frameLevel : Nat) (levels : List Nat)
+    (hne : levels ≠ []) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact offset
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame frameLabel)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  have hoffsetCases :
+      offset = 1 ∨ offset = 2 ∨ offset = 3 ∨ offset = 4 ∨ offset = 5 ∨
+      offset = 6 ∨ offset = 7 ∨ offset = 8 ∨ offset = 9 ∨ offset = 10 ∨
+      offset = 11 := by omega
+  rcases hoffsetCases with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 |
+      h10 | h11
+  · subst offset
+    exact (archiveActive_towerStack_no_counter_reentry_one_two frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix).1
+  · subst offset
+    exact (archiveActive_towerStack_no_counter_reentry_one_two frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix).2
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_three frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_four frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_five frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    cases levels with
+    | nil => exact (hne rfl).elim
+    | cons head tail =>
+        cases head with
+        | zero =>
+            exact archiveActive_towerStack_firstZero_no_counter_reentry_six
+              frameLabel counter frameLevel tail seed sourceSuffix targetSuffix
+        | succ predecessor =>
+            exact archiveActive_towerStack_positive_no_counter_reentry_six
+              frameLabel predecessor counter frameLevel tail seed sourceSuffix
+              targetSuffix
+  · subst offset
+    cases levels with
+    | nil => exact (hne rfl).elim
+    | cons head tail =>
+        exact archiveActive_towerStack_no_counter_reentry_seven frameLabel
+          counter frameLevel head tail seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_eight frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_nine frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_ten frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+  · subst offset
+    exact archiveActive_towerStack_no_counter_reentry_eleven frameLabel
+      counter frameLevel levels hne seed sourceSuffix targetSuffix
+
+#print axioms archiveActive_towerStack_no_counter_reentry_one_to_eleven
+
+/-- The first eleven contractions after every positive growth boundary
+cannot reach an archived payload counter. The exact path is split at the
+known macro boundary, and the uniform fixed-offset theorem handles the
+remaining suffix. -/
+theorem archiveActive_positive_tower_stack_iterated_no_counter_offsets_one_to_eleven
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds : Nat) (hrounds : 0 < rounds)
+    (offset : Nat) (hoffset : 1 ≤ offset ∧ offset ≤ 11)
+    (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact
+      (rounds ^ 2 + (2 * levels.length + 2) * rounds + offset)
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame 2)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let endLevels := archiveTowerStackIterLevels 2 levels rounds
+  let endPayload := archiveTowerStack endLevels (archiveFrame 2)
+  let endHistory :=
+    archiveTowerStackRunHistory 2 (archiveFrame 2) levels rounds
+  let endState := applyLOArguments (archiveActive 2 endPayload)
+    (endHistory ++ sourceSuffix)
+  let source := applyLOArguments
+    (archiveActive 2 (archiveTowerStack levels (archiveFrame 2))) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 (archivePayload counter frameLevel seed)) targetSuffix
+  let macroCost := rounds ^ 2 + (2 * levels.length + 2) * rounds
+  have hgrowth := archiveActive_positive_tower_stack_iterated_lo_exact 2
+    (by omega) levels hpositive rounds sourceSuffix
+  have hgrowth' : LOStepsExact macroCost source endState := by
+    simpa [macroCost, endLevels, endPayload, endHistory, endState, source]
+      using hgrowth
+  have hne : endLevels ≠ [] := by
+    cases rounds with
+    | zero => omega
+    | succ count => simp [endLevels, archiveTowerStackIterLevels]
+  intro hreach
+  have hreach' : LOStepsExact (macroCost + offset) source target := by
+    simpa [macroCost, source, target, Nat.add_assoc] using hreach
+  obtain ⟨middle, hprefix, hsuffix⟩ := loStepsExact_split_at hreach'
+  have heq := loStepsExact_functional hgrowth' hprefix
+  cases heq
+  have hlocal := archiveActive_towerStack_no_counter_reentry_one_to_eleven
+    offset hoffset 2 counter frameLevel endLevels hne seed
+    (endHistory ++ sourceSuffix) targetSuffix
+  apply hlocal
+  simpa [endState, endLevels, endPayload, endHistory, target] using hsuffix
+
+#print axioms
+  archiveActive_positive_tower_stack_iterated_no_counter_offsets_one_to_eleven
+
 /-- Four outer level-three wrappers force a ninth contraction whose
 contractum exposes the remaining stack at the head of the left spine. The
 resulting prefix cannot equal the `[S, tower 1, payload]` prefix of any
