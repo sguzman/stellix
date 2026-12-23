@@ -5356,3 +5356,24 @@ The checker asserts the complete redex list and table under the unchanged
 128 MiB/five-second cap; `all assertions passed`. The recurrence use of the
 existing Lean theorems is source-level only; no new Lean declaration or
 independent Lean replay was added.
+
+### Depth-two all-redex audit below the N-R219 split — N-R222
+
+Extended the same checker through two contraction levels below each N-R219
+one-hole factor. At each first contraction it projected every occurrence in
+the contractum, enumerated every contextual redex in each resulting one-hole
+child, then projected every occurrence of each second contractum. The exact
+summary asserted by the script is
+`(positive_witnesses=(), unsafe_events=(), terminal_states=((3,3),(3,25)))`.
+
+No first redex has the branch-complete direct-G witness needed to discharge
+all occurrence projections. No terminal projection is `Unsafe`. State
+`(3,25)` does occur at this depth, so individual projection branches can hit
+G even though none of the complete conjunctions proves `Pre*(G)` for either
+factor. The existing one-step and occurrence-projection equivalences justify
+the conjunction reading at this finite depth; they do not turn the table into
+an unbounded predecessor classification.
+
+The checker asserts the exact summary and passes with `ulimit -v 131072` and
+`ulimit -t 5`. No Lean declaration or replay was added, and no resource limit
+changed.

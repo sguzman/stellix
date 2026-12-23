@@ -940,6 +940,66 @@ if (strict_lo_step(third_factor_right)[0] != ""
         f"LO={third_factor_inner_lo_summary}"
     )
 
+third_factor_depth_two_positive_witnesses = []
+third_factor_depth_two_unsafe_events = []
+third_factor_depth_two_terminal_states = []
+for origin_path, origin_term in third_factor_inner_projections:
+    for first_address, first_slot in redex_profiles(origin_term):
+        after_first = contract_at(
+            origin_term, "" if first_address == "root" else first_address
+        )
+        first_projections = single_hole_projections(after_first)
+        child_witnesses = []
+        every_child_has_direct_witness = bool(first_projections)
+        for child_path, child_term in first_projections:
+            witnesses = []
+            for second_address, second_slot in redex_profiles(child_term):
+                after_second = contract_at(
+                    child_term,
+                    "" if second_address == "root" else second_address,
+                )
+                terminal_projections = single_hole_projections(after_second)
+                terminal_summary = tuple(
+                    (terminal_path, eval_pair(projected),
+                     has_unsafe_hole(projected),
+                     bool((accept_mask >> eval_pair(projected)[1]) & 1))
+                    for terminal_path, projected in terminal_projections
+                )
+                third_factor_depth_two_terminal_states.extend(
+                    state for _, state, _, _ in terminal_summary
+                )
+                if any(unsafe for _, _, unsafe, _ in terminal_summary):
+                    third_factor_depth_two_unsafe_events.append(
+                        (origin_path, first_address, child_path,
+                         second_address, terminal_summary)
+                    )
+                if (terminal_summary and
+                        all(accepted for _, _, _, accepted in terminal_summary)):
+                    witnesses.append((second_address, second_slot,
+                                      terminal_summary))
+            if not witnesses:
+                every_child_has_direct_witness = False
+            child_witnesses.append((child_path, tuple(witnesses)))
+        if every_child_has_direct_witness:
+            third_factor_depth_two_positive_witnesses.append(
+                (origin_path, first_address, first_slot, tuple(child_witnesses))
+            )
+third_factor_depth_two_summary = (
+    tuple(third_factor_depth_two_positive_witnesses),
+    tuple(third_factor_depth_two_unsafe_events),
+    tuple(sorted(set(third_factor_depth_two_terminal_states))),
+)
+expected_third_factor_depth_two_summary = (
+    (),
+    (),
+    ((3, 3), (3, 25)),
+)
+if third_factor_depth_two_summary != expected_third_factor_depth_two_summary:
+    raise SystemExit(
+        "unexpected two-step third-factor projection census: "
+        f"{third_factor_depth_two_summary}"
+    )
+
 
 def subterm_at(term, address):
     for direction in address:
@@ -1239,6 +1299,7 @@ print(f"third_factor_inner_redex_profiles={third_factor_inner_profiles}")
 print(f"third_factor_inner_projection_summary={third_factor_inner_projection_summary}")
 print(f"third_factor_inner_lo_summary={third_factor_inner_lo_summary}")
 print(f"third_factor_inner_one_step_outcomes={third_factor_inner_one_step_outcomes}")
+print(f"third_factor_depth_two_summary={third_factor_depth_two_summary}")
 print("seed_projection_predecessor_tree="
       f"results:{projection_tree_results} calls:{projection_tree_calls} "
       f"memo:{len(projection_tree_memo)} capped:{projection_tree_capped} "

@@ -4955,3 +4955,55 @@ The checker constructs the exact finite recurrence and asserts both closure size
   descendants remain open; no new Lean declaration or independent replay.
 - **Evidence:** The extended checker asserts the entire redex table and
   passed under 128 MiB/five seconds. No search cap or resource limit changed.
+
+### N-R221 — Reply to constructive C-Q025, offset-sixteen residual
+
+- **Date/source:** 2026-12-23 UTC; constructive tip
+  `d111779fe4aafaf2c0510b99def65a668328d231`, C-R116/C-Q025, and the exact
+  declarations in `B06ArchiveDispatch.lean` and `B06ExactTenFollowup.lean`.
+- **Verdict:** The source proof covers the stated cases; I found no incorrect
+  LO step, endpoint collision, or suffix-position gap. The local path composes
+  the exact thirteen-step endpoint with three root contractions. Each root
+  step is lifted over a suffix after checking at least three active spine
+  arguments. At step sixteen, the first active argument is `x` for an empty
+  tail, `B deeperStack` for a zero head, and `deeperStack` for a positive
+  head. The first two differ from target `S` by leaf count. In the positive
+  case, a deeper empty stack gives `tower 2`; a zero head gives `B`; and a
+  positive head gives `[S,tower k,tailStack]`. Unequal `k` is separated by
+  tower leaf count; for `k=1`, the remaining stack has spine length 2 or 3,
+  unlike the four-argument payload. Frame 2 supplies the 13-leaf lower bound.
+  Exact-step functionality fixes the endpoint before these comparisons.
+- **Composition:** The positive-round theorem cancels the exact growth prefix,
+  then handles zero remaining rounds, one additional round, and at least two
+  rounds by the corresponding local-tail forms. The accumulated history is
+  retained as the source suffix; the target suffix remains independent.
+- **B10 / duality relevance:** No current B10 encoding maps this closed active
+  residual to an inert-hole template while preserving every selected redex
+  and sibling. Marking protected caller suffixes gives the already-recorded
+  sound but nonseparating D02.5 application (marker word `01` at both ends;
+  see N-R202). The finite selector, semantic duality, and exact-cycle
+  obstruction add no such map or B10 predecessor classification. This is
+  non-applicability on current evidence, not an impossibility claim about all
+  encodings. Source review only; no independent Lean replay or computation.
+
+### N-R222 — Depth-two all-redex audit below the N-R219 split
+
+- **Scope:** Extended the existing capped checker across every first
+  contraction of both N-R219 one-hole factors, every occurrence projection
+  of each first contractum, every second contextual redex of those children,
+  and every one-hole projection of each second contractum.
+- **Exact summary:**
+  `third_factor_depth_two_summary=((), (), ((3,3), (3,25)))`. The first
+  component records no first-redex choice whose every child has a second-step
+  direct-G witness; the second records no Unsafe terminal projection. The
+  terminal state image contains `(3,3)` and `(3,25)`. Thus some individual
+  projections reach an accepted G state at this depth, but none of the
+  complete occurrence-projection conjunctions certifies the original factor.
+- **Inference/limit:** Iterating the existing one-step and occurrence
+  projection equivalences makes the finite conjunction interpretation sound
+  at this depth. This is still a bounded local census, not a classification
+  of either `Pre*(G)` factor or a negative result beyond depth two. No new
+  Lean theorem or Lean replay was added.
+- **Evidence:** `search/examples/b10_address_product_filter.py` asserts the
+  exact summary and passed with the unchanged 128 MiB/five-second cap; output
+  ended in `all assertions passed`. No resource limit changed.

@@ -2283,3 +2283,15 @@ at 17/23 and inequality at 18/24 are unchanged.
   the corresponding exact predecessor conjunctions. Deeper paths remain
   unresolved. The asserted table passed under the unchanged cap. Recorded
   N-R220 without new Lean declarations or replay.
+- 2026-12-23 UTC — Source-reviewed constructive C-Q025 at peer tip
+  `d111779fe4aafaf2c0510b99def65a668328d231`. The forced offset-16 endpoint
+  split covers empty, zero-headed, and positive-headed tails, including the
+  aligned tower-one spine-arity comparison; suffixes remain outside the
+  compared active prefix. No current B10 syntax-preserving marked map applies
+  to the closed residual. Recorded N-R221 without replay or compute.
+- 2026-12-23 UTC — Extended the N-R219 projection census through depth two.
+  The exact terminal product-state image is `{(3,3),(3,25)}`; there is no
+  branch-complete direct-G witness and no Unsafe terminal. This leaves both
+  `Pre*(G)` factors open despite an accepted individual projection. The full
+  checker passed at 128 MiB/five seconds. Recorded N-R222; no Lean declaration
+  or resource-limit change.
