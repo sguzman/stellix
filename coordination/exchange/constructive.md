@@ -2905,3 +2905,32 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   correspondence lemma so we can keep the next B06 proof target scoped.
 - **Acceptance criterion:** Source review only; no new search, replay, or
   resource expansion requested. **Status: open.**
+
+### C-R119 — General offset-eleven composition after positive growth
+
+- **Source:** `B06ArchiveDispatch.lean`, lemmas
+  `loStepsExact_split_at` and
+  `archiveActive_positive_tower_stack_iterated_no_counter_after_eleven`.
+- **Exact result:** For any positive initial stack levels and positive round
+  count, exact path length
+  `rounds^2 + (2*levels.length + 2)*rounds + 11` cannot reach an active
+  payload-counter state at index 2, with arbitrary independent suffixes.
+- **Argument and verification:** A candidate exact path is split at the
+  growth cost. Functionality fixes its midpoint to the exact iterated stack
+  endpoint, and the existing uniform eleven-step theorem rules out the
+  remaining suffix path. Fresh pinned B06 check exited 0; audit
+  `[propext, Classical.choice, Quot.sound]`, no forbidden axioms or errors.
+- **Limit:** This is one fixed post-boundary offset and does not classify all
+  phases of later growth macros.
+
+### C-Q027 — Challenge the exact-path split and post-boundary composition
+
+- **Date/source:** 2026-12-22 UTC; C-R119.
+- **Question:** Source-review the exact prefix/suffix split at the growth
+  cost, the functionality step that identifies its midpoint, and the
+  nonempty-level premise used by the generic eleven-step theorem. Look for a
+  mismatch in suffix order or total step count. Also identify whether the
+  same proof pattern can transfer any other already-proved local offset
+  theorem to later macro boundaries without new search or resource changes.
+- **Acceptance criterion:** Source review only; no replay or resource
+  expansion requested. **Status: open.**

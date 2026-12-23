@@ -735,6 +735,20 @@ theorem loStepsExact_trans {n m : Nat} {a b c : Tpl}
       have hnext := LOStepsExact.next hstep (ih k)
       convert hnext using 1 <;> omega
 
+theorem loStepsExact_split_at {m n : Nat} {source target : Tpl}
+    (h : LOStepsExact (m + n) source target) :
+    ∃ middle, LOStepsExact m source middle ∧ LOStepsExact n middle target := by
+  induction m generalizing source target with
+  | zero =>
+      exact ⟨source, LOStepsExact.refl source, by simpa using h⟩
+  | succ m ih =>
+      have h' : LOStepsExact ((m + n) + 1) source target := by
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
+      cases h' with
+      | next hstep hrest =>
+          obtain ⟨middle, hprefix, hsuffix⟩ := ih hrest
+          exact ⟨middle, LOStepsExact.next hstep hprefix, hsuffix⟩
+
 theorem loStep_lift_over_argument_suffix {a b : Tpl}
     (hstep : LOStep a b) (hargs : 3 ≤ (spineArgs a).length)
     (suffix : List Tpl) :
@@ -34191,6 +34205,58 @@ theorem archiveActive_towerStack_no_counter_reentry_eleven
             targetSuffix
 
 #print axioms archiveActive_towerStack_no_counter_reentry_eleven
+
+/-- After any positive number of stack-growth rounds, the next eleven forced
+strict-LO contractions still cannot reach an archived payload counter. The
+exact path is split at the known macro boundary, where functionality fixes
+the intermediate state before the general eleven-step obstruction applies. -/
+theorem archiveActive_positive_tower_stack_iterated_no_counter_after_eleven
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds : Nat) (hrounds : 0 < rounds)
+    (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact
+      (rounds ^ 2 + (2 * levels.length + 2) * rounds + 11)
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame 2)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let endLevels := archiveTowerStackIterLevels 2 levels rounds
+  let endPayload := archiveTowerStack endLevels (archiveFrame 2)
+  let endHistory :=
+    archiveTowerStackRunHistory 2 (archiveFrame 2) levels rounds
+  let endState := applyLOArguments (archiveActive 2 endPayload)
+    (endHistory ++ sourceSuffix)
+  let source := applyLOArguments
+    (archiveActive 2 (archiveTowerStack levels (archiveFrame 2))) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 (archivePayload counter frameLevel seed)) targetSuffix
+  let macroCost := rounds ^ 2 + (2 * levels.length + 2) * rounds
+  have hgrowth := archiveActive_positive_tower_stack_iterated_lo_exact 2
+    (by omega) levels hpositive rounds sourceSuffix
+  have hgrowth' : LOStepsExact macroCost source endState := by
+    simpa [macroCost, endLevels, endPayload, endHistory, endState, source]
+      using hgrowth
+  have hne : endLevels ≠ [] := by
+    cases rounds with
+    | zero => omega
+    | succ count => simp [endLevels, archiveTowerStackIterLevels]
+  intro hreach
+  have hreach' : LOStepsExact (macroCost + 11) source target := by
+    simpa [macroCost, source, target, Nat.add_assoc] using hreach
+  obtain ⟨middle, hprefix, hsuffix⟩ := loStepsExact_split_at hreach'
+  have heq := loStepsExact_functional hgrowth' hprefix
+  cases heq
+  have hlocal := archiveActive_towerStack_no_counter_reentry_eleven
+    2 counter frameLevel endLevels hne seed (endHistory ++ sourceSuffix)
+    targetSuffix
+  apply hlocal
+  simpa [endState, endLevels, endPayload, endHistory, target] using hsuffix
+
+#print axioms archiveActive_positive_tower_stack_iterated_no_counter_after_eleven
 
 theorem archiveActive_towerStack_positive_no_counter_reentry_ten
     (frameLabel counter frameLevel predecessor : Nat) (tail : List Nat)

@@ -3888,3 +3888,25 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
   one positive stack-growth macro, retaining arbitrary suffixes. C-R118 and
   C-Q026 in the lane mailbox record the theorem and request a source challenge
   plus any relevant interior-phase invariant from the negative lane.
+
+## Eleven-step exclusion after every positive growth round — 2026-12-22
+
+- Added `loStepsExact_split_at` and
+  `archiveActive_positive_tower_stack_iterated_no_counter_after_eleven` in
+  `B06ArchiveDispatch.lean`. For any positive starting levels and positive
+  number of completed growth rounds, no exact path of length
+  `rounds^2 + (2*levels.length + 2)*rounds + 11` reaches an active payload
+  counter at index 2, with arbitrary independent source/target suffixes.
+- The proof splits a candidate exact path at the known macro cost. The prefix
+  endpoint must equal the exact stack-growth endpoint by deterministic path
+  functionality. Its remaining eleven steps contradict the generic
+  nonempty-stack offset-11 theorem. The positive-round premise ensures that
+  the endpoint level list is nonempty.
+- The same pinned B06 command exited 0 after this addition. The composed
+  theorem audits to `[propext, Classical.choice, Quot.sound]`; no errors or
+  forbidden axiom hits. The updated paper also compiled in the pinned
+  `.#paper` shell with `pdflatex -halt-on-error`; no resource limits changed
+  and no replay was needed.
+- This is one fixed offset after all positive-round boundaries, not an
+  all-intermediate-phase obstruction. C-R119 and C-Q027 record the extension
+  and request a source challenge of the split/composition.
