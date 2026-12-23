@@ -37583,4 +37583,95 @@ theorem archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_
 
 #print axioms archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_sixteen
 
+/-- After at least six positive stack-growth rounds, exact offsets twelve
+through sixteen are also excluded. The six prepended level-three cells put
+the macro-boundary stack in the already-checked four-level positive-tail
+family. -/
+theorem archiveActive_positive_tower_stack_iterated_no_counter_offsets_twelve_to_sixteen
+    (levels : List Nat)
+    (hpositive : ∀ level, level ∈ levels → 0 < level)
+    (rounds : Nat) (hrounds : 6 ≤ rounds)
+    (offset : Nat) (hoffset : 12 ≤ offset ∧ offset ≤ 16)
+    (counter frameLevel : Nat) (seed : Tpl)
+    (sourceSuffix targetSuffix : List Tpl) :
+    ¬ LOStepsExact
+      (rounds ^ 2 + (2 * levels.length + 2) * rounds + offset)
+      (applyLOArguments
+        (archiveActive 2 (archiveTowerStack levels (archiveFrame 2)))
+        sourceSuffix)
+      (applyLOArguments
+        (archiveActive 2 (archivePayload counter frameLevel seed))
+        targetSuffix) := by
+  let tailRounds := rounds - 6
+  let tailLevels := archiveTowerStackIterLevels 2 levels tailRounds
+  let endLevels := archiveTowerStackIterLevels 2 levels rounds
+  let endPayload := archiveTowerStack endLevels (archiveFrame 2)
+  let endHistory :=
+    archiveTowerStackRunHistory 2 (archiveFrame 2) levels rounds
+  let endState := applyLOArguments (archiveActive 2 endPayload)
+    (endHistory ++ sourceSuffix)
+  let source := applyLOArguments
+    (archiveActive 2 (archiveTowerStack levels (archiveFrame 2))) sourceSuffix
+  let target := applyLOArguments
+    (archiveActive 2 (archivePayload counter frameLevel seed)) targetSuffix
+  let macroCost := rounds ^ 2 + (2 * levels.length + 2) * rounds
+  have hroundsEq : rounds = tailRounds + 6 := by
+    dsimp [tailRounds]
+    omega
+  have hlevelsForm : endLevels =
+      [3, 3, 3, 3, 3, 3] ++ tailLevels := by
+    dsimp [endLevels, tailLevels]
+    rw [hroundsEq]
+    simp only [Nat.add_succ, Nat.add_zero, archiveTowerStackIterLevels]
+  have hgrowth := archiveActive_positive_tower_stack_iterated_lo_exact 2
+    (by omega) levels hpositive rounds sourceSuffix
+  have hgrowth' : LOStepsExact macroCost source endState := by
+    simpa [macroCost, endLevels, endPayload, endHistory, endState, source]
+      using hgrowth
+  have hlocal :
+      ¬ LOStepsExact offset endState target := by
+    have hoffsetCases :
+        offset = 12 ∨ offset = 13 ∨ offset = 14 ∨ offset = 15 ∨
+        offset = 16 := by omega
+    rcases hoffsetCases with h12 | h13 | h14 | h15 | h16
+    · subst offset
+      intro hcandidate
+      exact archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_twelve
+        2 counter frameLevel 2 (3 :: tailLevels) seed
+        (endHistory ++ sourceSuffix) targetSuffix
+        (by simpa [endState, endPayload, hlevelsForm, target] using hcandidate)
+    · subst offset
+      intro hcandidate
+      exact archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_thirteen
+        2 counter frameLevel 2 (3 :: tailLevels) seed
+        (endHistory ++ sourceSuffix) targetSuffix
+        (by simpa [endState, endPayload, hlevelsForm, target] using hcandidate)
+    · subst offset
+      intro hcandidate
+      exact archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fourteen
+        2 counter frameLevel 2 (3 :: tailLevels) seed
+        (endHistory ++ sourceSuffix) targetSuffix
+        (by simpa [endState, endPayload, hlevelsForm, target] using hcandidate)
+    · subst offset
+      intro hcandidate
+      exact archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen
+        2 counter frameLevel 2 2 tailLevels seed
+        (endHistory ++ sourceSuffix) targetSuffix
+        (by simpa [endState, endPayload, hlevelsForm, target] using hcandidate)
+    · subst offset
+      intro hcandidate
+      exact archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_sixteen
+        counter frameLevel 2 2 tailLevels seed
+        (endHistory ++ sourceSuffix) targetSuffix
+        (by simpa [endState, endPayload, hlevelsForm, target] using hcandidate)
+  intro hreach
+  have hreach' : LOStepsExact (macroCost + offset) source target := by
+    simpa [macroCost, source, target, Nat.add_assoc] using hreach
+  obtain ⟨middle, hprefix, hsuffix⟩ := loStepsExact_split_at hreach'
+  have heq := loStepsExact_functional hgrowth' hprefix
+  cases heq
+  exact hlocal hsuffix
+
+#print axioms archiveActive_positive_tower_stack_iterated_no_counter_offsets_twelve_to_sixteen
+
 end Lemora.PureS.B06ArchiveDispatch

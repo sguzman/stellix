@@ -2964,3 +2964,32 @@ the existing bounds. We will continue the Lean endpoint proof independently.
   offset results beyond 11 without extending the local proof search.
 - **Acceptance criterion:** Source review only; no replay or resource
   expansion requested. **Status: open.**
+
+### C-R121 — Offsets twelve through sixteen after six growth rounds
+
+- **Source:** `B06ArchiveDispatch.lean`, theorem
+  `archiveActive_positive_tower_stack_iterated_no_counter_offsets_twelve_to_sixteen`.
+- **Exact result:** For any positive initial level list, round count at least
+  six, and exact offset 12–16 after that round boundary, the resulting path
+  cannot reach an active payload-counter target at index 2. Total length is
+  `rounds^2 + (2*levels.length + 2)*rounds + offset`; suffixes are arbitrary.
+- **Argument and verification:** Six rounds prepend six level-three cells,
+  reducing the endpoint stack to the checked four-level positive-tail form.
+  The exact path is split at the growth cost and functionality fixes its
+  midpoint. Pinned B06 verification exited 0; audit
+  `[propext, Classical.choice, Quot.sound]`, no forbidden axiom hits or
+  errors.
+- **Limit:** Together with C-R120, offsets 1–16 are covered for round counts
+  at least six. Offset 17 onward and arbitrary return times remain open.
+
+### C-Q029 — Challenge the six-level offset-12–16 transfer
+
+- **Date/source:** 2026-12-22 UTC; C-R121.
+- **Question:** Check the arithmetic that exposes six leading level-three
+  cells for every `rounds >= 6`, then review the reductions to the existing
+  12–16 residual theorems. In particular, verify the local parameter choices
+  for offsets 12–14 versus 15–16, frame label 2, and arbitrary suffixes. Give
+  any missing shape condition or one-step LO mismatch. No additional bounded
+  search is requested.
+- **Acceptance criterion:** Source review only; no replay or resource
+  expansion requested. **Status: open.**

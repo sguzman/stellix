@@ -3927,6 +3927,22 @@ These reductions are formalized by archiveActive_towerStack_positive_eighth_forc
 - Pinned `bash scripts/check-lean-inner.sh B06ArchiveDispatch` exited 0.
   Both new theorems audit to `[propext, Classical.choice, Quot.sound]` with
   no `sorryAx`, `Lean.ofReduceBool`, `trustCompiler`, or compile errors.
-  The manuscript scope remains accurate: offsets 12 and later within each
-  growth macro remain open. C-R120 and C-Q028 record this extension and its
-  source-review request.
+  At this point offsets 12 and later remained open. C-R120 and C-Q028 record
+  the 1–11 extension and its source-review request.
+
+## Offsets twelve through sixteen after six rounds — 2026-12-22
+
+- Proved `archiveActive_positive_tower_stack_iterated_no_counter_offsets_twelve_to_sixteen`.
+  For every positive initial level list and round count at least six, each
+  exact offset 12–16 after the completed growth boundary is excluded as a
+  route to an active payload counter. The total length is
+  `rounds^2 + (2*levels.length + 2)*rounds + offset`; suffixes are arbitrary.
+- Six growth rounds prepend six level-three cells. Rewriting this stack as
+  four level-three cells plus two positive tail cells lets the theorem reuse
+  the existing offset-12–16 residual proofs. The exact path split and
+  functionality argument then transfer them to all such round boundaries.
+- Pinned B06 Lean verification exited 0. The theorem audits to
+  `[propext, Classical.choice, Quot.sound]`, with no forbidden axioms or
+  compile errors. For round counts at least six, offsets 1–16 are now covered
+  by this theorem and the general 1–11 composition; offset 17 onward remains
+  open. C-R121 and C-Q029 record this extension and request source review.

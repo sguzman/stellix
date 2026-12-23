@@ -593,8 +593,10 @@ $k^2+(2r+2)k+q$ cannot reach that counter form for $1\le q\le 11$, where
 $r$ is the number of levels in the initial stack. The proof splits the path
 at the completed growth boundary and applies the corresponding general
 fixed-offset obstruction. The offset-six case combines the zero-headed and
-positive-headed stack results. These results cover selected exact lengths;
-they do not exclude every intermediate return during a round or establish a
+positive-headed stack results. When $k\ge 6$, the six prepended level-three
+cells also let us reuse the local offset-12--16 proofs, so exact offsets 1
+through 16 are excluded after those boundaries. Offsets 17 and later remain
+open. These are selected exact-length exclusions; they do not establish a
 programmable state update.
 
 Two small Rust traces checked the 15-step handoff against the explicit Lean

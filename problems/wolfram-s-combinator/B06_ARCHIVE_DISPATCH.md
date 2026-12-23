@@ -3655,3 +3655,23 @@ This advances the general positive-round result from macro boundaries to the
 first eleven exact interior offsets. It does not cover later offsets in the
 longer growth macro. The remaining proof target is still a uniform
 classification of all interior phases, retaining suffix positions.
+
+## Offsets twelve through sixteen after six growth rounds — 2026-12-22
+
+`B06ArchiveDispatch.lean` proves
+`archiveActive_positive_tower_stack_iterated_no_counter_offsets_twelve_to_sixteen`.
+For any positive initial level list, any round count `rounds >= 6`, and any
+offset `q` with `12 <= q <= 16`, no exact path of length
+`rounds^2 + (2*levels.length + 2)*rounds + q` reaches an active
+`archivePayload` counter at index 2. The source and target suffixes are
+independent and arbitrary.
+
+After six growth rounds the stack has six leading level-three cells. The
+proof uses that shape to reduce offsets 12–16 to the already checked
+four-leading-level-three positive-tail family, then splits the candidate
+path at the exact growth cost and uses exact-path functionality to fix its
+midpoint. The theorem audits to
+`[propext, Classical.choice, Quot.sound]` in the pinned B06 check with no
+forbidden axiom hits or errors. Combined with the 1–11 theorem, all exact
+offsets 1–16 are excluded after every boundary from round six onward. Offsets
+17 and later, and arbitrary return times, remain open.
