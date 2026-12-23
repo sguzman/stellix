@@ -439,6 +439,23 @@ expected_four_slot_shell_summary = {
 }
 if four_slot_shell_summary != expected_four_slot_shell_summary:
     raise SystemExit(f"unexpected four-slot shell table: {four_slot_shell_summary}")
+four_slot_shell_product_states = {
+    vector: tuple(sorted({annotation[:2] for annotation in one_hole_annotations
+                          if annotation[2] == 1 and annotation[3]
+                          and annotation[4] == 4 and annotation[6] == vector}))
+    for vector in ((1, 0, 0, 0), (0, 1, 0, 0),
+                   (0, 0, 1, 0), (0, 0, 0, 1))
+}
+expected_four_slot_shell_product_states = {
+    (1, 0, 0, 0): ((3, 3),),
+    (0, 1, 0, 0): ((3, 3),),
+    (0, 0, 1, 0): ((3, 3), (19, 3)),
+    (0, 0, 0, 1): ((3, 1), (3, 3), (3, 25)),
+}
+if four_slot_shell_product_states != expected_four_slot_shell_product_states:
+    raise SystemExit(
+        f"unexpected four-slot shell product states: {four_slot_shell_product_states}"
+    )
 
 
 def address_images(word):
@@ -1107,6 +1124,7 @@ print(f"strict_lo_abstract_edges=(root={len(root_edges)}, lifted={len(lo_edges)}
 print(f"strict_lo_projected_edges=(root={len(projected_root_edges)}, lifted={len(projected_lo_edges)})")
 print(f"protected_shell_annotations={len(protected_shell_annotations)} shell_edges={len(protected_shell_edges)}")
 print(f"four_slot_shell_summary={four_slot_shell_summary}")
+print(f"four_slot_shell_product_states={four_slot_shell_product_states}")
 print(f"strict_lo_targets_from_onehole_3_3={sorted(lo_targets_at_3_3)}")
 print(f"source_state={source_state}")
 print(f"address_closure={addresses}")

@@ -5270,3 +5270,28 @@ The output reports 37 closed and 21 one-hole product states and ends with
 `all assertions passed`. This is exact finite evidence for the specified
 abstract closures, not Lean verification or a term-reachability search. No
 search bound or resource limit changed.
+
+### Third-hole shell product states — N-R216
+
+The finite bottom-up annotation closure now records the joint `(F3,G)` states
+of all exact four-slot shells `S a b c d` with one hole in each possible
+single slot. The third-slot shell has exactly two product states, `(3,3)` and
+`(19,3)`. Both are rejected by the fixed G acceptor. The first, second, and
+fourth-slot shell state sets are also asserted in
+`search/examples/b10_address_product_filter.py` as controls. The same table
+continues to show zero one-hole-preserving strict-LO edges from the third-slot
+shell; the other slot controls have accepting successor examples.
+
+This exact finite annotation image combines with N-R183's paper-level shell
+preservation argument to rule out a G-accepted endpoint along a path that
+starts in this shell and remains one-hole throughout. It does not classify
+`b10N190ThirdProjection`: a predecessor witness may duplicate the hole and
+leave the one-hole shell family. A candidate Lean formalization of the
+all-reduction one-hole endpoint invariant is in `B10N190Shell.lean`, but it is
+not verified. Pinned checker retries and a direct use of Lean 4.33.1 with the
+existing Mathlib cache terminated with
+`libc++abi: ... failed to create thread` and produced no theorem diagnostics
+or `.olean`; both used the existing 1.5 GiB,
+60-second, single-thread limit, and the retry also used a 1 MiB stack. No
+resource limit was increased. The bounded table check passed under the
+existing 128 MiB/five-second cap; no `Pre*(G)` classification follows.

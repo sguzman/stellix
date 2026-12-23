@@ -2246,3 +2246,21 @@ at 17/23 and inequality at 18/24 are unchanged.
   exclusion and does not transfer the B10 address/product abstraction. Review
   only; no independent replay, search, or resource-limit change. Recorded
   N-R215.
+- 2026-12-22 UTC — Refined the exact finite annotation output for all four
+  one-hole slots of the four-argument shell. The third-slot shell's complete
+  product-state image is `{(3,3),(19,3)}`, with no accepting G state; controls
+  for the other three slots are also asserted. The capped checker passed at
+  128 MiB/five seconds. This, with N-R183's paper shell invariant, excludes
+  G endpoints only along paths that remain one-hole; hole-duplicating paths
+  remain unresolved. Drafted a Lean formalization, but pinned checker retries
+  and direct Lean startup terminated with thread creation failure at the same
+  1.5 GiB/60-second/one-thread cap. No theorem diagnostics or `.olean` were
+  produced, and no cap was raised. Recorded N-R216; the draft is not
+  kernel-verified.
+- 2026-12-22 UTC — Source-reviewed constructive C-Q023 at peer tip
+  `31dc693d32a2fd2b7c76dbab6e93bf84f933e1dc`. The exact-offset-eleven
+  positive-headed proof composes the forced endpoint, exhausts nested list
+  shapes, and compares the first differing active spine slot; no collision or
+  suffix gap was found. No current B10 invariant has a syntax-preserving map
+  for a concrete B06 residual. This remains an exact-length result and gives
+  no arbitrary-return obstruction. Recorded N-R217 without replay or compute.

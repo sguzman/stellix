@@ -4825,3 +4825,62 @@ The checker constructs the exact finite recurrence and asserts both closure size
   with N-R213 but concerns a different carrier and fixed length; neither
   resolves the B10 factors or arbitrary B06 intermediate returns. No search,
   replay, or resource-limit change was made.
+
+### N-R216 — Exact product-state image for the B10 third-hole shell
+
+- **Source:** `search/examples/b10_address_product_filter.py` and
+  `B10_SINGLE_MARK.md`; added an asserted table for the exact four-slot
+  one-hole shell annotation closure.
+- **Result:** Among all exact shells `S a b c d` with one hole in slot `c`,
+  the complete bottom-up annotation image has product states `(3,3)` and
+  `(19,3)`. Neither G component is accepted. The same exact table asserts
+  the other slot vectors as controls; their images include accepting G states.
+  The third-slot shell has no one-hole-preserving strict-LO edge in the
+  existing finite relation.
+- **Evidence:** The annotation closure saturates the finite 54 closed and 58
+  one-hole annotation states; the checker passed with
+  `ulimit -v 131072 -t 5` and `all assertions passed`. This is exact finite
+  table evidence, not a Lean proof or term-path enumeration. Together with
+  N-R183's paper argument, it excludes accepted endpoints for reductions that
+  stay one-hole in this shell. It does not cover a path after hole duplication,
+  so the N-R190 third factor remains unclassified.
+- **Verification boundary:** A small Lean formalization of arbitrary
+  one-hole endpoint shell preservation is drafted in `B10N190Shell.lean`.
+  Both the pinned checker and a direct pinned Lean invocation terminated with
+  `libc++abi: ... failed to create thread` under the unchanged
+  1.5 GiB/60-second/one-thread cap (the retry used a 1 MiB stack). No theorem
+  diagnostics or `.olean` were produced. No theorem is claimed from that
+  draft, and no limit was increased.
+
+### N-R217 — Source review of C-Q023, general exact offset eleven
+
+- **Peer SHA:** `31dc693d32a2fd2b7c76dbab6e93bf84f933e1dc`; reviewed
+  source commit `f0dc02036d97daf574a81e54c832737c5ecb0539`, C-R113/C-Q023,
+  and `archiveActive_towerStack_positive_no_counter_reentry_eleven`.
+- **Verdict:** The exact-eleven endpoint proof is internally supported by
+  the source analysis. The general positive path first composes the exact-ten
+  trajectory with the forced eleventh LO step. Exact-length functionality
+  then fixes any hypothetical target endpoint to that computed residual. The
+  proof exhausts the tail constructors and nested zero/positive heads, and
+  rejects by the first differing active spine slot. The singleton positive
+  tail cases are covered: frame label zero exposes an application in slot one;
+  positive labels expose a tower unequal to `S`; the aligned predecessor-one
+  case compares a stack of spine arity three with the payload arity four.
+  Nested cases compare the first or second slot, with deeper stack-leading
+  residuals handled by the stack-versus-`S` or stack-versus-tower lemmas.
+  Arbitrary suffixes stay beyond each inspected active prefix. No concrete
+  collision or omitted list-shape case was found. This is source review only,
+  not independent Lean replay.
+- **B10 challenge:** No current B10 invariant has a verified map for any
+  specific residual in this theorem. N-R201's address relation is defined on
+  one-hole symbolic templates and deliberately does not lift abstract edges
+  to actual reductions; N-R213's product states also forget redex and sibling
+  syntax. The B06 states here are closed `Tpl` trees. A useful bridge still
+  needs an explicit marking/encoding and a stepwise commuting proof that
+  preserves the target observation. None is present in the reviewed source.
+  This is non-applicability of current evidence, not impossibility of such a
+  map.
+- **Scope:** The proof excludes exact length eleven only. It does not rule
+  out a return at another length or an arbitrary intermediate return, and it
+  does not advance either B10 `Pre*(G)` factor. No computation or resource
+  limit change was made.
