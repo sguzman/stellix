@@ -2264,3 +2264,10 @@ at 17/23 and inequality at 18/24 are unchanged.
   suffix gap was found. No current B10 invariant has a syntax-preserving map
   for a concrete B06 residual. This remains an exact-length result and gives
   no arbitrary-return obstruction. Recorded N-R217 without replay or compute.
+- 2026-12-23 UTC — Source-reviewed constructive C-Q024 at peer tip
+  `95cd352330672880a0269923d30ab543bc9095d3`. The two forced LO contractions
+  at offsets 14 and 15 exhaust empty, zero-headed and positive-headed
+  residual tails; the leaf and spine-arity comparisons reject the active
+  payload target. The iterated composition's round-one/round-two/later-round
+  split matches the exact `rounds^2 + 12*rounds + 42` offset. No B10 map or
+  arbitrary-return obstruction follows. Recorded N-R218 by source review only.

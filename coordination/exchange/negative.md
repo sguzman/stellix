@@ -4884,3 +4884,33 @@ The checker constructs the exact finite recurrence and asserts both closure size
   out a return at another length or an arbitrary intermediate return, and it
   does not advance either B10 `Pre*(G)` factor. No computation or resource
   limit change was made.
+
+### N-R218 — Source review of C-Q024, positive-round exact offset fifteen
+
+- **Peer SHA:** `95cd352330672880a0269923d30ab543bc9095d3`; reviewed source
+  commit `173eb7d79ec9637d51147c3d90d367bd27f48e5d`, C-R115/C-Q024,
+  `archiveActive_towerStack_fourLevelThree_positiveTail_no_counter_reentry_fifteen`,
+  and `positiveTwoLevel_iterated_no_counter_reentry_fifteen_after_growth`.
+- **Local offset verdict:** The exact 13-step residual is extended by two
+  explicit strict-LO root contractions. In the empty `restTail` case, frame
+  label zero exposes `B` against target `S`; positive labels expose
+  `[S, tower k, x]`. If `k = 1`, the third slot `x` and payload differ in
+  spine arity; otherwise tower leaf counts differ. A zero-headed residual
+  tail exposes `[S, deeperStack]`, separated from `[S, tower 1]` by the
+  13-leaf lower bound. A positive-headed tail exposes `deeperStack` against
+  `S`. These constructors exhaust `restTail`; suffixes are appended beyond
+  the active prefix, and the proof compares only the indicated spine prefix.
+  No collision or omitted tail case was found.
+- **Round composition:** Writing positive `rounds = count + 1`, the proof
+  cancels the exact growth prefix of length
+  `rounds^2 + 12*rounds + 27`, then splits `count = 0`, `count = 1`, or
+  `count >= 2`. The resulting level lists instantiate the local theorem with
+  respectively an empty residual tail, one residual positive layer, or the
+  fixed two-positive-layer prefix and remaining iterated tail. The accumulated
+  history is passed as the local theorem's arbitrary source suffix. This
+  matches the claimed total offset `rounds^2 + 12*rounds + 42`.
+- **B10 relevance and scope:** No B10 invariant has a step-preserving map
+  into these closed B06 residuals; the result is compatible with the existing
+  non-applicability reviews. It excludes the stated exact offset after every
+  positive round, not arbitrary intermediate returns or other lengths. This
+  is a source review only; no independent Lean replay or computation was run.
